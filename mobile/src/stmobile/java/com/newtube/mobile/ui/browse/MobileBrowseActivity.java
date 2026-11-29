@@ -2409,9 +2409,23 @@ public class MobileBrowseActivity extends MobileActivity
             showYouHistory(local);
             return;
         }
+        // History's first page can be one video (just today's); the page keeps loading, so the row does too.
         mYouHistoryAction = com.liskovsoft.sharedutils.rx.RxHelper.execute(
-                com.liskovsoft.youtubeapi.service.YouTubeServiceManager.instance().getContentService().getHistoryObserve(),
-                group -> runOnUiThread(() -> showYouHistory(group != null ? VideoGroup.from(group).getVideos() : null)),
+                com.liskovsoft.sharedutils.rx.RxHelper.fromCallable(() -> {
+                    com.liskovsoft.mediaserviceinterfaces.ContentService content =
+                            com.liskovsoft.youtubeapi.service.YouTubeServiceManager.instance().getContentService();
+                    MediaGroup page = content.getHistory();
+                    List<Video> videos = new ArrayList<>();
+                    for (int i = 0; page != null && i < 5; i++) {
+                        videos.addAll(VideoGroup.from(page).getVideos());
+                        if (videos.size() >= 20 || page.getNextPageKey() == null) {
+                            break;
+                        }
+                        page = content.continueGroup(page);
+                    }
+                    return videos;
+                }),
+                videos -> runOnUiThread(() -> showYouHistory(videos)),
                 error -> android.util.Log.w("MobileBrowse", "You history: " + error));
     }
 
