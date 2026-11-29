@@ -315,7 +315,23 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                         ViewGroup.LayoutParams.WRAP_CONTENT));
                 break;
             default:
-                RecyclerView list = new RecyclerView(parent.getContext());
+                RecyclerView list = new RecyclerView(parent.getContext()) {
+                    // The fading edge sits at the screen's edge, not 20dp in where the padding starts
+                    @Override
+                    protected boolean isPaddingOffsetRequired() {
+                        return true;
+                    }
+
+                    @Override
+                    protected int getLeftPaddingOffset() {
+                        return -getPaddingLeft();
+                    }
+
+                    @Override
+                    protected int getRightPaddingOffset() {
+                        return getPaddingRight();
+                    }
+                };
                 list.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT));
                 list.setLayoutManager(shelfLayout(parent.getContext()));
@@ -324,6 +340,10 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 int pad = dp(parent.getContext(), 20);
                 list.setPadding(pad, 0, pad, 0);
                 list.setNestedScrollingEnabled(false);
+                // The card cut off at the screen's edge fades out instead of ending in a hard line
+                // (on a side only while the shelf scrolls further that way).
+                list.setHorizontalFadingEdgeEnabled(true);
+                list.setFadingEdgeLength(dp(parent.getContext(), 36));
                 view = list;
         }
         return new RecyclerView.ViewHolder(view) { };
