@@ -202,6 +202,7 @@
             app:layout_constraintTop_toTopOf="@id/video_avatar" />
         <TextView
             android:id="@+id/video_title"
+            android:textAlignment="viewStart"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
@@ -236,6 +237,7 @@
         <!-- One quiet meta line: "Channel · 1.2M views · 3 weeks ago" (falls back to channel). -->
         <TextView
             android:id="@+id/video_meta"
+            android:textAlignment="viewStart"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
