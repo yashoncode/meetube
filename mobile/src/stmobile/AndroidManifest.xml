@@ -107,7 +107,8 @@
         android:name="com.newtube.mobile.MobileMainApplication"
         android:banner="@drawable/meetube_tv_banner"
         android:theme="@style/Theme.NewTube"
-        tools:replace="android:name,android:theme">
+        android:icon="@drawable/ic_meetube_mark_default"
+        tools:replace="android:name,android:theme,android:icon">
 
         <!-- TV autostart (boot, screen on, charger, shutdown...) for the remote control service,
              which the phone keeps off: an exported wake-on-everything receiver reads as malware. -->
