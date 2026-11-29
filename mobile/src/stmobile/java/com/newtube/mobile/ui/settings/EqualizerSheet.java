@@ -72,6 +72,10 @@ public final class EqualizerSheet {
             for (int preset = 0; preset < mBands.presets.length; preset++) {
                 addPreset(mBands.presets[preset], preset);
             }
+            String bass = context.getResources().getStringArray(R.array.meetune_eq_presets)[1];
+            if (!java.util.Arrays.asList(mBands.presets).contains(bass)) { // the phone's own, when it has one
+                addPreset(bass, AudioPreferences.BASS_BOOST);
+            }
         }
         addPreset(context.getString(R.string.mobile_settings_equalizer_custom), AudioPreferences.CUSTOM);
         selectPreset();
@@ -116,7 +120,7 @@ public final class EqualizerSheet {
             return context.getString(R.string.mobile_settings_off);
         }
         String preset = AudioPreferences.getPresetName(context);
-        return AudioPreferences.getPreset(context) >= 0 && !preset.isEmpty() ? preset
+        return AudioPreferences.getPreset(context) != AudioPreferences.CUSTOM && !preset.isEmpty() ? preset
                 : context.getString(R.string.mobile_settings_equalizer_custom);
     }
 
@@ -141,7 +145,7 @@ public final class EqualizerSheet {
 
     private void selectPreset() {
         int preset = AudioPreferences.getPreset(mContext);
-        if (mBands == null || preset < 0 || preset >= mBands.presets.length) {
+        if (mBands == null || (preset != AudioPreferences.BASS_BOOST && (preset < 0 || preset >= mBands.presets.length))) {
             preset = AudioPreferences.CUSTOM;
         }
         for (int i = 0; i < mPresets.getChildCount(); i++) {

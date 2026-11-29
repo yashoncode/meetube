@@ -151,6 +151,12 @@ public final class AudioEffects {
                 }
             } else if (preset >= 0 && preset < equalizer.getNumberOfPresets()) {
                 equalizer.usePreset((short) preset);
+            } else if (preset == AudioPreferences.BASS_BOOST) {
+                short[] range = equalizer.getBandLevelRange();
+                for (short band = 0; band < equalizer.getNumberOfBands(); band++) {
+                    int level = bassBoost(equalizer.getCenterFreq(band) / 1000f);
+                    equalizer.setBandLevel(band, (short) Math.max(range[0], Math.min(range[1], level)));
+                }
             } else {
                 short[] range = equalizer.getBandLevelRange();
                 short[] levels = AudioPreferences.getCustomLevels(context, equalizer.getNumberOfBands());
@@ -164,6 +170,20 @@ public final class AudioEffects {
         } catch (RuntimeException e) {
             Log.w(TAG, "Can't apply equalizer: " + e);
         }
+    }
+
+    /** MeeTune's Bass boost curve (+6 dB at 60 Hz, +4 at 150, +1 at 400, flat from 1 kHz), in millibels at {@code hz}. */
+    static int bassBoost(float hz) {
+        float[] at = {60, 150, 400, 1000};
+        int[] mb = {600, 400, 100, 0};
+        if (hz <= at[0]) return mb[0];
+        for (int i = 1; i < at.length; i++) {
+            if (hz <= at[i]) { // straight between the points on a log scale, as an ear hears it
+                double t = Math.log(hz / at[i - 1]) / Math.log(at[i] / at[i - 1]);
+                return (int) Math.round(mb[i - 1] + t * (mb[i] - mb[i - 1]));
+            }
+        }
+        return 0;
     }
 
     /** Device bands/presets and the configured curve, even when the equalizer is switched off. */

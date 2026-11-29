@@ -8,6 +8,8 @@ import android.media.MediaCodecList;
 /** MEETUBE(issue #177): phone-only audio settings, separate from the shared player prefs. */
 public final class AudioPreferences {
     public static final int CUSTOM = -1;
+    /** MEETUBE(issue #377): MeeTube's own Bass boost, for phones whose presets have none. */
+    public static final int BASS_BOOST = -2;
     private static final String PREFS = "meetube_audio";
 
     private AudioPreferences() {
