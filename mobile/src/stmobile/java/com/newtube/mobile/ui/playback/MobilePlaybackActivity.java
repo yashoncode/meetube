@@ -676,6 +676,10 @@ public class MobilePlaybackActivity extends MobileActivity
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // The window's format follows the decor background whenever the decor gets a new drawable:
+        // setBackgroundColor(BLACK) over the light theme's WatchBackdropDrawable made it OPAQUE, the
+        // screen beneath counted as covered, and a minimize over MeeTune faded to black (vivo).
+        getWindow().setFormat(android.graphics.PixelFormat.TRANSLUCENT);
 
         SystemPipBridge.attach(this);
         sCurrent = new java.lang.ref.WeakReference<>(this);
