@@ -285,6 +285,20 @@ public final class MeeTunePlayerSkin {
         });
 
         handle.setOnClickListener(v -> mControls.minimize());
+        // MEETUBE(issue #380): a double tap on the cover's left or right side seeks back or forward,
+        // as on a video. The page takes every touch (clickable), so it sees the taps the buttons don't;
+        // the swipe down still minimizes (the container intercepts drags).
+        android.view.GestureDetector taps = new android.view.GestureDetector(mRoot.getContext(),
+                new android.view.GestureDetector.SimpleOnGestureListener() {
+                    @Override
+                    public boolean onDoubleTap(android.view.MotionEvent e) {
+                        return seekFromCover(e.getRawX(), e.getRawY());
+                    }
+                });
+        mRoot.setOnTouchListener((v, event) -> {
+            taps.onTouchEvent(event);
+            return false; // the page still takes the touch itself
+        });
         bounce(mPlay, () -> {
             mControls.playPause();
             mPlay.postDelayed(this::update, 100);
@@ -2267,6 +2281,73 @@ public final class MeeTunePlayerSkin {
 
     boolean isShown() {
         return mRoot.getVisibility() == View.VISIBLE;
+    }
+
+    @Nullable
+    private TextView mSeekLabel;
+    private int mSeekSign;
+    private long mSeekTotalS;
+    private final Runnable mHideSeekLabel = () -> {
+        mSeekSign = 0;
+        if (mSeekLabel != null) mSeekLabel.animate().alpha(0f).setDuration(200).start();
+    };
+
+    /** A double tap at (rawX, rawY): on the cover's left third back, right third forward. */
+    private boolean seekFromCover(float rawX, float rawY) {
+        if (mMode != NORMAL || mArt.getVisibility() != View.VISIBLE || mControls.live()) return false;
+        int[] at = new int[2];
+        mArt.getLocationOnScreen(at);
+        float x = rawX - at[0];
+        float y = rawY - at[1];
+        int width = mArt.getWidth();
+        if (y < 0 || y > mArt.getHeight() || width == 0) return false;
+        int sign = x < width * 0.35f ? -1 : x > width * 0.65f ? 1 : 0;
+        if (sign == 0) return false;
+        long step = Math.max(1000, com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData.instance(mRoot.getContext()).getSeekIncrementMs());
+        long duration = mControls.duration();
+        long to = Math.max(0, mControls.position() + sign * step);
+        if (duration > 0) to = Math.min(to, duration - 500);
+        mControls.seek(to);
+        Haptics.click(mRoot);
+        mSeekTotalS = (sign == mSeekSign ? mSeekTotalS : 0) + step / 1000;
+        mSeekSign = sign;
+        showSeekLabel(sign, at, width);
+        mRoot.postDelayed(this::update, 100);
+        return true;
+    }
+
+    /** "10 seconds" on the tapped side of the cover, adding up while the taps go on. */
+    private void showSeekLabel(int sign, int[] artAt, int artWidth) {
+        if (mSeekLabel == null) {
+            float dp = mRoot.getResources().getDisplayMetrics().density;
+            mSeekLabel = new TextView(mRoot.getContext());
+            mSeekLabel.setTextColor(0xFFFFFFFF);
+            mSeekLabel.setTextSize(14);
+            mSeekLabel.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+            pill.setColor(0x73000000);
+            pill.setCornerRadius(100 * dp);
+            mSeekLabel.setBackground(pill);
+            mSeekLabel.setPadding(Math.round(14 * dp), Math.round(7 * dp), Math.round(14 * dp), Math.round(7 * dp));
+            mSeekLabel.setAlpha(0f);
+            ((ViewGroup) mRoot).addView(mSeekLabel, new android.widget.FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        int n = (int) mSeekTotalS;
+        mSeekLabel.setText((sign < 0 ? "« " : "") + mRoot.getResources().getQuantityString(R.plurals.seconds, n, String.valueOf(n))
+                + (sign > 0 ? " »" : ""));
+        mSeekLabel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        int[] root = new int[2];
+        mRoot.getLocationOnScreen(root);
+        float centreX = artAt[0] - root[0] + artWidth * (sign < 0 ? 0.18f : 0.82f);
+        float centreY = artAt[1] - root[1] + mArt.getHeight() * 0.5f;
+        mSeekLabel.setTranslationX(centreX - mSeekLabel.getMeasuredWidth() / 2f);
+        mSeekLabel.setTranslationY(centreY - mSeekLabel.getMeasuredHeight() / 2f);
+        mSeekLabel.bringToFront();
+        mSeekLabel.animate().cancel();
+        mSeekLabel.setAlpha(1f);
+        mRoot.removeCallbacks(mHideSeekLabel);
+        mRoot.postDelayed(mHideSeekLabel, 700);
     }
 
     /** The queue scrolled down: a swipe down scrolls it back, it doesn't minimize the player. */
