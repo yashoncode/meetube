@@ -184,6 +184,9 @@
     <string name="mobile_comments_sort_top_hint">Most liked first</string>
     <string name="mobile_comments_sort_newest">Newest</string>
     <string name="mobile_comments_sort_newest_hint">Includes possible spam</string>
+    <string name="mobile_comments_sort_timed">Timed</string>
+    <string name="mobile_comments_sort_timed_hint">Only comments with timestamps</string>
+    <string name="mobile_comments_none_timed">No comments with timestamps</string>
     <string name="mobile_comments_sort_description">Sort comments: %1$s</string>
     <string name="mobile_comments_close">Close comments</string>
     <string name="mobile_comments_back">Back to comments</string>

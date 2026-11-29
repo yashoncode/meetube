@@ -54,4 +54,26 @@
 
     </LinearLayout>
 
+    <LinearLayout
+        android:id="@+id/comments_sort_timed"
+        style="@style/MobileCommentsSortRow">
+
+        <ImageView
+            android:id="@+id/comments_sort_timed_check"
+            style="@style/MobileCommentsSortCheck" />
+
+        <LinearLayout style="@style/MobileCommentsSortText">
+
+            <TextView
+                style="@style/MobileCommentsSortTitle"
+                android:text="@string/mobile_comments_sort_timed" />
+
+            <TextView
+                style="@style/MobileCommentsSortHint"
+                android:text="@string/mobile_comments_sort_timed_hint" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
 </LinearLayout>

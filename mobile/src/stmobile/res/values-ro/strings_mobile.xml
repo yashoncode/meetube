@@ -91,6 +91,9 @@
     <string name="mobile_comments_sort_top_hint">Cele mai apreciate mai întâi</string>
     <string name="mobile_comments_sort_newest">Cele mai recente</string>
     <string name="mobile_comments_sort_newest_hint">Include posibil spam</string>
+    <string name="mobile_comments_sort_timed">Cu timp</string>
+    <string name="mobile_comments_sort_timed_hint">Doar comentarii cu marcaje de timp</string>
+    <string name="mobile_comments_none_timed">Niciun comentariu cu marcaje de timp</string>
     <string name="mobile_comments_sort_description">Sortează comentariile: %1$s</string>
     <string name="mobile_comments_close">Închide comentariile</string>
     <string name="mobile_comments_back">Înapoi la comentarii</string>

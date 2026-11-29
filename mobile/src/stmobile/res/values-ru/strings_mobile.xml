@@ -91,6 +91,9 @@
     <string name="mobile_comments_sort_top_hint">Сначала комментарии с большим количеством лайков</string>
     <string name="mobile_comments_sort_newest">Новые</string>
     <string name="mobile_comments_sort_newest_hint">Возможен спам</string>
+    <string name="mobile_comments_sort_timed">С таймкодами</string>
+    <string name="mobile_comments_sort_timed_hint">Только комментарии с таймкодами</string>
+    <string name="mobile_comments_none_timed">Нет комментариев с таймкодами</string>
     <string name="mobile_comments_sort_description">Сортировка комментариев: %1$s</string>
     <string name="mobile_comments_close">Закрыть комментарии</string>
     <string name="mobile_comments_back">Назад к комментариям</string>

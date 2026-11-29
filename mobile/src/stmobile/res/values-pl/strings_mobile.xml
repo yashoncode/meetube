@@ -135,6 +135,9 @@
     <string name="mobile_comments_sort_top_hint">Najczęściej polubiane najpierw</string>
     <string name="mobile_comments_sort_newest">Najnowsze</string>
     <string name="mobile_comments_sort_newest_hint">Może zawierać spam</string>
+    <string name="mobile_comments_sort_timed">Z czasem</string>
+    <string name="mobile_comments_sort_timed_hint">Tylko komentarze ze znacznikami czasu</string>
+    <string name="mobile_comments_none_timed">Brak komentarzy ze znacznikami czasu</string>
     <string name="mobile_comments_sort_description">Sortuj komentarze: %1$s</string>
     <string name="mobile_comments_close">Zamknij komentarze</string>
     <string name="mobile_comments_back">Wróć do komentarzy</string>

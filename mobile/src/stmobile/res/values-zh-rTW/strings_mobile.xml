@@ -123,6 +123,9 @@
     <string name="mobile_comments_sort_top_hint">依按讚數排序</string>
     <string name="mobile_comments_sort_newest">最新</string>
     <string name="mobile_comments_sort_newest_hint">可能包含垃圾留言</string>
+    <string name="mobile_comments_sort_timed">附時間戳記</string>
+    <string name="mobile_comments_sort_timed_hint">僅顯示含時間戳記的留言</string>
+    <string name="mobile_comments_none_timed">沒有含時間戳記的留言</string>
     <string name="mobile_comments_sort_description">留言排序：%1$s</string>
     <string name="mobile_comments_close">關閉留言</string>
     <string name="mobile_comments_back">返回留言</string>

@@ -91,6 +91,9 @@
     <string name="mobile_comments_sort_top_hint">点赞最多优先</string>
     <string name="mobile_comments_sort_newest">最新</string>
     <string name="mobile_comments_sort_newest_hint">包括可能的垃圾评论</string>
+    <string name="mobile_comments_sort_timed">带时间戳</string>
+    <string name="mobile_comments_sort_timed_hint">仅显示含时间戳的评论</string>
+    <string name="mobile_comments_none_timed">没有含时间戳的评论</string>
     <string name="mobile_comments_sort_description">评论排序：%1$s</string>
     <string name="mobile_comments_close">关闭评论</string>
     <string name="mobile_comments_back">返回评论</string>

@@ -131,6 +131,11 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         @Nullable
         final String firstKey;
         final boolean replies;
+        /** MEETUBE: the Top order kept to the comments with a timestamp in this video. */
+        final boolean timed;
+        /** Timed: the page the first-page scan asks for next, past pages with no timestamps. */
+        @Nullable
+        String scanKey;
         final List<CommentsAdapter.Entry> entries = new ArrayList<>();
         @Nullable
         String nextKey;
@@ -146,8 +151,13 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         int emptyPages;
 
         Feed(@Nullable String firstKey, boolean replies) {
+            this(firstKey, replies, false);
+        }
+
+        Feed(@Nullable String firstKey, boolean replies, boolean timed) {
             this.firstKey = firstKey;
             this.replies = replies;
+            this.timed = timed;
         }
 
         void cancel() {
@@ -206,7 +216,14 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
     private Feed mTop;
     @Nullable
     private Feed mNewest;
-    private boolean mNewestSelected;
+    @Nullable
+    private Feed mTimed;
+    private static final int SORT_TOP = 0;
+    private static final int SORT_NEWEST = 1;
+    private static final int SORT_TIMED = 2;
+    private int mSortMode = SORT_TOP;
+    /** The order showing before a switch, put back if the new one fails to load. */
+    private int mPreviousSortMode = SORT_TOP;
     /** A switch to a sort order whose first page is still loading (the list is dimmed meanwhile). */
     private boolean mSortPending;
     /** The replies page's comment and its replies; null on the list. */
@@ -523,10 +540,11 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         mCount = null;
         mTop = null;
         mNewest = null;
+        mTimed = null;
         mThread = null;
         mThreadParent = null;
         updateComposeHint();
-        mNewestSelected = false;
+        mSortMode = SORT_TOP;
         mSortPending = false;
         mCreatorHandle = null;
         if (mLayout.isOpen() && !mSuspended && mLayout.getVisibility() == View.VISIBLE) {
@@ -569,6 +587,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         // what is already loaded stays.
         if (mTop == null) {
             mTop = new Feed(topKey, false);
+            mTimed = new Feed(topKey, false, true);
         }
         if (mNewest == null && newestKey != null) {
             mNewest = new Feed(newestKey, false);
@@ -818,7 +837,10 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
 
     @Nullable
     private Feed currentFeed() {
-        return mNewestSelected && mNewest != null ? mNewest : mTop;
+        if (mSortMode == SORT_NEWEST && mNewest != null) {
+            return mNewest;
+        }
+        return mSortMode == SORT_TIMED && mTimed != null ? mTimed : mTop;
     }
 
     private boolean isShown(Feed feed) {
@@ -836,7 +858,8 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         final int generation = mGeneration;
         feed.loading = true;
         feed.failure = NO_FAILURE;
-        feed.request = mService.getCommentsObserve(feed.firstKey).subscribe(
+        String key = feed.scanKey != null ? feed.scanKey : feed.firstKey;
+        feed.request = mService.getCommentsObserve(key).subscribe(
                 group -> onFirstPage(feed, generation, group),
                 error -> onFirstPageFailed(feed, generation, error));
     }
@@ -858,7 +881,18 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
             removeIds(feed.entries, posted);
             feed.entries.addAll(0, posted);
         }
-        feed.nextKey = nextKey(group, feed.firstKey);
+        feed.nextKey = nextKey(group, feed.scanKey != null ? feed.scanKey : feed.firstKey);
+        if (feed.timed) {
+            keepTimed(feed.entries);
+            // ponytail: a fixed page budget; a video whose timestamps sit deep in the thread shows none.
+            if (feed.entries.isEmpty() && feed.nextKey != null && ++feed.emptyPages < TIMED_EMPTY_PAGES) {
+                feed.loaded = false;
+                feed.scanKey = feed.nextKey;
+                loadFirstPage(feed);
+                return;
+            }
+            feed.emptyPages = 0;
+        }
         if (!feed.replies) {
             learnCreator(feed.entries);
         }
@@ -877,7 +911,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
             return;
         }
         if (feed.entries.isEmpty() && !feed.replies) {
-            showState(R.string.mobile_comments_none, false);
+            showState(noneText(), false);
             replaceContent(mListAdapter, null, null, feed.entries, 0, CommentsAdapter.FOOTER_NONE);
             return;
         }
@@ -959,12 +993,16 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
                     feed.loading = false;
                     feed.request = null;
                     List<CommentsAdapter.Entry> more = toEntries(group, feed.replies);
+                    if (feed.timed) {
+                        keepTimed(more);
+                    }
                     feed.emptyPages = more.isEmpty() ? feed.emptyPages + 1 : 0;
                     removeIds(more, postedFor(feed));
                     forgetDeleted(more);
                     attachPostedReplies(more);
                     // A page of nothing may still carry a token; a few in a row means the end.
-                    feed.nextKey = feed.emptyPages >= 3 ? null : nextKey(group, key);
+                    feed.nextKey = feed.emptyPages >= (feed.timed ? TIMED_EMPTY_PAGES : 3)
+                            ? null : nextKey(group, key);
                     feed.entries.addAll(more);
                     if (isShown(feed)) {
                         adapterFor(feed).append(more, feed.footer());
@@ -1002,6 +1040,35 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         }
         feed.moreFailed = false;
         loadNextPage(feed);
+    }
+
+    private int noneText() {
+        return mSortMode == SORT_TIMED ? R.string.mobile_comments_none_timed : R.string.mobile_comments_none;
+    }
+
+    /** Comment pages scanned in a row without a timestamp before Timed gives up. */
+    private static final int TIMED_EMPTY_PAGES = 6;
+
+    /** Drops the comments with no timestamp into this video. */
+    private void keepTimed(List<CommentsAdapter.Entry> entries) {
+        java.util.Iterator<CommentsAdapter.Entry> it = entries.iterator();
+        while (it.hasNext()) {
+            if (!isTimed(it.next())) {
+                it.remove();
+            }
+        }
+    }
+
+    private boolean isTimed(CommentsAdapter.Entry entry) {
+        List<CommentItem.Span> spans = entry.item.getMessageSpans();
+        if (spans != null && mVideoId != null) {
+            for (CommentItem.Span span : spans) {
+                if (span.startTimeSeconds >= 0 && mVideoId.equals(span.videoId)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static List<CommentsAdapter.Entry> toEntries(@Nullable CommentGroup group, boolean replies) {
@@ -1058,6 +1125,9 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         if (mNewest != null) {
             mNewest.cancel();
         }
+        if (mTimed != null) {
+            mTimed.cancel();
+        }
         if (mThread != null) {
             mThread.cancel();
         }
@@ -1072,7 +1142,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         if (feed.loaded) {
             if (feed.entries.isEmpty()) {
                 replaceContent(mListAdapter, null, null, feed.entries, 0, CommentsAdapter.FOOTER_NONE);
-                showState(R.string.mobile_comments_none, false);
+                showState(noneText(), false);
             } else {
                 hideState();
                 replaceContent(mListAdapter, null, null, feed.entries, 0, feed.footer());
@@ -1123,7 +1193,8 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
     // ---------------------------------------------------------------------------------
 
     private void updateSortLabel() {
-        int label = mNewestSelected ? R.string.mobile_comments_sort_newest : R.string.mobile_comments_sort_top;
+        int label = mSortMode == SORT_NEWEST ? R.string.mobile_comments_sort_newest
+                : mSortMode == SORT_TIMED ? R.string.mobile_comments_sort_timed : R.string.mobile_comments_sort_top;
         mSortLabel.setText(label);
         mSort.setContentDescription(mActivity.getString(R.string.mobile_comments_sort_description,
                 mActivity.getString(label)));
@@ -1156,16 +1227,16 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         }
         View content = LayoutInflater.from(mActivity).inflate(R.layout.mobile_comments_sort_menu,
                 (ViewGroup) mLayout, false);
-        content.findViewById(R.id.comments_sort_top_check).setVisibility(mNewestSelected ? View.INVISIBLE : View.VISIBLE);
-        content.findViewById(R.id.comments_sort_newest_check).setVisibility(mNewestSelected ? View.VISIBLE : View.INVISIBLE);
-        content.findViewById(R.id.comments_sort_top).setOnClickListener(v -> {
-            dismissSortMenu(true);
-            setSort(false);
-        });
-        content.findViewById(R.id.comments_sort_newest).setOnClickListener(v -> {
-            dismissSortMenu(true);
-            setSort(true);
-        });
+        int[] rows = {R.id.comments_sort_top, R.id.comments_sort_newest, R.id.comments_sort_timed};
+        int[] checks = {R.id.comments_sort_top_check, R.id.comments_sort_newest_check, R.id.comments_sort_timed_check};
+        for (int mode = 0; mode < rows.length; mode++) {
+            final int picked = mode;
+            content.findViewById(checks[mode]).setVisibility(mSortMode == mode ? View.VISIBLE : View.INVISIBLE);
+            content.findViewById(rows[mode]).setOnClickListener(v -> {
+                dismissSortMenu(true);
+                setSort(picked);
+            });
+        }
         content.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         frostMenu(content);
 
@@ -1217,7 +1288,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         dismissCommentMenu();
         closeComposer();
         dismissDeleteDialog();
-        for (Feed feed : new Feed[] {mTop, mNewest, mThread}) {
+        for (Feed feed : new Feed[] {mTop, mNewest, mTimed, mThread}) {
             if (feed != null) {
                 for (CommentsAdapter.Entry entry : feed.entries) {
                     entry.forgetStyledText();
@@ -1260,13 +1331,14 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
                 }).start();
     }
 
-    private void setSort(boolean newest) {
-        if (newest == mNewestSelected || mSortPending || mListSwapping || (newest && mNewest == null)) {
+    private void setSort(int mode) {
+        if (mode == mSortMode || mSortPending || mListSwapping || (mode == SORT_NEWEST && mNewest == null)) {
             return;
         }
         Feed from = currentFeed();
         saveScroll();
-        mNewestSelected = newest;
+        mPreviousSortMode = mSortMode;
+        mSortMode = mode;
         updateSortLabel();
         Feed to = currentFeed();
         if (to == null) {
@@ -1318,7 +1390,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
     private void abandonSortSwitch() {
         mSortPending = false;
         mProgress.hide();
-        mNewestSelected = !mNewestSelected;
+        mSortMode = mPreviousSortMode;
         updateSortLabel();
         Feed restored = currentFeed();
         if (restored != null && mThreadParent == null) {
@@ -1900,13 +1972,15 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         if (parent == null) {
             CommentsAdapter.Entry entry = new CommentsAdapter.Entry(item, false);
             mPostedTop.add(0, entry);
-            for (Feed feed : new Feed[] {mTop, mNewest}) {
-                if (feed != null && feed.loaded) {
+            boolean timed = isTimed(entry);
+            for (Feed feed : new Feed[] {mTop, mNewest, mTimed}) {
+                if (feed != null && feed.loaded && (timed || feed != mTimed)) {
                     feed.entries.add(0, entry);
                 }
             }
             Feed shown = currentFeed();
-            if (mThreadParent == null && shown != null && shown.loaded && !mSortPending && !mListSwapping) {
+            if (mThreadParent == null && shown != null && shown.loaded && !mSortPending && !mListSwapping
+                    && (timed || shown != mTimed)) {
                 hideState();
                 mListAdapter.insertAtTop(entry);
                 mList.scrollToPosition(0);
@@ -1953,7 +2027,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
     /** The top-level entries this panel holds (both orders, what was posted, the open thread's). */
     private List<CommentsAdapter.Entry> allTopEntries() {
         List<CommentsAdapter.Entry> all = new ArrayList<>(mPostedTop);
-        for (Feed feed : new Feed[] {mTop, mNewest}) {
+        for (Feed feed : new Feed[] {mTop, mNewest, mTimed}) {
             if (feed != null) {
                 all.addAll(feed.entries);
             }
@@ -2289,7 +2363,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         }
         mPostedReplies.remove(id);
         removeId(mPostedTop, id);
-        for (Feed feed : new Feed[] {mTop, mNewest}) {
+        for (Feed feed : new Feed[] {mTop, mNewest, mTimed}) {
             if (feed != null) {
                 removeId(feed.entries, id);
             }
@@ -2297,7 +2371,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         mListAdapter.removeComment(id);
         Feed shown = currentFeed();
         if (shown != null && shown.loaded && shown.entries.isEmpty() && !mSortPending && !mListSwapping) {
-            showState(R.string.mobile_comments_none, false);
+            showState(noneText(), false);
         }
     }
 }

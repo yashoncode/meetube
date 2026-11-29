@@ -227,6 +227,9 @@
     <string name="mobile_comments_sort_top_hint">Los que más gustan primero</string>
     <string name="mobile_comments_sort_newest">Más recientes</string>
     <string name="mobile_comments_sort_newest_hint">Puede incluir spam</string>
+    <string name="mobile_comments_sort_timed">Con tiempo</string>
+    <string name="mobile_comments_sort_timed_hint">Solo comentarios con marcas de tiempo</string>
+    <string name="mobile_comments_none_timed">No hay comentarios con marcas de tiempo</string>
     <string name="mobile_comments_sort_description">Ordenar comentarios: %1$s</string>
     <string name="mobile_comments_close">Cerrar comentarios</string>
     <string name="mobile_comments_back">Volver a los comentarios</string>
