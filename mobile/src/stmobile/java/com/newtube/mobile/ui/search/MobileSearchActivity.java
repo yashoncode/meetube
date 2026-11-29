@@ -308,9 +308,20 @@ public class MobileSearchActivity extends MobileActivity
         frost.requestLayout();
     }
 
+    /** The results run under the gesture bar as on Home; the floating bar and the lists lift by it instead. */
     @Override
     protected boolean shouldInsetContentForNavigationBar() {
-        return !mNavDocked;
+        return false;
+    }
+
+    @Override
+    protected void onDrawUnderNavigationBar(int px) {
+        if (mNavDocked) {
+            return; // MEETUBE(youtube mode): the docked bar pads for it itself
+        }
+        liftBottom(findViewById(R.id.mobile_nav_glass), px, true);
+        liftBottom(findViewById(R.id.mobile_mini_player), px, true);
+        liftBottom(mGrid, px, false);
     }
 
     /**
@@ -362,9 +373,8 @@ public class MobileSearchActivity extends MobileActivity
 
     private void applyImePadding(View area, WindowInsetsCompat insets) {
         int ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
-        int bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
-        // MEETUBE(youtube mode): with the bar docked the content reaches the bottom edge, bars and all.
-        int bottom = Math.max(0, ime - (mNavDocked ? 0 : bars));
+        // The content reaches the bottom edge, bars and all (onDrawUnderNavigationBar).
+        int bottom = Math.max(0, ime);
         if (area.getPaddingBottom() != bottom) {
             area.setPadding(area.getPaddingLeft(), area.getPaddingTop(), area.getPaddingRight(), bottom);
         }
