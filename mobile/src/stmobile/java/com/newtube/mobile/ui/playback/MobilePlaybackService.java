@@ -370,6 +370,14 @@ public class MobilePlaybackService extends Service {
                 }
             }
         });
+        // vivo's lock screen music card follows the app with a media button receiver (it showed
+        // nothing for a session without one); the session activity is what tapping the card opens.
+        mMediaSession.setMediaButtonReceiver(PendingIntent.getBroadcast(this, 0,
+                new Intent(Intent.ACTION_MEDIA_BUTTON).setClass(this, MediaButtons.class),
+                PendingIntent.FLAG_IMMUTABLE));
+        if (contentIntent != null) {
+            mMediaSession.setSessionActivity(contentIntent);
+        }
         mMediaSession.setActive(true);
         mContentIntent = contentIntent;
         NowPlayingWidget.sSession = mMediaSession; // MEETUBE(widget)
@@ -699,5 +707,17 @@ public class MobilePlaybackService extends Service {
     private static String artworkUrl(Video video) {
         return ClickbaitRemover.fitThumbnail(video != null ? video.getCardImageUrl() : null,
                 ART_SIZE_PX);
+    }
+
+    /** Media keys sent to the session's receiver go to the live session; with none playing, nothing. */
+    public static class MediaButtons extends android.content.BroadcastReceiver {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            android.view.KeyEvent key = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
+            MediaSessionCompat session = NowPlayingWidget.sSession;
+            if (key != null && session != null) {
+                session.getController().dispatchMediaButtonEvent(key);
+            }
+        }
     }
 }

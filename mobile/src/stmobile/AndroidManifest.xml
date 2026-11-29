@@ -352,6 +352,14 @@
             android:name="com.newtube.mobile.ui.playback.MobilePlaybackService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        <!-- MEETUBE(lock screen): the playback session's media button receiver (vivo's lock screen card needs one). -->
+        <receiver
+            android:name="com.newtube.mobile.ui.playback.MobilePlaybackService$MediaButtons"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
         <!-- MEETUBE(widget): Quick actions (QuickActionsWidget), like the app icon's menu. -->
         <receiver
             android:name="com.newtube.mobile.ui.common.QuickActionsWidget"
