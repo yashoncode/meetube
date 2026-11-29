@@ -59,6 +59,9 @@ final class TranscriptSheet {
         final long startMs;
         final String text;
         final String time;
+        /** In the second captions language, once its batch is back; null until then or when off. */
+        @Nullable
+        String translation;
 
         Line(long startMs, String text) {
             this.startMs = startMs;
@@ -162,6 +165,10 @@ final class TranscriptSheet {
             name = name.isEmpty() ? none : none + " · " + name;
             language.setMaxLines(2);
         }
+        String second = DualCaptions.language(content.getContext());
+        if (!name.isEmpty() && !second.isEmpty()) {
+            name = name + " \u2192 " + new Locale(second).getDisplayLanguage(); // "English → Arabic"
+        }
         if (!name.isEmpty()) {
             language.setText(name);
             language.setVisibility(View.VISIBLE);
@@ -202,6 +209,21 @@ final class TranscriptSheet {
         Adapter adapter = new Adapter(lines, line -> seek.accept(line.startMs));
         list.setAdapter(adapter);
         list.setVisibility(View.VISIBLE);
+        boolean[] alive = {true};
+        translate(lines, adapter, position.getAsLong(), DualCaptions.language(content.getContext()), alive);
+
+        View copy = content.findViewById(R.id.transcript_sheet_copy);
+        copy.setVisibility(View.VISIBLE);
+        copy.setOnClickListener(v -> {
+            StringBuilder all = new StringBuilder();
+            for (Line line : lines) {
+                all.append(line.time).append("  ").append(line.text).append('\n');
+                if (line.translation != null) {
+                    all.append(line.translation).append('\n');
+                }
+            }
+            copy(v.getContext(), all.toString().trim(), R.string.mobile_transcript_copied);
+        });
 
         EditText search = content.findViewById(R.id.transcript_sheet_search);
         TextWatcher watcher = new TextWatcher() {
@@ -267,11 +289,76 @@ final class TranscriptSheet {
         };
         list.post(follow);
         return () -> {
+            alive[0] = false;
+            copy.setOnClickListener(null);
             list.removeCallbacks(follow);
             list.stopScroll();
             list.setOnTouchListener(null);
             search.removeTextChangedListener(watcher);
         };
+    }
+
+    /**
+     * MEETUBE(dual captions): every line in the second captions language too, as the player's second
+     * caption line (DualCaptions): batches from the line being said to the end, then the start.
+     */
+    private static void translate(List<Line> lines, Adapter adapter, long positionMs, String language,
+                                  boolean[] alive) {
+        if (language.isEmpty()) {
+            return;
+        }
+        int said = 0;
+        while (said + 1 < lines.size() && lines.get(said + 1).startMs <= positionMs) {
+            said++;
+        }
+        int first = said - said % DualCaptions.BATCH;
+        Handler main = new Handler(Looper.getMainLooper());
+        Lyrics.POOL.execute(() -> {
+            List<Integer> order = new ArrayList<>();
+            for (int from = first; from < lines.size(); from += DualCaptions.BATCH) {
+                order.add(from);
+            }
+            for (int from = 0; from < first; from += DualCaptions.BATCH) {
+                order.add(from);
+            }
+            for (int from : order) {
+                if (!alive[0]) {
+                    return;
+                }
+                List<String> texts = new ArrayList<>();
+                for (Line line : lines.subList(from, Math.min(lines.size(), from + DualCaptions.BATCH))) {
+                    texts.add(line.text);
+                }
+                String[] out;
+                try {
+                    out = DualCaptions.translateBatch(texts, language);
+                } catch (Exception e) {
+                    android.util.Log.w("Transcript", "translate failed: " + e);
+                    return;
+                }
+                if (out == null) {
+                    return; // the transcript already is in that language
+                }
+                main.post(() -> {
+                    if (alive[0]) {
+                        adapter.setTranslations(from, out);
+                    }
+                });
+            }
+        });
+    }
+
+    private static void copy(android.content.Context context, String text, int confirm) {
+        android.content.ClipboardManager clipboard = (android.content.ClipboardManager)
+                context.getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+        if (clipboard == null) {
+            return;
+        }
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText(context.getString(R.string.mobile_transcript), text));
+        // Android 13+ confirms a copy itself; earlier versions get ours.
+        if (android.os.Build.VERSION.SDK_INT < 33) {
+            com.newtube.mobile.ui.common.MobileSnackbar.show(context, confirm);
+        }
     }
 
     /** json3: {"events":[{"tStartMs":..,"segs":[{"utf8":".."}]}]}; a line-break event carries no words. */
@@ -329,12 +416,25 @@ final class TranscriptSheet {
             } else {
                 mShown = new ArrayList<>();
                 for (Line line : mAll) {
-                    if (line.text.toLowerCase(Locale.ROOT).contains(q)) {
+                    if (line.text.toLowerCase(Locale.ROOT).contains(q) || (line.translation != null
+                            && line.translation.toLowerCase(Locale.ROOT).contains(q))) {
                         mShown.add(line);
                     }
                 }
             }
             notifyDataSetChanged();
+        }
+
+        /** The batch from {@code from} came back translated: its rows get their second line. */
+        void setTranslations(int from, String[] out) {
+            for (int i = 0; i < out.length && from + i < mAll.size(); i++) {
+                mAll.get(from + i).translation = out[i];
+            }
+            if (mShown == mAll) {
+                notifyItemRangeChanged(from, Math.min(out.length, mAll.size() - from));
+            } else {
+                notifyDataSetChanged();
+            }
         }
 
         /** Lights the line said at {@code positionMs}; its place in the shown list, or -1. */
@@ -376,7 +476,15 @@ final class TranscriptSheet {
             holder.text.setTextColor(ContextCompat.getColor(holder.itemView.getContext(),
                     said ? R.color.mobile_color_on_surface : R.color.mobile_color_on_surface_secondary));
             holder.itemView.setSelected(said);
+            holder.translation.setText(line.translation);
+            holder.translation.setVisibility(line.translation != null ? View.VISIBLE : View.GONE);
+            holder.translation.setTextColor(holder.text.getCurrentTextColor());
             holder.itemView.setOnClickListener(v -> mOnTap.accept(line));
+            holder.itemView.setOnLongClickListener(v -> {
+                copy(v.getContext(), line.translation != null ? line.text + "\n" + line.translation : line.text,
+                        R.string.mobile_transcript_line_copied);
+                return true;
+            });
         }
 
         @Override
@@ -387,11 +495,13 @@ final class TranscriptSheet {
         static final class Holder extends RecyclerView.ViewHolder {
             final TextView time;
             final TextView text;
+            final TextView translation;
 
             Holder(View view) {
                 super(view);
                 time = view.findViewById(R.id.transcript_row_time);
                 text = view.findViewById(R.id.transcript_row_text);
+                translation = view.findViewById(R.id.transcript_row_translation);
             }
         }
     }

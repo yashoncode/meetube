@@ -8,13 +8,21 @@
     android:minHeight="216dp"
     android:orientation="vertical">
 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
     <EditText
         android:id="@+id/transcript_sheet_search"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="44dp"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="8dp"
+        android:layout_weight="1"
         android:background="@drawable/mobile_watch_pill_bg"
         android:hint="@string/mobile_transcript_search"
         android:imeOptions="actionSearch"
@@ -25,6 +33,19 @@
         android:textColor="@color/mobile_color_on_surface"
         android:textColorHint="@color/mobile_color_on_surface_secondary"
         android:textSize="15sp" />
+
+        <!-- The whole transcript to the clipboard (a line: long press it). -->
+        <ImageButton
+            android:id="@+id/transcript_sheet_copy"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/mobile_transcript_copy"
+            android:src="@drawable/ic_transcript_copy"
+            android:visibility="gone" />
+
+    </LinearLayout>
 
     <FrameLayout
         android:layout_width="match_parent"

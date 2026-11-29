@@ -95,6 +95,9 @@
     <string name="mobile_transcript_search">Pesquisar na transcrição</string>
     <string name="mobile_transcript_none">Este vídeo não tem transcrição.</string>
     <string name="mobile_transcript_failed">Não foi possível carregar a transcrição.</string>
+    <string name="mobile_transcript_copy">Copiar transcrição</string>
+    <string name="mobile_transcript_copied">Transcrição copiada</string>
+    <string name="mobile_transcript_line_copied">Linha copiada</string>
     <string name="mobile_description_details">Detalhes do vídeo</string>
     <string name="mobile_description_date">Data</string>
     <string name="mobile_player_more_videos">Mais vídeos</string>

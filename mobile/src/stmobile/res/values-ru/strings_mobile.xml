@@ -71,6 +71,9 @@
     <string name="mobile_transcript_search">Поиск по расшифровке</string>
     <string name="mobile_transcript_none">У этого видео нет расшифровки.</string>
     <string name="mobile_transcript_failed">Не удалось загрузить расшифровку.</string>
+    <string name="mobile_transcript_copy">Копировать расшифровку</string>
+    <string name="mobile_transcript_copied">Расшифровка скопирована</string>
+    <string name="mobile_transcript_line_copied">Строка скопирована</string>
     <string name="mobile_description_details">Сведения о видео</string>
     <string name="mobile_description_date">Дата</string>
     <string name="mobile_player_more_videos">Другие видео</string>

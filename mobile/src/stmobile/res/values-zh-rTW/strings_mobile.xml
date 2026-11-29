@@ -103,6 +103,9 @@
     <string name="mobile_transcript_search">搜尋轉錄稿</string>
     <string name="mobile_transcript_none">這部影片沒有轉錄稿。</string>
     <string name="mobile_transcript_failed">無法載入轉錄稿。</string>
+    <string name="mobile_transcript_copy">複製轉錄稿</string>
+    <string name="mobile_transcript_copied">已複製轉錄稿</string>
+    <string name="mobile_transcript_line_copied">已複製該行</string>
     <string name="mobile_description_details">影片詳細資料</string>
     <string name="mobile_description_date">日期</string>
     <string name="mobile_player_more_videos">更多影片</string>

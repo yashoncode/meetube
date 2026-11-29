@@ -36,7 +36,7 @@ public final class DualCaptions implements Player.Listener {
     /** A translated event is looked up a little ahead: a cue lands at its start, give or take. */
     private static final long LOOKAHEAD_MS = 250;
     /** Caption events per translation request (a few hundred words). */
-    private static final int BATCH = 40;
+    static final int BATCH = 40;
 
     private final Context mContext;
     private final Player mPlayer;
@@ -202,7 +202,7 @@ public final class DualCaptions implements Player.Listener {
      * count comes back wrong), the lines go one by one. Null when the text already is {@code language}.
      */
     @Nullable
-    private static String[] translateBatch(List<String> lines, String language) throws Exception {
+    static String[] translateBatch(List<String> lines, String language) throws Exception {
         String joined = CommentTranslator.translate(android.text.TextUtils.join("\n", lines), language);
         if (joined == null) {
             return null;

@@ -117,6 +117,9 @@
     <string name="mobile_transcript_search">Tìm trong bản chép lời</string>
     <string name="mobile_transcript_none">Video này không có bản chép lời.</string>
     <string name="mobile_transcript_failed">Không thể tải bản chép lời.</string>
+    <string name="mobile_transcript_copy">Sao chép bản chép lời</string>
+    <string name="mobile_transcript_copied">Đã sao chép bản chép lời</string>
+    <string name="mobile_transcript_line_copied">Đã sao chép dòng</string>
     <string name="mobile_description_details">Chi tiết video</string>
     <string name="mobile_description_date">Ngày đăng</string>
     <string name="mobile_player_more_videos">Video khác</string>
