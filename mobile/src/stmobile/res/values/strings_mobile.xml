@@ -819,4 +819,6 @@
     <string name="widget_quick_actions_desc">The fastest way to search and open MeeTube</string>
     <string name="widget_search_hint">Search MeeTube</string>
     <string name="widget_voice">Voice search</string>
+    <string name="mobile_settings_you_hide_email">Hide email</string>
+    <string name="mobile_settings_you_hide_email_summary">Only your name shows at the top of You</string>
 </resources>

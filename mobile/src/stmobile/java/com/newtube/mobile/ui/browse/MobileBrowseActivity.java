@@ -4320,6 +4320,15 @@ public class MobileBrowseActivity extends MobileActivity
      * You-tab account header: name + email + circular avatar when signed in (official-app
      * style), the "Sign in" entry otherwise.
      */
+    /** MEETUBE(you email): Settings > Tabs > "Hide email": the You header shows the name alone. */
+    public static boolean isYouEmailHidden(android.content.Context context) {
+        return context.getSharedPreferences("meetube_app", MODE_PRIVATE).getBoolean("you_hide_email", false);
+    }
+
+    public static void setYouEmailHidden(android.content.Context context, boolean hidden) {
+        context.getSharedPreferences("meetube_app", MODE_PRIVATE).edit().putBoolean("you_hide_email", hidden).apply();
+    }
+
     private void updateAccountRow() {
         if (mYouAccountText == null) {
             return;
@@ -4331,7 +4340,7 @@ public class MobileBrowseActivity extends MobileActivity
             mYouAccountText.setText(name != null ? name : getString(R.string.settings_accounts));
 
             String email = account.getEmail();
-            boolean showEmail = email != null && !email.equals(name);
+            boolean showEmail = email != null && !email.equals(name) && !isYouEmailHidden(this);
             mYouAccountSub.setText(showEmail ? email : null);
             mYouAccountSub.setVisibility(showEmail ? View.VISIBLE : View.GONE);
 

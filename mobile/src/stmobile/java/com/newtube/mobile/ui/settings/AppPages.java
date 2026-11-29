@@ -717,6 +717,10 @@ final class AppPages {
                 }));
         rows.add(startScreen(context)); // MEETUBE(start screen): next to the bar it opens on
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_tabs_you)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_you_hide_email),
+                context.getString(R.string.mobile_settings_you_hide_email_summary),
+                () -> com.newtube.mobile.ui.browse.MobileBrowseActivity.isYouEmailHidden(context),
+                on -> com.newtube.mobile.ui.browse.MobileBrowseActivity.setYouEmailHidden(context, on)));
         rows.add(SettingsRow.toggle(context.getString(R.string.header_history), null,
                 () -> sidebar.isSectionPinned(MediaGroup.TYPE_HISTORY),
                 on -> BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_HISTORY, on)));
