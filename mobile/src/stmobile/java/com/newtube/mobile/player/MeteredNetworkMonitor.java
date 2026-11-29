@@ -62,6 +62,8 @@ final class MeteredNetworkMonitor {
     /** Test seam for the Data Saver half, same contract. */
     @Nullable private static volatile Boolean sDataSaverTestOverride;
     private static boolean sStarted;
+    /** The network kind the player's quality was last picked for (issue #388); null before "start". */
+    @Nullable private static Boolean sQualityMetered;
 
     private MeteredNetworkMonitor() {
     }
@@ -217,6 +219,19 @@ final class MeteredNetworkMonitor {
         sKnown = true;
         if (previous != metered || first) {
             publish(event);
+        }
+        // MEETUBE(issue #388): the Wi-Fi and mobile-data qualities are read when a video opens, so
+        // moving between the two mid-video kept the old one (back on Wi-Fi it stayed at the mobile
+        // quality). Compared with the last network a quality was picked for, not with sMetered: a
+        // handover can pass through "lost" (reads unmetered) on its way from cell to Wi-Fi.
+        if (event.equals("lost") || event.equals("failed")) {
+            return;
+        }
+        boolean flipped = sQualityMetered != null && sQualityMetered != metered;
+        sQualityMetered = metered;
+        if (flipped) {
+            new android.os.Handler(android.os.Looper.getMainLooper())
+                    .post(Media3PlayerController::onNetworkKindChanged);
         }
     }
 

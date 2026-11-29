@@ -1384,6 +1384,25 @@ public class Media3PlayerController implements Player.Listener {
         return mTrackAdapter != null ? mTrackAdapter.getFormats(TrackSelectorManager.RENDERER_INDEX_SUBTITLE) : null;
     }
 
+    /** MEETUBE(issue #388): Wi-Fi <-> mobile data mid-video; on main, from MeteredNetworkMonitor. */
+    static void onNetworkKindChanged() {
+        Media3PlayerController current = sCurrent;
+        if (current == null || current.mPlayer == null) {
+            return;
+        }
+        com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData playerData =
+                com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData.instance(current.mContext);
+        // Only when the two qualities differ, and never over a pick made in the player's sheet
+        // (it holds for its video) or the error fixer's rescue.
+        if (playerData.getCellularVideoFormat() == null || playerData.getTempVideoFormat() != null
+                || playerData.getVideoVideoFormat(current.getVideoId()) != null) {
+            return;
+        }
+        FormatItem format = playerData.getFormat(FormatItem.TYPE_VIDEO);
+        NetPath.log("quality network-change video=" + current.getVideoId() + " -> " + format);
+        current.selectFormat(format);
+    }
+
     public void selectFormat(FormatItem formatItem) {
         if (formatItem != null && mTrackAdapter != null) {
             // A subtitle pick (the settings' language lands ~1 s into each short) leaves the next
