@@ -319,11 +319,11 @@ public final class HomePreview implements HomePreviewPlayer.Callback {
         mHolder = card;
         mBadgeText = card.badge().getText();
         mBadgeBg = card.badge().getBackground();
-        GradientDrawable grey = new GradientDrawable(); // not the frosted thumbnail: the video's colours would show through
-        grey.setCornerRadius(dp(6));
-        grey.setColor(0x99383838);
-        card.badge().setBackground(grey);
-        ViewGroup frame = (ViewGroup) card.thumbnailFrame();
+        // Inside what the badge's glass frosts, over the thumbnail: the pill keeps its glass and frosts
+        // the video. (It used to sit outside and swap the pill for a flat grey one, so the hidden
+        // thumbnail's colours would not show through, and that swap blinked on every start.)
+        ViewGroup frame = card.thumbnailFrame().findViewById(R.id.video_thumbnail_glass);
+        if (frame == null) frame = (ViewGroup) card.thumbnailFrame();
         frame.addView(mOverlay, 1, new FrameLayout.LayoutParams(-1, -1));
     }
 
