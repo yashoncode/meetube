@@ -723,4 +723,5 @@
     <string name="mobile_settings_notify_channels_master">Thông báo kênh</string>
     <string name="mobile_settings_notify_channels_master_summary">Tắt: không kênh nào gửi thông báo. Chuông của từng kênh vẫn giữ như bạn đã đặt</string>
     <string name="mobile_settings_notify_select_all">Chọn tất cả</string>
+    <string name="mobile_settings_widget_glass">Độ trong suốt của tiện ích</string>
 </resources>

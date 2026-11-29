@@ -72,7 +72,7 @@
     <color name="mobile_watch_fab_shadow">#FF000000</color>
     <color name="mobile_color_widget_tile">#1FFFFFFF</color>
     <!-- MEETUBE(widget): glass on the wallpaper; launchers give widgets no blur, so a tint and a light rim. -->
-    <color name="widget_glass_top">#802C2C34</color>
-    <color name="widget_glass_bottom">#A0121216</color>
-    <color name="widget_glass_stroke">#38FFFFFF</color>
+    <color name="widget_glass_top">#CC2C2C34</color>
+    <color name="widget_glass_bottom">#FF121216</color>
+    <color name="widget_glass_stroke">#59FFFFFF</color>
 </resources>

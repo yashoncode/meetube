@@ -13,6 +13,7 @@ public class QuickActionsWidget extends AppWidgetProvider {
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_quick_actions);
         views.setImageViewResource(R.id.widget_logo, AppIcon.mark(context));
+        WidgetGlass.apply(context, views);
         views.setOnClickPendingIntent(R.id.widget_search, AppShortcuts.open(context, AppShortcuts.SEARCH));
         views.setOnClickPendingIntent(R.id.widget_voice, AppShortcuts.open(context, AppShortcuts.VOICE));
         views.setOnClickPendingIntent(R.id.widget_home, AppShortcuts.open(context, AppShortcuts.HOME));

@@ -31,6 +31,8 @@ public class NowPlayingWidget extends AppWidgetProvider {
     @Nullable
     static MediaSessionCompat sSession;
     private static boolean sPlaying;
+    @Nullable
+    private static PendingIntent sOpen;
     /** The last state pushed: the session syncs on every player event, the widget only on a change. */
     @Nullable
     private static Object[] sShown;
@@ -39,6 +41,14 @@ public class NowPlayingWidget extends AppWidgetProvider {
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         if (sSession == null) idle(context); // a widget just placed, or the app was gone
         else sShown = null; // the next sync redraws it
+    }
+
+    /** Redraws the widget as it is (the glass changed), playing or not. */
+    public static void refresh(Context context) {
+        Object[] shown = sShown;
+        sShown = null;
+        if (shown == null || shown.length == 1) idle(context);
+        else show(context, (String) shown[0], (String) shown[1], (Bitmap) shown[2], (Boolean) shown[3], sOpen);
     }
 
     @Override
@@ -62,6 +72,7 @@ public class NowPlayingWidget extends AppWidgetProvider {
     static void show(Context context, String title, @Nullable String author, @Nullable Bitmap art,
                      boolean playing, @Nullable PendingIntent open) {
         sPlaying = playing;
+        sOpen = open;
         Object[] state = {title, author, art, playing};
         if (java.util.Arrays.equals(state, sShown) || !hasWidgets(context)) return;
         sShown = state;
@@ -104,6 +115,7 @@ public class NowPlayingWidget extends AppWidgetProvider {
     }
 
     private static void push(Context context, RemoteViews views) {
+        com.newtube.mobile.ui.common.WidgetGlass.apply(context, views);
         AppWidgetManager.getInstance(context).updateAppWidget(new ComponentName(context, NowPlayingWidget.class), views);
     }
 

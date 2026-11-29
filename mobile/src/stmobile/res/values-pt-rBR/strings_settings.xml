@@ -615,4 +615,5 @@
     <string name="mobile_settings_notify_channels_master">Notificações dos canais</string>
     <string name="mobile_settings_notify_channels_master_summary">Desativado: nenhum canal notifica você. O sino de cada canal fica como você deixou</string>
     <string name="mobile_settings_notify_select_all">Selecionar tudo</string>
+    <string name="mobile_settings_widget_glass">Transparência do widget</string>
 </resources>

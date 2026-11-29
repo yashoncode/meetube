@@ -714,4 +714,5 @@
     <string name="mobile_settings_notify_channels_master">Уведомления от каналов</string>
     <string name="mobile_settings_notify_channels_master_summary">Выключено: ни один канал не присылает уведомления. Колокольчик каждого канала остаётся как был</string>
     <string name="mobile_settings_notify_select_all">Выбрать все</string>
+    <string name="mobile_settings_widget_glass">Прозрачность виджета</string>
 </resources>

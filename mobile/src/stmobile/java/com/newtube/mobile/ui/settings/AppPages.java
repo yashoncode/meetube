@@ -212,6 +212,8 @@ final class AppPages {
                 .bind(() -> com.newtube.mobile.ui.common.AccentCard.style(context),
                         style -> com.newtube.mobile.ui.common.AccentCard.setStyle(context, style)));
 
+        rows.add(widgetGlass(context));
+
         // MEETUBE(launch): the animation played as the app opens.
         rows.add(Tiles.of(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_launch_animation))
                 .option(context.getString(R.string.mobile_launch_glass_tile), context.getString(R.string.mobile_launch_glass_tile_desc), R.drawable.avd_splash_glass, com.newtube.mobile.ui.common.LaunchSplash.GLASS_TILE)
@@ -235,6 +237,69 @@ final class AppPages {
                 88, Tiles.YOU_GLOW_ACCENT, Tiles.YOU_GLOW_RGB));
 
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_customize_theme), rows);
+    }
+
+    /** MEETUBE(widget): how see-through the home screen widgets are, 0% clear to 100% solid. */
+    private static SettingsRow widgetGlass(Context context) {
+        String title = context.getString(R.string.mobile_settings_widget_glass);
+        return SettingsRow.custom(title, (parent, page) -> {
+            android.widget.LinearLayout root = Tiles.column(parent.getContext());
+            android.widget.TextView summary = Tiles.heading(root, title);
+            summary.setVisibility(android.view.View.VISIBLE);
+            com.newtube.mobile.ui.common.GlassSlider slider = new com.newtube.mobile.ui.common.GlassSlider(parent.getContext());
+            slider.setMax(100);
+            slider.setProgress(com.newtube.mobile.ui.common.WidgetGlass.opacity(context));
+            slider.setContentDescription(title);
+            // The real Quick actions widget on a wallpaper-like backdrop, its glass following the slider.
+            Context ui = parent.getContext();
+            float dp = ui.getResources().getDisplayMetrics().density;
+            android.widget.FrameLayout preview = new android.widget.FrameLayout(ui);
+            android.graphics.drawable.GradientDrawable wallpaper = new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                    new int[] {0xFF0B2A5B, 0xFF2F6FB5, 0xFF8FC3E8, 0xFFE07A5F});
+            wallpaper.setCornerRadius(20 * dp);
+            preview.setBackground(wallpaper);
+            preview.setClipToOutline(true);
+            int pad = Math.round(14 * dp);
+            preview.setPadding(pad, pad, pad, pad);
+            android.view.View widget = android.view.LayoutInflater.from(ui).inflate(R.layout.widget_quick_actions, preview, false);
+            ((android.widget.ImageView) widget.findViewById(R.id.widget_logo))
+                    .setImageResource(com.newtube.mobile.ui.common.AppIcon.mark(context));
+            android.widget.ImageView glass = widget.findViewById(R.id.widget_glass);
+            preview.addView(widget, new android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, Math.round(140 * dp)));
+            android.widget.LinearLayout.LayoutParams previewParams = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            previewParams.topMargin = Math.round(8 * dp);
+            previewParams.bottomMargin = Math.round(4 * dp);
+            root.addView(preview, previewParams);
+            root.addView(slider, new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+            glass.setImageAlpha(Math.round(slider.getProgress() * 2.55f));
+            // Shown as transparency: 100% opacity reads 0%.
+            Runnable show = () -> summary.setText(String.format(Locale.US, "%d%%", 100 - slider.getProgress()));
+            show.run();
+            slider.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(android.widget.SeekBar s, int progress, boolean fromUser) {
+                    if (fromUser) {
+                        if (progress % 5 == 0) com.newtube.mobile.ui.common.Haptics.tick(s);
+                        show.run();
+                        glass.setImageAlpha(Math.round(progress * 2.55f));
+                    }
+                }
+
+                @Override
+                public void onStartTrackingTouch(android.widget.SeekBar s) {
+                }
+
+                @Override
+                public void onStopTrackingTouch(android.widget.SeekBar s) {
+                    com.newtube.mobile.ui.common.WidgetGlass.setOpacity(context, s.getProgress());
+                }
+            });
+            return root;
+        });
     }
 
     /** Customize > Home and video lists: how Home and every list of videos is laid out. */

@@ -757,4 +757,5 @@
     <string name="discord_note">While something plays, your Discord status shows its title, the channel or artist and the time. It goes away when you pause.</string>
     <string name="discord_button_watch">Watch on YouTube</string>
     <string name="discord_button_listen">Listen on YouTube Music</string>
+    <string name="mobile_settings_widget_glass">Widget transparency</string>
 </resources>
