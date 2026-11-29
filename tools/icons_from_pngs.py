@@ -10,7 +10,7 @@ The themed-icon (monochrome) layer still comes from tools/render_icon.py.
 import pathlib
 import sys
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RES = ROOT / "mobile" / "src" / "stmobile" / "res"
@@ -57,6 +57,28 @@ def drop_checkerboard(img):
     return img
 
 
+def unsquash(img, ratio=1.18):
+    """Default's heart came out flat (1.28 wide per tall): stretch it to the other hearts' ratio,
+    and put the play triangle back unstretched (the heart is one flat red, so no seam shows)."""
+    w, h = img.size
+    tall = round(w / ratio)
+    if tall <= h:
+        return img
+    r, g, b, _ = img.split()
+    white = ImageChops.multiply(ImageChops.multiply(*(c.point(lambda v: 255 if v > 200 else 0)
+                                                       for c in (r, g))), b.point(lambda v: 255 if v > 200 else 0))
+    x0, y0, x1, y1 = white.getbbox()
+    pad = max(2, w // 60)
+    tri = img.crop((x0 - pad, y0 - pad, x1 + pad, y1 + pad))
+    out = img.resize((w, tall), Image.LANCZOS)
+    k = tall / h  # paint the stretched triangle over with the heart's red, then the true one on top
+    ImageDraw.Draw(out).rectangle((x0 - pad, round(y0 * k) - pad, x1 + pad, round(y1 * k) + pad),
+                                  fill=img.getpixel((x0 - pad, (y0 + y1) // 2)))
+    cy = round((y0 + y1) / 2 * k)
+    out.paste(tri, (x0 - pad, cy - tri.size[1] // 2))
+    return out
+
+
 def square(img, px, fill):
     """img centred in a transparent px square, scaled so its longer side is fill * px."""
     scale = fill * px / max(img.size)
@@ -70,6 +92,8 @@ def main(src):
     out = RES / "drawable-nodpi"
     for file, name, legacy, fill in ICONS:
         shape = load(src / file)
+        if name == "default":
+            shape = unsquash(shape)
         square(shape, LAYER, fill).save(out / f"ic_launcher_{name}.png", optimize=True)
         square(shape, 192, 1.0).save(out / f"ic_meetube_mark_{name}.png", optimize=True)
         for density, px in DENSITIES.items():
