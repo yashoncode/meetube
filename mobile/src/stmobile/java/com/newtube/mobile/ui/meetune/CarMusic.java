@@ -26,6 +26,8 @@ public final class CarMusic {
     public static final String MIXED_FOR_YOU = "FEmusic_mixed_for_you";
     /** The songs whole in the player's cache: they play with no network. */
     public static final String CACHED = MeeTune.CACHED;
+    /** The music files already on the phone (MeeTune's Phone music, issue #383). */
+    public static final String LOCAL = MeeTuneLocal.PAGE;
 
     public static final class Row {
         @NonNull public final String title;
@@ -74,6 +76,9 @@ public final class CarMusic {
         if (CACHED.equals(browseId)) {
             return rows(MeeTuneSongCache.songs(context));
         }
+        if (LOCAL.equals(browseId)) {
+            return rows(MeeTuneLocal.songs(context));
+        }
         return rows(MusicApi.browse(context, browseId, params));
     }
 
@@ -90,6 +95,7 @@ public final class CarMusic {
     /** Where a song whole in the player's cache plays from with no network, or null. */
     @Nullable
     public static String cachedUri(@NonNull Context context, @NonNull String videoId) {
+        if (MeeTuneLocal.is(videoId)) return MeeTuneLocal.uri(videoId); // a song on the phone
         return MeeTuneSongCache.cachedUri(context, videoId);
     }
 
@@ -103,12 +109,18 @@ public final class CarMusic {
     @NonNull
     public static List<Row> radio(@NonNull Context context, @NonNull String videoId) throws Exception {
         List<Row> rows = new ArrayList<>();
+        if (MeeTuneLocal.is(videoId)) return rows; // a song on the phone has no YouTube Music radio
         for (MusicApi.Item item : MusicApi.radio(context, videoId, "RDAMVM" + videoId)) {
             if (!videoId.equals(item.videoId)) {
                 rows.add(new Row(item, null));
             }
         }
         return rows;
+    }
+
+    /** Whether the phone's music can be read (the permission is asked on the phone, in MeeTune). */
+    public static boolean phoneMusicAllowed(@NonNull Context context) {
+        return MeeTuneLocal.allowed(context);
     }
 
     public static boolean signedIn(@NonNull Context context) {

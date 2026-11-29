@@ -534,6 +534,11 @@ public final class CarMediaService extends MediaLibraryService {
             rows.add(folder(page(CarMusic.CACHED, null), getString(R.string.meetune_cached),
                     getString(R.string.meetune_cached_summary),
                     CarArtProvider.tile(this, "ic_settings_storage", 0xFF1FC98E, 0xFF0B6E5A), null));
+            if (CarMusic.phoneMusicAllowed(this)) {
+                rows.add(folder(page(CarMusic.LOCAL, null), getString(R.string.meetune_local),
+                        getString(R.string.meetune_local_summary),
+                        CarArtProvider.tile(this, "ic_menu_folder", 0xFFFF9F2D, 0xFFB0480F), null));
+            }
             if (account) {
                 rows.add(folder(page(CarMusic.HISTORY, null), getString(R.string.meetune_history), null,
                         CarArtProvider.tile(this, "ic_meetune_history", 0xFF9B5CFF, 0xFF4316A0), null));
@@ -912,7 +917,8 @@ public final class CarMediaService extends MediaLibraryService {
     /** The car reads art only from a content URI, never a web link or a file of this app. */
     @Nullable
     private Uri art(@Nullable String url) {
-        return url != null && url.startsWith("https://") ? CarArtProvider.uri(this, url) : null;
+        return url != null && (url.startsWith("https://") || CarArtProvider.isAlbumArt(url))
+                ? CarArtProvider.uri(this, url) : null;
     }
 
     /** The web link a row's art was made from (see {@link #art}), for MeeTune's History. */

@@ -54,7 +54,13 @@ public final class CarArtProvider extends ContentProvider {
                 .appendPath(Integer.toHexString(from) + "-" + Integer.toHexString(to)).build();
     }
 
+    /** A cover of a song on the phone (MeeTune's Phone music): MediaStore's album art, which the car cannot read itself. */
+    public static boolean isAlbumArt(@Nullable String url) {
+        return url != null && url.startsWith("content://media/external/audio/albumart/");
+    }
+
     private static boolean allowed(@Nullable Uri url) {
+        if (url != null && isAlbumArt(url.toString())) return true;
         String host = url != null ? url.getHost() : null;
         return url != null && "https".equals(url.getScheme()) && host != null
                 && (host.endsWith(".googleusercontent.com") || host.endsWith(".ytimg.com") || host.endsWith(".ggpht.com"));
@@ -82,16 +88,21 @@ public final class CarArtProvider extends ContentProvider {
             File part = new File(dir, file.getName() + ".part");
             try {
                 dir.mkdirs();
-                HttpURLConnection http = (HttpURLConnection) new URL(url).openConnection();
-                http.setConnectTimeout(10_000);
-                http.setReadTimeout(10_000);
-                try (InputStream in = http.getInputStream(); OutputStream out = new FileOutputStream(part)) {
+                HttpURLConnection http = isAlbumArt(url) ? null : (HttpURLConnection) new URL(url).openConnection();
+                if (http != null) {
+                    http.setConnectTimeout(10_000);
+                    http.setReadTimeout(10_000);
+                }
+                try (InputStream in = http != null ? http.getInputStream()
+                        : getContext().getContentResolver().openInputStream(Uri.parse(url));
+                     OutputStream out = new FileOutputStream(part)) {
+                    if (in == null) throw new FileNotFoundException("no album art: " + url);
                     byte[] buffer = new byte[16 * 1024];
                     for (int n; (n = in.read(buffer)) > 0; ) {
                         out.write(buffer, 0, n);
                     }
                 } finally {
-                    http.disconnect();
+                    if (http != null) http.disconnect();
                 }
                 round(part);
                 if (!part.renameTo(file)) {
