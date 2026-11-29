@@ -361,4 +361,6 @@
     <string name="meetune_downloads_resumed">Đã tiếp tục %1$d lượt tải</string>
     <string name="meetune_downloads_cancelled">Đã hủy %1$d lượt tải</string>
     <string name="meetune_downloads_none_coming">Không có gì đang tải</string>
+    <string name="meetune_local">Nhạc trên điện thoại</string>
+    <string name="meetune_local_summary">Tệp nhạc của bạn</string>
 </resources>

@@ -50,7 +50,7 @@ public final class MeeTuneSongCache {
 
     /** Fetch {@code videoId} in {@code formatId}'s format ("251", "251-drc"; null: the best Opus). */
     public static void fetch(Context context, String videoId, @Nullable String formatId) {
-        if (videoId == null || videoId.equals(sTarget)) return;
+        if (videoId == null || MeeTuneLocal.is(videoId) || videoId.equals(sTarget)) return;
         Context app = context.getApplicationContext();
         if (SabrSourcePreference.isPreferred(app)) return; // SABR reads no DASH links: nothing to match
         if (DownloadsBridge.instance(app).localSongUri(videoId) != null) return; // plays from its file
@@ -105,7 +105,7 @@ public final class MeeTuneSongCache {
 
     /** The playing song: noted as cached (the player fills the cache as it plays). */
     public static void remember(Context context, String videoId, @Nullable String formatId) {
-        if (videoId == null || videoId.equals(sRemembered)) return;
+        if (videoId == null || MeeTuneLocal.is(videoId) || videoId.equals(sRemembered)) return;
         Context app = context.getApplicationContext();
         if (SabrSourcePreference.isPreferred(app)) return;
         if (DownloadsBridge.instance(app).localSongUri(videoId) != null) return; // Downloads has it

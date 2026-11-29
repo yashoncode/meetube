@@ -106,6 +106,8 @@
     <string name="meetune_meetube_hint">Нажмите на значок, чтобы перейти в MeeTube</string>
     <string name="meetune_cached">Песни в кеше</string>
     <string name="meetune_cached_summary">Воспроизведение без сети</string>
+    <string name="meetune_local">Музыка на телефоне</string>
+    <string name="meetune_local_summary">Ваши музыкальные файлы</string>
     <string name="meetune_storage_songs">Песни MeeTune (в кеше)</string>
     <plurals name="meetune_storage_songs_value">
         <item quantity="one">%1$s · %2$d песня</item>

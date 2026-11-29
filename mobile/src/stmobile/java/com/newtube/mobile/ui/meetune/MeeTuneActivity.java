@@ -580,6 +580,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             if (pushed && MeeTune.CACHED.equals(page.browseId)) {
                 return MeeTuneAdapter.rows(MeeTuneSongCache.songs(this), true, false);
             }
+            if (pushed && MeeTuneLocal.PAGE.equals(page.browseId)) {
+                return MeeTuneAdapter.rows(MeeTuneLocal.songs(this), true, false);
+            }
             if (pushed) {
                 return MeeTuneAdapter.rows(MusicApi.browse(this, page.browseId, page.params), true, false);
             }
@@ -648,11 +651,18 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         cached.browseId = MeeTune.CACHED;
         cached.icon = R.drawable.ic_settings_storage;
         cached.subtitle = getString(R.string.meetune_cached_summary);
+        MusicApi.Item local = new MusicApi.Item(); // the music files already on the phone (issue #383)
+        local.kind = MusicApi.CARD;
+        local.title = getString(R.string.meetune_local);
+        local.browseId = MeeTuneLocal.PAGE;
+        local.icon = R.drawable.ic_menu_folder;
+        local.subtitle = getString(R.string.meetune_local_summary);
         MusicApi.Shelf liked = null; // YouTube Music lists its own Liked Music now: no second one
         for (MusicApi.Shelf shelf : shelves) {
             for (MusicApi.Item item : shelf.items) if ("VLLM".equals(item.browseId)) liked = shelf;
         }
         if (liked != null) { // Downloads and History first in Liked Music's row, cards like it
+            liked.items.add(0, local);
             liked.items.add(0, cached);
             liked.items.add(0, history);
             liked.items.add(0, downloads);
@@ -662,6 +672,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         top.items.add(downloads);
         top.items.add(history);
         top.items.add(cached);
+        top.items.add(local);
         if (account) {
             MusicApi.Item item = new MusicApi.Item();
             item.kind = MusicApi.CARD;
@@ -1462,6 +1473,19 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         brand.requestLayout();
     }
 
+    /** The Phone music card tapped while the storage permission was asked. */
+    @Nullable
+    private MusicApi.Item mAskedLocal;
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode != MeeTuneLocal.REQUEST || mAskedLocal == null) return;
+        MusicApi.Item card = mAskedLocal;
+        open(card, java.util.Collections.emptyList());
+        mAskedLocal = null;
+    }
+
     // ----------------------------------------------------------------------------- MeeTuneAdapter.Host
 
     @Override
@@ -1479,7 +1503,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             if (tapped != null) com.newtube.mobile.ui.playback.PlayerTransitionBridge.prepare(tapped.findViewById(R.id.meetune_art));
             MeeTune.play(this, item);
             Page here = current();
-            if (MeeTune.CACHED.equals(here.browseId) && here.rows != null) { // the cached songs after it play on
+            if ((MeeTune.CACHED.equals(here.browseId) || MeeTuneLocal.PAGE.equals(here.browseId)) && here.rows != null) { // the cached songs after it play on
                 boolean after = false;
                 for (MeeTuneAdapter.Row row : here.rows) {
                     if (row.shelf == null) continue;
@@ -1496,11 +1520,17 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             MeeTuneLibrary.askName(this, null, name -> MeeTuneLibrary.create(this, name));
             return;
         }
+        if (MeeTuneLocal.PAGE.equals(item.browseId) && !MeeTuneLocal.allowed(this) && mAskedLocal == null) {
+            mAskedLocal = item; // the page opens once the answer is in (empty if refused)
+            requestPermissions(new String[]{MeeTuneLocal.permission()}, MeeTuneLocal.REQUEST);
+            return;
+        }
         Page page = new Page(mTab);
         page.browseId = item.browseId;
         page.params = item.params;
         page.title = item.kind == MusicApi.MOOD || MeeTune.DOWNLOADS.equals(item.browseId)
-                || MeeTune.CACHED.equals(item.browseId) || MeeTuneLibrary.isPlaylist(item.browseId)
+                || MeeTune.CACHED.equals(item.browseId) || MeeTuneLocal.PAGE.equals(item.browseId)
+                || MeeTuneLibrary.isPlaylist(item.browseId)
                 || MeeTune.HISTORY.equals(item.browseId) ? item.title : null;
         page.art = item.kind == MusicApi.MOOD ? null : item.art;
         push(page);

@@ -53,6 +53,8 @@
     <string name="meetune_meetube_hint">Tap the icon to switch to MeeTube</string>
     <string name="meetune_cached">Cached songs</string>
     <string name="meetune_cached_summary">Play with no network</string>
+    <string name="meetune_local">Phone music</string>
+    <string name="meetune_local_summary">Your own music files</string>
     <string name="meetune_storage_songs">MeeTune songs (in cache)</string>
     <plurals name="meetune_storage_songs_value">
         <item quantity="one">%1$s · %2$d song</item>

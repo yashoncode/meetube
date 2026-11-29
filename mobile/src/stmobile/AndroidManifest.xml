@@ -47,6 +47,8 @@
          primitives, which only the Vibrator plays - View.performHapticFeedback has no way to ask
          for them. Normal, auto-granted permission. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- MeeTune's Phone music (issue #383): the songs already on the phone. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <!-- MEETUBE(tv install): finding and reaching the TV on the Wi-Fi (asked for on Android 17+). -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 

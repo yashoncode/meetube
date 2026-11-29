@@ -411,6 +411,10 @@ public final class MeeTune {
 
     /** A song downloaded on this phone plays from its file: offline too, and with no data used. */
     private static void offline(Context context, Video video) {
+        if (MeeTuneLocal.is(video.videoId)) { // a song on the phone (Library's Phone music)
+            video.localUri = MeeTuneLocal.uri(video.videoId);
+            return;
+        }
         video.localUri = com.newtube.mobile.downloads.DownloadsBridge.instance(context).localSongUri(video.videoId);
         // Else a song whole in the cache (Library's Cached songs) plays from it: no network needed.
         if (video.localUri == null) video.localUri = MeeTuneSongCache.cachedUri(context, video.videoId);
@@ -504,6 +508,7 @@ public final class MeeTune {
         if (video == null || video.videoId == null) return;
         String id = video.videoId;
         played(id);
+        if (MeeTuneLocal.is(id)) return; // a song on the phone has no YouTube Music radio
         MusicApi.Item known = ITEMS.get(id);
         boolean knowsSong = known != null && known.albumId != null && known.artistId != null;
         // A new queue only when this one runs out: another fetched mid-queue (for a song's album) is
@@ -580,7 +585,8 @@ public final class MeeTune {
         video.title = item.title;
         video.author = artist(item.subtitle);
         video.cardImageUrl = item.art;
-        video.playlistId = item.playlistId != null ? item.playlistId : "RDAMVM" + item.videoId;
+        video.playlistId = item.playlistId != null ? item.playlistId
+                : MeeTuneLocal.is(item.videoId) ? null : "RDAMVM" + item.videoId;
         return video;
     }
 
