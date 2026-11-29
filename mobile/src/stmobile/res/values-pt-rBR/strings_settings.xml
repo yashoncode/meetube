@@ -358,6 +358,8 @@
     <string name="mobile_settings_caption_style">Estilo</string>
     <string name="mobile_settings_caption_size">Tamanho</string>
     <string name="mobile_settings_caption_position">Distância da parte de baixo</string>
+    <string name="mobile_settings_caption_second">Segundo idioma das legendas</string>
+    <string name="mobile_settings_caption_second_off">Desativado</string>
     <string name="mobile_settings_caption_per_channel">Lembrar legendas por canal</string>
     <string name="mobile_settings_caption_per_channel_summary">As legendas que você ativar voltam só para esse canal. Desligado: o último idioma de legenda que você usou vale para todos os vídeos</string>
     <string name="mobile_settings_caption_system">Configurações de legenda do Android</string>

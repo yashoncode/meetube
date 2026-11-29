@@ -425,6 +425,8 @@
     <string name="mobile_settings_caption_style">Kiểu dáng</string>
     <string name="mobile_settings_caption_size">Kích thước</string>
     <string name="mobile_settings_caption_position">Khoảng cách từ cạnh dưới</string>
+    <string name="mobile_settings_caption_second">Ngôn ngữ phụ đề thứ hai</string>
+    <string name="mobile_settings_caption_second_off">Tắt</string>
     <string name="mobile_settings_caption_per_channel">Nhớ phụ đề theo từng kênh</string>
     <string name="mobile_settings_caption_per_channel_summary">Phụ đề bạn bật chỉ tự hiện lại trên kênh đó. Khi tắt: ngôn ngữ phụ đề gần nhất sẽ áp dụng cho mọi video</string>
     <string name="mobile_settings_caption_system">Cài đặt phụ đề của Android</string>

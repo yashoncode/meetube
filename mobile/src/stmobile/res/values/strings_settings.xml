@@ -428,6 +428,8 @@
     <string name="mobile_settings_caption_style">Style</string>
     <string name="mobile_settings_caption_size">Size</string>
     <string name="mobile_settings_caption_position">Distance from the bottom</string>
+    <string name="mobile_settings_caption_second">Second caption language</string>
+    <string name="mobile_settings_caption_second_off">Off</string>
     <string name="mobile_settings_caption_per_channel">Remember captions per channel</string>
     <string name="mobile_settings_caption_per_channel_summary">Captions you turn on come back for that channel only. Off: your last caption language follows you to every video</string>
     <string name="mobile_settings_caption_system">Android caption settings</string>

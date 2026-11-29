@@ -364,6 +364,8 @@
     <string name="mobile_settings_caption_style">Styl</string>
     <string name="mobile_settings_caption_size">Rozmiar</string>
     <string name="mobile_settings_caption_position">Odległość od dołu</string>
+    <string name="mobile_settings_caption_second">Drugi język napisów</string>
+    <string name="mobile_settings_caption_second_off">Wyłączone</string>
     <string name="mobile_settings_caption_per_channel">Zapamiętuj napisy dla kanału</string>
     <string name="mobile_settings_caption_per_channel_summary">Włączone napisy wracają tylko na tym kanale. Wyłączone: ostatni język napisów obowiązuje we wszystkich filmach</string>
     <string name="mobile_settings_caption_system">Ustawienia napisów Androida</string>

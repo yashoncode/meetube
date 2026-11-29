@@ -38,6 +38,9 @@ public class Media3SubtitleManager implements Player.Listener, OnDataChange {
     private final Context mContext;
     private final PlayerData mPlayerData;
     private CharSequence mSubsBuffer;
+    /** MEETUBE(dual captions): the line said now in the second caption language, or null. */
+    @androidx.annotation.Nullable
+    private java.util.function.Supplier<CharSequence> mSecondLine;
 
     public Media3SubtitleManager(SubtitleView subtitleView) {
         mContext = subtitleView.getContext();
@@ -57,6 +60,10 @@ public class Media3SubtitleManager implements Player.Listener, OnDataChange {
         if (mSubtitleView != null) {
             mSubtitleView.setCues(forceCenterAlignment(cueGroup.cues));
         }
+    }
+
+    public void setSecondLine(@androidx.annotation.Nullable java.util.function.Supplier<CharSequence> secondLine) {
+        mSecondLine = secondLine;
     }
 
     public void show(boolean show) {
@@ -104,10 +111,32 @@ public class Media3SubtitleManager implements Player.Listener, OnDataChange {
             }
         }
 
+        CharSequence second = lines.length() > 0 && mSecondLine != null ? mSecondLine.get() : null;
+        if (!TextUtils.isEmpty(second) && !TextUtils.equals(second.toString().trim(), lines.toString().trim())) {
+            // Smaller and a little faded under the original, so the eye reads the original first.
+            int start = lines.length() + 1;
+            lines.append("\n").append(second);
+            lines.setSpan(new android.text.style.RelativeSizeSpan(0.8f), start, lines.length(),
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            lines.setSpan(new android.text.style.ForegroundColorSpan(0xD9FFFFFF & secondColor()), start, lines.length(),
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
         if (lines.length() > 0) {
             result.add(new Cue.Builder().setText(lines).build()); // sub centered by default
         }
         return result;
+    }
+
+    /** The caption text colour, so the second line keeps the user's colour, a little faded. */
+    private int secondColor() {
+        SubtitleStyle style = mPlayerData.getSubtitleStyle();
+        if (style.isSystem() && VERSION.SDK_INT >= 19) {
+            CaptioningManager manager = (CaptioningManager) mContext.getSystemService(Context.CAPTIONING_SERVICE);
+            if (manager != null) {
+                return manager.getUserStyle().foregroundColor;
+            }
+        }
+        return style.isSystem() ? Color.WHITE : ContextCompat.getColor(mContext, style.subsColorResId);
     }
 
     private static void addLine(SpannableStringBuilder lines, CharSequence text) {

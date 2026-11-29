@@ -299,6 +299,8 @@ public class MobilePlaybackActivity extends MobileActivity
     // manager applies the user's stored SubtitleStyle to the PlayerView's built-in SubtitleView;
     // the debug manager drives the "stats for nerds" overlay. Created lazily once the player exists.
     private Media3SubtitleManager mSubtitleManager;
+    @Nullable
+    private DualCaptions mDualCaptions;
     private Media3DebugInfoManager mDebugInfoManager;
 
     // Watch page (portrait content column under the video).
@@ -2425,6 +2427,10 @@ public class MobilePlaybackActivity extends MobileActivity
             mDebugInfoManager = null;
         }
         mSubtitleManager = null;
+        if (mDualCaptions != null) {
+            mPlayer.removeListener(mDualCaptions);
+            mDualCaptions = null;
+        }
 
         // Detach the player from the media session/notification BEFORE releasing it, so the service
         // never references a released player. The service (and any audio) stops here on real finish.
@@ -10250,6 +10256,11 @@ public class MobilePlaybackActivity extends MobileActivity
         }
 
         mSubtitleManager = new Media3SubtitleManager(subtitleView);
+        // MEETUBE(dual captions): before the manager, so a new track's lines are asked for first.
+        mDualCaptions = new DualCaptions(this, mPlayer);
+        mDualCaptions.setTracks(mCaptionInfo != null ? mCaptionInfo.getSubtitles() : null);
+        mPlayer.addListener(mDualCaptions);
+        mSubtitleManager.setSecondLine(mDualCaptions::currentText);
         mPlayer.addListener(mSubtitleManager);
     }
 
@@ -13489,6 +13500,9 @@ public class MobilePlaybackActivity extends MobileActivity
     @Override
     public void openSabr(MediaItemFormatInfo formatInfo) {
         mCaptionInfo = formatInfo; // MEETUBE(transcript)
+        if (mDualCaptions != null) {
+            mDualCaptions.setTracks(formatInfo.getSubtitles());
+        }
         mExoPlayerController.openSabr(formatInfo);
     }
 
@@ -13505,6 +13519,9 @@ public class MobilePlaybackActivity extends MobileActivity
     @Override
     public void openDash(MediaItemFormatInfo formatInfo) {
         mCaptionInfo = formatInfo; // MEETUBE(transcript)
+        if (mDualCaptions != null) {
+            mDualCaptions.setTracks(formatInfo.getSubtitles());
+        }
         mExoPlayerController.openDash(formatInfo);
     }
 

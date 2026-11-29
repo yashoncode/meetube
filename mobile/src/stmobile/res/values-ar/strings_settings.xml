@@ -299,6 +299,8 @@
     <string name="mobile_settings_caption_style">النمط</string>
     <string name="mobile_settings_caption_size">الحجم</string>
     <string name="mobile_settings_caption_position">المسافة من أسفل الشاشة</string>
+    <string name="mobile_settings_caption_second">لغة الترجمة الثانية</string>
+    <string name="mobile_settings_caption_second_off">إيقاف</string>
     <string name="mobile_settings_caption_per_channel">تذكّر الترجمة لكل قناة</string>
     <string name="mobile_settings_caption_per_channel_summary">تُفعّل الترجمة التي تختارها لتلك القناة فقط. عند الإيقاف: تُستخدم آخر لغة ترجمة اخترتها في جميع الفيديوهات</string>
     <string name="mobile_settings_caption_system">إعدادات الترجمة في Android</string>

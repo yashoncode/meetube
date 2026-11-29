@@ -579,6 +579,28 @@ final class PlayerPages {
     // Captions
     // ---------------------------------------------------------------------------------------------
 
+    /** MEETUBE(dual captions): YouTube's translation of the captions as a second line, to learn by. */
+    private static SettingsRow dualCaptions(Context context) {
+        SettingsRow.Choice<String> choice = SettingsRow.<String>choice(context.getString(R.string.mobile_settings_caption_second))
+                .option(context.getString(R.string.mobile_settings_caption_second_off), "");
+        java.util.List<String[]> languages = new java.util.ArrayList<>();
+        for (String code : new String[] {"en", "hi", "te", "ta", "kn", "ml", "mr", "bn", "gu", "pa", "ur", "ar",
+                "es", "fr", "de", "it", "pt", "ru", "uk", "pl", "nl", "ro", "tr", "fa", "iw", "ja", "ko",
+                "zh-Hans", "zh-Hant", "vi", "id", "th"}) {
+            java.util.Locale locale = java.util.Locale.forLanguageTag(code);
+            String name = locale.getDisplayName();
+            String own = locale.getDisplayName(locale);
+            languages.add(new String[] {name.substring(0, 1).toUpperCase() + name.substring(1),
+                    own.equalsIgnoreCase(name) ? null : own, code});
+        }
+        java.util.Collections.sort(languages, (a, b) -> a[0].compareToIgnoreCase(b[0]));
+        for (String[] language : languages) {
+            choice.option(language[0], language[1], language[2]);
+        }
+        return choice.bind(() -> com.newtube.mobile.ui.playback.DualCaptions.language(context),
+                code -> com.newtube.mobile.ui.playback.DualCaptions.setLanguage(context, code));
+    }
+
     static SettingsPages.Page captions(Context context) {
         List<SettingsRow> rows = new ArrayList<>();
         PlayerData playerData = PlayerData.instance(context);
@@ -589,6 +611,7 @@ final class PlayerPages {
                 context.getString(R.string.mobile_settings_caption_size)));
         rows.add(SettingsRow.fromRadio(AppDialogUtil.createSubtitlePositionCategory(context),
                 context.getString(R.string.mobile_settings_caption_position)));
+        rows.add(dualCaptions(context));
 
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_caption_per_channel),
                 context.getString(R.string.mobile_settings_caption_per_channel_summary),

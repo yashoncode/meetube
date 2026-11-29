@@ -322,6 +322,8 @@
     <string name="mobile_settings_caption_style">Стиль</string>
     <string name="mobile_settings_caption_size">Размер</string>
     <string name="mobile_settings_caption_position">Расстояние от нижнего края</string>
+    <string name="mobile_settings_caption_second">Второй язык субтитров</string>
+    <string name="mobile_settings_caption_second_off">Выкл.</string>
     <string name="mobile_settings_caption_per_channel">Запоминать субтитры для каждого канала</string>
     <string name="mobile_settings_caption_per_channel_summary">Включённые субтитры сохраняются только для этого канала. При выключении последний выбранный язык субтитров применяется ко всем видео</string>
     <string name="mobile_settings_caption_system">Настройки субтитров Android</string>

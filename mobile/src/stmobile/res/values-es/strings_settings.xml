@@ -255,6 +255,8 @@
     <string name="mobile_settings_caption_style">Estilo</string>
     <string name="mobile_settings_caption_size">Tamaño</string>
     <string name="mobile_settings_caption_position">Distancia desde abajo</string>
+    <string name="mobile_settings_caption_second">Segundo idioma de subtítulos</string>
+    <string name="mobile_settings_caption_second_off">Desactivado</string>
     <string name="mobile_settings_caption_per_channel">Recordar los subtítulos por canal</string>
     <string name="mobile_settings_caption_per_channel_summary">Los subtítulos que actives vuelven solo en ese canal. Desactivado: tu último idioma de subtítulos te sigue a todos los vídeos</string>
     <string name="mobile_settings_caption_system">Ajustes de subtítulos de Android</string>

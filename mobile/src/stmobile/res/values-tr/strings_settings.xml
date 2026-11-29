@@ -407,6 +407,8 @@
     <string name="mobile_settings_caption_style">Stil</string>
     <string name="mobile_settings_caption_size">Boyut</string>
     <string name="mobile_settings_caption_position">Alt kenardan uzaklık</string>
+    <string name="mobile_settings_caption_second">İkinci altyazı dili</string>
+    <string name="mobile_settings_caption_second_off">Kapalı</string>
     <string name="mobile_settings_caption_per_channel">Altyazı ayarını kanala göre hatırla</string>
     <string name="mobile_settings_caption_per_channel_summary">Açtığınız altyazılar yalnızca o kanalda yeniden açılır. Bu seçenek kapalıysa son seçtiğiniz altyazı dili tüm videolarda kullanılır.</string>
     <string name="mobile_settings_caption_system">Android altyazı ayarları</string>
