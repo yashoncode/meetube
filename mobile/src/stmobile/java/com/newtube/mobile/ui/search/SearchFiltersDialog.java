@@ -10,7 +10,6 @@ import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
 
-import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.liskovsoft.mediaserviceinterfaces.data.SearchOptions;
@@ -93,11 +92,23 @@ final class SearchFiltersDialog {
         }
 
         ChipGroup features = content.findViewById(R.id.mobile_search_filters_features);
+        int gap = Math.round(8 * activity.getResources().getDisplayMetrics().density);
+        features.setChipSpacingHorizontal(gap); // plain pills carry no touch padding as Chips did
+        features.setChipSpacingVertical(gap);
         for (int[] feature : FEATURES) {
-            Chip chip = (Chip) inflater.inflate(R.layout.mobile_search_filter_chip, features, false);
+            // MEETUBE(glass): frosted pills as Search's chips; a picked one is the solid pill.
+            TextView chip = (TextView) inflater.inflate(R.layout.mobile_search_chip, features, false);
+            ((ViewGroup.MarginLayoutParams) chip.getLayoutParams()).setMarginEnd(0); // the group spaces them
+            chip.setElevation(0); // on the dialog's glass, not over a page
             chip.setText(feature[0]);
             chip.setTag(feature[1]);
-            chip.setChecked((options & feature[1]) != 0);
+            com.newtube.mobile.ui.common.GlassDrawable.applyPage(chip, null, 0);
+            chip.setTag(R.id.mobile_search_filters_features, chip.getBackground());
+            pick(chip, (options & feature[1]) != 0);
+            chip.setOnClickListener(v -> {
+                pick(chip, !chip.isSelected());
+                com.newtube.mobile.ui.common.Motion.pop(chip);
+            });
             features.addView(chip);
         }
 
@@ -111,8 +122,8 @@ final class SearchFiltersDialog {
                         result |= flag;
                     }
                     for (int i = 0; i < features.getChildCount(); i++) {
-                        Chip chip = (Chip) features.getChildAt(i);
-                        if (chip.isChecked()) {
+                        View chip = features.getChildAt(i);
+                        if (chip.isSelected()) {
                             result |= (int) chip.getTag();
                         }
                     }
@@ -124,7 +135,41 @@ final class SearchFiltersDialog {
         if (panel != null) {
             panel.post(() -> com.newtube.mobile.ui.common.SheetGlass.frost(panel, activity.getWindow(),
                     28 * activity.getResources().getDisplayMetrics().density));
+            enter(panel, content, features);
         }
+    }
+
+    /** Opening: the card grows in, its rows clear out of frost and the feature pills follow one by one. */
+    private static void enter(View panel, View content, ViewGroup features) {
+        panel.setScaleX(0.9f);
+        panel.setScaleY(0.9f);
+        panel.animate().scaleX(1f).scaleY(1f).setDuration(com.newtube.mobile.ui.common.Motion.FROST_MS)
+                .setInterpolator(com.newtube.mobile.ui.common.Motion.EMPHASIZED_DECELERATE).start();
+        com.newtube.mobile.ui.common.Motion.frostIn(content);
+        float rise = 12 * panel.getResources().getDisplayMetrics().density;
+        for (int i = 0; i < features.getChildCount(); i++) {
+            View chip = features.getChildAt(i);
+            chip.setAlpha(0f);
+            chip.setTranslationY(rise);
+            chip.animate().alpha(1f).translationY(0f).setStartDelay(120 + 25L * i)
+                    .setDuration(com.newtube.mobile.ui.common.Motion.ENTER_MS)
+                    .setInterpolator(com.newtube.mobile.ui.common.Motion.EMPHASIZED_DECELERATE).start();
+        }
+    }
+
+    /** A feature pill on or off: solid when picked, the frosted glass when not. */
+    private static void pick(TextView chip, boolean picked) {
+        chip.setSelected(picked);
+        if (picked) {
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setCornerRadius(18 * chip.getResources().getDisplayMetrics().density);
+            bg.setColor(com.newtube.mobile.ui.common.GlassDrawable.pickedPill(chip.getContext()));
+            chip.setBackground(bg);
+        } else {
+            chip.setBackground((android.graphics.drawable.Drawable) chip.getTag(R.id.mobile_search_filters_features));
+        }
+        chip.setTextColor(picked ? com.newtube.mobile.ui.common.GlassDrawable.pickedInk(chip.getContext())
+                : com.newtube.mobile.ui.common.GlassDrawable.pageInk(chip.getContext()));
     }
 
     private static void showChoices(Activity activity, TextView value, int[][] row, IntConsumer onPick) {
