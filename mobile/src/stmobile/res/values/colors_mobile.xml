@@ -127,4 +127,8 @@
     <color name="meetune_player_glass">#29FFFFFF</color>
     <!-- MEETUBE(widget): Quick actions' search bar and tiles. -->
     <color name="mobile_color_widget_tile">#0F000000</color>
+    <!-- MEETUBE(widget): glass on the wallpaper; launchers give widgets no blur, so a tint and a light rim. -->
+    <color name="widget_glass_top">#B8FFFFFF</color>
+    <color name="widget_glass_bottom">#8CF4F4F8</color>
+    <color name="widget_glass_stroke">#99FFFFFF</color>
 </resources>

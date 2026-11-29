@@ -71,7 +71,7 @@ public class NowPlayingWidget extends AppWidgetProvider {
         // A 56dp square: the session's 480px art (~900 KB) nears the binder's 1 MB parcel limit.
         if (art != null) views.setImageViewBitmap(R.id.widget_art, Bitmap.createScaledBitmap(art,
                 192, Math.max(1, 192 * art.getHeight() / art.getWidth()), true));
-        else views.setImageViewResource(R.id.widget_art, R.mipmap.app_icon);
+        else views.setImageViewResource(R.id.widget_art, com.newtube.mobile.ui.common.AppIcon.mark(context));
         views.setImageViewResource(R.id.widget_play, playing ? R.drawable.ic_player_pause : R.drawable.ic_player_play);
         views.setOnClickPendingIntent(R.id.widget_root, open != null ? open : openApp(context));
         views.setOnClickPendingIntent(R.id.widget_previous, button(context, ACTION_PREVIOUS));
@@ -89,7 +89,7 @@ public class NowPlayingWidget extends AppWidgetProvider {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_now_playing);
         views.setTextViewText(R.id.widget_title, context.getString(R.string.app_name));
         views.setTextViewText(R.id.widget_author, context.getString(R.string.widget_nothing_playing));
-        views.setImageViewResource(R.id.widget_art, R.mipmap.app_icon);
+        views.setImageViewResource(R.id.widget_art, com.newtube.mobile.ui.common.AppIcon.mark(context));
         views.setImageViewResource(R.id.widget_play, R.drawable.ic_player_play);
         PendingIntent open = openApp(context);
         for (int id : new int[] {R.id.widget_root, R.id.widget_previous, R.id.widget_play, R.id.widget_next}) {

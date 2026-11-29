@@ -86,6 +86,12 @@ public final class AppIcon {
         return LAUNCHERS[index(icon)];
     }
 
+    /** The picked icon's mark: the logo alone, without the launcher icon's square (widgets). */
+    @DrawableRes
+    public static int mark(Context context) {
+        return MARKS[index(current(context))];
+    }
+
     /** Puts the picked icon in {@code view}: its mark ({@code mark}, the brand pill) or the launcher icon. */
     public static void show(ImageView view, boolean mark) {
         int i = index(current(view.getContext()));

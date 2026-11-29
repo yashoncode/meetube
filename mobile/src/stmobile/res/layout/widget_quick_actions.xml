@@ -3,7 +3,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_widget_now_playing"
+    android:background="@drawable/bg_widget_glass"
     android:gravity="center"
     android:orientation="vertical"
     android:padding="10dp">
@@ -25,9 +25,10 @@
             android:paddingEnd="14dp">
 
             <ImageView
+                android:id="@+id/widget_logo"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:src="@mipmap/app_icon" />
+                android:src="@drawable/ic_meetube_mark_default" />
 
             <TextView
                 android:layout_width="wrap_content"
