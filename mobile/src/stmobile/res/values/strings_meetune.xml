@@ -373,6 +373,8 @@
     <string name="meetune_spotify">Spotify</string>
     <string name="meetune_spotify_linked">Linked. Tap to sign out</string>
     <string name="meetune_spotify_not_linked">Not linked. Tap to sign in</string>
+    <string name="meetune_spotify_old_webview">Spotify\'s sign-in page needs a newer Android System WebView. This phone has version %1$d. Update it, then try again.</string>
+    <string name="meetune_spotify_update_webview">Update</string>
     <string name="meetune_addons_note">Add-ons link MeeTune to other services. They are unofficial, read only, and may stop working when those services change.</string>
     <string name="meetune_hints">What this does</string>
     <!-- Android Auto (CarMediaService) -->

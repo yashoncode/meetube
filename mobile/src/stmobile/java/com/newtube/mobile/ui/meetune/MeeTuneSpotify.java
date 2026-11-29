@@ -4,15 +4,23 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.webkit.ConsoleMessage;
 import android.webkit.CookieManager;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import androidx.annotation.Nullable;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -41,6 +49,8 @@ import okhttp3.Response;
  */
 public final class MeeTuneSpotify {
     private static final String PLAYER = "https://open.spotify.com/";
+    /** Spotify's sign-in page uses optional chaining and globalThis: an older WebView shows it but never runs it. */
+    private static final int MIN_WEBVIEW = 80;
     private static final String SIGN_IN = "https://accounts.spotify.com/login?continue=https%3A%2F%2Fopen.spotify.com%2F";
     private static final String QUERY = "https://api-partner.spotify.com/pathfinder/v2/query";
     // The web player's persisted query codes, built in (as of 2026-11). Spotify retires a code when it
@@ -82,12 +92,30 @@ public final class MeeTuneSpotify {
     /** Spotify's sign-in page, full screen; {@code closed} when it goes, signed in or backed out of ({@link #signedIn}). */
     @SuppressLint("SetJavaScriptEnabled")
     public static void signIn(Activity activity, Runnable closed) {
-        Dialog dialog = new Dialog(activity, android.R.style.Theme_DeviceDefault_NoActionBar);
         WebView web = new WebView(activity);
+        int version = chromeVersion(web.getSettings().getUserAgentString());
+        if (version > 0 && version < MIN_WEBVIEW) {
+            web.destroy();
+            askWebViewUpdate(activity, version, closed);
+            return;
+        }
+        Dialog dialog = new Dialog(activity, android.R.style.Theme_DeviceDefault_NoActionBar);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setUserAgentString(agent(web.getSettings().getUserAgentString()));
         CookieManager.getInstance().setAcceptCookie(true);
+        // The reCAPTCHA check behind Continue runs in a google.com frame; without its cookies Spotify
+        // can answer "Something went wrong" where a browser signs in.
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage m) {
+                if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) { // lands in the diagnostic log
+                    android.util.Log.w("MeeTuneSpotify", "sign-in page: " + m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")");
+                }
+                return false;
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -109,6 +137,34 @@ public final class MeeTuneSpotify {
         });
         dialog.show();
         web.loadUrl(SIGN_IN);
+    }
+
+    /** The WebView's Chrome major version from its agent, or 0 when it doesn't say. */
+    private static int chromeVersion(String agent) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Chrome/(\\d+)").matcher(agent != null ? agent : "");
+        return m.find() ? Integer.parseInt(m.group(1)) : 0;
+    }
+
+    /** Too old a WebView for the sign-in page: say so and offer its store page instead of a page that does nothing. */
+    private static void askWebViewUpdate(Activity activity, int version, Runnable closed) {
+        String pkg = "com.google.android.webview";
+        if (Build.VERSION.SDK_INT >= 26 && WebView.getCurrentWebViewPackage() != null) {
+            pkg = WebView.getCurrentWebViewPackage().packageName;
+        }
+        String store = pkg;
+        new MaterialAlertDialogBuilder(activity, R.style.MobileAlertDialog)
+                .setTitle(R.string.meetune_spotify)
+                .setMessage(activity.getString(R.string.meetune_spotify_old_webview, version))
+                .setPositiveButton(R.string.meetune_spotify_update_webview, (d, w) -> {
+                    try {
+                        activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + store)));
+                    } catch (RuntimeException e) { // no store app
+                        activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + store)));
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .setOnDismissListener(d -> closed.run())
+                .show();
     }
 
     /** Spotify's cookies and pages' storage go (each by name: the store has no per-site clear). */
