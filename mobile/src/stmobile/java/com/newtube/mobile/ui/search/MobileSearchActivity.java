@@ -186,10 +186,6 @@ public class MobileSearchActivity extends MobileActivity
                     syncChips();
                 }));
         setupChips();
-        // The back, search and filters pills sit on the top frost (glassOnGlass): their own live blur
-        // of the results re-rendered ~50 GPU passes a frame and made scrolling stutter at 120 Hz.
-        // MEETUBE(issue #250): so the frost is the heavy one, titles under the pill colour, not words.
-        ((com.newtube.mobile.ui.common.GlassView) findViewById(R.id.mobile_search_frost)).setBlur(24f);
         if (savedInstanceState == null) {
             getWindow().getDecorView().post(() -> SiriGlow.play(this)); // MEETUBE(search glow)
         }
@@ -428,7 +424,16 @@ public class MobileSearchActivity extends MobileActivity
         mChipTrack = findViewById(R.id.mobile_search_chip_track);
         mChipTrack.setGlassSource(results);
         com.newtube.mobile.ui.common.GlassView frost = findViewById(R.id.mobile_search_frost);
-        frost.setTint(com.newtube.mobile.ui.common.Glass.barTint(this));
+        // A progressive blur from the status bar down: one light blur pass (the pills no longer blur
+        // on their own), a thin tint so the blur shows, and a page-colour fade (dark or light) that is
+        // strongest under the status bar and gone below the chips. The glass fades out at its bottom.
+        int page = androidx.core.content.ContextCompat.getColor(this,
+                com.liskovsoft.smartyoutubetv2.tv.R.color.mobile_color_background) & 0xFFFFFF;
+        frost.setTint(page | 0x33000000);
+        frost.setBlur(16f);
+        frost.setForeground(new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[] {page | 0xD9000000, page | 0x66000000, page}));
         com.newtube.mobile.ui.common.Glass.blur(frost, results);
         java.util.List<CharSequence> labels = new java.util.ArrayList<>();
         for (int[] entry : CHIPS) {
