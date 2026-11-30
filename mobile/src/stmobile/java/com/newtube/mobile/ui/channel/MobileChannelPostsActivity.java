@@ -97,7 +97,7 @@ public class MobileChannelPostsActivity extends MobileActivity implements MiniPl
         }));
     }
 
-    static void open(Context context, String channelId, String name) {
+    public static void open(Context context, String channelId, @Nullable String name) {
         context.startActivity(new Intent(context, MobileChannelPostsActivity.class)
                 .putExtra(CHANNEL_ID, channelId).putExtra(CHANNEL_NAME, name));
     }

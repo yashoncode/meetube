@@ -482,10 +482,9 @@ public class MobileBrowseActivity extends MobileActivity
         mSearchButton = findViewById(R.id.mobile_search_button);
         mCastButton = findViewById(R.id.mobile_cast_button);
         mBellButton = findViewById(R.id.mobile_bell_button);
-        // MEETUBE(issue #326): the phone has no notification inbox (YouTube refuses it to the app's
-        // sign-in), so the bell opens Settings > Notifications: the channels whose uploads notify.
-        mBellButton.setOnClickListener(v -> startActivity(com.newtube.mobile.ui.settings.MobileSettingsActivity.intent(
-                this, com.newtube.mobile.ui.settings.SettingsPages.NOTIFICATIONS)));
+        // MEETUBE(notifications): the bell opens YouTube's inbox, read with the web sign-in (the TV
+        // sign-in is refused it, issue #326); the upload alerts' channels stay in Settings > Notifications.
+        mBellButton.setOnClickListener(v -> com.newtube.mobile.ui.notifications.MobileNotificationsActivity.open(this));
         // A long press on any top bar button: the settings that add or remove them.
         View.OnLongClickListener barSettings = v -> {
             startActivity(com.newtube.mobile.ui.settings.MobileSettingsActivity.intent(

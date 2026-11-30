@@ -23,9 +23,9 @@ public final class HomeBar {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_CAST, shown).apply();
     }
 
-    /** Issue #326: a bell in the top bar that opens Notifications. Off by default. */
+    /** Issue #326: a bell in the top bar that opens Notifications. On by default. */
     public static boolean bellShown(Context context) {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_BELL, false);
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_BELL, true);
     }
 
     public static void setBellShown(Context context, boolean shown) {

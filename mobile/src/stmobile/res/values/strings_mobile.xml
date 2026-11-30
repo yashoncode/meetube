@@ -851,4 +851,19 @@
     <string name="mobile_ask_setup">Answers come from Gemini with your own free API key. Get one from Google AI Studio, then paste it below.</string>
     <string name="mobile_ask_get_key">Get a free key</string>
     <string name="mobile_ask_key_hint">Paste your Gemini API key</string>
+    <string name="mobile_notifications_title">Notifications</string>
+    <string name="mobile_notifications_all">All</string>
+    <string name="mobile_notifications_comments">Comments</string>
+    <string name="mobile_notifications_mentions">Mentions</string>
+    <string name="mobile_notifications_today">Today</string>
+    <string name="mobile_notifications_week">This week</string>
+    <string name="mobile_notifications_older">Older</string>
+    <string name="mobile_notifications_empty">No notifications here yet</string>
+    <string name="mobile_notifications_signin">Sign in to YouTube on the web to see your notifications</string>
+    <string name="mobile_notifications_account_note">Notifications here are read with this web account</string>
+    <string name="mobile_notifications_history">Notification history</string>
+    <string name="mobile_notifications_history_clear">Delete all</string>
+    <string name="mobile_notifications_history_clear_confirm">Delete all notification history?</string>
+    <string name="mobile_notifications_history_empty">No missed notifications. New uploads MeeTube notified you about stay here for a day.</string>
+    <string name="mobile_notifications_history_deleted">Removed from history</string>
 </resources>

@@ -55,10 +55,20 @@ public final class WebSignInSheet {
      * out. {@code onChanged} runs after a pick or a sign-out; {@code add} opens the add page.
      */
     public static void pickAccount(Activity activity, Runnable onChanged, Runnable add) {
+        pickAccount(activity, onChanged, add, 0);
+    }
+
+    /** The same picker with a line under the title saying what the account is used for (0 = none). */
+    public static void pickAccount(Activity activity, Runnable onChanged, Runnable add, int note) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
         BottomSheetDialog sheet = Haptics.watch(new BottomSheetDialog(activity));
         View content = LayoutInflater.from(sheet.getContext()).inflate(R.layout.sheet_mobile_web_accounts, null);
         ((TextView) content.findViewById(R.id.web_accounts_title)).setText(R.string.mobile_web_signin_choose);
+        if (note != 0) {
+            TextView noteView = content.findViewById(R.id.web_accounts_note);
+            noteView.setText(note);
+            noteView.setVisibility(View.VISIBLE);
+        }
         LinearLayout list = content.findViewById(R.id.web_accounts_list);
         LinearLayout actions = content.findViewById(R.id.web_accounts_actions);
         int selected = WebSignInState.selectedSlot(activity);

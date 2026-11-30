@@ -509,6 +509,12 @@
             android:theme="@style/Theme.NewTube" />
 
         <activity
+            android:name="com.newtube.mobile.ui.notifications.MobileNotificationsActivity"
+            android:exported="false"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"
+            android:screenOrientation="unspecified"
+            android:theme="@style/Theme.NewTube" />
+        <activity
             android:name="com.newtube.mobile.ui.channel.MobileChannelPostsActivity"
             android:exported="false"
             android:launchMode="singleTop"

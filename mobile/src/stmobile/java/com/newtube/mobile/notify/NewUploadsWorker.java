@@ -234,6 +234,7 @@ public class NewUploadsWorker extends Worker {
                             .bigLargeIcon((Bitmap) null).setSummaryText(item.getTitle()));
         }
         NotificationManagerCompat.from(context).notify(TAG, id, builder.build());
+        NotifyHistory.add(context, videoId, channelName(item.getAuthor()), item.getTitle());
     }
 
     /** By channel id, or by name when the feed's tile carries no id. */

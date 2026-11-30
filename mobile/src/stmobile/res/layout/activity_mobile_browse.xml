@@ -85,13 +85,24 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
-            <ImageView
-                android:id="@+id/mobile_error_icon"
+            <!-- MEETUBE(glass): the empty glyph in a frosted glass bubble (the You page's icon glass). -->
+            <com.newtube.mobile.ui.common.GlassView
                 android:layout_width="96dp"
                 android:layout_height="96dp"
                 android:layout_marginBottom="16dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_mobile_empty" />
+                app:glassCornerRadius="48dp"
+                app:glassTint="@color/meetube_glass_button">
+
+                <ImageView
+                    android:id="@+id/mobile_error_icon"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_mobile_empty"
+                    android:tint="@color/mobile_color_on_surface" />
+            </com.newtube.mobile.ui.common.GlassView>
 
             <TextView
                 android:id="@+id/mobile_error_message"
