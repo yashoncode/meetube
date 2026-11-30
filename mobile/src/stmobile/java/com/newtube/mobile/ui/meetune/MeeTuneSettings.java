@@ -423,6 +423,13 @@ final class MeeTuneSettings {
                     getString(R.string.meetune_canvas_light_summary), MeeTuneCanvas.lighter(mActivity), false,
                     v -> MeeTuneCanvas.setLighter(mActivity, !MeeTuneCanvas.lighter(mActivity)));
         }
+        card.addView(divider());
+        String[] strengths = {getString(R.string.meetune_pulse_soft), getString(R.string.meetune_pulse_medium),
+                getString(R.string.meetune_pulse_strong)};
+        int strength = MeeTune.pulseStrength(mActivity);
+        row(card, R.drawable.ic_meetune_pulse, getString(R.string.meetune_pulse_strength), strengths[strength], null, true,
+                v -> choose(getString(R.string.meetune_pulse_strength), strengths, null, strength,
+                        picked -> MeeTune.setPulseStrength(mActivity, picked)));
         note(R.string.meetune_canvas_note);
     }
 

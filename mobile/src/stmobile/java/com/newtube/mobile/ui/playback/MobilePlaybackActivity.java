@@ -4406,7 +4406,7 @@ public class MobilePlaybackActivity extends MobileActivity
                             com.newtube.mobile.ui.meetune.MeeTune.setAmbient(this, !com.newtube.mobile.ui.meetune.MeeTune.ambient(this));
                             mMeeTune.applyAmbient();
                         }),
-                new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_badge_music, R.string.meetune_beat_pulse,
+                new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_meetune_pulse, R.string.meetune_beat_pulse,
                         () -> getString(com.newtube.mobile.ui.meetune.MeeTune.beatPulse(this) ? R.string.mobile_menu_on : R.string.mobile_menu_off),
                         () -> com.newtube.mobile.ui.meetune.MeeTune.setBeatPulse(this, !com.newtube.mobile.ui.meetune.MeeTune.beatPulse(this))),
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_mobile_tune, R.string.meetune_lyrics_offset,

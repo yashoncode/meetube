@@ -1098,13 +1098,22 @@ public final class MeeTune {
         return prefs(context).getBoolean("ambient", true);
     }
 
-    /** A cover-only song's blurred backdrop pulses with the bass (MeeTunePulse): on unless turned off. */
+    /** A cover-only song's blurred backdrop pulses with the bass (MeeTunePulse): off unless turned on. */
     public static boolean beatPulse(Context context) {
-        return prefs(context).getBoolean("beat_pulse", true);
+        return prefs(context).getBoolean("beat_pulse", false);
     }
 
     public static void setBeatPulse(Context context, boolean on) {
         prefs(context).edit().putBoolean("beat_pulse", on).apply();
+    }
+
+    /** How hard the beat pulse hits: 0 soft (default), 1 medium, 2 strong. */
+    public static int pulseStrength(Context context) {
+        return prefs(context).getInt("pulse_strength", 0);
+    }
+
+    public static void setPulseStrength(Context context, int level) {
+        prefs(context).edit().putInt("pulse_strength", level).apply();
     }
 
     public static void setAmbient(Context context, boolean on) {

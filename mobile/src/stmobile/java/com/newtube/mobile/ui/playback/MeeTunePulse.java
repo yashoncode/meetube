@@ -16,7 +16,7 @@ final class MeeTunePulse implements Runnable {
     private final ImageView mBg;
     private final float[] mBands = new float[MeeTuneEq.BANDS];
     private final ColorMatrix mMatrix = new ColorMatrix(), mLift = new ColorMatrix();
-    private float mAverage, mPulse;
+    private float mAverage, mPulse, mStrength = 0.5f;
     private boolean mRunning;
 
     MeeTunePulse(ImageView bg) {
@@ -26,7 +26,11 @@ final class MeeTunePulse implements Runnable {
     void setRunning(boolean on) {
         if (on == mRunning) return;
         mRunning = on;
-        if (on) mBg.postOnAnimation(this);
+        if (on) {
+            mStrength = new float[] {0.5f, 0.75f, 1f}[Math.max(0, Math.min(2,
+                    com.newtube.mobile.ui.meetune.MeeTune.pulseStrength(mBg.getContext())))];
+            mBg.postOnAnimation(this);
+        }
     }
 
     @Override
@@ -39,14 +43,14 @@ final class MeeTunePulse implements Runnable {
             if (mAverage > 1e-5f) target = Math.max(0f, Math.min(1f, (bass / mAverage - 0.85f) * 1.4f));
         }
         mPulse += (target - mPulse) * (target > mPulse ? 0.5f : 0.08f); // quick up, slow down
-        float scale = REST_SCALE * (1f + 0.12f * mPulse);
+        float scale = REST_SCALE * (1f + 0.12f * mStrength * mPulse);
         mBg.setScaleX(scale);
         mBg.setScaleY(scale);
         if (mPulse < 0.003f) {
             mBg.setColorFilter(null);
         } else {
-            mMatrix.setSaturation(1f + 0.9f * mPulse);
-            float lift = 1f + 0.7f * mPulse;
+            mMatrix.setSaturation(1f + 0.9f * mStrength * mPulse);
+            float lift = 1f + 0.7f * mStrength * mPulse;
             mLift.setScale(lift, lift, lift, 1f);
             mMatrix.postConcat(mLift);
             mBg.setColorFilter(new ColorMatrixColorFilter(mMatrix));
