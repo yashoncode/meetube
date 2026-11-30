@@ -701,6 +701,7 @@ public class MobileBrowseActivity extends MobileActivity
             mFeedSkeleton.animate().cancel();
             mFeedSkeleton.setVisibility(View.GONE);
             mFeedSkeleton.setAlpha(1f);
+            showGridUnderSkeleton();
             return;
         }
         // Issue #20: each page of a loading feed says "hide" again (3-8 times a page), and each call
@@ -714,10 +715,23 @@ public class MobileBrowseActivity extends MobileActivity
         mFeedSkeleton.removeCallbacks(mSkeletonLeaveDeadline);
         mFeedSkeleton.postDelayed(mSkeletonLeaveDeadline, SKELETON_LEAVE_MAX_MS);
         int shows = mSkeletonShows;
-        holdReveal(shows, () -> SkeletonReveal.fadeOverCards(mFeedSkeleton, mContentGrid, () -> shows == mSkeletonShows, () -> {
-            mFeedSkeleton.setVisibility(View.GONE);
-            mFeedSkeleton.setAlpha(1f);
-        }));
+        // Only the skeleton's ghost blocks are painted, the gaps between them are clear: the cards
+        // waiting under it for their pictures showed their titles through (half a title line and
+        // an avatar edge, then the pop). They stay invisible until the fade starts.
+        mContentGrid.animate().cancel();
+        mContentGrid.setAlpha(0f);
+        holdReveal(shows, () -> {
+            showGridUnderSkeleton();
+            SkeletonReveal.fadeOverCards(mFeedSkeleton, mContentGrid, () -> shows == mSkeletonShows, () -> {
+                mFeedSkeleton.setVisibility(View.GONE);
+                mFeedSkeleton.setAlpha(1f);
+            });
+        });
+    }
+
+    private void showGridUnderSkeleton() {
+        mContentGrid.animate().cancel();
+        mContentGrid.setAlpha(1f);
     }
 
     private void fitSkeletonThumbs() {
@@ -791,6 +805,7 @@ public class MobileBrowseActivity extends MobileActivity
         mFeedSkeleton.animate().cancel();
         mFeedSkeleton.setVisibility(View.GONE);
         mFeedSkeleton.setAlpha(1f);
+        showGridUnderSkeleton();
     };
 
     // ---------------------------------------------------------------------------------
