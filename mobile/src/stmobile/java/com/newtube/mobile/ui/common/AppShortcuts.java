@@ -88,7 +88,11 @@ public final class AppShortcuts {
     }
 
     private static Intent intent(Context context, String target) {
-        return new Intent(ACTION).setClassName(context, SPLASH).putExtra(EXTRA_TARGET, target);
+        // CLEAR_TOP: when an earlier shortcut or widget tap started the app's task, the same intent
+        // is the task's base intent and Android only brought the task forward (whatever screen was
+        // last open, MeeTube's), never delivering the target. With it, Splash is added on top.
+        return new Intent(ACTION).setClassName(context, SPLASH).putExtra(EXTRA_TARGET, target)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
     }
 
     /** A widget's tap: the same way in as the icon's menu. */

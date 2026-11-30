@@ -45,8 +45,10 @@ public class NowPlayingWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
-        if (sSession == null) idle(context); // a widget just placed, or the app was gone
-        else sShown = null; // the next sync redraws it
+        // A widget just placed starts from its blank layout: draw what is known now (it used to wait
+        // for the next sync, or skip as unchanged, and stayed blank with no tap).
+        if (sSession == null) sShown = null;
+        refresh(context);
     }
 
     /** Redraws the widget as it is (the glass changed), playing or not. */
