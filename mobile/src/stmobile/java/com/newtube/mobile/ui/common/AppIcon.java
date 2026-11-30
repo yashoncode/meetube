@@ -60,9 +60,28 @@ public final class AppIcon {
             R.drawable.ic_meetube_mark_play, R.drawable.ic_meetube_mark_play_dark, R.drawable.ic_meetube_mark_blaze,
             R.mipmap.app_icon_red_crt, R.mipmap.app_icon_chrome, R.mipmap.app_icon_pixel_play,
             R.mipmap.app_icon_starry_night, R.mipmap.app_icon_gta_vi};
+    /**
+     * Icon backgrounds, as alias suffixes; "" is Black, the default. Only the first {@link #PLAIN} icons
+     * float on a background (each has an alias per background, e.g. RubyWhite); the rest are full pictures.
+     */
+    public static final String[] BACKGROUNDS = {"", "White", "Red", "Glass"};
+    private static final int PLAIN = 8;
+    private static final String[] ALIASES = new String[ICONS.length + PLAIN * (BACKGROUNDS.length - 1)];
+    static {
+        int n = 0;
+        for (String icon : ICONS) {
+            ALIASES[n++] = icon;
+        }
+        for (int i = 0; i < PLAIN; i++) {
+            for (int b = 1; b < BACKGROUNDS.length; b++) {
+                ALIASES[n++] = ICONS[i] + BACKGROUNDS[b];
+            }
+        }
+    }
     private static final String PREFIX = "com.newtube.mobile.icon.";
     private static final String PREFS = "meetube_app_icon";
     private static final String KEY_PENDING = "pending";
+    private static final String KEY_BACKGROUND = "background";
     /** Long enough for the relaunch to replace the old task's root before its alias goes. */
     private static final long DISABLE_DELAY_MS = 1_000;
 
@@ -71,14 +90,42 @@ public final class AppIcon {
 
     /** The icon Settings shows: a pick waiting to be applied, else the enabled alias. */
     public static String current(Context context) {
+        return base(currentAlias(context));
+    }
+
+    private static String currentAlias(Context context) {
         String pending = prefs(context).getString(KEY_PENDING, null);
         return pending != null ? pending : enabled(context);
+    }
+
+    /** The picked icon background, one of {@link #BACKGROUNDS}. */
+    public static String background(Context context) {
+        String background = prefs(context).getString(KEY_BACKGROUND, "");
+        return java.util.Arrays.asList(BACKGROUNDS).contains(background) ? background : "";
+    }
+
+    public static void setBackground(Context context, String background) {
+        prefs(context).edit().putString(KEY_BACKGROUND, background).apply();
+        setAlias(context, alias(current(context), background));
+    }
+
+    /** False for the full-picture icons, which have no background to change. */
+    public static boolean hasBackground(Context context) {
+        return index(current(context)) < PLAIN;
     }
 
     /** The picked icon as a launcher (adaptive) icon. */
     @DrawableRes
     public static int launcherIcon(Context context) {
-        return launcherIcon(current(context));
+        String alias = currentAlias(context);
+        String bg = alias.substring(base(alias).length());
+        int base = launcherIcon(base(alias));
+        if (bg.isEmpty()) {
+            return base;
+        }
+        Context app = context.getApplicationContext();
+        return app.getResources().getIdentifier(app.getResources().getResourceEntryName(base) + "_"
+                + bg.toLowerCase(java.util.Locale.ROOT), "mipmap", app.getPackageName());
     }
 
     @DrawableRes
@@ -95,11 +142,15 @@ public final class AppIcon {
     /** Puts the picked icon in {@code view}: its mark ({@code mark}, the brand pill) or the launcher icon. */
     public static void show(ImageView view, boolean mark) {
         int i = index(current(view.getContext()));
-        view.setImageResource(mark ? MARKS[i] : LAUNCHERS[i]);
+        view.setImageResource(mark ? MARKS[i] : launcherIcon(view.getContext()));
     }
 
     public static void set(Context context, String icon) {
-        if (icon.equals(current(context))) {
+        setAlias(context, alias(icon, background(context)));
+    }
+
+    private static void setAlias(Context context, String icon) {
+        if (icon.equals(currentAlias(context))) {
             return;
         }
         String pending = icon.equals(enabled(context)) ? null : icon;
@@ -150,7 +201,7 @@ public final class AppIcon {
 
     private static void disableOthers(Context context, String icon) {
         PackageManager pm = context.getPackageManager();
-        for (String other : ICONS) {
+        for (String other : ALIASES) {
             if (!other.equals(icon)) {
                 pm.setComponentEnabledSetting(component(context, other),
                         PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
@@ -184,9 +235,26 @@ public final class AppIcon {
         return 0;
     }
 
+    /** {@code icon}'s alias on {@code background}; a full-picture icon has only its own. */
+    private static String alias(String icon, String background) {
+        return index(icon) < PLAIN && exists(icon) ? icon + background : icon;
+    }
+
+    /** The icon an alias shows, without its background suffix. */
+    private static String base(String alias) {
+        for (int b = 1; b < BACKGROUNDS.length; b++) {
+            String rest = alias.endsWith(BACKGROUNDS[b])
+                    ? alias.substring(0, alias.length() - BACKGROUNDS[b].length()) : null;
+            if (rest != null && exists(rest)) {
+                return rest;
+            }
+        }
+        return alias;
+    }
+
     private static String enabled(Context context) {
         PackageManager pm = context.getPackageManager();
-        for (String icon : ICONS) {
+        for (String icon : ALIASES) {
             int state = pm.getComponentEnabledSetting(component(context, icon));
             if (state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT ? DEFAULT.equals(icon)
                     : state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {

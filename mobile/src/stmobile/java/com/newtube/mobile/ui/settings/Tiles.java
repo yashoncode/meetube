@@ -308,6 +308,10 @@ final class Tiles {
                 // After the bounce: a theme change redraws every screen.
                 v.postDelayed(() -> {
                     row.pick.pick(option.value);
+                    // A pick can add or remove rows (App icon: Icon background).
+                    if (page instanceof SettingsPageFragment) {
+                        ((SettingsPageFragment) page).rebuild();
+                    }
                     if (row.restart && page instanceof SettingsPageFragment) {
                         ((SettingsPageFragment) page).offerRestart();
                     }

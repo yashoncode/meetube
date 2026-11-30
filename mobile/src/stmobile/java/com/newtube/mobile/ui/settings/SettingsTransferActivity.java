@@ -180,6 +180,7 @@ public final class SettingsTransferActivity extends LocalizedPickerActivity {
         }
         root.put("prefs", prefs);
         root.put("app_icon", AppIcon.current(context));
+        root.put("app_icon_background", AppIcon.background(context));
         try (OutputStream o = out) {
             o.write(root.toString(2).getBytes(StandardCharsets.UTF_8));
         }
@@ -234,6 +235,10 @@ public final class SettingsTransferActivity extends LocalizedPickerActivity {
                 }
                 editor.commit(); // on disk before the restart
             }
+        }
+        String background = root.optString("app_icon_background", null);
+        if (background != null && java.util.Arrays.asList(AppIcon.BACKGROUNDS).contains(background)) {
+            AppIcon.setBackground(activity, background);
         }
         String icon = root.optString("app_icon", null);
         if (icon != null && AppIcon.exists(icon)) {
