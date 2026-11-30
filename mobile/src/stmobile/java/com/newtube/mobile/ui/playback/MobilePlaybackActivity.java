@@ -334,6 +334,7 @@ public class MobilePlaybackActivity extends MobileActivity
     private BottomSheetDialog mLyricsSheet;
     /** MEETUBE(transcript): the open transcript, and the open video's caption links it is made from. */
     private BottomSheetDialog mTranscriptSheet;
+    private BottomSheetDialog mAskSheet;
     @Nullable
     private MediaItemFormatInfo mCaptionInfo;
     @Nullable private String mMusicPillVideoId;
@@ -1763,6 +1764,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mWatchSubscribe.setOnClickListener(v -> onSubscribeTapped());
         mWatchShare.setOnClickListener(v -> shareCurrentVideo(false));
         mWatchShare.setOnLongClickListener(v -> shareCurrentVideo(true)); // from this second (#68)
+        findViewById(R.id.mobile_watch_ask).setOnClickListener(v -> showAskSheet()); // MEETUBE(ask)
         // Save opens the same add/remove-from-playlist sheet as gear -> More -> Save to playlist.
         mWatchSave.setOnClickListener(v -> {
             if (!WatchActionFeedback.blockIfSignedOut(this, R.string.msg_sign_in_to_save)) {
@@ -11990,6 +11992,11 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     private void resetWatchHeader() {
+        AskSheet.forget(); // MEETUBE(ask): a new video; the last one's unsaved chat goes
+        if (mAskSheet != null) {
+            mAskSheet.dismiss();
+            mAskSheet = null;
+        }
         mWatchDescription.setText(null);
         mDescriptionViews = null;
         mDescriptionDate = null;
@@ -12544,6 +12551,17 @@ public class MobilePlaybackActivity extends MobileActivity
         mTranscriptSheet = TranscriptSheet.create(this, track, isLandscape() ? null : mVideoArea, transcriptPlayback(), noLyrics);
         showPlayerSheet(mTranscriptSheet);
         return true;
+    }
+
+    /** MEETUBE(ask): Ask about this video, under the video like the transcript (in fullscreen, a plain sheet). */
+    private void showAskSheet() {
+        Video video = getVideo();
+        if (video == null || TextUtils.isEmpty(video.videoId) || isFinishing()) {
+            return;
+        }
+        mAskSheet = AskSheet.create(this, video.videoId, mWatchTitle.getText(), mWatchDescription.getText(),
+                transcriptTrack(), isLandscape() ? null : mVideoArea, transcriptPlayback());
+        showPlayerSheet(mAskSheet);
     }
 
     /** MEETUBE(watch-look): Subscribe's label color, kept faded while it shows as the mark. */

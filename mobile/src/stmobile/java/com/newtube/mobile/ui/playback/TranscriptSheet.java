@@ -112,6 +112,16 @@ final class TranscriptSheet {
         return auto;
     }
 
+    /** MEETUBE(ask): the whole transcript as "[m:ss] words" lines, for AskSheet. Off the main thread. */
+    static String timedText(@NonNull MediaSubtitle track) throws Exception {
+        String url = track.getBaseUrl().replaceAll("([?&])fmt=[^&]*", "$1fmt=json3");
+        StringBuilder out = new StringBuilder();
+        for (Line line : parse(Lyrics.body(new Request.Builder().url(url.contains("fmt=json3") ? url : url + "&fmt=json3").build()))) {
+            out.append('[').append(line.time).append("] ").append(line.text).append('\n');
+        }
+        return out.toString();
+    }
+
     /** {@code noLyrics}: opened by the Lyrics panel in its place, so the header says the song has none. */
     static BottomSheetDialog create(@NonNull Activity activity, @NonNull MediaSubtitle track, @Nullable View video,
                                     @NonNull Playback playback, boolean noLyrics) {

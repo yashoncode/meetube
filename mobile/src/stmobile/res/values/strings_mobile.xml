@@ -829,4 +829,26 @@
     <string name="widget_voice">Voice search</string>
     <string name="mobile_settings_you_hide_email">Hide email</string>
     <string name="mobile_settings_you_hide_email_summary">Only your name shows at the top of You</string>
+    <!-- MEETUBE(ask): Ask about this video (AskSheet), answered by Gemini with the person's own key. -->
+    <string name="mobile_ask">Ask</string>
+    <string name="mobile_ask_title">Ask about this video</string>
+    <string name="mobile_ask_note">AI can make mistakes, so double check it.</string>
+    <string name="mobile_ask_hint">Ask a question…</string>
+    <string name="mobile_ask_send">Send</string>
+    <string name="mobile_ask_summarize">Summarize the video</string>
+    <string name="mobile_ask_summarize_prompt">Summarize the video.</string>
+    <string name="mobile_ask_points">What are the key points?</string>
+    <string name="mobile_ask_summarize_in">Summarize in %1$s</string>
+    <string name="mobile_ask_summarize_in_prompt">Summarize the video in %1$s.</string>
+    <string name="mobile_ask_save">Save this chat with the video</string>
+    <string name="mobile_ask_unsave">Remove the saved chat</string>
+    <string name="mobile_ask_saved">Chat saved with this video</string>
+    <string name="mobile_ask_unsaved">Saved chat removed</string>
+    <string name="mobile_ask_thinking">Thinking…</string>
+    <string name="mobile_ask_failed">Gemini did not answer. Check your connection and try again.</string>
+    <string name="mobile_ask_bad_key">That Gemini key did not work. Paste a new one in Settings, Advanced, Gemini API key.</string>
+    <string name="mobile_ask_busy">The free Gemini limit is used up for now. Try again in a minute.</string>
+    <string name="mobile_ask_setup">Answers come from Gemini with your own free API key. Get one from Google AI Studio, then paste it below.</string>
+    <string name="mobile_ask_get_key">Get a free key</string>
+    <string name="mobile_ask_key_hint">Paste your Gemini API key</string>
 </resources>
