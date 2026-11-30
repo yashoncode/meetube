@@ -75,10 +75,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     public void onViewInitialized() {
         super.onViewInitialized();
 
-        if (mChannelId != null) {
-            getView().clear();
-            updateRows(obtainChannelObservable(mChannelId));
-        } else if (!mPendingGroups.isEmpty()) {
+        if (!mPendingGroups.isEmpty() && mChannelId == null) {
             getView().clear();
             for (List<MediaGroup> group : mPendingGroups) {
                 updateRows(group);
@@ -86,6 +83,11 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
             mPendingGroups.clear();
         } else if (mLookingUp) {
             getView().showProgressBar(true);
+        } else {
+            // MEETUBE: a second page instance (the system or a cloner app made a new one instead of
+            // reusing it on minimize) asks again. A channel opened from search has no mChannelId
+            // (its rows were handed in once), and the new page stayed blank under its header.
+            reload(false);
         }
     }
 
