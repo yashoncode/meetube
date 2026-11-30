@@ -1501,7 +1501,8 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             if (tapped != null) com.newtube.mobile.ui.playback.PlayerTransitionBridge.prepare(tapped.findViewById(R.id.meetune_art));
             MeeTune.play(this, item);
             Page here = current();
-            if ((MeeTune.CACHED.equals(here.browseId) || MeeTuneLocal.PAGE.equals(here.browseId)) && here.rows != null) { // the cached songs after it play on
+            if ((MeeTune.CACHED.equals(here.browseId) || MeeTune.DOWNLOADS.equals(here.browseId)
+                    || MeeTuneLocal.PAGE.equals(here.browseId)) && here.rows != null) { // the songs after it on the page play on
                 boolean after = false;
                 for (MeeTuneAdapter.Row row : here.rows) {
                     if (row.shelf == null) continue;
