@@ -168,7 +168,14 @@ public final class AskSheet {
                                     @NonNull TranscriptSheet.Playback playback) {
         BottomSheetDialog dialog = Haptics.watch(new BottomSheetDialog(activity));
         View content = LayoutInflater.from(activity).inflate(R.layout.sheet_mobile_ask, null);
-        dialog.setContentView(content);
+        if (videoArea == null) {
+            // Sideways it is the side card beside the video (placeSideCard, full height): fill it. A
+            // short's plain sheet gets most of the screen, room for an answer.
+            dialog.setContentView(content, new android.view.ViewGroup.LayoutParams(-1, -1));
+            content.setMinimumHeight(activity.getResources().getDisplayMetrics().heightPixels * 3 / 5);
+        } else {
+            dialog.setContentView(content);
+        }
         Window window = dialog.getWindow();
         if (window != null) {
             window.setDimAmount(0f); // the video above plays on, never dimmed

@@ -1784,6 +1784,7 @@ public class MobilePlaybackActivity extends MobileActivity
         View playerShare = findViewById(R.id.mobile_player_share);
         playerShare.setOnClickListener(v -> shareCurrentVideo(false));
         playerShare.setOnLongClickListener(v -> shareCurrentVideo(true));
+        findViewById(R.id.mobile_player_ask).setOnClickListener(v -> showAskSheet()); // MEETUBE(ask)
         mPlayerComments.setOnClickListener(v -> {
             if (isLandscape()) { // beside the video, YouTube's
                 hideControls();
@@ -6007,6 +6008,8 @@ public class MobilePlaybackActivity extends MobileActivity
             addMenuRow(content, sheet, R.drawable.ic_player_transcript, R.string.mobile_transcript,
                     null, true, this::showTranscriptSheet);
         }
+        // MEETUBE(ask): Ask about this video, here for Shorts too (their ⋮ opens this sheet).
+        addMenuRow(content, sheet, R.drawable.ic_watch_ask, R.string.mobile_ask_title, null, true, this::showAskSheet);
         // Speed: the native preset sheet; the exhaustive TV dialog nests behind its "More speeds".
         addMenuRow(content, sheet, R.drawable.ic_player_speed, R.string.mobile_player_speed,
                 currentSpeedLabel(), true, this::showSpeedSheet);
@@ -12560,8 +12563,10 @@ public class MobilePlaybackActivity extends MobileActivity
             return;
         }
         mAskSheet = AskSheet.create(this, video.videoId, mWatchTitle.getText(), mWatchDescription.getText(),
-                transcriptTrack(), isLandscape() ? null : mVideoArea, transcriptPlayback());
-        showPlayerSheet(mAskSheet);
+                // A short fills the screen: a plain sheet over it, as its description.
+                transcriptTrack(), isLandscape() || (mShorts != null && mShorts.isActive()) ? null : mVideoArea,
+                transcriptPlayback());
+        showPlayerSheet(mAskSheet, !(mShorts != null && mShorts.isActive())); // sideways, beside the video, as Description
     }
 
     /** MEETUBE(watch-look): Subscribe's label color, kept faded while it shows as the mark. */

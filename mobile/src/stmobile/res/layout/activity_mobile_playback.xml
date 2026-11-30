@@ -526,6 +526,13 @@
                         android:contentDescription="@string/mobile_watch_share"
                         android:src="@drawable/ic_watch_share" />
 
+                    <!-- MEETUBE(ask): Ask about this video from fullscreen too (AskSheet). -->
+                    <com.newtube.mobile.ui.playback.PlayerButton
+                        android:id="@+id/mobile_player_ask"
+                        style="@style/MobilePlayerAction"
+                        android:contentDescription="@string/mobile_ask"
+                        android:src="@drawable/ic_watch_ask" />
+
                 </LinearLayout>
 
                 <!-- MEETUBE(more videos, issue #196): bottom right of the landscape controls, a tap
