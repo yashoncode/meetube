@@ -92,6 +92,12 @@ public final class SystemPipBridge {
     }
 
     static void attach(MobilePlaybackActivity activity) {
+        // The PiP headphones left the old player playing in a task of its own, where a new video
+        // cannot reuse it: without this, both played aloud.
+        MobilePlaybackActivity old = sActivity.get();
+        if (old != null && old != activity && old.isAudioFromPip()) {
+            old.finish();
+        }
         sActivity = new WeakReference<>(activity);
     }
 
@@ -149,7 +155,7 @@ public final class SystemPipBridge {
     public static boolean restoreFromLauncher(Activity launcher) {
         MobilePlaybackActivity player = sActivity.get();
         boolean pinned = player != null && !player.isFinishing() && !player.isDestroyed()
-                && player.isPinnedForRestore();
+                && (player.isPinnedForRestore() || player.isAudioFromPip());
         if (!shouldRestore(pinned, sInAppPip)) {
             if (pinned) {
                 com.liskovsoft.smartyoutubetv2.common.misc.NetPath.log(

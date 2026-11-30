@@ -933,6 +933,11 @@ public class MobilePlaybackActivity extends MobileActivity
                 && !player.isInPipModeNow();
     }
 
+    /** Sent behind Home by the PiP headphones, still playing in its own task: the app's reopen brings it back. */
+    boolean isAudioFromPip() {
+        return mPipToAudio && !isFinishing() && !isDestroyed();
+    }
+
     /** Pinned as far as the launcher restore is concerned (see {@link #mPipStateStale}). */
     boolean isPinnedForRestore() {
         return pinnedForRestore(isInPipModeNow(), mPipStateStale);
@@ -2560,6 +2565,9 @@ public class MobilePlaybackActivity extends MobileActivity
         updateSeekBarLine(); // MEETUBE(issue #200): back from Settings with the line turned off
         // The PiP exit ended in the fullscreen UI, so it was an expand, not a dismiss.
         mPipDismissPending = false;
+        if (mPipToAudio && mAudioOnly) {
+            setAudioOnly(false, false); // back from the PiP headphones: the video shows again
+        }
         mPipToAudio = false;
         mPipLayoutHold = mIsInPip || mPipEnterPending; // the real window's config is in now
         mRoutedInWhileLeaving = false; // NEWTUBE(link-while-playing): the routed-in open is in front
