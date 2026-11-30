@@ -34,8 +34,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
-import java.util.function.LongConsumer;
-import java.util.function.LongSupplier;
 
 import okhttp3.Request;
 
@@ -49,24 +47,45 @@ import okhttp3.Request;
 final class TranscriptSheet {
     /** After the person scrolls, leave the list where they put it this long. */
     private static final long HANDS_OFF_MS = 4_000;
-    private static final long TICK_MS = 250;
+    /** Fast enough for the word being said to light on time. */
+    private static final long TICK_MS = 100;
+    private static final long REPLAY_TICK_MS = 40;
 
     private TranscriptSheet() {
+    }
+
+    /** The player, as the transcript drives it. */
+    interface Playback {
+        long positionMs();
+
+        void seek(long positionMs);
+
+        boolean playing();
+
+        void play(boolean play);
     }
 
     /** One caption: when it starts and what is said. */
     private static final class Line {
         final long startMs;
+        /** Where it stops: the next line's start, or its own duration's end if that comes first. */
+        long endMs;
         final String text;
         final String time;
+        /** MEETUBE(transcript words): where each timed word starts in {@link #text}, and when it is said. */
+        final int[] wordAt;
+        final long[] wordMs;
         /** In the second captions language, once its batch is back; null until then or when off. */
         @Nullable
         String translation;
 
-        Line(long startMs, String text) {
+        Line(long startMs, long endMs, String text, int[] wordAt, long[] wordMs) {
             this.startMs = startMs;
+            this.endMs = endMs;
             this.text = text;
             this.time = time(startMs);
+            this.wordAt = wordAt;
+            this.wordMs = wordMs;
         }
     }
 
@@ -95,7 +114,7 @@ final class TranscriptSheet {
 
     /** {@code noLyrics}: opened by the Lyrics panel in its place, so the header says the song has none. */
     static BottomSheetDialog create(@NonNull Activity activity, @NonNull MediaSubtitle track, @Nullable View video,
-                                    @NonNull LongSupplier position, @NonNull LongConsumer seek, boolean noLyrics) {
+                                    @NonNull Playback playback, boolean noLyrics) {
         BottomSheetDialog dialog = Haptics.watch(new BottomSheetDialog(activity));
         View content = LayoutInflater.from(activity).inflate(R.layout.sheet_mobile_transcript, null);
         dialog.setContentView(content);
@@ -111,13 +130,13 @@ final class TranscriptSheet {
         } else {
             dialog.setCanceledOnTouchOutside(false); // fullscreen: a tap on the video keeps it too
         }
-        bind(content, dialog::dismiss, dialog::isShowing, track, position, seek, noLyrics);
+        bind(content, dialog::dismiss, dialog::isShowing, track, playback, noLyrics);
         return dialog;
     }
 
     // MEETUBE(transcript-panel): a fresh body resets the search, list and their listeners.
     static Runnable bindPanel(@NonNull CommentsPanelLayout panel, @NonNull MediaSubtitle track,
-                              @NonNull LongSupplier position, @NonNull LongConsumer seek, boolean noLyrics) {
+                              @NonNull Playback playback, boolean noLyrics) {
         ViewGroup sheet = (ViewGroup) panel.getSheet();
         View body = sheet.findViewById(R.id.transcript_sheet_body);
         int index = sheet.indexOfChild(body);
@@ -125,11 +144,11 @@ final class TranscriptSheet {
         sheet.removeView(body);
         View fresh = LayoutInflater.from(panel.getContext()).inflate(R.layout.mobile_transcript_body, sheet, false);
         sheet.addView(fresh, index, params);
-        return bind(panel, panel::close, panel::isOpen, track, position, seek, noLyrics);
+        return bind(panel, panel::close, panel::isOpen, track, playback, noLyrics);
     }
 
     private static Runnable bind(View content, Runnable dismiss, BooleanSupplier showing, MediaSubtitle track,
-                                 LongSupplier position, LongConsumer seek, boolean noLyrics) {
+                                 Playback playback, boolean noLyrics) {
         boolean[] bound = {true};
         BooleanSupplier active = () -> bound[0] && showing.getAsBoolean();
         Runnable[] stopFollowing = {null};
@@ -187,7 +206,7 @@ final class TranscriptSheet {
             List<Line> answer = lines;
             main.post(() -> {
                 if (bound[0]) { // MEETUBE(transcript-panel): ignore the previous binding's answer
-                    stopFollowing[0] = show(content, answer, position, seek, active);
+                    stopFollowing[0] = show(content, answer, playback, active);
                 }
             });
         });
@@ -195,7 +214,7 @@ final class TranscriptSheet {
     }
 
     private static Runnable show(View content, @Nullable List<Line> lines,
-                                 LongSupplier position, LongConsumer seek, BooleanSupplier showing) {
+                                 Playback playback, BooleanSupplier showing) {
         content.findViewById(R.id.transcript_sheet_loading).setVisibility(View.GONE);
         if (lines == null || lines.isEmpty()) {
             TextView empty = content.findViewById(R.id.transcript_sheet_empty);
@@ -206,11 +225,54 @@ final class TranscriptSheet {
         RecyclerView list = content.findViewById(R.id.transcript_sheet_list);
         LinearLayoutManager layout = new LinearLayoutManager(list.getContext());
         list.setLayoutManager(layout);
-        Adapter adapter = new Adapter(lines, line -> seek.accept(line.startMs));
+        String language = DualCaptions.language(content.getContext());
+        // MEETUBE(transcript words): Play this line, once. The end is acted on only after the player
+        // was seen inside the line: right after the seek it can still report the old position.
+        long[] replay = {-1, -1}; // start, end; -1 when off
+        boolean[] armed = {false};
+        Runnable replayWatch = new Runnable() {
+            @Override
+            public void run() {
+                if (replay[1] < 0 || !list.isAttachedToWindow()) {
+                    return;
+                }
+                long at = playback.positionMs();
+                if (!armed[0]) {
+                    armed[0] = at >= replay[0] - 500 && at < replay[1];
+                } else if (!playback.playing()) {
+                    replay[1] = -1; // paused by hand: the replay is over
+                    return;
+                } else if (at >= replay[1] - 60) {
+                    playback.play(false);
+                    replay[1] = -1;
+                    return;
+                }
+                list.postDelayed(this, REPLAY_TICK_MS);
+            }
+        };
+        Runnable stopReplay = () -> {
+            replay[1] = -1;
+            list.removeCallbacks(replayWatch);
+        };
+        Adapter adapter = new Adapter(lines, !language.isEmpty(), line -> {
+            stopReplay.run();
+            playback.seek(line.startMs);
+        }, line -> {
+            stopReplay.run();
+            replay[0] = line.startMs;
+            replay[1] = line.endMs;
+            armed[0] = false;
+            playback.seek(line.startMs);
+            playback.play(true);
+            list.postDelayed(replayWatch, REPLAY_TICK_MS);
+        }, (text, line, word, x, y) -> {
+            stopReplay.run();
+            wordCard(text, line, word, x, y, language, playback);
+        });
         list.setAdapter(adapter);
         list.setVisibility(View.VISIBLE);
         boolean[] alive = {true};
-        translate(lines, adapter, position.getAsLong(), DualCaptions.language(content.getContext()), alive);
+        translate(lines, adapter, playback.positionMs(), language, alive);
 
         View copy = content.findViewById(R.id.transcript_sheet_copy);
         copy.setVisibility(View.VISIBLE);
@@ -256,7 +318,14 @@ final class TranscriptSheet {
                 if (!showing.getAsBoolean() || !list.isAttachedToWindow()) {
                     return; // MEETUBE(transcript-panel): the panel stays attached while closed
                 }
-                int said = adapter.said(position.getAsLong());
+                long at = playback.positionMs();
+                int said = adapter.said(at);
+                if (adapter.word(at) && said >= 0) { // the word being said, lit in its row in place
+                    RecyclerView.ViewHolder holder = list.findViewHolderForAdapterPosition(said);
+                    if (holder instanceof Adapter.Holder) {
+                        adapter.paint((Adapter.Holder) holder);
+                    }
+                }
                 if (said >= 0 && SystemClock.uptimeMillis() - touchedAt[0] > HANDS_OFF_MS
                         && TextUtils.isEmpty(search.getText())) {
                     LinearSmoothScroller scroller = new LinearSmoothScroller(list.getContext()) {
@@ -275,8 +344,12 @@ final class TranscriptSheet {
                     // every row to the one said, restarted on each tick until it got there: a stutter.
                     // Off screen it jumps; a scroll already running is left to finish.
                     View row = layout.findViewByPosition(said);
+                    int off = row != null ? row.getTop() - list.getHeight() / 4 : 0;
                     if (layout.isSmoothScrolling()) {
                         // let it land
+                    } else if (row != null && !list.canScrollVertically(off > 0 ? 1 : -1)) {
+                        // a line near the start or end can't reach a quarter down: trying again on
+                        // every tick bounced the list off its edge (the overscroll stretch)
                     } else if (row == null) {
                         layout.scrollToPositionWithOffset(said, list.getHeight() / 4);
                     } else if (Math.abs(row.getTop() - list.getHeight() / 4) > row.getHeight()) {
@@ -290,6 +363,7 @@ final class TranscriptSheet {
         list.post(follow);
         return () -> {
             alive[0] = false;
+            stopReplay.run();
             copy.setOnClickListener(null);
             list.removeCallbacks(follow);
             list.stopScroll();
@@ -375,17 +449,41 @@ final class TranscriptSheet {
             if (segs == null) {
                 continue;
             }
+            long start = event.optLong("tStartMs");
+            long duration = event.optLong("dDurationMs");
+            // Automatic captions come a word a seg, each with its offset from the line's start.
             StringBuilder text = new StringBuilder();
+            List<Integer> at = new ArrayList<>();
+            List<Long> ms = new ArrayList<>();
             for (int j = 0; j < segs.length(); j++) {
                 JSONObject seg = segs.optJSONObject(j);
-                if (seg != null) {
-                    text.append(seg.optString("utf8"));
+                String words = seg != null ? seg.optString("utf8").replace('\n', ' ').replaceAll("\\s+", " ").trim() : "";
+                if (words.isEmpty()) {
+                    continue;
                 }
+                if (text.length() > 0) {
+                    text.append(' ');
+                }
+                at.add(text.length());
+                ms.add(start + seg.optLong("tOffsetMs"));
+                text.append(words);
             }
-            String words = text.toString().replace('\n', ' ').replaceAll("\\s+", " ").trim();
-            if (!words.isEmpty()) {
-                lines.add(new Line(event.optLong("tStartMs"), words));
+            if (text.length() > 0) {
+                int[] wordAt = new int[at.size()];
+                long[] wordMs = new long[ms.size()];
+                for (int k = 0; k < wordAt.length; k++) {
+                    wordAt[k] = at.get(k);
+                    wordMs[k] = ms.get(k);
+                }
+                lines.add(new Line(start, duration > 0 ? start + duration : Long.MAX_VALUE,
+                        text.toString(), wordAt, wordMs));
             }
+        }
+        for (int i = 0; i + 1 < lines.size(); i++) {
+            lines.get(i).endMs = Math.min(lines.get(i).endMs, lines.get(i + 1).startMs);
+        }
+        if (!lines.isEmpty() && lines.get(lines.size() - 1).endMs == Long.MAX_VALUE) {
+            lines.get(lines.size() - 1).endMs = lines.get(lines.size() - 1).startMs + 5_000;
         }
         return lines;
     }
@@ -396,17 +494,160 @@ final class TranscriptSheet {
                 : String.format(Locale.US, "%d:%02d", s / 60, s % 60);
     }
 
+    /** A tapped word: the row's words, the line it is in, the word, where it was tapped (in the words). */
+    private interface OnWord {
+        void tapped(TextView text, Line line, String word, float x, float y);
+    }
+
+    /**
+     * MEETUBE(transcript words): the word's card over the row: the word, its Google translation and
+     * dictionary meanings, and the line's. The video waits while it is open and goes on after it if
+     * it was playing.
+     */
+    private static void wordCard(TextView text, Line line, String word, float x, float y, String language,
+                                 Playback playback) {
+        android.content.Context context = text.getContext();
+        boolean wasPlaying = playback.playing();
+        playback.play(false);
+        float dp = context.getResources().getDisplayMetrics().density;
+        int pad = Math.round(16 * dp);
+        android.widget.LinearLayout card = new android.widget.LinearLayout(context);
+        card.setOrientation(android.widget.LinearLayout.VERTICAL);
+        card.setPadding(pad, Math.round(12 * dp), pad, Math.round(14 * dp));
+        android.graphics.drawable.GradientDrawable surface = new android.graphics.drawable.GradientDrawable();
+        surface.setColor(ContextCompat.getColor(context, R.color.mobile_color_menu_surface));
+        surface.setCornerRadius(16 * dp);
+        surface.setStroke(Math.max(1, Math.round(dp)), ContextCompat.getColor(context, R.color.mobile_color_divider));
+        card.setBackground(surface);
+        int primary = ContextCompat.getColor(context, R.color.mobile_color_on_surface);
+        int secondary = ContextCompat.getColor(context, R.color.mobile_color_on_surface_secondary);
+        TextView title = cardText(card, word, 20, primary, 0);
+        title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+        TextView meaning = cardText(card, "…", 17, ContextCompat.getColor(context, R.color.mobile_color_link), 2);
+        TextView meanings = cardText(card, null, 13, secondary, 6);
+        meanings.setVisibility(View.GONE);
+        TextView whole = cardText(card, line.translation != null ? line.text + "\n" + line.translation : line.text,
+                13, secondary, 10);
+        whole.setLineSpacing(0, 1.1f);
+
+        int screen = context.getResources().getDisplayMetrics().widthPixels;
+        int width = Math.min(Math.round(300 * dp), screen - 2 * pad);
+        android.widget.PopupWindow popup = new android.widget.PopupWindow(card, width,
+                ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        popup.setOutsideTouchable(true);
+        popup.setElevation(8 * dp);
+        popup.setOnDismissListener(() -> {
+            if (wasPlaying) {
+                playback.play(true);
+            }
+        });
+        card.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int[] on = new int[2];
+        text.getLocationOnScreen(on);
+        int left = Math.max(pad / 2, Math.min(screen - width - pad / 2, on[0] + Math.round(x) - width / 2));
+        int wordTop = on[1] + Math.round(y) - Math.round(14 * dp);
+        // Above the word when it fits, else under it, so the line itself stays readable.
+        int top = wordTop - card.getMeasuredHeight() - Math.round(8 * dp);
+        if (top < Math.round(48 * dp)) {
+            top = wordTop + Math.round(36 * dp);
+        }
+        popup.showAtLocation(text, android.view.Gravity.TOP | android.view.Gravity.START, left, top);
+
+        Handler main = new Handler(Looper.getMainLooper());
+        Lyrics.POOL.execute(() -> {
+            String[] answer;
+            try {
+                answer = CommentTranslator.word(word, language);
+            } catch (Exception e) {
+                android.util.Log.w("Transcript", "word translate failed: " + e);
+                main.post(() -> { // both endpoints failed: the Translate app, the card when there is none
+                    if (popup.isShowing() && CommentTranslator.openApp(context, word)) {
+                        popup.dismiss();
+                    }
+                });
+                answer = new String[]{context.getString(R.string.mobile_transcript_word_failed), ""};
+            }
+            String[] result = answer;
+            main.post(() -> {
+                if (!popup.isShowing()) {
+                    return;
+                }
+                if (result == null) { // already in the second captions language
+                    meaning.setVisibility(View.GONE);
+                    return;
+                }
+                meaning.setText(result[0]);
+                if (!result[1].isEmpty()) {
+                    meanings.setText(result[1]);
+                    meanings.setVisibility(View.VISIBLE);
+                }
+            });
+        });
+    }
+
+    private static TextView cardText(ViewGroup card, @Nullable CharSequence value, int sp, int color, int topDp) {
+        TextView view = new TextView(card.getContext());
+        view.setText(value);
+        view.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sp);
+        view.setTextColor(color);
+        android.widget.LinearLayout.LayoutParams params = new android.widget.LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = Math.round(topDp * card.getResources().getDisplayMetrics().density);
+        card.addView(view, params);
+        return view;
+    }
+
+    /** The word at {@code (x, y)} in the view's text, or null for a tap beside the words. */
+    @Nullable
+    private static String wordAt(TextView text, float x, float y) {
+        android.text.Layout layout = text.getLayout();
+        if (layout == null) {
+            return null;
+        }
+        int row = layout.getLineForVertical(Math.round(y) - text.getTotalPaddingTop());
+        float across = x - text.getTotalPaddingLeft();
+        if (across < layout.getLineLeft(row) || across > layout.getLineRight(row)) {
+            return null;
+        }
+        CharSequence all = text.getText();
+        int at = Math.min(layout.getOffsetForHorizontal(row, across), all.length());
+        int start = at;
+        int end = at;
+        while (start > 0 && isWordChar(all.charAt(start - 1))) {
+            start--;
+        }
+        while (end < all.length() && isWordChar(all.charAt(end))) {
+            end++;
+        }
+        return end > start ? all.subSequence(start, end).toString() : null;
+    }
+
+    private static boolean isWordChar(char c) {
+        return Character.isLetterOrDigit(c) || c == '\'' || c == '’' || c == '-';
+    }
+
     private static final class Adapter extends RecyclerView.Adapter<Adapter.Holder> {
         private final List<Line> mAll;
         private List<Line> mShown;
+        /** Dual captions on: words open their card and each row has Play this line. */
+        private final boolean mLearning;
         private final java.util.function.Consumer<Line> mOnTap;
+        private final java.util.function.Consumer<Line> mOnReplay;
+        private final OnWord mOnWord;
         @Nullable
         private Line mSaid;
+        /** The word being said in {@link #mSaid}, or -1. */
+        private int mWord = -1;
 
-        Adapter(List<Line> lines, java.util.function.Consumer<Line> onTap) {
+        Adapter(List<Line> lines, boolean learning, java.util.function.Consumer<Line> onTap,
+                java.util.function.Consumer<Line> onReplay, OnWord onWord) {
             mAll = lines;
             mShown = lines;
+            mLearning = learning;
             mOnTap = onTap;
+            mOnReplay = onReplay;
+            mOnWord = onWord;
         }
 
         void filter(String query) {
@@ -449,6 +690,7 @@ final class TranscriptSheet {
             if (said != mSaid) {
                 int before = mShown.indexOf(mSaid);
                 mSaid = said;
+                mWord = -1;
                 if (before >= 0) {
                     notifyItemChanged(before);
                 }
@@ -458,6 +700,35 @@ final class TranscriptSheet {
                 }
             }
             return said != null ? mShown.indexOf(said) : -1;
+        }
+
+        /** Moves the lit word to the one said at {@code positionMs}; true when it changed. */
+        boolean word(long positionMs) {
+            int word = -1;
+            if (mSaid != null && mSaid.wordMs.length > 1 && positionMs < mSaid.endMs) {
+                for (int i = 0; i < mSaid.wordMs.length && mSaid.wordMs[i] <= positionMs; i++) {
+                    word = i;
+                }
+            }
+            boolean changed = word != mWord;
+            mWord = word;
+            return changed;
+        }
+
+        /** The row's words, the one being said in the link colour and underlined. */
+        void paint(Holder holder) {
+            Line line = holder.line;
+            if (line == null || line != mSaid || mWord < 0) {
+                holder.text.setText(line != null ? line.text : null);
+                return;
+            }
+            int start = line.wordAt[mWord];
+            int end = mWord + 1 < line.wordAt.length ? line.wordAt[mWord + 1] - 1 : line.text.length();
+            android.text.SpannableString lit = new android.text.SpannableString(line.text);
+            lit.setSpan(new android.text.style.ForegroundColorSpan(ContextCompat.getColor(
+                    holder.itemView.getContext(), R.color.mobile_color_link)), start, end, 0);
+            lit.setSpan(new android.text.style.UnderlineSpan(), start, end, 0);
+            holder.text.setText(lit);
         }
 
         @NonNull
@@ -471,8 +742,9 @@ final class TranscriptSheet {
         public void onBindViewHolder(@NonNull Holder holder, int position) {
             Line line = mShown.get(position);
             boolean said = line == mSaid;
+            holder.line = line;
             holder.time.setText(line.time);
-            holder.text.setText(line.text);
+            paint(holder);
             holder.text.setTextColor(ContextCompat.getColor(holder.itemView.getContext(),
                     said ? R.color.mobile_color_on_surface : R.color.mobile_color_on_surface_secondary));
             holder.itemView.setSelected(said);
@@ -480,11 +752,37 @@ final class TranscriptSheet {
             holder.translation.setVisibility(line.translation != null ? View.VISIBLE : View.GONE);
             holder.translation.setTextColor(holder.text.getCurrentTextColor());
             holder.itemView.setOnClickListener(v -> mOnTap.accept(line));
-            holder.itemView.setOnLongClickListener(v -> {
+            View.OnLongClickListener copyLine = v -> {
                 copy(v.getContext(), line.translation != null ? line.text + "\n" + line.translation : line.text,
                         R.string.mobile_transcript_line_copied);
                 return true;
-            });
+            };
+            holder.itemView.setOnLongClickListener(copyLine);
+            holder.replay.setVisibility(mLearning ? View.VISIBLE : View.GONE);
+            holder.replay.setOnClickListener(mLearning ? v -> mOnReplay.accept(line) : null);
+            if (mLearning) {
+                float[] down = new float[2];
+                holder.text.setOnTouchListener((v, event) -> {
+                    down[0] = event.getX();
+                    down[1] = event.getY();
+                    return false;
+                });
+                holder.text.setOnClickListener(v -> {
+                    String word = wordAt(holder.text, down[0], down[1]);
+                    if (word != null) {
+                        mOnWord.tapped(holder.text, line, word, down[0], down[1]);
+                    } else {
+                        mOnTap.accept(line);
+                    }
+                });
+                holder.text.setOnLongClickListener(copyLine);
+            } else {
+                holder.text.setOnTouchListener(null);
+                holder.text.setOnClickListener(null);
+                holder.text.setOnLongClickListener(null);
+                holder.text.setClickable(false);
+                holder.text.setLongClickable(false);
+            }
         }
 
         @Override
@@ -496,12 +794,16 @@ final class TranscriptSheet {
             final TextView time;
             final TextView text;
             final TextView translation;
+            final View replay;
+            @Nullable
+            Line line;
 
             Holder(View view) {
                 super(view);
                 time = view.findViewById(R.id.transcript_row_time);
                 text = view.findViewById(R.id.transcript_row_text);
                 translation = view.findViewById(R.id.transcript_row_translation);
+                replay = view.findViewById(R.id.transcript_row_replay);
             }
         }
     }

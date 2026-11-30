@@ -2220,7 +2220,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         }, error -> {
             mTranslating.remove(entry);
             android.util.Log.w("CommentsPanel", "translate failed", error);
-            if (!mReleased) {
+            if (!mReleased && !CommentTranslator.openApp(mActivity, text)) {
                 MobileSnackbar.show(mActivity, R.string.mobile_comments_translate_failed);
             }
         });

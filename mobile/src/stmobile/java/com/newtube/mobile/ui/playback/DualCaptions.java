@@ -203,6 +203,32 @@ public final class DualCaptions implements Player.Listener {
      */
     @Nullable
     static String[] translateBatch(List<String> lines, String language) throws Exception {
+        // MEETUBE(transcript words): the captions and the Transcript ask for the same batches, and
+        // every reopen asked again; Google answers a burst with HTTP 429 for a while (word taps too).
+        String key = language + "\n" + android.text.TextUtils.join("\n", lines);
+        synchronized (BATCHES) {
+            if (BATCHES.containsKey(key)) {
+                return BATCHES.get(key);
+            }
+        }
+        String[] out = translateLines(lines, language);
+        synchronized (BATCHES) {
+            BATCHES.put(key, out);
+        }
+        return out;
+    }
+
+    /** Batches already translated, the newest kept (ponytail: count-capped, not size-capped). */
+    private static final java.util.Map<String, String[]> BATCHES =
+            new java.util.LinkedHashMap<String, String[]>(16, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(java.util.Map.Entry<String, String[]> eldest) {
+                    return size() > 64;
+                }
+            };
+
+    @Nullable
+    private static String[] translateLines(List<String> lines, String language) throws Exception {
         String joined = CommentTranslator.translate(android.text.TextUtils.join("\n", lines), language);
         if (joined == null) {
             return null;
@@ -211,10 +237,18 @@ public final class DualCaptions implements Player.Listener {
         if (out.length == lines.size()) {
             return out;
         }
+        if (lines.size() == 1) {
+            return new String[]{joined.replace('\n', ' ')};
+        }
+        // A merged or split line: halve until the counts match, a few requests rather than one a line.
+        int half = lines.size() / 2;
+        String[] head = translateLines(lines.subList(0, half), language);
+        String[] tail = translateLines(lines.subList(half, lines.size()), language);
         out = new String[lines.size()];
         for (int i = 0; i < out.length; i++) {
-            String one = CommentTranslator.translate(lines.get(i), language);
-            out[i] = one != null ? one : lines.get(i);
+            String[] part = i < half ? head : tail;
+            int at = i < half ? i : i - half;
+            out[i] = part != null ? part[at] : lines.get(i);
         }
         return out;
     }

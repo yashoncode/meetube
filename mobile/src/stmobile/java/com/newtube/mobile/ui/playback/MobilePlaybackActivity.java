@@ -12479,6 +12479,33 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     /** MEETUBE(transcript): the transcript under the video (in fullscreen, a plain sheet). */
+    /** MEETUBE(transcript words): what the Transcript reads and drives of the video. */
+    private TranscriptSheet.Playback transcriptPlayback() {
+        return new TranscriptSheet.Playback() {
+            @Override
+            public long positionMs() {
+                return mExoPlayerController != null ? mExoPlayerController.getPositionMs() : -1;
+            }
+
+            @Override
+            public void seek(long positionMs) {
+                seekFromList(positionMs, null);
+            }
+
+            @Override
+            public boolean playing() {
+                return mExoPlayerController != null && mExoPlayerController.getPlayWhenReady();
+            }
+
+            @Override
+            public void play(boolean play) {
+                if (mExoPlayerController != null) {
+                    mExoPlayerController.setPlayWhenReady(play);
+                }
+            }
+        };
+    }
+
     private void showTranscriptSheet() {
         showTranscriptSheet(false);
     }
@@ -12494,15 +12521,11 @@ public class MobilePlaybackActivity extends MobileActivity
             if (!prepareSidePanel(mTranscriptPanel)) {
                 return mTranscriptPanel.isOpen();
             }
-            mSidePanelBindings.put(mTranscriptPanel, TranscriptSheet.bindPanel(mTranscriptPanel, track,
-                    () -> mExoPlayerController != null ? mExoPlayerController.getPositionMs() : -1,
-                    positionMs -> seekFromList(positionMs, null), noLyrics));
+            mSidePanelBindings.put(mTranscriptPanel, TranscriptSheet.bindPanel(mTranscriptPanel, track, transcriptPlayback(), noLyrics));
             mTranscriptPanel.open();
             return true;
         }
-        mTranscriptSheet = TranscriptSheet.create(this, track, isLandscape() ? null : mVideoArea,
-                () -> mExoPlayerController != null ? mExoPlayerController.getPositionMs() : -1,
-                positionMs -> seekFromList(positionMs, null), noLyrics);
+        mTranscriptSheet = TranscriptSheet.create(this, track, isLandscape() ? null : mVideoArea, transcriptPlayback(), noLyrics);
         showPlayerSheet(mTranscriptSheet);
         return true;
     }

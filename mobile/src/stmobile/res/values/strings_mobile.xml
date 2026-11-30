@@ -128,6 +128,8 @@
     <string name="mobile_transcript_copy">Copy transcript</string>
     <string name="mobile_transcript_copied">Transcript copied</string>
     <string name="mobile_transcript_line_copied">Line copied</string>
+    <string name="mobile_transcript_replay">Play this line</string>
+    <string name="mobile_transcript_word_failed">Couldn\'t translate</string>
     <string name="mobile_description_details">Video details</string>
     <string name="mobile_description_date">Date</string>
     <string name="mobile_player_more_videos">More videos</string>

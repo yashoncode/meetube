@@ -120,6 +120,8 @@
     <string name="mobile_transcript_copy">Sao chép bản chép lời</string>
     <string name="mobile_transcript_copied">Đã sao chép bản chép lời</string>
     <string name="mobile_transcript_line_copied">Đã sao chép dòng</string>
+    <string name="mobile_transcript_replay">Phát dòng này</string>
+    <string name="mobile_transcript_word_failed">Không thể dịch</string>
     <string name="mobile_description_details">Chi tiết video</string>
     <string name="mobile_description_date">Ngày đăng</string>
     <string name="mobile_player_more_videos">Video khác</string>

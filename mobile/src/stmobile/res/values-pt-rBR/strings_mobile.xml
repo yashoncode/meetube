@@ -98,6 +98,8 @@
     <string name="mobile_transcript_copy">Copiar transcrição</string>
     <string name="mobile_transcript_copied">Transcrição copiada</string>
     <string name="mobile_transcript_line_copied">Linha copiada</string>
+    <string name="mobile_transcript_replay">Reproduzir esta linha</string>
+    <string name="mobile_transcript_word_failed">Não foi possível traduzir</string>
     <string name="mobile_description_details">Detalhes do vídeo</string>
     <string name="mobile_description_date">Data</string>
     <string name="mobile_player_more_videos">Mais vídeos</string>

@@ -98,6 +98,8 @@
     <string name="mobile_transcript_copy">نسخ نص الفيديو</string>
     <string name="mobile_transcript_copied">تم نسخ نص الفيديو</string>
     <string name="mobile_transcript_line_copied">تم نسخ السطر</string>
+    <string name="mobile_transcript_replay">تشغيل هذا السطر</string>
+    <string name="mobile_transcript_word_failed">تعذّرت الترجمة</string>
     <string name="mobile_description_details">تفاصيل الفيديو</string>
     <string name="mobile_description_date">التاريخ</string>
     <string name="mobile_player_more_videos">المزيد من الفيديوهات</string>

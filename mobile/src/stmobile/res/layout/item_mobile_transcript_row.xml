@@ -53,4 +53,19 @@
 
     </LinearLayout>
 
+    <!-- MEETUBE(transcript words): plays just this line again, then pauses (Dual captions on). -->
+    <ImageView
+        android:id="@+id/transcript_row_replay"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginTop="-6dp"
+        android:background="@drawable/bg_transcript_replay"
+        android:contentDescription="@string/mobile_transcript_replay"
+        android:padding="8dp"
+        android:src="@drawable/ic_transcript_replay"
+        android:visibility="gone"
+        app:tint="@color/mobile_color_link"
+        xmlns:app="http://schemas.android.com/apk/res-auto" />
+
 </LinearLayout>
