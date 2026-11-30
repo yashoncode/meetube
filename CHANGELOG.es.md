@@ -1,5 +1,63 @@
 # Registro de cambios de MeeTube
 
+## 3.6.5 Vega
+
+> **Pregunta**<br>
+> 📅 2026-11-30 · cierra #368, #371, #375, #377, #378, #380, #381, #383, #384 y #388
+
+### ✨ Lo más destacado
+
+- **Gemini AI - Pregunta lo que quieras sobre los vídeos:** un botón de destello junto a Compartir, en pantalla completa y en el menú de Shorts. Gemini responde con tu propia clave y cita momentos que puedes tocar para saltar, el chat sigue mientras el vídeo está abierto y se puede guardar con él. Un interruptor en Ajustes oculta el botón.
+- **Página de notificaciones:** la campana abre tu bandeja de YouTube con Todo, Comentarios y Menciones, un selector de cuenta web y los avisos de vídeos nuevos que te perdiste guardados un día. La campana está activada por defecto.
+- **Widgets en la pantalla de inicio:** dos widgets de MeeTune con controles de cristal, además de Acciones rápidas y Reproduciendo ahora, con un control de transparencia en Ajustes > Tema y colores. Mantén pulsado el icono de la app para MeeTune, Shorts, Buscar y Suscripciones (#378).
+- **Subtítulos dobles:** una segunda línea de subtítulos en otro idioma. Configúrala en Ajustes > Subtítulos o elige una pista traducida.
+- **Una transcripción para aprender:** toca una palabra para ver su traducción, repite una línea y la palabra que se dice se ilumina. Cada línea lleva debajo su traducción en el idioma de los subtítulos dobles, y se puede copiar.
+- **Diseño para tablets:** los comentarios y el chat en directo se abren a la derecha con A continuación bajo el vídeo, y las esquinas de las páginas son redondeadas.
+
+### 🎵 MeeTune
+
+- Canciones en vídeo y una píldora de Mejor parte. Los bucles de Canvas se ven enteros, a pantalla completa cuando son altos.
+- Pulso al ritmo: el fondo de las canciones con portada late al ritmo. Desactivado por defecto, con Suave, Medio y Fuerte en la página de Canvas.
+- La letra se ilumina a tiempo, con puntos en las partes instrumentales.
+- Música del móvil en Biblioteca reproduce las canciones que ya tienes en el móvil, también en la Biblioteca del coche (#383).
+- Toca dos veces el lado izquierdo o derecho de la portada para retroceder o avanzar (#380).
+- La última canción queda en pausa donde la dejaste, incluso después de reiniciar.
+- Una canción tocada en Descargas sigue con las canciones siguientes en lugar de pararse.
+- Las estanterías se desvanecen en el borde de la pantalla, las píldoras superiores van sobre el cristal y el desplazamiento es más fluido.
+- Deslizar el reproductor hacia abajo muestra MeeTube detrás en lugar de fundirse a negro.
+
+### Novedades
+
+- Un filtro Con tiempo en los comentarios, junto a Destacados y Más recientes, muestra solo comentarios con marcas de tiempo.
+- Ajuste Refuerzo de graves en el Ecualizador, la misma curva que la de MeeTune (#377).
+- Los vídeos descargados guardan su descripción, visible en la página del vídeo incluso sin conexión (#371).
+- Ocultar correo en Ajustes > Pestañas, la página Tú muestra solo tu nombre.
+
+### Cambios
+
+- Los filtros de búsqueda son píldoras de cristal esmerilado con una animación al abrir, los resultados llegan bajo la barra de gestos como en Inicio, y la barra superior tiene un desenfoque más ligero que aparece desde la barra de estado.
+- Los widgets tienen fondo de cristal y el logo sigue el icono de la app que elegiste. Las notificaciones muestran el corazón simple.
+- Volver a la app después de Solo audio desde la ventana PiP trae de vuelta el vídeo.
+- Un canal elegido en la fila de avatares de Suscripciones muestra sus Shorts con el filtro Shorts.
+- Actualización de la traducción al vietnamita (#375).
+
+### Correcciones
+
+- La calidad vuelve a la de Wi-Fi después de pasar de datos móviles a mitad del vídeo (#388).
+- Deslizar para actualizar en Suscripciones con un canal elegido ya no cierra la app (#384).
+- El inicio de sesión de Spotify funciona en móviles donde fallaba, con un aviso cuando el WebView es demasiado antiguo (#381).
+- Tocar dos veces para avanzar ya no hace parpadear los controles del reproductor (#368).
+- Los vídeos de un canal ya no se ponen en negro después de minimizar un vídeo, y un canal abierto desde la búsqueda ya no vuelve solo con su cabecera.
+- Deslizar el reproductor hacia abajo en Inicio ya no cae debajo de la minitarjeta y salta hacia arriba.
+- La píldora de duración en Inicio ya no parpadea al empezar la vista previa.
+- Tocar el widget de MeeTune vuelve a abrir MeeTune, un widget nuevo de Reproduciendo ahora ya no se queda en blanco, y un vídeo nuevo ya no suena encima del anterior.
+- Los controles de la pantalla de bloqueo funcionan en móviles vivo, y tocar la tarjeta abre el reproductor.
+- El icono del corazón por defecto ya no sale aplastado, los títulos en árabe empiezan junto al avatar y la fila Historial de la página Tú carga más allá del primer vídeo.
+
+### Gracias
+
+Un enorme gracias a la Comunidad de MeeTube. Vuestros reportes, ideas y palabras bonitas dan forma a cada actualización, y esta es para vosotros. En esta versión, gracias a @damhqervwe, @SachinDezinr, @karthick4568, @ra-rear, @memesflawless-sudo, @ILTT219, @MohitEvil y @kayronnBR por reportar, y a @socsieuquaypro-sketch por la traducción al vietnamita. Pasaos a saludar en [t.me/meetubecommunity](https://t.me/meetubecommunity).
+
 ## 3.6.4 Swag
 
 > **La más genial**<br>

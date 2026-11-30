@@ -10,6 +10,7 @@ Every MeeTube release, newest first.<br>
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**3.6.5** Vega](#365-vega) | 2026-11-30 | Ask |
 | [**3.6.4** Swag](#364-swag) | 2026-11-27 | Coolest |
 | [**3.6.1** Fury](#361-fury) | 2026-11-25 | Refinement |
 | [**3.6.0** Sakura](#360-sakura) | 2026-11-24 | Android Auto |
@@ -53,6 +54,64 @@ Every MeeTube release, newest first.<br>
 | [**1.5.0**](#150) | 2026-10-07 | Shorts |
 | [**1.0.0**](#100) | 2026-10-07 | Floating Glass |
 
+
+## 3.6.5 Vega
+
+> **Ask**<br>
+> 📅 2026-11-30 · closes #368, #371, #375, #377, #378, #380, #381, #383, #384 and #388
+
+### ✨ Highlights
+
+- **Gemini AI - Ask anything on videos:** a sparkle button next to Share, in fullscreen and in the Shorts menu. Gemini answers with your own key and cites times you can tap to jump to, the chat stays while the video is open and can be saved with it. A switch in Settings hides the button.
+- **Notifications page:** the bell opens your YouTube inbox with All, Comments and Mentions, a web account picker, and the new-upload alerts you missed kept for a day. The bell is on by default.
+- **Home screen widgets:** two MeeTune widgets with glass controls, plus Quick actions and Now playing widgets, with a transparency slider in Settings > Theme and colours. Hold the app icon for MeeTune, Shorts, Search and Subscriptions (#378).
+- **Dual captions:** a second caption line in another language. Set it in Settings > Captions or pick a translated track.
+- **A transcript you can learn from:** tap a word to see its translation, replay a line, and the spoken word lights up. Each line gets a translated line under it in the dual captions language, and copy.
+- **Tablet layout:** comments and live chat open on the right with Up next under the video, and page corners are rounded.
+
+### 🎵 MeeTune
+
+- Video songs and a Best part pill. Canvas loops show whole, full screen when they are tall.
+- Beat pulse: the backdrop of cover songs pulses to the beat. Off by default, with Soft, Medium and Strong on the Canvas page.
+- Lyrics light up on time, with dots through the instrumental parts.
+- Phone music in Library plays the songs already on your phone, in the car's Library too (#383).
+- Double tap the left or right side of the cover to skip back or forward (#380).
+- The last song stays paused where you left it, even after a restart.
+- A song tapped in Downloads plays on into the songs after it instead of stopping.
+- Shelves fade out at the screen edge, the top pills sit on the frost and scrolling is smoother.
+- Swiping the player down shows MeeTune behind it instead of fading to black.
+
+### New
+
+- A Timed filter in comments next to Top and Newest shows only comments with timestamps.
+- Bass boost preset in the Equalizer, the same curve as MeeTune's (#377).
+- Downloaded videos keep their description, shown on the watch page even offline (#371).
+- Hide email in Settings > Tabs, the You page shows only your name.
+
+### Changed
+
+- Search filters are frosted glass pills with an opening animation, results run under the gesture bar like Home, and the top bar has a lighter blur that fades in from the status bar.
+- Widgets have a glass background and the logo follows the app icon you picked. Notifications show the plain heart icon.
+- Reopening the app after Audio only from the PiP window brings the video back.
+- A channel picked from the avatar row in Subscriptions shows its Shorts under the Shorts filter.
+- Vietnamese translation update (#375).
+
+### Fixed
+
+- Quality goes back to the Wi-Fi one after switching from mobile data mid-video (#388).
+- Pull to refresh in Subscriptions with a channel picked no longer crashes (#384).
+- Spotify sign-in works on phones where it failed, with a note when the WebView is too old (#381).
+- Double tap seek no longer flashes the player controls (#368).
+- Channel videos no longer go black after minimizing a video, and a channel opened from search no longer comes back with only its header.
+- Swiping the player down on Home no longer lands below the mini card and jumps up.
+- The duration pill on Home no longer blinks when the preview starts.
+- Tapping the MeeTune widget opens MeeTune again, a new Now playing widget no longer stays blank, and a new video no longer plays over the old one's sound.
+- Lock screen controls work on vivo phones, and tapping the card opens the player.
+- The default heart icon is no longer squashed flat, Arabic titles start next to the avatar, and the History row on the You page loads past the first video.
+
+### Thanks
+
+A big thank you to the MeeTube Community. Your reports, ideas and kind words shape every update, and this one is for you. In this release thanks to @damhqervwe, @SachinDezinr, @karthick4568, @ra-rear, @memesflawless-sudo, @ILTT219, @MohitEvil and @kayronnBR for reporting, and @socsieuquaypro-sketch for the Vietnamese translation. Come say hi at [t.me/meetubecommunity](https://t.me/meetubecommunity).
 
 ## 3.6.4 Swag
 
