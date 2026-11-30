@@ -515,7 +515,7 @@ public final class MeeTuneCanvas {
      * Where part {@code part} starts: the most replayed slices first, each at least 20 s from the ones
      * before it, never in the first 5% or the last 10%. Without a graph, through the video at set places.
      */
-    static long partStart(@Nullable float[] scores, long lengthMs, int part) {
+    public static long partStart(@Nullable float[] scores, long lengthMs, int part) {
         long from = lengthMs / 20, to = lengthMs - lengthMs / 10 - LOOP_MS;
         List<Long> starts = new ArrayList<>();
         if (scores != null && scores.length > 1) {

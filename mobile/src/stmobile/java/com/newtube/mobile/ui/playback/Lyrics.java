@@ -108,6 +108,11 @@ final class Lyrics {
     @Nullable
     final long[] times;
     final String source;
+    /**
+     * Where an instrumental break starts (ms), as the source marks it: a bare LRC stamp, or a TTML
+     * line's end well before the next one's start. Empty when the source marks none.
+     */
+    long[] breaks = new long[0];
 
     Lyrics(String title, String artist, List<String> lines, @Nullable long[] times, String source) {
         this.title = title;
@@ -489,6 +494,7 @@ final class Lyrics {
     /** "[mm:ss.xx] words" lines, by time; a line under several stamps (a chorus) is at each of them. */
     static Lyrics parseLrc(String lrc, String title, String artist, String source) {
         List<Map.Entry<Long, String>> timed = new ArrayList<>();
+        List<Long> pauses = new ArrayList<>();
         for (String raw : lrc.split("\n")) {
             Matcher stamp = STAMP.matcher(raw);
             List<Long> at = new ArrayList<>();
@@ -499,7 +505,8 @@ final class Lyrics {
             }
             String text = WORD_STAMP.matcher(raw.substring(end)).replaceAll("").trim();
             if (text.isEmpty()) {
-                continue; // a metadata tag, or a stamp that only marks a pause
+                pauses.addAll(at); // a stamp that only marks a pause (a metadata tag has none)
+                continue;
             }
             for (long time : at) {
                 timed.add(new AbstractMap.SimpleEntry<>(time, text));
@@ -512,7 +519,15 @@ final class Lyrics {
             times[i] = timed.get(i).getKey();
             lines.add(timed.get(i).getValue());
         }
-        return new Lyrics(title, artist, lines, times, source);
+        Lyrics lyrics = new Lyrics(title, artist, lines, times, source);
+        lyrics.breaks = toArray(pauses);
+        return lyrics;
+    }
+
+    private static long[] toArray(List<Long> list) {
+        long[] array = new long[list.size()];
+        for (int i = 0; i < array.length; i++) array[i] = list.get(i);
+        return array;
     }
 
     /**
@@ -530,6 +545,7 @@ final class Lyrics {
         NodeList paragraphs = factory.newDocumentBuilder().parse(new InputSource(new StringReader(ttml)))
                 .getElementsByTagName("p");
         List<Map.Entry<Long, String>> sung = new ArrayList<>();
+        List<long[]> ends = new ArrayList<>(); // begin and end of each line that states its end
         boolean timed = true;
         for (int i = 0; i < paragraphs.getLength(); i++) {
             Element paragraph = (Element) paragraphs.item(i);
@@ -547,6 +563,8 @@ final class Lyrics {
             long begin = ttmlTime(paragraph.getAttribute("begin"));
             timed &= begin >= 0;
             sung.add(new AbstractMap.SimpleEntry<>(begin, text));
+            long end = ttmlTime(paragraph.getAttribute("end"));
+            if (end > begin) ends.add(new long[] {begin, end});
         }
         if (timed) {
             Collections.sort(sung, (a, b) -> Long.compare(a.getKey(), b.getKey()));
@@ -557,7 +575,20 @@ final class Lyrics {
             times[i] = sung.get(i).getKey();
             lines.add(sung.get(i).getValue());
         }
-        return new Lyrics(title, artist, lines, timed ? times : null, source);
+        Lyrics lyrics = new Lyrics(title, artist, lines, timed ? times : null, source);
+        if (timed) { // a line ending 3 s or more before the next one begins: a break from its end
+            List<Long> pauses = new ArrayList<>();
+            for (long[] line : ends) {
+                for (long next : times) {
+                    if (next > line[0]) {
+                        if (next - line[1] >= 3000) pauses.add(line[1]);
+                        break;
+                    }
+                }
+            }
+            lyrics.breaks = toArray(pauses);
+        }
+        return lyrics;
     }
 
     private static void collect(Node node, StringBuilder lead, StringBuilder backing, boolean inBacking) {

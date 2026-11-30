@@ -89,6 +89,13 @@ public final class MeeTunePlayerSkin {
 
         @Nullable
         Format audioFormat();
+
+        /** MEETUNE(video song): the player, for its picture in the cover's place. */
+        @Nullable
+        androidx.media3.exoplayer.ExoPlayer player();
+
+        /** MEETUNE(video song): the picture goes back to the video player's own view. */
+        void videoBack();
     }
 
     private static final long TICK_MS = 250; // the sung line keeps up
@@ -96,6 +103,7 @@ public final class MeeTunePlayerSkin {
     private final View mRoot;
     private final Controls mControls;
     private final ImageView mBg;
+    private final MeeTunePulse mPulse;
     private final ImageView mArt;
     private final TextView mFormat;
     private final TextView mTitle;
@@ -119,7 +127,7 @@ public final class MeeTunePlayerSkin {
             backFromGames();
         }
     };
-    private static final long LEAD_MS = 300; // as LyricsSheet: a line lights as it starts
+    private static final long LEAD_MS = 120; // a line lights as it starts (switched on time, not on the tick)
     private static final long HANDS_OFF_MS = 4_000;
     private int mMode = NORMAL;
     private final View mPage;
@@ -168,6 +176,15 @@ public final class MeeTunePlayerSkin {
         @Override
         public void run() {
             update();
+            sweep(MeeTune.videoSongLoading());
+            boolean moving = mVideoSong || (mCanvasClip != null && mCanvasLevel > 0f);
+            // A cover-only song: its blurred cover breathes with the bass.
+            mPulse.setRunning(!moving && mCanvasClip == null && mControls.playing() && !MiniPlayerBridge.isActive()
+                    && MeeTune.ambient(mRoot.getContext()) && MeeTune.beatPulse(mRoot.getContext()));
+            if (moving && !MiniPlayerBridge.isActive()) { // the ambient follows a moving picture
+                if (mVideoSong) holdVideo();
+                if (++mVideoTicks % 6 == 0) videoAmbient(); // every 1.5 s
+            }
             mRoot.postDelayed(this, TICK_MS);
         }
     };
@@ -179,6 +196,7 @@ public final class MeeTunePlayerSkin {
         parent.addView(mRoot);
         mRoot.setElevation(100f); // over the watch page and its controls
         mBg = mRoot.findViewById(R.id.meetune_player_bg);
+        mPulse = new MeeTunePulse(mBg);
         mArt = mRoot.findViewById(R.id.meetune_player_art);
         mFormat = mRoot.findViewById(R.id.meetune_player_format);
         mTitle = mRoot.findViewById(R.id.meetune_player_title);
@@ -241,6 +259,7 @@ public final class MeeTunePlayerSkin {
         // The art at the top, full width, as tall as its own shape: a square cover square, a wide
         // video still whole (never cropped to its middle).
         mArt.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> fitArt());
+        mRoot.findViewById(R.id.meetune_player_controls).addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> v.post(this::fitArt)); // the pill went: a moving cover grows into its place
         mRoot.findViewById(R.id.meetune_player_controls).addOnLayoutChangeListener(
                 (v, l, t, r, b, ol, ot, or, ob) -> { if (t != ot) mArt.post(this::fitArt); }); // a wide cover's middle
         frostButtons(mRoot.findViewById(R.id.meetune_player_controls), mRoot.findViewById(R.id.meetune_player_source));
@@ -400,8 +419,9 @@ public final class MeeTunePlayerSkin {
                     if (fromUser && step != mAudio.getStreamVolume(AudioManager.STREAM_MUSIC)) {
                         mAudio.setStreamVolume(AudioManager.STREAM_MUSIC, step, 0);
                     }
-                    if (mShownVolume >= 0 && progress != mShownVolume) showVolumeLevel(bar, progress);
-                    mShownVolume = progress;
+                    // A light tick at each of the phone's volume steps: the drag slides over detents.
+                    if (fromUser && step != mFeltVolume) Haptics.tick(bar);
+                    mFeltVolume = step;
                 }
 
                 @Override public void onStartTrackingTouch(SeekBar bar) { }
@@ -498,8 +518,10 @@ public final class MeeTunePlayerSkin {
         mCanvas.setRotationY(mArt.getRotationY());
         mCanvas.setCameraDistance(mArt.getCameraDistance());
         // Landing on the pill (its corners rounding) the still cover goes alone, as a tile.
-        boolean resting = mArtCorner == 0f && mArt.getVisibility() == View.VISIBLE;
+        boolean resting = (mArtCorner == 0f || mVideoSong) && mArt.getVisibility() == View.VISIBLE;
         mCanvas.setAlpha(resting ? mArt.getAlpha() * mCanvasLevel : 0f);
+        // Round a whole moving cover the blurred backdrop shows, not the cover (back as a tile on the pill).
+        if (!mVideoSong) mArt.setImageAlpha(resting ? Math.round(255 * (1f - mCanvasLevel)) : 255);
     }
 
     /** Play {@code clip} muted and looping over the cover; it fades in with its first frame. */
@@ -531,6 +553,11 @@ public final class MeeTunePlayerSkin {
                 }
 
                 @Override
+                public void onVideoSizeChanged(@androidx.annotation.NonNull androidx.media3.common.VideoSize size) {
+                    if (!mVideoSong) canvasShape();
+                }
+
+                @Override
                 public void onPlayerError(@androidx.annotation.NonNull androidx.media3.common.PlaybackException error) {
                     stopCanvas(); // no clip: the still cover, as for most songs
                 }
@@ -545,8 +572,220 @@ public final class MeeTunePlayerSkin {
         mCanvasPlayer.setMediaItem(item.build());
         mCanvasPlayer.prepare();
         mCanvasPlayer.setPlayWhenReady(mControls.playing());
+        canvasShape();
         mCanvas.setVisibility(View.VISIBLE);
+        fitArt();
         followArt();
+    }
+
+    // ----------------------------------------------------------------------------- video song
+
+    /** The song's own video shows in the cover's place (MeeTune's Play video song). */
+    private boolean mVideoSong;
+
+    private void startVideoSong() {
+        androidx.media3.exoplayer.ExoPlayer player = mControls.player();
+        if (player == null) return;
+        stopCanvas();
+        mVideoSong = true;
+        mCanvasVideo.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT);
+        mCanvasVideo.setPlayer(player);
+        fitVideo(player);
+        player.addListener(new androidx.media3.common.Player.Listener() {
+            @Override
+            public void onRenderedFirstFrame() { // the picture is in: the seek bar's sweep ends
+                MeeTune.sVideoSongLoading = false;
+                fitVideo(player);
+                player.removeListener(this);
+            }
+
+            @Override
+            public void onPlayerError(@androidx.annotation.NonNull androidx.media3.common.PlaybackException error) {
+                MeeTune.sVideoSongLoading = false;
+                player.removeListener(this);
+            }
+        });
+        mArt.setImageAlpha(0); // the blurred backdrop shows round the picture, not the cover
+        mCanvasLevel = 1f;
+        mCanvas.setVisibility(View.VISIBLE);
+        mArtShape = 1f;
+        fitArt();
+        followArt();
+    }
+
+    /** A 16:9 card in the cover's square (PlayerView only learns the shape from a change, missed when it was known). */
+    private void fitVideo(androidx.media3.exoplayer.ExoPlayer player) {
+        androidx.media3.common.VideoSize size = player.getVideoSize();
+        androidx.media3.ui.AspectRatioFrameLayout frame = mCanvasVideo.findViewById(androidx.media3.ui.R.id.exo_content_frame);
+        if (frame != null && size.width > 0 && size.height > 0) {
+            frame.setAspectRatio(size.width * size.pixelWidthHeightRatio / size.height);
+        }
+        videoAtFoot(true);
+    }
+
+    /** The video song's picture sits at the square's foot, just over the song's name (a loop: centred). */
+    private void videoAtFoot(boolean foot) {
+        View frame = mCanvasVideo.findViewById(androidx.media3.ui.R.id.exo_content_frame);
+        if (frame == null || !(frame.getLayoutParams() instanceof android.widget.FrameLayout.LayoutParams)) return;
+        android.widget.FrameLayout.LayoutParams params = (android.widget.FrameLayout.LayoutParams) frame.getLayoutParams();
+        int gravity = foot ? android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL : android.view.Gravity.CENTER;
+        mCanvasVideo.removeOnLayoutChangeListener(mFootFit);
+        if (foot) mCanvasVideo.addOnLayoutChangeListener(mFootFit);
+        else frame.setTranslationY(0f);
+        if (foot && !frame.getClipToOutline()) { // a card, its corners rounded
+            float radius = 16 * mRoot.getResources().getDisplayMetrics().density;
+            frame.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, android.graphics.Outline outline) {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);
+                }
+            });
+        }
+        frame.setClipToOutline(foot);
+        if (params.gravity != gravity) {
+            params.gravity = gravity;
+            frame.setLayoutParams(params);
+        }
+        frame.post(this::placeVideo);
+    }
+
+    private final View.OnLayoutChangeListener mFootFit = (v, l, t, r, b, ol, ot, or, ob) -> placeVideo();
+
+    /** Up from the square's foot (which reaches behind the name) to just over the Best part pill and the name. */
+    private void placeVideo() {
+        View frame = mCanvasVideo.findViewById(androidx.media3.ui.R.id.exo_content_frame);
+        View title = mRoot.findViewById(R.id.meetune_player_title_row);
+        if (!mVideoSong || frame == null || title == null || frame.getHeight() == 0) return;
+        if (mCanvas.getTranslationY() != 0f || mCanvas.getScaleY() != 1f) return; // mid-flight: placed at rest
+        int[] at = new int[2], name = new int[2];
+        frame.getLocationInWindow(at);
+        title.getLocationInWindow(name);
+        float density = mRoot.getResources().getDisplayMetrics().density;
+        float foot = at[1] - frame.getTranslationY() + frame.getHeight(); // its untranslated foot
+        float room = mCanvasVideo.getHeight() - frame.getHeight();
+        float shift = name[1] - 44 * density - foot; // the pill (28dp + 10dp) and a 6dp gap over the name
+        frame.setTranslationY(Math.max(-room, Math.min(0f, shift)));
+    }
+
+    /** Back on screen (from MeeTune's pill, which showed the picture meanwhile): the picture comes back here. */
+    void regrabVideo() {
+        if (!mVideoSong) return;
+        androidx.media3.exoplayer.ExoPlayer player = mControls.player();
+        if (player == null) return;
+        mCanvasVideo.setPlayer(null);
+        mCanvasVideo.setPlayer(player);
+        fitVideo(player);
+    }
+
+    private int mVideoTicks;
+
+    /**
+     * The card's picture back if another view took it (MeeTune's pill): ExoPlayer drops its listener
+     * from a texture it no longer draws to, so a card without one shows a frozen frame.
+     */
+    private void holdVideo() {
+        View surface = mCanvasVideo.getVideoSurfaceView();
+        if (surface instanceof android.view.TextureView
+                && ((android.view.TextureView) surface).getSurfaceTextureListener() == null) {
+            regrabVideo();
+        }
+    }
+
+    /** The ambient follows the video: a tiny frame of it, blurred and melted in like a new cover's. */
+    private void videoAmbient() {
+        if (!MeeTune.ambient(mRoot.getContext())) return;
+        View surface = mCanvasVideo.getVideoSurfaceView();
+        if (!(surface instanceof android.view.TextureView) || !((android.view.TextureView) surface).isAvailable()) return;
+        android.graphics.Bitmap frame = ((android.view.TextureView) surface).getBitmap(64, 36);
+        if (frame == null) return;
+        ambient(new android.graphics.drawable.BitmapDrawable(mRoot.getResources(), frame));
+        frame.recycle(); // ambient drew its own copy
+    }
+
+    /** Back to the cover, and the picture back to the video player (a song, or a MeeTube video). */
+    void dropVideo() {
+        if (!mVideoSong) return;
+        mVideoSong = false;
+        mCanvasVideo.setPlayer(mCanvasPlayer); // lets go of the main player's picture
+        mCanvasVideo.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
+        videoAtFoot(false);
+        mArt.setImageAlpha(255);
+        android.graphics.drawable.Drawable art = mArt.getDrawable(); // the cover's own shape again (video: a square)
+        if (art != null && art.getIntrinsicWidth() > 0 && art.getIntrinsicHeight() > 0) {
+            mArtShape = Math.min(1f, art.getIntrinsicHeight() / (float) art.getIntrinsicWidth());
+            fitArt();
+        }
+        mControls.videoBack();
+        stopCanvas();
+    }
+
+    @Nullable private android.animation.ValueAnimator mSweep;
+
+    /** A soft light running along the seek bar's track, round and round, while a video song loads. */
+    private void sweep(boolean on) {
+        if (on == (mSweep != null)) return;
+        if (!on) {
+            mSweep.cancel();
+            mSweep = null;
+            mSeek.getOverlay().clear();
+            return;
+        }
+        float density = mSeek.getResources().getDisplayMetrics().density;
+        android.graphics.drawable.GradientDrawable light = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[] {0x00FFFFFF, 0x66FFFFFF, 0xE6FFFFFF, 0x66FFFFFF, 0x00FFFFFF});
+        // Drawn only inside the track's rounded bar: the light never leaves the seek bar.
+        android.graphics.Path track = new android.graphics.Path();
+        android.graphics.drawable.Drawable clipped = new android.graphics.drawable.Drawable() {
+            @Override
+            public void draw(@androidx.annotation.NonNull android.graphics.Canvas canvas) {
+                canvas.save();
+                canvas.clipPath(track);
+                light.draw(canvas);
+                canvas.restore();
+            }
+
+            @Override public void setAlpha(int alpha) { }
+            @Override public void setColorFilter(@Nullable android.graphics.ColorFilter filter) { }
+            @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+        };
+        mSeek.getOverlay().add(clipped);
+        mSweep = android.animation.ValueAnimator.ofFloat(0f, 1f).setDuration(1300);
+        mSweep.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        mSweep.setRepeatMode(android.animation.ValueAnimator.REVERSE); // glides there and back, no jump
+        mSweep.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+        mSweep.addUpdateListener(a -> {
+            int w = mSeek.getWidth(), band = Math.max(1, w * 2 / 5);
+            int h = Math.round(8 * density), top = (mSeek.getHeight() - h) / 2;
+            int left = Math.round(-band + (w + band) * (float) a.getAnimatedValue());
+            track.reset();
+            track.addRoundRect(0, top, w, top + h, h / 2f, h / 2f, android.graphics.Path.Direction.CW);
+            clipped.setBounds(0, top, w, top + h);
+            light.setBounds(left, top, left + band, top + h);
+            clipped.invalidateSelf();
+        });
+        mSweep.start();
+    }
+
+    /** YouTube's most replayed moment, when the video has the graph: the Best part pill seeks there. */
+    private void loadBestPart(String videoId) {
+        View pill = mRoot.findViewById(R.id.meetune_player_best_part);
+        pill.setVisibility(View.GONE);
+        com.newtube.mobile.ui.playback.MostReplayed.fetch(videoId, scores -> mRoot.post(() -> {
+            if (scores == null || !videoId.equals(mVideoId)) return;
+            pill.setVisibility(View.VISIBLE);
+            pill.setOnClickListener(v -> {
+                long length = mControls.duration();
+                if (length <= 0) return;
+                com.newtube.mobile.ui.common.Haptics.click(v);
+                mControls.seek(com.newtube.mobile.ui.meetune.MeeTuneCanvas.partStart(scores, length, 0));
+                if (!mControls.playing()) mControls.playPause();
+                v.animate().alpha(0f).setDuration(200).withEndAction(() -> { // done its job: away
+                    v.setVisibility(View.GONE);
+                    v.setAlpha(1f);
+                }).start();
+            });
+        }));
     }
 
     /** A music-video loop shows now (not a cover, not Spotify's canvas). */
@@ -565,6 +804,22 @@ public final class MeeTunePlayerSkin {
         });
     }
 
+    /** A tall (9:16) canvas: the whole player, behind the same controls. */
+    private boolean canvasTall() {
+        if (mCanvasClip == null || mCanvasPlayer == null) return false;
+        androidx.media3.common.VideoSize size = mCanvasPlayer.getVideoSize();
+        return size.height > size.width;
+    }
+
+    /** A tall canvas fills the player; a wide one is a card shown whole, on the pill. */
+    private void canvasShape() {
+        boolean tall = canvasTall();
+        mCanvasVideo.setResizeMode(tall ? androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                : androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT);
+        videoAtFoot(!tall);
+        fitArt();
+    }
+
     /** Back to the still cover (a new song, or a clip that would not play). */
     private void stopCanvas() {
         mCanvasClip = null;
@@ -572,6 +827,12 @@ public final class MeeTunePlayerSkin {
         mCanvasLevel = 0f;
         mCanvas.setAlpha(0f);
         mCanvas.setVisibility(View.GONE);
+        if (!mVideoSong) {
+            mCanvasVideo.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
+            videoAtFoot(false);
+            mArt.setImageAlpha(255);
+        }
+        fitArt();
     }
 
     private void fadeCanvas(float to, long ms) {
@@ -694,7 +955,7 @@ public final class MeeTunePlayerSkin {
         if (format.channelCount == 1) specs.add("Mono");
         else if (format.channelCount == 2) specs.add("Stereo");
         else if (format.channelCount > 2) specs.add(format.channelCount == 6 ? "5.1" : format.channelCount == 8 ? "7.1" : format.channelCount + " ch");
-        if (mVideo != null && mVideo.localUri != null) specs.add("On phone");
+        if (mVideo != null && mVideo.localUri != null && !mVideoSong) specs.add("On phone"); // a video song streams
         sub.setText(android.text.TextUtils.join("  ·  ", specs));
     }
 
@@ -848,28 +1109,8 @@ public final class MeeTunePlayerSkin {
     /** The volume bar's positions per volume step, so a drag glides instead of jumping step to step. */
     private static final int VOLUME_FINE = 100;
 
-    /** The volume's last level; -1 until the bar first shows it, so opening the player shows no bubble. */
-    private int mShownVolume = -1;
-    private final Runnable mHideVolumeLevel = this::hideVolumeLevel;
-
-    private void hideVolumeLevel() {
-        mRoot.findViewById(R.id.meetune_player_volume_bubble).animate().alpha(0f).setDuration(260).start();
-    }
-
-    /** The glass pill over the volume bar's end, with the level in percent; it glides as the level moves and fades soon after. */
-    private void showVolumeLevel(SeekBar bar, int level) {
-        View bubble = mRoot.findViewById(R.id.meetune_player_volume_bubble);
-        TextView text = mRoot.findViewById(R.id.meetune_player_volume_level);
-        text.setText(String.format(Locale.getDefault(), "%d%%", Math.round(100f * level / Math.max(1, bar.getMax()))));
-        bubble.removeCallbacks(mHideVolumeLevel);
-        // Sticks to the finger: placed at once each move (an animation per move trailed behind the drag).
-        int left = bar.getPaddingLeft();
-        float x = left + (bar.getWidth() - left - bar.getPaddingRight()) * (float) level / Math.max(1, bar.getMax())
-                - bubble.getWidth() / 2f;
-        bubble.setTranslationX(Math.max(0f, Math.min(x, bar.getWidth() - bubble.getWidth())));
-        if (bubble.getAlpha() < 1f) bubble.animate().alpha(1f).setDuration(120).start();
-        bubble.postDelayed(mHideVolumeLevel, 1100);
-    }
+    /** The volume step the drag last ticked at. */
+    private int mFeltVolume = -1;
 
     /**
      * Every button is glass frosting the art behind it, with a soft white glow around it (a white
@@ -1040,6 +1281,23 @@ public final class MeeTunePlayerSkin {
         // the middle of the space above the song's name. A square one still fills it from the top.
         View controls = mRoot.findViewById(R.id.meetune_player_controls);
         int top = height < width && controls.getTop() > height ? (controls.getTop() - height) / 2 : 0;
+        if ((height < width || mCanvasClip != null) && !mVideoSong) {
+            // No gap over the pill: a moving cover gets all the room down to it (shown whole, at its foot),
+            // a wide still one sits on it.
+            View pill = mRoot.findViewById(R.id.meetune_player_best_part);
+            View name = pill.getVisibility() == View.VISIBLE ? pill : mRoot.findViewById(R.id.meetune_player_title_row);
+            int foot = controls.getTop() + name.getTop() - Math.round(6 * mRoot.getResources().getDisplayMetrics().density);
+            int under = bars().top + Math.round(28 * mRoot.getResources().getDisplayMetrics().density); // clear of the bar and the handle
+            if (canvasTall() && mRoot.getHeight() > 0) { // full screen
+                height = mRoot.getHeight();
+                top = 0;
+            } else if (mCanvasClip != null && foot > under) {
+                height = foot - under;
+                top = under;
+            } else if (foot > height) {
+                top = foot - height;
+            }
+        }
         if (params.height != height || params.topMargin != top) {
             params.height = height;
             params.topMargin = top;
@@ -1208,7 +1466,9 @@ public final class MeeTunePlayerSkin {
     private void showArt(@Nullable android.graphics.drawable.Drawable art) {
         if (art == null) return;
         int w = art.getIntrinsicWidth(), h = art.getIntrinsicHeight();
-        mArtShape = w > 0 && h > 0 ? Math.min(1f, h / (float) w) : 1f; // taller than square: a square, cropped a little
+        // taller than square: a square, cropped a little. A video song: always the square, its picture
+        // centred in it (a wide thumbnail's short box pinned the video to the top).
+        mArtShape = !mVideoSong && w > 0 && h > 0 ? Math.min(1f, h / (float) w) : 1f;
         mArt.setScaleType(ImageView.ScaleType.CENTER_CROP);
         mArt.setImageDrawable(art);
         fitArt();
@@ -1271,12 +1531,26 @@ public final class MeeTunePlayerSkin {
         } else if (!SWINGS.containsKey(nameBlock)) {
             names.run();
         }
+        // MEETUNE(video song): a song that is itself a video turns into its video song, same id.
+        if (video.videoId != null && video.videoId.equals(mVideoId) && !mVideoSong && MeeTune.isVideoSong(video)) {
+            startVideoSong();
+            swapFormat(); // now streamed: the cached file's format line goes
+        } else if (video.videoId != null && video.videoId.equals(mVideoId) && mVideoSong && !MeeTune.isVideoSong(video)) {
+            dropVideo(); // Hide video song on a song that is itself the video: its cover and canvas again
+            reloadCanvas(video);
+            swapFormat();
+        }
         if (video.videoId != null && !video.videoId.equals(mVideoId)) {
             mVideoId = video.videoId;
             mNextArtFetched = false;
             images().load(MeeTune.art(video)).into((ImageView) mRoot.findViewById(R.id.meetune_player_head_art));
             fetchLyrics(video);
-            reloadCanvas(video);
+            if (MeeTune.isVideoSong(video)) startVideoSong();
+            else {
+                dropVideo();
+                reloadCanvas(video);
+            }
+            loadBestPart(video.videoId);
             if (mRoot.getContext() instanceof android.app.Activity) {
                 MeeTune.learn((android.app.Activity) mRoot.getContext(), video); // the menu's Open album, Open artist
                 MeeTune.checkLike((android.app.Activity) mRoot.getContext(), video.videoId, this::update); // the heart
@@ -1418,6 +1692,7 @@ public final class MeeTunePlayerSkin {
         float density = context.getResources().getDisplayMetrics().density;
         mLyricLines.removeAllViews();
         mSung = -2;
+        mInBreak = false;
         if (mLyrics == null || mLyrics.lines.isEmpty()) {
             mLyricLines.addView(lyricLine(context.getString(mLyricsAsked
                     ? R.string.meetune_lyrics_none : R.string.meetune_lyrics_finding), 22, 0x99FFFFFF));
@@ -1515,7 +1790,25 @@ public final class MeeTunePlayerSkin {
         long at = position + LEAD_MS + mLyricsOffset;
         int sung = -1;
         while (sung + 1 < times.length && times[sung + 1] <= at) sung++;
-        if (sung == mSung) return;
+        // The next line lights on its own time, not up to a tick late.
+        mRoot.removeCallbacks(mFollowNow);
+        if (sung + 1 < times.length && mControls.playing() && times[sung + 1] - at <= TICK_MS) {
+            mRoot.postDelayed(mFollowNow, Math.max(0, times[sung + 1] - at));
+        }
+        float rest = breakFill(sung, at);
+        if (rest >= 0f) { // an instrumental break: dots fill in turn till the singing comes back
+            if (mSung >= 0 && mSung < mLyricLines.getChildCount()) {
+                ((TextView) mLyricLines.getChildAt(mSung)).setTextColor(0x59FFFFFF);
+            }
+            CharSequence dots = dots(rest);
+            if (mInBreak && mLine.length() > 0) mLine.setText(dots);
+            else showLine(dots);
+            mInBreak = true;
+            mSung = sung;
+            return;
+        }
+        if (sung == mSung && !mInBreak) return;
+        mInBreak = false;
         if (mSung >= 0 && mSung < mLyricLines.getChildCount()) {
             ((TextView) mLyricLines.getChildAt(mSung)).setTextColor(0x59FFFFFF);
         }
@@ -1530,20 +1823,69 @@ public final class MeeTunePlayerSkin {
         }
     }
 
+    private boolean mInBreak;
+    private final Runnable mFollowNow = new Runnable() {
+        @Override
+        public void run() {
+            followLyrics(mControls.position());
+        }
+    };
+
+    /**
+     * How far through an instrumental break the song is at {@code at} (0..1), or -1 when a line is
+     * being sung. A break is the intro before the first line, a pause the source marks, or, where it
+     * marks none, a long wait for the next line once this one has surely been sung; and the outro.
+     */
+    private float breakFill(int sung, long at) {
+        long[] times = mLyrics.times;
+        if (times.length == 0) return -1f;
+        if (sung < 0) {
+            return times[0] >= 5000 && times[0] - at > 700 ? Math.min(1f, at / (float) times[0]) : -1f;
+        }
+        long sungFor = lineMs(sung);
+        if (sung + 1 >= times.length) return at - times[sung] > sungFor + 4000 ? 0f : -1f; // the outro
+        long next = times[sung + 1];
+        long from = -1;
+        for (long mark : mLyrics.breaks) {
+            if (mark > times[sung] && mark < next && next - mark >= 3000) from = from < 0 ? mark : Math.min(from, mark);
+        }
+        if (from < 0 && next - times[sung] > 10_000) from = times[sung] + sungFor;
+        if (from < 0 || at < from || next - at < 600) return -1f;
+        return Math.min(1f, (at - from) / (float) Math.max(1, next - from));
+    }
+
+    /** About how long a line takes to sing: its words at a steady pace, 3.5 to 7 seconds. */
+    private long lineMs(int line) {
+        int words = mLyrics.lines.get(line).trim().split("\s+").length;
+        return Math.max(3500, Math.min(7000, words * 600L));
+    }
+
+    /** Three dots, lit in turn as the break runs down. */
+    private static CharSequence dots(float fill) {
+        android.text.SpannableString dots = new android.text.SpannableString("\u25CF  \u25CF  \u25CF");
+        for (int i = 0; i < 3; i++) {
+            float lit = Math.max(0f, Math.min(1f, fill * 3f - i));
+            int alpha = Math.round(255 * (0.3f + 0.7f * lit));
+            dots.setSpan(new android.text.style.ForegroundColorSpan(android.graphics.Color.argb(alpha, 255, 255, 255)),
+                    i * 3, i * 3 + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return dots;
+    }
+
     /**
      * The line over the bar: shows only while a line is sung (not before the first, nor through
      * instrumental breaks); each next line slides up in as the last slides up out.
      */
-    private void showLine(String words) {
+    private void showLine(CharSequence words) {
         View chevron = ((ViewGroup) mLineRow).getChildAt(1);
         float shift = 10 * mRoot.getResources().getDisplayMetrics().density;
         boolean lit = mLine.getAlpha() > 0f && mLine.length() > 0;
-        mLineRow.setClickable(!words.isEmpty());
-        if (lit && words.contentEquals(mLine.getText())) return;
+        mLineRow.setClickable(!(words.length() == 0));
+        if (lit && android.text.TextUtils.equals(words, mLine.getText())) return;
         mLine.animate().cancel();
-        chevron.animate().alpha(words.isEmpty() ? 0f : 1f).setDuration(200).start();
+        chevron.animate().alpha((words.length() == 0) ? 0f : 1f).setDuration(200).start();
         Runnable in = () -> {
-            if (words.isEmpty()) {
+            if ((words.length() == 0)) {
                 mLine.setText(null);
                 return;
             }
@@ -2413,8 +2755,10 @@ public final class MeeTunePlayerSkin {
     void hide() {
         if (mMode == GAMES) setMode(NORMAL);
         mRoot.removeCallbacks(mTick);
+        mPulse.setRunning(false);
+        sweep(false); // unseen: no animation; the tick starts it again when shown
         // Unseen: the clip lets its video decoder go (phones have few; MeeTube's player may need one).
-        if (mCanvasPlayer != null && mCanvas.getVisibility() == View.VISIBLE) {
+        if (!mVideoSong && mCanvasPlayer != null && mCanvas.getVisibility() == View.VISIBLE) {
             com.newtube.mobile.ui.meetune.MeeTuneCanvas.Clip clip = mCanvasClip;
             stopCanvas();
             mCanvasClip = clip; // back on screen: it plays again
@@ -2634,8 +2978,9 @@ public final class MeeTunePlayerSkin {
         protected void onSizeChanged(int w, int h, int oldw, int oldh) {
             super.onSizeChanged(w, h, oldw, oldh);
             if (h == 0) return;
-            mMask.setShader(new LinearGradient(0, h * 0.55f, 0, h, new int[] {0xFF000000, 0xB3000000, 0x40000000, 0},
-                    new float[] {0f, 0.35f, 0.75f, 1f}, Shader.TileMode.CLAMP));
+            // Its top fades in too, the foot fades out as before (0.55h down: 0.35, 0.75 of the rest).
+            mMask.setShader(new LinearGradient(0, 0, 0, h, new int[] {0, 0xFF000000, 0xFF000000, 0xB3000000, 0x40000000, 0},
+                    new float[] {0f, 0.14f, 0.55f, 0.7075f, 0.8875f, 1f}, Shader.TileMode.CLAMP));
         }
 
         @Override

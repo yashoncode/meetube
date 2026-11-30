@@ -2563,6 +2563,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // Re-enable the video track BEFORE any texture reattach below, so the first frame comes
         // back promptly (true background audio-only mode dropped the whole video renderer).
         setBackgroundAudioMode(false);
+        if (mMeeTune != null) mMeeTune.regrabVideo(); // MEETUNE(video song): back from MeeTune's pill
         if (!mIsInPip && mExoPlayerController != null) {
             // Back from the mini card / PiP: full size again, fetch full resolution (VideoViewportCap).
             mExoPlayerController.clearSmallWindowViewport("resume");
@@ -2722,7 +2723,10 @@ public class MobilePlaybackActivity extends MobileActivity
                 mExoPlayerController.setPlayWhenReady(false);
                 mShortPausedByLeave = true;
             }
-        } else if (mPlayer != null && !mIsInPip && !mSuppressAutoPip && !isFinishing()) {
+        } else if (mPlayer != null && !mIsInPip && !mSuppressAutoPip && !isFinishing()
+                // MEETUNE(video song): docked in MeeTune's pill, which plays the picture.
+                // ponytail: MeeTune then going Home keeps the video track on; drop it there if data matters.
+                && !(com.newtube.mobile.ui.meetune.MeeTune.isVideoSong(getVideo()) && MiniPlayerBridge.isActive())) {
             setBackgroundAudioMode(true);
         }
 
@@ -4253,6 +4257,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         if (!music) {
             if (mMeeTune != null) {
+                mMeeTune.dropVideo(); // a MeeTube video gets its picture back
                 mMeeTune.hide();
                 ViewCompat.requestApplyInsets(findViewById(android.R.id.content));
             }
@@ -4270,7 +4275,9 @@ public class MobilePlaybackActivity extends MobileActivity
         if (!isLandscape()) applySystemBarsForOrientation(Configuration.ORIENTATION_PORTRAIT);
         mMeeTune.show();
         ViewCompat.requestApplyInsets(findViewById(android.R.id.content));
-        if (com.newtube.mobile.ui.meetune.MeeTune.audioOnly(this) && !mAudioOnly) {
+        if (com.newtube.mobile.ui.meetune.MeeTune.isVideoSong(item)) {
+            if (mAudioOnly) setAudioOnly(false, false); // a video song is watched
+        } else if (com.newtube.mobile.ui.meetune.MeeTune.audioOnly(this) && !mAudioOnly) {
             setAudioOnly(true, false);
             mMeeTuneAudioOnly = true;
         }
@@ -4280,6 +4287,12 @@ public class MobilePlaybackActivity extends MobileActivity
         return new MeeTunePlayerSkin.Controls() {
             @Override public long position() {
                 return mExoPlayerController != null ? mExoPlayerController.getPositionMs() : 0;
+            }
+            @Override public androidx.media3.exoplayer.ExoPlayer player() {
+                return mPlayer;
+            }
+            @Override public void videoBack() {
+                if (mPlayer != null && mSessionSurface != null) mPlayer.setVideoSurface(mSessionSurface);
             }
             @Override public long duration() {
                 return mExoPlayerController != null ? mExoPlayerController.getDurationMs() : 0;
@@ -4382,6 +4395,9 @@ public class MobilePlaybackActivity extends MobileActivity
                             com.newtube.mobile.ui.meetune.MeeTune.setAmbient(this, !com.newtube.mobile.ui.meetune.MeeTune.ambient(this));
                             mMeeTune.applyAmbient();
                         }),
+                new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_badge_music, R.string.meetune_beat_pulse,
+                        () -> getString(com.newtube.mobile.ui.meetune.MeeTune.beatPulse(this) ? R.string.mobile_menu_on : R.string.mobile_menu_off),
+                        () -> com.newtube.mobile.ui.meetune.MeeTune.setBeatPulse(this, !com.newtube.mobile.ui.meetune.MeeTune.beatPulse(this))),
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_mobile_tune, R.string.meetune_lyrics_offset,
                         () -> com.newtube.mobile.ui.meetune.MeeTuneSongMenu.lyricsOffset(this,
                                 mMeeTune::lyricsOffset, mMeeTune::setLyricsOffset)),

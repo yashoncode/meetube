@@ -88,6 +88,9 @@ final class MeeTuneMiniPill {
     private boolean mFlight; // the music player is minimizing onto the pill
     /** MEETUNE(resume): the pill shows the saved song, nothing in the player. */
     private boolean mResuming;
+    /** MEETUNE(video song): the song's picture plays over the pill's cover. */
+    private final android.view.TextureView mArtVideo;
+    private boolean mVideoOn;
 
     MeeTuneMiniPill(Activity activity, View navGlass, BottomNavigationView nav, RecyclerView list, Runnable search) {
         mActivity = activity;
@@ -126,6 +129,19 @@ final class MeeTuneMiniPill {
             }
         });
         mArt.setClipToOutline(true);
+        // The cover and, for a video song, its picture over it, in one rounded holder in the cover's place.
+        android.widget.FrameLayout holder = new android.widget.FrameLayout(activity);
+        android.view.ViewGroup row = (android.view.ViewGroup) mArt.getParent();
+        int at = row.indexOfChild(mArt);
+        android.view.ViewGroup.LayoutParams params = mArt.getLayoutParams();
+        row.removeView(mArt);
+        holder.addView(mArt, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        mArtVideo = new android.view.TextureView(activity);
+        mArtVideo.setVisibility(View.GONE);
+        holder.addView(mArtVideo, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        holder.setOutlineProvider(mArt.getOutlineProvider());
+        holder.setClipToOutline(true);
+        row.addView(holder, at, params);
 
         mPill.setOnTouchListener(new SwipeAway());
         mPill.setOnClickListener(v -> {
@@ -185,10 +201,36 @@ final class MeeTuneMiniPill {
         ExoPlayer player = MiniPlayerBridge.getPlayer();
         if (player != mPlayer) {
             if (mPlayer != null) mPlayer.removeListener(mListener);
+            showVideo(null, false);
             mPlayer = player;
             if (player != null) player.addListener(mListener);
         }
+        mVideoOn = false; // back on top: MeeTune's player may have taken the picture meanwhile
         return refresh();
+    }
+
+    /** The video song's picture over the cover, cropped to its square; off for any other song. */
+    private void showVideo(@Nullable ExoPlayer player, boolean on) {
+        if (on && player != null) {
+            if (!mVideoOn) {
+                player.setVideoTextureView(mArtVideo);
+                mVideoOn = true;
+                mArtVideo.setVisibility(View.VISIBLE);
+            }
+            androidx.media3.common.VideoSize size = player.getVideoSize();
+            int w = mArtVideo.getWidth(), h = mArtVideo.getHeight();
+            if (size.width > 0 && size.height > 0 && w > 0 && h > 0) {
+                float video = size.width * size.pixelWidthHeightRatio / size.height, box = w / (float) h;
+                android.graphics.Matrix crop = new android.graphics.Matrix();
+                if (video > box) crop.setScale(video / box, 1f, w / 2f, h / 2f);
+                else crop.setScale(1f, box / video, w / 2f, h / 2f);
+                mArtVideo.setTransform(crop);
+            }
+        } else if (mVideoOn) {
+            if (mPlayer != null) mPlayer.clearVideoTextureView(mArtVideo); // nothing when another view has it now
+            mVideoOn = false;
+            mArtVideo.setVisibility(View.GONE);
+        }
     }
 
     void release() {
@@ -485,6 +527,7 @@ final class MeeTuneMiniPill {
             }
         }
         if (!music) {
+            showVideo(null, false);
             if (mPill.getVisibility() == View.VISIBLE) {
                 fold(false);
                 mPill.setVisibility(View.GONE);
@@ -494,6 +537,8 @@ final class MeeTuneMiniPill {
         }
         ExoPlayer player = MiniPlayerBridge.getPlayer();
         fill(video, player != null && player.getPlayWhenReady());
+        // Only while docked: open, the player's own card has the picture (taking it here froze that card).
+        showVideo(player, MeeTune.isVideoSong(video) && MiniPlayerBridge.isActive());
         MeeTune.remember(mActivity, video); // History, even when the song changed with the player minimized
         if (mPill.getVisibility() != View.VISIBLE) {
             mPill.setTranslationX(0f);

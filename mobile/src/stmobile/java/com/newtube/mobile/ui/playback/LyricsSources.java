@@ -479,8 +479,10 @@ final class LyricsSources {
             return lyrics;
         }
         long[] times = lyrics.times;
-        return new Lyrics(lyrics.title, lyrics.artist, new ArrayList<>(lyrics.lines.subList(skip, lyrics.lines.size())),
+        Lyrics kept = new Lyrics(lyrics.title, lyrics.artist, new ArrayList<>(lyrics.lines.subList(skip, lyrics.lines.size())),
                 times == null ? null : java.util.Arrays.copyOfRange(times, skip, times.length), lyrics.source);
+        kept.breaks = lyrics.breaks;
+        return kept;
     }
 
     /** Titles that name the same song once packaging is off: "Ooroda Oththa Don (From "Baththa")". */

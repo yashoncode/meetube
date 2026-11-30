@@ -392,6 +392,122 @@ public final class MeeTune {
         PlaybackPresenter.instance(context).openVideo(video);
     }
 
+    // ------------------------------------------------------------------ MEETUNE(video song)
+    // Play video song: the song's video plays as the song, its picture where the cover sits in MeeTune's
+    // player (Convert to video instead leaves MeeTune for MeeTube's player).
+
+    /** Ids playing as video songs. */
+    private static final java.util.Set<String> VIDEO_SONGS = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+
+    /** A video song is being found or opened: MeeTune's player sweeps a light along its seek bar meanwhile. */
+    public static volatile boolean sVideoSongLoading;
+    private static long sVideoSongLoadingAt;
+
+    public static boolean videoSongLoading() {
+        return sVideoSongLoading && android.os.SystemClock.elapsedRealtime() - sVideoSongLoadingAt < 20_000;
+    }
+
+    /** Where the playing song is now, from the media session (its last position plus the time since, when playing). */
+    private static long playingAt() {
+        android.support.v4.media.session.MediaSessionCompat session = com.newtube.mobile.ui.playback.NowPlayingWidget.session();
+        android.support.v4.media.session.PlaybackStateCompat state = session != null ? session.getController().getPlaybackState() : null;
+        if (state == null) return 0;
+        long at = state.getPosition();
+        if (state.getState() == android.support.v4.media.session.PlaybackStateCompat.STATE_PLAYING) {
+            at += (long) ((android.os.SystemClock.elapsedRealtime() - state.getLastPositionUpdateTime()) * state.getPlaybackSpeed());
+        }
+        return Math.max(0, at);
+    }
+
+    /** "Artist • 1.2M views • 3:45" -> 1200000; 0 when it says none. */
+    static double views(@Nullable String subtitle) {
+        if (subtitle == null) return 0;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("([\\d.,]+)\\s*([KMB]?)\\s+views?", java.util.regex.Pattern.CASE_INSENSITIVE)
+                .matcher(subtitle);
+        if (!m.find()) return 0;
+        double n;
+        try {
+            n = Double.parseDouble(m.group(1).replace(",", ""));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+        switch (m.group(2).toUpperCase(java.util.Locale.US)) {
+            case "K": return n * 1e3;
+            case "M": return n * 1e6;
+            case "B": return n * 1e9;
+            default: return n;
+        }
+    }
+
+    public static boolean isVideoSong(@Nullable Video video) {
+        return video != null && VIDEO_SONGS.contains(video.videoId);
+    }
+
+    /** Each video song's song, for Hide video song. */
+    private static final java.util.Map<String, MusicApi.Item> VIDEO_SONG_OF =
+            java.util.Collections.synchronizedMap(new java.util.HashMap<>());
+
+    /** {@code videoId} plays now as a video song (the menu then offers Hide video song). */
+    static boolean playingVideoSong(@Nullable String videoId) {
+        return videoId != null && videoId.equals(sVideoId) && VIDEO_SONGS.contains(videoId);
+    }
+
+    /** Back to the song as it was (its cover or canvas), from where the video is. */
+    static void hideVideoSong(Activity activity, MusicApi.Item item) {
+        MusicApi.Item song = VIDEO_SONG_OF.remove(item.videoId);
+        VIDEO_SONGS.remove(item.videoId);
+        play(activity, song != null ? song : item, playingAt());
+    }
+
+    /** The official music video when YouTube Music pairs one, else the first video a search for it finds. */
+    static void playVideoSong(Activity activity, MusicApi.Item item) {
+        if (item.videoId == null) return;
+        sVideoSongLoading = true;
+        sVideoSongLoadingAt = android.os.SystemClock.elapsedRealtime();
+        run(activity, () -> {
+            String id = MusicApi.musicVideo(activity, item.videoId);
+            if (id != null) return id;
+            String artist = item.artist != null ? item.artist : artist(item.subtitle);
+            // The most watched of the first few results named like the song: the first alone was a 12-view re-upload.
+            String want = MeeTuneCanvas.normal(item.title.replaceFirst("\\s*[(\\[].*$", ""));
+            String best = null;
+            double most = -1;
+            int seen = 0;
+            for (MusicApi.Shelf shelf : MusicApi.search(activity, item.title + (artist != null ? " " + artist : ""),
+                    MusicApi.FILTERS[2])) {
+                for (MusicApi.Item found : shelf.items) {
+                    if (found.videoId == null || seen++ >= 6) continue;
+                    if (!want.isEmpty() && !MeeTuneCanvas.words(MeeTuneCanvas.normal(found.title), want)) continue;
+                    double views = views(found.subtitle);
+                    if (views > most) {
+                        most = views;
+                        best = found.videoId;
+                    }
+                }
+            }
+            return best;
+        }, (id, error) -> {
+            if (id == null) {
+                sVideoSongLoading = false;
+                com.newtube.mobile.ui.common.MobileSnackbar.show(activity, R.string.meetune_video_song_none);
+                return;
+            }
+            MusicApi.Item song = new MusicApi.Item();
+            song.title = item.title;
+            song.subtitle = item.subtitle;
+            song.artist = item.artist;
+            song.artistId = item.artistId;
+            song.album = item.album;
+            song.albumId = item.albumId;
+            song.art = item.art;
+            song.videoId = id;
+            if (VIDEO_SONGS.contains(id) && id.equals(sVideoId)) sVideoSongLoading = false; // already on: no new first frame
+            VIDEO_SONGS.add(id);
+            VIDEO_SONG_OF.put(id, item);
+            play(activity, song, item.videoId.equals(sVideoId) ? playingAt() : 0);
+        });
+    }
+
     // ------------------------------------------------------------------ MEETUNE(resume)
     // The last song and where it was, kept when MeeTune closes (and over a restart): MeeTune's pill
     // and its widgets show it paused, and play goes on from there.
@@ -475,6 +591,10 @@ public final class MeeTune {
 
     /** A song downloaded on this phone plays from its file: offline too, and with no data used. */
     private static void offline(Context context, Video video) {
+        if (VIDEO_SONGS.contains(video.videoId)) { // the file is its sound alone: a video song streams
+            video.localUri = null;
+            return;
+        }
         if (MeeTuneLocal.is(video.videoId)) { // a song on the phone (Library's Phone music)
             video.localUri = MeeTuneLocal.uri(video.videoId);
             return;
@@ -976,6 +1096,15 @@ public final class MeeTune {
     /** The player's blurred cover behind everything (its menu's Ambient blur), on unless switched off. */
     public static boolean ambient(Context context) {
         return prefs(context).getBoolean("ambient", true);
+    }
+
+    /** A cover-only song's blurred backdrop pulses with the bass (MeeTunePulse): on unless turned off. */
+    public static boolean beatPulse(Context context) {
+        return prefs(context).getBoolean("beat_pulse", true);
+    }
+
+    public static void setBeatPulse(Context context, boolean on) {
+        prefs(context).edit().putBoolean("beat_pulse", on).apply();
     }
 
     public static void setAmbient(Context context, boolean on) {

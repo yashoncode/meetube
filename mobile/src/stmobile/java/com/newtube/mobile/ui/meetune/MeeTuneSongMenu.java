@@ -124,6 +124,13 @@ public final class MeeTuneSongMenu {
             popup.dismiss();
             MeeTune.watch(a, item);
         });
+        boolean videoSong = MeeTune.playingVideoSong(item.videoId);
+        row(content, R.drawable.ic_meetune_video_song, a.getString(videoSong
+                ? R.string.meetune_hide_video_song : R.string.meetune_play_video_song), null, () -> {
+            popup.dismiss();
+            if (videoSong) MeeTune.hideVideoSong(a, item);
+            else MeeTune.playVideoSong(a, item);
+        });
         content.addView(divider(a));
         row(content, R.drawable.ic_player_playlist_add, a.getString(R.string.dialog_add_to_playlist), null, () -> {
             popup.dismiss();
