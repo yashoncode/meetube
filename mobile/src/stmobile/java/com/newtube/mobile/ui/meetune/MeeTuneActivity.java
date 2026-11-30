@@ -139,11 +139,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         mChipBar = new com.newtube.mobile.ui.browse.ChipBar(mTopChips, findViewById(R.id.meetune_chip_expand));
         mYouTubeBar = com.newtube.mobile.ui.common.YouTubeMode.isOn(this);
         if (mYouTubeBar) setUpYouTubeTopBar(); // before the glass gets its source
-        for (int id : new int[] {R.id.meetune_nav_glass, R.id.meetune_back, R.id.meetune_search_glass,
-                R.id.meetune_settings, R.id.meetune_sort, R.id.meetune_brand, R.id.meetune_mini, R.id.meetune_mini_tab,
-                R.id.meetune_mini_search}) {
-            // YouTube mode: the brand and avatar sit on the bar's frost with no glass of their own (as MeeTube's)
-            if (mYouTubeBar && (id == R.id.meetune_brand || id == R.id.meetune_settings)) continue;
+        // The top pills sit on the top frost (glassOnGlass, as Search's): each live blur re-renders the page
+        // every scroll frame, and five more of them made MeeTune scroll with ~4x Home's janky frames.
+        for (int id : new int[] {R.id.meetune_nav_glass, R.id.meetune_mini, R.id.meetune_mini_tab, R.id.meetune_mini_search}) {
             Glass.blur(findViewById(id), source);
         }
         com.newtube.mobile.ui.common.GlassView topFrost = mTopFrost;

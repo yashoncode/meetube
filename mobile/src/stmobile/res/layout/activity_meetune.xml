@@ -131,6 +131,7 @@
             android:focusable="true"
             android:visibility="gone"
             app:glassCornerRadius="22dp"
+            app:glassOnGlass="true"
             app:glassTint="@color/meetube_glass_tint">
 
             <ImageView
@@ -150,6 +151,7 @@
             android:layout_weight="1"
             android:visibility="gone"
             app:glassCornerRadius="22dp"
+            app:glassOnGlass="true"
             app:glassTint="@color/meetube_glass_tint">
 
             <LinearLayout
@@ -204,6 +206,7 @@
             android:elevation="6dp"
             android:focusable="true"
             app:glassCornerRadius="22dp"
+            app:glassOnGlass="true"
             app:glassTint="@color/meetube_glass_tint">
 
             <LinearLayout
@@ -308,6 +311,7 @@
             android:focusable="true"
             android:visibility="gone"
             app:glassCornerRadius="22dp"
+            app:glassOnGlass="true"
             app:glassTint="@color/meetube_glass_tint">
 
             <ImageView
@@ -329,6 +333,7 @@
             android:contentDescription="@string/meetune_account"
             android:focusable="true"
             app:glassCornerRadius="22dp"
+            app:glassOnGlass="true"
             app:glassTint="@color/meetube_glass_tint">
 
             <!-- The web (Google) account's avatar; its popup lists the accounts and Settings. -->
