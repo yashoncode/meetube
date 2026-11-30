@@ -375,6 +375,11 @@ public final class MeeTune {
     }
 
     static void play(Context context, MusicApi.Item item) {
+        play(context, item, 0);
+    }
+
+    /** Plays {@code item} from {@code positionMs} (0: its start, or where MeeTube last left it). */
+    static void play(Context context, MusicApi.Item item, long positionMs) {
         if (item.videoId == null) return;
         ITEMS.put(item.videoId, item);
         if (item.art != null) ART.put(item.videoId, item.art);
@@ -383,7 +388,66 @@ public final class MeeTune {
         sPlaylistId = video.playlistId;
         sVideoId = item.videoId;
         SONGS.add(item.videoId);
+        video.pendingPosMs = positionMs;
         PlaybackPresenter.instance(context).openVideo(video);
+    }
+
+    // ------------------------------------------------------------------ MEETUNE(resume)
+    // The last song and where it was, kept when MeeTune closes (and over a restart): MeeTune's pill
+    // and its widgets show it paused, and play goes on from there.
+
+    @Nullable
+    private static String sResumeSaved;
+    private static long sResumeAt;
+
+    /** From the player's session sync: a song changing or pausing is saved at once, a playing one every 10 s. */
+    public static void saveResume(Context context, Video video, long positionMs, long durationMs, boolean playing) {
+        if (video == null || video.videoId == null || video.isLive) return;
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (video.videoId.equals(sResumeSaved) && playing && now - sResumeAt < 10_000) return;
+        sResumeSaved = video.videoId;
+        sResumeAt = now;
+        // At its end: the next time it starts over, not on its last second.
+        long at = durationMs > 0 && positionMs > durationMs - 3_000 ? 0 : Math.max(0, positionMs);
+        try {
+            prefs(context).edit().putString("resume", new org.json.JSONObject()
+                    .put("v", video.videoId).put("t", video.title).put("a", video.author).put("art", art(video))
+                    .put("pos", at).put("dur", Math.max(0, durationMs)).toString()).apply();
+        } catch (org.json.JSONException ignored) {
+        }
+    }
+
+    /** The saved song ({@code v, t, a, art, pos, dur}), or null. */
+    @Nullable
+    static org.json.JSONObject resumeState(Context context) {
+        try {
+            String saved = prefs(context).getString("resume", null);
+            return saved != null ? new org.json.JSONObject(saved) : null;
+        } catch (org.json.JSONException e) {
+            return null;
+        }
+    }
+
+    /** The saved song as a video, its cover known to {@link #art}. */
+    static Video resumeVideo(org.json.JSONObject state) {
+        Video video = Video.from(state.optString("v"));
+        video.title = state.optString("t");
+        video.author = state.optString("a");
+        String art = state.optString("art", null);
+        if (art != null) ART.put(video.videoId, art);
+        return video;
+    }
+
+    /** Plays the saved song from where it was. */
+    public static void resume(Context context) {
+        org.json.JSONObject state = resumeState(context);
+        if (state == null) return;
+        MusicApi.Item item = new MusicApi.Item();
+        item.videoId = state.optString("v");
+        item.title = state.optString("t");
+        item.subtitle = state.optString("a");
+        item.art = state.optString("art", null);
+        play(context, item, state.optLong("pos"));
     }
 
     /** Start radio: the song plays with its own radio as Up next, even when it is the song playing now. */
@@ -885,6 +949,16 @@ public final class MeeTune {
 
     public static int playMode(Context context) {
         return prefs(context).getInt("play_mode", PLAY_MODES[0]);
+    }
+
+    public static boolean shuffle(Context context) {
+        return playMode(context) == PLAY_MODES[1];
+    }
+
+    /** The widget's shuffle: Shuffle on, or back to Autoplay. */
+    public static void setShuffle(Context context, boolean on) {
+        prefs(context).edit().putInt("play_mode", on ? PLAY_MODES[1] : PLAY_MODES[0]).apply();
+        if (on && sVideoId != null) shuffleAfter(sVideoId);
     }
 
     /** The next mode in {@link #PLAY_MODES}, saved; MeeTube's own Autoplay setting stays as it is. */

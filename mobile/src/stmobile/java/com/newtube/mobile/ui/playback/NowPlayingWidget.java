@@ -37,6 +37,12 @@ public class NowPlayingWidget extends AppWidgetProvider {
     @Nullable
     private static Object[] sShown;
 
+    /** The playing session, or null (MeeTune's widgets drive it too). */
+    @Nullable
+    public static MediaSessionCompat session() {
+        return sSession;
+    }
+
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         if (sSession == null) idle(context); // a widget just placed, or the app was gone

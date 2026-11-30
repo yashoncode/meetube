@@ -3875,6 +3875,10 @@ public class MobileBrowseActivity extends MobileActivity
             case com.newtube.mobile.ui.common.AppShortcuts.MEETUNE:
                 com.newtube.mobile.ui.meetune.MeeTune.openFromShortcut(this);
                 break;
+            case com.newtube.mobile.ui.common.AppShortcuts.MEETUNE_RESUME:
+                com.newtube.mobile.ui.meetune.MeeTune.openFromShortcut(this);
+                com.newtube.mobile.ui.meetune.MeeTune.resume(this);
+                break;
             case com.newtube.mobile.ui.common.AppShortcuts.SEARCH:
                 SearchPresenter.instance(this).startSearch(null);
                 break;

@@ -30,6 +30,8 @@ public final class AppShortcuts {
     public static final String SEARCH = "search";
     public static final String SUBSCRIPTIONS = "subscriptions";
     public static final String MEETUNE = "meetune";
+    /** MeeTune's widgets: MeeTune, and its last song goes on where it was. */
+    public static final String MEETUNE_RESUME = "meetune_resume";
     /** Quick actions widget only. */
     public static final String HOME = "home";
     public static final String VOICE = "voice";
@@ -90,7 +92,7 @@ public final class AppShortcuts {
     }
 
     /** A widget's tap: the same way in as the icon's menu. */
-    static android.app.PendingIntent open(Context context, String target) {
+    public static android.app.PendingIntent open(Context context, String target) {
         return android.app.PendingIntent.getActivity(context, target.hashCode(),
                 intent(context, target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);

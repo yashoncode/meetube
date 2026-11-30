@@ -63,6 +63,7 @@ final class MeeTuneSettings {
     static final int DOWNLOADS = 10;
     static final int CAR = 11;
     static final int ADD_ONS = 12;
+    static final int WIDGETS = 13;
 
     interface Host {
         /** Pushes the page {@code which}. */
@@ -103,6 +104,7 @@ final class MeeTuneSettings {
             case DOWNLOADS: return context.getString(R.string.header_downloads);
             case CAR: return context.getString(R.string.meetune_set_car);
             case ADD_ONS: return context.getString(R.string.meetune_set_addons);
+            case WIDGETS: return context.getString(R.string.meetune_set_widgets);
             default: return context.getString(R.string.meetune_settings);
         }
     }
@@ -124,6 +126,7 @@ final class MeeTuneSettings {
             case DOWNLOADS: downloads(); break;
             case CAR: car(); break;
             case ADD_ONS: addOns(); break;
+            case WIDGETS: widgets(); break;
             default: settings(); break;
         }
     }
@@ -139,6 +142,7 @@ final class MeeTuneSettings {
         section(card, R.drawable.ic_meetune_history, HISTORY);
         if (mActivity instanceof MeeTuneActivity) section(card, R.drawable.ic_settings_backup, LIBRARY);
         section(card, R.drawable.ic_nav_downloads_outline, DOWNLOADS);
+        section(card, R.drawable.ic_settings_customize, WIDGETS);
 
         header(R.string.meetune_set_group_music);
         card = card();
@@ -154,6 +158,72 @@ final class MeeTuneSettings {
         // The way back to MeeTube, as MeeTube's settings end with "MeeTune →".
         mRoot.addView(MeeTune.switchLink(mActivity, getString(R.string.meetune_link_meetube),
                 v -> MeeTune.leave(mActivity)));
+    }
+
+    /**
+     * MEETUNE(widgets): how see-through MeeTune's widgets are, on the real pill over a wallpaper-like
+     * backdrop that follows the slider; saved (and the placed widgets redrawn) on release.
+     */
+    private void widgets() {
+        header(R.string.mobile_settings_widget_glass);
+        LinearLayout card = card();
+        card.setPadding(dp(16), dp(16), dp(16), dp(16));
+        TextView value = text(17, R.color.mobile_color_on_surface_secondary);
+        card.addView(value);
+        android.widget.FrameLayout preview = new android.widget.FrameLayout(mActivity);
+        android.graphics.drawable.GradientDrawable wallpaper = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                new int[] {0xFF0B2A5B, 0xFF2F6FB5, 0xFF8FC3E8, 0xFFE07A5F});
+        wallpaper.setCornerRadius(dp(20));
+        preview.setBackground(wallpaper);
+        preview.setClipToOutline(true);
+        preview.setPadding(dp(14), dp(14), dp(14), dp(14));
+        View pill = mInflater.inflate(R.layout.widget_meetune_pill, preview, false);
+        org.json.JSONObject saved = MeeTune.resumeState(mActivity);
+        ((TextView) pill.findViewById(R.id.mt_widget_title)).setText(saved != null ? saved.optString("t")
+                : getString(R.string.meetune_name));
+        ((android.widget.ImageView) pill.findViewById(R.id.mt_widget_art)).setImageResource(R.drawable.bg_meetune_widget_art);
+        ((android.widget.ImageView) pill.findViewById(R.id.mt_widget_shuffle)).setColorFilter(
+                androidx.core.content.ContextCompat.getColor(mActivity, MeeTune.shuffle(mActivity)
+                        ? R.color.mobile_color_link : R.color.mobile_color_on_surface));
+        android.widget.ImageView glass = pill.findViewById(R.id.mt_widget_glass);
+        preview.addView(pill, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64)));
+        LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        previewParams.topMargin = dp(8);
+        card.addView(preview, previewParams);
+        GlassSlider slider = new GlassSlider(mActivity);
+        slider.setMax(100);
+        slider.setProgress(MeeTuneWidget.glass(mActivity));
+        slider.setContentDescription(getString(R.string.mobile_settings_widget_glass));
+        LinearLayout.LayoutParams sliderParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        sliderParams.topMargin = dp(6);
+        card.addView(slider, sliderParams);
+        // Shown as transparency: 100% solid reads 0%.
+        Runnable show = () -> {
+            value.setText(String.format(Locale.US, "%d%%", 100 - slider.getProgress()));
+            glass.setImageAlpha(Math.round(slider.getProgress() * 2.55f));
+        };
+        show.run();
+        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar s, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                if (progress % 5 == 0) Haptics.tick(s);
+                show.run();
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar s) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar s) {
+                MeeTuneWidget.setGlass(mActivity, s.getProgress());
+            }
+        });
+        note(R.string.meetune_widgets_note);
     }
 
     private void section(LinearLayout card, int icon, int which) {

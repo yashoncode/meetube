@@ -527,6 +527,7 @@ public class MobilePlaybackService extends Service {
         if (mMediaSession != null) {
             NowPlayingWidget.sSession = null; // MEETUBE(widget)
             NowPlayingWidget.idle(getApplicationContext());
+            com.newtube.mobile.ui.meetune.MeeTuneWidget.idle(getApplicationContext()); // the last song, paused
             mMediaSession.setActive(false);
             mMediaSession.release();
             mMediaSession = null;
@@ -599,6 +600,15 @@ public class MobilePlaybackService extends Service {
         }
         NowPlayingWidget.show(getApplicationContext(), Helpers.toString(video.getTitleFull()), video.getAuthor(),
                 mArtwork.get(artworkUrl(video)), playing, mContentIntent);
+        // MEETUNE(resume, widgets): a MeeTune song is kept with where it is, for after the app closes.
+        if (com.newtube.mobile.ui.meetune.MeeTune.isMusic(video)) {
+            com.newtube.mobile.ui.meetune.MeeTune.saveResume(getApplicationContext(), video,
+                    mPlayer.getCurrentPosition(), mPlayer.getDuration(), playing);
+            com.newtube.mobile.ui.meetune.MeeTuneWidget.show(getApplicationContext(), Helpers.toString(video.getTitleFull()),
+                    video.getAuthor(), mArtwork.get(artworkUrl(video)), playing, mContentIntent);
+        } else {
+            com.newtube.mobile.ui.meetune.MeeTuneWidget.idle(getApplicationContext());
+        }
     }
 
     private MediaMetadataCompat buildMetadata() {

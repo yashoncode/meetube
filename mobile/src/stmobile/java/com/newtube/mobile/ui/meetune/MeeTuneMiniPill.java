@@ -86,6 +86,8 @@ final class MeeTuneMiniPill {
     private ValueAnimator mFolding;
     private int mScrolled;
     private boolean mFlight; // the music player is minimizing onto the pill
+    /** MEETUNE(resume): the pill shows the saved song, nothing in the player. */
+    private boolean mResuming;
 
     MeeTuneMiniPill(Activity activity, View navGlass, BottomNavigationView nav, RecyclerView list, Runnable search) {
         mActivity = activity;
@@ -127,7 +129,13 @@ final class MeeTuneMiniPill {
 
         mPill.setOnTouchListener(new SwipeAway());
         mPill.setOnClickListener(v -> {
-            if (!MiniPlayerBridge.isActive()) return;
+            if (!MiniPlayerBridge.isActive()) {
+                if (mResuming) {
+                    Haptics.click(v);
+                    MeeTune.resume(mActivity);
+                }
+                return;
+            }
             Haptics.click(v);
             Motion.nudge(v);
             MiniPlayerBridge.setMiniBounds(null); // the music player fades in, it doesn't grow from the pill
@@ -135,7 +143,13 @@ final class MeeTuneMiniPill {
         });
         mPlay.setOnClickListener(v -> {
             ExoPlayer player = MiniPlayerBridge.getPlayer();
-            if (player == null) return;
+            if (player == null || mResuming) {
+                if (mResuming) {
+                    Haptics.click(v);
+                    MeeTune.resume(mActivity);
+                }
+                return;
+            }
             Haptics.click(v);
             player.setPlayWhenReady(!player.getPlayWhenReady());
             refresh(); // the icon morphs and the glow blooms (fill)
@@ -453,6 +467,23 @@ final class MeeTuneMiniPill {
         if (mFlight) return true; // the player is landing here: fly() keeps the pill up
         Video video = MiniPlayerBridge.getVideo();
         boolean music = video != null && MeeTune.isMusic(video) && MeeTune.musicPlayer(mActivity);
+        mResuming = false;
+        if (!music && video == null && MeeTune.musicPlayer(mActivity)) {
+            org.json.JSONObject saved = MeeTune.resumeState(mActivity);
+            if (saved != null) { // closed while paused (or a restart since): the last song, where it was
+                mResuming = true;
+                fill(MeeTune.resumeVideo(saved), false);
+                long duration = saved.optLong("dur");
+                mRing.setLevel(duration > 0 ? saved.optLong("pos") / (float) duration : 0f, false);
+                if (mPill.getVisibility() != View.VISIBLE) {
+                    mPill.setTranslationX(0f);
+                    mPill.setVisibility(View.VISIBLE);
+                    place();
+                    padList();
+                }
+                return true;
+            }
+        }
         if (!music) {
             if (mPill.getVisibility() == View.VISIBLE) {
                 fold(false);

@@ -27,6 +27,12 @@
     <string name="meetune_lyrics_none">No lyrics for this song</string>
     <string name="meetune_share">Share</string>
     <string name="meetune_shuffle">Shuffle</string>
+    <string name="meetune_widget_square">MeeTune cover</string>
+    <string name="meetune_widget_square_desc">The song\'s cover with its controls</string>
+    <string name="meetune_widget_pill">MeeTune pill</string>
+    <string name="meetune_widget_pill_desc">A slim pill with the song and shuffle</string>
+    <string name="meetune_set_widgets">Widgets</string>
+    <string name="meetune_widgets_note">Long-press your home screen, tap Widgets and pick MeeTube to add MeeTune cover or MeeTune pill. With nothing playing they show your last song, paused where you left it.</string>
     <string name="meetune_mood">Find Your Mood</string>
     <string name="meetune_error">Could not reach YouTube Music.</string>
     <string name="meetune_retry">Try again</string>
