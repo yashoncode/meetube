@@ -11704,6 +11704,11 @@ public class MobilePlaybackActivity extends MobileActivity
         }
 
         @Override
+        public long positionMs() {
+            return mExoPlayerController != null ? mExoPlayerController.getPositionMs() : -1;
+        }
+
+        @Override
         public void onCommentVideoLink(String videoId) {
             onRelatedClicked(Video.from(videoId));
         }

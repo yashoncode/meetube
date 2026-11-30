@@ -105,6 +105,11 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         /** The person posted or deleted a comment: the video's count as it stands now. */
         default void onCommentsCountChanged(String count) {
         }
+
+        /** MEETUBE(timed): where the video is now, or -1; Timed follows it. */
+        default long positionMs() {
+            return -1;
+        }
     }
 
     private static final int NO_FAILURE = -1;
@@ -149,6 +154,8 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         Disposable request;
         /** Continuation pages in a row that brought no comments (a runaway guard). */
         int emptyPages;
+        /** Timed: continuation pages read so far (Timed reads ahead on its own, up to a cap). */
+        int pages;
 
         Feed(@Nullable String firstKey, boolean replies) {
             this(firstKey, replies, false);
@@ -711,6 +718,8 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
     public void onPanelOpened() {
         mBackCallback.setEnabled(true);
         mHost.onCommentsPanelShown(true);
+        mList.removeCallbacks(mFollow);
+        mList.post(mFollow);
     }
 
     void close() {
@@ -892,6 +901,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
                 return;
             }
             feed.emptyPages = 0;
+            feed.entries.sort(mByTime);
         }
         if (!feed.replies) {
             learnCreator(feed.entries);
@@ -916,7 +926,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
             return;
         }
         hideState();
-        adapterFor(feed).showFirstPage(feed.entries, feed.footer());
+        adapterFor(feed).showFirstPage(feed == mTimed ? timedVisible() : feed.entries, feed.footer());
         RecyclerView list = feed.replies ? mReplies : mList;
         // A short first page (under a screenful) would never scroll to ask for more.
         list.post(() -> maybeLoadMore(list));
@@ -968,7 +978,8 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         LinearLayoutManager manager = (LinearLayoutManager) list.getLayoutManager();
         CommentsAdapter adapter = adapterFor(feed);
         int last = adapter.lastCommentPosition();
-        if (manager != null && last >= 0 && manager.findLastVisibleItemPosition() >= last - PAGE_AHEAD) {
+        // Timed reads every page up front: sorted by time, a later page can belong anywhere.
+        if (feed.timed || (manager != null && last >= 0 && manager.findLastVisibleItemPosition() >= last - PAGE_AHEAD)) {
             loadNextPage(feed);
         }
     }
@@ -1002,9 +1013,16 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
                     attachPostedReplies(more);
                     // A page of nothing may still carry a token; a few in a row means the end.
                     feed.nextKey = feed.emptyPages >= (feed.timed ? TIMED_EMPTY_PAGES : 3)
-                            ? null : nextKey(group, key);
+                            || (feed.timed && ++feed.pages >= TIMED_MAX_PAGES) ? null : nextKey(group, key);
                     feed.entries.addAll(more);
-                    if (isShown(feed)) {
+                    if (feed.timed) {
+                        // In video order, so a new page's comments land between the ones shown.
+                        feed.entries.sort(mByTime);
+                        if (isShown(feed)) {
+                            adapterFor(feed).replaceAll(timedVisible(), feed.footer());
+                            mList.post(() -> maybeLoadMore(mList));
+                        }
+                    } else if (isShown(feed)) {
                         adapterFor(feed).append(more, feed.footer());
                         // Still short of the end of the screen: no scroll will come to ask for more.
                         RecyclerView list = feed.replies ? mReplies : mList;
@@ -1060,16 +1078,95 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
     }
 
     private boolean isTimed(CommentsAdapter.Entry entry) {
+        return timeOf(entry) >= 0;
+    }
+
+    /** The earliest moment of this video a comment points at, in ms, or -1. */
+    private long timeOf(CommentsAdapter.Entry entry) {
+        long at = -1;
         List<CommentItem.Span> spans = entry.item.getMessageSpans();
         if (spans != null && mVideoId != null) {
             for (CommentItem.Span span : spans) {
-                if (span.startTimeSeconds >= 0 && mVideoId.equals(span.videoId)) {
-                    return true;
+                if (span.startTimeSeconds >= 0 && mVideoId.equals(span.videoId)
+                        && (at < 0 || span.startTimeSeconds * 1000L < at)) {
+                    at = span.startTimeSeconds * 1000L;
                 }
             }
         }
-        return false;
+        return at;
     }
+
+    private final java.util.Comparator<CommentsAdapter.Entry> mByTime =
+            (a, b) -> Long.compare(timeOf(a), timeOf(b));
+
+    // ponytail: a page cap; a video with more timestamped comments than this shows the top ones only.
+    private static final int TIMED_MAX_PAGES = 15;
+    private static final long FOLLOW_TICK_MS = 500;
+    /** Timed: how many of its comments (the first ones in video order) the list shows now. */
+    private int mTimedShown;
+
+    /**
+     * MEETUBE(timed): as on YouTube, a Timed comment shows up when the video reaches its moment,
+     * the latest moment on top; a seek back takes away the ones not reached yet. Sets
+     * {@link #mTimedShown} - only rows from here may go in the list while Timed shows.
+     */
+    private List<CommentsAdapter.Entry> timedVisible() {
+        long at = Math.max(0, mHost.positionMs());
+        List<CommentsAdapter.Entry> shown = new ArrayList<>();
+        for (CommentsAdapter.Entry entry : mTimed.entries) {
+            if (timeOf(entry) > at) {
+                break; // sorted by time
+            }
+            shown.add(0, entry);
+        }
+        mTimedShown = shown.size();
+        showTimedWelcome();
+        return shown;
+    }
+
+    /** "Welcome to Timed" with the next comment's time, while nothing has shown up yet. */
+    private void showTimedWelcome() {
+        if (mTimedShown > 0 || mTimed.entries.isEmpty()) {
+            hideState();
+            return;
+        }
+        long next = timeOf(mTimed.entries.get(0)) / 1000;
+        String time = next >= 3600
+                ? String.format(java.util.Locale.ROOT, "%d:%02d:%02d", next / 3600, next / 60 % 60, next % 60)
+                : String.format(java.util.Locale.ROOT, "%d:%02d", next / 60, next % 60);
+        showState(R.string.mobile_comments_timed_welcome, false);
+        mLoadStateMessage.setText(mActivity.getString(R.string.mobile_comments_timed_welcome, time));
+    }
+
+    /** Timed's clock: every half second while the panel is open, the list catches up with the video. */
+    private final Runnable mFollow = new Runnable() {
+        @Override
+        public void run() {
+            if (mReleased || !mLayout.isOpen()) {
+                return;
+            }
+            mList.postDelayed(this, FOLLOW_TICK_MS);
+            if (mSortMode != SORT_TIMED || mTimed == null || !mTimed.loaded || mThreadParent != null
+                    || mSortPending || mListSwapping || mSuspended || mHost.positionMs() < 0) {
+                return;
+            }
+            int before = mTimedShown;
+            List<CommentsAdapter.Entry> shown = timedVisible();
+            if (mTimedShown > before) {
+                LinearLayoutManager manager = (LinearLayoutManager) mList.getLayoutManager();
+                boolean atTop = manager == null || manager.findFirstVisibleItemPosition() <= 0;
+                // The new ones slide in on top, oldest of them first.
+                for (int i = mTimedShown - before - 1; i >= 0; i--) {
+                    mListAdapter.insertAtTop(shown.get(i));
+                }
+                if (atTop) {
+                    mList.scrollToPosition(0); // someone reading further down is left there
+                }
+            } else if (mTimedShown < before) {
+                mListAdapter.replaceAll(shown, mTimed.footer()); // a seek back
+            }
+        }
+    };
 
     private static List<CommentsAdapter.Entry> toEntries(@Nullable CommentGroup group, boolean replies) {
         List<CommentsAdapter.Entry> entries = new ArrayList<>();
@@ -1143,6 +1240,8 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
             if (feed.entries.isEmpty()) {
                 replaceContent(mListAdapter, null, null, feed.entries, 0, CommentsAdapter.FOOTER_NONE);
                 showState(noneText(), false);
+            } else if (feed == mTimed) {
+                replaceContent(mListAdapter, null, null, timedVisible(), 0, feed.footer());
             } else {
                 hideState();
                 replaceContent(mListAdapter, null, null, feed.entries, 0, feed.footer());
@@ -1978,9 +2077,13 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
                     feed.entries.add(0, entry);
                 }
             }
+            if (timed && mTimed != null) {
+                mTimed.entries.sort(mByTime);
+            }
             Feed shown = currentFeed();
+            // Timed: the clock puts it in when the video reaches its moment.
             if (mThreadParent == null && shown != null && shown.loaded && !mSortPending && !mListSwapping
-                    && (timed || shown != mTimed)) {
+                    && shown != mTimed) {
                 hideState();
                 mListAdapter.insertAtTop(entry);
                 mList.scrollToPosition(0);

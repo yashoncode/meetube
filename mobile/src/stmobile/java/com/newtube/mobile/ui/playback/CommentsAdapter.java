@@ -209,6 +209,15 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         setFooter(footer);
     }
 
+    /** MEETUBE(timed): the rows in a new order, a page merged in by time. Ids are stable. */
+    void replaceAll(List<Entry> items, int footer) {
+        mItems.clear();
+        mItems.addAll(items);
+        mSkeletons = 0;
+        mFooter = footer;
+        notifyDataSetChanged();
+    }
+
     /** A further page: rows go on after the last one. */
     void append(List<Entry> more, int footer) {
         int start = headerCount() + mSkeletons + mItems.size();
