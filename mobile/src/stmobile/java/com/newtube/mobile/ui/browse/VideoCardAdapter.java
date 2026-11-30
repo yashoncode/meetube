@@ -336,10 +336,9 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             itemView.setContentDescription(video.getTitle());
             mViews.setText(viewsOf(video.getSecondTitle()));
             Context context = itemView.getContext();
-            // The 720x1280 portrait, decoded at tile size (the cards' request crops it to 16:9).
-            com.bumptech.glide.RequestBuilder<android.graphics.drawable.Drawable> fallback = Glide.with(context)
-                    .load("https://i.ytimg.com/vi/" + video.videoId + "/hq720.jpg")
-                    .format(DecodeFormat.PREFER_RGB_565).override(TILE_W, TILE_H).centerCrop();
+            // The creator's portrait thumbnail, decoded at tile size, then shortsFallback.
+            com.bumptech.glide.RequestBuilder<android.graphics.drawable.Drawable> fallback =
+                    VideoViewHolder.shortsFallback(context, video.videoId, TILE_W, TILE_H);
             Glide.with(context)
                     .load(VideoViewHolder.thumbnailUrl(context, video))
                     .diskCacheStrategy(DiskCacheStrategy.ALL)
@@ -888,24 +887,84 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
          */
         public static com.bumptech.glide.RequestBuilder<android.graphics.drawable.Drawable> thumbnailRequest(
                 com.bumptech.glide.RequestManager glide, Context context, Video video) {
-            int w = thumbWidth(context);
+            int[] size = thumbSize(context, video);
             return glide
                     .load(thumbnailUrl(context, video))
                     .diskCacheStrategy(DiskCacheStrategy.ALL)
                     .format(DecodeFormat.PREFER_RGB_565)
-                    .override(w, sThumbH)
+                    .override(size[0], size[1])
                     .centerCrop();
+        }
+
+        /**
+         * The decode size: 16:9 at card width, or for a short its 9:16 tile at half width (two
+         * per row). A short cropped to 16:9 here and back to 9:16 by the view kept only a zoomed
+         * middle strip.
+         */
+        static int[] thumbSize(Context context, Video video) {
+            int w = thumbWidth(context);
+            return video.belongsToShorts() ? new int[] {w / 2, w * 8 / 9} : new int[] {w, sThumbH};
         }
 
         public static String thumbnailUrl(Context context, Video video) {
             // NEWTUBE(ux): entries saved without an image (local history, link opens) get the
             // i.ytimg.com fallback here, so the preloader and the bind ask for the same URL.
             com.newtube.mobile.ui.common.LocalThumbnails.fill(video);
-            // MEETUBE(shorts): the feed's own Shorts images are tiny; oar2 is the 720x1280 portrait.
+            // MEETUBE(shorts): the feed's own Shorts images are tiny. oardefault is the portrait
+            // thumbnail the creator picked; oar1/2/3 are frames from the video (the fallback).
             if (video.belongsToShorts() && video.videoId != null) {
-                return "https://i.ytimg.com/vi/" + video.videoId + "/oar2.jpg";
+                return "https://i.ytimg.com/vi/" + video.videoId + "/oardefault.jpg";
             }
             return ClickbaitRemover.updateThumbnail(video, MainUIData.instance(context).getThumbQuality());
+        }
+
+        /**
+         * MEETUBE(shorts): a short without oardefault gets oar2 (a portrait frame); a square or
+         * landscape short has neither (both 404), so last comes hqdefault - the picked thumbnail,
+         * letterboxed - shown whole: cropped into the 9:16 card it was a blurry sliver.
+         */
+        static com.bumptech.glide.RequestBuilder<android.graphics.drawable.Drawable> shortsFallback(
+                Context context, String videoId, int w, int h) {
+            String base = "https://i.ytimg.com/vi/" + videoId + "/";
+            return Glide.with(context)
+                    .load(base + "oar2.jpg")
+                    .format(DecodeFormat.PREFER_RGB_565).override(w, h).centerCrop()
+                    .error(Glide.with(context)
+                            .load(base + "hqdefault.jpg")
+                            .format(DecodeFormat.PREFER_RGB_565).override(w, h).transform(new FitOnBlack()));
+        }
+
+        /** The image whole, centered on black at the requested size, so a centerCrop view keeps it. */
+        static final class FitOnBlack extends com.bumptech.glide.load.resource.bitmap.BitmapTransformation {
+            private static final byte[] ID = "meetube.FitOnBlack".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+
+            @Override
+            protected android.graphics.Bitmap transform(@androidx.annotation.NonNull com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool pool,
+                    @androidx.annotation.NonNull android.graphics.Bitmap src, int w, int h) {
+                android.graphics.Bitmap out = pool.get(w, h, android.graphics.Bitmap.Config.RGB_565);
+                android.graphics.Canvas canvas = new android.graphics.Canvas(out);
+                canvas.drawColor(android.graphics.Color.BLACK);
+                float scale = Math.min(w / (float) src.getWidth(), h / (float) src.getHeight());
+                float dw = src.getWidth() * scale, dh = src.getHeight() * scale;
+                android.graphics.RectF dst = new android.graphics.RectF((w - dw) / 2, (h - dh) / 2, (w + dw) / 2, (h + dh) / 2);
+                canvas.drawBitmap(src, null, dst, new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG));
+                return out;
+            }
+
+            @Override
+            public void updateDiskCacheKey(@androidx.annotation.NonNull java.security.MessageDigest digest) {
+                digest.update(ID);
+            }
+
+            @Override
+            public boolean equals(Object o) {
+                return o instanceof FitOnBlack;
+            }
+
+            @Override
+            public int hashCode() {
+                return java.util.Arrays.hashCode(ID);
+            }
         }
 
         private void bindThumbnail(Context context, Video video) {
@@ -927,10 +986,11 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
 
             // At the default thumb quality the primary URL IS the card URL, so a fallback request
             // would be identical - only pay the second RequestBuilder when it can actually differ.
-            String fallbackUrl = video.belongsToShorts() && video.videoId != null
-                    ? "https://i.ytimg.com/vi/" + video.videoId + "/hq720.jpg" // no portrait image
-                    : video.getCardImageUrl();
-            if (fallbackUrl != null && !fallbackUrl.equals(thumbnailUrl)) {
+            String fallbackUrl = video.getCardImageUrl();
+            if (video.belongsToShorts() && video.videoId != null) {
+                int[] size = thumbSize(context, video);
+                request = request.error(shortsFallback(context, video.videoId, size[0], size[1]));
+            } else if (fallbackUrl != null && !fallbackUrl.equals(thumbnailUrl)) {
                 request = request.error(Glide.with(context)
                         .load(fallbackUrl)
                         .format(DecodeFormat.PREFER_RGB_565)
