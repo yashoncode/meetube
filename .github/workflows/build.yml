@@ -1,13 +1,10 @@
-# Builds MeeTube on every push to main or staging, on pull requests, and by hand
-# (Actions > Build > Run workflow). It only builds: releases come from release.yml on a v* tag.
+# Builds MeeTube only by hand (Actions > Build > Run workflow): pushes build nothing, the only
+# automatic build is release.yml on a v* tag. It only builds, it publishes nothing.
 # With the signing secrets (same as release.yml) it builds the signed release APKs, without them
-# (pull requests from forks) a debug build. The APKs are kept as the run's artifact for 14 days.
+# a debug build. The APKs are kept as the run's artifact for 14 days.
 name: Build
 
 on:
-  push:
-    branches: [ main, staging ]
-  pull_request:
   workflow_dispatch:
 
 permissions:
