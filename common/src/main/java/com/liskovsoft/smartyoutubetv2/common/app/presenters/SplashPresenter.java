@@ -227,7 +227,12 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         return mBridgePackageName;
     }
 
+    /** MEETUBE: music.youtube.com links open in MeeTune (set by the phone app); true when it took the link. */
+    public static java.util.function.BiPredicate<Context, Intent> sMusicLink;
+
     private void initIntentChain() {
+        mIntentChain.add(intent -> sMusicLink != null && sMusicLink.test(getContext(), intent));
+
         mIntentChain.add(intent -> {
             String accountName = IntentExtractor.extractAccountName(intent);
 
