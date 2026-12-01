@@ -84,6 +84,7 @@ final class ShortsOverlay {
         View like;
         View dislike;
         View share;
+        View save;
         View download;
         View subscribe;
         View channel;
@@ -201,6 +202,7 @@ final class ShortsOverlay {
         forward(R.id.mobile_shorts_like, watch.like);
         forward(R.id.mobile_shorts_dislike, watch.dislike);
         forward(R.id.mobile_shorts_share, watch.share);
+        forward(R.id.mobile_shorts_save, watch.save);
         forward(R.id.mobile_shorts_download, watch.download);
         forward(R.id.mobile_shorts_subscribe, watch.subscribe);
         // The avatar and the name open the channel (#12: with no click of their own the tap fell
@@ -218,7 +220,7 @@ final class ShortsOverlay {
         com.newtube.mobile.ui.common.GlassSource glass = com.newtube.mobile.ui.common.Glass.isPlayerFrost(
                 root.getContext()) ? root.findViewById(R.id.mobile_player_glass) : null;
         for (int id : new int[] {R.id.mobile_shorts_like, R.id.mobile_shorts_dislike, R.id.mobile_shorts_comments,
-                R.id.mobile_shorts_share, R.id.mobile_shorts_more, R.id.mobile_shorts_flash}) {
+                R.id.mobile_shorts_share, R.id.mobile_shorts_save, R.id.mobile_shorts_more, R.id.mobile_shorts_flash}) {
             GlassDrawable.applyButton(mOverlay.findViewById(id), glass, 0, true);
         }
         for (int id : new int[] {R.id.mobile_shorts_back, R.id.mobile_shorts_download, R.id.mobile_shorts_mute,

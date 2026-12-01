@@ -114,6 +114,8 @@
     <string name="mobile_settings_player_buttons_top">Top bar</string>
     <string name="mobile_settings_player_buttons_center">Center</string>
     <string name="mobile_settings_player_buttons_fullscreen">Fullscreen actions</string>
+    <string name="mobile_settings_watch_buttons_order">Under the video</string>
+    <string name="mobile_settings_watch_buttons_order_note">Drag the buttons under the video into the order you like.</string>
     <string name="mobile_settings_player_prev_next">Previous and next</string>
     <string name="mobile_settings_player_buttons_inline">Normal player</string>
     <string name="mobile_settings_player_inline_pills">Speed and quality</string>

@@ -1132,6 +1132,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mWatchShare = findViewById(R.id.mobile_watch_share);
         mWatchMusic = findViewById(R.id.mobile_watch_music);
         mWatchMusic.setOnClickListener(v -> showLyricsSheet());
+        WatchLook.arrangeWatchButtons(this); // Settings > Player buttons' order (#393)
         mWatchSave = findViewById(R.id.mobile_watch_save);
         mWatchSaveIcon = findViewById(R.id.mobile_watch_save_icon);
         mWatchSaveLabel = findViewById(R.id.mobile_watch_save_label);
@@ -7722,6 +7723,7 @@ public class MobilePlaybackActivity extends MobileActivity
         watch.like = mWatchLike;
         watch.dislike = mWatchDislike;
         watch.share = mWatchShare;
+        watch.save = mWatchSave;
         watch.download = mWatchDownload;
         watch.subscribe = mWatchSubscribe;
         watch.subscribeLabel = mWatchSubscribe;

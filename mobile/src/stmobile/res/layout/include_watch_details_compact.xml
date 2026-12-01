@@ -269,6 +269,27 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/mobile_watch_save"
+                    style="@style/MobileWatchIconPill">
+
+                    <ImageView
+                        android:id="@+id/mobile_watch_save_icon"
+                        android:layout_width="19dp"
+                        android:layout_height="19dp"
+                        android:contentDescription="@string/mobile_watch_save"
+                        android:src="@drawable/ic_player_playlist_add"
+                        android:tint="@color/mobile_color_on_surface" />
+
+                    <TextView
+                        android:id="@+id/mobile_watch_save_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/mobile_watch_save"
+                        android:visibility="gone" />
+
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/mobile_watch_share"
                     style="@style/MobileWatchIconPill">
 
@@ -327,27 +348,6 @@
                         android:text="@string/dialog_download"
                         android:textColor="@color/mobile_color_on_surface"
                         android:textSize="13sp"
-                        android:visibility="gone" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/mobile_watch_save"
-                    style="@style/MobileWatchIconPill">
-
-                    <ImageView
-                        android:id="@+id/mobile_watch_save_icon"
-                        android:layout_width="19dp"
-                        android:layout_height="19dp"
-                        android:contentDescription="@string/mobile_watch_save"
-                        android:src="@drawable/ic_player_playlist_add"
-                        android:tint="@color/mobile_color_on_surface" />
-
-                    <TextView
-                        android:id="@+id/mobile_watch_save_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/mobile_watch_save"
                         android:visibility="gone" />
 
                 </LinearLayout>

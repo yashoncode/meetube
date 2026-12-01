@@ -622,6 +622,10 @@ final class AppPages {
         List<SettingsRow> rows = new ArrayList<>();
         rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_player_buttons_note)));
 
+        rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_watch_buttons_order)));
+        rows.add(WatchButtonsEditor.row(context)); // #393
+        rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_watch_buttons_order_note)));
+
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_player_buttons_top)));
         playerButton(context, rows, R.string.mobile_player_audio_only, "mobile_player_audio");
         playerButton(context, rows, R.string.mobile_cast_button, "mobile_player_cast");

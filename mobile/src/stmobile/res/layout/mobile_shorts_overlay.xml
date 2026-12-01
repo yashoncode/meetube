@@ -285,6 +285,18 @@
             style="@style/MeeTubeShortsActionLabel"
             android:text="@string/mobile_watch_share" />
 
+        <!-- Save to a playlist, as YouTube's Shorts (#393): the watch page's Save. -->
+        <ImageButton
+            android:id="@+id/mobile_shorts_save"
+            style="@style/MeeTubeShortsAction"
+            android:layout_marginTop="14dp"
+            android:contentDescription="@string/mobile_watch_save"
+            android:src="@drawable/ic_player_playlist_add" />
+
+        <TextView
+            style="@style/MeeTubeShortsActionLabel"
+            android:text="@string/mobile_watch_save" />
+
         <ImageButton
             android:id="@+id/mobile_shorts_more"
             style="@style/MeeTubeShortsAction"
