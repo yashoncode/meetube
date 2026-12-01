@@ -464,6 +464,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     // ----------------------------------------------------------------------------- pages
 
     private void show(Page page, boolean reload) {
+        mGeneration++; // a load still out for the page before lands nowhere (Home's rows came in under Settings)
         if (!reload && activeSelection() != null) activeSelection().stop(); // another page: not the picked rows
         if (mPill != null) mPill.unfold(); // a new page: the bar comes back
         boolean pushed = !mStack.isEmpty();

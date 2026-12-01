@@ -1369,6 +1369,24 @@ public final class MeeTune {
     }
 
     /** The soft glow behind covers; off spares each frame the glow, for smoother scrolling. */
+    /** MEETUBE(issue #391): Comments in the player's More menu. */
+    public static boolean playerComments(Context context) {
+        return prefs(context).getBoolean("player_comments", true);
+    }
+
+    static void setPlayerComments(Context context, boolean on) {
+        prefs(context).edit().putBoolean("player_comments", on).apply();
+    }
+
+    /** The player's Best part pill. */
+    public static boolean bestPart(Context context) {
+        return prefs(context).getBoolean("best_part", true);
+    }
+
+    static void setBestPart(Context context, boolean on) {
+        prefs(context).edit().putBoolean("best_part", on).apply();
+    }
+
     static boolean coverGlow(Context context) {
         return prefs(context).getBoolean("cover_glow", true);
     }

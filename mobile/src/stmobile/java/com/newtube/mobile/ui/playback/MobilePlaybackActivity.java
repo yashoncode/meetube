@@ -4395,7 +4395,8 @@ public class MobilePlaybackActivity extends MobileActivity
                 }) : null;
         com.newtube.mobile.ui.meetune.MeeTuneSongMenu.showForPlayer(this, video,
                 () -> getOnBackPressedDispatcher().onBackPressed(), upgrade,
-                mCommentsKey != null ? new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_watch_comment,
+                mCommentsKey != null && com.newtube.mobile.ui.meetune.MeeTune.playerComments(this)
+                        ? new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_watch_comment,
                         R.string.mobile_comments_title, this::openMeeTuneComments) : null,
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_meetune_games,
                         R.string.meetune_games, () -> mMeeTune.openGames(this)),

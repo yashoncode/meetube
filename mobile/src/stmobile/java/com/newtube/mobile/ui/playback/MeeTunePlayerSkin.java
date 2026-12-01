@@ -771,6 +771,7 @@ public final class MeeTunePlayerSkin {
     private void loadBestPart(String videoId) {
         View pill = mRoot.findViewById(R.id.meetune_player_best_part);
         pill.setVisibility(View.GONE);
+        if (!com.newtube.mobile.ui.meetune.MeeTune.bestPart(mRoot.getContext())) return;
         com.newtube.mobile.ui.playback.MostReplayed.fetch(videoId, scores -> mRoot.post(() -> {
             if (scores == null || !videoId.equals(mVideoId)) return;
             pill.setVisibility(View.VISIBLE);
