@@ -137,6 +137,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         mTopFrost = findViewById(R.id.meetune_top_frost);
         mTopChips = findViewById(R.id.meetune_top_chips);
         mChipBar = new com.newtube.mobile.ui.browse.ChipBar(mTopChips, findViewById(R.id.meetune_chip_expand));
+        com.newtube.mobile.ui.common.YouTubeMode.dockBar(findViewById(R.id.meetune_nav_glass), null);
         mYouTubeBar = com.newtube.mobile.ui.common.YouTubeMode.isOn(this);
         if (mYouTubeBar) setUpYouTubeTopBar(); // before the glass gets its source
         // The top pills sit on the top frost (glassOnGlass, as Search's): each live blur re-renders the page
@@ -294,6 +295,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         mMiniPlayer = new MobileMiniPlayerController(this);
         mPill = new MeeTuneMiniPill(this, findViewById(R.id.meetune_nav_glass), mNav, mList,
                 () -> mNav.setSelectedItemId(SEARCH));
+        mPill.setNavigationInset(mNavigationInsetPx);
         // The card floats over the bar, not under it.
         View nav = findViewById(R.id.meetune_nav_glass);
         nav.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> placeMiniCard());
@@ -760,6 +762,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
                     MeeTuneAdapter.dp(this, 8));
             frame.setClipToPadding(false);
             mHomeChips = new com.newtube.mobile.ui.common.GlassChipTrack(this);
+            mHomeChips.setSquareCorners(true);
             // frosted from the page itself (as Search's chips), not see-through over the shelves
             View page = findViewById(R.id.meetune_blur);
             mHomeChips.setGlassSource(page instanceof com.newtube.mobile.ui.common.GlassSource
@@ -1708,6 +1711,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     /** MEETUBE(youtube mode): MeeTube Home's top bar, one flat frost with the brand and avatar on it. */
     private boolean mYouTubeBar;
     private int mStatusTop;
+    private int mNavigationInsetPx;
     private int mListBase;
 
     /** Home's chips pinned under the top row while Home has them; the frost and the spinner go below them. */
@@ -1762,11 +1766,8 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     /** MEETUBE(gesture bar): the pill (the mini pill and its circles follow it) and the lists' ends. */
     @Override
     protected void onDrawUnderNavigationBar(int px) {
-        if (mYouTubeBar) {
-            return;
-        }
-        liftBottom(findViewById(R.id.meetune_nav_glass), px, true);
-        liftBottom(mList, px, false);
+        mNavigationInsetPx = px;
+        if (mPill != null) mPill.setNavigationInset(px);
         liftBottom(findViewById(R.id.meetune_suggestions), px, false);
     }
 

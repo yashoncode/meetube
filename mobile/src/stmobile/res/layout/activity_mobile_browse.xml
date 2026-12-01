@@ -600,7 +600,7 @@
         android:focusable="true"
         android:visibility="gone"
         app:cardBackgroundColor="@android:color/black"
-        app:cardCornerRadius="18dp"
+        app:cardCornerRadius="0dp"
         app:cardElevation="8dp"
         app:strokeColor="@color/meetube_glass_stroke"
         app:strokeWidth="1dp"

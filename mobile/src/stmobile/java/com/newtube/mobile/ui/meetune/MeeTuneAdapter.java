@@ -736,7 +736,7 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 for (int c = 0; c < 3; c++) {
                     MaterialCardView card = new MaterialCardView(context);
                     card.setId(R.id.meetune_art_card);
-                    card.setRadius(dp(context, 12));
+                    card.setRadius(0);
                     card.setCardElevation(0);
                     card.setStrokeWidth(0);
                     card.setCardBackgroundColor(androidx.core.content.ContextCompat.getColor(context, R.color.mobile_color_card));

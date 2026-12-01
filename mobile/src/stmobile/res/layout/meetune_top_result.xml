@@ -23,7 +23,7 @@
             android:layout_width="96dp"
             android:layout_height="96dp"
             app:cardBackgroundColor="@color/mobile_color_card"
-            app:cardCornerRadius="8dp"
+            app:cardCornerRadius="0dp"
             app:cardElevation="0dp">
 
             <ImageView

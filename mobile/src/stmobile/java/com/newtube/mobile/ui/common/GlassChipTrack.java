@@ -84,6 +84,7 @@ public class GlassChipTrack extends HorizontalScrollView {
     @Nullable private Picked mPicked;
     private boolean mGlassed;
     private boolean mPlaced;
+    private boolean mSquareCorners;
     private int mSelected = -1;
     private int mHover = -1;
     private boolean mArmed;
@@ -120,7 +121,8 @@ public class GlassChipTrack extends HorizontalScrollView {
         setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View view, Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), view.getHeight() / 2f);
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(),
+                        mSquareCorners ? 0f : view.getHeight() / 2f);
             }
         });
         setClipToOutline(!mTabs);
@@ -136,6 +138,13 @@ public class GlassChipTrack extends HorizontalScrollView {
         mJellySpring = newSpring(mStretch, false);
         mLeanSpring = newSpring(mLean, false);
         mPressSpring = newSpring(mPress, false);
+    }
+
+    /** Uses square edges for screens whose category chips follow the flat card treatment. */
+    public void setSquareCorners(boolean square) {
+        mSquareCorners = square;
+        invalidateOutline();
+        mRow.invalidate();
     }
 
     /** Any finger on the track, pill or not: it swells under the press, stretches the way it is pulled, and wobbles back. */
@@ -548,7 +557,8 @@ public class GlassChipTrack extends HorizontalScrollView {
                 mPaint.setColor(Color.argb(Math.round(Color.alpha(PILL) * alpha), 255, 255, 255));
                 float squash = (bottom - top) * mStretch.getValue() * 0.35f; // thinner as it stretches
                 mRect.set(mLeft.getValue(), top + squash, mRight.getValue(), bottom - squash);
-                canvas.drawRoundRect(mRect, mRect.height() / 2f, mRect.height() / 2f, mPaint);
+                float radius = mSquareCorners ? 0f : mRect.height() / 2f;
+                canvas.drawRoundRect(mRect, radius, radius, mPaint);
             }
             super.dispatchDraw(canvas);
             float lift = mSimple ? 0f : Math.max(0f, Math.min(1f, mLift.getValue()));

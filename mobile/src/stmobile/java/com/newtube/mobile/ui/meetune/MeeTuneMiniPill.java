@@ -52,6 +52,7 @@ final class MeeTuneMiniPill {
     private final int mListPad;
     private final int mDp;
     private final ProgressRing mRing;
+    private int mNavigationInset;
     private Boolean mShownPlaying;
     @Nullable
     private android.animation.ValueAnimator mMorph;
@@ -130,7 +131,7 @@ final class MeeTuneMiniPill {
         mArt.setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View view, Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 8 * mDp);
+                outline.setRect(0, 0, view.getWidth(), view.getHeight());
             }
         });
         mArt.setClipToOutline(true);
@@ -608,7 +609,12 @@ final class MeeTuneMiniPill {
     private void padList() {
         boolean above = mPill.getVisibility() == View.VISIBLE;
         mList.setPadding(mList.getPaddingLeft(), mList.getPaddingTop(), mList.getPaddingRight(),
-                mListPad + (above ? 64 * mDp : 0));
+                mListPad + mNavigationInset + (above ? 64 * mDp : 0));
+    }
+
+    void setNavigationInset(int px) {
+        mNavigationInset = px;
+        padList();
     }
 
     private void fold(boolean fold) {

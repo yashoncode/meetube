@@ -735,6 +735,7 @@ public class MobileBrowseActivity extends MobileActivity
 
     private void showGridUnderSkeleton() {
         mContentGrid.animate().cancel();
+        mContentGrid.setVisibility(View.VISIBLE);
         mContentGrid.setAlpha(1f);
     }
 
@@ -5399,6 +5400,9 @@ public class MobileBrowseActivity extends MobileActivity
                 || mErrorContainer.getVisibility() == View.VISIBLE) {
             return;
         }
+        mContentGrid.animate().cancel();
+        mContentGrid.setVisibility(View.VISIBLE);
+        mContentGrid.setAlpha(1f);
         setSkeletonVisible(true);
         mContentSwipe.setRefreshing(false);
         // The old cards leave with the item animator's fade, which showed through the skeleton's
@@ -5539,12 +5543,12 @@ public class MobileBrowseActivity extends MobileActivity
     }
 
     private void hideError() {
-        if (mErrorContainer.getVisibility() != View.VISIBLE) {
-            return;
+        if (mErrorContainer.getVisibility() == View.VISIBLE) {
+            mErrorContainer.setVisibility(View.GONE);
         }
-
-        mErrorContainer.setVisibility(View.GONE);
+        mContentGrid.animate().cancel();
         mContentGrid.setVisibility(View.VISIBLE);
+        mContentGrid.setAlpha(1f);
     }
 
     @Override

@@ -54,10 +54,10 @@
         <!-- MEETUBE(accent): Ember, the red; Accent applies another palette's overlay. -->
         <item name="meetubeAccent">#FFFF453A</item>
         <item name="meetubeAccentDeep">#FFD7372D</item>
-        <!-- MEETUBE(youtube mode): rounded cards and the floating bar unless YouTube mode is on. -->
-        <item name="meetubeCardCorner">@dimen/mobile_card_corner_radius</item>
-        <item name="meetubeRowCorner">12dp</item>
-        <item name="meetubeRelatedCorner">14dp</item>
+        <!-- Video thumbnails are square across every mobile page and layout. -->
+        <item name="meetubeCardCorner">0dp</item>
+        <item name="meetubeRowCorner">0dp</item>
+        <item name="meetubeRelatedCorner">0dp</item>
         <item name="meetubeNavCorner">34dp</item>
         <item name="meetubeNavSideMargin">16dp</item>
         <item name="meetubeNavBottomMargin">12dp</item>

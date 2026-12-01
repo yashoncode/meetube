@@ -2,5 +2,12 @@
 <!-- YmnTube default launcher icon for the mobile flavor. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@drawable/icon_bg_black" />
-    <foreground android:drawable="@drawable/ic_launcher_ymntube" />
+    <foreground>
+        <inset
+            android:drawable="@drawable/ic_launcher_ymntube"
+            android:insetLeft="18dp"
+            android:insetTop="18dp"
+            android:insetRight="18dp"
+            android:insetBottom="18dp" />
+    </foreground>
 </adaptive-icon>

@@ -19,7 +19,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.bitmap.CenterCrop;
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadFailure;
@@ -514,8 +513,7 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
             Glide.with(avatar).load(item.avatar).circleCrop().placeholder(R.drawable.bg_notification_avatar).into(avatar);
             ImageView thumb = view.findViewById(R.id.notif_thumb);
             thumb.setVisibility(item.thumb != null ? View.VISIBLE : View.GONE);
-            int corner = Math.round(10 * view.getResources().getDisplayMetrics().density);
-            if (item.thumb != null) Glide.with(thumb).load(item.thumb).transform(new CenterCrop(), new RoundedCorners(corner)).into(thumb);
+            if (item.thumb != null) Glide.with(thumb).load(item.thumb).transform(new CenterCrop()).into(thumb);
             view.setOnClickListener(item.videoId == null && item.postChannelId == null ? null : v -> {
                 item.unread = false;
                 notifyItemChanged(holder.getBindingAdapterPosition());

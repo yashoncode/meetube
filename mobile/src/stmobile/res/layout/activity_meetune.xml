@@ -413,11 +413,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginHorizontal="?attr/meetubeNavSideMargin"
-        android:layout_marginBottom="?attr/meetubeNavBottomMargin"
         android:elevation="6dp"
         android:padding="6dp"
-        app:glassCornerRadius="?attr/meetubeNavCorner"
+        app:glassCornerRadius="0dp"
         app:glassLiquid="?attr/meetubeNavLiquid"
         app:glassTint="?attr/meetubeNavTint">
 

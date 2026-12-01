@@ -26,7 +26,7 @@
         android:layout_width="44dp"
         android:layout_height="44dp"
         app:cardBackgroundColor="#33FFFFFF"
-        app:cardCornerRadius="8dp"
+        app:cardCornerRadius="0dp"
         app:cardElevation="0dp"
         app:strokeWidth="0dp">
 
