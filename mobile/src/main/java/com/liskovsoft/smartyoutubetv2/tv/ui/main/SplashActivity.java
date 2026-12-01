@@ -2,14 +2,22 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.main;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SplashPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
+import com.newtube.mobile.ui.common.MobileLaunchSplash;
 
 public class SplashActivity extends MotherActivity implements SplashView {
     private static final String TAG = SplashActivity.class.getSimpleName();
+    private final Handler mLaunchSplashHandler = new Handler(Looper.getMainLooper());
     private Intent mNewIntent;
     private SplashPresenter mPresenter;
+    private View mLaunchSplashView;
+    private Runnable mLaunchSplashEnd;
+    private boolean mLaunchSplashPending;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,11 +33,11 @@ public class SplashActivity extends MotherActivity implements SplashView {
             return;
         }
 
-        mPresenter = SplashPresenter.instance(this);
-        mPresenter.setView(this);
-        mPresenter.onViewInitialized();
-
-        //finish();
+        if (MobileLaunchSplash.isLauncherIntent(mNewIntent)) {
+            showLaunchSplash();
+        } else {
+            startPresenter();
+        }
     }
 
     @Override
@@ -46,15 +54,68 @@ public class SplashActivity extends MotherActivity implements SplashView {
             return;
         }
 
-        mPresenter.onViewInitialized();
+        if (mLaunchSplashPending && MobileLaunchSplash.isLauncherIntent(intent)) {
+            return;
+        }
+        if (mLaunchSplashPending) {
+            cancelLaunchSplash();
+        }
+        if (mPresenter == null) {
+            startPresenter();
+        } else {
+            mPresenter.onViewInitialized();
+        }
     }
 
     @Override
     protected void onDestroy() {
+        cancelLaunchSplash();
         super.onDestroy();
         if (mPresenter != null) {
             mPresenter.onViewDestroyed();
         }
+    }
+
+    private void showLaunchSplash() {
+        mLaunchSplashPending = true;
+        mLaunchSplashView = MobileLaunchSplash.create(this);
+        setContentView(mLaunchSplashView);
+        mLaunchSplashEnd = () -> {
+            if (!mLaunchSplashPending || isFinishing()) {
+                return;
+            }
+            mLaunchSplashView.animate().alpha(0f).setDuration(MobileLaunchSplash.EXIT_FADE_MS)
+                    .withEndAction(() -> {
+                        if (!isFinishing() && !isDestroyed()) {
+                            mLaunchSplashPending = false;
+                            mLaunchSplashView = null;
+                            mLaunchSplashEnd = null;
+                            startPresenter();
+                        }
+                    }).start();
+        };
+        mLaunchSplashHandler.postDelayed(mLaunchSplashEnd,
+                MobileLaunchSplash.DISPLAY_MS - MobileLaunchSplash.EXIT_FADE_MS);
+    }
+
+    private void cancelLaunchSplash() {
+        if (mLaunchSplashEnd != null) {
+            mLaunchSplashHandler.removeCallbacks(mLaunchSplashEnd);
+            mLaunchSplashEnd = null;
+        }
+        mLaunchSplashPending = false;
+        if (mLaunchSplashView != null) {
+            mLaunchSplashView.animate().cancel();
+            mLaunchSplashView = null;
+        }
+    }
+
+    private void startPresenter() {
+        if (mPresenter == null) {
+            mPresenter = SplashPresenter.instance(this);
+            mPresenter.setView(this);
+        }
+        mPresenter.onViewInitialized();
     }
 
     @Override

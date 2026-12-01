@@ -496,31 +496,23 @@ public class MobileBrowseActivity extends MobileActivity
         findViewById(R.id.mobile_search_button).setOnLongClickListener(barSettings);
         mTopBar = new BrowseTopBar(this, () -> getOnBackPressedDispatcher().onBackPressed());
 
-        // MEETUBE(glass): the floating nav pill blurs the page scrolling under it (real backdrop
-        // blur via RenderNode on API 31+, BlurView's own fallback below that).
-        com.newtube.mobile.ui.common.Glass.blur(findViewById(R.id.mobile_nav_glass),
-                findViewById(R.id.mobile_blur_target));
         mSearchFab = findViewById(R.id.mobile_search_fab);
         com.newtube.mobile.ui.common.Glass.blur(mSearchFab, findViewById(R.id.mobile_blur_target));
         mSearchFab.setOnClickListener(v -> SearchPresenter.instance(this).startSearch(null));
-        // The pill floats above the system bar (content is already inset), so the bar must not
-        // pad itself by that inset too - Material does, whatever paddingBottomSystemWindowInsets says.
+        // The docked bar extends behind the system navigation area and pads its tabs above it.
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(mBottomNav, (v, insets) -> insets);
-        if (com.newtube.mobile.ui.common.YouTubeMode.isOn(this)) {
-            // MEETUBE(youtube mode): docked to the bottom edge; the pages end above its full height.
-            com.newtube.mobile.ui.common.YouTubeMode.dockBar(findViewById(R.id.mobile_nav_glass), height -> {
-                for (int id : new int[] {R.id.mobile_content_grid, R.id.mobile_error_container, R.id.mobile_you_content}) {
-                    com.newtube.mobile.ui.common.YouTubeMode.padBottom(findViewById(id), height);
-                }
-            });
-            // The Search bubble the hidden bar leaves behind sits above the gesture area too.
-            int fabMargin = ((android.view.ViewGroup.MarginLayoutParams) mSearchFab.getLayoutParams()).bottomMargin;
-            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(mSearchFab, (v, insets) -> {
-                com.newtube.mobile.ui.common.YouTubeMode.marginBottom(v, fabMargin + insets.getInsets(
-                        androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom);
-                return insets;
-            });
-        }
+        com.newtube.mobile.ui.common.YouTubeMode.dockBar(findViewById(R.id.mobile_nav_glass), height -> {
+            for (int id : new int[] {R.id.mobile_content_grid, R.id.mobile_error_container, R.id.mobile_you_content}) {
+                com.newtube.mobile.ui.common.YouTubeMode.padBottom(findViewById(id), height);
+            }
+        });
+        // The Search bubble the hidden bar leaves behind sits above the gesture area too.
+        int fabMargin = ((android.view.ViewGroup.MarginLayoutParams) mSearchFab.getLayoutParams()).bottomMargin;
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(mSearchFab, (v, insets) -> {
+            com.newtube.mobile.ui.common.YouTubeMode.marginBottom(v, fabMargin + insets.getInsets(
+                    androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom);
+            return insets;
+        });
         // The top pills are glass over the page: the page's lists start under their row, padded by
         // its height.
         View topGlass = findViewById(R.id.mobile_top_glass);
@@ -533,6 +525,18 @@ public class MobileBrowseActivity extends MobileActivity
         topGlass.addOnLayoutChangeListener((v, l, t, r, bottom, ol, ot, or, oldBottom) -> {
             if (bottom - t != oldBottom - ot) {
                 refreshTopPadding();
+            }
+        });
+        mContentGrid.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                int previousTopPadding = mContentGrid.getPaddingTop();
+                refreshTopPadding();
+                if (mContentGrid.getPaddingTop() != previousTopPadding) {
+                    return false;
+                }
+                mContentGrid.getViewTreeObserver().removeOnPreDrawListener(this);
+                return true;
             }
         });
 
@@ -859,7 +863,7 @@ public class MobileBrowseActivity extends MobileActivity
 
     /** MEETUBE(launch): the heart in the brand pill beats once as Home first shows, like the splash's. */
     private void beatBrandMark() {
-        View mark = findViewById(R.id.mobile_brand_mark);
+        View mark = findViewById(R.id.mobile_brand_logo);
         if (mark == null) {
             return;
         }
@@ -1001,16 +1005,13 @@ public class MobileBrowseActivity extends MobileActivity
 
     @Override
     public int getMiniCardBottomOffsetPx() {
-        // MEETUBE(glass): the card sits 10dp above the nav pill, which sits its bottom margin up
-        // (12dp floating, 0 docked in YouTube mode, plus the gesture bar that
-        // onDrawUnderNavigationBar adds); the morph adds its own 12dp margin, so: pill + margin + 10 - 12.
-        // A fixed 12dp margin left the gesture bar out: the swipe-down landed that low and jumped up.
+        // The card sits 10dp above the docked nav; the morph adds its own 12dp margin, so: nav + 10 - 12.
         float density = getResources().getDisplayMetrics().density;
         View pill = findViewById(R.id.mobile_nav_glass);
-        int pillPx = pill != null && pill.getHeight() > 0 ? pill.getHeight() : Math.round(68 * density);
+        int pillPx = pill != null && pill.getHeight() > 0 ? pill.getHeight() : Math.round(80 * density);
         int pillMargin = pill != null && pill.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams
                 ? ((android.view.ViewGroup.MarginLayoutParams) pill.getLayoutParams()).bottomMargin
-                : Math.round(12 * density);
+                : 0;
         // MEETUBE(issue #125): lower by the card's home offset while a scroll has the nav away.
         float homeY = mMiniSwipe != null ? mMiniSwipe.homeY() : 0f;
         return Math.max(0, pillPx + pillMargin + Math.round(-2 * density - homeY));
@@ -1029,9 +1030,10 @@ public class MobileBrowseActivity extends MobileActivity
         View brandRow = brand.getChildAt(0); // the logo flush with the page's 16dp edge, as YouTube's
         brandRow.setPaddingRelative(0, brandRow.getPaddingTop(), brandRow.getPaddingEnd(), brandRow.getPaddingBottom());
         float density = getResources().getDisplayMetrics().density;
-        View mark = findViewById(R.id.mobile_brand_mark);
-        mark.getLayoutParams().width = Math.round(28 * density);
-        mark.getLayoutParams().height = Math.round(28 * density);
+        View mark = findViewById(R.id.mobile_brand_logo);
+        boolean horizontalLogo = NavTabs.showBrandName(this);
+        mark.getLayoutParams().width = Math.round((horizontalLogo ? 136 : 22) * density);
+        mark.getLayoutParams().height = Math.round((horizontalLogo ? 28 : 22) * density);
         TextView name = findViewById(R.id.mobile_title_bar);
         name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 21);
         name.setTypeface(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD));
@@ -1069,18 +1071,6 @@ public class MobileBrowseActivity extends MobileActivity
     @Override
     protected boolean shouldInsetContentForNavigationBar() {
         return false;
-    }
-
-    @Override
-    protected void onDrawUnderNavigationBar(int px) {
-        if (com.newtube.mobile.ui.common.YouTubeMode.isOn(this)) {
-            return;
-        }
-        liftBottom(findViewById(R.id.mobile_nav_glass), px, true);
-        liftBottom(findViewById(R.id.mobile_search_fab), px, true);
-        for (int id : new int[] {R.id.mobile_content_grid, R.id.mobile_error_container, R.id.mobile_you_content}) {
-            liftBottom(findViewById(id), px, false);
-        }
     }
 
     /**
@@ -1486,6 +1476,7 @@ public class MobileBrowseActivity extends MobileActivity
         mContentGrid.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                recyclerView.setClipToPadding(!recyclerView.canScrollVertically(-1));
                 if (dy < 0) {
                     // NEWTUBE(shelf-tail): scrolling back up re-arms the near-end report, so a
                     // reader at a stalled end (a failed or refused page, nothing new to scroll to)

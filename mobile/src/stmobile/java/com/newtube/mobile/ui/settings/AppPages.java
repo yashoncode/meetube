@@ -758,10 +758,10 @@ final class AppPages {
 
         rows.add(BarEditor.row(context)); // MEETUBE(bar editor): the bars as a stack to drag
         rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_tabs_bar_note)));
-        // MEETUBE(bar reset): Home, Shorts, Search, Subs, You - Search in the bar, not on top.
+        // MEETUBE(bar reset): Home, Shorts, Subs, You - Search in the top bar.
         rows.add(SettingsRow.action(context.getString(R.string.mobile_settings_tabs_reset),
                 context.getString(R.string.mobile_settings_tabs_reset_summary), page -> {
-                    NavTabs.setLayout(context, MediaGroup.TYPE_SHORTS, MediaGroup.TYPE_SUBSCRIPTIONS, 1, false);
+                    NavTabs.setLayout(context, MediaGroup.TYPE_SHORTS, MediaGroup.TYPE_SUBSCRIPTIONS, 1, true);
                     page.rebuild();
                 }));
         rows.add(startScreen(context)); // MEETUBE(start screen): next to the bar it opens on

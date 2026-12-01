@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- MEETUBE(launch): the routing screen's theme; its Android 12+ splash is Theme.NewTube's (the
-         first frame: LaunchSplash animates in-app). -->
-    <style name="Theme.MeeTube.Splash" parent="Theme.NewTube" />
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- MEETUBE(launch): keep the system splash and bars on the same dark brand surface as the
+         animated in-app screen that follows. -->
+    <style name="Theme.MeeTube.Splash" parent="Theme.NewTube">
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/splash_logo</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/mobile_splash_background</item>
+        <item name="android:windowBackground">@color/mobile_splash_background</item>
+        <item name="android:statusBarColor">@color/mobile_splash_background</item>
+        <item name="android:navigationBarColor">@color/mobile_splash_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+    </style>
 </resources>
