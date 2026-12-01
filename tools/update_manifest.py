@@ -165,8 +165,10 @@ def main():
 
     gradle = (ROOT / "mobile" / "build.gradle").read_text(encoding="utf-8")
     # The stmobile flavor's pair (defaultConfig still carries upstream's 2387 / "31.97").
-    code = re.search(r'versionCode\s+(\d+)\s+versionName\s+"' + re.escape(name) + '( [^"]+)?"', gradle)
-    if not code or int(code.group(1)) != version_code(name):
+    # The versionCode closest above that versionName: comments and the betas' ternary sit between them.
+    named = re.search(r'versionName\b[^\n]*"' + re.escape(name) + '( [^"]+)?"', gradle)
+    codes = re.findall(r'^\s*versionCode\s+(\d+)', gradle[:named.start()], re.M) if named else []
+    if not codes or int(codes[-1]) != version_code(name):
         sys.exit(f"build.gradle has no versionCode {version_code(name)} for versionName {name}")
 
     dist = pathlib.Path(args.dist)
