@@ -11768,15 +11768,16 @@ public class MobilePlaybackActivity extends MobileActivity
         }
     }
 
-    /** MEETUBE(ask-panel): as over the comments' bar, the fullscreen button rises above Ask's pill. */
-    private void liftFabOverAsk(boolean open) {
-        View pill = mAskPanel != null ? mAskPanel.findViewById(R.id.ask_sheet_pill) : null;
-        if (mWatchFab == null || pill == null) {
+    /** MEETUBE(ask-panel): Ask has no fullscreen button; it comes back when Ask closes. */
+    private void hideFabForAsk(boolean open) {
+        if (mWatchFab == null) {
             return;
         }
-        float density = getResources().getDisplayMetrics().density;
-        float lift = open ? -((pill.getHeight() > 0 ? pill.getHeight() : 44 * density) + 8 * density) : 0f;
-        mWatchFab.animate().translationY(lift).setDuration(200).start();
+        if (open && mWatchFab.getVisibility() == View.VISIBLE) {
+            mWatchFab.setVisibility(View.INVISIBLE);
+        } else if (!open && mWatchFab.getVisibility() == View.INVISIBLE) {
+            mWatchFab.setVisibility(View.VISIBLE);
+        }
     }
 
     private void onChatEntryClicked() {
@@ -12417,7 +12418,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
                 @Override
                 public void onPanelClosing(long durationMs) {
-                    if (panel == mAskPanel) liftFabOverAsk(false);
+                    if (panel == mAskPanel) hideFabForAsk(false);
                     mSidePanelBackCallback.setEnabled(false);
                     releaseSidePanelBinding(panel);
                 }
@@ -12512,7 +12513,7 @@ public class MobilePlaybackActivity extends MobileActivity
             mFullAfterDescription = false; // closed for another panel, video or minimize: no fullscreen back
             mFullAfterChapters &= panel != mChaptersPanel;
             releaseSidePanelBinding(panel);
-            if (panel == mAskPanel) liftFabOverAsk(false);
+            if (panel == mAskPanel) hideFabForAsk(false);
             panel.closeImmediately();
             updateSidePanelsShown();
         }
@@ -12604,7 +12605,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 mSidePanelBindings.put(mAskPanel, AskSheet.bindPanel(this, mAskPanel, video.videoId,
                         mWatchTitle.getText(), mWatchDescription.getText(), transcriptTrack(), transcriptPlayback()));
                 mAskPanel.open();
-                liftFabOverAsk(true);
+                hideFabForAsk(true);
             }
             return;
         }

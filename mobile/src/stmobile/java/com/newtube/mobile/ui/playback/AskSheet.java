@@ -838,6 +838,9 @@ public final class AskSheet {
     /** Gemini's markdown, the little of it answers use: headings, bullets, bold; times seek the video. */
     static CharSequence render(String md, int linkColor, int textColor, int gap, LongConsumer seek) {
         SpannableStringBuilder out = new SpannableStringBuilder();
+        // Bullets are spanned once all the text is in: a paragraph span set while writing took in the
+        // lines appended after it, so each bullet carried every indent above it (a staircase).
+        java.util.List<int[]> bullets = new java.util.ArrayList<>();
         for (String raw : md.trim().split("\n")) {
             String line = raw.replaceAll("\\s+$", "");
             String t = line.trim();
@@ -860,14 +863,18 @@ public final class AskSheet {
             }
             out.append('\n');
             if (bullet) {
-                if (indent >= 2) {
-                    out.setSpan(new LeadingMarginSpan.Standard(gap * 2), start, out.length(), Spanned.SPAN_PARAGRAPH);
-                }
-                out.setSpan(new BulletSpan(gap, textColor), start, out.length(), Spanned.SPAN_PARAGRAPH);
+                bullets.add(new int[] {start, out.length(), indent});
             }
         }
         while (out.length() > 0 && out.charAt(out.length() - 1) == '\n') {
             out.delete(out.length() - 1, out.length());
+        }
+        for (int[] b : bullets) {
+            int end = Math.min(b[1], out.length());
+            if (b[2] >= 2) {
+                out.setSpan(new LeadingMarginSpan.Standard(gap * 2), b[0], end, Spanned.SPAN_PARAGRAPH);
+            }
+            out.setSpan(new BulletSpan(gap, textColor), b[0], end, Spanned.SPAN_PARAGRAPH);
         }
         Matcher m = TIME.matcher(out);
         while (m.find()) {
