@@ -2621,6 +2621,11 @@ public final class MeeTunePlayerSkin {
         out.set(x, y, x + view.getWidth(), y + view.getHeight());
     }
 
+    /** MEETUBE(issue #391): what the song's comments slide up over. */
+    ViewGroup root() {
+        return (ViewGroup) mRoot;
+    }
+
     boolean isShown() {
         return mRoot.getVisibility() == View.VISIBLE;
     }

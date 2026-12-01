@@ -4395,6 +4395,8 @@ public class MobilePlaybackActivity extends MobileActivity
                 }) : null;
         com.newtube.mobile.ui.meetune.MeeTuneSongMenu.showForPlayer(this, video,
                 () -> getOnBackPressedDispatcher().onBackPressed(), upgrade,
+                mCommentsKey != null ? new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_watch_comment,
+                        R.string.mobile_comments_title, this::openMeeTuneComments) : null,
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_meetune_games,
                         R.string.meetune_games, () -> mMeeTune.openGames(this)),
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_player_sleep_timer,
@@ -11632,6 +11634,47 @@ public class MobilePlaybackActivity extends MobileActivity
         mCommentsPanel.open(focus);
     }
 
+    /** MEETUBE(issue #391): the song's comments slide up over the music look, down to where the watch page's would. */
+    private void openMeeTuneComments() {
+        View panel = findViewById(R.id.mobile_comments_panel);
+        if (mMeeTune == null || panel == null || mCommentsPanel == null) {
+            return;
+        }
+        ViewGroup root = mMeeTune.root();
+        if (panel.getParent() != root) {
+            mCommentsPanelHome = (ViewGroup) panel.getParent();
+            mCommentsPanelHomeIndex = mCommentsPanelHome.indexOfChild(panel);
+            mCommentsPanelHomeParams = panel.getLayoutParams();
+            mCommentsPanelHome.removeView(panel);
+            WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(root);
+            int top = insets != null ? insets.getInsets(WindowInsetsCompat.Type.systemBars()).top : 0;
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            lp.topMargin = top + Math.min(root.getWidth() * 9 / 16, root.getHeight() / 2);
+            root.addView(panel, lp);
+            OneShotPreDrawListener.add(panel, this::onCommentsEntryClicked); // the sheet's range is its new height
+            return;
+        }
+        onCommentsEntryClicked();
+    }
+
+    /** MEETUBE(issue #391): closed, the panel goes back to the watch page. */
+    private void returnMeeTuneComments() {
+        View panel = findViewById(R.id.mobile_comments_panel);
+        if (mCommentsPanelHome == null || panel == null) {
+            return;
+        }
+        ((ViewGroup) panel.getParent()).removeView(panel);
+        mCommentsPanelHome.addView(panel, Math.min(mCommentsPanelHomeIndex, mCommentsPanelHome.getChildCount()),
+                mCommentsPanelHomeParams);
+        mCommentsPanelHome = null;
+        mCommentsPanelHomeParams = null;
+    }
+
+    @Nullable private ViewGroup mCommentsPanelHome;
+    private int mCommentsPanelHomeIndex;
+    @Nullable private ViewGroup.LayoutParams mCommentsPanelHomeParams;
+
     /** Best effort: the first comments page, fetched while the video plays, so the panel opens full. */
     private void prefetchComments() {
         if (mCommentsPanel == null || mIsInPip || mIsStopped || isFinishing()) {
@@ -11755,6 +11798,9 @@ public class MobilePlaybackActivity extends MobileActivity
             if (!shown && mFullAfterComments && mCommentsPanel != null && !mCommentsPanel.isOpen()) {
                 mFullAfterComments = false;
                 setPortraitFull(true);
+            }
+            if (!shown && mCommentsPanel != null && !mCommentsPanel.isOpen()) {
+                returnMeeTuneComments();
             }
             // The page under the panel is covered: keep TalkBack off it (the video stays reachable).
             updateSidePanelsShown(shown);

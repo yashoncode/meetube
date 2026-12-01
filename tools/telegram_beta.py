@@ -54,10 +54,11 @@ def main():
     if not token:
         sys.exit("TELEGRAM_BOT_TOKEN is not set (see the top of this file)")
 
+    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # git, gradlew and APK_DIR are repo-relative
     version = next_beta()
     print("beta", version)
     if not args.no_build:
-        gradlew = "gradlew.bat" if os.name == "nt" else "./gradlew"
+        gradlew = os.path.abspath("gradlew.bat" if os.name == "nt" else "gradlew")
         subprocess.run([gradlew, ":mobile:assembleStmobileRelease", f"-PbetaVersion={version}"],
                        check=True, shell=os.name == "nt")
 
