@@ -1387,6 +1387,15 @@ public final class MeeTune {
         prefs(context).edit().putBoolean("best_part", on).apply();
     }
 
+    /** The heart beside pause on the mini player; off leaves pause alone. */
+    static boolean miniLike(Context context) {
+        return prefs(context).getBoolean("mini_like", true);
+    }
+
+    static void setMiniLike(Context context, boolean on) {
+        prefs(context).edit().putBoolean("mini_like", on).apply();
+    }
+
     static boolean coverGlow(Context context) {
         return prefs(context).getBoolean("cover_glow", true);
     }

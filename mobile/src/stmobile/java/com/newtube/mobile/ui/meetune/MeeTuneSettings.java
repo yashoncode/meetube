@@ -752,6 +752,8 @@ final class MeeTuneSettings {
                 v -> MeeTune.setPlayerComments(mActivity, !MeeTune.playerComments(mActivity)));
         row(card, 0, getString(R.string.meetune_best_part_pill), getString(R.string.meetune_best_part_pill_summary),
                 MeeTune.bestPart(mActivity), false, v -> MeeTune.setBestPart(mActivity, !MeeTune.bestPart(mActivity)));
+        row(card, 0, getString(R.string.meetune_mini_like), getString(R.string.meetune_mini_like_summary),
+                MeeTune.miniLike(mActivity), false, v -> MeeTune.setMiniLike(mActivity, !MeeTune.miniLike(mActivity)));
         // MeeTube's High performance mode (one setting for both): the display's top refresh rate.
         row(card, 0, getString(R.string.mobile_settings_high_refresh),
                 mActivity.getString(R.string.mobile_settings_high_refresh_summary,

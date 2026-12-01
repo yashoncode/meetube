@@ -349,6 +349,13 @@ public final class MiniPlayerBridge {
         }
     }
 
+    /** MEETUNE: the song before, from a swipe on the music pill. No-op when no mini session is active. */
+    public static void previous() {
+        if (isActive()) {
+            sActivity.get().previousFromMiniPlayer();
+        }
+    }
+
     /**
      * MEETUNE: a MeeTube screen ({@code music} false) or MeeTune ({@code music} true) comes to the
      * front. The other side's song or video never plays or shows there: it pauses, and this side's

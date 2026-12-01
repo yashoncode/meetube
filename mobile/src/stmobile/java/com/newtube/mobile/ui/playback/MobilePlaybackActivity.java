@@ -9578,6 +9578,12 @@ public class MobilePlaybackActivity extends MobileActivity
         }
     }
 
+    void previousFromMiniPlayer() {
+        if (mPresenter != null) {
+            mPresenter.onPreviousClicked();
+        }
+    }
+
     void closeFromMiniPlayer() {
         mMiniBeforeShorts = null;
         mMiniHostBeforeShorts = null;

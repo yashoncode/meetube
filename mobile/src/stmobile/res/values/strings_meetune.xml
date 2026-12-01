@@ -196,6 +196,8 @@
     <string name="meetune_player_comments">Comments in the player menu</string>
     <string name="meetune_player_comments_summary">A Comments row in the player\'s More menu, for songs that have them</string>
     <string name="meetune_best_part_pill">Best part button</string>
+    <string name="meetune_mini_like">Like on the mini player</string>
+    <string name="meetune_mini_like_summary">The heart beside pause on the song bar. Off leaves only play and pause</string>
     <string name="meetune_best_part_pill_summary">The pill on the player that jumps to the song\'s most replayed moment</string>
     <string name="meetune_connect_car">Connect to car</string>
     <string name="meetune_uncache">Remove from cache</string>
