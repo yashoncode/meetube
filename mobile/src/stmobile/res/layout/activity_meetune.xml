@@ -195,46 +195,27 @@
 
         </com.newtube.mobile.ui.common.GlassView>
 
-        <!-- Home's brand pill, MeeTube's own (mobile_brand_glass): MeeTune's heart and name on
-             glass; a tap goes back to MeeTube. -->
+        <!-- Home's transparent YmnTube logo; a tap goes back to MeeTube. -->
         <com.newtube.mobile.ui.common.GlassView
             android:id="@+id/meetune_brand"
-            android:layout_width="wrap_content"
+            android:layout_width="136dp"
             android:layout_height="44dp"
             android:clickable="true"
             android:contentDescription="@string/meetune_to_meetube"
-            android:elevation="6dp"
+            android:elevation="0dp"
             android:focusable="true"
-            app:glassCornerRadius="22dp"
-            app:glassOnGlass="true"
-            app:glassTint="@color/meetube_glass_tint">
+            app:glassCornerRadius="0dp"
+            app:glassLiquid="false"
+            app:glassTint="@android:color/transparent">
 
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="14dp"
-                android:paddingEnd="16dp">
-
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:layout_marginEnd="8dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_meetune" />
-
-                <TextView
-                    android:id="@+id/meetune_brand_name"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="?attr/appFontMedium"
-                    android:maxLines="1"
-                    android:text="@string/meetune_name"
-                    android:textColor="@color/mobile_color_on_surface"
-                    android:textSize="15sp" />
-
-            </LinearLayout>
+            <ImageView
+                android:id="@+id/meetune_brand_logo"
+                android:layout_width="136dp"
+                android:layout_height="28dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ymntube_logo" />
 
         </com.newtube.mobile.ui.common.GlassView>
 
@@ -449,7 +430,7 @@
         android:contentDescription="@string/meetune_home"
         android:elevation="6dp"
         android:visibility="gone"
-        app:glassCornerRadius="?attr/meetubeNavCorner"
+        app:glassCornerRadius="28dp"
         app:glassTint="?attr/meetubeNavTint">
 
         <ImageView
@@ -472,7 +453,7 @@
         android:contentDescription="@string/meetune_search"
         android:elevation="6dp"
         android:visibility="gone"
-        app:glassCornerRadius="?attr/meetubeNavCorner"
+        app:glassCornerRadius="28dp"
         app:glassTint="?attr/meetubeNavTint">
 
         <ImageView

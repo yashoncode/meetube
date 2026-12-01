@@ -519,8 +519,7 @@ public class MobileBrowseActivity extends MobileActivity
         if (com.newtube.mobile.ui.common.YouTubeMode.isOn(this)) {
             setUpYouTubeTopBar();
         } else {
-            com.newtube.mobile.ui.common.Glass.blur(findViewById(R.id.mobile_brand_glass), findViewById(R.id.mobile_blur_target));
-            com.newtube.mobile.ui.common.Glass.blur(findViewById(R.id.mobile_actions_glass), findViewById(R.id.mobile_blur_target));
+            setUpFlatHomeHeader();
         }
         topGlass.addOnLayoutChangeListener((v, l, t, r, bottom, ol, ot, or, oldBottom) -> {
             if (bottom - t != oldBottom - ot) {
@@ -539,6 +538,7 @@ public class MobileBrowseActivity extends MobileActivity
                 return true;
             }
         });
+        mContentGrid.getViewTreeObserver().addOnGlobalLayoutListener(this::updateContentGridClip);
 
         mMiniPlayerBar = findViewById(R.id.mobile_mini_player);
         mMiniPlayerFrame = findViewById(R.id.mobile_mini_player_frame);
@@ -575,6 +575,55 @@ public class MobileBrowseActivity extends MobileActivity
             }
         }
         padUnderTopBar(bar);
+    }
+
+    /**
+     * Keep the home header as one flat surface. The logo and actions are transparent children;
+     * one square frost behind the row joins them without changing their click targets.
+     */
+    private void setUpFlatHomeHeader() {
+        com.newtube.mobile.ui.common.GlassView brand = findViewById(R.id.mobile_brand_glass);
+        com.newtube.mobile.ui.common.GlassView actions = findViewById(R.id.mobile_actions_glass);
+        brand.setPlain();
+        actions.setPlain();
+
+        com.newtube.mobile.ui.common.GlassView frost = findViewById(R.id.mobile_top_frost);
+        androidx.constraintlayout.widget.ConstraintLayout.LayoutParams params =
+                (androidx.constraintlayout.widget.ConstraintLayout.LayoutParams) frost.getLayoutParams();
+        params.bottomToTop = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.UNSET;
+        params.bottomToBottom = R.id.mobile_top_glass;
+        frost.setLayoutParams(params);
+        frost.setVisibility(View.VISIBLE);
+        frost.setFadeBottom(0);
+        com.newtube.mobile.ui.common.Glass.blur(frost, findViewById(R.id.mobile_blur_target));
+
+        View top = findViewById(R.id.mobile_top_glass);
+        frost.getViewTreeObserver().addOnPreDrawListener(() -> {
+            float slide = Math.min(0f, top.getBottom() + top.getTranslationY() - frost.getBottom());
+            if (frost.getTranslationY() != slide) {
+                frost.setTranslationY(slide);
+            }
+            return true;
+        });
+    }
+
+    /**
+     * RecyclerView's clipToPadding clips both ends. At the top of the feed that hid the bottom
+     * navigation-clearance area, creating a large blank strip that disappeared after scrolling.
+     * Clip only the top while at the start; keep the bottom padding drawable for the last cards.
+     */
+    private void updateContentGridClip() {
+        if (mContentGrid == null || mContentGrid.getWidth() == 0 || mContentGrid.getHeight() == 0) {
+            return;
+        }
+        mContentGrid.setClipToPadding(false);
+        int top = mContentGrid.canScrollVertically(-1) ? 0 : mContentGrid.getPaddingTop();
+        android.graphics.Rect current = mContentGrid.getClipBounds();
+        if (current == null || current.top != top || current.right != mContentGrid.getWidth()
+                || current.bottom != mContentGrid.getHeight()) {
+            mContentGrid.setClipBounds(new android.graphics.Rect(0, top,
+                    mContentGrid.getWidth(), mContentGrid.getHeight()));
+        }
     }
 
     /** A new page: the nav pill back if a scroll had slid it away. */
@@ -619,6 +668,7 @@ public class MobileBrowseActivity extends MobileActivity
                 page.setPadding(page.getPaddingLeft(), barPx, page.getPaddingRight(), page.getPaddingBottom());
             }
         }
+        updateContentGridClip();
         int spinner = Math.round(40 * getResources().getDisplayMetrics().density);
         mContentSwipe.setProgressViewOffset(false, barPx - spinner, barPx + spinner / 2);
     }
@@ -1477,7 +1527,7 @@ public class MobileBrowseActivity extends MobileActivity
         mContentGrid.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                recyclerView.setClipToPadding(!recyclerView.canScrollVertically(-1));
+                updateContentGridClip();
                 if (dy < 0) {
                     // NEWTUBE(shelf-tail): scrolling back up re-arms the near-end report, so a
                     // reader at a stalled end (a failed or refused page, nothing new to scroll to)

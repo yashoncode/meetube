@@ -51,7 +51,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
-                android:paddingHorizontal="@dimen/mobile_card_spacing"
+                android:paddingHorizontal="0dp"
                 android:paddingTop="104dp"
                 android:paddingBottom="@dimen/mobile_card_spacing"
                 android:scrollbars="none"
@@ -68,7 +68,7 @@
             android:background="@color/mobile_color_background"
             android:clipToPadding="false"
             android:importantForAccessibility="noHideDescendants"
-            android:paddingHorizontal="@dimen/mobile_card_spacing"
+            android:paddingHorizontal="0dp"
             android:paddingTop="104dp"
             android:paddingBottom="@dimen/mobile_card_spacing"
             android:visibility="gone" />
@@ -269,7 +269,7 @@
 
     </com.newtube.mobile.ui.common.GlassView>
 
-    <!-- MEETUBE(channel nav): Browse's floating nav pill over the channel, the tab it came from lit
+    <!-- MEETUBE(channel nav): Browse's full-width docked nav over the channel, its source tab lit
          (MobileBrowseActivity.copyNavTabs); slides away as the page scrolls down. -->
     <com.newtube.mobile.ui.common.GlassView
         android:id="@+id/mobile_nav_glass"

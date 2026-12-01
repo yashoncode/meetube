@@ -1,13 +1,11 @@
 package com.newtube.mobile.ui.common;
 
 import android.app.Activity;
-import android.content.res.TypedArray;
 import android.graphics.drawable.Drawable;
 import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
-import android.view.ViewGroup;
 import android.view.animation.OvershootInterpolator;
 
 import androidx.annotation.Nullable;
@@ -18,8 +16,8 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.newtube.mobile.ui.browse.NavBloom;
 
 /**
- * MeeTube's floating glass tab bar as one piece, for screens other than the main one (MeeTune):
- * the system-inset fix, the glow (NavBloom), the tab-names setting, OG Mode docking, the liquid
+ * MeeTube's docked glass tab bar as one piece, for screens other than the main one:
+ * the system-inset fix, the glow (NavBloom), the tab-names setting, docking, the liquid
  * lens a switch glides (NavLens) or the nudge without it, and a finger dragged along the bar.
  * Same constants and motion as MobileBrowseActivity's bar.
  * ponytail: MobileBrowseActivity still runs its own copy (Shorts, Search button and the held-tab
@@ -54,14 +52,9 @@ public final class GlassNavBar {
         mNav = nav;
         mLens = lens;
         mListener = listener;
-        // The pill floats above the system bar (content is already inset): Material pads it by
-        // that inset too, whatever paddingBottomSystemWindowInsets says.
+        // Keep Material from applying the system inset a second time; dockBar owns it.
         ViewCompat.setOnApplyWindowInsetsListener(nav, (v, insets) -> insets);
-        if (YouTubeMode.isOn(activity)) {
-            YouTubeMode.dockBar(bar, null);
-        } else {
-            capWidth();
-        }
+        YouTubeMode.dockBar(bar, null);
         NavBloom.attach(nav);
         nav.setOnItemSelectedListener(item -> {
             if (!mSuppress) {
@@ -98,23 +91,6 @@ public final class GlassNavBar {
         mSuppress = true;
         mNav.setSelectedItemId(itemId);
         mSuppress = false;
-    }
-
-    /** meetubeNavMaxWidth: the bar's ConstraintLayout cap, for a bar in any other parent. */
-    private void capWidth() {
-        TypedArray a = mActivity.obtainStyledAttributes(new int[] {R.attr.meetubeNavMaxWidth});
-        int max = a.getDimensionPixelSize(0, Integer.MAX_VALUE);
-        a.recycle();
-        View parent = (View) mBar.getParent();
-        parent.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) mBar.getLayoutParams();
-            int room = r - l - lp.leftMargin - lp.rightMargin;
-            int width = room > max ? max : ViewGroup.LayoutParams.MATCH_PARENT;
-            if (lp.width != width) {
-                lp.width = width;
-                mBar.post(() -> mBar.setLayoutParams(lp));
-            }
-        });
     }
 
     private boolean playLens(int toItemId) {

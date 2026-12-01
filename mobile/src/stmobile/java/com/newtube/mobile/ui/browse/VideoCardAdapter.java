@@ -207,12 +207,14 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
         if (holder instanceof ChannelViewHolder) {
             ((ChannelViewHolder) holder).bind(getItem(position), mLongClickListener);
         } else if (holder instanceof ShortTileHolder) {
-            ((ShortTileHolder) holder).bind(getItem(position));
+            ((ShortTileHolder) holder).bind(getItem(position), position);
         } else if (holder instanceof ShortsShelfHolder) {
             ((ShortsShelfHolder) holder).bind(getItem(position));
         } else {
             ((VideoViewHolder) holder).bind(getItem(position), mLongClickListener);
-            ((VideoViewHolder) holder).bindShortsColumn(shortsColumn(position));
+            int column = shortsColumn(position);
+            ((VideoViewHolder) holder).bindShortsColumn(column);
+            ((VideoViewHolder) holder).bindThumbnailSpacing(position, column, mListRows, mStrip);
             ((VideoViewHolder) holder).bindRank(mRanked ? position + 1 : 0);
         }
     }
@@ -281,9 +283,9 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             strip.setLayoutManager(new androidx.recyclerview.widget.LinearLayoutManager(context, RecyclerView.HORIZONTAL, false));
             strip.setNestedScrollingEnabled(false);
             strip.setClipToPadding(false);
-            int edge = Math.round(13 * density); // + a card's 3dp margin: in line with the title
+            int edge = Math.round(8 * density);
             mEdge = edge;
-            strip.setPadding(edge, 0, edge, 0);
+            strip.setPadding(0, 0, 0, 0);
             strip.setAdapter(mTiles);
             root.addView(strip, new android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -292,7 +294,7 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
         void bind(Video shelf) {
             Context context = itemView.getContext();
             float density = context.getResources().getDisplayMetrics().density;
-            // MEETUBE(downloads): three to a row, edge to edge; Home's keep their fixed width.
+            // MEETUBE(downloads): three to a row, with only the two inner gutters.
             int row = itemView.getParent() instanceof View && ((View) itemView.getParent()).getWidth() > 0
                     ? ((View) itemView.getParent()).getWidth() : context.getResources().getDisplayMetrics().widthPixels;
             mTileWidth[0] = shelf.shelfOfThree ? (row - 2 * mEdge) / 3 : Math.round(SHELF_TILE_WIDTH_DP * density);
@@ -331,9 +333,10 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             more.setOnClickListener(menu::onLongClick);
         }
 
-        void bind(Video video) {
+        void bind(Video video, int position) {
             mVideo = video;
             itemView.setContentDescription(video.getTitle());
+            bindHorizontalGutters(position);
             mViews.setText(viewsOf(video.getSecondTitle()));
             Context context = itemView.getContext();
             // The creator's portrait thumbnail, decoded at tile size, then shortsFallback.
@@ -348,6 +351,30 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
                     .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(150))
                     .error(fallback)
                     .into(mThumbnail);
+        }
+
+        private void bindHorizontalGutters(int position) {
+            if (!(itemView.getParent() instanceof RecyclerView)
+                    || !(((RecyclerView) itemView.getParent()).getLayoutManager()
+                    instanceof androidx.recyclerview.widget.GridLayoutManager)) {
+                return;
+            }
+            RecyclerView parent = (RecyclerView) itemView.getParent();
+            androidx.recyclerview.widget.GridLayoutManager manager =
+                    (androidx.recyclerview.widget.GridLayoutManager) parent.getLayoutManager();
+            int spanCount = manager.getSpanCount();
+            androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup lookup = manager.getSpanSizeLookup();
+            int spanIndex = lookup.getSpanIndex(position, spanCount);
+            int spanSize = lookup.getSpanSize(position);
+            int gap = Math.round(4 * itemView.getResources().getDisplayMetrics().density);
+            int inner = gap / 2;
+            int left = spanIndex == 0 ? 0 : inner;
+            int right = spanIndex + spanSize >= spanCount ? 0 : inner;
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) itemView.getLayoutParams();
+            if (params.leftMargin != left || params.rightMargin != right) {
+                params.setMargins(left, params.topMargin, right, params.bottomMargin);
+                itemView.setLayoutParams(params);
+            }
         }
 
         void unbind() {
@@ -714,17 +741,80 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             if (shortCard && mOverflow != null) {
                 mOverflow.setVisibility(View.GONE);
             }
+        }
+
+        /** Keeps the cards' text insets and grid gutters while the thumbnail itself reaches each edge. */
+        void bindThumbnailSpacing(int position, int shortColumn, boolean listRows, boolean strip) {
             float dp = itemView.getResources().getDisplayMetrics().density;
-            int edge = itemView.getResources().getDimensionPixelSize(R.dimen.mobile_card_spacing);
-            int inner = Math.round(3 * dp);
-            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) itemView.getLayoutParams();
-            // left/right, not start/end: RecyclerView lays out with the resolved margins.
-            int left = !shortCard ? edge : column == 0 ? edge : inner;
-            int right = !shortCard ? edge : column == 1 ? edge : inner; // 2: in a sideways strip
-            int vertical = shortCard ? Math.round(4 * dp) : edge;
-            if (lp.leftMargin != left || lp.rightMargin != right || lp.topMargin != vertical) {
-                lp.setMargins(left, vertical, right, vertical);
-                itemView.setLayoutParams(lp);
+            RecyclerView parent = itemView.getParent() instanceof RecyclerView
+                    ? (RecyclerView) itemView.getParent() : null;
+            int left = 0;
+            int right = 0;
+            boolean startEdge = true;
+            boolean endEdge = true;
+
+            boolean horizontalList = strip || (parent != null
+                    && parent.getLayoutManager() instanceof androidx.recyclerview.widget.LinearLayoutManager
+                    && ((androidx.recyclerview.widget.LinearLayoutManager) parent.getLayoutManager()).getOrientation()
+                    == RecyclerView.HORIZONTAL);
+            if (horizontalList && parent != null) {
+                RecyclerView.Adapter<?> adapter = parent.getAdapter();
+                boolean first = position == 0;
+                boolean last = adapter == null || position == adapter.getItemCount() - 1;
+                startEdge = first;
+                endEdge = last;
+                int gap = Math.round((shortColumn >= 0 ? 3 : 4) * dp);
+                left = first ? 0 : gap;
+                right = last ? 0 : gap;
+            } else if (parent != null && parent.getLayoutManager() instanceof androidx.recyclerview.widget.GridLayoutManager) {
+                androidx.recyclerview.widget.GridLayoutManager manager =
+                        (androidx.recyclerview.widget.GridLayoutManager) parent.getLayoutManager();
+                int spanCount = manager.getSpanCount();
+                androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup lookup = manager.getSpanSizeLookup();
+                int spanIndex = lookup.getSpanIndex(position, spanCount);
+                int spanSize = lookup.getSpanSize(position);
+                startEdge = spanIndex == 0;
+                endEdge = spanIndex + spanSize >= spanCount;
+                int gap = Math.round((shortColumn >= 0 ? 3 : 4) * dp);
+                left = startEdge ? 0 : gap;
+                right = endEdge ? 0 : gap;
+            }
+
+            ViewGroup.MarginLayoutParams itemParams = (ViewGroup.MarginLayoutParams) itemView.getLayoutParams();
+            if (itemParams.leftMargin != left || itemParams.rightMargin != right) {
+                itemParams.setMargins(left, itemParams.topMargin, right, itemParams.bottomMargin);
+                itemView.setLayoutParams(itemParams);
+            }
+
+            if (!listRows) {
+                int textInset = Math.round((startEdge ? 12 : 4) * dp);
+                if (mAvatar != null) {
+                    ViewGroup.MarginLayoutParams avatarParams =
+                            (ViewGroup.MarginLayoutParams) mAvatar.getLayoutParams();
+                    if (avatarParams.leftMargin != textInset) {
+                        avatarParams.setMarginStart(textInset);
+                        mAvatar.setLayoutParams(avatarParams);
+                    }
+                }
+                if (mTitle.getLayoutParams() instanceof androidx.constraintlayout.widget.ConstraintLayout.LayoutParams) {
+                    androidx.constraintlayout.widget.ConstraintLayout.LayoutParams titleParams =
+                            (androidx.constraintlayout.widget.ConstraintLayout.LayoutParams) mTitle.getLayoutParams();
+                    int goneInset = Math.round((startEdge ? 12 : 4) * dp);
+                    titleParams.setGoneMargin(androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.START, goneInset);
+                    mTitle.setLayoutParams(titleParams);
+                }
+            }
+
+            if (mOverflow != null) {
+                ViewGroup.MarginLayoutParams overflowParams =
+                        (ViewGroup.MarginLayoutParams) mOverflow.getLayoutParams();
+                int overflowMargin = Math.round((listRows ? -2
+                        : horizontalList ? (endEdge ? 0 : -12)
+                        : endEdge ? -4 : -12) * dp);
+                if (overflowParams.rightMargin != overflowMargin) {
+                    overflowParams.setMarginEnd(overflowMargin);
+                    mOverflow.setLayoutParams(overflowParams);
+                }
             }
         }
 

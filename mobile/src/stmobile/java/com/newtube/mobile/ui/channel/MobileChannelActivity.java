@@ -926,7 +926,7 @@ public class MobileChannelActivity extends MobileActivity
         });
     }
 
-    /** MEETUBE(channel nav): Browse's floating tab bar over the channel, as Search has it. None without a Browse. */
+    /** MEETUBE(channel nav): Browse's docked tab bar over the channel, as Search has it. None without a Browse. */
     private void setupNavPill() {
         View pill = findViewById(R.id.mobile_nav_glass);
         com.google.android.material.bottomnavigation.BottomNavigationView bar = findViewById(R.id.mobile_bottom_nav);
@@ -934,26 +934,17 @@ public class MobileChannelActivity extends MobileActivity
             return;
         }
         Glass.blur(pill, findViewById(R.id.mobile_channel_glass_source));
-        // The pill floats above the system bar already: the bar must not pad itself by it too.
+        // The bar pads itself for the system gesture area.
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(bar, (v, insets) -> insets);
-        int clearance = getResources().getDimensionPixelSize(R.dimen.meetube_nav_clearance);
-        for (RecyclerView list : new RecyclerView[] {mGrid, findViewById(R.id.mobile_channel_peek)}) {
-            list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(), clearance);
-        }
-        ((android.view.ViewGroup.MarginLayoutParams) findViewById(R.id.mobile_mini_player).getLayoutParams())
-                .bottomMargin = clearance;
         pill.setVisibility(View.VISIBLE);
-        if (com.newtube.mobile.ui.common.YouTubeMode.isOn(this)) {
-            // MEETUBE(youtube mode): docked to the bottom edge; the page ends above it.
-            mNavDocked = true;
-            refreshContentInsets();
-            int gap = Math.round(10 * getResources().getDisplayMetrics().density);
-            com.newtube.mobile.ui.common.YouTubeMode.dockBar(pill, height -> {
-                com.newtube.mobile.ui.common.YouTubeMode.padBottom(mGrid, height);
-                com.newtube.mobile.ui.common.YouTubeMode.padBottom(findViewById(R.id.mobile_channel_peek), height);
-                com.newtube.mobile.ui.common.YouTubeMode.marginBottom(findViewById(R.id.mobile_mini_player), height + gap);
-            });
-        }
+        mNavDocked = true;
+        refreshContentInsets();
+        int gap = Math.round(10 * getResources().getDisplayMetrics().density);
+        com.newtube.mobile.ui.common.YouTubeMode.dockBar(pill, height -> {
+            com.newtube.mobile.ui.common.YouTubeMode.padBottom(mGrid, height);
+            com.newtube.mobile.ui.common.YouTubeMode.padBottom(findViewById(R.id.mobile_channel_peek), height);
+            com.newtube.mobile.ui.common.YouTubeMode.marginBottom(findViewById(R.id.mobile_mini_player), height + gap);
+        });
         com.newtube.mobile.ui.common.NavHider navHider = new com.newtube.mobile.ui.common.NavHider(pill);
         navHider.setOnSlide(navY -> { // MEETUBE(issue #125): the mini card rides the nav bar, as on Home
             if (mMiniPlayer != null) { // null-safe, as Search's (whose pill comes first)
@@ -963,7 +954,7 @@ public class MobileChannelActivity extends MobileActivity
         mGrid.addOnScrollListener(navHider);
     }
 
-    /** MEETUBE(youtube mode): the docked tab bar, there only when the channel came from Browse. */
+    /** The docked tab bar, present only when the channel came from Browse. */
     private boolean mNavDocked;
 
     @Override

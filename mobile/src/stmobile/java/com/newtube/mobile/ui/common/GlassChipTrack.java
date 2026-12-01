@@ -85,6 +85,8 @@ public class GlassChipTrack extends HorizontalScrollView {
     private boolean mGlassed;
     private boolean mPlaced;
     private boolean mSquareCorners;
+    private boolean mUniformChipSurfaces;
+    private int mChipSurfaceSelection = Integer.MIN_VALUE;
     private int mSelected = -1;
     private int mHover = -1;
     private boolean mArmed;
@@ -145,6 +147,25 @@ public class GlassChipTrack extends HorizontalScrollView {
         mSquareCorners = square;
         invalidateOutline();
         mRow.invalidate();
+    }
+
+    /** Gives each chip a matching surface so selection does not look like a lone text highlight. */
+    public void setUniformChipSurfaces(boolean enabled) {
+        mUniformChipSurfaces = enabled && !mTabs;
+        mChipSurfaceSelection = Integer.MIN_VALUE;
+        for (int i = 0; i < mRow.getChildCount(); i++) {
+            View child = mRow.getChildAt(i);
+            if (child instanceof TextView) {
+                child.setBackground(mUniformChipSurfaces ? chipSurface(false) : null);
+                if (child.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+                    LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) child.getLayoutParams();
+                    int margin = mUniformChipSurfaces ? Math.round(2 * mDp) : 0;
+                    params.setMargins(margin, 0, margin, 0);
+                    child.setLayoutParams(params);
+                }
+            }
+        }
+        recolor();
     }
 
     /** Any finger on the track, pill or not: it swells under the press, stretches the way it is pulled, and wobbles back. */
@@ -235,6 +256,7 @@ public class GlassChipTrack extends HorizontalScrollView {
         mLabels.clear();
         mLabels.addAll(labels);
         mRow.removeAllViews();
+        mChipSurfaceSelection = Integer.MIN_VALUE;
         mPlaced = false;
         for (int i = 0; i < mLabels.size(); i++) {
             TextView chip = new TextView(getContext());
@@ -250,7 +272,12 @@ public class GlassChipTrack extends HorizontalScrollView {
             if (mTabs) {
                 chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
             }
-            mRow.addView(chip, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Math.round(CHIP_H * mDp), mTabs ? 0f : 1f));
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, Math.round(CHIP_H * mDp), mTabs ? 0f : 1f);
+            if (mUniformChipSurfaces) {
+                params.setMargins(Math.round(2 * mDp), 0, Math.round(2 * mDp), 0);
+            }
+            mRow.addView(chip, params);
         }
         recolor();
     }
@@ -326,6 +353,20 @@ public class GlassChipTrack extends HorizontalScrollView {
         int rest = mLightTheme ? 0xFF3A3A3C : Color.WHITE;
         for (int i = 0; i < mRow.getChildCount(); i++) {
             TextView chip = (TextView) mRow.getChildAt(i);
+            if (mUniformChipSurfaces && !mTabs) {
+                boolean selected = i == on;
+                if (on != mChipSurfaceSelection) {
+                    for (int surfaceIndex = 0; surfaceIndex < mRow.getChildCount(); surfaceIndex++) {
+                        boolean active = surfaceIndex == on;
+                        ((TextView) mRow.getChildAt(surfaceIndex)).setBackground(chipSurface(active));
+                    }
+                    mChipSurfaceSelection = on;
+                }
+                chip.setTextColor(selected ? Color.WHITE : (mLightTheme ? 0xFF3A3A3C : 0xFFE6E6E6));
+                chip.setTypeface(android.graphics.Typeface.create(com.newtube.mobile.ui.common.AppFont.medium(chip.getContext()),
+                        selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL));
+                continue;
+            }
             if (mTabs) { // all in the page's ink, the pick bold over its line
                 chip.setTextColor(mLightTheme ? Color.BLACK : Color.WHITE);
                 chip.setTypeface(android.graphics.Typeface.create(com.newtube.mobile.ui.common.AppFont.medium(chip.getContext()),
@@ -342,6 +383,13 @@ public class GlassChipTrack extends HorizontalScrollView {
                     Math.min(mRight.getValue(), chip.getRight()) - Math.max(mLeft.getValue(), chip.getLeft())) / chip.getWidth();
             chip.setTextColor(blend(rest, color, Math.min(1f, cover)));
         }
+    }
+
+    private android.graphics.drawable.GradientDrawable chipSurface(boolean selected) {
+        android.graphics.drawable.GradientDrawable surface = new android.graphics.drawable.GradientDrawable();
+        surface.setColor(selected ? mUnderline : (mLightTheme ? 0x1F000000 : 0x24FFFFFF));
+        surface.setCornerRadius(0f);
+        return surface;
     }
 
     private static int blend(int from, int to, float t) {
@@ -552,7 +600,7 @@ public class GlassChipTrack extends HorizontalScrollView {
                     mRect.set(mLeft.getValue() + inset, y, mRight.getValue() - inset, y + line);
                     canvas.drawRoundRect(mRect, line / 2f, line / 2f, mPaint);
                 }
-            } else if (alpha > 0f) {
+            } else if (!mUniformChipSurfaces && alpha > 0f) {
                 mPaint.setStyle(Paint.Style.FILL);
                 mPaint.setColor(Color.argb(Math.round(Color.alpha(PILL) * alpha), 255, 255, 255));
                 float squash = (bottom - top) * mStretch.getValue() * 0.35f; // thinner as it stretches

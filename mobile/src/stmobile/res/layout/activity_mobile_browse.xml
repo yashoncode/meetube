@@ -46,7 +46,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="true"
-                android:paddingHorizontal="@dimen/mobile_card_spacing"
+                android:paddingHorizontal="0dp"
                 android:paddingBottom="@dimen/meetube_nav_clearance"
                 android:scrollbars="none"
                 tools:listitem="@layout/item_video_card" />
@@ -337,7 +337,7 @@
                         android:layout_height="wrap_content"
                         android:clipToPadding="false"
                         android:nestedScrollingEnabled="false"
-                        android:paddingHorizontal="10dp" />
+                        android:paddingHorizontal="0dp" />
 
                 </LinearLayout>
 
@@ -390,9 +390,8 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- MEETUBE(youtube mode): YouTube's top bar - one flat frost behind the brand, the buttons and
-         the tabs, full width, down to the tabs' foot (the top row alone when there are none). Gone
-         unless YouTube mode is on; MobileBrowseActivity slides it with them. -->
+    <!-- MEETUBE(home header): one square frost behind the brand and action buttons. The standard
+         Home header constrains it to the top row; YouTube mode extends it through the tabs. -->
     <com.newtube.mobile.ui.common.GlassView
         android:id="@+id/mobile_top_frost"
         android:layout_width="0dp"
@@ -406,10 +405,8 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- MEETUBE(glass): no top bar - two floating liquid-glass pills, the same glass as the nav
-         capsule (Glass.blur): the brand on the left (a You sub-screen swaps it for a back arrow and
-         the section's name - BrowseTopBar), cast and search on the right. The page scrolls under
-         both; MobileBrowseActivity pads the lists by this row's height. -->
+    <!-- MEETUBE(glass): one header row over the square frost. The transparent brand and action
+         groups stay together; a You sub-screen swaps the brand for its back arrow and section name. -->
     <LinearLayout
         android:id="@+id/mobile_top_glass"
         android:layout_width="0dp"
@@ -430,7 +427,7 @@
             android:layout_height="44dp"
             android:layout_marginEnd="12dp"
             android:elevation="6dp"
-            app:glassCornerRadius="22dp"
+            app:glassCornerRadius="0dp"
             app:glassTint="@color/meetube_glass_tint">
 
             <LinearLayout
@@ -502,7 +499,7 @@
             android:layout_width="wrap_content"
             android:layout_height="44dp"
             android:elevation="6dp"
-            app:glassCornerRadius="22dp"
+            app:glassCornerRadius="0dp"
             app:glassTint="@color/meetube_glass_tint">
 
             <LinearLayout

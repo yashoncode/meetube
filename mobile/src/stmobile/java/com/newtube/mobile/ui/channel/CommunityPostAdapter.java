@@ -311,7 +311,9 @@ final class CommunityPostAdapter extends ListAdapter<CommunityPost, CommunityPos
                 video.badge = attached.lengthText;
                 video.author = attached.author;
                 video.secondTitle = attached.author;
-                attachment.addView(videoList, new LinearLayout.LayoutParams(-1, -2));
+                LinearLayout.LayoutParams videoParams = new LinearLayout.LayoutParams(-1, -2);
+                videoParams.setMargins(-dp(16), 0, -dp(16), 0);
+                attachment.addView(videoList, videoParams);
                 videoAdapter.submitList(Collections.singletonList(video));
             } else if (value.poll != null) {
                 for (String choice : value.poll.choices) {

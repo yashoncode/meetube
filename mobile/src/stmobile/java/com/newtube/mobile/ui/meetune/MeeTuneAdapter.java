@@ -337,8 +337,7 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 list.setLayoutManager(shelfLayout(parent.getContext()));
                 list.setRecycledViewPool(mShelfPool);
                 list.setClipToPadding(false);
-                int pad = dp(parent.getContext(), 20);
-                list.setPadding(pad, 0, pad, 0);
+                list.setPadding(0, 0, 0, 0);
                 list.setNestedScrollingEnabled(false);
                 // The card cut off at the screen's edge fades out instead of ending in a hard line
                 // (on a side only while the shelf scrolls further that way).
@@ -396,8 +395,10 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 songMore.setVisibility(row.item.playable() ? View.VISIBLE : View.INVISIBLE);
                 songMore.setOnClickListener(v -> mHost.songMenu(v, row.item));
                 break;
-            case TOP:
+            case TOP: {
                 bindItem(view, row.item);
+                ImageView topArt = view.findViewById(R.id.meetune_art);
+                if (topArt != null) topArt.setTranslationX(-dp(view.getContext(), 20));
                 view.findViewById(R.id.meetune_top_head).setOnClickListener(v -> {
                     Motion.nudge(v);
                     mHost.open(row.item, row.siblings);
@@ -416,6 +417,7 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                     mHost.addToPlaylist(row.item);
                 });
                 break;
+            }
             case HEADER:
                 bindHead(view, row);
                 break;
@@ -434,9 +436,8 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                     list.setLayoutManager(grid ? new androidx.recyclerview.widget.GridLayoutManager(view.getContext(), 3)
                             : shelfLayout(view.getContext()));
                 }
-                // a grid cell's 5dp margins make it 20; a column's songs bring 10dp of their own (room for the press pill)
-                int side = dp(view.getContext(), grid ? 15 : row.style == COLUMNS ? 10 : 20);
-                list.setPadding(side, 0, side, 0);
+                // Artwork reaches the viewport edge; grid cells keep their gutters between items.
+                list.setPadding(0, 0, 0, 0);
                 boolean dial = row.shelf.dial && MeeTune.speedDial(view.getContext());
                 CoverGlow.attach(list);
                 list.swapAdapter(new Carousel(row, dial), true); // its cards go back to the pool, not away
@@ -724,12 +725,13 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         private View dialPage(ViewGroup parent) {
             Context context = parent.getContext();
             int gap = dp(context, 8);
-            int width = parent.getResources().getDisplayMetrics().widthPixels - dp(context, 68);
+            int width = parent.getWidth() > 0 ? parent.getWidth()
+                    : parent.getResources().getDisplayMetrics().widthPixels;
             int size = (width - 2 * gap) / 3;
             LinearLayout page = new LinearLayout(context);
             page.setOrientation(LinearLayout.VERTICAL);
             RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.setMarginEnd(dp(context, 12));
+            lp.setMarginEnd(0);
             page.setLayoutParams(lp);
             for (int r = 0; r < 3; r++) {
                 LinearLayout line = new LinearLayout(context);
@@ -786,6 +788,11 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 for (int i = 0; i < 4; i++) {
                     View song = inflater.inflate(R.layout.meetune_song_row, column, false);
                     song.setPadding(dp(parent.getContext(), 10), 0, 0, 0); // the pill (6dp in) wraps the cover
+                    song.findViewById(R.id.meetune_art_card).setTranslationX(-dp(parent.getContext(), 30));
+                    LinearLayout text = (LinearLayout) song.findViewById(R.id.meetune_title).getParent().getParent();
+                    LinearLayout.LayoutParams textParams = (LinearLayout.LayoutParams) text.getLayoutParams();
+                    textParams.setMarginStart(dp(parent.getContext(), 22));
+                    text.setLayoutParams(textParams);
                     column.addView(song);
                 }
                 view = column;
@@ -794,16 +801,20 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                         : mRow.style == MOODS ? R.layout.meetune_mood : R.layout.meetune_tile;
                 view = inflater.inflate(layout, parent, false);
                 if (mRow.style == WIDE) { // the row's width at 16:9, the shape these cards come in
-                    int width = parent.getResources().getDisplayMetrics().widthPixels - dp(parent.getContext(), 40);
+                    int width = parent.getWidth() > 0 ? parent.getWidth()
+                            : parent.getResources().getDisplayMetrics().widthPixels;
                     RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(width, width * 9 / 16);
+                    lp.setMarginEnd(dp(parent.getContext(), 14));
                     view.setLayoutParams(lp);
                 }
                 if (mRow.style == GRID) { // a third of the row, square cover, smaller type
-                    int gap = dp(parent.getContext(), 5);
-                    int size = (parent.getResources().getDisplayMetrics().widthPixels - dp(parent.getContext(), 30)) / 3 - 2 * gap;
+                    int gap = dp(parent.getContext(), 10);
+                    int width = parent.getWidth() > 0 ? parent.getWidth()
+                            : parent.getResources().getDisplayMetrics().widthPixels;
+                    int size = (width - 2 * gap) / 3;
                     RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                             ViewGroup.LayoutParams.WRAP_CONTENT);
-                    lp.setMargins(gap, 0, gap, dp(parent.getContext(), 14));
+                    lp.setMargins(0, 0, 0, dp(parent.getContext(), 14));
                     view.setLayoutParams(lp);
                     View card = view.findViewById(R.id.meetune_art_card);
                     card.getLayoutParams().width = ViewGroup.LayoutParams.MATCH_PARENT;
@@ -864,6 +875,21 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 bindStack(view, item, moodColor(item, position));
             } else {
                 bindItem(view, item);
+            }
+            if (view.getLayoutParams() instanceof RecyclerView.LayoutParams) {
+                RecyclerView.LayoutParams params = (RecyclerView.LayoutParams) view.getLayoutParams();
+                if (mRow.style == GRID) {
+                    int gap = dp(view.getContext(), 10);
+                    int column = position % 3;
+                    int left = gap * column / 3;
+                    int right = gap * (2 - column) / 3;
+                    params.setMargins(left, 0, right, dp(view.getContext(), 14));
+                } else {
+                    int gap = dp(view.getContext(), mRow.style == MOODS ? 12 : 14);
+                    int end = position == mItems.size() - 1 ? 0 : gap;
+                    params.setMargins(0, 0, end, 0);
+                }
+                view.setLayoutParams(params);
             }
             view.setOnClickListener(v -> {
                 Motion.pop(v);

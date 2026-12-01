@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- MEETUBE(launch): keep the system splash and bars on the same dark brand surface as the
-         animated in-app screen that follows. -->
+    <!-- MEETUBE(launch): Android's system splash is mandatory, but its icon is hidden so the
+         animated in-app screen is the only branded splash. Keep its transition surface dark. -->
     <style name="Theme.MeeTube.Splash" parent="Theme.NewTube">
-        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/splash_logo</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/splash_transparent</item>
+        <item name="android:windowSplashScreenIconBackgroundColor" tools:targetApi="31">@android:color/transparent</item>
         <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/mobile_splash_background</item>
         <item name="android:windowBackground">@color/mobile_splash_background</item>
         <item name="android:statusBarColor">@color/mobile_splash_background</item>

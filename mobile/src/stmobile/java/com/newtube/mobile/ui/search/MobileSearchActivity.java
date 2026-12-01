@@ -222,7 +222,7 @@ public class MobileSearchActivity extends MobileActivity
     }
 
     /**
-     * MEETUBE(search nav): Browse's floating tab bar over the results (Search lit), sliding away as
+     * MEETUBE(search nav): Browse's docked tab bar over the results (Search lit), sliding away as
      * they scroll down like Browse's. None when no Browse is open to copy the tabs from.
      */
     private void setupNavPill() {
@@ -235,22 +235,15 @@ public class MobileSearchActivity extends MobileActivity
         }
         mNavPill = pill;
         com.newtube.mobile.ui.common.Glass.blur(pill, findViewById(R.id.mobile_search_glass_source));
-        // The pill floats above the system bar already: the bar must not pad itself by it too.
+        // The bar pads itself for the system gesture area.
         ViewCompat.setOnApplyWindowInsetsListener(bar, (v, insets) -> insets);
-        int clearance = getResources().getDimensionPixelSize(R.dimen.meetube_nav_clearance);
-        mGrid.setPadding(mGrid.getPaddingLeft(), mGrid.getPaddingTop(), mGrid.getPaddingRight(), clearance);
-        ((android.view.ViewGroup.MarginLayoutParams) findViewById(R.id.mobile_mini_player).getLayoutParams())
-                .bottomMargin = clearance;
-        if (com.newtube.mobile.ui.common.YouTubeMode.isOn(this)) {
-            // MEETUBE(youtube mode): docked to the bottom edge; the results end above it.
-            mNavDocked = true;
-            refreshContentInsets();
-            int gap = Math.round(10 * getResources().getDisplayMetrics().density);
-            com.newtube.mobile.ui.common.YouTubeMode.dockBar(pill, height -> {
-                com.newtube.mobile.ui.common.YouTubeMode.padBottom(mGrid, height);
-                com.newtube.mobile.ui.common.YouTubeMode.marginBottom(findViewById(R.id.mobile_mini_player), height + gap);
-            });
-        }
+        mNavDocked = true;
+        refreshContentInsets();
+        int gap = Math.round(10 * getResources().getDisplayMetrics().density);
+        com.newtube.mobile.ui.common.YouTubeMode.dockBar(pill, height -> {
+            com.newtube.mobile.ui.common.YouTubeMode.padBottom(mGrid, height);
+            com.newtube.mobile.ui.common.YouTubeMode.marginBottom(findViewById(R.id.mobile_mini_player), height + gap);
+        });
         com.newtube.mobile.ui.common.NavHider navHider = new com.newtube.mobile.ui.common.NavHider(pill);
         navHider.setOnSlide(navY -> { // MEETUBE(issue #125): the mini card rides the nav bar, as on Home
             if (mMiniPlayer != null) { // made after this pill on Search
@@ -269,7 +262,7 @@ public class MobileSearchActivity extends MobileActivity
     }
 
     private View mNavPill;
-    /** MEETUBE(youtube mode): the docked tab bar, there only when Search came from Browse. */
+    /** The docked tab bar, present only when Search came from Browse. */
     private boolean mNavDocked;
 
     /**
@@ -304,7 +297,7 @@ public class MobileSearchActivity extends MobileActivity
         frost.requestLayout();
     }
 
-    /** The results run under the gesture bar as on Home; the floating bar and the lists lift by it instead. */
+    /** Search draws under the gesture bar; a copied docked bar handles its own inset. */
     @Override
     protected boolean shouldInsetContentForNavigationBar() {
         return false;
@@ -313,7 +306,7 @@ public class MobileSearchActivity extends MobileActivity
     @Override
     protected void onDrawUnderNavigationBar(int px) {
         if (mNavDocked) {
-            return; // MEETUBE(youtube mode): the docked bar pads for it itself
+            return; // The docked bar pads for the gesture area itself.
         }
         liftBottom(findViewById(R.id.mobile_nav_glass), px, true);
         liftBottom(findViewById(R.id.mobile_mini_player), px, true);

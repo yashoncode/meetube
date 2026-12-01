@@ -50,7 +50,7 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:paddingTop="@dimen/mobile_search_results_top"
-            android:paddingHorizontal="@dimen/mobile_card_spacing"
+            android:paddingHorizontal="0dp"
             android:paddingBottom="@dimen/mobile_card_spacing"
             android:scrollbars="none"
             tools:listitem="@layout/item_video_card" />
@@ -268,7 +268,7 @@
 
     </LinearLayout>
 
-    <!-- MEETUBE(search nav): Browse's floating nav pill over the results, Search lit
+    <!-- MEETUBE(search nav): Browse's full-width docked nav over the results, Search lit
          (MobileBrowseActivity.copyNavTabs); hidden while the query is being typed. -->
     <com.newtube.mobile.ui.common.GlassView
         android:id="@+id/mobile_nav_glass"

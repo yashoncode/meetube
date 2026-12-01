@@ -11,7 +11,7 @@
     android:id="@+id/video_card_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="@dimen/mobile_card_spacing"
+    android:layout_marginVertical="@dimen/mobile_card_spacing"
     android:checkable="false"
     android:clickable="true"
     android:focusable="true"
@@ -174,7 +174,7 @@
             android:id="@+id/video_avatar"
             android:layout_width="36dp"
             android:layout_height="36dp"
-            android:layout_marginStart="4dp"
+            android:layout_marginStart="12dp"
             android:layout_marginTop="12dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:visibility="gone"
@@ -217,7 +217,7 @@
             app:layout_constraintEnd_toStartOf="@+id/video_overflow"
             app:layout_constraintStart_toEndOf="@id/video_avatar"
             app:layout_constraintTop_toBottomOf="@id/video_thumbnail_frame"
-            app:layout_goneMarginStart="4dp"
+            app:layout_goneMarginStart="12dp"
             tools:text="A great video title that may wrap to two lines" />
 
         <!-- Overflow = same context menu as card long-press (VideoMenuPresenter: Not interested,
@@ -226,7 +226,7 @@
             android:id="@+id/video_overflow"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:layout_marginEnd="-12dp"
+            android:layout_marginEnd="-4dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/mobile_player_more"
             android:padding="12dp"

@@ -10,7 +10,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:paddingHorizontal="@dimen/mobile_card_spacing"
+    android:paddingHorizontal="0dp"
     android:paddingTop="@dimen/mobile_card_spacing"
     tools:visibility="visible">
 

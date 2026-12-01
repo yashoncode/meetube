@@ -137,7 +137,6 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         mTopFrost = findViewById(R.id.meetune_top_frost);
         mTopChips = findViewById(R.id.meetune_top_chips);
         mChipBar = new com.newtube.mobile.ui.browse.ChipBar(mTopChips, findViewById(R.id.meetune_chip_expand));
-        com.newtube.mobile.ui.common.YouTubeMode.dockBar(findViewById(R.id.meetune_nav_glass), null);
         mYouTubeBar = com.newtube.mobile.ui.common.YouTubeMode.isOn(this);
         if (mYouTubeBar) setUpYouTubeTopBar(); // before the glass gets its source
         // The top pills sit on the top frost (glassOnGlass, as Search's): each live blur re-renders the page
@@ -763,6 +762,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             frame.setClipToPadding(false);
             mHomeChips = new com.newtube.mobile.ui.common.GlassChipTrack(this);
             mHomeChips.setSquareCorners(true);
+            mHomeChips.setUniformChipSurfaces(true);
             // frosted from the page itself (as Search's chips), not see-through over the shelves
             View page = findViewById(R.id.meetune_blur);
             mHomeChips.setGlassSource(page instanceof com.newtube.mobile.ui.common.GlassSource
@@ -1455,26 +1455,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
                 R.id.meetune_meetube_hint_close, () -> MeeTune.leave(this), () -> MeeTune.closeMeeTubeHint(this));
     }
 
-    /** Home's brand pill: the heart and "MeeTune", or the heart alone on a round glass (Customization). */
+    /** Home's YmnTube logo is a transparent, full-aspect-ratio link back to MeeTube. */
     private void showBrand() {
-        boolean name = MeeTune.brandName(this);
-        TextView label = findViewById(R.id.meetune_brand_name);
-        com.newtube.mobile.ui.common.BrandLabel.fit(label, MeeTune.brandLabel(this), "meetune");
-        label.setVisibility(name ? View.VISIBLE : View.GONE);
-        android.widget.LinearLayout row = (android.widget.LinearLayout) label.getParent();
-        View heart = row.getChildAt(0);
-        ViewGroup.MarginLayoutParams heartLp = (ViewGroup.MarginLayoutParams) heart.getLayoutParams();
-        heartLp.setMarginEnd(name ? MeeTuneAdapter.dp(this, 8) : 0);
-        heart.setLayoutParams(heartLp); // a start/end margin only re-resolves on setLayoutParams: the old 8dp stayed, heart off-centre
-        // YouTube mode: no pill, the heart flush with the page's 16dp edge, as MeeTube's logo.
-        boolean pill = name || mYouTubeBar;
-        row.setGravity(pill ? android.view.Gravity.CENTER_VERTICAL : android.view.Gravity.CENTER);
-        row.setPaddingRelative(pill && !mYouTubeBar ? MeeTuneAdapter.dp(this, 14) : 0, 0,
-                name ? MeeTuneAdapter.dp(this, 16) : 0, 0);
-        row.getLayoutParams().width = pill ? ViewGroup.LayoutParams.WRAP_CONTENT : ViewGroup.LayoutParams.MATCH_PARENT;
-        View brand = findViewById(R.id.meetune_brand);
-        brand.getLayoutParams().width = pill ? ViewGroup.LayoutParams.WRAP_CONTENT : MeeTuneAdapter.dp(this, 44);
-        brand.requestLayout();
+        ((com.newtube.mobile.ui.common.GlassView) findViewById(R.id.meetune_brand)).setPlain();
     }
 
     /** The Phone music card tapped while the storage permission was asked. */
@@ -1750,12 +1733,6 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         mTopFrost.setTint(tint.data);
         ((com.newtube.mobile.ui.common.GlassView) findViewById(R.id.meetune_brand)).setPlain();
         ((com.newtube.mobile.ui.common.GlassView) findViewById(R.id.meetune_settings)).setPlain();
-        TextView name = findViewById(R.id.meetune_brand_name);
-        View heart = ((ViewGroup) name.getParent()).getChildAt(0);
-        heart.getLayoutParams().width = heart.getLayoutParams().height = MeeTuneAdapter.dp(this, 28);
-        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21);
-        name.setTypeface(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD));
-        name.setLetterSpacing(-0.02f);
     }
 
     @Override

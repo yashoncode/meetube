@@ -71,7 +71,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
-                android:paddingHorizontal="@dimen/mobile_card_spacing"
+                android:paddingHorizontal="0dp"
                 android:paddingTop="@dimen/mobile_title_bar_height"
                 android:paddingBottom="@dimen/mobile_card_spacing"
                 android:scrollbars="none"
