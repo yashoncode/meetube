@@ -11,7 +11,6 @@ import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
-import android.preference.PreferenceManager;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextPaint;
@@ -66,7 +65,6 @@ import okhttp3.Response;
  * which Gemini watches itself (low resolution, to stay inside the free limits).
  */
 public final class AskSheet {
-    private static final String PREF_KEY = "gemini_api_key";
     /**
      * The models a question can go to, ordered by route(): Gemini's overload (503) and free per-model
      * limits (429) hit one model at a time, so another usually answers (2026-11-30: flash-latest 503
@@ -92,12 +90,11 @@ public final class AskSheet {
     }
 
     public static String key(Context context) {
-        return PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext()).getString(PREF_KEY, "");
+        return GeminiKeyStorage.get(context);
     }
 
     public static void setKey(Context context, String key) {
-        PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext()).edit()
-                .putString(PREF_KEY, key.trim()).apply();
+        GeminiKeyStorage.set(context, key);
     }
 
     /**
