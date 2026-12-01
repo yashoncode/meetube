@@ -38,6 +38,7 @@ import com.newtube.mobile.ui.common.AccentCard;
 import com.newtube.mobile.ui.common.GlassChipTrack;
 import com.newtube.mobile.ui.common.GlassSlider;
 import com.newtube.mobile.ui.common.Haptics;
+import com.newtube.mobile.ui.settings.Tiles;
 import com.newtube.mobile.ui.common.MobileSnackbar;
 import com.newtube.mobile.ui.common.Motion;
 import com.newtube.mobile.ui.common.NavLens;
@@ -721,8 +722,9 @@ final class MeeTuneSettings {
 
     private void customize() {
         LinearLayout card = card();
-        row(card, 0, getString(R.string.meetune_set_brand_name), getString(R.string.meetune_set_brand_name_summary),
-                MeeTune.brandName(mActivity), false, v -> MeeTune.setBrandName(mActivity, !MeeTune.brandName(mActivity)));
+        pictured(Tiles.BRAND_NAME, row(card, 0, getString(R.string.meetune_set_brand_name), getString(R.string.meetune_set_brand_name_summary),
+                MeeTune.brandName(mActivity), false, v -> MeeTune.setBrandName(mActivity, !MeeTune.brandName(mActivity))),
+                () -> MeeTune.brandName(mActivity));
         row(card, R.drawable.ic_menu_edit, getString(R.string.mobile_settings_brand_label),
                 com.newtube.mobile.ui.common.BrandLabel.summary(mActivity, MeeTune.brandLabel(mActivity)), null, true,
                 v -> com.newtube.mobile.ui.common.BrandLabel.ask(mActivity, MeeTune.brandLabel(mActivity),
@@ -730,39 +732,54 @@ final class MeeTuneSettings {
                             MeeTune.setBrandLabel(mActivity, label);
                             rebuild();
                         }));
+        card.addView(com.newtube.mobile.ui.common.BrandLabel.preview(mActivity, "meetune",
+                MeeTune.brandLabel(mActivity), R.drawable.ic_meetune));
+        row(card, R.drawable.ic_settings_font, getString(R.string.mobile_settings_brand_font),
+                com.newtube.mobile.ui.common.BrandLabel.fontName(mActivity, "meetune"), null, true,
+                v -> com.newtube.mobile.ui.common.BrandLabel.askFont(mActivity, "meetune", this::rebuild));
+        row(card, R.drawable.ic_settings_font, getString(R.string.mobile_settings_brand_opacity),
+                com.newtube.mobile.ui.common.BrandLabel.opacityName(mActivity, "meetune"), null, true,
+                v -> com.newtube.mobile.ui.common.BrandLabel.askOpacity(mActivity, "meetune", this::rebuild));
         // MeeTube's own Search glow and Typing glow (Settings > Effects there): the same switches.
-        row(card, 0, getString(R.string.mobile_settings_search_glow), getString(R.string.mobile_settings_search_glow_summary),
+        pictured(Tiles.SEARCH_GLOW, row(card, 0, getString(R.string.mobile_settings_search_glow), getString(R.string.mobile_settings_search_glow_summary),
                 com.newtube.mobile.ui.search.SiriGlow.enabled(mActivity), false,
                 v -> com.newtube.mobile.ui.search.SiriGlow.setEnabled(mActivity,
-                        !com.newtube.mobile.ui.search.SiriGlow.enabled(mActivity)));
-        row(card, 0, getString(R.string.mobile_settings_typing_glow), getString(R.string.mobile_settings_typing_glow_summary),
+                        !com.newtube.mobile.ui.search.SiriGlow.enabled(mActivity))),
+                () -> com.newtube.mobile.ui.search.SiriGlow.enabled(mActivity));
+        pictured(Tiles.TYPING_GLOW, row(card, 0, getString(R.string.mobile_settings_typing_glow), getString(R.string.mobile_settings_typing_glow_summary),
                 com.newtube.mobile.ui.search.GlowEditText.enabled(mActivity), false,
                 v -> com.newtube.mobile.ui.search.GlowEditText.setEnabled(mActivity,
-                        !com.newtube.mobile.ui.search.GlowEditText.enabled(mActivity)));
+                        !com.newtube.mobile.ui.search.GlowEditText.enabled(mActivity))),
+                () -> com.newtube.mobile.ui.search.GlowEditText.enabled(mActivity));
         // MEETUNE(issue #264): Home's "Listen again" as Speed dial; off keeps Home as it was.
-        row(card, 0, getString(R.string.meetune_speed_dial), getString(R.string.meetune_speed_dial_summary),
-                MeeTune.speedDial(mActivity), false, v -> MeeTune.setSpeedDial(mActivity, !MeeTune.speedDial(mActivity)));
+        pictured(Tiles.MT_SPEED_DIAL, row(card, 0, getString(R.string.meetune_speed_dial), getString(R.string.meetune_speed_dial_summary),
+                MeeTune.speedDial(mActivity), false, v -> MeeTune.setSpeedDial(mActivity, !MeeTune.speedDial(mActivity))),
+                () -> MeeTune.speedDial(mActivity));
         // MEETUNE(issue #378): MeeTune's own icon on the home screen.
         tip(card, 0, getString(R.string.meetune_home_shortcut),
                 getString(R.string.meetune_home_shortcut_summary), null, true, v -> MeeTune.pinShortcut(mActivity));
-        row(card, 0, getString(R.string.meetune_cover_glow), getString(R.string.meetune_cover_glow_summary),
-                MeeTune.coverGlow(mActivity), false, v -> MeeTune.setCoverGlow(mActivity, !MeeTune.coverGlow(mActivity)));
-        row(card, 0, getString(R.string.meetune_player_comments), getString(R.string.meetune_player_comments_summary),
+        pictured(Tiles.MT_COVER_GLOW, row(card, 0, getString(R.string.meetune_cover_glow), getString(R.string.meetune_cover_glow_summary),
+                MeeTune.coverGlow(mActivity), false, v -> MeeTune.setCoverGlow(mActivity, !MeeTune.coverGlow(mActivity))),
+                () -> MeeTune.coverGlow(mActivity));
+        pictured(Tiles.MT_COMMENTS, row(card, 0, getString(R.string.meetune_player_comments), getString(R.string.meetune_player_comments_summary),
                 MeeTune.playerComments(mActivity), false,
-                v -> MeeTune.setPlayerComments(mActivity, !MeeTune.playerComments(mActivity)));
-        row(card, 0, getString(R.string.meetune_best_part_pill), getString(R.string.meetune_best_part_pill_summary),
-                MeeTune.bestPart(mActivity), false, v -> MeeTune.setBestPart(mActivity, !MeeTune.bestPart(mActivity)));
-        row(card, 0, getString(R.string.meetune_mini_like), getString(R.string.meetune_mini_like_summary),
-                MeeTune.miniLike(mActivity), false, v -> MeeTune.setMiniLike(mActivity, !MeeTune.miniLike(mActivity)));
+                v -> MeeTune.setPlayerComments(mActivity, !MeeTune.playerComments(mActivity))),
+                () -> MeeTune.playerComments(mActivity));
+        pictured(Tiles.MT_BEST_PART, row(card, 0, getString(R.string.meetune_best_part_pill), getString(R.string.meetune_best_part_pill_summary),
+                MeeTune.bestPart(mActivity), false, v -> MeeTune.setBestPart(mActivity, !MeeTune.bestPart(mActivity))),
+                () -> MeeTune.bestPart(mActivity));
+        pictured(Tiles.MT_MINI_LIKE, row(card, 0, getString(R.string.meetune_mini_like), getString(R.string.meetune_mini_like_summary),
+                MeeTune.miniLike(mActivity), false, v -> MeeTune.setMiniLike(mActivity, !MeeTune.miniLike(mActivity))),
+                () -> MeeTune.miniLike(mActivity));
         // MeeTube's High performance mode (one setting for both): the display's top refresh rate.
-        row(card, 0, getString(R.string.mobile_settings_high_refresh),
+        pictured(Tiles.MT_HIGH_REFRESH, row(card, 0, getString(R.string.mobile_settings_high_refresh),
                 mActivity.getString(R.string.mobile_settings_high_refresh_summary,
                         com.newtube.mobile.ui.common.HighRefresh.topRate(mActivity)),
                 com.newtube.mobile.ui.common.HighRefresh.isEnabled(mActivity), false, v -> {
                     com.newtube.mobile.ui.common.HighRefresh.setEnabled(mActivity,
                             !com.newtube.mobile.ui.common.HighRefresh.isEnabled(mActivity));
                     com.newtube.mobile.ui.common.HighRefresh.apply(mActivity);
-                });
+                }), () -> com.newtube.mobile.ui.common.HighRefresh.isEnabled(mActivity));
         if (com.newtube.mobile.ui.common.AppFont.isSupported()) {
             header(R.string.mobile_settings_font);
             fonts();
@@ -1178,6 +1195,16 @@ final class MeeTuneSettings {
         return card;
     }
 
+    /**
+     * MEETUNE(customize): a switch row with a little picture of what it does in front, as MeeTube's
+     * Customization (Tiles): in colour when on, grey when off, and it flips with the switch.
+     */
+    private void pictured(int picture, View row, java.util.function.BooleanSupplier on) {
+        ImageView icon = row.findViewById(R.id.settings_row_icon);
+        Tiles.preview(icon, picture, on.getAsBoolean());
+        row.setTag(R.id.settings_row_icon, (Runnable) () -> Tiles.flip(icon, on.getAsBoolean()));
+    }
+
     /** A settings row: icon, title, summary, then a switch ({@code checked} not null) or a chevron. */
     private View row(LinearLayout card, int icon, String title, @Nullable String summary, @Nullable Boolean checked,
                      boolean chevron, View.OnClickListener onClick) {
@@ -1203,6 +1230,9 @@ final class MeeTuneSettings {
                 toggle.toggle();
             }
             onClick.onClick(v);
+            if (row.getTag(R.id.settings_row_icon) instanceof Runnable) {
+                ((Runnable) row.getTag(R.id.settings_row_icon)).run(); // pictured(): its picture flips too
+            }
         });
         card.addView(row);
         return row;

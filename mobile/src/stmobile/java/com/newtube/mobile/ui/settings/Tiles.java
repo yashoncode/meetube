@@ -47,7 +47,7 @@ import java.util.Locale;
  * slider with a live preview. The row keeps its choice's title and options, so search still finds
  * it and glows it.
  */
-final class Tiles {
+public final class Tiles {
     // What a tile's picture shows.
     static final int THEME_SYSTEM = 0;
     static final int THEME_LIGHT = 1;
@@ -111,6 +111,17 @@ final class Tiles {
     static final int YOUTUBE_MODE = 49;
     /** MEETUBE(launch): the option's own launch animation on the app's background; plays on show and on a tap. */
     static final int SPLASH = 50;
+    // MEETUNE(customize): MeeTune's switches, drawn in the same hand (MeeTuneSettings).
+    public static final int MT_MINI_LIKE = 51;
+    public static final int MT_COVER_GLOW = 52;
+    public static final int MT_BEST_PART = 53;
+    public static final int MT_COMMENTS = 54;
+    public static final int MT_SPEED_DIAL = 55;
+    public static final int MT_HIGH_REFRESH = 56;
+    // MeeTube's own pictures MeeTune's same switches show.
+    public static final int SEARCH_GLOW = FX_SEARCH;
+    public static final int TYPING_GLOW = FX_TYPING;
+    public static final int BRAND_NAME = FX_BRAND_NAME;
 
     private static final float OFF_ALPHA = 0.55f;
 
@@ -131,21 +142,7 @@ final class Tiles {
             TextView summary = view.findViewById(R.id.settings_row_summary);
             android.widget.CompoundButton toggleView = view.findViewById(R.id.settings_row_switch);
 
-            Picture drawable = new Picture(context, picture);
-            icon.setImageDrawable(drawable);
-            icon.setImageTintList(null);
-            icon.setScaleType(ImageView.ScaleType.FIT_XY);
-            int pad = dp(context, 5);
-            icon.setPadding(pad, pad, pad, pad);
-            GradientDrawable card = new GradientDrawable();
-            card.setCornerRadius(dp(context, 12));
-            card.setColor(ContextCompat.getColor(context, R.color.mobile_color_card));
-            card.setStroke(dp(context, 1), ContextCompat.getColor(context, R.color.mobile_color_divider));
-            icon.setBackground(card);
-            ViewGroup.MarginLayoutParams iconParams = (ViewGroup.MarginLayoutParams) icon.getLayoutParams();
-            iconParams.width = dp(context, 76);
-            iconParams.height = dp(context, 52);
-            icon.setVisibility(View.VISIBLE);
+            Picture drawable = picture(icon, picture);
 
             title.setText(row.title);
             CharSequence text = row.summaryText();
@@ -166,16 +163,7 @@ final class Tiles {
                 boolean next = !row.checked.getAsBoolean();
                 Haptics.click(v);
                 toggleView.setChecked(next);
-                drawable.animateLit(next, icon);
-                if (next) {
-                    bounce(icon);
-                } else {
-                    icon.animate().cancel();
-                    icon.setScaleX(0.92f);
-                    icon.setScaleY(0.92f);
-                    icon.animate().scaleX(1f).scaleY(1f).setDuration(180)
-                            .setInterpolator(Motion.STANDARD_DECELERATE).start();
-                }
+                flip(icon, next);
                 row.toggle.set(next);
                 if (row.restart && page instanceof SettingsPageFragment) {
                     ((SettingsPageFragment) page).offerRestart();
@@ -184,6 +172,48 @@ final class Tiles {
             return view;
         };
         return row;
+    }
+
+    /** A settings row's icon as the picture {@code kind} in its little card, lit when {@code on}. */
+    public static void preview(ImageView icon, int kind, boolean on) {
+        picture(icon, kind).setLit(on);
+        icon.setAlpha(on ? 1f : OFF_ALPHA);
+    }
+
+    /** The switch beside {@link #preview}'s picture flipped: it lights up with a bounce or greys out. */
+    public static void flip(ImageView icon, boolean on) {
+        if (!(icon.getDrawable() instanceof Picture)) return;
+        ((Picture) icon.getDrawable()).animateLit(on, icon);
+        if (on) {
+            bounce(icon);
+        } else {
+            icon.animate().cancel();
+            icon.setScaleX(0.92f);
+            icon.setScaleY(0.92f);
+            icon.animate().scaleX(1f).scaleY(1f).setDuration(180)
+                    .setInterpolator(Motion.STANDARD_DECELERATE).start();
+        }
+    }
+
+    private static Picture picture(ImageView icon, int kind) {
+        Context context = icon.getContext();
+        Picture drawable = new Picture(context, kind);
+        icon.setImageDrawable(drawable);
+        icon.setImageTintList(null);
+        icon.setScaleType(ImageView.ScaleType.FIT_XY);
+        int pad = dp(context, 5);
+        icon.setPadding(pad, pad, pad, pad);
+        GradientDrawable card = new GradientDrawable();
+        card.setCornerRadius(dp(context, 12));
+        card.setColor(ContextCompat.getColor(context, R.color.mobile_color_card));
+        card.setStroke(dp(context, 1), ContextCompat.getColor(context, R.color.mobile_color_divider));
+        icon.setBackground(card);
+        ViewGroup.MarginLayoutParams iconParams = (ViewGroup.MarginLayoutParams) icon.getLayoutParams();
+        iconParams.width = dp(context, 76);
+        iconParams.height = dp(context, 52);
+        icon.setLayoutParams(iconParams);
+        icon.setVisibility(View.VISIBLE);
+        return drawable;
     }
 
     /** {@code choice} (a bound choice row) as tiles {@code heightDp} tall, a picture per option. */
@@ -1278,6 +1308,135 @@ final class Tiles {
                     canvas.drawCircle(head, cy, h * 0.045f, mPaint);
                     break;
                 }
+                case MT_MINI_LIKE: {
+                    // The song bar: cover, name, the progress ring round pause, and the heart.
+                    float top = cy - h * 0.24f, bottom = cy + h * 0.24f, bh = bottom - top;
+                    pill(canvas, b.left, top, b.right, bottom, mBlock);
+                    mPaint.setShader(new android.graphics.LinearGradient(0, top, 0, bottom, 0xFFB45CFF, 0xFFFF6A88,
+                            android.graphics.Shader.TileMode.CLAMP));
+                    float art = bh * 0.68f, ax = b.left + bh * 0.2f;
+                    mRect.set(ax, cy - art / 2, ax + art, cy + art / 2);
+                    canvas.drawRoundRect(mRect, art * 0.22f, art * 0.22f, mPaint);
+                    mPaint.setShader(null);
+                    float tx = ax + art + bh * 0.18f;
+                    block(canvas, tx, cy - bh * 0.2f, tx + w * 0.26f, cy - bh * 0.06f, mInk);
+                    block(canvas, tx, cy + bh * 0.04f, tx + w * 0.18f, cy + bh * 0.16f, mLine);
+                    float heart = b.right - bh * 0.5f, ring = heart - bh * 0.85f, rr = bh * 0.3f;
+                    mPaint.setStyle(Paint.Style.STROKE);
+                    mPaint.setStrokeCap(Paint.Cap.ROUND);
+                    mPaint.setStrokeWidth(h * 0.035f);
+                    mPaint.setColor(mLine);
+                    canvas.drawCircle(ring, cy, rr, mPaint);
+                    mPaint.setColor(0xFFB45CFF);
+                    mRect.set(ring - rr, cy - rr, ring + rr, cy + rr);
+                    canvas.drawArc(mRect, -90, 220, false, mPaint);
+                    mPaint.setStrokeCap(Paint.Cap.BUTT);
+                    mPaint.setStyle(Paint.Style.FILL);
+                    block(canvas, ring - rr * 0.36f, cy - rr * 0.4f, ring - rr * 0.12f, cy + rr * 0.4f, mInk);
+                    block(canvas, ring + rr * 0.12f, cy - rr * 0.4f, ring + rr * 0.36f, cy + rr * 0.4f, mInk);
+                    heart(canvas, heart, cy, bh * 0.36f, ACCENT);
+                    break;
+                }
+                case MT_COVER_GLOW: {
+                    // A cover with its own colour glowing out round it.
+                    float art = h * 0.62f;
+                    glow(canvas, cx, cy, art * 1.05f, 0xFFB45CFF);
+                    glow(canvas, cx + art * 0.25f, cy + art * 0.2f, art * 0.7f, 0xFFFF6A88);
+                    mPaint.setShader(new android.graphics.LinearGradient(cx - art / 2, cy - art / 2, cx + art / 2,
+                            cy + art / 2, 0xFFB45CFF, 0xFFFF6A88, android.graphics.Shader.TileMode.CLAMP));
+                    mRect.set(cx - art / 2, cy - art / 2, cx + art / 2, cy + art / 2);
+                    canvas.drawRoundRect(mRect, art * 0.14f, art * 0.14f, mPaint);
+                    mPaint.setShader(null);
+                    mPaint.setColor(0xCCFFFFFF);
+                    canvas.drawCircle(cx, cy, art * 0.16f, mPaint);
+                    break;
+                }
+                case MT_BEST_PART: {
+                    // The song's bar, its most replayed stretch lit, and the pill that jumps there.
+                    float line = b.top + h * 0.78f;
+                    block(canvas, b.left + w * 0.04f, line - h * 0.025f, b.right - w * 0.04f, line + h * 0.025f, mLine);
+                    float from = b.left + w * 0.56f, to = b.left + w * 0.78f;
+                    block(canvas, from, line - h * 0.04f, to, line + h * 0.04f, ACCENT);
+                    float top = b.top + h * 0.18f, bottom = b.top + h * 0.52f;
+                    float left = cx - w * 0.36f, right = cx + w * 0.36f;
+                    pill(canvas, left, top, right, bottom, mBlock);
+                    float mid = (top + bottom) / 2;
+                    star(canvas, left + (bottom - top) * 0.55f, mid, (bottom - top) * 0.24f, ACCENT);
+                    mPaint.setColor(mInk);
+                    mPaint.setTextSize(h * 0.17f);
+                    mPaint.setTextAlign(Paint.Align.LEFT);
+                    mPaint.setFakeBoldText(true);
+                    canvas.drawText("Best part", left + (bottom - top) * 0.95f, mid + h * 0.06f, mPaint);
+                    mPaint.setFakeBoldText(false);
+                    mPath.reset(); // the pill points at the lit stretch
+                    float tip = (from + to) / 2;
+                    mPath.moveTo(tip - h * 0.05f, bottom);
+                    mPath.lineTo(tip + h * 0.05f, bottom);
+                    mPath.lineTo(tip, bottom + h * 0.07f);
+                    mPath.close();
+                    mPaint.setColor(mBlock);
+                    canvas.drawPath(mPath, mPaint);
+                    break;
+                }
+                case MT_COMMENTS: {
+                    // The song's cover above, Comments sliding up over it.
+                    float corner = h * 0.14f;
+                    mPath.reset();
+                    mPath.addRoundRect(b, corner, corner, Path.Direction.CW);
+                    canvas.save();
+                    canvas.clipPath(mPath);
+                    mPaint.setShader(new android.graphics.LinearGradient(0, b.top, 0, b.bottom, 0xFFB45CFF, 0xFFFF6A88,
+                            android.graphics.Shader.TileMode.CLAMP));
+                    canvas.drawRect(b, mPaint);
+                    mPaint.setShader(null);
+                    float sheet = b.top + h * 0.36f;
+                    mRect.set(b.left, sheet, b.right, b.bottom + corner);
+                    mPaint.setColor(mScreen);
+                    canvas.drawRoundRect(mRect, corner, corner, mPaint);
+                    block(canvas, cx - w * 0.08f, sheet + h * 0.05f, cx + w * 0.08f, sheet + h * 0.08f, mLine);
+                    for (int i = 0; i < 2; i++) {
+                        float y = sheet + h * (0.2f + i * 0.22f);
+                        mPaint.setColor(i == 0 ? 0xFF5E9BFF : 0xFFFFB86B);
+                        canvas.drawCircle(b.left + w * 0.12f, y + h * 0.04f, h * 0.06f, mPaint);
+                        block(canvas, b.left + w * 0.22f, y, b.left + w * (i == 0 ? 0.8f : 0.66f), y + h * 0.04f, mInk);
+                        block(canvas, b.left + w * 0.22f, y + h * 0.07f, b.left + w * 0.5f, y + h * 0.1f, mLine);
+                    }
+                    canvas.restore();
+                    break;
+                }
+                case MT_SPEED_DIAL: {
+                    // Listen again as a grid of covers.
+                    int[] colors = {0xFFB45CFF, 0xFFFF6A88, 0xFF5E9BFF, 0xFFFFB86B, 0xFF4FD8FF, 0xFF30D158};
+                    float gap = h * 0.08f, cell = (h - gap * 3) / 2;
+                    float left = cx - (cell * 3 + gap * 2) / 2;
+                    for (int i = 0; i < 6; i++) {
+                        float x = left + (i % 3) * (cell + gap), y = b.top + gap + (i / 3) * (cell + gap);
+                        mPaint.setColor(colors[i]);
+                        mRect.set(x, y, x + cell, y + cell);
+                        canvas.drawRoundRect(mRect, cell * 0.2f, cell * 0.2f, mPaint);
+                    }
+                    break;
+                }
+                case MT_HIGH_REFRESH: {
+                    // 120 racing by, speed lines behind it.
+                    mPaint.setColor(mLine);
+                    for (int i = 0; i < 3; i++) {
+                        float y = cy + h * (i - 1) * 0.16f;
+                        block(canvas, b.left + w * (0.04f + 0.06f * (i % 2)), y - h * 0.025f, b.left + w * 0.3f, y + h * 0.025f, mLine);
+                    }
+                    mPaint.setColor(ACCENT);
+                    mPaint.setTextSize(h * 0.42f);
+                    mPaint.setTextAlign(Paint.Align.LEFT);
+                    mPaint.setFakeBoldText(true);
+                    mPaint.setTextSkewX(-0.2f);
+                    canvas.drawText("120", b.left + w * 0.34f, cy + h * 0.15f, mPaint);
+                    mPaint.setTextSkewX(0f);
+                    mPaint.setFakeBoldText(false);
+                    mPaint.setColor(mInk);
+                    mPaint.setTextSize(h * 0.18f);
+                    canvas.drawText("Hz", b.left + w * 0.8f, cy + h * 0.15f, mPaint);
+                    break;
+                }
                 case FX_SEARCH: {
                     // The screen's edge alight in Siri's colours, Search's bar at the top.
                     RectF screen = new RectF(b.left + h * 0.08f, b.top + h * 0.08f, b.right - h * 0.08f, b.bottom - h * 0.08f);
@@ -1469,6 +1628,34 @@ final class Tiles {
                 }
             }
             canvas.restore();
+        }
+
+        private void heart(Canvas canvas, float cx, float cy, float size, int color) {
+            mPaint.setStyle(Paint.Style.FILL);
+            mPaint.setColor(color);
+            float r = size * 0.3f;
+            canvas.drawCircle(cx - r * 0.95f, cy - r * 0.5f, r, mPaint);
+            canvas.drawCircle(cx + r * 0.95f, cy - r * 0.5f, r, mPaint);
+            mPath.reset();
+            mPath.moveTo(cx - r * 1.9f, cy - r * 0.3f);
+            mPath.lineTo(cx + r * 1.9f, cy - r * 0.3f);
+            mPath.lineTo(cx, cy + size * 0.62f);
+            mPath.close();
+            canvas.drawPath(mPath, mPaint);
+        }
+
+        private void star(Canvas canvas, float cx, float cy, float r, int color) {
+            mPaint.setStyle(Paint.Style.FILL);
+            mPaint.setColor(color);
+            mPath.reset();
+            for (int i = 0; i < 10; i++) {
+                double a = Math.PI / 5 * i - Math.PI / 2;
+                float rad = i % 2 == 0 ? r : r * 0.45f;
+                float x = cx + (float) (rad * Math.cos(a)), y = cy + (float) (rad * Math.sin(a));
+                if (i == 0) mPath.moveTo(x, y); else mPath.lineTo(x, y);
+            }
+            mPath.close();
+            canvas.drawPath(mPath, mPaint);
         }
 
         private void block(Canvas canvas, float left, float top, float right, float bottom, int color) {

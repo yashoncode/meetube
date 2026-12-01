@@ -1456,7 +1456,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     private void showBrand() {
         boolean name = MeeTune.brandName(this);
         TextView label = findViewById(R.id.meetune_brand_name);
-        label.setText(MeeTune.brandLabel(this));
+        com.newtube.mobile.ui.common.BrandLabel.fit(label, MeeTune.brandLabel(this), "meetune");
         label.setVisibility(name ? View.VISIBLE : View.GONE);
         android.widget.LinearLayout row = (android.widget.LinearLayout) label.getParent();
         View heart = row.getChildAt(0);

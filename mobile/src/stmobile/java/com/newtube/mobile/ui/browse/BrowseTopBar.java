@@ -63,8 +63,10 @@ final class BrowseTopBar {
         mSubTitle = title;
         mBack.setVisibility(subScreen ? View.VISIBLE : View.GONE);
         mMark.setVisibility(subScreen ? View.GONE : View.VISIBLE);
-        mTitle.setText(subScreen && title != null && title.length() > 0
-                ? title : NavTabs.brandLabel(mTitle.getContext()));
+        boolean titled = subScreen && title != null && title.length() > 0;
+        com.newtube.mobile.ui.common.BrandLabel.fit(mTitle, titled ? "" : NavTabs.brandLabel(mTitle.getContext()),
+                titled ? null : "meetube");
+        if (titled) mTitle.setText(title); // a section's own title keeps the full 15sp
 
         // MEETUBE(brand name): without the name, the icon sits alone in a round pill.
         boolean named = subScreen || NavTabs.showBrandName(mTitle.getContext());

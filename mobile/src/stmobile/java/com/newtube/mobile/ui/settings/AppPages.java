@@ -544,6 +544,17 @@ final class AppPages {
                             NavTabs.setBrandLabel(context, label);
                             page.rebuild();
                         }))));
+        rows.add(SettingsRow.custom(context.getString(R.string.mobile_settings_brand_font), (parent, page) ->
+                com.newtube.mobile.ui.common.BrandLabel.preview(parent.getContext(), "meetube",
+                        NavTabs.brandLabel(context), R.drawable.ic_meetube_mark_default)));
+        rows.add(SettingsRow.action(R.drawable.ic_settings_font, context.getString(R.string.mobile_settings_brand_font),
+                () -> com.newtube.mobile.ui.common.BrandLabel.fontName(context, "meetube"),
+                page -> page.showDialog(com.newtube.mobile.ui.common.BrandLabel.askFont(page.requireContext(),
+                        "meetube", page::rebuild))));
+        rows.add(SettingsRow.action(R.drawable.ic_settings_font, context.getString(R.string.mobile_settings_brand_opacity),
+                () -> com.newtube.mobile.ui.common.BrandLabel.opacityName(context, "meetube"),
+                page -> page.showDialog(com.newtube.mobile.ui.common.BrandLabel.askOpacity(page.requireContext(),
+                        "meetube", page::rebuild))));
 
         // MEETUBE(issue #181): off by default - the top pills slide away with the bottom bar.
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_top_bar),
