@@ -800,7 +800,7 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
                     androidx.constraintlayout.widget.ConstraintLayout.LayoutParams titleParams =
                             (androidx.constraintlayout.widget.ConstraintLayout.LayoutParams) mTitle.getLayoutParams();
                     int goneInset = Math.round((startEdge ? 12 : 4) * dp);
-                    titleParams.setGoneMargin(androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.START, goneInset);
+                    titleParams.goneStartMargin = goneInset;
                     mTitle.setLayoutParams(titleParams);
                 }
             }
