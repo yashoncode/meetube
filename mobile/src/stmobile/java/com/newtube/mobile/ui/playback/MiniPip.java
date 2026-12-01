@@ -51,6 +51,8 @@ public final class MiniPip {
     private boolean mPinned;
     private boolean mDismissPending;
     private boolean mAudioExit;
+    /** Sent behind by the headphones button: a Home in a task of its own, never shown again. */
+    private boolean mBehind;
     private BroadcastReceiver mAudioReceiver;
     private String mShown;
     // The card's own geometry, put back when the window expands.
@@ -110,6 +112,37 @@ public final class MiniPip {
     public static boolean isHostEntering() {
         for (MiniPip pip : sAll) {
             if (!pip.mPinned && pip.isPinned()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The app reopened (launcher, recents) while Home floats: the player's task came forward alone.
+     * Expand Home's window instead: Android puts Home back in the app's task over the player, the
+     * same screen. Left to close, the next minimize built a new Home: the page reloaded, scroll lost.
+     */
+    public static boolean expandFloating(Activity from) {
+        for (MiniPip pip : sAll) {
+            if (pip.mBehind && !pip.mPinned && !pip.mHost.isFinishing()) {
+                // Out of reach in its own task: it goes, as a closed window's Home does (issue #38).
+                // Left there, it stayed alive as a second Home in Recents.
+                pip.mBehind = false;
+                NetPath.log("mini-pip behind-home closed on reopen");
+                pip.mHost.finishAndRemoveTask();
+                continue;
+            }
+            if (pip.mPinned && !pip.mHost.isFinishing()) {
+                try {
+                    // moveTaskToFront leaves a pinned task pinned; a launch of its root expands it.
+                    from.startActivity(new android.content.Intent(from, pip.mHost.getClass())
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                                    | android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+                } catch (RuntimeException e) {
+                    return false;
+                }
+                NetPath.log("mini-pip expand-on-reopen");
                 return true;
             }
         }
@@ -199,6 +232,7 @@ public final class MiniPip {
 
     public void onResume() {
         mDismissPending = false;
+        mBehind = false;
     }
 
     /** Stopped right after leaving PiP without resuming: the window was closed. */
@@ -212,6 +246,7 @@ public final class MiniPip {
         mDismissPending = false;
         if (mAudioExit) { // headphones: the window went, the sound plays on
             mAudioExit = false;
+            mBehind = true;
             NetPath.log("mini-pip closed to audio");
             return;
         }

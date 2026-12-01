@@ -25,7 +25,7 @@ public final class SkeletonReveal {
      */
     public static void fadeOverCards(View skeleton, RecyclerView grid, Condition stillWanted, Runnable onGone) {
         if (grid.getChildCount() > 0 && !grid.hasPendingAdapterUpdates()) {
-            fade(skeleton, onGone);
+            fade(skeleton, grid, onGone);
             return;
         }
         RecyclerView.ItemAnimator animator = grid.getItemAnimator();
@@ -40,7 +40,7 @@ public final class SkeletonReveal {
                 grid.setItemAnimator(animator);
             }
             if (stillWanted.holds()) {
-                fade(skeleton, onGone);
+                fade(skeleton, grid, onGone);
             }
         };
         grid.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
@@ -69,7 +69,8 @@ public final class SkeletonReveal {
         grid.postDelayed(reveal, WAIT_MS);
     }
 
-    private static void fade(View skeleton, Runnable onGone) {
+    private static void fade(View skeleton, View grid, Runnable onGone) {
+        Motion.frostIn(grid); // MEETUBE(frost): a refreshed page clears out of blur instead of popping in
         skeleton.animate().cancel();
         skeleton.animate().alpha(0f).setDuration(100 /* short: two shapes half-shown at once read as a glitch */).setInterpolator(Motion.STANDARD)
                 .withEndAction(onGone).start();

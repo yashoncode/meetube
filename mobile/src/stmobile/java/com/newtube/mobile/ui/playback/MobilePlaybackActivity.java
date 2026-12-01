@@ -2523,6 +2523,11 @@ public class MobilePlaybackActivity extends MobileActivity
             logPip("resume-skipped host-entering-pip");
             return;
         }
+        if (MiniPlayerBridge.isActive() && MiniPip.expandFloating(this)) {
+            // The app reopened while Home floats with the video: Home expands back over us.
+            logPip("resume-skipped home-expanding");
+            return;
+        }
 
         PlayerTransitionBridge.LaunchSnapshot launch = PlayerTransitionBridge.take();
 

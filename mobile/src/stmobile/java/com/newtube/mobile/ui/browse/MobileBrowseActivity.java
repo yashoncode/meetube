@@ -5159,6 +5159,7 @@ public class MobileBrowseActivity extends MobileActivity
         if (pin) {
             // DiffUtil keeps the viewport anchored on a surviving card; pin the fresh top instead.
             mLayoutManager.scrollToPositionWithOffset(0, 0);
+            Motion.frostIn(mContentGrid); // MEETUBE(frost): the fresh feed replaces the remembered one out of blur
         }
         restoreItemAnimatorAfterLayout();
     }
