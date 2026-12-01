@@ -43,6 +43,38 @@ public final class MeeTune {
     /** Songs MeeTune handed the player as its radio's next: music, even with no playlist in common. */
     private static final java.util.Set<String> RADIO_NEXT = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
 
+    private static final java.util.regex.Pattern MUSIC_LINK = java.util.regex.Pattern.compile("https?://music\\.youtube\\.com/\\S*");
+
+    /**
+     * A music.youtube.com link, opened or shared to the app: a song plays in MeeTune (with its playlist
+     * or album when the link has one), a playlist, album or artist opens as its MeeTune page, anything
+     * else opens MeeTune. False for any other link.
+     */
+    public static boolean openLink(Context context, @Nullable Intent intent) {
+        if (intent == null) return false;
+        android.net.Uri uri = intent.getData();
+        if (uri == null && intent.getStringExtra(Intent.EXTRA_TEXT) != null) {
+            java.util.regex.Matcher m = MUSIC_LINK.matcher(intent.getStringExtra(Intent.EXTRA_TEXT));
+            if (m.find()) uri = android.net.Uri.parse(m.group());
+        }
+        if (uri == null || !"music.youtube.com".equalsIgnoreCase(uri.getHost())) return false;
+        String path = uri.getPath() != null ? uri.getPath() : "";
+        String list = uri.getQueryParameter("list");
+        String videoId = path.startsWith("/watch") ? uri.getQueryParameter("v") : null;
+        if (path.startsWith("/playlist") && list != null) openOnReturn("VL" + list);
+        else if (path.startsWith("/browse/") || path.startsWith("/channel/")) openOnReturn(uri.getLastPathSegment());
+        sHome = null;
+        context.startActivity(new Intent(context, MeeTuneActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        if (videoId != null) {
+            MusicApi.Item song = new MusicApi.Item();
+            song.kind = MusicApi.SONG;
+            song.videoId = videoId;
+            song.playlistId = list;
+            play(context, song);
+        }
+        return true;
+    }
+
     static { // a song never lands in MeeTube's (YouTube's) History, only in MeeTune's own
         com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController.sOwnHistory = MeeTune::isMusic;
         com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController.sOwnVolume =
@@ -380,6 +412,15 @@ public final class MeeTune {
 
     /** Plays {@code item} from {@code positionMs} (0: its start, or where MeeTube last left it). */
     static void play(Context context, MusicApi.Item item, long positionMs) {
+        play(context, item, positionMs, null);
+    }
+
+    /**
+     * Plays {@code item} with {@code then} queued after it (a page's songs: Downloads, Cached, Phone music).
+     * The queue is built before the open: songs queued after it went in ahead of the opened one, which then
+     * joined at the end, so nothing came next (and offline the radio has nothing either).
+     */
+    static void play(Context context, MusicApi.Item item, long positionMs, @Nullable List<MusicApi.Item> then) {
         if (item.videoId == null) return;
         ITEMS.put(item.videoId, item);
         if (item.art != null) ART.put(item.videoId, item.art);
@@ -389,6 +430,14 @@ public final class MeeTune {
         sVideoId = item.videoId;
         SONGS.add(item.videoId);
         video.pendingPosMs = positionMs;
+        if (then != null && !then.isEmpty()) {
+            com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist playlist =
+                    com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist.instance();
+            playlist.clear();
+            playlist.setCurrent(video);
+            for (MusicApi.Item song : then) queue(context, song, false);
+            video.fromQueue = true; // already the queue's current: the open doesn't add it again
+        }
         PlaybackPresenter.instance(context).openVideo(video);
     }
 

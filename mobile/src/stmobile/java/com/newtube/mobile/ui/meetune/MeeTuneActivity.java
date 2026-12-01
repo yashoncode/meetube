@@ -1499,19 +1499,20 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             // The player grows its cover out of the tapped card's (startOpenMorph).
             View tapped = tappedAt(getWindow().getDecorView(), mTapX, mTapY);
             if (tapped != null) com.newtube.mobile.ui.playback.PlayerTransitionBridge.prepare(tapped.findViewById(R.id.meetune_art));
-            MeeTune.play(this, item);
             Page here = current();
+            List<MusicApi.Item> then = new java.util.ArrayList<>();
             if ((MeeTune.CACHED.equals(here.browseId) || MeeTune.DOWNLOADS.equals(here.browseId)
                     || MeeTuneLocal.PAGE.equals(here.browseId)) && here.rows != null) { // the songs after it on the page play on
                 boolean after = false;
                 for (MeeTuneAdapter.Row row : here.rows) {
                     if (row.shelf == null) continue;
                     for (MusicApi.Item song : row.shelf.items) {
-                        if (after && song.playable()) MeeTune.queue(this, song, false);
+                        if (after && song.playable()) then.add(song);
                         if (song == item) after = true;
                     }
                 }
             }
+            MeeTune.play(this, item, 0, then);
             return;
         }
         if (item.browseId == null) return;
@@ -1537,12 +1538,15 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
 
     @Override
     public void playAll(List<MusicApi.Item> songs) {
-        boolean first = true;
+        MusicApi.Item first = null;
+        List<MusicApi.Item> then = new java.util.ArrayList<>();
         for (MusicApi.Item song : songs) {
             if (!song.playable()) continue;
-            if (first) open(song, songs); else MeeTune.queue(this, song, false);
-            first = false;
+            if (first == null) first = song; else then.add(song);
         }
+        if (first == null) return;
+        Haptics.click(mList);
+        MeeTune.play(this, first, 0, then); // the queue built before the open (see MeeTune.play)
     }
 
     @Override
