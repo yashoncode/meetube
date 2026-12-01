@@ -22,23 +22,78 @@ public final class Glass {
         context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean(KEY_LIQUID, on).apply();
     }
 
-    /** The Player buttons setting's three looks for the controls over a video (and a short's). */
+    /** The Player buttons setting's two looks for the controls over a video (and a short's). */
     public static final int BUTTONS_SEE_THROUGH = 0;
     /** Every disc re-blurs the video under it each frame. */
     public static final int BUTTONS_FROSTED = 1;
-    /** MEETUBE(minimal buttons): no discs, the bare icons with a soft shadow, like YouTube. */
-    public static final int BUTTONS_MINIMAL = 2;
+    /** The old third look, no discs: now the Glass circles switches, off (a saved Minimal turns them off). */
+    private static final int OLD_MINIMAL = 2;
 
     /** See-through tinted discs by default; the old Frosted player buttons switch carries over. */
     public static int playerButtons(android.content.Context context) {
         android.content.SharedPreferences prefs = context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE);
         int style = prefs.getInt(KEY_PLAYER_BUTTONS,
                 prefs.getBoolean(KEY_PLAYER_FROST, false) ? BUTTONS_FROSTED : BUTTONS_SEE_THROUGH);
+        if (style == OLD_MINIMAL) {
+            return BUTTONS_SEE_THROUGH;
+        }
         return style == BUTTONS_FROSTED && BatterySaver.lite() ? BUTTONS_SEE_THROUGH : style; // MEETUBE(issue #93)
     }
 
     public static void setPlayerButtons(android.content.Context context, int style) {
         context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putInt(KEY_PLAYER_BUTTONS, style).apply();
+    }
+
+    /** Settings > Player buttons: the Shorts buttons on their glass discs (on), or bare icons. */
+    public static boolean shortsBubbles(android.content.Context context) {
+        return context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getBoolean("shorts_bubbles", !wasMinimal(context));
+    }
+
+    /** The same for the video player's controls, normal and full screen (read when a video opens). */
+    public static boolean playerBubbles(android.content.Context context) {
+        return context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getBoolean("player_bubbles", !wasMinimal(context));
+    }
+
+    private static boolean wasMinimal(android.content.Context context) {
+        return context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getInt(KEY_PLAYER_BUTTONS, -1) == OLD_MINIMAL;
+    }
+
+    public static void setPlayerBubbles(android.content.Context context, boolean on) {
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean("player_bubbles", on).apply();
+    }
+
+    /**
+     * One button's glass circle ({@code id}: its layout id's name), set in Settings > Player buttons;
+     * unset, its player's switch above. The lock and its locked twin share one.
+     */
+    public static boolean buttonBubble(android.content.Context context, String id) {
+        if ("mobile_player_unlock".equals(id)) {
+            id = "mobile_player_lock";
+        }
+        return context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getBoolean("bubble_" + id,
+                id.startsWith("mobile_shorts_") ? shortsBubbles(context) : playerBubbles(context));
+    }
+
+    public static void setButtonBubble(android.content.Context context, String id, boolean on) {
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean("bubble_" + id, on).apply();
+    }
+
+    /** Every button of the Shorts or the video player to {@code on}: the switch, with each button's own pick dropped. */
+    public static void setAllBubbles(android.content.Context context, boolean shorts, boolean on) {
+        android.content.SharedPreferences prefs = context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE);
+        android.content.SharedPreferences.Editor edit = prefs.edit()
+                .putBoolean(shorts ? "shorts_bubbles" : "player_bubbles", on);
+        String prefix = shorts ? "bubble_mobile_shorts_" : "bubble_mobile_player_";
+        for (String key : prefs.getAll().keySet()) {
+            if (key.startsWith(prefix)) {
+                edit.remove(key);
+            }
+        }
+        edit.apply();
+    }
+
+    public static void setShortsBubbles(android.content.Context context, boolean on) {
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean("shorts_bubbles", on).apply();
     }
 
     /** MEETUBE(glass segmented): Home's topic chips and the search filters, as separate pills or one glass segment. */

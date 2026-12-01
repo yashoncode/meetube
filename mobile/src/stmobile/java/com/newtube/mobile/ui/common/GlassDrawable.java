@@ -51,6 +51,7 @@ public final class GlassDrawable extends Drawable {
     private final GlassSource mSource;
     private final int mInset;
     private final float mDensity;
+    private float mCorner = -1; // -1: a disc or pill
     private final boolean mLiquid;
     private final Paint mTint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mNoise = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -98,7 +99,16 @@ public final class GlassDrawable extends Drawable {
      * The halo is a RenderEffect: API 31+, the bare icon below.
      */
     public static void applyButton(@NonNull View host, @Nullable GlassSource source, int insetPx, boolean shadow) {
-        if (Glass.playerButtons(host.getContext()) != Glass.BUTTONS_MINIMAL) {
+        applyButton(host, source, insetPx, shadow, !Glass.playerBubbles(host.getContext()));
+    }
+
+    /** {@link #applyButton}, bare (no disc) or not as {@code bare} says; safe to call again to switch. */
+    public static void applyButton(@NonNull View host, @Nullable GlassSource source, int insetPx, boolean shadow,
+                                   boolean bare) {
+        if (!bare) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                host.setRenderEffect(null);
+            }
             apply(host, source, insetPx);
             return;
         }
@@ -167,6 +177,26 @@ public final class GlassDrawable extends Drawable {
         apply(host, source, insetPx, tint, false);
     }
 
+    /** A card (the Up next countdown): the message pills' frost with {@code cornerPx} corners, no press. */
+    public static void applyCard(@NonNull View host, @Nullable GlassSource source, int tint, float cornerPx) {
+        int start = host.getPaddingStart();
+        int top = host.getPaddingTop();
+        int end = host.getPaddingEnd();
+        int bottom = host.getPaddingBottom();
+        GlassDrawable glass = new GlassDrawable(host, source, 0, tint, false);
+        glass.mCorner = cornerPx;
+        host.setBackground(glass);
+        // its children (the countdown's bar) end on the rounded corners, not square across them
+        host.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), cornerPx);
+            }
+        });
+        host.setClipToOutline(true);
+        host.setPaddingRelative(start, top, end, bottom);
+    }
+
     private static void apply(@NonNull View host, @Nullable GlassSource source, int insetPx, int tint, boolean page) {
         int start = host.getPaddingStart();
         int top = host.getPaddingTop();
@@ -232,7 +262,7 @@ public final class GlassDrawable extends Drawable {
         if (mShape.isEmpty()) {
             return;
         }
-        float r = Math.min(mShape.width(), mShape.height()) / 2f;
+        float r = mCorner >= 0 ? mCorner : Math.min(mShape.width(), mShape.height()) / 2f;
         mSampled = mSource != null && mSource.sampling && !BatterySaver.lite(); // MEETUBE(issue #93)
         boolean live = mNode != null && !mPaused && mSampled && canvas.isHardwareAccelerated()
                 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;

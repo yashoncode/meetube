@@ -27,6 +27,21 @@ final class WatchButtonsEditor extends RecyclerView.Adapter<RecyclerView.ViewHol
     private final Context mContext;
     private final List<String> mItems;
     private final String mKey;
+    private final String[] mButtons;
+    // the preview above moves buttons too: follow the saved order (held here, prefs keep listeners weakly)
+    private final android.content.SharedPreferences.OnSharedPreferenceChangeListener mSync = this::sync;
+
+    private void sync(android.content.SharedPreferences prefs, String changed) {
+        if (mKey.equals(changed)) {
+            List<String> now = WatchLook.order(mContext, mKey, mButtons);
+            if (!now.equals(mItems)) {
+                mItems.clear();
+                mItems.addAll(now);
+                notifyDataSetChanged();
+            }
+        }
+    }
+
     private final boolean mToggles;
     private final ItemTouchHelper mTouchHelper = new ItemTouchHelper(new Drag());
 
@@ -49,6 +64,20 @@ final class WatchButtonsEditor extends RecyclerView.Adapter<RecyclerView.ViewHol
             WatchButtonsEditor editor = new WatchButtonsEditor(parent.getContext(), key, buttons, toggles);
             list.setAdapter(editor);
             editor.mTouchHelper.attachToRecyclerView(list);
+            android.content.SharedPreferences prefs =
+                    parent.getContext().getSharedPreferences("meetube_ui", Context.MODE_PRIVATE); // WatchLook's
+            list.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override
+                public void onViewAttachedToWindow(@NonNull View v) {
+                    prefs.registerOnSharedPreferenceChangeListener(editor.mSync);
+                    editor.mSync.onSharedPreferenceChanged(prefs, key);
+                }
+
+                @Override
+                public void onViewDetachedFromWindow(@NonNull View v) {
+                    prefs.unregisterOnSharedPreferenceChangeListener(editor.mSync);
+                }
+            });
             return list;
         });
     }
@@ -57,6 +86,7 @@ final class WatchButtonsEditor extends RecyclerView.Adapter<RecyclerView.ViewHol
         mContext = context;
         mKey = key;
         mToggles = toggles;
+        mButtons = buttons;
         mItems = WatchLook.order(context, key, buttons);
     }
 

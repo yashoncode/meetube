@@ -1055,7 +1055,8 @@ public class MobilePlaybackActivity extends MobileActivity
                 com.newtube.mobile.ui.common.Glass.isPlayerFrost(this) ? findViewById(R.id.mobile_player_glass) : null;
         for (View control : new View[] {mBackButton, mAudioButton, mCastButton, mSubtitlesButton, mMoreButton,
                 mPrevButton, mNextButton, mFullscreenButton, mActionsToggle}) {
-            com.newtube.mobile.ui.common.GlassDrawable.applyButton(control, videoGlass, dp(4), true);
+            com.newtube.mobile.ui.common.GlassDrawable.applyButton(control, videoGlass, dp(4), true,
+                    !com.newtube.mobile.ui.common.Glass.buttonBubble(this, getResources().getResourceEntryName(control.getId())));
         }
         // MEETUBE(toasts): the player's own message pills (zoom, 2x, brightness/volume, chapter,
         // notices, skip) frosted like the app's message pill: the video under them, blurred, always -
@@ -1070,9 +1071,13 @@ public class MobilePlaybackActivity extends MobileActivity
                         findViewById(R.id.mobile_player_glass), 0, pillTint);
             }
         }
+        // the Up next card, frosted like those pills
+        com.newtube.mobile.ui.common.GlassDrawable.applyCard(findViewById(R.id.mobile_next_countdown),
+                findViewById(R.id.mobile_player_glass), pillTint, dp(18));
         View time = findViewById(R.id.mobile_player_time);
         for (View control : new View[] {mPlayPauseButton, mActionsRow, mPlayerLock, mPlayerUnlock}) {
-            com.newtube.mobile.ui.common.GlassDrawable.applyButton(control, videoGlass, 0, true);
+            com.newtube.mobile.ui.common.GlassDrawable.applyButton(control, videoGlass, 0, true,
+                    !com.newtube.mobile.ui.common.Glass.buttonBubble(this, getResources().getResourceEntryName(control.getId())));
         }
         // the time keeps its see-through pill in every style, Minimal too, and so do speed and quality
         for (View pill : new View[] {time, mSpeedPill, mQualityPill}) {
@@ -2514,6 +2519,7 @@ public class MobilePlaybackActivity extends MobileActivity
     @Override
     protected void onResume() {
         super.onResume();
+        WatchLook.arrangeWatchButtons(this); // a new order from Settings > Player buttons, the activity kept
         if (mMeeTune != null) {
             mMeeTune.restore(); // MEETUNE: back from the mini card, the music look comes back
         }

@@ -217,17 +217,9 @@ final class ShortsOverlay {
         // MEETUBE(glass): as on the player, the buttons over the short (and the play / pause flash)
         // sit on see-through tinted discs (frosted ones of the short with Frosted player buttons on);
         // the actions keep their 48dp discs, the labels their shadows.
-        com.newtube.mobile.ui.common.GlassSource glass = com.newtube.mobile.ui.common.Glass.isPlayerFrost(
+        mGlass = com.newtube.mobile.ui.common.Glass.isPlayerFrost(
                 root.getContext()) ? root.findViewById(R.id.mobile_player_glass) : null;
-        for (int id : new int[] {R.id.mobile_shorts_like, R.id.mobile_shorts_dislike, R.id.mobile_shorts_comments,
-                R.id.mobile_shorts_share, R.id.mobile_shorts_save, R.id.mobile_shorts_more, R.id.mobile_shorts_flash}) {
-            GlassDrawable.applyButton(mOverlay.findViewById(id), glass, 0, true);
-        }
-        for (int id : new int[] {R.id.mobile_shorts_back, R.id.mobile_shorts_download, R.id.mobile_shorts_mute,
-                R.id.mobile_shorts_search}) {
-            GlassDrawable.applyButton(mOverlay.findViewById(id), glass,
-                    Math.round(4 * root.getResources().getDisplayMetrics().density), true); // the player's minimize disc
-        }
+        GlassDrawable.applyButton(mOverlay.findViewById(R.id.mobile_shorts_flash), mGlass, 0, true);
         // MEETUBE(shorts header): no pill; the word itself is glass, frosted white that thins toward
         // its foot (a vertical gradient over one line), with a soft shadow to read over any short.
         android.widget.TextView header = mOverlay.findViewById(R.id.mobile_shorts_header);
@@ -709,8 +701,40 @@ final class ShortsOverlay {
         });
     }
 
+    @Nullable private com.newtube.mobile.ui.common.GlassSource mGlass;
+    @Nullable private String mBare; // each button's circle, as last applied
+
+    /** The buttons' discs, or (Settings > Player buttons > Shorts > Glass circles off) bare icons. */
+    private void bubbles() {
+        android.content.Context context = mOverlay.getContext();
+        int[] side = {R.id.mobile_shorts_like, R.id.mobile_shorts_dislike, R.id.mobile_shorts_comments,
+                R.id.mobile_shorts_share, R.id.mobile_shorts_save, R.id.mobile_shorts_more};
+        int[] top = {R.id.mobile_shorts_back, R.id.mobile_shorts_download, R.id.mobile_shorts_mute, R.id.mobile_shorts_search};
+        StringBuilder state = new StringBuilder();
+        for (int[] group : new int[][] {side, top}) {
+            for (int id : group) {
+                state.append(com.newtube.mobile.ui.common.Glass.buttonBubble(context,
+                        context.getResources().getResourceEntryName(id)) ? '1' : '0');
+            }
+        }
+        if (state.toString().equals(mBare)) {
+            return;
+        }
+        mBare = state.toString();
+        int at = 0;
+        for (int id : side) {
+            GlassDrawable.applyButton(mOverlay.findViewById(id), mGlass, 0, true, mBare.charAt(at++) == '0');
+        }
+        for (int id : top) {
+            GlassDrawable.applyButton(mOverlay.findViewById(id), mGlass,
+                    Math.round(4 * context.getResources().getDisplayMetrics().density), true, // the minimize disc
+                    mBare.charAt(at++) == '0');
+        }
+    }
+
     /** Settings > Player buttons > Shorts: each group in the order picked there, the switched-off ones gone. */
     private void arrangeButtons() {
+        bubbles();
         arrange(mOverlay.findViewById(R.id.mobile_shorts_actions), WatchLook.KEY_SHORTS_SIDE, WatchLook.SHORTS_SIDE, true);
         arrange((android.view.ViewGroup) mOverlay.findViewById(R.id.mobile_shorts_download).getParent(),
                 WatchLook.KEY_SHORTS_TOP, WatchLook.SHORTS_TOP, false);
