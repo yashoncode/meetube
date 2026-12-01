@@ -681,6 +681,10 @@
     <string name="mobile_update_channel_desc">Downloading a MeeTube update</string>
     <string name="mobile_new_uploads_channel">New uploads</string>
     <string name="mobile_new_uploads_channel_desc">New videos from the channels you subscribe to</string>
+    <plurals name="mobile_new_uploads_summary">
+        <item quantity="one">%d new video today</item>
+        <item quantity="other">%d new videos today</item>
+    </plurals>
     <!-- MEETUBE(issue #239): the bell beside Subscribed on a channel page -->
     <string name="mobile_channel_bell">Notifications for this channel</string>
     <string name="mobile_channel_bell_on">Notifications on for this channel</string>

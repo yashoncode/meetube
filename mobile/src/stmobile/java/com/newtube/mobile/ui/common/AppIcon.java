@@ -58,8 +58,8 @@ public final class AppIcon {
     private static final int[] MARKS = {R.drawable.ic_meetube_mark_default, R.drawable.ic_meetube_mark_classic,
             R.drawable.ic_meetube_mark_art, R.drawable.ic_meetube_mark_glass_heart, R.drawable.ic_meetube_mark_ruby,
             R.drawable.ic_meetube_mark_play, R.drawable.ic_meetube_mark_play_dark, R.drawable.ic_meetube_mark_blaze,
-            R.mipmap.app_icon_red_crt, R.mipmap.app_icon_chrome, R.mipmap.app_icon_pixel_play,
-            R.mipmap.app_icon_starry_night, R.mipmap.app_icon_gta_vi};
+            R.drawable.ic_meetube_mark_red_crt, R.drawable.ic_meetube_mark_chrome, R.drawable.ic_meetube_mark_pixel_play,
+            R.drawable.ic_meetube_mark_starry_night, R.drawable.ic_meetube_mark_gta_vi};
     /**
      * Icon backgrounds, as alias suffixes; "" is Black, the default. Only the first {@link #PLAIN} icons
      * float on a background (each has an alias per background, e.g. RubyWhite); the rest are full pictures.
@@ -137,6 +137,15 @@ public final class AppIcon {
     @DrawableRes
     public static int mark(Context context) {
         return MARKS[index(current(context))];
+    }
+
+    /**
+     * The picked icon's mark, no background, as a notification's small icon. Stock Android draws its
+     * outline in one colour; phones that draw small icons in colour show the mark itself.
+     */
+    public static androidx.core.graphics.drawable.IconCompat notificationIcon(Context context) {
+        return androidx.core.graphics.drawable.IconCompat.createWithBitmap(android.graphics.BitmapFactory
+                .decodeResource(context.getApplicationContext().getResources(), mark(context)));
     }
 
     /** Puts the picked icon in {@code view}: its mark ({@code mark}, the brand pill) or the launcher icon. */

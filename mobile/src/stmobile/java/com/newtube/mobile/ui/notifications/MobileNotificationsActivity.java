@@ -96,6 +96,11 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
         context.startActivity(new Intent(context, MobileNotificationsActivity.class));
     }
 
+    /** The history page, for the new-uploads summary notification. */
+    public static Intent historyIntent(Context context) {
+        return new Intent(context, MobileNotificationsActivity.class).putExtra(EXTRA_HISTORY, true);
+    }
+
     @Override
     protected void onCreate(@Nullable Bundle state) {
         super.onCreate(state);

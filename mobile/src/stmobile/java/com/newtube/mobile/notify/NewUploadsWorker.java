@@ -63,8 +63,14 @@ public class NewUploadsWorker extends Worker {
     private static final String SEP = "";
     /** WorkManager's shortest period is 15 minutes. */
     public static final int[] EVERY_MINUTES = {15, 30, 60, 180, 360};
-    /** ponytail: a long gap (phone off a day) posts only the newest few; the rest are marked seen. */
-    private static final int MAX_POSTS = 5;
+    /**
+     * Each new video gets its own notification, bundled under one summary. Past this many (a phone off for
+     * a day) the rest go into the summary and the history page only: Android drops an app's notifications
+     * past 50 showing, and five a second.
+     */
+    private static final int MAX_POSTS = 20;
+    private static final String GROUP = "new_uploads";
+    private static final int SUMMARY_ID = 1;
     private static final int SEEN_MAX = 400;
 
     public NewUploadsWorker(@NonNull Context context, @NonNull WorkerParameters params) {
@@ -182,7 +188,7 @@ public class NewUploadsWorker extends Worker {
             if (id == null || item.isUpcoming() || !seen.add(id)) {
                 continue;
             }
-            if (!first && channelsOn && fresh.size() < MAX_POSTS && !isMuted(muted, item)) {
+            if (!first && channelsOn && !isMuted(muted, item)) {
                 fresh.add(item);
             }
         }
@@ -190,13 +196,49 @@ public class NewUploadsWorker extends Worker {
         prefs(context).edit().putString(KEY_SEEN,
                 TextUtils.join(",", ids.subList(Math.max(0, ids.size() - SEEN_MAX), ids.size()))).apply();
 
+        // every new video lands in the history page, posted or not
+        for (int i = fresh.size() - 1; i >= 0; i--) {
+            MediaItem item = fresh.get(i);
+            NotifyHistory.add(context, item.getVideoId(), channelName(item.getAuthor()), item.getTitle());
+        }
         if (!fresh.isEmpty() && NotificationManagerCompat.from(context).areNotificationsEnabled()) {
             createChannel(context);
-            for (int i = fresh.size() - 1; i >= 0; i--) { // oldest first, so the newest sits on top
+            int posts = Math.min(MAX_POSTS, fresh.size());
+            for (int i = posts - 1; i >= 0; i--) { // oldest first, so the newest sits on top
                 post(context, fresh.get(i));
+                if (i > 0) {
+                    android.os.SystemClock.sleep(300); // under Android's five a second, which drops the rest silently
+                }
             }
+            postSummary(context, fresh);
         }
         return Result.success();
+    }
+
+    /** The bundle's header: how many new videos, and a tap opens the history page with all of them. */
+    @SuppressLint("MissingPermission") // the caller checked areNotificationsEnabled()
+    private static void postSummary(Context context, List<MediaItem> fresh) {
+        int count = NotifyHistory.all(context).size(); // the last day's, so a second check adds to the first
+        String text = context.getResources().getQuantityString(R.plurals.mobile_new_uploads_summary, count, count);
+        NotificationCompat.InboxStyle inbox = new NotificationCompat.InboxStyle().setSummaryText(text);
+        for (int i = 0; i < Math.min(5, fresh.size()); i++) {
+            inbox.addLine(channelName(fresh.get(i).getAuthor()) + ": " + fresh.get(i).getTitle());
+        }
+        PendingIntent tap = PendingIntent.getActivity(context, SUMMARY_ID,
+                com.newtube.mobile.ui.notifications.MobileNotificationsActivity.historyIntent(context)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        NotificationManagerCompat.from(context).notify(TAG, SUMMARY_ID, new NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(com.newtube.mobile.ui.common.AppIcon.notificationIcon(context))
+                .setContentTitle(text)
+                .setContentText(channelName(fresh.get(0).getAuthor()) + ": " + fresh.get(0).getTitle())
+                .setStyle(inbox)
+                .setGroup(GROUP)
+                .setGroupSummary(true)
+                .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
+                .setContentIntent(tap)
+                .setAutoCancel(true)
+                .build());
     }
 
     private static void createChannel(Context context) {
@@ -221,9 +263,10 @@ public class NewUploadsWorker extends Worker {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_about_notifications)
+                .setSmallIcon(com.newtube.mobile.ui.common.AppIcon.notificationIcon(context))
                 .setContentTitle(channelName(item.getAuthor()))
                 .setContentText(item.getTitle())
+                .setGroup(GROUP)
                 .setContentIntent(tap)
                 .setAutoCancel(true)
                 .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION);
@@ -234,7 +277,6 @@ public class NewUploadsWorker extends Worker {
                             .bigLargeIcon((Bitmap) null).setSummaryText(item.getTitle()));
         }
         NotificationManagerCompat.from(context).notify(TAG, id, builder.build());
-        NotifyHistory.add(context, videoId, channelName(item.getAuthor()), item.getTitle());
     }
 
     /** By channel id, or by name when the feed's tile carries no id. */
