@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- MeeTube branding: override SmartTube's app_name for the mobile flavor only -->
-    <string name="app_name" translatable="false">MeeTube</string>
+    <!-- YmnTube branding: override SmartTube's app_name for the mobile flavor only -->
+    <string name="app_name" translatable="false">YmnTube</string>
     <string name="mobile_brand_logo_description" translatable="false">YmnTube</string>
     <string name="mobile_splash_version" translatable="false">Version %1$s</string>
     <string name="mobile_splash_credit" translatable="false">Made By Ymn Studio</string>

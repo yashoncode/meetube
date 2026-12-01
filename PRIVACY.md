@@ -3,7 +3,7 @@
 **Last updated:** December 2, 2026
 
 This Privacy Policy applies to **MeeTube**, an open-source YouTube client for
-Android phones (package ID `io.yash.meetube`). MeeTube is an
+Android phones (package ID `ymn.ymntube.studio`). MeeTube is an
 independent, unofficial fork of NewTube and SmartTube. It is not affiliated with Google,
 YouTube, or SmartTube's developer.
 

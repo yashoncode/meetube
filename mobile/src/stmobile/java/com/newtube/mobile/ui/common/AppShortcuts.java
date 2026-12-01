@@ -35,7 +35,7 @@ public final class AppShortcuts {
     /** Quick actions widget only. */
     public static final String HOME = "home";
     public static final String VOICE = "voice";
-    private static final String ACTION = "io.yash.meetube.action.SHORTCUT";
+    private static final String ACTION = "ymn.ymntube.studio.action.SHORTCUT";
     private static final String EXTRA_TARGET = "target";
     private static final String SPLASH = "com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity";
     /** Red of the app's heart. */

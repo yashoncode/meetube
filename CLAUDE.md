@@ -1,7 +1,7 @@
 # MeeTube — Claude Code context
 
 MeeTube is a **phone-only fork of SmartTube** ("SmartTube for phones"): package
-`io.yash.meetube` (Java sources still live under `com.newtube.*`), single product flavor `stmobile`,
+`ymn.ymntube.studio` (Java sources still live under `com.newtube.*`), single product flavor `stmobile`,
 touch UI in
 `mobile/src/stmobile/`, playback on **androidx.media3 1.10.1** (Cronet media
 path). The TV flavors and the vendored ExoPlayer fork were deleted in the

@@ -23,9 +23,9 @@ import java.util.Objects;
  * the whole widget opens the app.
  */
 public class NowPlayingWidget extends AppWidgetProvider {
-    private static final String ACTION_PREVIOUS = "io.yash.meetube.widget.PREVIOUS";
-    private static final String ACTION_PLAY_PAUSE = "io.yash.meetube.widget.PLAY_PAUSE";
-    private static final String ACTION_NEXT = "io.yash.meetube.widget.NEXT";
+    private static final String ACTION_PREVIOUS = "ymn.ymntube.studio.widget.PREVIOUS";
+    private static final String ACTION_PLAY_PAUSE = "ymn.ymntube.studio.widget.PLAY_PAUSE";
+    private static final String ACTION_NEXT = "ymn.ymntube.studio.widget.NEXT";
 
     /** The playing session, set by MobilePlaybackService while a player is attached. */
     @Nullable
