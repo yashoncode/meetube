@@ -485,7 +485,7 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         }
         View add = view.findViewById(R.id.meetune_add);
         ImageView addIcon = view.findViewById(R.id.meetune_add_icon);
-        add.setVisibility(head.saveId != null ? View.VISIBLE : View.GONE);
+        add.setVisibility(head.saveId != null || head.phoneSave ? View.VISIBLE : View.GONE);
         addIcon.setImageResource(head.saved ? R.drawable.ic_mobile_check : R.drawable.ic_mobile_add);
         add.setOnClickListener(v -> {
             Motion.pop(v);

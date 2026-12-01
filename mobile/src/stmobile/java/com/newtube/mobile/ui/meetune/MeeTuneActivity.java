@@ -543,6 +543,8 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             MeeTuneAdapter.Row head = head(rows);
             if (head != null && head.item != null && !MusicApi.signedIn(this)) {
                 head.item.saved = MeeTuneLibrary.isSaved(this, page.browseId); // its Add is the phone's
+                // a signed-out album has no save button of its own (#331): the phone keeps it by page id
+                head.item.phoneSave = page.browseId != null && (page.browseId.startsWith("MPRE") || page.browseId.startsWith("VL"));
             }
             render(page);
         };
@@ -1104,7 +1106,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
 
     @Override
     public void save(MusicApi.Item head, ImageView icon) {
-        if (head.saveId == null) return;
+        if (head.saveId == null && !head.phoneSave) return;
         if (!MusicApi.signedIn(this)) { // no account: the page is saved on the phone instead
             String browseId = current().browseId;
             head.saved = !MeeTuneLibrary.isSaved(this, browseId);
@@ -1160,7 +1162,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")
                     .putExtra(Intent.EXTRA_TEXT, link), null));
         });
-        if (head.saveId != null) {
+        if (head.saveId != null || head.phoneSave) {
             popupRow(content, getString(head.saved ? R.string.meetune_unsave : R.string.meetune_save), false, () -> {
                 popup.dismiss();
                 View row = mList.getLayoutManager() != null ? mList.getLayoutManager().findViewByPosition(0) : null;

@@ -74,6 +74,8 @@ final class MusicApi {
         String meta;
         String saveId;
         boolean saved;
+        /** Signed out, an album or playlist head whose Add saves the page on the phone (#331). */
+        boolean phoneSave;
         /** The album and the first artist its line links to: the song menu's Open album and Open artist. */
         String album;
         String albumId;
