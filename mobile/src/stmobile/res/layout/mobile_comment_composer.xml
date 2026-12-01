@@ -30,6 +30,7 @@
         android:src="@drawable/ic_watch_channel_placeholder" />
 
     <com.newtube.mobile.ui.common.GlassView
+        android:id="@+id/comment_composer_glass"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"

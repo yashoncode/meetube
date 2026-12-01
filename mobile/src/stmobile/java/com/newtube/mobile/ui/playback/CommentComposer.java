@@ -75,7 +75,7 @@ final class CommentComposer {
     private boolean mClosedReported;
     private boolean mImeAnimating;
 
-    CommentComposer(Activity activity, int hint, @Nullable CharSequence text, @Nullable String prefill,
+    CommentComposer(Activity activity, CharSequence hint, @Nullable CharSequence text, @Nullable String prefill,
                     @Nullable String avatarUrl, Callback callback) {
         mCallback = callback;
         mPrefill = prefill != null ? prefill.trim() : null;
@@ -171,6 +171,15 @@ final class CommentComposer {
 
     void show() {
         mDialog.show();
+    }
+
+    /** Ask (AskSheet) has no one's face to show: the field takes the avatar's room. */
+    CommentComposer withoutAvatar() {
+        View avatar = mRoot.findViewById(R.id.comment_composer_avatar);
+        avatar.setVisibility(View.GONE);
+        View field = mRoot.findViewById(R.id.comment_composer_glass);
+        ((ViewGroup.MarginLayoutParams) field.getLayoutParams()).setMarginStart(0);
+        return this;
     }
 
     boolean isShowing() {

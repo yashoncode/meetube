@@ -63,6 +63,11 @@ final class TranscriptSheet {
         boolean playing();
 
         void play(boolean play);
+
+        /** The video's length, or 0 when unknown (Ask sends a long one's part around the playhead). */
+        default long durationMs() {
+            return 0;
+        }
     }
 
     /** One caption: when it starts and what is said. */
@@ -95,21 +100,35 @@ final class TranscriptSheet {
         if (tracks == null) {
             return null;
         }
+        // The phone's language first, then English: a dubbed video lists the uploader's tracks A to Z,
+        // so the first one was often Arabic.
+        String own = java.util.Locale.getDefault().getLanguage();
         MediaSubtitle auto = null;
+        MediaSubtitle mine = null;
+        MediaSubtitle english = null;
+        MediaSubtitle first = null;
         for (MediaSubtitle track : tracks) {
             String url = track != null ? track.getBaseUrl() : null;
             // ~150 machine translations ride along (tlang); the dub's timing variant is a copy.
             if (url == null || url.contains("tlang=") || url.contains("variant=timing-optimized")) {
                 continue;
             }
-            if (!"asr".equals(track.getType())) {
-                return track; // the uploader's own
+            String code = track.getLanguageCode() != null ? track.getLanguageCode() : "";
+            boolean asr = "asr".equals(track.getType());
+            if (code.startsWith(own) && (mine == null || (!asr && "asr".equals(mine.getType())))) {
+                mine = track; // the uploader's over the machine's
             }
-            if (auto == null) {
+            if (!asr && english == null && code.startsWith("en")) {
+                english = track;
+            }
+            if (!asr && first == null) {
+                first = track; // the uploader's own
+            }
+            if (asr && auto == null) {
                 auto = track;
             }
         }
-        return auto;
+        return mine != null ? mine : english != null ? english : first != null ? first : auto;
     }
 
     /** MEETUBE(ask): the whole transcript as "[m:ss] words" lines, for AskSheet. Off the main thread. */

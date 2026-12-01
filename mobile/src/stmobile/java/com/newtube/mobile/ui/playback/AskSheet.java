@@ -16,7 +16,6 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextPaint;
 import android.text.TextUtils;
-import android.text.method.LinkMovementMethod;
 import android.text.style.BulletSpan;
 import android.text.style.ClickableSpan;
 import android.text.style.LeadingMarginSpan;
@@ -26,9 +25,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
-import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -36,8 +33,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.core.widget.NestedScrollView;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -80,8 +75,10 @@ public final class AskSheet {
     private static final String[] MODELS = {"gemini-flash-latest", "gemini-2.5-flash", "gemini-flash-lite-latest"};
     private static final String MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent";
     private static final String KEY_PAGE = "https://aistudio.google.com/apikey";
-    /** A few hours of talk; past that the start is enough to answer from. */
-    private static final int MAX_TRANSCRIPT = 400_000;
+    /** About an hour and a half of talk; a longer transcript is cut to this much around the playhead. */
+    private static final int MAX_TRANSCRIPT = 100_000;
+    /** Past this, Gemini watches only a part of the video around the playhead: a whole long video timed out. */
+    private static final long WATCH_MS = 10 * 60_000L;
     private static final String RULES = "You answer questions about one YouTube video. You are given its title, "
             + "description and transcript, where each line starts with its time, or the video itself. Be concise: "
             + "short paragraphs, '- ' bullets for lists, **bold** for the key terms. After each claim cite where "
@@ -113,6 +110,10 @@ public final class AskSheet {
         @Nullable
         JSONObject video;
         boolean watched; // sent as the link: Gemini watches it, at low resolution
+        boolean refused; // Gemini would not open the link: title and description from then on
+        /** The part of a long video it was given, or -1: another part is sent once the playhead leaves it. */
+        long fromMs = -1;
+        long toMs = -1;
         /** The questions and answers so far, Gemini's "contents" after the video itself. */
         final JSONArray turns = new JSONArray();
         /** What each question's bubble says (a card's label, not its prompt). */
@@ -147,9 +148,12 @@ public final class AskSheet {
         final Handler main = new Handler(Looper.getMainLooper());
         boolean busy;
         boolean open = true;
+        /** Read on the main thread when asking: the player is not to be touched from the worker. */
+        long positionMs;
+        long durationMs;
         LinearLayout list;
         NestedScrollView scroll;
-        EditText input;
+        TextView input;
         ImageView save;
 
         Chat(Activity activity, Session s, String title, String description, @Nullable MediaSubtitle track,
@@ -179,7 +183,8 @@ public final class AskSheet {
         Window window = dialog.getWindow();
         if (window != null) {
             window.setDimAmount(0f); // the video above plays on, never dimmed
-            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            // The composer is its own window above the keyboard: this sheet stays put under it.
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
         }
         if (videoArea != null) {
             DescriptionSheet.fillUnder(dialog, content, videoArea);
@@ -189,14 +194,25 @@ public final class AskSheet {
         } else {
             dialog.setCanceledOnTouchOutside(false);
         }
-        // The keyboard pushes the field up; the list above gives way (the sheet's height is fixed).
-        ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
-            int ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
-            int nav = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
-            v.setPadding(0, 0, 0, Math.max(0, ime - nav));
-            return insets;
-        });
+        // Open all the way: half open, the first drag on the chat lifted the sheet instead of scrolling it.
+        dialog.getBehavior().setSkipCollapsed(true);
+        dialog.getBehavior().setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
+        Chat chat = bind(activity, content, dialog::dismiss, videoId, title, description, track, playback);
+        dialog.setOnDismissListener(d -> chat.open = false);
+        return dialog;
+    }
 
+    /** MEETUBE(ask-panel): Ask in the panel under the video, as the transcript; the runnable lets it go. */
+    static Runnable bindPanel(@NonNull Activity activity, @NonNull CommentsPanelLayout panel, @NonNull String videoId,
+                              CharSequence title, CharSequence description, @Nullable MediaSubtitle track,
+                              @NonNull TranscriptSheet.Playback playback) {
+        Chat chat = bind(activity, panel.getSheet(), panel::close, videoId, title, description, track, playback);
+        return () -> chat.open = false;
+    }
+
+    private static Chat bind(Activity activity, View content, Runnable dismiss, String videoId, CharSequence title,
+                             CharSequence description, @Nullable MediaSubtitle track,
+                             TranscriptSheet.Playback playback) {
         Session session = sSession != null && videoId.equals(sSession.videoId) ? sSession : load(activity, videoId);
         sSession = session;
         Chat chat = new Chat(activity, session, title != null ? title.toString() : "",
@@ -207,16 +223,10 @@ public final class AskSheet {
         chat.save = content.findViewById(R.id.ask_sheet_save);
         chat.save.setOnClickListener(v -> toggleSave(chat));
         paintSave(chat);
-        dialog.setOnDismissListener(d -> chat.open = false);
-        content.findViewById(R.id.ask_sheet_close).setOnClickListener(v -> dialog.dismiss());
-        content.findViewById(R.id.ask_sheet_send).setOnClickListener(v -> send(chat));
-        chat.input.setOnEditorActionListener((v, action, event) -> {
-            if (action == EditorInfo.IME_ACTION_SEND) {
-                send(chat);
-                return true;
-            }
-            return false;
-        });
+        chat.input.setText(null); // the panel's views outlive a chat
+        chat.input.setHint(R.string.mobile_ask_hint);
+        content.findViewById(R.id.ask_sheet_close).setOnClickListener(v -> dismiss.run());
+        chat.input.setOnClickListener(v -> compose(chat));
         if (TextUtils.isEmpty(key(activity))) {
             showSetup(chat);
         } else if (session.shown.length() > 0) {
@@ -224,7 +234,29 @@ public final class AskSheet {
         } else {
             showStart(chat);
         }
-        return dialog;
+        return chat;
+    }
+
+    /** The comments' composer, docked above the keyboard; what it sends is asked, what it keeps waits in the pill. */
+    private static void compose(Chat chat) {
+        // The pill gives way to the composer rising over the keyboard, and comes back when it closes.
+        View pill = (View) chat.input.getParent();
+        pill.animate().alpha(0f).scaleX(0.96f).setDuration(120).start();
+        new CommentComposer(chat.activity, chat.input.getHint(), chat.input.getText(), null, null,
+                new CommentComposer.Callback() {
+                    @Override
+                    public void onSend(CommentComposer composer, String text) {
+                        chat.input.setText(text);
+                        composer.finish();
+                        send(chat);
+                    }
+
+                    @Override
+                    public void onClosed(CommentComposer composer, @Nullable String draft) {
+                        if (draft != null) chat.input.setText(draft.trim().isEmpty() ? null : draft);
+                        pill.animate().alpha(1f).scaleX(1f).setDuration(180).start();
+                    }
+                }).withoutAvatar().show();
     }
 
     private static void send(Chat chat) {
@@ -282,12 +314,14 @@ public final class AskSheet {
             questionCards(chat, chat.s.questions);
             return;
         }
+        where(chat);
         Lyrics.POOL.execute(() -> {
             JSONArray questions = null;
             try {
                 JSONArray contents = contents(chat);
                 contents.put(turn("user", "Write 3 short questions (at most 8 words each) a viewer might ask "
-                        + "about this video, in the video's language. Reply with only a JSON array of strings."));
+                        + "about this video, in " + Locale.getDefault().getDisplayLanguage(Locale.ENGLISH)
+                        + ". Reply with only a JSON array of strings."));
                 questions = new JSONArray(call(chat, contents, true).trim());
             } catch (Exception e) {
                 android.util.Log.w("AskSheet", "questions failed: " + e);
@@ -380,6 +414,7 @@ public final class AskSheet {
         Animator thinking = think(views[2]);
         chat.scroll.post(() -> chat.scroll.smoothScrollTo(0, bubble.getTop() - dp(c, 8)));
 
+        where(chat);
         Lyrics.POOL.execute(() -> {
             String reply = null;
             String error = null;
@@ -389,7 +424,7 @@ public final class AskSheet {
                 reply = call(chat, contents, false);
             } catch (GeminiException e) {
                 // Gemini's own words: a bad key, a project without the free tier, a region it refuses.
-                error = e.code == 429 ? c.getString(R.string.mobile_ask_busy)
+                error = e.code == 429 || e.code == 504 ? c.getString(R.string.mobile_ask_busy)
                         : !TextUtils.isEmpty(e.reason) ? "Gemini: " + e.reason
                         : c.getString(R.string.mobile_ask_bad_key);
                 android.util.Log.w("AskSheet", "ask failed: " + e.getMessage());
@@ -455,6 +490,8 @@ public final class AskSheet {
         Context c = chat.activity;
         TextView bubble = text(c, shown, 15);
         bubble.setBackgroundResource(R.drawable.bg_ask_bubble);
+        bubble.setTextIsSelectable(true);
+        bubble.setHighlightColor(selection(c));
         bubble.setPadding(dp(c, 16), dp(c, 12), dp(c, 16), dp(c, 12));
         bubble.setMaxWidth(c.getResources().getDisplayMetrics().widthPixels * 4 / 5);
         LinearLayout.LayoutParams bubbleLp = new LinearLayout.LayoutParams(-2, -2);
@@ -469,6 +506,12 @@ public final class AskSheet {
         TextView answer = text(c, c.getString(R.string.mobile_ask_thinking), 15);
         answer.setTextColor(ContextCompat.getColor(c, R.color.mobile_color_on_surface_secondary));
         answer.setLineSpacing(0, 1.25f);
+        // Selectable before it is attached: made so later, its selection drew no highlight or handles.
+        // As the Description, an autolink mask lets a selectable TextView open a tapped link (the times)
+        // itself; LinkMovementMethod would turn selecting off.
+        answer.setAutoLinkMask(android.text.util.Linkify.WEB_URLS);
+        answer.setTextIsSelectable(true);
+        answer.setHighlightColor(selection(c));
         LinearLayout.LayoutParams answerLp = new LinearLayout.LayoutParams(-1, -2);
         answerLp.topMargin = dp(c, 10);
         chat.list.addView(answer, answerLp);
@@ -480,7 +523,11 @@ public final class AskSheet {
         answer.setTextColor(ContextCompat.getColor(c, R.color.mobile_color_on_surface));
         answer.setText(render(text, ContextCompat.getColor(c, R.color.mobile_color_link),
                 ContextCompat.getColor(c, R.color.mobile_color_on_surface), dp(c, 10), chat.playback::seek));
-        answer.setMovementMethod(LinkMovementMethod.getInstance());
+    }
+
+    /** A soft wash of the accent behind selected words, readable in dark and light. */
+    private static int selection(Context c) {
+        return (ContextCompat.getColor(c, R.color.mobile_color_link) & 0x00FFFFFF) | 0x4D000000;
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -548,7 +595,12 @@ public final class AskSheet {
     /** The video, as Gemini reads it, then the chat so far. Off the main thread. */
     private static JSONArray contents(Chat chat) throws Exception {
         synchronized (chat.s) {
+            long at = Math.max(chat.positionMs, 0);
+            if (chat.s.video != null && chat.s.fromMs >= 0 && (at < chat.s.fromMs || at > chat.s.toMs)) {
+                chat.s.video = null; // the playhead left the part Gemini has: give it this one
+            }
             if (chat.s.video == null) {
+                chat.s.fromMs = chat.s.toMs = -1;
                 String transcript = null;
                 if (chat.track != null) {
                     try {
@@ -560,14 +612,43 @@ public final class AskSheet {
                 String about = "Title: " + chat.title + "\n\nDescription:\n" + chat.description;
                 JSONArray parts = new JSONArray();
                 if (!TextUtils.isEmpty(transcript)) {
+                    String note = "";
                     if (transcript.length() > MAX_TRANSCRIPT) {
-                        transcript = transcript.substring(0, MAX_TRANSCRIPT);
+                        // ponytail: cut by share of the length, not by the lines' times; close enough for speech
+                        int length = transcript.length();
+                        int center = chat.durationMs > 0 ? (int) (length * Math.min(1.0, (double) at / chat.durationMs)) : 0;
+                        int from = Math.max(0, Math.min(center - MAX_TRANSCRIPT / 2, length - MAX_TRANSCRIPT));
+                        int to = from + MAX_TRANSCRIPT;
+                        int start = from == 0 ? 0 : transcript.indexOf('\n', from) + 1;
+                        int end = to >= length ? length : Math.max(start, transcript.lastIndexOf('\n', to));
+                        transcript = transcript.substring(start, end);
+                        if (chat.durationMs > 0) {
+                            chat.s.fromMs = chat.durationMs * start / length;
+                            chat.s.toMs = chat.durationMs * end / length;
+                        }
+                        note = "\n\nThe video is long: this is only the part of its transcript around where the "
+                                + "viewer is now (" + clock(at) + "). If a question needs another part, say so.";
                     }
-                    parts.put(new JSONObject().put("text", about + "\n\nTranscript:\n" + transcript));
-                } else {
+                    parts.put(new JSONObject().put("text", about + note + "\n\nTranscript:\n" + transcript));
+                } else if (!chat.s.refused) {
                     chat.s.watched = true;
-                    parts.put(new JSONObject().put("fileData", new JSONObject()
-                            .put("fileUri", "https://www.youtube.com/watch?v=" + chat.s.videoId)));
+                    JSONObject file = new JSONObject().put("fileData", new JSONObject()
+                            .put("fileUri", "https://www.youtube.com/watch?v=" + chat.s.videoId));
+                    String note = "";
+                    if (chat.durationMs > WATCH_MS) {
+                        // A whole long video is minutes of work for Gemini: it gets the ten around the playhead.
+                        long from = Math.max(0, Math.min(at - WATCH_MS / 2, chat.durationMs - WATCH_MS));
+                        chat.s.fromMs = from;
+                        chat.s.toMs = from + WATCH_MS;
+                        file.put("videoMetadata", new JSONObject()
+                                .put("startOffset", from / 1000 + "s").put("endOffset", chat.s.toMs / 1000 + "s"));
+                        note = "\n\nThe video is " + clock(chat.durationMs) + " long: you see only " + clock(from)
+                                + " to " + clock(chat.s.toMs) + ", around where the viewer is now (" + clock(at)
+                                + "). Cite times of the whole video. If a question needs another part, say so.";
+                    }
+                    parts.put(file);
+                    parts.put(new JSONObject().put("text", about + note));
+                } else {
                     parts.put(new JSONObject().put("text", about));
                 }
                 chat.s.video = new JSONObject().put("role", "user").put("parts", parts);
@@ -582,6 +663,18 @@ public final class AskSheet {
             }
         }
         return contents;
+    }
+
+    /** The playhead and length, read on the main thread before a request. */
+    private static void where(Chat chat) {
+        chat.positionMs = chat.playback.positionMs();
+        chat.durationMs = chat.playback.durationMs();
+    }
+
+    private static String clock(long ms) {
+        long s = ms / 1000;
+        return s >= 3600 ? String.format(Locale.US, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
+                : String.format(Locale.US, "%d:%02d", s / 60, s % 60);
     }
 
     private static JSONObject turn(String role, String text) {
@@ -613,6 +706,32 @@ public final class AskSheet {
     }
 
     private static String call(Chat chat, JSONArray contents, boolean json) throws Exception {
+        try {
+            return callModels(chat, contents, json);
+        } catch (GeminiException e) {
+            if (e.code != 400 || !chat.s.watched) {
+                throw e;
+            }
+            // Gemini can't open some videos' links ("invalid argument": some premieres, long streams,
+            // restricted videos): it answers from the title and description instead.
+            android.util.Log.w("AskSheet", "video link refused, asking from the title and description");
+            synchronized (chat.s) {
+                JSONArray parts = chat.s.video.getJSONArray("parts");
+                JSONArray text = new JSONArray();
+                for (int i = 0; i < parts.length(); i++) {
+                    if (parts.getJSONObject(i).has("text")) text.put(parts.getJSONObject(i));
+                }
+                chat.s.video.put("parts", text);
+                chat.s.watched = false;
+                chat.s.refused = true;
+                chat.s.fromMs = chat.s.toMs = -1;
+            }
+            contents.put(0, chat.s.video);
+            return callModels(chat, contents, json);
+        }
+    }
+
+    private static String callModels(Chat chat, JSONArray contents, boolean json) throws Exception {
         JSONObject config = new JSONObject().put("temperature", 0.4);
         if (json) {
             config.put("responseMimeType", "application/json");
@@ -639,6 +758,11 @@ public final class AskSheet {
                 }
                 busy(model);
                 android.util.Log.w("AskSheet", model + " busy: " + e.code);
+            } catch (java.io.InterruptedIOException e) {
+                // Overloaded, a model sometimes takes the request and never answers: the next one gets a turn.
+                last = new GeminiException(504, "timeout");
+                busy(model);
+                android.util.Log.w("AskSheet", model + " timed out");
             }
         }
         throw last;
@@ -682,7 +806,10 @@ public final class AskSheet {
                 .header("x-goog-api-key", key(chat.activity))
                 .post(RequestBody.create(body.toString(), MusicLink.JSON))
                 .build();
-        try (Response response = client().newCall(request).execute()) {
+        // Each model gets its own deadline, so one that hangs leaves time for the others (a whole video takes longer).
+        int seconds = chat.s.watched ? 60 : 30;
+        try (Response response = client().newBuilder().callTimeout(seconds, TimeUnit.SECONDS)
+                .readTimeout(seconds, TimeUnit.SECONDS).build().newCall(request).execute()) {
             String text = response.body() != null ? response.body().string() : "";
             if (!response.isSuccessful()) {
                 throw new GeminiException(response.code(), text);

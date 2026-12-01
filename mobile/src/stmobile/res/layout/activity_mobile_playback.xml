@@ -1232,6 +1232,7 @@
         <include layout="@layout/mobile_lyrics_panel" />
         <include layout="@layout/mobile_transcript_panel" />
         <include layout="@layout/mobile_chapters_panel" />
+        <include layout="@layout/mobile_ask_panel" />
 
         </FrameLayout>
 

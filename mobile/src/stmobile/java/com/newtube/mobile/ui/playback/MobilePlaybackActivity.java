@@ -404,6 +404,7 @@ public class MobilePlaybackActivity extends MobileActivity
     private CommentsPanelLayout mLyricsPanel;
     private CommentsPanelLayout mTranscriptPanel;
     private CommentsPanelLayout mChaptersPanel; // MEETUBE(issue #238)
+    private CommentsPanelLayout mAskPanel; // MEETUBE(ask-panel)
     private CommentsPanelLayout[] mSidePanels = new CommentsPanelLayout[0];
     private final Map<CommentsPanelLayout, Runnable> mSidePanelBindings = new LinkedHashMap<>();
     private androidx.activity.OnBackPressedCallback mSidePanelBackCallback;
@@ -11767,6 +11768,17 @@ public class MobilePlaybackActivity extends MobileActivity
         }
     }
 
+    /** MEETUBE(ask-panel): as over the comments' bar, the fullscreen button rises above Ask's pill. */
+    private void liftFabOverAsk(boolean open) {
+        View pill = mAskPanel != null ? mAskPanel.findViewById(R.id.ask_sheet_pill) : null;
+        if (mWatchFab == null || pill == null) {
+            return;
+        }
+        float density = getResources().getDisplayMetrics().density;
+        float lift = open ? -((pill.getHeight() > 0 ? pill.getHeight() : 44 * density) + 8 * density) : 0f;
+        mWatchFab.animate().translationY(lift).setDuration(200).start();
+    }
+
     private void onChatEntryClicked() {
         // If the reused ChatController already pushed a receiver (live chat auto-enabled in settings),
         // messages already flow through setChatReceiver(); just open the panel. Otherwise open our own
@@ -12046,6 +12058,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         clearTopComments();
         closeSidePanelImmediately(mTranscriptPanel);
+        closeSidePanelImmediately(mAskPanel); // the last video's chat
         if (mTranscriptSheet != null) {
             mTranscriptSheet.dismiss(); // the last video's words
             mTranscriptSheet = null;
@@ -12346,7 +12359,8 @@ public class MobilePlaybackActivity extends MobileActivity
         mLyricsPanel = findViewById(R.id.mobile_lyrics_panel);
         mTranscriptPanel = findViewById(R.id.mobile_transcript_panel);
         mChaptersPanel = findViewById(R.id.mobile_chapters_panel);
-        mSidePanels = new CommentsPanelLayout[]{mDescriptionPanel, mLyricsPanel, mTranscriptPanel, mChaptersPanel};
+        mAskPanel = findViewById(R.id.mobile_ask_panel);
+        mSidePanels = new CommentsPanelLayout[]{mDescriptionPanel, mLyricsPanel, mTranscriptPanel, mChaptersPanel, mAskPanel};
         mSidePanelBackCallback = new androidx.activity.OnBackPressedCallback(false) {
             @Nullable private androidx.activity.BackEventCompat mLastBackEvent;
             @Nullable private CommentsPanelLayout mBackPanel;
@@ -12392,7 +12406,7 @@ public class MobilePlaybackActivity extends MobileActivity
         };
         getOnBackPressedDispatcher().addCallback(this, mSidePanelBackCallback);
         int[] titles = {R.string.mobile_watch_description, R.string.mobile_lyrics, R.string.mobile_transcript,
-                R.string.chapters};
+                R.string.chapters, R.string.mobile_ask_title};
         for (int i = 0; i < mSidePanels.length; i++) {
             CommentsPanelLayout panel = mSidePanels[i];
             panel.setCallback(new CommentsPanelLayout.Callback() {
@@ -12403,6 +12417,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
                 @Override
                 public void onPanelClosing(long durationMs) {
+                    if (panel == mAskPanel) liftFabOverAsk(false);
                     mSidePanelBackCallback.setEnabled(false);
                     releaseSidePanelBinding(panel);
                 }
@@ -12497,6 +12512,7 @@ public class MobilePlaybackActivity extends MobileActivity
             mFullAfterDescription = false; // closed for another panel, video or minimize: no fullscreen back
             mFullAfterChapters &= panel != mChaptersPanel;
             releaseSidePanelBinding(panel);
+            if (panel == mAskPanel) liftFabOverAsk(false);
             panel.closeImmediately();
             updateSidePanelsShown();
         }
@@ -12544,6 +12560,11 @@ public class MobilePlaybackActivity extends MobileActivity
                     mExoPlayerController.setPlayWhenReady(play);
                 }
             }
+
+            @Override
+            public long durationMs() {
+                return Math.max(getDurationMs(), 0);
+            }
         };
     }
 
@@ -12575,6 +12596,16 @@ public class MobilePlaybackActivity extends MobileActivity
     private void showAskSheet() {
         Video video = getVideo();
         if (video == null || TextUtils.isEmpty(video.videoId) || isFinishing()) {
+            return;
+        }
+        // MEETUBE(ask-panel): portrait, under the video like the comments: same drag, minimize and Back.
+        if (canShowSidePanel() && !(mShorts != null && mShorts.isActive())) {
+            if (prepareSidePanel(mAskPanel)) {
+                mSidePanelBindings.put(mAskPanel, AskSheet.bindPanel(this, mAskPanel, video.videoId,
+                        mWatchTitle.getText(), mWatchDescription.getText(), transcriptTrack(), transcriptPlayback()));
+                mAskPanel.open();
+                liftFabOverAsk(true);
+            }
             return;
         }
         mAskSheet = AskSheet.create(this, video.videoId, mWatchTitle.getText(), mWatchDescription.getText(),
