@@ -10,6 +10,7 @@ Every MeeTube release, newest first.<br>
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**3.6.8** Siuu](#368-siuu) | 2026-12-01 | Your buttons |
 | [**3.6.5** Vega](#365-vega) | 2026-11-30 | Ask |
 | [**3.6.4** Swag](#364-swag) | 2026-11-27 | Coolest |
 | [**3.6.1** Fury](#361-fury) | 2026-11-25 | Refinement |
@@ -54,6 +55,61 @@ Every MeeTube release, newest first.<br>
 | [**1.5.0**](#150) | 2026-10-07 | Shorts |
 | [**1.0.0**](#100) | 2026-10-07 | Floating Glass |
 
+
+## 3.6.8 Siuu
+
+> **Your buttons**<br>
+> 📅 2026-12-01 · closes #331, #390, #391, #393 and #394
+
+### ✨ Highlights
+
+- **Player buttons, your way:** Settings > Player buttons shows a picture of the real player with Video, Full screen and Shorts tabs. Tap a button to hide it, hold and drag to move it, and give each button its own glass circle or none (#393).
+- **Save on Shorts:** a Save button on Shorts, and Save now sits next to Like and Dislike under the video (#393).
+- **Timed comments like YouTube:** each one shows up when the video reaches its moment, newest on top, and seeking back takes them away.
+- **No more missed uploads:** every new video from your subscriptions lands in the notification history, up to 20 at a time get their own notification under one summary, and none get dropped by Android anymore.
+- **Your icon everywhere:** notifications use the app icon you picked, and a new icon background picker puts Black, White, Red or Glass behind the logo.
+- **music.youtube.com links open in MeeTube:** a song plays, a playlist, album or artist opens its page.
+
+### 🎵 MeeTune
+
+- Comments in the player's More menu, sliding up over the song like on a video (#391).
+- Playing a song from a playlist or album queues the rest of it in order (#394).
+- Albums from search can be saved and pinned without signing in (#331).
+- Downloads, Cached songs and Phone music play on into the next song, and Play all keeps its order.
+- Mini player: swipe left for the next song and right for the one before. Next is now a heart to like the song, with a switch to leave only play and pause.
+- Switches in MeeTune settings to hide Comments in the player menu and the Best part pill.
+- Customization rows have preview pictures, and the app name takes up to 15 characters with a font style and an opacity, in MeeTube too.
+
+### New
+
+- Shorts buttons can be hidden and put in any order, both the column beside the short and the top-right row.
+- Ask opens under the video like the comments, answers can be selected and copied, and long videos get answered from the part you're watching.
+- The Notifications page has a New Videos pill for the history.
+
+### Changed
+
+- Shorts cards show the creator's own thumbnail, whole like YouTube.
+- Pages come in out of a blur when they refresh instead of popping in.
+- The Up next card is frosted glass with its countdown bar inside the rounded corners.
+- The picture icons got a logo without the black square, on Home and in widgets too.
+- Minimal player style is gone, it's the same as turning the glass circles off.
+
+### Fixed
+
+- Videos removed from a playlist don't come back anymore (#390).
+- A new button order shows on the watch page without restarting the app.
+- Card titles no longer peek through the Home skeleton before the pictures load.
+- Reopening the app while Home floats in PiP brings that Home back instead of a second one.
+- Ask's bullet lists line up, and the fullscreen button hides while Ask is open.
+- Opening a MeeTune page while Home is still loading no longer shows Home's songs under it.
+
+### 🧪 Beta builds
+
+Want the new stuff before it ships? I post beta builds between releases on Telegram, join [t.me/meetubebeta](https://t.me/meetubebeta) to try them first and tell me what breaks.
+
+### Thanks
+
+Thank you all for using MeeTube and for every report and idea, they keep this going. This release thanks @beldimohamedlamine-ux, @SneednFeed88, @pranay-shah-live, @lynolynx and @xprsaip for reporting. If MeeTube makes your day a bit better, you can [buy me a coffee](https://buymeacoffee.com/yashwynth), every bit of support helps me keep the updates coming. Come say hi at [t.me/meetubecommunity](https://t.me/meetubecommunity).
 
 ## 3.6.5 Vega
 

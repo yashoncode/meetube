@@ -327,10 +327,10 @@ android {
             // 1.0.0 -> 10000, 1.0.1 -> 10001, 1.1.0 -> 10100, 2.0.0 -> 20000.
             // MEETUBE: every release has a code name after its number (Settings > About, App info);
             // APK files and the update manifest use the number alone.
-            versionCode 30605
+            versionCode 30608
             // Telegram betas (tools/telegram_beta.py) pass -PbetaVersion=3.6.5.N: same versionCode,
             // so a beta installs over the release and the next release updates it.
-            versionName project.findProperty('betaVersion') ? "${project.betaVersion} Beta" : "3.6.5 Vega"
+            versionName project.findProperty('betaVersion') ? "${project.betaVersion} Beta" : "3.6.8 Siuu"
         }
     }
 }
