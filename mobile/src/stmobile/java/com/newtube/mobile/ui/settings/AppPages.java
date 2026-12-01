@@ -626,6 +626,15 @@ final class AppPages {
         rows.add(WatchButtonsEditor.row(context)); // #393
         rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_watch_buttons_order_note)));
 
+        // The Shorts player: its side column and top-right row, each dragged into order and switched on or off.
+        rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_shorts_buttons_side)));
+        rows.add(WatchButtonsEditor.shortsRow(context, R.string.mobile_settings_shorts_buttons_side,
+                com.newtube.mobile.ui.playback.WatchLook.KEY_SHORTS_SIDE, com.newtube.mobile.ui.playback.WatchLook.SHORTS_SIDE));
+        rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_shorts_buttons_top)));
+        rows.add(WatchButtonsEditor.shortsRow(context, R.string.mobile_settings_shorts_buttons_top,
+                com.newtube.mobile.ui.playback.WatchLook.KEY_SHORTS_TOP, com.newtube.mobile.ui.playback.WatchLook.SHORTS_TOP));
+        rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_shorts_buttons_note)));
+
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_player_buttons_top)));
         playerButton(context, rows, R.string.mobile_player_audio_only, "mobile_player_audio");
         playerButton(context, rows, R.string.mobile_cast_button, "mobile_player_cast");

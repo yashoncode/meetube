@@ -237,6 +237,7 @@ final class ShortsOverlay {
                 android.graphics.Shader.TileMode.CLAMP));
         header.setShadowLayer(6 * root.getResources().getDisplayMetrics().density, 0, 1, 0x66000000);
         fitActionsBelowTopRow(root.getResources().getDisplayMetrics().density);
+        arrangeButtons();
         // MEETUBE(shorts description, issue #33): the title opens the Description panel, as YouTube's.
         mTitle.setOnClickListener(v -> mHost.openShortsDescription());
 
@@ -436,6 +437,9 @@ final class ShortsOverlay {
         }
         if (on != mActive) {
             mActive = on;
+            if (on) {
+                arrangeButtons(); // Settings > Player buttons may have changed since the last short
+            }
             mShortsSince = android.os.SystemClock.elapsedRealtime();
             mCommentsOpen = false;
             com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController
@@ -703,6 +707,42 @@ final class ShortsOverlay {
             v.setScaleX(scale);
             v.setScaleY(scale);
         });
+    }
+
+    /** Settings > Player buttons > Shorts: each group in the order picked there, the switched-off ones gone. */
+    private void arrangeButtons() {
+        arrange(mOverlay.findViewById(R.id.mobile_shorts_actions), WatchLook.KEY_SHORTS_SIDE, WatchLook.SHORTS_SIDE, true);
+        arrange((android.view.ViewGroup) mOverlay.findViewById(R.id.mobile_shorts_download).getParent(),
+                WatchLook.KEY_SHORTS_TOP, WatchLook.SHORTS_TOP, false);
+    }
+
+    /** Moves each button (with the label under it, in the column) to the end in the saved order. */
+    private static void arrange(android.view.ViewGroup row, String key, String[] buttons, boolean column) {
+        android.content.Context context = row.getContext();
+        int gap = Math.round(14 * context.getResources().getDisplayMetrics().density);
+        boolean first = true;
+        for (String name : WatchLook.order(context, key, buttons)) {
+            View button = row.findViewById(context.getResources().getIdentifier(name, "id", context.getPackageName()));
+            if (button == null) continue;
+            int at = row.indexOfChild(button);
+            View label = column && at + 1 < row.getChildCount() && row.getChildAt(at + 1) instanceof android.widget.TextView
+                    ? row.getChildAt(at + 1) : null;
+            // No listener means the watch page has no such button for this video (forward() hid it).
+            boolean shown = WatchLook.isShown(context, name) && button.hasOnClickListeners();
+            row.removeView(button);
+            row.addView(button);
+            button.setVisibility(shown ? View.VISIBLE : View.GONE);
+            if (label != null) {
+                row.removeView(label);
+                row.addView(label);
+                label.setVisibility(shown ? View.VISIBLE : View.GONE);
+            }
+            if (column && button.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) {
+                ((android.view.ViewGroup.MarginLayoutParams) button.getLayoutParams()).topMargin = shown && !first ? gap : 0;
+            }
+            if (shown) first = false;
+        }
+        row.requestLayout();
     }
 
     /** MEETUBE(shorts): a held short shows only itself - every button and line fades until the finger lifts. */

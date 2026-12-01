@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CompoundButton;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -18,30 +19,45 @@ import com.newtube.mobile.ui.playback.WatchLook;
 
 import java.util.List;
 
-/** Settings > Player buttons: the buttons under the video, dragged into any order (#393). YouSectionEditor's cards. */
+/**
+ * Settings > Player buttons: the buttons under the video (#393), or a group of the Shorts player's
+ * buttons, dragged into any order. YouSectionEditor's cards; the Shorts ones also switch on and off.
+ */
 final class WatchButtonsEditor extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private final Context mContext;
     private final List<String> mItems;
+    private final String mKey;
+    private final boolean mToggles;
     private final ItemTouchHelper mTouchHelper = new ItemTouchHelper(new Drag());
 
     static SettingsRow row(Context context) {
-        return SettingsRow.custom(context.getString(R.string.mobile_settings_watch_buttons_order), (parent, page) -> {
+        return row(context, R.string.mobile_settings_watch_buttons_order, WatchLook.KEY_ORDER, WatchLook.WATCH_BUTTONS, false);
+    }
+
+    static SettingsRow shortsRow(Context context, int title, String key, String[] buttons) {
+        return row(context, title, key, buttons, true);
+    }
+
+    private static SettingsRow row(Context context, int title, String key, String[] buttons, boolean toggles) {
+        return SettingsRow.custom(context.getString(title), (parent, page) -> {
             RecyclerView list = new RecyclerView(parent.getContext());
             list.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
             list.setLayoutManager(new LinearLayoutManager(parent.getContext()));
             list.setNestedScrollingEnabled(false);
             list.setOverScrollMode(View.OVER_SCROLL_NEVER);
-            WatchButtonsEditor editor = new WatchButtonsEditor(parent.getContext());
+            WatchButtonsEditor editor = new WatchButtonsEditor(parent.getContext(), key, buttons, toggles);
             list.setAdapter(editor);
             editor.mTouchHelper.attachToRecyclerView(list);
             return list;
         });
     }
 
-    private WatchButtonsEditor(Context context) {
+    private WatchButtonsEditor(Context context, String key, String[] buttons, boolean toggles) {
         mContext = context;
-        mItems = WatchLook.watchOrder(context);
+        mKey = key;
+        mToggles = toggles;
+        mItems = WatchLook.order(context, key, buttons);
     }
 
     private String title(String button) {
@@ -52,6 +68,14 @@ final class WatchButtonsEditor extends RecyclerView.Adapter<RecyclerView.ViewHol
             case "mobile_watch_share": return mContext.getString(R.string.mobile_watch_share);
             case "mobile_watch_ask": return mContext.getString(R.string.mobile_ask);
             case "mobile_watch_music": return mContext.getString(R.string.mobile_lyrics);
+            case "mobile_shorts_like": return mContext.getString(R.string.mobile_watch_like);
+            case "mobile_shorts_dislike": return mContext.getString(R.string.mobile_watch_dislike);
+            case "mobile_shorts_comments": return mContext.getString(R.string.mobile_comments_title);
+            case "mobile_shorts_share": return mContext.getString(R.string.mobile_watch_share);
+            case "mobile_shorts_save": return mContext.getString(R.string.mobile_watch_save);
+            case "mobile_shorts_more": return mContext.getString(R.string.mobile_menu_more);
+            case "mobile_shorts_mute": return mContext.getString(R.string.mobile_shorts_mute);
+            case "mobile_shorts_search": return mContext.getString(R.string.mobile_search_button);
             default: return mContext.getString(R.string.dialog_download);
         }
     }
@@ -65,7 +89,7 @@ final class WatchButtonsEditor extends RecyclerView.Adapter<RecyclerView.ViewHol
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_mobile_you_section_editor, parent, false);
-        view.findViewById(R.id.settings_row_switch).setVisibility(View.GONE);
+        view.findViewById(R.id.settings_row_switch).setVisibility(mToggles ? View.VISIBLE : View.GONE);
         return new RecyclerView.ViewHolder(view) {};
     }
 
@@ -74,6 +98,16 @@ final class WatchButtonsEditor extends RecyclerView.Adapter<RecyclerView.ViewHol
         String title = title(mItems.get(position));
         ((TextView) holder.itemView.findViewById(R.id.settings_row_title)).setText(title);
         holder.itemView.setContentDescription(title);
+        if (mToggles) {
+            String button = mItems.get(position);
+            CompoundButton toggle = holder.itemView.findViewById(R.id.settings_row_switch);
+            toggle.setChecked(WatchLook.isShown(mContext, button));
+            holder.itemView.setAccessibilityDelegate(SettingsAdapter.SwitchRole.INSTANCE);
+            holder.itemView.setOnClickListener(v -> {
+                WatchLook.setShown(mContext, button, !WatchLook.isShown(mContext, button));
+                toggle.setChecked(WatchLook.isShown(mContext, button));
+            });
+        }
         holder.itemView.findViewById(R.id.you_section_grip).setOnTouchListener((v, event) -> {
             if (event.getActionMasked() == MotionEvent.ACTION_DOWN
                     && holder.getBindingAdapterPosition() != RecyclerView.NO_POSITION) {
@@ -96,7 +130,7 @@ final class WatchButtonsEditor extends RecyclerView.Adapter<RecyclerView.ViewHol
             mItems.add(to, mItems.remove(from));
             notifyItemMoved(from, to);
             Haptics.tick(list);
-            WatchLook.setWatchOrder(mContext, mItems);
+            WatchLook.setOrder(mContext, mKey, mItems);
             return true;
         }
 

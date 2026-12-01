@@ -116,6 +116,9 @@
     <string name="mobile_settings_player_buttons_fullscreen">Fullscreen actions</string>
     <string name="mobile_settings_watch_buttons_order">Under the video</string>
     <string name="mobile_settings_watch_buttons_order_note">Drag the buttons under the video into the order you like.</string>
+    <string name="mobile_settings_shorts_buttons_side">Shorts: beside the short</string>
+    <string name="mobile_settings_shorts_buttons_top">Shorts: top right</string>
+    <string name="mobile_settings_shorts_buttons_note">Drag the Shorts buttons into the order you like, and tap one to show or hide it.</string>
     <string name="mobile_settings_player_prev_next">Previous and next</string>
     <string name="mobile_settings_player_buttons_inline">Normal player</string>
     <string name="mobile_settings_player_inline_pills">Speed and quality</string>
@@ -865,6 +868,7 @@
     <string name="mobile_notifications_signin">Sign in to YouTube on the web to see your notifications</string>
     <string name="mobile_notifications_account_note">Notifications here are read with this web account</string>
     <string name="mobile_notifications_history">Notification history</string>
+    <string name="mobile_notifications_new_videos">New Videos</string>
     <string name="mobile_notifications_history_clear">Delete all</string>
     <string name="mobile_notifications_history_clear_confirm">Delete all notification history?</string>
     <string name="mobile_notifications_history_empty">No missed notifications. New uploads MeeTube notified you about stay here for a day.</string>

@@ -41,15 +41,25 @@
                 android:textStyle="bold" />
 
             <!-- Notification history: MeeTube's own new-upload alerts of the last day. -->
-            <ImageButton
+            <TextView
                 android:id="@+id/mobile_notif_history"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/mobile_watch_pill_bg"
                 android:contentDescription="@string/mobile_notifications_history"
-                android:padding="12dp"
-                android:src="@drawable/ic_mobile_history"
-                android:tint="@color/mobile_color_on_surface" />
+                android:drawableStart="@drawable/ic_nav_subscriptions_outline"
+                android:drawablePadding="6dp"
+                android:drawableTint="@color/mobile_color_on_surface"
+                android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:paddingStart="10dp"
+                android:paddingEnd="14dp"
+                android:text="@string/mobile_notifications_new_videos"
+                android:textColor="@color/mobile_color_on_surface"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
             <!-- History page: delete all. -->
             <ImageButton

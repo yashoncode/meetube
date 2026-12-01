@@ -37,25 +37,41 @@ public final class WatchLook {
     }
 
     // The watch page's button row in the order picked in Settings > Player buttons (#393).
-    private static final String KEY_ORDER = "watch_button_order";
+    public static final String KEY_ORDER = "watch_button_order";
     /** Layout id names, in the layouts' own order; Like stands for its Like / Dislike pill. */
     public static final String[] WATCH_BUTTONS = {"mobile_watch_like", "mobile_watch_save", "mobile_watch_share",
             "mobile_watch_ask", "mobile_watch_music", "mobile_watch_download"};
 
     public static java.util.List<String> watchOrder(Context context) {
+        return order(context, KEY_ORDER, WATCH_BUTTONS);
+    }
+
+    public static void setWatchOrder(Context context, java.util.List<String> order) {
+        setOrder(context, KEY_ORDER, order);
+    }
+
+    // The Shorts player's buttons: the column on the right and the top-right row, each in its own order.
+    public static final String KEY_SHORTS_SIDE = "shorts_side_order";
+    public static final String KEY_SHORTS_TOP = "shorts_top_order";
+    public static final String[] SHORTS_SIDE = {"mobile_shorts_like", "mobile_shorts_dislike", "mobile_shorts_comments",
+            "mobile_shorts_share", "mobile_shorts_save", "mobile_shorts_more"};
+    public static final String[] SHORTS_TOP = {"mobile_shorts_download", "mobile_shorts_mute", "mobile_shorts_search"};
+
+    /** The saved order of {@code buttons}; unknown names drop out, a button added later goes last. */
+    public static java.util.List<String> order(Context context, String key, String[] buttons) {
         java.util.List<String> order = new java.util.ArrayList<>();
-        java.util.List<String> known = java.util.Arrays.asList(WATCH_BUTTONS);
-        for (String b : prefs(context).getString(KEY_ORDER, "").split(",")) {
+        java.util.List<String> known = java.util.Arrays.asList(buttons);
+        for (String b : prefs(context).getString(key, "").split(",")) {
             if (known.contains(b) && !order.contains(b)) order.add(b);
         }
-        for (String b : WATCH_BUTTONS) {
-            if (!order.contains(b)) order.add(b); // a button added in a later version goes last
+        for (String b : buttons) {
+            if (!order.contains(b)) order.add(b);
         }
         return order;
     }
 
-    public static void setWatchOrder(Context context, java.util.List<String> order) {
-        prefs(context).edit().putString(KEY_ORDER, android.text.TextUtils.join(",", order)).apply();
+    public static void setOrder(Context context, String key, java.util.List<String> order) {
+        prefs(context).edit().putString(key, android.text.TextUtils.join(",", order)).apply();
     }
 
     /** Moves the row's buttons into the saved order; the first keeps the row's lead-in margin. */
