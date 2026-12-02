@@ -10307,7 +10307,7 @@ public class MobilePlaybackActivity extends MobileActivity
             return;
         }
 
-        mSubtitleManager = new Media3SubtitleManager(subtitleView);
+        mSubtitleManager = new Media3SubtitleManager(subtitleView, findViewById(R.id.mobile_player_glass));
         // MEETUBE(dual captions): before the manager, so a new track's lines are asked for first.
         mDualCaptions = new DualCaptions(this, mPlayer);
         mDualCaptions.setTracks(mCaptionInfo != null ? mCaptionInfo.getSubtitles() : null);

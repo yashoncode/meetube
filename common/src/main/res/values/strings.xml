@@ -547,6 +547,7 @@
     <string name="real_channel_icon">Show icon on the channel button</string>
     <string name="subtitle_yellow_semi_transparent">Yellow on semitransparent background</string>
     <string name="subtitle_yellow_black">Yellow on black background</string>
+    <string name="subtitle_white_glass">White on frosted glass</string>
     <string name="player_pixel_ratio">Pixel ratio</string>
     <string name="color_scheme_dark_grey_monochrome">Dark Grey (monochrome)</string>
     <string name="disable_mic_permission">Please disable microphone access for the app in order for this recognizer to work properly.</string>

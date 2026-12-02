@@ -70,6 +70,10 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         /** Its list's order (SORT_*) and the find box's words; the head's own queue before either. */
         int sort = SORT_DEFAULT;
         String find = "";
+        /** An artist page's picked section chip: 0 is All, then its titled sections in order. */
+        int section;
+        @Nullable
+        View sections;
         List<MusicApi.Item> queue;
         android.os.Parcelable scroll;
         int generation;
@@ -925,7 +929,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             }
         }
         mProgress.setVisibility(View.GONE);
-        mAdapter.setRows(shown(page));
+        mAdapter.setRows(display(page));
         boolean list = trackRun(page.rows)[1] - trackRun(page.rows)[0] > 1 && head(page.rows) != null;
         mSort.setVisibility(list ? View.VISIBLE : View.GONE);
         if (list) mSettings.setVisibility(View.VISIBLE); // the avatar beside Sort, as on Home
@@ -1063,6 +1067,80 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         return out;
     }
 
+    /**
+     * {@link #shown}, and on an artist's page its sections too: a chip for each under the head, and
+     * the find box narrowing every section (albums, singles, videos), not only the top songs.
+     */
+    private List<MeeTuneAdapter.Row> display(Page page) {
+        List<MeeTuneAdapter.Row> rows = shown(page);
+        if (page.browseId == null || !page.browseId.startsWith("UC") || head(rows) == null) return rows;
+        List<String> titles = new ArrayList<>();
+        titles.add(getString(R.string.meetune_filter_all));
+        for (MeeTuneAdapter.Row row : rows) {
+            if (row.type == MeeTuneAdapter.TITLE && row.shelf != null) titles.add(row.shelf.title);
+        }
+        if (titles.size() < 3) return rows; // one section: nothing to pick between
+        if (page.section >= titles.size()) page.section = 0;
+        String find = page.find.trim().toLowerCase(java.util.Locale.ROOT);
+        List<MeeTuneAdapter.Row> out = new ArrayList<>();
+        out.add(rows.get(0));
+        out.add(MeeTuneAdapter.viewRow(sectionChips(page, titles)));
+        int section = 0;
+        MeeTuneAdapter.Row title = null; // shown once its section has something to show
+        for (int i = 1; i < rows.size(); i++) {
+            MeeTuneAdapter.Row row = rows.get(i);
+            if (row.type == MeeTuneAdapter.TITLE && row.shelf != null) {
+                section++;
+                title = row;
+                continue;
+            }
+            if (page.section != 0 && section != page.section) continue;
+            MeeTuneAdapter.Row keep = row;
+            if (row.type == MeeTuneAdapter.CAROUSEL && row.shelf != null && !find.isEmpty()) {
+                MusicApi.Shelf hits = new MusicApi.Shelf();
+                hits.title = row.shelf.title;
+                for (MusicApi.Item item : row.shelf.items) {
+                    if (has(item.title, find) || has(item.subtitle, find)) hits.items.add(item);
+                }
+                if (hits.items.isEmpty()) continue;
+                keep = new MeeTuneAdapter.Row(MeeTuneAdapter.CAROUSEL);
+                keep.shelf = hits;
+                keep.style = row.style;
+                keep.siblings = row.siblings;
+            }
+            if (title != null) {
+                out.add(title);
+                title = null;
+            }
+            out.add(keep);
+        }
+        return out;
+    }
+
+    /** The artist page's section chips, kept with the page so the pill stays where it was picked. */
+    private View sectionChips(Page page, List<String> titles) {
+        if (page.sections == null) {
+            android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
+            frame.setPadding(MeeTuneAdapter.dp(this, 14), MeeTuneAdapter.dp(this, 4), MeeTuneAdapter.dp(this, 14),
+                    MeeTuneAdapter.dp(this, 8));
+            frame.setClipToPadding(false);
+            com.newtube.mobile.ui.common.GlassChipTrack chips = new com.newtube.mobile.ui.common.GlassChipTrack(this);
+            chips.setGlassSource(null); // over the blurred cover, as the watch page's Up next chips
+            chips.setChips(titles);
+            chips.setSelected(page.section);
+            chips.setOnPicked(index -> {
+                if (index == page.section || current() != page) return;
+                Haptics.click(chips);
+                page.section = index;
+                mAdapter.setTail(display(page));
+            });
+            frame.addView(chips, new android.widget.FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, MeeTuneAdapter.dp(this, 44)));
+            page.sections = frame;
+        }
+        return page.sections;
+    }
+
     private static boolean has(@Nullable String text, String find) {
         return text != null && text.toLowerCase(java.util.Locale.ROOT).contains(find);
     }
@@ -1080,7 +1158,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
                 popup.dismiss();
                 if (page.sort == chosen) return;
                 page.sort = chosen;
-                mAdapter.setTail(shown(page));
+                mAdapter.setTail(display(page));
             });
         }
         popup.showAsDropDown(mSort, 0, MeeTuneAdapter.dp(this, 8), android.view.Gravity.END);
@@ -1094,7 +1172,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         if (page == mTabs[LIBRARY]) {
             mAdapter.setRows(shown(page)); // its first row can go too: no head to keep
         } else {
-            mAdapter.setTail(shown(page));
+            mAdapter.setTail(display(page));
         }
     }
 

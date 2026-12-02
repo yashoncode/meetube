@@ -959,6 +959,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         if (VERSION.SDK_INT >= 19) {
             mSubtitleStyles.add(new SubtitleStyle(R.string.subtitle_system));
         }
+        // MEETUBE: appended last, the list index is what's persisted
+        mSubtitleStyles.add(new SubtitleStyle(R.string.subtitle_white_glass, R.color.light_grey, R.color.subtitle_glass, EDGE_TYPE_DROP_SHADOW));
     }
 
     /**

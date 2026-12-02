@@ -42,12 +42,96 @@ public class Media3SubtitleManager implements Player.Listener, OnDataChange {
     @androidx.annotation.Nullable
     private java.util.function.Supplier<CharSequence> mSecondLine;
 
+    /**
+     * MEETUBE(glass captions): with the frosted glass style the lines go on a card over the video,
+     * not into the SubtitleView. The SubtitleView sits inside the video's GlassSource, which can't
+     * frost its own children, so the card is a sibling of {@code source} in its parent, kept on the
+     * SubtitleView's box.
+     */
+    @androidx.annotation.Nullable
+    private android.widget.TextView mGlassCard;
+    @androidx.annotation.Nullable
+    private android.widget.FrameLayout mGlassBox;
+    private boolean mGlass;
+
     public Media3SubtitleManager(SubtitleView subtitleView) {
+        this(subtitleView, null);
+    }
+
+    public Media3SubtitleManager(SubtitleView subtitleView,
+                                 @androidx.annotation.Nullable com.newtube.mobile.ui.common.GlassSource source) {
         mContext = subtitleView.getContext();
         mSubtitleView = subtitleView;
         mPlayerData = PlayerData.instance(mContext);
+        if (source != null && source.getParent() instanceof android.view.ViewGroup) {
+            addGlassCard((android.view.ViewGroup) source.getParent(), source);
+        }
         mPlayerData.setOnChange(this);
         configureSubtitleView();
+    }
+
+    private static final String GLASS_TAG = "meetube_caption_glass";
+
+    private void addGlassCard(android.view.ViewGroup parent, com.newtube.mobile.ui.common.GlassSource source) {
+        View old = parent.findViewWithTag(GLASS_TAG); // a previous player's card
+        if (old != null) {
+            parent.removeView(old);
+        }
+        float density = mContext.getResources().getDisplayMetrics().density;
+        mGlassBox = new android.widget.FrameLayout(mContext);
+        mGlassBox.setTag(GLASS_TAG);
+        mGlassBox.setVisibility(View.GONE);
+        mGlassBox.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        mGlassCard = new android.widget.TextView(mContext);
+        mGlassCard.setGravity(android.view.Gravity.CENTER);
+        mGlassCard.setIncludeFontPadding(false);
+        mGlassCard.setLineSpacing(0, 1.1f);
+        int padH = Math.round(12 * density);
+        int padV = Math.round(6 * density);
+        mGlassCard.setPadding(padH, padV, padH, padV);
+        com.newtube.mobile.ui.common.GlassDrawable.applyCard(mGlassCard, source,
+                ContextCompat.getColor(mContext, R.color.subtitle_glass), 12 * density);
+        mGlassBox.addView(mGlassCard, new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL));
+        // just above the video, under the controls
+        parent.addView(mGlassBox, parent.indexOfChild(source) + 1,
+                new android.view.ViewGroup.LayoutParams(0, 0));
+        mSubtitleView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> fitGlassBox());
+    }
+
+    /** Keeps the card's box on the SubtitleView's (the video's, letterboxing included). */
+    private void fitGlassBox() {
+        if (mGlassBox == null || mGlassCard == null || !(mGlassBox.getParent() instanceof View)) {
+            return;
+        }
+        int w = mSubtitleView.getWidth();
+        int h = mSubtitleView.getHeight();
+        int[] sub = new int[2];
+        int[] box = new int[2];
+        mSubtitleView.getLocationInWindow(sub);
+        ((View) mGlassBox.getParent()).getLocationInWindow(box);
+        mGlassBox.setTranslationX(sub[0] - box[0]);
+        mGlassBox.setTranslationY(sub[1] - box[1]);
+        android.view.ViewGroup.LayoutParams lp = mGlassBox.getLayoutParams();
+        if (lp.width != w || lp.height != h) {
+            lp.width = w;
+            lp.height = h;
+            mGlassBox.setLayoutParams(lp);
+        }
+        // media3's own sizing: fractions of the box height
+        android.widget.FrameLayout.LayoutParams card = (android.widget.FrameLayout.LayoutParams) mGlassCard.getLayoutParams();
+        int bottom = Math.round(h * mPlayerData.getSubtitlePosition());
+        int maxWidth = Math.round(w * 0.9f);
+        if (card.bottomMargin != bottom || mGlassCard.getMaxWidth() != maxWidth) {
+            card.bottomMargin = bottom;
+            mGlassCard.setLayoutParams(card);
+            mGlassCard.setMaxWidth(maxWidth);
+        }
+        float size = h * SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * mPlayerData.getSubtitleScale();
+        if (size > 0 && mGlassCard.getTextSize() != size) {
+            mGlassCard.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
+        }
     }
 
     @Override
@@ -58,7 +142,30 @@ public class Media3SubtitleManager implements Player.Listener, OnDataChange {
     @Override
     public void onCues(CueGroup cueGroup) {
         if (mSubtitleView != null) {
-            mSubtitleView.setCues(forceCenterAlignment(cueGroup.cues));
+            List<Cue> cues = forceCenterAlignment(cueGroup.cues);
+            if (mGlass && mGlassCard != null) {
+                CharSequence text = null;
+                for (Cue cue : cues) {
+                    if (cue.text != null) {
+                        text = cue.text;
+                    }
+                }
+                mSubtitleView.setCues(java.util.Collections.emptyList());
+                mGlassCard.setText(text);
+                showGlass(!TextUtils.isEmpty(text));
+            } else {
+                mSubtitleView.setCues(cues);
+            }
+        }
+    }
+
+    private void showGlass(boolean show) {
+        if (mGlassBox != null) {
+            boolean visible = show && mGlass && mSubtitleView.getVisibility() == View.VISIBLE;
+            if (visible) {
+                fitGlassBox();
+            }
+            mGlassBox.setVisibility(visible ? View.VISIBLE : View.GONE);
         }
     }
 
@@ -69,6 +176,7 @@ public class Media3SubtitleManager implements Player.Listener, OnDataChange {
     public void show(boolean show) {
         if (mSubtitleView != null) {
             mSubtitleView.setVisibility(show ? View.VISIBLE : View.GONE);
+            showGlass(show && mGlassCard != null && !TextUtils.isEmpty(mGlassCard.getText()));
         }
     }
 
@@ -165,6 +273,18 @@ public class Media3SubtitleManager implements Player.Listener, OnDataChange {
             }
 
             mSubtitleView.setBottomPaddingFraction(mPlayerData.getSubtitlePosition());
+
+            boolean glass = mGlassCard != null && !subtitleStyle.isSystem()
+                    && subtitleStyle.backgroundColorResId == R.color.subtitle_glass;
+            if (glass != mGlass) {
+                mGlass = glass;
+                mGlassCard.setText(null);
+                showGlass(false); // the next cue lands on the right view
+            }
+            if (glass) {
+                mGlassCard.setTextColor(ContextCompat.getColor(mContext, subtitleStyle.subsColorResId));
+                fitGlassBox();
+            }
         }
     }
 

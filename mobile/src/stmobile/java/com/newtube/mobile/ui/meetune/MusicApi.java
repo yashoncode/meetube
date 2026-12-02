@@ -613,6 +613,13 @@ final class MusicApi {
         if (list != null) {
             Shelf shelf = new Shelf();
             shelf.title = text(list.opt("title"));
+            // an artist's Top songs: 5 of them, the rest behind its Show all (or its title's link)
+            JSONObject more = obj(list, "bottomEndpoint", "browseEndpoint");
+            if (more == null) more = obj(firstRunEndpoint(list.opt("title")), "browseEndpoint");
+            if (more != null) {
+                shelf.moreBrowseId = more.optString("browseId", null);
+                shelf.moreParams = more.optString("params", null);
+            }
             items(list.optJSONArray("contents"), shelf);
             add(out, shelf);
             return;

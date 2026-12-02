@@ -39,7 +39,7 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
  * source the main player would (same transports and media cache), and plays it capped to 480p.
  * Muted by default; captions off by default, drawn by the caller from {@link Callback#onCues}.
  *
- * <p>ponytail: a failure (a 403, SABR-only, a live stream) just leaves the thumbnail; nothing
+ * <p>ponytail: a failure (a 403, SABR-only, a past stream's replay) just leaves the thumbnail; nothing
  * retries the same link.
  */
 public final class HomePreviewPlayer {
@@ -68,6 +68,8 @@ public final class HomePreviewPlayer {
     @Nullable private DefaultTrackSelector mSelector;
     @Nullable private Disposable mFetch;
     @Nullable private String mVideoId;
+    /** The video whose 403 was already recovered once: a second one leaves the thumbnail. */
+    @Nullable private String mRetried;
     private int mGeneration;
     private boolean mMuted = true;
     private boolean mCaptions;
@@ -99,7 +101,9 @@ public final class HomePreviewPlayer {
         if (generation != mGeneration) {
             return;
         }
-        if (info == null || info.isUnplayable() || info.isLive() || info.isLiveContent()) {
+        // a live stream plays at its live edge over HLS; a past stream's replay is still left out
+        boolean live = info != null && info.isLive() && info.getHlsManifestUrl() != null;
+        if (info == null || info.isUnplayable() || (!live && (info.isLive() || info.isLiveContent()))) {
             fail(generation, null);
             return;
         }
@@ -110,7 +114,8 @@ public final class HomePreviewPlayer {
         BUILD.execute(() -> {
             MediaSource source = null;
             try {
-                source = SabrSourcePreference.isPreferred(mContext) ? null : factory.fromDashFormatInfo(info);
+                source = live ? factory.fromHlsPlaylist(info.getHlsManifestUrl())
+                        : SabrSourcePreference.isPreferred(mContext) ? null : factory.fromDashFormatInfo(info);
             } catch (Throwable e) { // never kill the build thread
                 NetPath.log("home-preview build failed: " + e);
             }
@@ -162,7 +167,7 @@ public final class HomePreviewPlayer {
 
     /** Milliseconds left, or -1 until the duration is known. */
     public long remainingMs() {
-        return mPlayer == null || mPlayer.getDuration() == C.TIME_UNSET
+        return mPlayer == null || mPlayer.getDuration() == C.TIME_UNSET || mPlayer.isCurrentMediaItemLive()
                 ? -1 : Math.max(0, mPlayer.getDuration() - mPlayer.getCurrentPosition());
     }
 
@@ -173,7 +178,7 @@ public final class HomePreviewPlayer {
 
     /** 0..1 of the video played so far. */
     public float progress() {
-        if (mPlayer == null || mPlayer.getDuration() <= 0) {
+        if (mPlayer == null || mPlayer.getDuration() <= 0 || mPlayer.isCurrentMediaItemLive()) {
             return 0f;
         }
         return Math.min(1f, (float) mPlayer.getCurrentPosition() / mPlayer.getDuration());
@@ -181,7 +186,7 @@ public final class HomePreviewPlayer {
 
     /** Jumps to {@code fraction} (0..1) of the video. */
     public void seekTo(float fraction) {
-        if (mPlayer != null && mPlayer.getDuration() > 0) {
+        if (mPlayer != null && mPlayer.getDuration() > 0 && !mPlayer.isCurrentMediaItemLive()) {
             mPlayer.seekTo((long) (mPlayer.getDuration() * fraction));
         }
     }
@@ -287,6 +292,23 @@ public final class HomePreviewPlayer {
                 @Override
                 public void onPlayerError(@NonNull PlaybackException error) {
                     NetPath.log("home-preview error video=" + mVideoId + " code=" + error.getErrorCodeName());
+                    String videoId = mVideoId;
+                    if (videoId != null && !videoId.equals(mRetried)
+                            && error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS) {
+                        // A media 403 is routine (the first /player client's links are often refused):
+                        // recover as the player's ErrorFixerController and the car do, then fresh links.
+                        mRetried = videoId;
+                        int generation = mGeneration;
+                        BUILD.execute(() -> {
+                            com.liskovsoft.youtubeapi.videoinfo.V2.VideoInfoService.instance().anchorRouteToVideo(videoId);
+                            com.liskovsoft.youtubeapi.videoinfo.V2.VideoInfoService.instance().markCurrentPlaybackRouteForbidden();
+                            com.liskovsoft.youtubeapi.service.YouTubeServiceManager.instance().applyNoPlaybackFix();
+                            mMain.post(() -> {
+                                if (generation == mGeneration) play(videoId);
+                            });
+                        });
+                        return;
+                    }
                     mVideoId = null;
                     mCallback.onEnded();
                 }

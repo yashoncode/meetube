@@ -62,7 +62,7 @@ public final class HomePreview implements HomePreviewPlayer.Callback {
 
     /** Where {@code video}'s preview is playing now, in ms; 0 when it isn't (or Continue is off). */
     long continueMs(Video video) {
-        if (mHolder == null || video == null || video.videoId == null || !continues(mContext)
+        if (mHolder == null || video == null || video.videoId == null || video.isLive || !continues(mContext)
                 || !video.videoId.equals(mPlayer.videoId()) || mTexture.getAlpha() == 0f) {
             return 0;
         }
@@ -268,7 +268,7 @@ public final class HomePreview implements HomePreviewPlayer.Callback {
             VideoCardAdapter.VideoViewHolder card = (VideoCardAdapter.VideoViewHolder) holder;
             Video video = card.video();
             // Mixes, playlists and music videos play too: their card carries the first video's id.
-            if (video == null || video.videoId == null || video.isLive || video.isUpcoming || video.isShorts
+            if (video == null || video.videoId == null || video.isUpcoming || video.isShorts
                     || visibleFraction(card) < MIN_VISIBLE) {
                 continue;
             }

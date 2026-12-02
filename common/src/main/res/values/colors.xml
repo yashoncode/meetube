@@ -22,6 +22,8 @@
     <color name="light_grey2">#7A7A7A</color>
     <color name="leanback">#0096A6</color>
     <color name="semi_transparent">#64000000</color>
+    <!-- MEETUBE: marks the frosted glass caption style; the glass tint over the video -->
+    <color name="subtitle_glass">#59000000</color>
     <color name="live_chat_bg">#90000000</color>
     <color name="live_chat_bg_pressed">#52C2DCF2</color>
     <color name="comments_bg">#303030</color>
