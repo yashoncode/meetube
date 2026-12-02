@@ -37,6 +37,7 @@ public class MobileWebSignInActivity extends MobileActivity {
     /** Intent extra: add an account next to the signed-in ones instead of starting over. */
     public static final String EXTRA_ADD = "add_account";
     private static final int MAX_SLOTS = 10;
+    private static final String TAG = "WebSignIn";
 
     private final ExecutorService mWorker = Executors.newSingleThreadExecutor();
     private WebView mWeb;
@@ -121,7 +122,11 @@ public class MobileWebSignInActivity extends MobileActivity {
                     checkSignIn(attempt, url);
                 }
                 @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                    if (request.isForMainFrame() && active(attempt)) showFailure();
+                    if (request.isForMainFrame() && active(attempt)) {
+                        android.util.Log.w(TAG, "page failed on " + request.getUrl().getHost() + ": "
+                                + error.getErrorCode() + " " + error.getDescription());
+                        showFailure();
+                    }
                 }
                 @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                     return !"https".equals(request.getUrl().getScheme());
@@ -167,17 +172,30 @@ public class MobileWebSignInActivity extends MobileActivity {
                     }
                 });
                 int[] slot = new int[1];
-                WebSession.WebAccount account = newAccount(slot);
-                if (account == null) throw new IllegalStateException();
+                WebSession.WebAccount account = null;
+                // #399: right after Google hands the session to YouTube, the first lookup can fail.
+                for (int tries = 0; account == null && tries < 3; tries++) {
+                    if (tries > 0) Thread.sleep(1500);
+                    try {
+                        account = newAccount(slot);
+                    } catch (Exception e) {
+                        if (tries == 2) throw e;
+                        android.util.Log.w(TAG, "account lookup failed, retrying: " + e);
+                    }
+                }
+                if (account == null) throw new IllegalStateException("no account");
+                WebSession.WebAccount found = account;
                 CookieManager.getInstance().flush();
                 runOnUiThread(() -> {
                     if (active(attempt)) {
-                        WebSignInState.signedIn(this, slot[0], account.name, account.photo);
+                        WebSignInState.signedIn(this, slot[0], found.name, found.photo);
                         setResult(RESULT_OK);
                         finish();
                     }
                 });
             } catch (Exception e) {
+                // WebSession messages carry no credentials.
+                android.util.Log.w(TAG, "sign-in failed: " + e);
                 runOnUiThread(() -> { if (active(attempt)) showFailure(); });
             }
         });
@@ -192,7 +210,7 @@ public class MobileWebSignInActivity extends MobileActivity {
      * session after the others. A slot past the last account answers as an earlier one, so a
      * repeated name ends the walk. Nothing new (an account already there): the current one stays.
      */
-    private WebSession.WebAccount newAccount(int[] slot) {
+    private WebSession.WebAccount newAccount(int[] slot) throws Exception {
         java.util.Set<String> known = new java.util.HashSet<>();
         for (WebSignInState.Account account : WebSignInState.accounts(this)) known.add(account.name);
         java.util.Set<String> seen = new java.util.HashSet<>();
@@ -204,8 +222,23 @@ public class MobileWebSignInActivity extends MobileActivity {
                 return account;
             }
         }
+        if (seen.isEmpty()) return unnamed(slot, known.size());
         slot[0] = WebSignInState.selectedSlot(this);
         return slot[0] < MAX_SLOTS ? WebSession.account(slot[0]) : null;
+    }
+
+    /**
+     * #399: YouTube took the session but its account menu named nobody (seen on some accounts).
+     * A menu that answers at all means the sign-in works, so the account goes in unnamed; a
+     * refused one throws, and the caller retries.
+     */
+    private WebSession.WebAccount unnamed(int[] slot, int next) throws Exception {
+        org.json.JSONObject menu = WebSession.post("account/account_menu", new org.json.JSONObject(), next);
+        java.util.List<String> keys = new java.util.ArrayList<>();
+        for (java.util.Iterator<String> it = menu.keys(); it.hasNext(); ) keys.add(it.next());
+        android.util.Log.w(TAG, "account menu without a name, keys " + keys);
+        slot[0] = next;
+        return new WebSession.WebAccount(getString(R.string.mobile_web_account_unnamed), null);
     }
 
     private boolean active(int attempt) { return !mClosed && !isFinishing() && attempt == mAttempt; }

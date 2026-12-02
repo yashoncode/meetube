@@ -25,4 +25,5 @@
     <string name="mobile_chat_send">Send message</string>
     <string name="mobile_chat_send_failed">Could not send your message. Try again.</string>
     <string name="mobile_chat_not_ready">Chat is not ready yet. Try again in a moment.</string>
+    <string name="mobile_web_account_unnamed">Google account</string>
 </resources>

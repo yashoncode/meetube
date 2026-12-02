@@ -25,4 +25,5 @@
     <string name="mobile_chat_send">Gửi tin nhắn</string>
     <string name="mobile_chat_send_failed">Không thể gửi tin nhắn. Hãy thử lại.</string>
     <string name="mobile_chat_not_ready">Trò chuyện chưa sẵn sàng. Hãy thử lại sau giây lát.</string>
+    <string name="mobile_web_account_unnamed">Tài khoản Google</string>
 </resources>
