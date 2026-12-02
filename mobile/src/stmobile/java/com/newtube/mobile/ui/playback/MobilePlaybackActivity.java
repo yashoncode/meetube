@@ -13017,7 +13017,7 @@ public class MobilePlaybackActivity extends MobileActivity
             Video video = getVideo();
             DownloadItem item = currentDownload();
             boolean offered = VideoDownloads.canDownload(video) || (video != null && video.isLocal()) || item != null;
-            mWatchDownload.setVisibility(offered ? View.VISIBLE : View.GONE);
+            mWatchDownload.setVisibility(offered && WatchLook.isShown(this, "mobile_watch_download") ? View.VISIBLE : View.GONE);
             mPlayerDownload.setVisibility(offered ? View.VISIBLE : View.GONE);
             if (!offered) {
                 return;
@@ -13084,7 +13084,8 @@ public class MobilePlaybackActivity extends MobileActivity
             return;
         }
         MusicLink.check(videoId, music -> {
-            if (music && Helpers.equals(videoId, mMusicPillVideoId) && !isDestroyed()) {
+            if (music && Helpers.equals(videoId, mMusicPillVideoId) && !isDestroyed()
+                    && WatchLook.isShown(this, "mobile_watch_music")) { // #400
                 mWatchMusic.setVisibility(View.VISIBLE);
             }
         });

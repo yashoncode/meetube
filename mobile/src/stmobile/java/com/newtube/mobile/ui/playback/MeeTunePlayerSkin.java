@@ -1328,7 +1328,6 @@ public final class MeeTunePlayerSkin {
         if (turned) {
             int gone = land ? View.GONE : View.VISIBLE;
             ((View) mRoot.findViewById(R.id.meetune_player_mode).getParent().getParent()).setVisibility(gone);
-            mRoot.findViewById(R.id.meetune_player_focus).setVisibility(gone);
             showExtras();
             mRoot.findViewById(R.id.meetune_player_format_space).setVisibility(land || mMode != NORMAL ? View.GONE : View.INVISIBLE);
             // smaller transport, so the column fits the short side
@@ -2292,21 +2291,26 @@ public final class MeeTunePlayerSkin {
     private boolean mFocus;
 
     /**
-     * Focus: the volume and the song's pill go, the controls settle lower, and the sung line over
-     * the bar grows big, as on the lyrics page but one line at a time.
-     */
-    /**
      * The volume and the song's pill: gone in Focus, the pill in landscape too, and either one for good
-     * when Customize turned it off (issue #402).
+     * when Customize turned it off (issue #402). Both off: Focus has nothing to hide, so no arrow.
      */
     private void showExtras() {
         android.content.Context context = mRoot.getContext();
-        mRoot.findViewById(R.id.meetune_player_volume_row).setVisibility(mFocus
-                || !com.newtube.mobile.ui.meetune.MeeTune.playerVolume(context) ? View.GONE : View.VISIBLE);
-        mRoot.findViewById(R.id.meetune_player_info).setVisibility(mFocus || mLand
-                || !com.newtube.mobile.ui.meetune.MeeTune.playerFormat(context) ? View.GONE : View.VISIBLE);
+        boolean volume = com.newtube.mobile.ui.meetune.MeeTune.playerVolume(context);
+        boolean format = com.newtube.mobile.ui.meetune.MeeTune.playerFormat(context);
+        if (mFocus && !volume && !format) {
+            setFocus(false); // it comes back here
+            return;
+        }
+        mRoot.findViewById(R.id.meetune_player_volume_row).setVisibility(mFocus || !volume ? View.GONE : View.VISIBLE);
+        mRoot.findViewById(R.id.meetune_player_info).setVisibility(mFocus || mLand || !format ? View.GONE : View.VISIBLE);
+        mRoot.findViewById(R.id.meetune_player_focus).setVisibility(mLand || !(volume || format) ? View.GONE : View.VISIBLE);
     }
 
+    /**
+     * Focus: the volume and the song's pill go, the controls settle lower, and the sung line over
+     * the bar grows big, as on the lyrics page but one line at a time.
+     */
     private void setFocus(boolean on) {
         if (on == mFocus) return;
         mFocus = on;
@@ -2328,7 +2332,13 @@ public final class MeeTunePlayerSkin {
         row.weight = on ? 1 : 0;
         mLineRow.setLayoutParams(row);
         float from = mLine.getTextSize();
-        mLine.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, on ? 26 : 14);
+        android.util.DisplayMetrics metrics = mRoot.getResources().getDisplayMetrics();
+        float size = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, on ? 26 : 14, metrics);
+        if (on) { // three lines in the room left: with the volume or the pill off for good it is less (#402)
+            float small = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 14, metrics);
+            size = Math.max(small, Math.min(size, lineRoom() / (3f * mLine.getLineHeight() / from)));
+        }
+        mLine.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
         mLine.setMaxLines(on ? 3 : 2);
         // The new size lays out at once; the words grow (or shrink) into it.
         float scale = from / mLine.getTextSize();
@@ -2338,6 +2348,18 @@ public final class MeeTunePlayerSkin {
                 android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, scale, 1f),
                 android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, scale, 1f))
                 .setDuration(360).start();
+    }
+
+    /** The sung line's room in Focus: the column's pinned height less every child still shown (old layout). */
+    private int lineRoom() {
+        int room = mControlsColumn.getHeight() - mControlsColumn.getPaddingTop() - mControlsColumn.getPaddingBottom();
+        for (int i = 0; i < ((ViewGroup) mControlsColumn).getChildCount(); i++) {
+            View child = ((ViewGroup) mControlsColumn).getChildAt(i);
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) child.getLayoutParams();
+            if (child == mLineRow) room -= params.topMargin + params.bottomMargin;
+            else if (child.getVisibility() != View.GONE) room -= child.getHeight() + params.topMargin + params.bottomMargin;
+        }
+        return room;
     }
 
     /**

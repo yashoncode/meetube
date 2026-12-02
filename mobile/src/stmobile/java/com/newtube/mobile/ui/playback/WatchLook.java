@@ -74,7 +74,7 @@ public final class WatchLook {
         prefs(context).edit().putString(key, android.text.TextUtils.join(",", order)).apply();
     }
 
-    /** Moves the row's buttons into the saved order; the first keeps the row's lead-in margin. */
+    /** Moves the row's buttons into the saved order and hides the hidden ones; the first keeps the row's lead-in margin. */
     static void arrangeWatchButtons(android.app.Activity activity) {
         android.view.View save = activity.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.mobile_watch_save);
         if (save == null || !(save.getParent() instanceof android.view.ViewGroup)) return;
@@ -85,7 +85,15 @@ public final class WatchLook {
             while (v != null && v.getParent() != row) {
                 v = v.getParent() instanceof android.view.View ? (android.view.View) v.getParent() : null;
             }
-            if (v != null && !chips.contains(v)) chips.add(v);
+            if (v != null && !chips.contains(v)) {
+                chips.add(v);
+                // #400: a button hidden in Settings > Player buttons. Music and Download come and go
+                // with the video, so their own code checks isShown too.
+                if (!isShown(activity, name)) v.setVisibility(android.view.View.GONE);
+                else if (!"mobile_watch_music".equals(name) && !"mobile_watch_download".equals(name)) {
+                    v.setVisibility(android.view.View.VISIBLE);
+                }
+            }
         }
         if (chips.size() < 2) return;
         int first = margin(row.getChildAt(0)), rest = margin(row.getChildAt(1));
