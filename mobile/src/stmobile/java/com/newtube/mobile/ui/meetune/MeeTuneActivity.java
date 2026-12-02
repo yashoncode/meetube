@@ -629,9 +629,11 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     private List<MusicApi.Shelf> library() throws Exception {
         List<MusicApi.Shelf> shelves = new ArrayList<>();
         boolean account = MusicApi.signedIn(this);
+        if (!account && !MeeTune.noAccount(this)) android.util.Log.w("MeeTune", "library: no YouTube web session, account playlists left out");
         try {
             if (account) shelves = MusicApi.browse(this, "FEmusic_library_landing", null);
         } catch (Exception e) { // a weak spot: the cards on this phone still show, Cached songs among them
+            android.util.Log.w("MeeTune", "library landing failed: " + e);
             shelves = new ArrayList<>();
         }
         MusicApi.Shelf phone = MeeTuneLibrary.shelf(this); // no account needed

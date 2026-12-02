@@ -223,8 +223,8 @@ public final class MeeTuneCanvas {
             Clip clip = null;
             try {
                 clip = lookup(app, id, title, artist, album, durationMs);
-            } catch (Exception ignored) {
-                // offline or a source hiccup: the still cover, and the next play asks again
+            } catch (Exception e) { // offline or a source hiccup: the still cover, and the next play asks again
+                android.util.Log.w("MeeTuneCanvas", "lookup failed: " + e);
             }
             Clip found = clip;
             new Handler(Looper.getMainLooper()).post(() -> done.accept(found));

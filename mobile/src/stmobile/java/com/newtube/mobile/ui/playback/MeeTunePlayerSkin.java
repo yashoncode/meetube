@@ -789,6 +789,9 @@ public final class MeeTunePlayerSkin {
         }));
     }
 
+    /** The canvas was asked for before the song had a name (a music.youtube.com link): no lookup could match it. */
+    private boolean mCanvasNoName;
+
     /** A music-video loop shows now (not a cover, not Spotify's canvas). */
     boolean canvasIsLoop() {
         return mCanvasClip != null && mCanvasClip.endMs > 0;
@@ -797,6 +800,7 @@ public final class MeeTunePlayerSkin {
     /** The song's canvas asked for again (a new song, or the menu's Canvas changed what it shows). */
     void reloadCanvas(Video video) {
         stopCanvas();
+        mCanvasNoName = video.getTitle() == null;
         String canvasFor = video.videoId;
         com.newtube.mobile.ui.meetune.MeeTuneCanvas.find(mRoot.getContext(), video, clip -> {
             // A live station is no album song: a matched album's moving cover was cropped over its own
@@ -1539,6 +1543,10 @@ public final class MeeTunePlayerSkin {
             dropVideo(); // Hide video song on a song that is itself the video: its cover and canvas again
             reloadCanvas(video);
             swapFormat();
+        }
+        if (mCanvasNoName && video.videoId != null && video.videoId.equals(mVideoId) && !mVideoSong
+                && video.getTitle() != null) {
+            reloadCanvas(video); // the name came in after the song started: ask with it
         }
         if (video.videoId != null && !video.videoId.equals(mVideoId)) {
             mVideoId = video.videoId;

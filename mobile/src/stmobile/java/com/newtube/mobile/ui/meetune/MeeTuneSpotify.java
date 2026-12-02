@@ -196,22 +196,34 @@ public final class MeeTuneSpotify {
         if (!signedIn()) return null;
         try {
             String token = token(context);
-            if (token == null) return null;
+            if (token == null) {
+                android.util.Log.w("MeeTuneSpotify", "canvas: no token from the web player");
+                return null;
+            }
             JSONObject search = query(token, "searchDesktop", code(context, "searchDesktop", SEARCH), new JSONObject()
                     .put("searchTerm", title + " " + artist).put("offset", 0).put("limit", 10)
                     .put("numberOfTopResults", 5).put("includeAudiobooks", false)
                     .put("includeArtistHasConcertsField", false).put("includePreReleases", false)
                     .put("includeLocalConcertsField", false).put("includeAuthors", false));
             String uri = pick(search, title, artist, durationMs);
-            if (uri == null) return null;
+            if (uri == null) {
+                android.util.Log.w("MeeTuneSpotify", "canvas: no matching track for " + title + " / " + artist);
+                return null;
+            }
             JSONObject canvas = query(token, "canvas", code(context, "canvas", CANVAS), new JSONObject().put("trackUri", uri));
             JSONObject c = canvas.optJSONObject("trackUnion") != null ? canvas.optJSONObject("trackUnion").optJSONObject("canvas") : null;
-            if (c == null || !c.optString("type").startsWith("VIDEO")) return null;
+            if (c == null || !c.optString("type").startsWith("VIDEO")) {
+                android.util.Log.w("MeeTuneSpotify", "canvas: none for " + uri + (c != null ? " type=" + c.optString("type") : ""));
+                return null;
+            }
             String url = c.optString("url");
             android.net.Uri u = android.net.Uri.parse(url);
             String host = u.getHost() != null ? u.getHost().toLowerCase(java.util.Locale.ROOT) : "";
-            return "https".equals(u.getScheme()) && (host.endsWith(".scdn.co") || host.endsWith(".spotifycdn.com")) ? url : null;
+            if ("https".equals(u.getScheme()) && (host.endsWith(".scdn.co") || host.endsWith(".spotifycdn.com"))) return url;
+            android.util.Log.w("MeeTuneSpotify", "canvas: refused host " + host);
+            return null;
         } catch (Exception e) {
+            android.util.Log.w("MeeTuneSpotify", "canvas failed: " + e);
             return null;
         }
     }
@@ -397,7 +409,10 @@ public final class MeeTuneSpotify {
                 }
             }
             if (!response.isSuccessful() || response.body() == null) throw new java.io.IOException("Spotify HTTP " + response.code());
-            JSONObject data = new JSONObject(response.body().string()).optJSONObject("data");
+            JSONObject answer = new JSONObject(response.body().string());
+            JSONObject data = answer.optJSONObject("data");
+            JSONArray errors = answer.optJSONArray("errors"); // a retired code still answers 200, with errors and no data
+            if (data == null && errors != null) throw new java.io.IOException("Spotify " + operation + ": " + errors);
             return data != null ? data : new JSONObject();
         }
     }
