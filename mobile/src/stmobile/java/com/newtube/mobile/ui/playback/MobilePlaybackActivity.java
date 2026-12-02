@@ -2268,6 +2268,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // exactly that gap with one dense line per load event.
         // NEWTUBE(quality-start): video rung switches, every build (a user's diagnostic log too).
         mPlayer.addAnalyticsListener(new com.newtube.mobile.player.VideoRungLog());
+        mPlayer.addAnalyticsListener(mDropWatch); // MEETUBE(issue #396)
         if (BuildConfig.DEBUG) {
             mPlayer.addAnalyticsListener(new androidx.media3.exoplayer.util.EventLogger());
             mPlayer.addAnalyticsListener(new NetPathLoadListener(this));
@@ -2547,6 +2548,10 @@ public class MobilePlaybackActivity extends MobileActivity
         if (!isPlayerSheetShown()) {
             setControlsGlassLive(true); // a picker screen that a sheet handed over to is gone
         }
+        // MEETUBE(issue #396): which switch left the buttons unfrosted, for a diagnostic log
+        NetPath.log("glass resume frost=" + com.newtube.mobile.ui.common.Glass.isPlayerFrost(this)
+                + " lite=" + com.newtube.mobile.ui.common.BatterySaver.lite() + " sheet=" + isPlayerSheetShown()
+                + " surfaceView=" + mHdrOutput + " highFpsTexture=" + mHighFpsOnTexture);
         // In the foreground again: auto-PiP behaves normally from here on.
         mSuppressAutoPip = false;
         mDismissDragActive = false;
@@ -7041,6 +7046,7 @@ public class MobilePlaybackActivity extends MobileActivity
     private boolean mHdrTrack;
     /** The codec draws into {@link #mHdrSurface}. */
     private boolean mHdrOutput;
+    private static boolean sFrostOffShown;
     /** Switched output, waiting for its first frame to retire the old one. */
     private boolean mHdrSwapPending;
 
@@ -7065,6 +7071,11 @@ public class MobilePlaybackActivity extends MobileActivity
             }
             mHdrSurface.setVisibility(View.VISIBLE);
             setVideoGlassSampling(false);
+            // MEETUBE(issue #396): the frost can't read a SurfaceView, so say why the buttons went clear. Once a run.
+            if (!sFrostOffShown && com.newtube.mobile.ui.common.Glass.isPlayerFrost(this)) {
+                sFrostOffShown = true;
+                com.newtube.mobile.ui.common.MobileSnackbar.show(this, getString(R.string.mobile_frost_off_toast));
+            }
             mPlayer.setVideoSurfaceView(mHdrSurface);
         } else if (mPlayer != null && mSessionSurface != null) {
             // A morph (the swipe down) moves the box from its first pixel, and the texture holds an
@@ -7139,17 +7150,55 @@ public class MobilePlaybackActivity extends MobileActivity
      * 60/s: texture frames wait on the UI thread's composition, and only a SurfaceView gets
      * media3's Surface#setFrameRate hint, which locks a 120 Hz panel to an even cadence.
      */
-    private static boolean isSurfaceViewTrack(androidx.media3.common.Tracks tracks) {
+    private static final String KEY_HIGH_FPS_TEXTURE_SLOW = "high_fps_texture_slow";
+
+    /**
+     * MEETUBE(issue #396): with Frosted buttons, high frame rate stays on the texture the frost can
+     * read, unless this phone already dropped frames there (#259's stutter; see mDropWatch). A vivo
+     * V2404 (7 Gen 3) played 1440p60 there with 2 dropped frames in 20 s, frosted.
+     */
+    private boolean frostsHighFps() {
+        return com.newtube.mobile.ui.common.Glass.isPlayerFrost(this)
+                && !getSharedPreferences("meetube_player", MODE_PRIVATE).getBoolean(KEY_HIGH_FPS_TEXTURE_SLOW, false);
+    }
+
+    /** A high frame rate video on the texture: true. Too many dropped frames there and it moves to the SurfaceView for good. */
+    private boolean mHighFpsOnTexture;
+
+    private final androidx.media3.exoplayer.analytics.AnalyticsListener mDropWatch =
+            new androidx.media3.exoplayer.analytics.AnalyticsListener() {
+        @Override
+        public void onDroppedVideoFrames(@NonNull EventTime eventTime, int droppedFrames, long elapsedMs) {
+            // ponytail: dropped frames only; a texture that paces frames late without dropping any goes unseen.
+            if (!mHighFpsOnTexture || droppedFrames < 10 || droppedFrames * 1000L < elapsedMs) {
+                return; // fewer than one a second: a seek or a hiccup, not a phone that can't keep up
+            }
+            getSharedPreferences("meetube_player", MODE_PRIVATE).edit().putBoolean(KEY_HIGH_FPS_TEXTURE_SLOW, true).apply();
+            NetPath.log("high-fps texture slow dropped=" + droppedFrames + " in " + elapsedMs + "ms -> surfaceview");
+            mHighFpsOnTexture = false;
+            mHdrTrack = true;
+            updateHdrOutput();
+        }
+    };
+
+    private boolean isSurfaceViewTrack(androidx.media3.common.Tracks tracks) {
+        mHighFpsOnTexture = false;
         for (androidx.media3.common.Tracks.Group group : tracks.getGroups()) {
             if (group.getType() != androidx.media3.common.C.TRACK_TYPE_VIDEO) {
                 continue;
             }
             for (int i = 0; i < group.length; i++) {
                 androidx.media3.common.Format format = group.getTrackFormat(i);
-                if (group.isTrackSelected(i) && (format.frameRate > 30.5f
-                        || com.liskovsoft.smartyoutubetv2.common.exoplayer.selector
-                        .TrackSelectorUtil.isHdrFormat(format.id, format.codecs))) {
+                if (!group.isTrackSelected(i)) {
+                    continue;
+                }
+                if (com.liskovsoft.smartyoutubetv2.common.exoplayer.selector
+                        .TrackSelectorUtil.isHdrFormat(format.id, format.codecs)) {
                     return true;
+                }
+                if (format.frameRate > 30.5f) {
+                    mHighFpsOnTexture = frostsHighFps();
+                    return !mHighFpsOnTexture;
                 }
             }
         }
