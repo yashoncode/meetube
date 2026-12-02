@@ -87,8 +87,10 @@ public final class GlassNavBar {
         syncLabels();
     }
 
-    /** Settings > Tabs' tab names, as on MeeTube's bar; call from onResume. */
+    /** Settings > Tabs' tab names and Customization's nav bar style, as on MeeTube's bar; call from onResume. */
     public void syncLabels() {
+        mPill = null; // re-read after the style puts its own
+        NavStyle.apply(mBar, mNav);
         mNav.setLabelVisibilityMode(com.newtube.mobile.ui.browse.NavTabs.showLabels(mActivity)
                 ? BottomNavigationView.LABEL_VISIBILITY_LABELED : BottomNavigationView.LABEL_VISIBILITY_UNLABELED);
     }

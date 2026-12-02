@@ -326,6 +326,11 @@
     <string name="mobile_settings_high_refresh_summary">Giữ ứng dụng chạy ở %1$d Hz để chuyển động mượt nhất. Tốn pin hơn; Android có thể hạ xuống khi máy nóng hoặc bật tiết kiệm pin</string>
     <!-- MEETUBE(nav lens, issue #46) -->
     <string name="mobile_settings_tab_motion">Hiệu ứng chuyển thẻ</string>
+    <string name="mobile_settings_nav_lens">Thấu kính chọn thẻ</string>
+    <string name="mobile_settings_nav_lens_size">Kích thước thấu kính</string>
+    <string name="mobile_settings_nav_lens_zoom">Độ phóng đại của thấu kính</string>
+    <string name="mobile_settings_nav_lens_refraction">Độ khúc xạ của thấu kính</string>
+    <string name="mobile_settings_nav_lens_frost">Độ mờ của thấu kính</string>
     <string name="mobile_settings_tab_motion_summary">Thấu kính thủy tinh trượt sang thẻ được chọn và thanh công cụ rung nhẹ. Mặc định tắt trên máy yếu</string>
     <!-- MEETUBE(bar reset) -->
     <string name="mobile_settings_tabs_reset">Đặt lại thanh về mặc định</string>
@@ -510,11 +515,11 @@
     <string name="mobile_settings_customize_theme">Giao diện và màu sắc</string>
     <string name="mobile_settings_customize_theme_summary">Chế độ OG, giao diện, màu nhấn, biểu tượng ứng dụng, kích thước</string>
     <string name="mobile_settings_customize_lists">Trang chủ và danh sách video</string>
-    <string name="mobile_settings_customize_lists_summary">Bố cục Trang chủ, dạng thẻ hoặc danh sách, ảnh thu nhỏ</string>
+    <string name="mobile_settings_customize_lists_summary">Bố cục Trang chủ, dạng thẻ hoặc danh sách, ảnh thu nhỏ, menu video</string>
     <string name="mobile_settings_customize_player">Trang xem và trình phát</string>
     <string name="mobile_settings_customize_player_summary">Kiểu trang xem, nút trình phát, thanh tua, trình phát thu nhỏ</string>
-    <string name="mobile_settings_customize_bars">Thẻ và thanh điều hướng</string>
-    <string name="mobile_settings_customize_bars_summary">Thẻ thanh dưới, thanh trên, nút Tìm kiếm, menu video</string>
+    <string name="mobile_settings_customize_bars">Thanh trên</string>
+    <string name="mobile_settings_customize_bars_summary">Chip, tên ứng dụng, luôn hiện</string>
     <string name="mobile_settings_video_layout_all">Bố cục video trên tất cả các trang</string>
     <string name="mobile_settings_video_layout_follow">Giống như tất cả các trang</string>
     <string name="mobile_settings_video_layout_home">Trang chủ</string>

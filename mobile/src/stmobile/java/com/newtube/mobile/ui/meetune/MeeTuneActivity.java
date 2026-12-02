@@ -124,6 +124,8 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         registerBackHandler(this::back);
 
         mList = findViewById(R.id.meetune_list);
+        // MEETUBE(edge haptics): its settings pages tick at their ends, as MeeTube's do.
+        com.newtube.mobile.ui.common.BounceOverscroll.edgeHaptics(mList, () -> current().settings != 0);
         mProgress = findViewById(R.id.meetune_progress);
         mMessage = findViewById(R.id.meetune_message);
         mMessageText = findViewById(R.id.meetune_message_text);
@@ -1857,6 +1859,10 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         placeMiniCard();
         syncMini();
         mNavBar.syncLabels(); // MeeTube's Settings > Tabs may have changed while away
+        // MEETUBE(nav style): the mini player and the circles the bar folds into wear the bar's style.
+        for (int id : new int[] {R.id.meetune_mini, R.id.meetune_mini_tab, R.id.meetune_mini_search}) {
+            com.newtube.mobile.ui.common.NavStyle.applyGlass(findViewById(id));
+        }
         showAvatar(); // signed in or switched on MeeTube's You page meanwhile
         String account = accountKey();
         if (!account.equals(mAccount)) { // switched in MeeTune's settings (or MeeTube's) meanwhile

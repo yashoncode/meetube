@@ -235,6 +235,11 @@
     <string name="mobile_settings_high_refresh_summary">Частота приложения — %1$d Гц для плавной анимации. Расход заряда выше; Android может снизить её при перегреве или энергосбережении.</string>
     <!-- MEETUBE(nav lens, issue #46) -->
     <string name="mobile_settings_tab_motion">Анимация переключения вкладок</string>
+    <string name="mobile_settings_nav_lens">Линза выделения</string>
+    <string name="mobile_settings_nav_lens_size">Размер линзы</string>
+    <string name="mobile_settings_nav_lens_zoom">Увеличение линзы</string>
+    <string name="mobile_settings_nav_lens_refraction">Преломление линзы</string>
+    <string name="mobile_settings_nav_lens_frost">Матовость линзы</string>
     <string name="mobile_settings_tab_motion_summary">Стеклянный блик скользит к вкладке, панель покачивается. На медленных телефонах выключено по умолчанию.</string>
     <!-- MEETUBE(bar reset) -->
     <string name="mobile_settings_tabs_reset">Сбросить панель к настройкам по умолчанию</string>
@@ -677,11 +682,11 @@
     <string name="mobile_settings_customize_theme">Тема и цвета</string>
     <string name="mobile_settings_customize_theme_summary">Режим OG, тема, акцентный цвет, значок приложения и размер</string>
     <string name="mobile_settings_customize_lists">Главная и списки видео</string>
-    <string name="mobile_settings_customize_lists_summary">Макет главной страницы, карточки или список на каждой странице, миниатюры</string>
+    <string name="mobile_settings_customize_lists_summary">Макет главной страницы, карточки или список на каждой странице, миниатюры, меню видео</string>
     <string name="mobile_settings_customize_player">Страница просмотра и плеер</string>
     <string name="mobile_settings_customize_player_summary">Стиль страницы просмотра, кнопки плеера, шкала перемотки и мини-плеер</string>
-    <string name="mobile_settings_customize_bars">Вкладки и панели</string>
-    <string name="mobile_settings_customize_bars_summary">Нижние вкладки, верхняя панель, кнопка поиска и меню видео</string>
+    <string name="mobile_settings_customize_bars">Верхняя панель</string>
+    <string name="mobile_settings_customize_bars_summary">Чипы, название приложения, постоянный показ</string>
     <string name="mobile_settings_video_layout_all">Все страницы</string>
     <string name="mobile_settings_video_layout_follow">Как для всех страниц</string>
     <string name="mobile_settings_video_layout_home">Главная</string>

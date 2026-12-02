@@ -100,6 +100,7 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
         mList.setAdapter(mAdapter);
         // Rows are rebound in place when a value changes: no cross-fade on every tap.
         mList.setItemAnimator(null);
+        com.newtube.mobile.ui.common.BounceOverscroll.edgeHaptics(mList, () -> true); // MEETUBE(edge haptics)
         // The rows go in before the first layout: the list's saved position (coming back from a
         // page opened over this one, or after a recreation) is dropped by a layout with no items.
         rebuild();

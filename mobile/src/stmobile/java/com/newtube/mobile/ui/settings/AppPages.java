@@ -30,6 +30,7 @@ import com.newtube.mobile.ui.common.AppIcon;
 import com.newtube.mobile.ui.common.CountStyle;
 import com.newtube.mobile.ui.common.Loader;
 import com.newtube.mobile.ui.common.MobileSnackbar;
+import com.newtube.mobile.ui.common.NavStyle;
 import com.newtube.mobile.ui.common.RefreshFeedback;
 import com.newtube.mobile.ui.common.ThemeMode;
 import com.newtube.mobile.ui.common.WatchedBar;
@@ -40,6 +41,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 
 /**
@@ -112,6 +114,8 @@ final class AppPages {
                 () -> context.getString(R.string.mobile_settings_customize_lists_summary), SettingsPages.CUSTOMIZE_LISTS));
         rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_customize_player),
                 () -> context.getString(R.string.mobile_settings_customize_player_summary), SettingsPages.CUSTOMIZE_PLAYER));
+        rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_customize_nav),
+                () -> context.getString(R.string.mobile_settings_customize_nav_summary), SettingsPages.CUSTOMIZE_NAV));
         rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_customize_bars),
                 () -> context.getString(R.string.mobile_settings_customize_bars_summary), SettingsPages.CUSTOMIZE_BARS));
         rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_customize_effects),
@@ -311,6 +315,175 @@ final class AppPages {
         });
     }
 
+    /**
+     * MEETUBE(nav style): the bar's style, size and spacing over a live preview of it; a tap on the
+     * preview's tabs plays the style's switch. MeeTune's bar takes the same settings.
+     */
+    private static SettingsRow navStyle(Context context) {
+        String title = context.getString(R.string.mobile_settings_nav_style);
+        return SettingsRow.custom(title, (parent, page) -> {
+            Context ui = parent.getContext();
+            float dp = ui.getResources().getDisplayMetrics().density;
+            android.widget.LinearLayout root = Tiles.column(ui);
+            android.widget.TextView summary = Tiles.heading(root, title);
+            summary.setText(R.string.mobile_settings_nav_style_summary);
+            summary.setVisibility(android.view.View.VISIBLE);
+
+            NavStyle.Preview preview = new NavStyle.Preview(ui);
+            android.widget.LinearLayout.LayoutParams previewParams = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            previewParams.topMargin = Math.round(10 * dp);
+            root.addView(preview, previewParams);
+
+            // The three styles as pills; the picked one is filled.
+            android.widget.LinearLayout styles = new android.widget.LinearLayout(ui);
+            android.widget.LinearLayout lensSection = new android.widget.LinearLayout(ui);
+            lensSection.setOrientation(android.widget.LinearLayout.VERTICAL);
+            int[] names = {R.string.mobile_settings_nav_style_meetube, R.string.mobile_settings_nav_style_glassy,
+                    R.string.mobile_settings_nav_style_jelly};
+            int[] values = {NavStyle.MEETUBE, NavStyle.GLASSY, NavStyle.JELLY};
+            android.widget.TextView[] pills = new android.widget.TextView[names.length];
+            int accent = ContextCompat.getColor(ui, R.color.mobile_color_primary);
+            int onSurface = ContextCompat.getColor(ui, R.color.mobile_color_on_surface);
+            Runnable light = () -> {
+                int picked = NavStyle.pickedStyle(context);
+                lensSection.setVisibility(picked == NavStyle.JELLY ? android.view.View.GONE : android.view.View.VISIBLE);
+                for (int i = 0; i < pills.length; i++) {
+                    boolean on = values[i] == picked;
+                    android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                    bg.setCornerRadius(999 * dp);
+                    bg.setColor(on ? accent : 0);
+                    bg.setStroke(Math.round(dp), on ? accent : (onSurface & 0x00FFFFFF) | 0x40000000);
+                    pills[i].setBackground(bg);
+                    pills[i].setTextColor(on ? 0xFFFFFFFF : onSurface);
+                    pills[i].setSelected(on);
+                }
+            };
+            for (int i = 0; i < names.length; i++) {
+                android.widget.TextView pill = new android.widget.TextView(ui);
+                pill.setText(names[i]);
+                pill.setGravity(android.view.Gravity.CENTER);
+                pill.setTextSize(13);
+                pill.setSingleLine(true);
+                pill.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                pill.setPadding(Math.round(8 * dp), 0, Math.round(8 * dp), 0);
+                android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(0, Math.round(40 * dp), 1f);
+                if (i > 0) lp.setMarginStart(Math.round(8 * dp));
+                styles.addView(pill, lp);
+                pills[i] = pill;
+            }
+            light.run();
+            android.widget.LinearLayout.LayoutParams stylesParams = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            stylesParams.topMargin = Math.round(12 * dp);
+            root.addView(styles, stylesParams);
+
+            navSlider(root, context.getString(R.string.mobile_settings_nav_size),
+                    NavStyle.SIZE_MIN, NavStyle.SIZE_MAX, NavStyle.size(context), "%d%%", value -> {
+                        NavStyle.setSize(context, value);
+                        preview.sync();
+                    });
+            navSlider(root, context.getString(R.string.mobile_settings_nav_spacing), 0,
+                    NavStyle.SPACING_MAX, NavStyle.spacing(context), "%d dp", value -> {
+                        NavStyle.setSpacing(context, value);
+                        preview.sync();
+                    });
+            IntConsumer clearShown = navSlider(root, context.getString(R.string.mobile_settings_nav_clear), 0,
+                    NavStyle.CLEAR_MAX, NavStyle.clear(context), "%d%%", value -> {
+                        NavStyle.setClear(context, value);
+                        preview.sync();
+                    });
+            IntConsumer blurShown = navSlider(root, context.getString(R.string.mobile_settings_nav_blur), 0,
+                    NavStyle.BLUR_MAX, NavStyle.blur(context), "%d dp", value -> NavStyle.setBlur(context, value));
+
+            root.addView(lensSection);
+            android.widget.TextView lensTitle = new android.widget.TextView(ui);
+            lensTitle.setText(R.string.mobile_settings_nav_lens);
+            lensTitle.setTextColor(onSurface);
+            lensTitle.setTextSize(14);
+            lensTitle.setTypeface(lensTitle.getTypeface(), android.graphics.Typeface.BOLD);
+            android.widget.LinearLayout.LayoutParams lensTitleParams = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            lensTitleParams.topMargin = Math.round(20 * dp);
+            lensSection.addView(lensTitle, lensTitleParams);
+            IntConsumer lensSizeShown = navSlider(lensSection, context.getString(R.string.mobile_settings_nav_lens_size),
+                    NavStyle.LENS_SIZE_MIN, NavStyle.LENS_SIZE_MAX, NavStyle.lensSize(context), "%d%%",
+                    value -> { NavStyle.setLensSize(context, value); preview.showLens(); });
+            IntConsumer lensZoomShown = navSlider(lensSection, context.getString(R.string.mobile_settings_nav_lens_zoom),
+                    NavStyle.LENS_ZOOM_MIN, NavStyle.LENS_ZOOM_MAX, NavStyle.lensZoom(context), "%d%%",
+                    value -> { NavStyle.setLensZoom(context, value); preview.showLens(); });
+            IntConsumer lensRefractionShown = navSlider(lensSection, context.getString(R.string.mobile_settings_nav_lens_refraction),
+                    0, NavStyle.LENS_REFRACTION_MAX, NavStyle.lensRefraction(context), "%d dp",
+                    value -> { NavStyle.setLensRefraction(context, value); preview.showLens(); });
+            IntConsumer lensFrostShown = navSlider(lensSection, context.getString(R.string.mobile_settings_nav_lens_frost),
+                    0, NavStyle.LENS_FROST_MAX, NavStyle.lensFrost(context), "%d%%",
+                    value -> { NavStyle.setLensFrost(context, value); preview.showLens(); });
+
+            for (int i = 0; i < pills.length; i++) {
+                int value = values[i];
+                pills[i].setOnClickListener(v -> {
+                    NavStyle.setStyle(context, value);
+                    light.run();
+                    preview.sync();
+                    clearShown.accept(NavStyle.clear(context));
+                    blurShown.accept(NavStyle.blur(context));
+                    lensSizeShown.accept(NavStyle.lensSize(context));
+                    lensZoomShown.accept(NavStyle.lensZoom(context));
+                    lensRefractionShown.accept(NavStyle.lensRefraction(context));
+                    lensFrostShown.accept(NavStyle.lensFrost(context));
+                });
+            }
+            return root;
+        });
+    }
+
+    /**
+     * A labelled slider from {@code min} to {@code max} under the nav bar preview, saved as it moves;
+     * returns what moves it to a new value without saving.
+     */
+    private static IntConsumer navSlider(android.widget.LinearLayout root, String label, int min, int max, int value,
+            String format, IntConsumer onChange) {
+        Context ui = root.getContext();
+        float dp = ui.getResources().getDisplayMetrics().density;
+        android.widget.TextView name = new android.widget.TextView(ui);
+        name.setTextColor(ContextCompat.getColor(ui, R.color.mobile_color_on_surface));
+        name.setTextSize(14);
+        android.widget.LinearLayout.LayoutParams nameParams = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        nameParams.topMargin = Math.round(14 * dp);
+        root.addView(name, nameParams);
+        com.newtube.mobile.ui.common.GlassSlider slider = new com.newtube.mobile.ui.common.GlassSlider(ui);
+        slider.setMax(max - min);
+        slider.setProgress(value - min);
+        slider.setContentDescription(label);
+        Runnable show = () -> name.setText(label + "  ·  " + String.format(Locale.US, format, slider.getProgress() + min));
+        show.run();
+        slider.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar s, int progress, boolean fromUser) {
+                if (fromUser) {
+                    if (progress % 5 == 0) com.newtube.mobile.ui.common.Haptics.tick(s);
+                    show.run();
+                    onChange.accept(progress + min);
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(android.widget.SeekBar s) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(android.widget.SeekBar s) {
+            }
+        });
+        root.addView(slider, new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        return v -> {
+            slider.setProgress(v - min);
+            show.run();
+        };
+    }
+
     /** Customize > Home and video lists: how Home and every list of videos is laid out. */
     static SettingsPages.Page customizeLists(Context context) {
         List<SettingsRow> rows = new ArrayList<>();
@@ -366,6 +539,8 @@ final class AppPages {
                         list -> com.newtube.mobile.ui.browse.HomeLayout.setVideoList(context, list)),
                 132, Tiles.FEED, Tiles.LIST));
         videoLayoutPerPage(context, rows); // issue #92
+        rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_video_menu),
+                () -> context.getString(R.string.mobile_settings_video_menu_summary), SettingsPages.FEEDS_MENU));
 
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_customize_lists), rows);
     }
@@ -475,10 +650,6 @@ final class AppPages {
                 context.getString(R.string.mobile_settings_fixed_top_summary),
                 () -> com.newtube.mobile.ui.common.NavHider.isFixed(context, true),
                 on -> com.newtube.mobile.ui.common.NavHider.setFixed(context, true, on)), Tiles.FX_TOP_BAR));
-        rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_fixed_nav),
-                context.getString(R.string.mobile_settings_fixed_nav_summary),
-                () -> com.newtube.mobile.ui.common.NavHider.isFixed(context, false),
-                on -> com.newtube.mobile.ui.common.NavHider.setFixed(context, false, on)), Tiles.FX_MOTION));
 
         // MEETUBE(glass segmented): Home's topic chips and the search filters.
         rows.add(Tiles.of(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_chip_style))
@@ -491,31 +662,6 @@ final class AppPages {
                 .bind(() -> com.newtube.mobile.ui.common.Glass.chipStyle(context),
                         style -> com.newtube.mobile.ui.common.Glass.setChipStyle(context, style)),
                 56, Tiles.CHIPS_SEGMENT, Tiles.CHIPS_PILLS));
-
-        // MEETUBE(nav lens): the tab switch's lens and wiggle; off by default on a low-end phone.
-        rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_tab_motion),
-                context.getString(R.string.mobile_settings_tab_motion_summary),
-                () -> com.newtube.mobile.ui.common.NavLens.enabled(context),
-                on -> com.newtube.mobile.ui.common.NavLens.setEnabled(context, on)), Tiles.FX_MOTION));
-
-        // MEETUBE(nav bloom, issue #47): a glow behind the lit tab, with or without Liquid glass.
-        // The plain glow is grey on a light page: named for what it shows there.
-        boolean light = com.newtube.mobile.ui.common.ThemeMode.isLight(context);
-        rows.add(Tiles.of(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_tab_glow))
-                .option(context.getString(light ? R.string.mobile_settings_tab_glow_grey : R.string.mobile_settings_tab_glow_white),
-                        context.getString(light ? R.string.mobile_settings_tab_glow_grey_desc : R.string.mobile_settings_tab_glow_white_desc),
-                        com.newtube.mobile.ui.browse.NavBloom.MODE_WHITE)
-                .option(context.getString(R.string.mobile_settings_tab_glow_tabs),
-                        context.getString(R.string.mobile_settings_tab_glow_tabs_desc), com.newtube.mobile.ui.browse.NavBloom.MODE_TABS)
-                .option(context.getString(R.string.mobile_settings_tab_glow_accent),
-                        context.getString(R.string.mobile_settings_tab_glow_accent_desc), com.newtube.mobile.ui.browse.NavBloom.MODE_ACCENT)
-                .option(context.getString(R.string.mobile_settings_tab_glow_off), null, com.newtube.mobile.ui.browse.NavBloom.MODE_OFF)
-                .bind(() -> com.newtube.mobile.ui.browse.NavBloom.mode(context), mode -> com.newtube.mobile.ui.browse.NavBloom.setMode(context, mode)),
-                56, Tiles.GLOW_WHITE, Tiles.GLOW_TABS, Tiles.GLOW_ACCENT, Tiles.GLOW_OFF));
-
-        rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_nav_labels),
-                context.getString(R.string.mobile_settings_nav_labels_summary),
-                () -> NavTabs.showLabels(context), on -> NavTabs.setShowLabels(context, on)), Tiles.FX_LABELS));
 
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_brand_name),
                 context.getString(R.string.mobile_settings_brand_name_summary),
@@ -546,6 +692,49 @@ final class AppPages {
                 context.getString(R.string.mobile_settings_top_bar_summary),
                 () -> NavTabs.topBarAlwaysShown(context), on -> NavTabs.setTopBarAlwaysShown(context, on)), Tiles.FX_TOP_BAR));
 
+        return new SettingsPages.Page(context.getString(R.string.mobile_settings_customize_bars), rows);
+    }
+
+    /**
+     * MEETUBE(nav style): Customize > Nav bar styling: everything about the bottom bar in one place,
+     * its style, size, glass, tab switch, glow and labels, and how it hides on a scroll.
+     */
+    static SettingsPages.Page customizeNav(Context context) {
+        List<SettingsRow> rows = new ArrayList<>();
+
+        // MEETUBE(nav style): MeeTube, Glassy glass or Minimal jelly, its size and its side gap.
+        rows.add(navStyle(context));
+
+        // MEETUBE(nav lens): the tab switch's lens and wiggle; off by default on a low-end phone.
+        rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_tab_motion),
+                context.getString(R.string.mobile_settings_tab_motion_summary),
+                () -> com.newtube.mobile.ui.common.NavLens.enabled(context),
+                on -> com.newtube.mobile.ui.common.NavLens.setEnabled(context, on)), Tiles.FX_MOTION));
+
+        // MEETUBE(nav bloom, issue #47): a glow behind the lit tab, with or without Liquid glass.
+        // The plain glow is grey on a light page: named for what it shows there.
+        boolean light = com.newtube.mobile.ui.common.ThemeMode.isLight(context);
+        rows.add(Tiles.of(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_tab_glow))
+                .option(context.getString(light ? R.string.mobile_settings_tab_glow_grey : R.string.mobile_settings_tab_glow_white),
+                        context.getString(light ? R.string.mobile_settings_tab_glow_grey_desc : R.string.mobile_settings_tab_glow_white_desc),
+                        com.newtube.mobile.ui.browse.NavBloom.MODE_WHITE)
+                .option(context.getString(R.string.mobile_settings_tab_glow_tabs),
+                        context.getString(R.string.mobile_settings_tab_glow_tabs_desc), com.newtube.mobile.ui.browse.NavBloom.MODE_TABS)
+                .option(context.getString(R.string.mobile_settings_tab_glow_accent),
+                        context.getString(R.string.mobile_settings_tab_glow_accent_desc), com.newtube.mobile.ui.browse.NavBloom.MODE_ACCENT)
+                .option(context.getString(R.string.mobile_settings_tab_glow_off), null, com.newtube.mobile.ui.browse.NavBloom.MODE_OFF)
+                .bind(() -> com.newtube.mobile.ui.browse.NavBloom.mode(context), mode -> com.newtube.mobile.ui.browse.NavBloom.setMode(context, mode)),
+                56, Tiles.GLOW_WHITE, Tiles.GLOW_TABS, Tiles.GLOW_ACCENT, Tiles.GLOW_OFF));
+
+        rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_nav_labels),
+                context.getString(R.string.mobile_settings_nav_labels_summary),
+                () -> NavTabs.showLabels(context), on -> NavTabs.setShowLabels(context, on)), Tiles.FX_LABELS));
+
+        rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_fixed_nav),
+                context.getString(R.string.mobile_settings_fixed_nav_summary),
+                () -> com.newtube.mobile.ui.common.NavHider.isFixed(context, false),
+                on -> com.newtube.mobile.ui.common.NavHider.setFixed(context, false, on)), Tiles.FX_MOTION));
+
         // MEETUBE(search fab): the corner Search floats to while a scroll has the bar slid away.
         rows.add(Tiles.of(SettingsRow.<Boolean>choice(context.getString(R.string.mobile_settings_search_fab))
                 .option(context.getString(R.string.mobile_settings_search_fab_right), false)
@@ -555,10 +744,8 @@ final class AppPages {
 
         rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_tabs),
                 () -> context.getString(R.string.mobile_settings_tabs_summary), SettingsPages.FEEDS_TABS));
-        rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_video_menu),
-                () -> context.getString(R.string.mobile_settings_video_menu_summary), SettingsPages.FEEDS_MENU));
 
-        return new SettingsPages.Page(context.getString(R.string.mobile_settings_customize_bars), rows);
+        return new SettingsPages.Page(context.getString(R.string.mobile_settings_customize_nav), rows);
     }
 
     /** Customize > Effects: glass, glows, sounds and vibration. */

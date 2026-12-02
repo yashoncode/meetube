@@ -40,6 +40,7 @@ public final class SettingsPages {
     public static final String CUSTOMIZE_LISTS = "customize_lists";
     public static final String CUSTOMIZE_PLAYER = "customize_player";
     public static final String CUSTOMIZE_BARS = "customize_bars";
+    public static final String CUSTOMIZE_NAV = "customize_nav";
     public static final String CUSTOMIZE_EFFECTS = "customize_effects";
     public static final String FEEDS = "feeds";
     public static final String FEEDS_TABS = "feeds_tabs";
@@ -94,6 +95,8 @@ public final class SettingsPages {
                 return AppPages.customizePlayer(context);
             case CUSTOMIZE_BARS:
                 return AppPages.customizeBars(context);
+            case CUSTOMIZE_NAV:
+                return AppPages.customizeNav(context);
             case CUSTOMIZE_EFFECTS:
                 return AppPages.customizeEffects(context);
             case FEEDS:

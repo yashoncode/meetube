@@ -49,6 +49,19 @@ public final class BounceOverscroll extends RecyclerView.EdgeEffectFactory {
         decor.getViewTreeObserver().addOnGlobalLayoutListener(() -> applyTo(decor));
     }
 
+    /**
+     * MEETUBE(edge haptics): {@code list} ticks as a drag pulls it past its start or end, and clicks
+     * at the farthest pull, while {@code when} says so (settings pages).
+     */
+    public static void edgeHaptics(@NonNull RecyclerView list, @NonNull java.util.function.BooleanSupplier when) {
+        list.setTag(R.id.bounce_edge_haptics, when);
+    }
+
+    private static boolean hapticsOn(RecyclerView list) {
+        Object when = list.getTag(R.id.bounce_edge_haptics);
+        return when instanceof java.util.function.BooleanSupplier && ((java.util.function.BooleanSupplier) when).getAsBoolean();
+    }
+
     private static void applyTo(View view) {
         // MEETUBE(scrollbars): no scroll indicator anywhere either - the same pass, every view.
         view.setVerticalScrollBarEnabled(false);
@@ -131,6 +144,9 @@ public final class BounceOverscroll extends RecyclerView.EdgeEffectFactory {
 
         @Override
         public void onAbsorb(int velocity) {
+            if (hapticsOn(mList)) {
+                Haptics.nav(mList, 20, Math.min(255, 120 + Math.abs(velocity) / 40)); // a fling hits the end
+            }
             begin();
             mSpring.setStartValue(mOffset);
             mSpring.setStartVelocity(mSign * velocity * FLING);
@@ -148,12 +164,21 @@ public final class BounceOverscroll extends RecyclerView.EdgeEffectFactory {
         }
 
         private void pull(float deltaDistance) {
+            boolean atRest = mOffset == 0f;
             begin();
             float max = length() * MAX_SHARE;
             // Harder the further out it goes; pushed back toward rest it follows the finger freely.
             float resistance = deltaDistance < 0f ? 1f : 1f - Math.min(1f, Math.abs(mOffset) / max);
             float next = mOffset + mSign * deltaDistance * length() * PULL * resistance;
+            boolean wasFull = Math.abs(mOffset) >= max;
             show(mSign * Math.max(0f, Math.min(max, next * mSign))); // never past rest, nor the limit on a fast pull
+            if (deltaDistance > 0f && hapticsOn(mList)) {
+                if (atRest && mOffset != 0f) {
+                    Haptics.nav(mList, 22, 255); // the edge reached (the platform TICK was too faint to feel)
+                } else if (!wasFull && Math.abs(mOffset) >= max) {
+                    Haptics.nav(mList, 26, 255); // pulled as far as it goes
+                }
+            }
         }
 
         /** Takes over from a bounce still playing, or notes where the list sits at rest. */

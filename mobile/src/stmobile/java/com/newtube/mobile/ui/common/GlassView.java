@@ -161,10 +161,17 @@ public class GlassView extends FrameLayout {
 
     private static Bitmap sNoise;
 
-    private final float mCorner;
+    private float mCorner;
+    /** The corner and Liquid as the layout set them, before {@link #setShape}. */
+    private final float mBaseCorner;
+    private final boolean mBaseLiquid;
     private int mTint;
     /** Liquid: lens and specular rim (floating pills). Off: a flat frosted bar (top bar). */
     private boolean mLiquid;
+    /** MEETUBE(nav style): false drops the edge highlight (Glassy glass has no outline). */
+    private boolean mRimOn = true;
+    /** MEETUBE(search fab): false draws no glass and casts no shadow; the children still draw. */
+    private boolean mGlassShown = true;
     private final float mDensity;
     private final Paint mTintPaint = new Paint();
     private final Paint mNoisePaint = new Paint();
@@ -195,9 +202,20 @@ public class GlassView extends FrameLayout {
 
     private final ViewTreeObserver.OnPreDrawListener mTrackPosition = () -> {
         if (mSource != null && hasMoved()) {
-            invalidate(); // re-record at the new offset; content changes need no help
+            invalidate(); // re-record at the new offset
         }
         return true;
+    };
+
+    /**
+     * MEETUBE(nav style): the blur's layer is only redrawn when this node is dirty, so a page that
+     * scrolled under a still bar showed a frost a few frames old (plain on the clear Glassy tint, as
+     * a smear trailing the page). Any scroll in the window re-records it.
+     */
+    private final ViewTreeObserver.OnScrollChangedListener mTrackScroll = () -> {
+        if (mSource != null) {
+            invalidate();
+        }
     };
 
     public GlassView(@NonNull Context context) {
@@ -211,6 +229,8 @@ public class GlassView extends FrameLayout {
         mCorner = a.getDimension(R.styleable.GlassView_glassCornerRadius, 24 * mDensity);
         mTint = a.getColor(R.styleable.GlassView_glassTint, 0x66121212);
         mLiquid = a.getBoolean(R.styleable.GlassView_glassLiquid, true) && Glass.isLiquid(context);
+        mBaseCorner = mCorner;
+        mBaseLiquid = mLiquid;
         mOnGlass = a.getBoolean(R.styleable.GlassView_glassOnGlass, false);
         mMaxWidth = a.getDimensionPixelSize(R.styleable.GlassView_glassMaxWidth, 0);
         mFadeBottom = a.getDimensionPixelSize(R.styleable.GlassView_glassFadeBottom, 0);
@@ -222,6 +242,7 @@ public class GlassView extends FrameLayout {
             @Override
             public void getOutline(View view, Outline outline) {
                 outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius(view.getWidth(), view.getHeight()));
+                outline.setAlpha(mGlassShown ? 1f : 0f); // no shadow without the glass
             }
         });
         setClipToOutline(true);
@@ -311,6 +332,46 @@ public class GlassView extends FrameLayout {
         return mTint;
     }
 
+    /**
+     * MEETUBE(nav style): a new corner ({@code cornerPx}, NaN: the layout's) and lens and rim on or
+     * off ({@code liquid} false: a flat frost; true: as the layout and Liquid glass say).
+     */
+    public void setShape(float cornerPx, boolean liquid) {
+        float corner = Float.isNaN(cornerPx) ? mBaseCorner : cornerPx;
+        boolean live = liquid && mBaseLiquid;
+        if (corner == mCorner && live == mLiquid) {
+            return;
+        }
+        mCorner = corner;
+        mLiquid = live;
+        mEffectW = -1; // the lens is laid out on the corner: rebuilt on the next draw
+        invalidateOutline();
+        if (getWidth() > 0) {
+            onSizeChanged(getWidth(), getHeight(), getWidth(), getHeight()); // the rim's corner
+        }
+        invalidate();
+    }
+
+    /** MEETUBE(nav style): the edge highlight on or off; the frost and lens stay. */
+    public void setRim(boolean on) {
+        if (mRimOn != on) {
+            mRimOn = on;
+            invalidate();
+        }
+    }
+
+    /**
+     * MEETUBE(search fab): the glass itself (frost, tint, rim, shadow) on or off, the children kept, so
+     * another glass can stand in for it (the Search bubble morphing into the bar) with one outline.
+     */
+    public void setGlassShown(boolean shown) {
+        if (mGlassShown != shown) {
+            mGlassShown = shown;
+            invalidateOutline();
+            invalidate();
+        }
+    }
+
     public void setPlain() {
         mTint = 0;
         mLiquid = false;
@@ -333,6 +394,7 @@ public class GlassView extends FrameLayout {
 
     /** MEETUBE(stats): a heavier frost than the default, for a card that sits on glass already. */
     public void setBlur(float dp) {
+        if (dp == mBlurDp) return;
         mBlurDp = dp;
         mEffectW = -1; // rebuild the effect on the next draw
         invalidate();
@@ -368,11 +430,13 @@ public class GlassView extends FrameLayout {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         getViewTreeObserver().addOnPreDrawListener(mTrackPosition);
+        getViewTreeObserver().addOnScrollChangedListener(mTrackScroll);
     }
 
     @Override
     protected void onDetachedFromWindow() {
         getViewTreeObserver().removeOnPreDrawListener(mTrackPosition);
+        getViewTreeObserver().removeOnScrollChangedListener(mTrackScroll);
         super.onDetachedFromWindow();
     }
 
@@ -397,6 +461,9 @@ public class GlassView extends FrameLayout {
 
     @Override
     protected void onDraw(@NonNull Canvas canvas) {
+        if (!mGlassShown) {
+            return;
+        }
         boolean live = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && mNode != null && mSource != null
                 && !BatterySaver.lite() // MEETUBE(issue #93): the tint alone
                 && mSource.node != null && canvas.isHardwareAccelerated() && getWidth() > 0 && getHeight() > 0;
@@ -414,8 +481,10 @@ public class GlassView extends FrameLayout {
         if (mLiquid) {
             // MEETUBE(amoled): only the floating glass is grainy - the flat top bar stays true black.
             canvas.drawRect(0, 0, getWidth(), getHeight(), mNoisePaint);
-            float r = radius(getWidth(), getHeight());
-            canvas.drawRoundRect(mRimRect, r, r, mRimPaint);
+            if (mRimOn) {
+                float r = radius(getWidth(), getHeight());
+                canvas.drawRoundRect(mRimRect, r, r, mRimPaint);
+            }
         }
         if (faded >= 0) {
             canvas.drawRect(0, getHeight() - mFadeBottom, getWidth(), getHeight(), mFadePaint);
@@ -491,6 +560,26 @@ public class GlassView extends FrameLayout {
 
     private float radius(int w, int h) {
         return Math.min(mCorner, Math.min(w, h) / 2f);
+    }
+
+    /**
+     * MEETUBE(nav style): the page this glass frosts, sharp, in this view's coordinates; NavLens
+     * draws it where its lens swells past the bar's ends. False before the first live frame.
+     */
+    @RequiresApi(api = Build.VERSION_CODES.Q)
+    boolean drawPage(Canvas canvas) {
+        if (mSource == null || mSource.node == null || mRecordedX == Integer.MIN_VALUE) {
+            return false;
+        }
+        canvas.save();
+        canvas.translate(-mRecordedX, -mRecordedY);
+        android.graphics.drawable.Drawable ground = mSource.getBackground();
+        if (ground != null) {
+            ground.draw(canvas);
+        }
+        canvas.drawRenderNode(mSource.node);
+        canvas.restore();
+        return true;
     }
 
     /** The corner as drawn, at the current size (NavLens clips the bar it re-draws to it). */

@@ -315,6 +315,11 @@
     <string name="mobile_settings_high_refresh">Yüksek performans modu</string>
     <string name="mobile_settings_high_refresh_summary">Daha akıcı hareket için uygulamayı %1$d Hz’de tutar. Daha fazla pil tüketir. Telefon ısındığında veya pil tasarrufu açıkken Android yenileme hızını düşürebilir.</string>
     <string name="mobile_settings_tab_motion">Sekme geçiş animasyonu</string>
+    <string name="mobile_settings_nav_lens">Seçim merceği</string>
+    <string name="mobile_settings_nav_lens_size">Mercek boyutu</string>
+    <string name="mobile_settings_nav_lens_zoom">Mercek büyütme oranı</string>
+    <string name="mobile_settings_nav_lens_refraction">Merceğin ışığı kırma miktarı</string>
+    <string name="mobile_settings_nav_lens_frost">Merceğin buzlu cam etkisi</string>
     <string name="mobile_settings_tab_motion_summary">Cam bir mercek sekmeye doğru kayar ve çubuk hafifçe sallanır. Daha yavaş telefonlarda bu özellik varsayılan olarak kapalıdır.</string>
     <string name="mobile_settings_tabs_reset">Çubuğu varsayılana sıfırla</string>
     <string name="mobile_settings_tabs_reset_summary">Ana Sayfa, Shorts, Arama, Abonelikler, Siz</string>
@@ -488,11 +493,11 @@
     <string name="mobile_settings_customize_theme">Tema ve renkler</string>
     <string name="mobile_settings_customize_theme_summary">Orijinal mod, tema, vurgu rengi, uygulama simgesi ve boyut</string>
     <string name="mobile_settings_customize_lists">Ana Sayfa ve video listeleri</string>
-    <string name="mobile_settings_customize_lists_summary">Ana Sayfa düzeni, sayfalarda kart veya liste görünümü ve küçük resimler</string>
+    <string name="mobile_settings_customize_lists_summary">Ana Sayfa düzeni, sayfalarda kart veya liste görünümü, küçük resimler ve video menüsü</string>
     <string name="mobile_settings_customize_player">İzleme sayfası ve oynatıcı</string>
     <string name="mobile_settings_customize_player_summary">İzleme sayfasının stili, oynatıcı düğmeleri, ilerleme çubuğu ve mini oynatıcı</string>
-    <string name="mobile_settings_customize_bars">Sekmeler ve çubuklar</string>
-    <string name="mobile_settings_customize_bars_summary">Alt sekmeler, üst çubuk, arama düğmesi ve video menüsü</string>
+    <string name="mobile_settings_customize_bars">Üst çubuk</string>
+    <string name="mobile_settings_customize_bars_summary">Çipler, uygulama adı, her zaman göster</string>
     <string name="mobile_settings_video_layout_all">Tüm sayfalarda video düzeni</string>
     <string name="mobile_settings_video_layout_follow">Tüm sayfalarla aynı</string>
     <string name="mobile_settings_video_layout_home">Ana Sayfa</string>

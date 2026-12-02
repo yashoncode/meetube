@@ -41,15 +41,15 @@ public final class NavLens extends View {
     private static final float GLIDE_DAMPING = 0.82f;
     public static final long JIGGLE_MS = 700;
     private static final float JIGGLE_LEAN_DP = 6f;
-    /** How much bigger the bar looks through the lens. */
-    private static final float MAGNIFY = 1.12f;
+    static final long JELLY_JIGGLE_MS = 550;
+    static final float JELLY_STRETCH = 0.03f;
+    static final float JELLY_SQUASH = 0.02f;
+    static final float JELLY_LEAN_DP = 4f;
     /** Past the tab: how much wider and taller than it the lens swells. */
     private static final float GROW_W_DP = 12f;
     private static final float GROW_H_DP = 6f;
     /** At full speed the lens is this much wider (and a third of it flatter). */
     private static final float STRETCH = 0.26f;
-    private static final float REFRACTION_DP = 16f;
-    private static final int TINT = 0x10FFFFFF;
 
     private final float mDensity;
     private final Path mBarClip = new Path();
@@ -60,7 +60,13 @@ public final class NavLens extends View {
     @Nullable private ValueAnimator mAnimator;
     private int mEffectW;
     private int mEffectH;
-    /** How much bigger the bar looks through it right now: MAGNIFY in flight, 1 at rest (no ghost as it fades). */
+    private int mEffectRefractionDp;
+    private boolean mGlassy;
+    private float mSizeScale;
+    private float mTargetMagnify;
+    private int mRefractionDp;
+    private int mTint;
+    /** The current zoom returns to 1 at rest so the lens leaves no ghost as it fades. */
     private float mMagnify = 1f;
     /** The lens centre, in the bar's coordinates. */
     private float mCx;
@@ -69,10 +75,13 @@ public final class NavLens extends View {
     public NavLens(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         mDensity = context.getResources().getDisplayMetrics().density;
+        readLensSettings(); // nothing draws with unset (zero) zoom, size or frost
     }
 
     public static boolean supported(Context context) {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && Glass.isLiquid(context);
+        // MEETUBE(nav style): Minimal jelly has no lens, only its spotlight and wobble.
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && Glass.isLiquid(context)
+                && NavStyle.style(context) != NavStyle.JELLY;
     }
 
     /**
@@ -110,14 +119,30 @@ public final class NavLens extends View {
         }
         float fromX = bar.getScaleX(); // a dragged bar's pop (#90) settles into the wiggle
         float fromY = bar.getScaleY();
-        float lean = JIGGLE_LEAN_DP * bar.getResources().getDisplayMetrics().density * direction;
+        boolean jelly = NavStyle.style(bar.getContext()) == NavStyle.JELLY;
+        float pivotX = bar.getPivotX();
+        float trailingX = direction > 0 ? 0f : bar.getWidth();
+        boolean autoPivot = jelly && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && !bar.isPivotSet();
+        if (jelly && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            bar.setPivotX(trailingX);
+        }
+        float lean = (jelly ? JELLY_LEAN_DP : JIGGLE_LEAN_DP) * bar.getResources().getDisplayMetrics().density * direction;
         ValueAnimator jiggle = ValueAnimator.ofFloat(0f, 1f);
-        jiggle.setDuration(JIGGLE_MS);
+        jiggle.setDuration(jelly ? JELLY_JIGGLE_MS : JIGGLE_MS);
         jiggle.setInterpolator(new LinearInterpolator());
         jiggle.addUpdateListener(a -> {
             float t = (float) a.getAnimatedValue();
-            float wobble = (float) (Math.exp(-4.2 * t) * Math.sin(2 * Math.PI * 2.25 * t));
             float popped = (float) Math.exp(-6 * t);
+            if (jelly) {
+                float wobble = jellyWobble(t);
+                float scaleX = (1f + (fromX - 1f) * popped) * (1f + JELLY_STRETCH * wobble);
+                bar.setScaleX(scaleX);
+                bar.setScaleY((1f + (fromY - 1f) * popped) * (1f - JELLY_SQUASH * wobble));
+                // MEETUBE(nav style): Before resetPivot(), offset the scale to hinge at the same edge.
+                bar.setTranslationX(lean * wobble + (bar.getPivotX() - trailingX) * (scaleX - 1f));
+                return;
+            }
+            float wobble = (float) (Math.exp(-4.2 * t) * Math.sin(2 * Math.PI * 2.25 * t));
             bar.setScaleX((1f + (fromX - 1f) * popped) * (1f + 0.028f * wobble));
             bar.setScaleY((1f + (fromY - 1f) * popped) * (1f - 0.04f * wobble));
             bar.setTranslationX(lean * (float) (Math.exp(-3.5 * t) * Math.sin(2 * Math.PI * 1.4 * t)));
@@ -128,10 +153,22 @@ public final class NavLens extends View {
                 bar.setScaleX(1f);
                 bar.setScaleY(1f);
                 bar.setTranslationX(0f);
+                if (jelly && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    if (autoPivot) {
+                        bar.resetPivot();
+                    } else {
+                        bar.setPivotX(pivotX);
+                    }
+                }
             }
         });
         bar.setTag(com.liskovsoft.smartyoutubetv2.tv.R.id.mobile_jiggle_animator, jiggle);
         jiggle.start();
+    }
+
+    /** MEETUBE(nav style): Two damped swings, scaled so the first stretch peaks at one. */
+    static float jellyWobble(float t) {
+        return t >= 1f ? 0f : (float) (1.57 * Math.exp(-4 * t) * Math.sin(4 * Math.PI * t));
     }
 
     /**
@@ -152,7 +189,10 @@ public final class NavLens extends View {
         mBar = bar;
         mCy = bar.getHeight() / 2f;
         mCx = x;
-        mMagnify = MAGNIFY;
+        if (!mDragging) {
+            readLensSettings();
+            mMagnify = mTargetMagnify;
+        }
         int w = fit(tab);
         int h = getLayoutParams().height;
         if (!mDragging) { // it swells out of the pill (or out of a glide it takes over)
@@ -174,6 +214,16 @@ public final class NavLens extends View {
 
     private boolean mDragging;
 
+    private void readLensSettings() {
+        Context context = getContext();
+        mGlassy = NavStyle.style(context) == NavStyle.GLASSY;
+        mSizeScale = NavStyle.lensSize(context) / 100f;
+        mTargetMagnify = NavStyle.lensZoom(context) / 100f;
+        mRefractionDp = NavStyle.lensRefraction(context);
+        int alpha = Math.round(255f * NavStyle.lensFrost(context) / 100f);
+        mTint = (alpha << 24) | (ThemeMode.isLight(context) ? 0 : 0xFFFFFF);
+    }
+
     private void clipTo(GlassView bar) {
         float corner = bar.corner();
         mBarClip.reset();
@@ -184,6 +234,7 @@ public final class NavLens extends View {
         stop();
         mDragging = false;
         mBar = bar;
+        readLensSettings();
         float toX = centreInBar(to, bar);
         mCy = bar.getHeight() / 2f;
         int w = fit(to);
@@ -219,7 +270,7 @@ public final class NavLens extends View {
             float settle = Motion.STANDARD.getInterpolation(clamp((ms - settleAt) / SETTLE_MS));
             float presence = grow * (1f - settle);
             float speed = travel <= 0f || travel >= 1f ? 0f : Math.min(1f, speed(glide, travel) / topSpeed) * reach;
-            mMagnify = lerp(1f, MAGNIFY, presence);
+            mMagnify = lerp(1f, mTargetMagnify, presence);
             if (settle > 0f && !settled[0]) {
                 settled[0] = true;
                 onSettled.run();
@@ -256,13 +307,25 @@ public final class NavLens extends View {
 
     /** Sizes the lens to {@code tab} swollen; returns its width (the height is in its layout params). */
     private int fit(View tab) {
-        int w = Math.round(tab.getWidth() + GROW_W_DP * mDensity);
-        int h = Math.round(tab.getHeight() + GROW_H_DP * mDensity);
+        // MEETUBE(nav style): Glassy glass's lens swells well past the bar.
+        int baseH = Math.round(tab.getHeight() + (mGlassy ? 3 * GROW_H_DP : GROW_H_DP) * mDensity);
+        int baseW = Math.round(tab.getWidth() + (mGlassy ? 2 * GROW_W_DP : GROW_W_DP) * mDensity);
+        if (mGlassy) {
+            baseW = Math.max(baseW, Math.round(baseH * 1.55f)); // a wide capsule, never a near-round blob
+        }
+        int h = Math.round(lerp(tab.getHeight(), baseH, mSizeScale));
+        int w = Math.round(lerp(tab.getWidth(), baseW, mSizeScale));
         ViewGroup.LayoutParams lp = getLayoutParams();
         if (lp.width != w || lp.height != h) {
             lp.width = w;
             lp.height = h;
             setLayoutParams(lp);
+        }
+        if (getWidth() != w || getHeight() != h) {
+            // The new size only lands on the next layout pass; the switch draws this frame, so the
+            // lens drew into its old, smaller bounds and came out cut. Size it now.
+            measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
+            layout(getLeft(), getTop(), getLeft() + w, getTop() + h);
         }
         return w;
     }
@@ -317,17 +380,11 @@ public final class NavLens extends View {
             mNode = new RenderNode("MeeTube nav lens");
         }
         mNode.setPosition(0, 0, w, h);
-        if (w != mEffectW || h != mEffectH) {
+        if (w != mEffectW || h != mEffectH || mRefractionDp != mEffectRefractionDp) {
             mEffectW = w;
             mEffectH = h;
-            RuntimeShader lens = new RuntimeShader(GlassView.REFRACTION_AGSL);
-            lens.setFloatUniform("size", w, h);
-            lens.setFloatUniform("radius", Math.min(w, h) / 2f);
-            lens.setFloatUniform("refractionHeight", REFRACTION_DP * mDensity);
-            lens.setFloatUniform("refractionAmount", -REFRACTION_DP * mDensity);
-            lens.setFloatUniform("depthEffect", 1f);
-            lens.setFloatUniform("chromaticAberration", 1f);
-            mNode.setRenderEffect(RenderEffect.createRuntimeShaderEffect(lens, "content"));
+            mEffectRefractionDp = mRefractionDp;
+            mNode.setRenderEffect(mRefractionDp == 0 ? null : refractionEffect(w, h));
         }
         // The bar as it sits under the lens, magnified about the lens centre. The view's own scale
         // (the stretch) is divided out, so the bar is magnified evenly whatever shape the lens is.
@@ -335,6 +392,8 @@ public final class NavLens extends View {
         recording.translate(w / 2f, h / 2f);
         recording.scale(mMagnify * mBar.getScaleX() / getScaleX(), mMagnify * mBar.getScaleY() / getScaleY());
         recording.translate(-mCx, -mCy);
+        // Past the bar's rounded ends the lens shows the page behind, not an empty cut-out.
+        mBar.drawPage(recording);
         recording.clipPath(mBarClip);
         mBar.draw(recording);
         mNode.endRecording();
@@ -342,11 +401,25 @@ public final class NavLens extends View {
         canvas.save();
         canvas.clipPath(mLensClip);
         canvas.drawRenderNode(mNode);
-        canvas.drawColor(TINT);
+        canvas.drawColor(mTint);
         canvas.restore();
         if (mRim != null) {
             mRim.draw(canvas);
         }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
+    private RenderEffect refractionEffect(int w, int h) {
+        RuntimeShader lens = new RuntimeShader(GlassView.REFRACTION_AGSL);
+        lens.setFloatUniform("size", w, h);
+        lens.setFloatUniform("radius", Math.min(w, h) / 2f);
+        // Past ~60% of the way to its middle the bend smears the whole lens: never deeper than that.
+        float bend = Math.min(mRefractionDp * mDensity, 0.6f * Math.min(w, h) / 2f);
+        lens.setFloatUniform("refractionHeight", bend);
+        lens.setFloatUniform("refractionAmount", -bend);
+        lens.setFloatUniform("depthEffect", 1f);
+        lens.setFloatUniform("chromaticAberration", 1f);
+        return RenderEffect.createRuntimeShaderEffect(lens, "content");
     }
 
     private static float clamp(float v) {

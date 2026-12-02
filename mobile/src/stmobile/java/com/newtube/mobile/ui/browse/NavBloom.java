@@ -1,5 +1,7 @@
 package com.newtube.mobile.ui.browse;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
 import android.content.Context;
@@ -10,13 +12,16 @@ import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.RadialGradient;
 import android.graphics.Rect;
+import android.graphics.RenderEffect;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationBarItemView;
@@ -25,6 +30,9 @@ import com.liskovsoft.smartyoutubetv2.common.misc.VideoDownloads;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.newtube.mobile.ui.common.Motion;
 import com.newtube.mobile.ui.common.NavLens;
+import com.newtube.mobile.ui.common.NavStyle;
+
+import java.util.ArrayList;
 
 /**
  * MEETUBE(nav bloom, issue #47): a soft glow behind the lit tab's icon, the bar's background. On a
@@ -40,6 +48,7 @@ public final class NavBloom extends Drawable {
     private static final String PREFS = "meetube_app";
     private static final String KEY_MODE = "nav_bloom";
     private static final long GLIDE_MS = 360;
+    public static final long JELLY_GLIDE_MS = 280;
     private static final float RADIUS_DP = 30f;
     /** The glow is an ellipse this much flatter than wide: it stays inside the bar. */
     private static final float FLATTEN = 0.8f;
@@ -85,6 +94,12 @@ public final class NavBloom extends Drawable {
         if (sMode == -1) {
             sMode = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_MODE, UNSET);
         }
+        // MEETUBE(nav style): untouched, Glassy glass marks the tab with its capsule alone and Minimal
+        // jelly with a plain spotlight (drawn wide in draw()); a pick wins on every style.
+        int style = NavStyle.style(context);
+        if (style != NavStyle.MEETUBE && sMode == UNSET) {
+            return style == NavStyle.GLASSY ? MODE_OFF : MODE_WHITE;
+        }
         if (sMode == UNSET) {
             // MEETUBE(youtube mode): a plain bar, the filled icon marks the tab; a pick still wins (issue #287)
             if (com.newtube.mobile.ui.common.YouTubeMode.isOn(context)) {
@@ -117,13 +132,17 @@ public final class NavBloom extends Drawable {
         if (icon == null || icon.getWidth() == 0) {
             return;
         }
-        icon.getDrawingRect(mRect);
-        mBar.offsetDescendantRectToMyCoords(icon, mRect);
+        boolean jelly = NavStyle.style(mBar.getContext()) == NavStyle.JELLY;
+        View target = jelly ? tab : icon;
+        target.getDrawingRect(mRect);
+        mBar.offsetDescendantRectToMyCoords(target, mRect);
         float cx = mRect.exactCenterX();
         float cy = mRect.exactCenterY();
+        mTabW = tab.getWidth();
+        mTabH = tab.getHeight();
         int color = colorFor(mBar.getContext(), mode, itemId);
         if (itemId != mItemId && !Float.isNaN(mCx) && NavLens.enabled(mBar.getContext())) {
-            glide(cx, cy, color);
+            glide(cx, cy, color, jelly);
         } else if (mAnimator == null && (cx != mCx || cy != mCy || color != mColor)) {
             mCx = cx; // first draw, a re-layout, or no motion wanted: no glide
             mCy = cy;
@@ -155,8 +174,10 @@ public final class NavBloom extends Drawable {
     }
 
     private boolean mFollowing;
+    private float mTabW;
+    private float mTabH;
 
-    private void glide(float toX, float toY, int toColor) {
+    private void glide(float toX, float toY, int toColor, boolean jelly) {
         if (mAnimator != null) {
             mAnimator.cancel();
         }
@@ -165,11 +186,11 @@ public final class NavBloom extends Drawable {
         int fromColor = mColor;
         ArgbEvaluator argb = new ArgbEvaluator();
         ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
-        animator.setDuration(GLIDE_MS);
-        animator.setInterpolator(Motion.STANDARD);
+        animator.setDuration(jelly ? JELLY_GLIDE_MS : GLIDE_MS);
+        animator.setInterpolator(jelly ? null : Motion.STANDARD);
         animator.addUpdateListener(a -> {
             float t = a.getAnimatedFraction();
-            float u = (float) a.getAnimatedValue();
+            float u = jelly ? jellyGlide(t) : (float) a.getAnimatedValue();
             mCx = fromX + (toX - fromX) * u;
             mCy = fromY + (toY - fromY) * u;
             mColor = (int) argb.evaluate(u, fromColor, toColor);
@@ -179,8 +200,64 @@ public final class NavBloom extends Drawable {
             }
             invalidateSelf();
         });
+        if (jelly) {
+            addJellySmear(animator, Math.abs(toX - fromX));
+        }
         mAnimator = animator;
         animator.start();
+    }
+
+    /** MEETUBE(nav style): Ease the spotlight in and out with zero velocity at both ends. */
+    public static float jellyGlide(float t) {
+        return t * t * (3f - 2f * t);
+    }
+
+    private void addJellySmear(ValueAnimator animator, float distance) {
+        ArrayList<NavigationBarItemView> items = new ArrayList<>();
+        for (int i = 0; i < mBar.getMenu().size(); i++) {
+            View tab = mBar.findViewById(mBar.getMenu().getItem(i).getItemId());
+            if (tab instanceof NavigationBarItemView) {
+                items.add((NavigationBarItemView) tab);
+            }
+        }
+        ColorStateList idle = mBar.getItemIconTintList();
+        int rest = idle != null ? idle.getDefaultColor() : 0;
+        float maxBlur = 3f * mBar.getResources().getDisplayMetrics().density;
+        animator.addUpdateListener(a -> {
+            if (NavStyle.style(mBar.getContext()) != NavStyle.JELLY) {
+                a.cancel();
+                return;
+            }
+            float t = a.getAnimatedFraction();
+            // MEETUBE(nav style): The glide's velocity relative to a one-tab switch at peak speed.
+            float speed = Math.min(1f, 4f * t * (1f - t) * distance / Math.max(1f, mTabW));
+            for (NavigationBarItemView item : items) {
+                float dx = Math.abs(NavLens.centreInBar(item, mBar) - mCx);
+                float near = Math.max(0f, 1f - dx / Math.max(1, item.getWidth()));
+                float light = near * (1f - 0.5f * speed);
+                ColorStateList color = ColorStateList.valueOf(ColorUtils.blendARGB(rest, mColor, light));
+                item.setIconTintList(color);
+                item.setTextColor(color);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    float radius = maxBlur * near * speed;
+                    item.setRenderEffect(radius < 0.5f ? null
+                            : RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP));
+                }
+            }
+        });
+        animator.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    for (View item : items) {
+                        item.setRenderEffect(null);
+                    }
+                }
+                mAnimator = null;
+                mSwell = 1f;
+                tint(mode(mBar.getContext()));
+            }
+        });
     }
 
     /** The lit icon and name in the glow's colour, or back to the bar's own colours with it off. */
@@ -245,6 +322,10 @@ public final class NavBloom extends Drawable {
         if (Float.isNaN(mCx) || mode(mBar.getContext()) == MODE_OFF) {
             return;
         }
+        if (NavStyle.style(mBar.getContext()) == NavStyle.JELLY && mTabW > 0) {
+            drawSpotlight(canvas, mPaint, mCx, mCy, mTabW, mTabH, (1f - mSwell) / 0.35f, mColor);
+            return;
+        }
         float r = mRadius * (0.75f + 0.25f * mSwell);
         int alpha = Math.round(HEART_ALPHA * mSwell);
         int rgb = mColor & 0x00FFFFFF;
@@ -258,6 +339,29 @@ public final class NavBloom extends Drawable {
         canvas.scale(1f, FLATTEN, mCx, mCy);
         canvas.drawCircle(mCx, mCy, r, mPaint);
         canvas.restore();
+    }
+
+    /**
+     * MEETUBE(nav style): The spotlight flattens in flight and fades to clear inside the tab row.
+     */
+    public static void drawSpotlight(Canvas canvas, Paint paint, float cx, float cy, float tabW, float tabH,
+                                     float squish, int color) {
+        if (tabW <= 0f || tabH <= 0f) {
+            return;
+        }
+        float rx = tabW * 0.65f * (1f + 0.15f * squish);
+        float ry = tabH * 0.46f * (1f - 0.15f * squish);
+        int rgb = color & 0x00FFFFFF;
+        int alpha = paint.getAlpha();
+        paint.setAlpha(255);
+        paint.setShader(new RadialGradient(cx, cy, rx, new int[] {rgb | 0x38000000, rgb | 0x31000000,
+                rgb | 0x1A000000, rgb | 0x07000000, rgb}, null, Shader.TileMode.CLAMP));
+        canvas.save();
+        canvas.scale(1f, ry / rx, cx, cy);
+        canvas.drawCircle(cx, cy, rx, paint);
+        canvas.restore();
+        paint.setShader(null);
+        paint.setAlpha(alpha);
     }
 
     @Override
