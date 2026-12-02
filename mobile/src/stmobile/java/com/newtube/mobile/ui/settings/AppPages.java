@@ -701,15 +701,27 @@ final class AppPages {
      */
     static SettingsPages.Page customizeNav(Context context) {
         List<SettingsRow> rows = new ArrayList<>();
+        // MEETUBE(youtube mode): its docked bar ignores the style, the lens and the Search bubble (it has
+        // no Search tab to fold into); the glow, names and hiding still apply. A switch restarts the app.
+        java.util.function.BooleanSupplier notOg = () -> !com.newtube.mobile.ui.common.YouTubeMode.isOn(context);
+        if (!notOg.getAsBoolean()) { // a note's look, in sight (a note row waits behind its i)
+            String note = context.getString(R.string.mobile_settings_nav_og_note);
+            rows.add(SettingsRow.custom(note, (parent, page) -> {
+                android.widget.TextView text = (android.widget.TextView) android.view.LayoutInflater.from(parent.getContext())
+                        .inflate(R.layout.item_mobile_settings_note, parent, false);
+                text.setText(note);
+                return text;
+            }));
+        }
 
         // MEETUBE(nav style): MeeTube, Glassy glass or Minimal jelly, its size and its side gap.
-        rows.add(navStyle(context));
+        rows.add(navStyle(context).enabledWhen(notOg));
 
         // MEETUBE(nav lens): the tab switch's lens and wiggle; off by default on a low-end phone.
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_tab_motion),
                 context.getString(R.string.mobile_settings_tab_motion_summary),
                 () -> com.newtube.mobile.ui.common.NavLens.enabled(context),
-                on -> com.newtube.mobile.ui.common.NavLens.setEnabled(context, on)), Tiles.FX_MOTION));
+                on -> com.newtube.mobile.ui.common.NavLens.setEnabled(context, on)), Tiles.FX_MOTION).enabledWhen(notOg));
 
         // MEETUBE(nav bloom, issue #47): a glow behind the lit tab, with or without Liquid glass.
         // The plain glow is grey on a light page: named for what it shows there.
@@ -740,7 +752,7 @@ final class AppPages {
                 .option(context.getString(R.string.mobile_settings_search_fab_right), false)
                 .option(context.getString(R.string.mobile_settings_search_fab_left), true)
                 .bind(() -> NavTabs.searchFabLeft(context), left -> NavTabs.setSearchFabLeft(context, left)),
-                132, Tiles.FAB_RIGHT, Tiles.FAB_LEFT));
+                132, Tiles.FAB_RIGHT, Tiles.FAB_LEFT).enabledWhen(notOg));
 
         rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_tabs),
                 () -> context.getString(R.string.mobile_settings_tabs_summary), SettingsPages.FEEDS_TABS));

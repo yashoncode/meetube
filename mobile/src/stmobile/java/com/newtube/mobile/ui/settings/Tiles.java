@@ -118,6 +118,8 @@ public final class Tiles {
     public static final int MT_COMMENTS = 54;
     public static final int MT_SPEED_DIAL = 55;
     public static final int MT_HIGH_REFRESH = 56;
+    public static final int MT_VOLUME = 57;
+    public static final int MT_FORMAT = 58;
     // MeeTube's own pictures MeeTune's same switches show.
     public static final int SEARCH_GLOW = FX_SEARCH;
     public static final int TYPING_GLOW = FX_TYPING;
@@ -1435,6 +1437,48 @@ public final class Tiles {
                     mPaint.setColor(mInk);
                     mPaint.setTextSize(h * 0.18f);
                     canvas.drawText("Hz", b.left + w * 0.8f, cy + h * 0.15f, mPaint);
+                    break;
+                }
+                case MT_VOLUME: {
+                    // The volume bar, two thirds lit, a small speaker and a loud one at its ends.
+                    float line = h * 0.035f, left = b.left + w * 0.2f, right = b.right - w * 0.2f;
+                    block(canvas, left, cy - line, right, cy + line, mLine);
+                    block(canvas, left, cy - line, left + (right - left) * 0.66f, cy + line, ACCENT);
+                    float side = h * 0.09f;
+                    for (int end = 0; end < 2; end++) {
+                        float x = end == 0 ? b.left + w * 0.1f : b.right - w * 0.12f;
+                        block(canvas, x - side * 0.6f, cy - side * 0.5f, x, cy + side * 0.5f, mInk);
+                        mPath.reset(); // the cone
+                        mPath.moveTo(x - side * 0.2f, cy - side * 0.5f);
+                        mPath.lineTo(x + side * 0.6f, cy - side * 1.2f);
+                        mPath.lineTo(x + side * 0.6f, cy + side * 1.2f);
+                        mPath.lineTo(x - side * 0.2f, cy + side * 0.5f);
+                        mPath.close();
+                        mPaint.setColor(mInk);
+                        canvas.drawPath(mPath, mPaint);
+                        if (end == 1) { // the loud one's waves
+                            block(canvas, x + side, cy - side * 0.7f, x + side * 1.35f, cy + side * 0.7f, mInk);
+                        }
+                    }
+                    break;
+                }
+                case MT_FORMAT: {
+                    // The song's pill: an OPUS badge in the cover's colour, then its kbps.
+                    float top = cy - h * 0.17f, bottom = cy + h * 0.17f;
+                    float left = cx - w * 0.38f, right = cx + w * 0.38f;
+                    pill(canvas, left, top, right, bottom, mBlock);
+                    float badge = left + (bottom - top) * 0.5f;
+                    block(canvas, badge, cy - h * 0.09f, badge + w * 0.2f, cy + h * 0.09f, 0xFFB45CFF);
+                    mPaint.setColor(0xFFFFFFFF); // on the badge's purple in either theme
+                    mPaint.setTextSize(h * 0.11f);
+                    mPaint.setTextAlign(Paint.Align.CENTER);
+                    mPaint.setFakeBoldText(true);
+                    canvas.drawText("OPUS", badge + w * 0.1f, cy + h * 0.04f, mPaint);
+                    mPaint.setFakeBoldText(false);
+                    mPaint.setColor(mInk);
+                    mPaint.setTextSize(h * 0.14f);
+                    mPaint.setTextAlign(Paint.Align.LEFT);
+                    canvas.drawText("164 kbps", badge + w * 0.25f, cy + h * 0.05f, mPaint);
                     break;
                 }
                 case FX_SEARCH: {

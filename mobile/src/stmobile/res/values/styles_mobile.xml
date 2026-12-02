@@ -97,8 +97,10 @@
 
              - and a neighbouring app on the SAME Android 15 device does carry
              EDGE_TO_EDGE_ENFORCED, so the flag's absence is this opt-out working, not the OS
-             lacking the feature. So keep it: down at minSdk 24 it is still what separates the
-             bars. What keeps modern devices right is MobileActivity.installContentInsets().
+             lacking the feature. Since issue #402 MobileActivity.applyMobileSystemBars turns
+             Android 11+ edge to edge itself, so this now only keeps the first frame fitted there,
+             and the bars fitted below Android 11. What keeps every screen off the bars is
+             MobileActivity.installContentInsets().
              Same split applies to statusBarColor/navigationBarColor above. -->
         <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
         <!-- Bottom sheets. Without this, a BottomSheetDialog falls back to Material's

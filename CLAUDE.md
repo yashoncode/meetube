@@ -69,7 +69,9 @@ without auditing `LiveDashManifestParser` + `Helpers.setField` call sites).
   `windowOptOutEdgeToEdgeEnforcement` attr in `styles_mobile.xml` still works on
   Android ≤15 and is ignored from Android 16 — verified by the `pfl=` window flags
   of one build on API 35 vs API 37 (`dumpsys window windows`, look for
-  `EDGE_TO_EDGE_ENFORCED`). So on modern devices `setDecorFitsSystemWindows` /
+  `EDGE_TO_EDGE_ENFORCED`). Since issue #402 `MobileActivity.applyMobileSystemBars()` turns
+  Android 11-15 edge-to-edge too (transparent bars, decor not fitted), so 11+ all behave like 16;
+  only Android 10 and below keep fitted opaque bars. So on modern devices `setDecorFitsSystemWindows` /
   `setStatusBarColor` / `setNavigationBarColor` are **no-ops**, and what keeps
   content off the bars is `MobileActivity.installContentInsets()` plus the
   `shouldInsetContentFor*` overrides. A new screen either inherits that or

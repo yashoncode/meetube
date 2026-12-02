@@ -552,6 +552,7 @@
     <string name="mobile_settings_customize_bars_summary">Chips, app name, keep it shown</string>
     <string name="mobile_settings_customize_nav">Nav bar</string>
     <string name="mobile_settings_customize_nav_summary">Style, size, glass, tabs, glow, labels, also for MeeTune</string>
+    <string name="mobile_settings_nav_og_note">OG Mode doesn\'t support nav bar customization: its bar is docked and flat. The greyed out settings come back when OG Mode is off.</string>
     <string name="mobile_settings_video_layout_all">Video layout on all pages</string>
     <string name="mobile_settings_video_layout_follow">Same as all pages</string>
     <string name="mobile_settings_video_layout_home">Home</string>

@@ -1387,6 +1387,24 @@ public final class MeeTune {
         prefs(context).edit().putBoolean("best_part", on).apply();
     }
 
+    /** The player's volume slider (issue #402). */
+    public static boolean playerVolume(Context context) {
+        return prefs(context).getBoolean("player_volume", true);
+    }
+
+    static void setPlayerVolume(Context context, boolean on) {
+        prefs(context).edit().putBoolean("player_volume", on).apply();
+    }
+
+    /** The player's audio quality pill under the volume (issue #402). */
+    public static boolean playerFormat(Context context) {
+        return prefs(context).getBoolean("player_format", true);
+    }
+
+    static void setPlayerFormat(Context context, boolean on) {
+        prefs(context).edit().putBoolean("player_format", on).apply();
+    }
+
     /** The heart beside pause on the mini player; off leaves pause alone. */
     static boolean miniLike(Context context) {
         return prefs(context).getBoolean("mini_like", true);

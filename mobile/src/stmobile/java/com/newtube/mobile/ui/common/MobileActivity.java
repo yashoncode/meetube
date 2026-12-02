@@ -286,17 +286,6 @@ public abstract class MobileActivity extends MotherActivity {
         }
     }
 
-    /**
-     * MEETUBE(issue #144): a screen that moves its own content clear of the keyboard (IME insets)
-     * says so here, and keeps drawing behind it. A fitted window (the edge-to-edge opt-out, up to
-     * Android 15) is otherwise shrunk above the keyboard by the system, and what a see-through
-     * keyboard showed behind it was the bare window background: a black slab. From Android 16 every
-     * window already works this way. installContentInsets keeps the content off the bars either way.
-     */
-    protected boolean drawsUnderKeyboard() {
-        return false;
-    }
-
     /** Re-evaluates content padding after an in-place orientation/configuration change. */
     protected final void refreshContentInsets() {
         View content = findViewById(android.R.id.content);
@@ -499,10 +488,16 @@ public abstract class MobileActivity extends MotherActivity {
         window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
 
-        window.setStatusBarColor(ContextCompat.getColor(this, R.color.mobile_color_background));
+        // MEETUBE(issue #402): edge to edge from Android 11, as Android 16 forces it. Fitted, Android
+        // 11-15 kept two solid bands where OG Mode's docked bar and the MeeTune player run under the
+        // bars; installContentInsets already keeps every other screen off them.
+        boolean edgeToEdge = Build.VERSION.SDK_INT >= 30;
+        window.setStatusBarColor(edgeToEdge ? android.graphics.Color.TRANSPARENT
+                : ContextCompat.getColor(this, R.color.mobile_color_background));
         // NEWTUBE(theme): the page colour, except black below Android 8.1 in the light theme -
         // those can't draw dark navigation buttons (mobile_color_navigation_bar).
-        window.setNavigationBarColor(ContextCompat.getColor(this, R.color.mobile_color_navigation_bar));
+        window.setNavigationBarColor(edgeToEdge ? android.graphics.Color.TRANSPARENT
+                : ContextCompat.getColor(this, R.color.mobile_color_navigation_bar));
 
         // NEWTUBE(theme): dark icons over the light theme's white bars, light ones over the dark
         // theme's (and over the player's black status band in both - isStatusBarOverDarkContent).
@@ -520,10 +515,12 @@ public abstract class MobileActivity extends MotherActivity {
             if (Build.VERSION.SDK_INT == 30) {
                 // Android 11 re-derives the bars' state from these legacy flags on window
                 // attribute changes, and the player's fullscreen sets hiding ones there (issue
-                // #68, MobilePlaybackActivity.applyImmersiveSystemBars): clear them first.
-                window.getDecorView().setSystemUiVisibility(legacyFlags);
+                // #68, MobilePlaybackActivity.applyImmersiveSystemBars): clear them first, keeping
+                // the layout-behind ones so a re-derive stays edge to edge.
+                window.getDecorView().setSystemUiVisibility(legacyFlags | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
             }
-            window.setDecorFitsSystemWindows(!drawsUnderKeyboard());
+            window.setDecorFitsSystemWindows(false);
             WindowInsetsController controller = window.getInsetsController();
             if (controller != null) {
                 controller.show(WindowInsets.Type.systemBars());

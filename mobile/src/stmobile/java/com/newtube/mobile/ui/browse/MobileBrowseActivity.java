@@ -3043,6 +3043,9 @@ public class MobileBrowseActivity extends MobileActivity
         mLastNearEndTriggerCount = -1;
         mSegmentPagedAt = -1;
         markLiveChannels();
+        // MEETUBE(issue #401): before the cached list goes in; a section fresh within its TTL never
+        // reaches submitGrid, and Hyped's numbers stayed on Home's cards.
+        mAdapter.setRanked(sectionId == MediaGroup.TYPE_TRENDING);
         mContentGrid.animate().cancel();
         mContentGrid.setAlpha(1f);
         if (switched) {
@@ -5165,7 +5168,6 @@ public class MobileBrowseActivity extends MobileActivity
 
     private void submitGrid() {
         markLiveChannels();
-        mAdapter.setRanked(mCurrentSectionId == MediaGroup.TYPE_TRENDING);
         List<Video> list = segmented(mCurrentVideos);
         // MEETUBE(issue #309): Shorts on Subscriptions hid every loaded card, and with nothing to
         // scroll nothing asked for the next page. Page on until the filter has a screen's worth.

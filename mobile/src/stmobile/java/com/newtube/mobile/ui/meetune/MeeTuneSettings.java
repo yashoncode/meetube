@@ -768,6 +768,13 @@ final class MeeTuneSettings {
         pictured(Tiles.MT_BEST_PART, row(card, 0, getString(R.string.meetune_best_part_pill), getString(R.string.meetune_best_part_pill_summary),
                 MeeTune.bestPart(mActivity), false, v -> MeeTune.setBestPart(mActivity, !MeeTune.bestPart(mActivity))),
                 () -> MeeTune.bestPart(mActivity));
+        // MEETUNE(issue #402): the player's volume and audio quality pill, off for good.
+        pictured(Tiles.MT_VOLUME, row(card, 0, getString(R.string.meetune_player_volume), getString(R.string.meetune_player_volume_summary),
+                MeeTune.playerVolume(mActivity), false, v -> MeeTune.setPlayerVolume(mActivity, !MeeTune.playerVolume(mActivity))),
+                () -> MeeTune.playerVolume(mActivity));
+        pictured(Tiles.MT_FORMAT, row(card, 0, getString(R.string.meetune_player_format), getString(R.string.meetune_player_format_summary),
+                MeeTune.playerFormat(mActivity), false, v -> MeeTune.setPlayerFormat(mActivity, !MeeTune.playerFormat(mActivity))),
+                () -> MeeTune.playerFormat(mActivity));
         pictured(Tiles.MT_MINI_LIKE, row(card, 0, getString(R.string.meetune_mini_like), getString(R.string.meetune_mini_like_summary),
                 MeeTune.miniLike(mActivity), false, v -> MeeTune.setMiniLike(mActivity, !MeeTune.miniLike(mActivity))),
                 () -> MeeTune.miniLike(mActivity));

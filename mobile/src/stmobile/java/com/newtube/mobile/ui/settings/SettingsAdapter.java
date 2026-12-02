@@ -88,7 +88,12 @@ final class SettingsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 return new NoteHolder(inflater.inflate(R.layout.item_mobile_settings_note, parent, false), parent);
             case SettingsRow.KIND_CUSTOM:
             case SettingsRow.KIND_CUSTOM_CARDED:
-                return new RecyclerView.ViewHolder(new android.widget.FrameLayout(parent.getContext())) {};
+                return new RecyclerView.ViewHolder(new android.widget.FrameLayout(parent.getContext()) {
+                    @Override
+                    public boolean onInterceptTouchEvent(android.view.MotionEvent event) {
+                        return !isEnabled() || super.onInterceptTouchEvent(event); // greyed out: no taps, the list still scrolls
+                    }
+                }) {};
             case SettingsRow.KIND_DIVIDER:
                 return new RecyclerView.ViewHolder(inflater.inflate(R.layout.item_mobile_settings_divider, parent, false)) {};
             default:
@@ -108,6 +113,11 @@ final class SettingsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             ((RowHolder) holder).bind(row, mListener);
         } else if (row.kind == SettingsRow.KIND_CUSTOM && row.custom != null) {
             ViewGroup host = (ViewGroup) holder.itemView;
+            boolean enabled = row.isEnabled(); // enabledWhen on a custom row: greyed out like a switch row
+            host.setEnabled(enabled);
+            host.setAlpha(enabled ? 1f : 0.38f);
+            host.setImportantForAccessibility(enabled ? View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+                    : View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
             host.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
             // MEETUBE(tv install): an interactive factory can keep its view across onResume.

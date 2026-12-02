@@ -324,7 +324,7 @@ public class MobileSearchActivity extends MobileActivity
      * NEWTUBE(motion): the results area ends at the keyboard's top edge and follows it frame by
      * frame as it slides. Under enforced edge-to-edge (Android 15+ for this target) adjustResize no
      * longer resizes the window, so the keyboard simply covered the lower suggestions and results.
-     * Up to Android 15 the window is not resized either (drawsUnderKeyboard, issue #144). The
+     * From Android 11 the window is edge to edge and not resized either (issue #144, #402). The
      * suggestions keep drawing behind the keyboard, for a see-through one to show, and only their
      * scroll room grows. The content container already keeps clear of the navigation bar, which the
      * keyboard's inset includes.
@@ -378,11 +378,6 @@ public class MobileSearchActivity extends MobileActivity
             mSuggestions.setPadding(mSuggestions.getPaddingLeft(), mSuggestions.getPaddingTop(),
                     mSuggestions.getPaddingRight(), bottom);
         }
-    }
-
-    @Override
-    protected boolean drawsUnderKeyboard() {
-        return true;
     }
 
     /** MEETUBE(search chips): {label, filter flag}; All is no flag. */

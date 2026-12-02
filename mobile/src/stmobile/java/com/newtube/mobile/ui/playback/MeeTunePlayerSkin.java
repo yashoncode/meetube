@@ -1329,7 +1329,7 @@ public final class MeeTunePlayerSkin {
             int gone = land ? View.GONE : View.VISIBLE;
             ((View) mRoot.findViewById(R.id.meetune_player_mode).getParent().getParent()).setVisibility(gone);
             mRoot.findViewById(R.id.meetune_player_focus).setVisibility(gone);
-            mRoot.findViewById(R.id.meetune_player_info).setVisibility(land || mFocus ? View.GONE : View.VISIBLE);
+            showExtras();
             mRoot.findViewById(R.id.meetune_player_format_space).setVisibility(land || mMode != NORMAL ? View.GONE : View.INVISIBLE);
             // smaller transport, so the column fits the short side
             sizeView(mRoot.findViewById(R.id.meetune_player_previous), Math.round((land ? 64 : 96) * dp));
@@ -2295,14 +2295,25 @@ public final class MeeTunePlayerSkin {
      * Focus: the volume and the song's pill go, the controls settle lower, and the sung line over
      * the bar grows big, as on the lyrics page but one line at a time.
      */
+    /**
+     * The volume and the song's pill: gone in Focus, the pill in landscape too, and either one for good
+     * when Customize turned it off (issue #402).
+     */
+    private void showExtras() {
+        android.content.Context context = mRoot.getContext();
+        mRoot.findViewById(R.id.meetune_player_volume_row).setVisibility(mFocus
+                || !com.newtube.mobile.ui.meetune.MeeTune.playerVolume(context) ? View.GONE : View.VISIBLE);
+        mRoot.findViewById(R.id.meetune_player_info).setVisibility(mFocus || mLand
+                || !com.newtube.mobile.ui.meetune.MeeTune.playerFormat(context) ? View.GONE : View.VISIBLE);
+    }
+
     private void setFocus(boolean on) {
         if (on == mFocus) return;
         mFocus = on;
         android.transition.TransitionManager.beginDelayedTransition((ViewGroup) mRoot,
                 new android.transition.AutoTransition().setOrdering(android.transition.TransitionSet.ORDERING_TOGETHER)
                         .setDuration(360).setInterpolator(com.newtube.mobile.ui.common.Motion.STANDARD));
-        mRoot.findViewById(R.id.meetune_player_volume_row).setVisibility(on ? View.GONE : View.VISIBLE);
-        mRoot.findViewById(R.id.meetune_player_info).setVisibility(on || mLand ? View.GONE : View.VISIBLE);
+        showExtras();
         mRoot.findViewById(R.id.meetune_player_focus).animate().rotation(on ? 180f : 0f).setDuration(360)
                 .setInterpolator(com.newtube.mobile.ui.common.Motion.STANDARD).start();
         // On the lyrics page that is all: the column shrinks and the lines take its room (padPage).
@@ -2751,6 +2762,7 @@ public final class MeeTunePlayerSkin {
     void show() {
         if (isShown()) return;
         mRoot.setTranslationY(0f);
+        showExtras();
         mRoot.setVisibility(View.VISIBLE);
         com.newtube.mobile.ui.common.Motion.frostIn(mRoot); // out of blur, as MeeTube's pages come in
         mRoot.removeCallbacks(mTick);
@@ -2775,6 +2787,7 @@ public final class MeeTunePlayerSkin {
 
     /** Back from the pill: the page that slid away comes back out of blur (any other resume: nothing). */
     void restore() {
+        if (isShown()) showExtras(); // back from Customize: its switches show at once
         if (!isShown() || mRoot.getTranslationY() == 0f) return;
         slide(0f);
         com.newtube.mobile.ui.common.Motion.frostIn(mRoot);

@@ -3804,7 +3804,9 @@ public class MobilePlaybackActivity extends MobileActivity
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 window.setStatusBarContrastEnforced(false);
             }
-            window.setStatusBarColor(Color.BLACK);
+            if (Build.VERSION.SDK_INT < 30) { // fitted; from 11 the decor's black shows through (#402: not over MeeTune's cover)
+                window.setStatusBarColor(Color.BLACK);
+            }
         }
 
         if (mControlsRoot != null) {

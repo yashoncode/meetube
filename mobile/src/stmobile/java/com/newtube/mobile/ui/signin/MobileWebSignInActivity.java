@@ -73,8 +73,6 @@ public class MobileWebSignInActivity extends MobileActivity {
 
     @Override protected boolean isBackStackScreen() { return false; }
 
-    @Override protected boolean drawsUnderKeyboard() { return true; }
-
     @Override protected boolean onThemeChanged(int night) {
         return recolourInPlace(night);
     }
