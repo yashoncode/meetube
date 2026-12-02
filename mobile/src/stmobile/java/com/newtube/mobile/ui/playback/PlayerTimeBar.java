@@ -121,6 +121,8 @@ public class PlayerTimeBar extends View implements TimeBar {
     private static final float TOUCH_SIDE_DP = 12f;
     /** A fast drag across many short chapters: no more than one tick per this. */
     private static final long TICK_MIN_INTERVAL_MS = 30;
+    /** A drag ticks each time the dot moves this far along the track. */
+    private static final float STEP_TICK_DP = 8f;
     private static final long SHOW_MS = Motion.FADE_IN_MS;
     private static final long DRAG_MS = 120;
     /** Default accessibility / key step when none is set: a twentieth of the video. */
@@ -191,6 +193,7 @@ public class PlayerTimeBar extends View implements TimeBar {
     private int mScrubChapter;
     private boolean mEndTickArmed;
     private long mLastTickAt;
+    private int mStepTick;
 
     /** A touch on the band that has not moved {@link #DRAG_SLOP_DP} yet: nothing shows, nothing seeks. */
     private boolean mTouchPending;
@@ -769,6 +772,7 @@ public class PlayerTimeBar extends View implements TimeBar {
                 }
                 mTouchPending = true;
                 mDownX = x;
+                Haptics.click(this);
                 return true;
             case MotionEvent.ACTION_MOVE:
                 if (mTouchPending && Math.abs(x - mDownX) > touchDp(DRAG_SLOP_DP)) {
@@ -786,7 +790,9 @@ public class PlayerTimeBar extends View implements TimeBar {
                     return true;
                 }
                 if (mTouchPending) {
-                    endTouch(false); // a tap: seeks nothing, like YouTube's bar
+                    endTouch(false); // a tap: seeks straight to the tapped spot
+                    beginScrub(positionAtTrackX(x));
+                    stopScrubbing(false);
                     return true;
                 }
                 break;
@@ -838,6 +844,7 @@ public class PlayerTimeBar extends View implements TimeBar {
         mGainRight = Math.max(1f, (right - mAnchorTrackX) / Math.max(1f, rightStop - mAnchorX));
         beginScrub(mPosition);
         mDragByTouch = true;
+        Haptics.click(this);
     }
 
     /** A drag or an arrow key starts a scrub from where playback is. */
@@ -850,6 +857,7 @@ public class PlayerTimeBar extends View implements TimeBar {
         mScrubChapter = chapterAt(position);
         mEndTickArmed = distanceToEnd(position) > touchDp(CANCEL_DP);
         mLastTickAt = 0;
+        mStepTick = stepAt(position);
         setPressed(true);
         animateDrag(1f);
         for (OnScrubListener listener : mListeners) {
@@ -917,8 +925,11 @@ public class PlayerTimeBar extends View implements TimeBar {
         } else if (distanceToEnd(position) > touchDp(CANCEL_DP)) {
             mEndTickArmed = true;
         }
+        int step = stepAt(position);
+        boolean stepTick = step != mStepTick;
+        mStepTick = step;
         int chapter = chapterAt(position);
-        if (chapter != mScrubChapter || endTick) {
+        if (chapter != mScrubChapter || endTick || stepTick) {
             mScrubChapter = chapter;
             long now = SystemClock.uptimeMillis();
             if (!mCancelArmed && now - mLastTickAt >= TICK_MIN_INTERVAL_MS) {
@@ -934,6 +945,11 @@ public class PlayerTimeBar extends View implements TimeBar {
                 listener.onScrubMove(this, position);
             }
         }
+    }
+
+    /** Which {@link #STEP_TICK_DP} slice of the track {@code position} sits in. */
+    private int stepAt(long position) {
+        return (int) ((xFor(position, trackLeft(), trackRight()) - trackLeft()) / dp(STEP_TICK_DP));
     }
 
     private void setCancelArmed(boolean armed) {
