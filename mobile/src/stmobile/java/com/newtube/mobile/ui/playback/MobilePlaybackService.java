@@ -92,7 +92,9 @@ public class MobilePlaybackService extends Service {
     private static final long DEMOTE_GRACE_MS = 10_000;
     private final android.os.Handler mDemoteHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable mDemote = () -> {
-        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH);
+        // MEETUBE(issue #398): 0, not DETACH: the paused notification stays tied to the service, so
+        // Android removes it when the app is closed. A detached one outlived the killed process.
+        ServiceCompat.stopForeground(this, 0);
         mIsForeground = false;
     };
     /** MEETUBE(issue #235): the last pause came from a media key and nothing has played since. */
@@ -406,7 +408,10 @@ public class MobilePlaybackService extends Service {
                 new NotificationContextWrapper(this), NOTIFICATION_ID, CHANNEL_ID)
                 .setChannelNameResourceId(R.string.mobile_playback_channel_name)
                 .setChannelDescriptionResourceId(R.string.mobile_playback_channel_desc)
-                .setSmallIconResourceId(R.drawable.ic_notification_play)
+                // The picked app icon's mark, as the new-uploads notifications show it; the default keeps its play glyph.
+                .setSmallIconResourceId(com.newtube.mobile.ui.common.AppIcon.DEFAULT.equals(
+                        com.newtube.mobile.ui.common.AppIcon.current(this)) ? R.drawable.ic_notification_play
+                        : com.newtube.mobile.ui.common.AppIcon.mark(this))
                 .setMediaDescriptionAdapter(new PlayerNotificationManager.MediaDescriptionAdapter() {
                     @Override
                     public CharSequence getCurrentContentTitle(Player player) {
@@ -552,8 +557,25 @@ public class MobilePlaybackService extends Service {
         mNotificationPlayer = null;
     }
 
+    /**
+     * MEETUBE(issue #398): the app swiped away from Recents. Playing, the sound (and its notification)
+     * goes on in the background; paused or stopped, nothing is left to control, so the notification goes.
+     */
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        if (mPlayer == null || !mPlayer.getPlayWhenReady()
+                || mPlayer.getPlaybackState() == Player.STATE_ENDED) {
+            mDemoteHandler.removeCallbacks(mDemote);
+            releaseInternal(true);
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
+            stopSelf();
+        }
+        super.onTaskRemoved(rootIntent);
+    }
+
     @Override
     public void onDestroy() {
+        mDemoteHandler.removeCallbacks(mDemote);
         releaseInternal(true);
         super.onDestroy();
     }
