@@ -12117,6 +12117,8 @@ public class MobilePlaybackActivity extends MobileActivity
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
             lp.topMargin = top + Math.min(root.getWidth() * 9 / 16, root.getHeight() / 2);
             root.addView(panel, lp);
+            // The scrim only sits under the sheet here, so closing uncovered a black band over the controls.
+            panel.findViewById(R.id.comments_scrim).setVisibility(View.GONE);
             OneShotPreDrawListener.add(panel, this::onCommentsEntryClicked); // the sheet's range is its new height
             return;
         }
@@ -12130,6 +12132,7 @@ public class MobilePlaybackActivity extends MobileActivity
             return;
         }
         ((ViewGroup) panel.getParent()).removeView(panel);
+        panel.findViewById(R.id.comments_scrim).setVisibility(View.VISIBLE);
         mCommentsPanelHome.addView(panel, Math.min(mCommentsPanelHomeIndex, mCommentsPanelHome.getChildCount()),
                 mCommentsPanelHomeParams);
         mCommentsPanelHome = null;

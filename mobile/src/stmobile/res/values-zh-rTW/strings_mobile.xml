@@ -331,6 +331,7 @@
     <string name="action_signin">登入</string>
     <string name="mobile_empty_generic">這裡還沒有內容</string>
     <string name="mobile_empty_subscriptions">你訂閱的頻道之影片會顯示在這裡</string>
+    <string name="mobile_empty_home_history_off">你的帳戶關閉了觀看記錄時，YouTube 不會提供首頁推薦。請在 YouTube 記錄設定中開啟，看幾部影片後下拉重新整理。</string>
     <string name="mobile_empty_no_connection">沒有連線。請檢查網路後再試一次。</string>
     <string name="mobile_page_load_error">無法載入這個頁面。</string>
     <string name="mobile_load_more_error">無法載入更多。</string>

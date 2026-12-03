@@ -5677,8 +5677,13 @@ public class MobileBrowseActivity extends MobileActivity
             } else {
                 // Issue #19: TV, the one client that takes MeeTube's sign-in, never lists private or
                 // unlisted uploads, not even to their owner, so an empty My videos needs saying why.
+                // A signed-in Home that YouTube returns empty is almost always watch history turned
+                // off on the account: YouTube serves no Home feed then, in its own app too.
                 mErrorMessage.setText(mCurrentSectionId == MediaGroup.TYPE_MY_VIDEOS
-                        ? R.string.mobile_empty_my_videos : R.string.mobile_empty_generic);
+                        ? R.string.mobile_empty_my_videos
+                        : mCurrentSectionId == MediaGroup.TYPE_HOME
+                                && MediaServiceManager.instance().getSelectedAccount() != null
+                        ? R.string.mobile_empty_home_history_off : R.string.mobile_empty_generic);
                 mErrorAction.setVisibility(View.GONE);
             }
 

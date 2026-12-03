@@ -214,6 +214,7 @@
     <string name="action_signin">Войти</string>
     <string name="mobile_empty_generic">Здесь пока нечего показать</string>
     <string name="mobile_empty_subscriptions">Видео с каналов, на которые вы подписаны, появятся здесь</string>
+    <string name="mobile_empty_home_history_off">YouTube не показывает главную, пока в вашем аккаунте отключена история просмотра. Включите её в настройках истории YouTube, посмотрите несколько видео и потяните вниз, чтобы обновить.</string>
     <string name="mobile_empty_no_connection">Нет подключения. Проверьте сеть и попробуйте снова.</string>
     <string name="mobile_page_load_error">Не удалось загрузить эту страницу.</string>
     <string name="mobile_load_more_error">Не удалось загрузить больше.</string>

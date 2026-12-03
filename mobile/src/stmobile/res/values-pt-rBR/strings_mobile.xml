@@ -299,6 +299,7 @@
     <string name="action_signin">Entrar</string>
     <string name="mobile_empty_generic">Nada para mostrar aqui ainda</string>
     <string name="mobile_empty_subscriptions">Os vídeos dos canais que você segue aparecem aqui</string>
+    <string name="mobile_empty_home_history_off">O YouTube não mostra o feed Início enquanto o histórico de exibição está desativado na sua conta. Ative-o nas configurações de histórico do YouTube, assista a alguns vídeos e puxe para atualizar.</string>
     <string name="mobile_empty_my_videos">Seus envios públicos aparecem aqui. O YouTube mantém vídeos privados e não listados fora do login de TV que o MeeTube usa.</string>
     <string name="mobile_empty_no_connection">Sem conexão. Verifique sua rede e tente de novo.</string>
     <string name="mobile_page_load_error">Não foi possível carregar esta página.</string>
