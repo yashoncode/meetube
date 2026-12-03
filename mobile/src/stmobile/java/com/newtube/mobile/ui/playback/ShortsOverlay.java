@@ -76,6 +76,9 @@ final class ShortsOverlay {
         /** Mutes the shorts (or unmutes them); true when they are now muted. */
         boolean toggleShortsMute();
 
+        /** The player crops the short to fill its box (the zoom setting), rather than showing it whole. */
+        boolean shortFillsBox();
+
         void openShortsSearch();
     }
 
@@ -247,7 +250,7 @@ final class ShortsOverlay {
             @Override
             public void onStopTrackingTouch(SeekBar bar) {
                 mScrubbing = false;
-                bar.getThumb().setAlpha(0);
+                bar.getThumb().setAlpha(mPausedShown ? 255 : 0);
                 mSeekTime.setVisibility(View.GONE);
                 showChrome(true);
                 if (mDurationMs > 0) {
@@ -395,7 +398,8 @@ final class ShortsOverlay {
             mChannel.setText(item.getAuthor());
             mTitle.setText(item.getTitle());
             if (fresh) {
-                mTitle.setMaxLines(2);
+                showPaused(false); // a new short plays
+                mTitle.setMaxLines(1);
                 com.bumptech.glide.Glide.with(mAvatar).clear(mAvatar);
                 mAvatarOrb = com.newtube.mobile.ui.common.ChannelAvatars.placeholder(item.getAuthor());
                 mAvatar.setImageDrawable(mAvatarOrb); // the Home cards' breathing orb until it lands
@@ -456,7 +460,7 @@ final class ShortsOverlay {
     }
 
     void setLiked(boolean liked) {
-        mLikeIcon.setImageResource(liked ? R.drawable.ic_watch_thumb_up : R.drawable.ic_watch_thumb_up_outline);
+        mLikeIcon.setImageResource(liked ? R.drawable.ic_meetune_heart_filled : R.drawable.ic_meetune_heart);
     }
 
     void setSubscribed(boolean subscribed) {
@@ -479,17 +483,45 @@ final class ShortsOverlay {
         }
     }
 
-    /** The tap's answer: a play or pause glyph that pops up in the middle and fades. */
+    /** The tap's answer, as YouTube's: no glyph in the middle; paused shows the paused screen. */
     void flashPlayState(boolean playing) {
-        mFlash.setImageResource(playing ? R.drawable.ic_player_pause : R.drawable.ic_player_play); // paused shows play
-        mFlash.animate().cancel();
-        mFlash.setAlpha(1f);
-        // MEETUBE(issue #216): a quick pop that keeps up with the finger (was 150 + 450 held + 200 ms).
-        mFlash.setScaleX(0.85f);
-        mFlash.setScaleY(0.85f);
-        mFlash.animate().scaleX(1f).scaleY(1f).setStartDelay(0).setDuration(90).withEndAction(() ->
-                mFlash.animate().alpha(0f).setStartDelay(220).setDuration(140).start()).start();
+        showPaused(!playing);
     }
+
+    /**
+     * MEETUBE(shorts pause): YouTube's paused short - the "Shorts" heading and the mute button
+     * fade in up top, and the seek line thickens with its dot showing. Playing hides them again.
+     */
+    private void showPaused(boolean paused) {
+        if (paused == mPausedShown) {
+            return;
+        }
+        mPausedShown = paused;
+        View heading = mOverlay.findViewById(R.id.mobile_shorts_heading);
+        View mute = mOverlay.findViewById(R.id.mobile_shorts_mute);
+        boolean muteAllowed = WatchLook.isShown(mOverlay.getContext(), "mobile_shorts_mute");
+        for (View v : new View[] {heading, mute}) {
+            v.animate().cancel();
+            if (paused && (v != mute || muteAllowed)) {
+                v.setAlpha(0f);
+                v.setVisibility(View.VISIBLE);
+                v.animate().alpha(1f).setDuration(150).start();
+            } else {
+                v.setVisibility(View.GONE);
+            }
+        }
+        if (!mScrubbing) {
+            mProgress.getThumb().setAlpha(paused ? 255 : 0);
+        }
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            int line = Math.round((paused ? 5 : 3) * mOverlay.getResources().getDisplayMetrics().density);
+            mProgress.setMinHeight(line);
+            mProgress.setMaxHeight(line);
+            mProgress.requestLayout();
+        }
+    }
+
+    private boolean mPausedShown = true; // so the first bind's showPaused(false) applies
 
     private void addBehindHeart(Context context) {
         float dp = context.getResources().getDisplayMetrics().density;
@@ -730,13 +762,14 @@ final class ShortsOverlay {
         arrange(mOverlay.findViewById(R.id.mobile_shorts_actions), WatchLook.KEY_SHORTS_SIDE, WatchLook.SHORTS_SIDE, true);
         arrange((android.view.ViewGroup) mOverlay.findViewById(R.id.mobile_shorts_download).getParent(),
                 WatchLook.KEY_SHORTS_TOP, WatchLook.SHORTS_TOP, false);
+        if (!mPausedShown) {
+            mOverlay.findViewById(R.id.mobile_shorts_mute).setVisibility(View.GONE); // paused-only, as YouTube's
+        }
     }
 
     /** Moves each button (with the label under it, in the column) to the end in the saved order. */
     private static void arrange(android.view.ViewGroup row, String key, String[] buttons, boolean column) {
         android.content.Context context = row.getContext();
-        int gap = Math.round(14 * context.getResources().getDisplayMetrics().density);
-        boolean first = true;
         for (String name : WatchLook.order(context, key, buttons)) {
             View button = row.findViewById(context.getResources().getIdentifier(name, "id", context.getPackageName()));
             if (button == null) continue;
@@ -753,10 +786,6 @@ final class ShortsOverlay {
                 row.addView(label);
                 label.setVisibility(shown ? View.VISIBLE : View.GONE);
             }
-            if (column && button.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) {
-                ((android.view.ViewGroup.MarginLayoutParams) button.getLayoutParams()).topMargin = shown && !first ? gap : 0;
-            }
-            if (shown) first = false;
         }
         row.requestLayout();
     }
@@ -783,10 +812,20 @@ final class ShortsOverlay {
             return;
         }
         mOverlay.removeCallbacks(mHidePeek);
-        // Whole where the video is whole (#25), and the phone can turn under a short (#57).
-        boolean fill = fillsScreen(mPeek.getContext());
-        mPeek.setScaleType(fill ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
-        mPeekPlayer.setCrop(fill);
+        // Framed exactly as the player frames the short, or the framing snapped when the video
+        // replaced the peek: cropped only when the player crops (the zoom setting), and whole one
+        // pinned to the top upright (MobilePlaybackActivity.pinShortTop), centred sideways.
+        boolean fill = mHost.shortFillsBox();
+        boolean top = mPeek.getResources().getConfiguration().orientation != Configuration.ORIENTATION_LANDSCAPE;
+        android.graphics.drawable.Drawable still = mPeek.getDrawable();
+        if (top && still != null && still.getIntrinsicWidth() > 0 && mPeek.getWidth() > 0 && mPeek.getHeight() > 0) {
+            // As pinShortTop: only a (nearly) full-height short sits at the top, a shorter one centred.
+            float shown = (float) mPeek.getWidth() * still.getIntrinsicHeight() / still.getIntrinsicWidth();
+            top = mPeek.getHeight() - shown < mPeek.getHeight() * 0.12f;
+        }
+        mPeek.setScaleType(fill ? ImageView.ScaleType.CENTER_CROP
+                : top ? ImageView.ScaleType.FIT_START : ImageView.ScaleType.FIT_CENTER);
+        mPeekPlayer.setCrop(fill, top);
         float height = mVideo.getHeight();
         mPeek.setTranslationY(dir > 0 ? height : -height);
         mPeek.setVisibility(View.VISIBLE);

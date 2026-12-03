@@ -797,6 +797,79 @@ public class MobilePlaybackActivity extends MobileActivity
         updateCastIconTint();
 
         finishIfNothingToPlay(savedInstanceState);
+        // A recent tap only: a launch that never came must not slide some later video in.
+        if (android.os.SystemClock.uptimeMillis() - sShortsSlideIn < 2000) {
+            // The bar is on screen from the very first frame, over Browse's identical one, so the
+            // short slides up under a bar that never moves, blinks or swaps.
+            mShortsNavLit = sShortsNavLit;
+            mShortsOpening = true;
+            setupShortsNav();
+            ViewCompat.requestApplyInsets(findViewById(R.id.mobile_shorts_overlay));
+            mVideoArea.postDelayed(() -> { // not a short after all: no bar
+                if (mShortsOpening) {
+                    mShortsOpening = false;
+                    ViewCompat.requestApplyInsets(findViewById(R.id.mobile_shorts_overlay));
+                }
+            }, 3000);
+            slideShort(true, null);
+        }
+        sShortsSlideIn = 0;
+        sShortsNavLit = 0;
+    }
+
+    /** MEETUBE(shorts slide): Browse's Shorts tab is opening this short, with no window animation. */
+    public static long sShortsSlideIn;
+    private boolean mShortsSlidingOut;
+    /** MEETUBE(shorts nav): the tab Browse's bar has lit as it opens a short; the copy lights the same. */
+    public static int sShortsNavLit;
+    private int mShortsNavLit;
+    /** Opened from Browse and not yet in Shorts mode: the bar is up from the first frame all the same. */
+    private boolean mShortsOpening;
+
+    /**
+     * MEETUBE(shorts slide): the short rises from the bottom of the screen (or sinks off it) while
+     * the nav bar holds still - the bar undoes the video area's slide, as on a swipe, and Browse's
+     * identical bar is under it. The backdrop goes see-through meanwhile, so the tab shows above.
+     * (A window animation moved the whole window, bar and all.)
+     */
+    private void slideShort(boolean in, @Nullable Runnable done) {
+        View decor = getWindow().getDecorView();
+        float height = Math.max(decor.getHeight(), getResources().getDisplayMetrics().heightPixels);
+        setBackdropAlpha(0);
+        mVideoArea.animate().cancel();
+        if (in) {
+            mVideoArea.setTranslationY(height);
+        }
+        float from = mVideoArea.getTranslationY();
+        float to = in ? 0f : height;
+        // Its own animator, not the area's shared animate(): a listener left there outlived the slide.
+        android.animation.ValueAnimator slide = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        slide.setDuration(in ? 380 : 280);
+        slide.setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(this, in
+                ? R.interpolator.meetube_emphasized_decelerate : R.interpolator.meetube_emphasized_accelerate));
+        slide.addUpdateListener(a -> {
+            mVideoArea.setTranslationY(from + (to - from) * (float) a.getAnimatedValue());
+            setBackdropAlpha(0); // a new backdrop mid-slide must not wall off the tab
+        });
+        slide.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                if (in) {
+                    setBackdropAlpha(255);
+                }
+                if (done != null) {
+                    done.run();
+                }
+            }
+        });
+        mVideoArea.postOnAnimation(slide::start);
+    }
+
+    private void setBackdropAlpha(int alpha) {
+        android.graphics.drawable.Drawable backdrop = getWindow().getDecorView().getBackground();
+        if (backdrop != null) {
+            backdrop.mutate().setAlpha(alpha);
+        }
     }
 
     /**
@@ -1269,20 +1342,44 @@ public class MobilePlaybackActivity extends MobileActivity
         mQueueList = findViewById(R.id.mobile_watch_queue_list);
         mWatchCommentsEntry = findViewById(R.id.mobile_watch_comments_entry);
         View shortsOverlay = findViewById(R.id.mobile_shorts_overlay);
+        com.newtube.mobile.ui.common.GlassView footBlur = findViewById(R.id.mobile_shorts_foot_blur);
+        footBlur.setPlain();
+        footBlur.setFadeUp();
+        footBlur.setBlur(28); // wide, so the short's foot bleeds on down under the bar
+        com.newtube.mobile.ui.common.Glass.blur(footBlur, findViewById(R.id.mobile_player_glass));
         ViewCompat.setOnApplyWindowInsetsListener(shortsOverlay, (v, insets) -> {
             // MEETUBE(shorts): the content is edge to edge only while a short fills the screen.
             Insets bars = isShortsMode() ? insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout()) : Insets.NONE;
             // MEETUBE(shorts nav): upright, Browse's tab bar sits under the short; the short, its
             // text and buttons end above it.
-            boolean nav = mShortsNav != null && isShortsMode() && !isLandscape();
+            boolean nav = mShortsNav != null && (isShortsMode() || mShortsOpening)
+                    && !isLandscape() && !mIsInPip; // PiP: all video
             if (mShortsNav != null) {
                 mShortsNav.setVisibility(nav ? View.VISIBLE : View.GONE);
             }
             int navSpace = nav ? shortsNavSpace() : 0;
+            // MEETUBE(shorts nav): OG Mode's bar is docked as Browse's - flush to the screen's edge,
+            // its tabs padded above the gesture area - so its height already holds that inset.
+            boolean og = com.newtube.mobile.ui.common.YouTubeMode.isOn(this);
+            boolean docked = nav && og;
+            v.findViewById(R.id.mobile_shorts_status_strip).setVisibility(og ? View.VISIBLE : View.GONE);
+            if (docked) {
+                navSpace = Math.max(0, navSpace - bars.bottom);
+            }
             // The seek line and the title sit just over the bar (the line's 24dp touch strip
             // overlaps the pill's top edge; the 3dp line itself stays clear of it).
-            insetShortsOverlay((ViewGroup) v, bars.top, bars.bottom, mShortsNav, Math.max(0, navSpace - dp(8)));
+            insetShortsOverlay((ViewGroup) v, bars.top, bars.bottom, mShortsNav, Math.max(0, navSpace - dp(8)), docked);
+            // MEETUBE(shorts): the gradient blur runs from over the short's foot down behind the bar
+            // to the screen's edge, the short's colours bleeding on under it (no black block there).
+            View foot = v.findViewById(R.id.mobile_shorts_foot_blur);
+            foot.setVisibility(nav ? View.VISIBLE : View.GONE);
+            ViewGroup.LayoutParams footLp = foot.getLayoutParams();
+            int footH = dp(150) + navSpace + bars.bottom;
+            if (footLp.height != footH) {
+                footLp.height = footH;
+                foot.setLayoutParams(footLp);
+            }
             pinShortTop();
             // The short fills the screen between the bars (cropped, as before); the ambient fill
             // takes the bars' strips, the video keeps crisp rounded edges on it.
@@ -1297,7 +1394,9 @@ public class MobilePlaybackActivity extends MobileActivity
                 mShorts.alignPeek(bars.top, bars.bottom + navSpace);
             }
             // MEETUBE(issue #265): sideways the whole short has crisp left and right edges on the blur.
-            mVideoArea.setEdgeFade(isShortsMode() && !isLandscape() ? glass : null,
+            // MEETUBE(shorts-pip): none in PiP - the short fills the little window, and its faded,
+            // rounded ends there showed as blurred corners.
+            mVideoArea.setEdgeFade(isShortsMode() && !isLandscape() && !mIsInPip ? glass : null,
                     mPlayerView != null ? mPlayerView.getContentFrame() : null,
                     dp(24));
             return insets;
@@ -1310,6 +1409,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 if (on) {
                     setupShortsNav(); // Browse's tabs as they are now
                 }
+                mShortsOpening = false;
                 applyShortsLayout();
                 if (on) {
                     hideControls();
@@ -1359,6 +1459,12 @@ public class MobilePlaybackActivity extends MobileActivity
                     OneShotPreDrawListener.add(mWatchRoot, MobilePlaybackActivity.this::onCommentsEntryClicked);
                     return;
                 }
+                // The short shrinks with the rising sheet (followShortsComments). Count the sheet as
+                // still gone until it reports, so the new small box is drawn full size at first and
+                // does not snap small while the comments are being built.
+                mShortsCommentsGone = 1f;
+                View shown = mPlayerView != null ? mPlayerView.getContentFrame() : null;
+                mShortsFullPicture = shown != null ? shown.getHeight() : 0; // what the sheet shrinks from
                 applyShortsLayout();
                 onCommentsEntryClicked();
             }
@@ -1388,6 +1494,11 @@ public class MobilePlaybackActivity extends MobileActivity
             @Override
             public boolean toggleShortsMute() {
                 return MobilePlaybackActivity.this.toggleShortsMute();
+            }
+
+            @Override
+            public boolean shortFillsBox() {
+                return mPlayerView != null && mPlayerView.getResizeMode() == androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM;
             }
 
             @Override
@@ -3170,11 +3281,18 @@ public class MobilePlaybackActivity extends MobileActivity
             if (restoreMiniAfterShorts()) {
                 return;
             }
-            if (mPresenter != null) {
-                mPresenter.onFinish();
+            if (mShortsSlidingOut) {
+                return; // already on its way down
             }
-            finish();
-            overridePendingTransition(0, R.anim.shorts_close_exit);
+            mShortsSlidingOut = true;
+            com.newtube.mobile.ui.browse.MobileBrowseActivity.shortsClosing(); // the tab opens beneath as it slides
+            slideShort(false, () -> {
+                if (mPresenter != null) {
+                    mPresenter.onFinish();
+                }
+                finish();
+                overridePendingTransition(0, 0);
+            });
             return;
         }
         if (mBackPreview || canMinimizeByBack()) {
@@ -4718,6 +4836,8 @@ public class MobilePlaybackActivity extends MobileActivity
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
 
         mIsInPip = isInPictureInPictureMode;
+        // MEETUBE(shorts-pip): drop the nav band and top pin, or the short sat in the window's top part over its blur.
+        ViewCompat.requestApplyInsets(findViewById(R.id.mobile_shorts_overlay));
         if (isInPictureInPictureMode && mMoreVideos != null) {
             mMoreVideos.hide(); // the PiP window shows only the video
         }
@@ -7904,6 +8024,8 @@ public class MobilePlaybackActivity extends MobileActivity
     /** MEETUBE(shorts): how far a short's open comments are off the screen (0 open, 1 gone); -1 none. */
     private float mShortsCommentsGone = -1f;
     private final int[] mShortsBoxAt = new int[2];
+    /** MEETUBE(shorts): the short's picture height full screen, as its comments opened. */
+    private int mShortsFullPicture;
 
     /**
      * MEETUBE(shorts): the short above its comments grows and shrinks with the sheet a frame at a
@@ -7924,7 +8046,16 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         mVideoArea.getLocationInWindow(mShortsBoxAt);
         float top = mShortsBoxAt[1] - mVideoArea.getTranslationY();
-        float scale = 1f + (window / (float) height - 1f) * gone;
+        // Full size is where the picture fills the window's height or, fitted, its width: the
+        // window's height alone over-zoomed a fitted short past the screen's sides.
+        View frame = mPlayerView != null ? mPlayerView.getContentFrame() : null;
+        float full = window / (float) height;
+        if (frame != null && frame.getHeight() > 0 && mShortsFullPicture > 0) {
+            full = mShortsFullPicture / (float) frame.getHeight(); // the full-screen picture's own size (zoomed or whole)
+        } else if (frame != null && frame.getWidth() > 0) {
+            full = Math.min(full, mVideoArea.getWidth() / (float) frame.getWidth());
+        }
+        float scale = 1f + (full - 1f) * gone;
         mVideoArea.animate().cancel();
         mVideoArea.setPivotX(mVideoArea.getWidth() / 2f);
         mVideoArea.setPivotY(0f);
@@ -8350,19 +8481,26 @@ public class MobilePlaybackActivity extends MobileActivity
      * scrims run on under them - padding the whole overlay cut each scrim off in a hard line at
      * the status bar and the navigation bar. The XML values are kept in each child's tag.
      */
-    private static void insetShortsOverlay(ViewGroup overlay, int top, int bottom, @Nullable View nav, int navSpace) {
+    private static void insetShortsOverlay(ViewGroup overlay, int top, int bottom, @Nullable View nav, int navSpace,
+            boolean docked) {
         for (int i = 0; i < overlay.getChildCount(); i++) {
             View child = overlay.getChildAt(i);
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) child.getLayoutParams();
             int vertical = lp.gravity & Gravity.VERTICAL_GRAVITY_MASK;
-            if (vertical != Gravity.TOP && vertical != Gravity.BOTTOM) {
+            if (vertical != Gravity.TOP && vertical != Gravity.BOTTOM
+                    || child.getId() == R.id.mobile_shorts_foot_blur) { // down to the edge, sized by the caller
                 continue; // the peek fills the box; the flash and the heart sit in its middle
             }
             if (!(child.getTag() instanceof int[])) {
-                child.setTag(new int[] {lp.height, lp.topMargin, lp.bottomMargin});
+                child.setTag(new int[] {lp.height, lp.topMargin, lp.bottomMargin, child.getPaddingBottom()});
             }
             int[] base = (int[]) child.getTag();
-            int inset = vertical == Gravity.TOP ? top : child == nav ? bottom : bottom + navSpace;
+            if (child == nav) {
+                // Docked (OG Mode): on the screen's edge, the inset padded inside the bar instead.
+                child.setPadding(child.getPaddingLeft(), child.getPaddingTop(), child.getPaddingRight(),
+                        base[3] + (docked ? bottom : 0));
+            }
+            int inset = vertical == Gravity.TOP ? top : child == nav ? (docked ? 0 : bottom) : bottom + navSpace;
             if (child.getClass() == View.class) { // a scrim: taller by the bar it runs under
                 lp.height = base[0] + inset;
             } else if (vertical == Gravity.TOP) {
@@ -8390,8 +8528,9 @@ public class MobilePlaybackActivity extends MobileActivity
         int shorts = com.newtube.mobile.ui.browse.MobileBrowseActivity.shortsNavItemId();
         bar.setOnItemSelectedListener(null);
         bar.setOnItemReselectedListener(null);
-        if (bar.getMenu().findItem(shorts) != null) {
-            bar.setSelectedItemId(shorts);
+        int lit = mShortsNavLit != 0 && bar.getMenu().findItem(mShortsNavLit) != null ? mShortsNavLit : shorts;
+        if (bar.getMenu().findItem(lit) != null) {
+            bar.setSelectedItemId(lit); // as Browse's bar under it, so nothing changes at the swap
         }
         // The pill floats above the system bar already: the bar must not pad itself by it too.
         ViewCompat.setOnApplyWindowInsetsListener(bar, (v, insets) -> insets);
@@ -8449,13 +8588,28 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     /** MEETUBE(shorts nav): an upright short sits right under the status bar, any spare band below it. */
+    private boolean mShortPinWatched;
+
     private void pinShortTop() {
         View frame = mPlayerView != null ? mPlayerView.getContentFrame() : null;
         if (frame == null || !(frame.getLayoutParams() instanceof FrameLayout.LayoutParams)) {
             return;
         }
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) frame.getLayoutParams();
-        int gravity = isShortsMode() && !isLandscape() ? Gravity.TOP | Gravity.CENTER_HORIZONTAL : Gravity.CENTER;
+        if (!mShortPinWatched) { // the picture's size comes later than the layout
+            mShortPinWatched = true;
+            frame.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (b - t != ob - ot) {
+                    v.post(this::pinShortTop);
+                }
+            });
+        }
+        // Only a short that (nearly) fills the screen sits under the status bar; a shorter one
+        // (4:3, square...) is centred, as before, not stuck to the top over a wide empty band.
+        int box = ((View) frame.getParent()).getHeight();
+        boolean tall = frame.getHeight() == 0 || box - frame.getHeight() < box * 0.12f;
+        int gravity = isShortsMode() && !isLandscape() && !mIsInPip && tall
+                ? Gravity.TOP | Gravity.CENTER_HORIZONTAL : Gravity.CENTER;
         if (lp.gravity != gravity) {
             lp.gravity = gravity;
             frame.setLayoutParams(lp);
@@ -8465,6 +8619,14 @@ public class MobilePlaybackActivity extends MobileActivity
     /** Re-lays the video box and its fill for the current shorts state. */
     private void applyShortsLayout() {
         refreshContentInsets(); // edge to edge while a short fills the screen
+        // The box's room for the bars and the tab bar (the shorts overlay's insets listener) changes
+        // in this same layout: left to the next insets pass it came a frame late, a frame of the
+        // picture at the wrong size (a zoomed flash opening the comments, a jump closing them).
+        View overlay = findViewById(R.id.mobile_shorts_overlay);
+        WindowInsetsCompat now = overlay != null ? ViewCompat.getRootWindowInsets(overlay) : null;
+        if (now != null) {
+            ViewCompat.dispatchApplyWindowInsets(overlay, now);
+        }
         applyWatchLayoutForOrientation(layoutOrientation());
         setResizeMode(PlayerData.instance(this).getResizeMode());
         if (mAmbient != null) {
@@ -11926,7 +12088,9 @@ public class MobilePlaybackActivity extends MobileActivity
         // hold's normal release like the rest of the page.
         Utils.removeCallbacks(mPrefetchComments);
         // MEETUBE(issue #36): a tall video shrinks to 16:9, leaving the comments the room YouTube gives them.
-        if (mWatchRoot != null && mIsResumed) {
+        // Not a short's box: followShortsComments scales it with the sheet, and a bounds transition
+        // on top re-laid the player (and resized its video) every frame - dropped frames, a zoomed flash.
+        if (mWatchRoot != null && mIsResumed && (mShorts == null || !mShorts.isCommentsOpen())) {
             android.transition.TransitionManager.beginDelayedTransition((ViewGroup) mWatchRoot,
                     new android.transition.ChangeBounds().setDuration(PORTRAIT_FULL_MS).setInterpolator(Motion.EMPHASIZED));
         }

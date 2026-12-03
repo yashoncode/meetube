@@ -97,7 +97,6 @@ public class PinchZoomLayout extends FrameLayout {
     private final Rect mFadeEdges = new Rect();
     private final Rect mFadeAt = new Rect();
     private final RectF mFadePictureAt = new RectF();
-    private LinearGradient mFadeTopShader;
     private LinearGradient mFadeBottomShader;
     private final android.graphics.Path mFadeOutside = new android.graphics.Path();
     private final Paint mGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -431,10 +430,10 @@ public class PinchZoomLayout extends FrameLayout {
         if (!mFadeAt.equals(mFadeEdges)) {
             mFadeEdges.set(mFadeAt);
             Rect e = mFadeEdges;
-            mFadeTopShader = fade(0, e.top, 0, e.top + fadeY);
             mFadeBottomShader = fade(0, e.bottom, 0, e.bottom - fadeY);
             mFadeOutside.reset();
-            mFadeOutside.addRoundRect(new RectF(e), radius, radius, android.graphics.Path.Direction.CW);
+            // Square corners: a rounded, blurred corner read as artificial at both ends.
+            mFadeOutside.addRect(new RectF(e), android.graphics.Path.Direction.CW);
             mFadeOutside.setFillType(android.graphics.Path.FillType.INVERSE_WINDING);
             mGlowPaint.setMaskFilter(new android.graphics.BlurMaskFilter(mFadePx, android.graphics.BlurMaskFilter.Blur.OUTER));
         }
@@ -457,7 +456,7 @@ public class PinchZoomLayout extends FrameLayout {
                 int mid = e.centerX();
                 canvas.clipRect(side == 0 ? 0 : mid, glowTop, side == 0 ? mid : getWidth(), glowBottom);
                 mGlowPaint.setShader(mGlowShader[side]);
-                canvas.drawRoundRect(e.left, e.top, e.right, e.bottom, radius, radius, mGlowPaint);
+                canvas.drawRoundRect(e.left, e.top - 2 * radius, e.right, e.bottom + 2 * radius, radius, radius, mGlowPaint); // no corners
                 canvas.restore();
             }
             mGlowTop = e.top;
@@ -469,9 +468,7 @@ public class PinchZoomLayout extends FrameLayout {
             canvas.clipRect(left, top, right, bottom);
             canvas.drawPath(mFadeOutside, mFadePaint); // rounded corners
         } else {
-            mFadePaint.setShader(mFadeTopShader);
-            canvas.drawRect(e.left, e.top, e.right, e.top + fadeY, mFadePaint);
-            mFadePaint.setShader(mFadeBottomShader);
+            mFadePaint.setShader(mFadeBottomShader); // the top stays a hard edge
             canvas.drawRect(e.left, e.bottom - fadeY, e.right, e.bottom, mFadePaint);
             mFadePaint.setShader(null);
             if (e.left > left) canvas.drawRect(left, e.top, e.left, e.bottom, mFadePaint);

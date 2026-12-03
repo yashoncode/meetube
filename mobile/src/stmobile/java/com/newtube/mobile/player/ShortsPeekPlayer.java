@@ -80,13 +80,16 @@ public final class ShortsPeekPlayer {
         return mHasFrame && videoId != null && videoId.equals(mVideoId);
     }
 
-    /** Crop to fill (as a short plays on a phone held upright) or fit whole. */
-    public void setCrop(boolean crop) {
-        if (mCrop != crop) {
+    /** Crop to fill, or fit whole - at the top of the box when {@code top}, as the player pins an upright short. */
+    public void setCrop(boolean crop, boolean top) {
+        if (mCrop != crop || mTop != top) {
             mCrop = crop;
+            mTop = top;
             applyTransform();
         }
     }
+
+    private boolean mTop;
 
     /** Frees the decoder; the next {@link #prepare} builds a new player. */
     public void release() {
@@ -153,7 +156,7 @@ public final class ShortsPeekPlayer {
         float sy = (float) h / mVideoH;
         float scale = mCrop ? Math.max(sx, sy) : Math.min(sx, sy);
         Matrix matrix = new Matrix();
-        matrix.setScale(mVideoW * scale / w, mVideoH * scale / h, w / 2f, h / 2f);
+        matrix.setScale(mVideoW * scale / w, mVideoH * scale / h, w / 2f, mTop ? 0f : h / 2f);
         mView.setTransform(matrix);
     }
 }

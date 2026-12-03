@@ -392,6 +392,7 @@ public class MobileBrowseActivity extends MobileActivity
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        sUnderShorts = new java.lang.ref.WeakReference<>(this);
         com.newtube.mobile.ui.common.ShortsSeen.load(this); // MEETUBE(shorts): before the feed is filtered
         com.newtube.mobile.ui.common.AppShortcuts.publish(this); // MEETUBE(issue #378): the app icon's menu
 
@@ -1673,11 +1674,9 @@ public class MobileBrowseActivity extends MobileActivity
             if (!mSuppressNavCallback) {
                 com.newtube.mobile.ui.common.Haptics.nav(mBottomNav, Float.isNaN(mNavDragFromX) ? 40 : 30, 255); // MEETUBE(nav haptics): tap, or let go
                 int itemId = item.getItemId();
-                if (itemId == toMenuItemId(MediaGroup.TYPE_SHORTS) && Float.isNaN(mNavDragFromX)) {
-                    // MEETUBE(shorts, issue #107): like Search, Shorts opens from the tap - no lens or
-                    // wiggle to wait out (it held the switch 700 ms); the bar slides away instead.
-                    onNavItemChosen(itemId);
-                } else if (playNavLens(itemId, () -> onNavItemChosen(itemId))) {
+                // MEETUBE(shorts): Shorts too - the lens lands, then the short opens: begun with the
+                // tap, the player's start-up took the glide's frames and the lens jumped.
+                if (playNavLens(itemId, () -> onNavItemChosen(itemId))) {
                     // The page swaps as the lens lands (playNavLens): built under a gliding lens, a
                     // heavy page (You) took the glide's frames and the lens jumped to its tab.
                 } else {
@@ -1752,7 +1751,9 @@ public class MobileBrowseActivity extends MobileActivity
         com.newtube.mobile.ui.common.NavLens.jiggle(bar,
                 com.newtube.mobile.ui.common.NavLens.centreInBar(to, bar) > fromX ? 1 : -1);
         if (lens == null || !com.newtube.mobile.ui.common.NavLens.supported(this)) {
-            mBottomNav.postOnAnimation(swap);
+            if (swap != null) {
+                mBottomNav.postOnAnimation(swap);
+            }
             return true;
         }
         if (mNavPill == null) {
@@ -2083,8 +2084,17 @@ public class MobileBrowseActivity extends MobileActivity
                 if (loading != null) {
                     loading.setVisibility(View.GONE);
                 }
+                // MEETUBE(shorts slide): the player slides the short up itself, the nav bar held still.
+                com.newtube.mobile.ui.playback.MobilePlaybackActivity.sShortsSlideIn = android.os.SystemClock.uptimeMillis();
+                // The player's bar lights what this one does (Shorts, or Home under a card's short),
+                // and this one rests in place under it.
+                if (mNavHider != null) {
+                    mNavHider.show();
+                }
+                com.newtube.mobile.ui.playback.MobilePlaybackActivity.sShortsNavLit =
+                        mCurrentSectionId == MediaGroup.TYPE_SHORTS ? shortsNavItemId() : mBottomNav.getSelectedItemId();
                 onVideoClicked(video);
-                overridePendingTransition(R.anim.shorts_open_enter, R.anim.mobile_stay); // fades up from the bottom
+                overridePendingTransition(0, R.anim.mobile_stay);
                 return;
             }
         }
@@ -2116,6 +2126,40 @@ public class MobileBrowseActivity extends MobileActivity
      */
     public static boolean sShortsClosed;
 
+    @Nullable
+    private static java.lang.ref.WeakReference<MobileBrowseActivity> sUnderShorts;
+
+    /**
+     * MEETUBE(shorts nav): the Shorts player starts sliding itself away - the tab it goes back to
+     * opens beneath now, while it slides (this window keeps drawing under the translucent player).
+     * Left to the resume after the slide, the Shorts tab showed through first: black, then a stray
+     * short, then black again until the tab came.
+     */
+    public static void shortsClosing() {
+        sShortsClosed = true;
+        MobileBrowseActivity browse = sUnderShorts != null ? sUnderShorts.get() : null;
+        if (browse != null && !browse.isFinishing() && !browse.isDestroyed()) {
+            browse.leaveClosedShorts();
+        }
+    }
+
+    /** The Shorts player was closed: back to the tab before Shorts (or the one its bar was tapped on). */
+    private void leaveClosedShorts() {
+        sShortsClosed = false;
+        int leaveTo = sShortsLeaveTo;
+        sShortsLeaveTo = 0;
+        if (leaveTo != 0 && mBottomNav.getMenu().findItem(leaveTo) != null) {
+            if (mCurrentSectionId == MediaGroup.TYPE_SHORTS) {
+                mLastNonShortsNavItem = leaveTo; // mLeaveShortsTab below lands there
+            } else if (mBottomNav.getSelectedItemId() != leaveTo) {
+                mBottomNav.setSelectedItemId(leaveTo); // a short opened from a card, not the tab
+            }
+        }
+        if (mCurrentSectionId == MediaGroup.TYPE_SHORTS && !mShortsLaunchPending && !mYouShowing) {
+            mLeaveShortsTab.run();
+        }
+    }
+
     /** MEETUBE(shorts nav): the tab a tap on the Shorts player's nav bar closed it onto, 0 for none. */
     public static int sShortsLeaveTo;
 
@@ -2146,7 +2190,12 @@ public class MobileBrowseActivity extends MobileActivity
         if (loading != null) {
             loading.setVisibility(shorts ? View.VISIBLE : View.GONE);
         }
-        holdNav(shorts);
+        // MEETUBE(shorts nav): the bar stays - the short opens under its own copy of it, in the same
+        // place - so nothing slides away and back (it blinked on every open).
+        holdNav(false);
+        if (shorts && mNavHider != null) {
+            mNavHider.show();
+        }
     }
 
     /** MEETUBE(shorts, issue #107): the Shorts tab slides the nav bar down; leaving it slides it back. */
@@ -4360,22 +4409,11 @@ public class MobileBrowseActivity extends MobileActivity
         // player is still opening is cancelled by the onPause that follows it.
         mBottomNav.removeCallbacks(mLeaveShortsTab);
         boolean shortsClosed = sShortsClosed;
-        sShortsClosed = false;
-        int leaveTo = shortsClosed ? sShortsLeaveTo : 0;
-        sShortsLeaveTo = 0;
-        if (leaveTo != 0 && mBottomNav.getMenu().findItem(leaveTo) != null) {
-            if (mCurrentSectionId == MediaGroup.TYPE_SHORTS) {
-                mLastNonShortsNavItem = leaveTo; // mLeaveShortsTab below lands there
-            } else if (mBottomNav.getSelectedItemId() != leaveTo) {
-                mBottomNav.setSelectedItemId(leaveTo); // a short opened from a card, not the tab
-            }
+        if (shortsClosed) {
+            leaveClosedShorts(); // normally already done as the player began to slide (shortsClosing)
         }
-        if (mCurrentSectionId == MediaGroup.TYPE_SHORTS && !mShortsLaunchPending && !mYouShowing) {
-            if (shortsClosed) {
-                mLeaveShortsTab.run();
-            } else {
-                mBottomNav.postDelayed(mLeaveShortsTab, 240);
-            }
+        if (mCurrentSectionId == MediaGroup.TYPE_SHORTS && !mShortsLaunchPending && !mYouShowing && !shortsClosed) {
+            mBottomNav.postDelayed(mLeaveShortsTab, 240);
         } else {
             maybeLaunchShorts();
         }

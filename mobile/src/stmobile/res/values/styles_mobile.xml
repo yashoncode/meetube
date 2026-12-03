@@ -647,25 +647,31 @@
 
     <!-- MEETUBE(shorts): the vertical player's action column (mobile_shorts_overlay). -->
     <style name="MeeTubeShortsAction">
-        <item name="android:layout_width">42dp</item>
-        <item name="android:layout_height">42dp</item>
-        <item name="android:padding">10dp</item>
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:padding">8dp</item>
         <item name="android:scaleType">fitCenter</item>
         <item name="android:tint">@android:color/white</item>
     </style>
     <style name="MeeTubeShortsActionLabel">
-        <item name="android:layout_width">wrap_content</item>
+        <!-- MEETUBE(shorts): small, one line across the rail's width; a longer word ("Не нравится",
+             issue #342) shrinks to fit rather than wrapping or being cut. -->
+        <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:layout_marginTop">0dp</item>
+        <item name="android:paddingBottom">2dp</item>
         <item name="android:fontFamily">?attr/appFontMedium</item>
-        <!-- MEETUBE(issue #342): two lines, centred: a longer word ("Не нравится") wraps whole instead of cut. -->
-        <item name="android:maxLines">2</item>
-        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">8sp</item>
+        <item name="android:autoSizeMaxTextSize">11sp</item>
+        <item name="android:autoSizeStepGranularity">0.5sp</item>
         <item name="android:gravity">center_horizontal</item>
         <item name="android:shadowColor">#B3000000</item>
-        <item name="android:shadowRadius">4</item>
+        <item name="android:shadowRadius">3</item>
         <item name="android:textColor">@android:color/white</item>
-        <item name="android:textSize">12sp</item>
+        <item name="android:textSize">11sp</item>
     </style>
 
     <!-- MEETUBE(loader): the other loaders of the picker (Loader), over the default neon ring. -->
