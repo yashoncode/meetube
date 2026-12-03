@@ -34,6 +34,7 @@ public final class NavTabs {
     private static final String KEY_SEARCH_POSITION = "search_position";
     private static final String KEY_SEARCH_FAB_LEFT = "search_fab_left";
     private static final String KEY_TOP_BAR_PINNED = "top_bar_pinned";
+    private static final String KEY_SHORTS_NAV = "shorts_nav";
     private static final String KEY_LIBRARY_ORDER = "library_order";
     // MEETUBE(you order): section ids and account playlists share one Library order.
     private static final List<String> DEFAULT_LIBRARY_ORDER = Arrays.asList(
@@ -173,6 +174,15 @@ public final class NavTabs {
 
     public static void setTopBarAlwaysShown(Context context, boolean shown) {
         prefs(context).edit().putBoolean(KEY_TOP_BAR_PINNED, shown).apply();
+    }
+
+    /** MEETUBE(shorts nav): the bar under a short (default); off, Shorts fill the screen as in older versions. */
+    public static boolean shortsNav(Context context) {
+        return prefs(context).getBoolean(KEY_SHORTS_NAV, true);
+    }
+
+    public static void setShortsNav(Context context, boolean shown) {
+        prefs(context).edit().putBoolean(KEY_SHORTS_NAV, shown).apply();
     }
 
     /** Where Search sits in the bottom bar: how many of the two tabs come before it (0 to 2). */

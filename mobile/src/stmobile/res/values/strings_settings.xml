@@ -177,6 +177,8 @@
     <string name="mobile_settings_brand_font_script">Handwritten</string>
     <string name="mobile_settings_brand_font_casual">Casual</string>
     <string name="mobile_settings_brand_font_caps">Small caps</string>
+    <string name="mobile_settings_shorts_nav">Navigation bar on Shorts</string>
+    <string name="mobile_settings_shorts_nav_summary">Keep the navigation bar under the short. Off, Shorts fill the whole screen and the bar slides away</string>
     <string name="mobile_settings_top_bar">Always show the top bar</string>
     <string name="mobile_settings_top_bar_summary">Keep the top bar on screen while a feed scrolls, instead of sliding it away</string>
     <string name="mobile_settings_search_fab">Search button when the bar hides</string>
@@ -349,8 +351,8 @@
     <string name="mobile_settings_high_refresh_summary">Keeps the app at %1$d Hz for the smoothest motion. Uses more battery; Android may lower it when the phone is hot or the battery saver is on</string>
     <!-- MEETUBE(nav lens, issue #46) -->
     <string name="mobile_settings_tab_motion">Tab switch animation</string>
-    <string name="mobile_settings_nav_style">Nav bar style</string>
-    <string name="mobile_settings_nav_style_summary">Also applies to MeeTune\'s nav bar. Tap a tab in the preview to see it switch.</string>
+    <string name="mobile_settings_nav_style">Navigation bar style</string>
+    <string name="mobile_settings_nav_style_summary">Also applies to MeeTune\'s navigation bar. Tap a tab in the preview to see it switch.</string>
     <string name="mobile_settings_nav_style_meetube">MeeTube</string>
     <string name="mobile_settings_nav_style_glassy">Glassy glass</string>
     <string name="mobile_settings_nav_style_jelly">Minimal jelly</string>
@@ -365,7 +367,7 @@
     <string name="mobile_settings_nav_lens_frost">Lens frost</string>
     <string name="mobile_settings_tab_motion_summary">A glass lens glides to the tab and the bar wiggles. Off on slower phones until you turn it on</string>
     <!-- MEETUBE(bar reset) -->
-    <string name="mobile_settings_nav_reset">Reset nav bar to default</string>
+    <string name="mobile_settings_nav_reset">Reset navigation bar to default</string>
     <string name="mobile_settings_nav_reset_summary">The default MeeTube bar: style, size, spacing, glass, lens, glow, tab names and hiding</string>
     <string name="mobile_settings_tabs_reset">Reset bar to default</string>
     <string name="mobile_settings_tabs_reset_summary">Home, Shorts, Search, Subs, You</string>
@@ -568,9 +570,9 @@
     <string name="mobile_settings_customize_player_summary">Watch page style, player buttons, seek bar, mini player</string>
     <string name="mobile_settings_customize_bars">Top bar</string>
     <string name="mobile_settings_customize_bars_summary">Chips, app name, keep it shown</string>
-    <string name="mobile_settings_customize_nav">Nav bar</string>
+    <string name="mobile_settings_customize_nav">Navigation bar</string>
     <string name="mobile_settings_customize_nav_summary">Style, size, glass, tabs, glow, labels, also for MeeTune</string>
-    <string name="mobile_settings_nav_og_note">OG Mode doesn\'t support nav bar customization: its bar is docked and flat. The greyed out settings come back when OG Mode is off.</string>
+    <string name="mobile_settings_nav_og_note">OG Mode doesn\'t support navigation bar customization: its bar is docked and flat. The greyed out settings come back when OG Mode is off.</string>
     <string name="mobile_settings_video_layout_all">Video layout on all pages</string>
     <string name="mobile_settings_video_layout_follow">Same as all pages</string>
     <string name="mobile_settings_video_layout_home">Home</string>
