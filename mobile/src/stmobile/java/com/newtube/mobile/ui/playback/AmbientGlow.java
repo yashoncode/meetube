@@ -41,8 +41,11 @@ public final class AmbientGlow implements Runnable {
     private static final int FRAME_W = 48;
     private static final int FRAME_H = 27;
     private static final int BLUR_RADIUS = 3;
-    private static final long INTERVAL_MS = 2000;
-    private static final long FADE_MS = 1200;
+    /** Glow speed (issue #367): Instant, Fast, Normal (default, every 2 s), Slow. */
+    private static final long[] INTERVALS_MS = {250, 500, 2000, 4000};
+    private static final long[] FADES_MS = {150, 400, 1200, 2000};
+    private static long INTERVAL_MS = INTERVALS_MS[2];
+    private static long FADE_MS = FADES_MS[2];
     private static final int GLOW_ALPHA = 210; // ~0.8: YouTube's glow reads strong right under the video
 
     private static final String PREFS = "meetube_player";
@@ -81,6 +84,16 @@ public final class AmbientGlow implements Runnable {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("shorts_sharp_ends", on).apply();
     }
 
+    /** 0 Instant, 1 Fast, 2 Normal (default), 3 Slow. */
+    public static int speed(Context context) {
+        int speed = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("ambient_speed", 2);
+        return speed >= 0 && speed < INTERVALS_MS.length ? speed : 2;
+    }
+
+    public static void setSpeed(Context context, int speed) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("ambient_speed", speed).apply();
+    }
+
     public static void setOn(Context context, boolean on) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ON, on).apply();
     }
@@ -112,6 +125,9 @@ public final class AmbientGlow implements Runnable {
     }
 
     void start() {
+        int speed = speed(mHost.getContext()); // a speed picked mid-video applies from the next frame
+        INTERVAL_MS = INTERVALS_MS[speed];
+        FADE_MS = FADES_MS[speed];
         if (!mRunning) {
             mRunning = true;
             mHost.post(this);

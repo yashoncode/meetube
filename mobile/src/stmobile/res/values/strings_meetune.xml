@@ -312,6 +312,11 @@
     <string name="meetune_canvas">Canvas</string>
     <string name="meetune_ambient">Ambient blur</string>
     <string name="meetune_beat_pulse">Pulse to the beat</string>
+    <string name="meetune_ambient_speed">Ambient speed on videos</string>
+    <string name="meetune_ambient_instant">Instant</string>
+    <string name="meetune_ambient_fast">Fast</string>
+    <string name="meetune_ambient_normal">Normal (default)</string>
+    <string name="meetune_ambient_slow">Slow</string>
     <string name="meetune_pulse_strength">Beat pulse strength</string>
     <string name="meetune_pulse_soft">Soft</string>
     <string name="meetune_pulse_medium">Medium</string>

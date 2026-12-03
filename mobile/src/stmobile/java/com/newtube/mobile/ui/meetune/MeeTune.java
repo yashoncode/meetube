@@ -1339,6 +1339,16 @@ public final class MeeTune {
         prefs(context).edit().putInt("pulse_strength", level).apply();
     }
 
+    /** How often a song's video refreshes the ambient (issue #367): 0 Instant, 1 Fast, 2 Normal (default), 3 Slow. */
+    public static int ambientSpeed(Context context) {
+        int speed = prefs(context).getInt("ambient_speed", 2);
+        return speed >= 0 && speed < 4 ? speed : 2;
+    }
+
+    public static void setAmbientSpeed(Context context, int speed) {
+        prefs(context).edit().putInt("ambient_speed", speed).apply();
+    }
+
     public static void setAmbient(Context context, boolean on) {
         prefs(context).edit().putBoolean("ambient", on).apply();
     }

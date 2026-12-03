@@ -188,7 +188,8 @@ public final class MeeTunePlayerSkin {
                     && MeeTune.ambient(mRoot.getContext()) && MeeTune.beatPulse(mRoot.getContext()));
             if (moving && !MiniPlayerBridge.isActive()) { // the ambient follows a moving picture
                 if (mVideoSong) holdVideo();
-                if (++mVideoTicks % 6 == 0) videoAmbient(); // every 1.5 s
+                int speed = MeeTune.ambientSpeed(mRoot.getContext());
+                if (++mVideoTicks % AMBIENT_TICKS[speed] == 0) videoAmbient(AMBIENT_MELT_MS[speed]);
             }
             mRoot.postDelayed(this, TICK_MS);
         }
@@ -686,6 +687,9 @@ public final class MeeTunePlayerSkin {
     }
 
     private int mVideoTicks;
+    /** Ambient speed: ticks between video frames (0.25 s, 0.5 s, 2 s, 4 s) and how long each melts in. */
+    private static final int[] AMBIENT_TICKS = {1, 2, 8, 16};
+    private static final int[] AMBIENT_MELT_MS = {150, 400, 1200, 2000};
 
     /**
      * The card's picture back if another view took it (MeeTune's pill): ExoPlayer drops its listener
@@ -700,13 +704,13 @@ public final class MeeTunePlayerSkin {
     }
 
     /** The ambient follows the video: a tiny frame of it, blurred and melted in like a new cover's. */
-    private void videoAmbient() {
+    private void videoAmbient(int meltMs) {
         if (!MeeTune.ambient(mRoot.getContext())) return;
         View surface = mCanvasVideo.getVideoSurfaceView();
         if (!(surface instanceof android.view.TextureView) || !((android.view.TextureView) surface).isAvailable()) return;
         android.graphics.Bitmap frame = ((android.view.TextureView) surface).getBitmap(64, 36);
         if (frame == null) return;
-        ambient(new android.graphics.drawable.BitmapDrawable(mRoot.getResources(), frame));
+        ambient(new android.graphics.drawable.BitmapDrawable(mRoot.getResources(), frame), meltMs);
         frame.recycle(); // ambient drew its own copy
     }
 
@@ -1301,6 +1305,10 @@ public final class MeeTunePlayerSkin {
      * new one's. It had a load of its own, which could end empty while the cover showed: a black player.
      */
     private void ambient(android.graphics.drawable.Drawable art) {
+        ambient(art, 700);
+    }
+
+    private void ambient(android.graphics.drawable.Drawable art, int meltMs) {
         // Blurred once, small, here: a live blur on the view cost the GPU 10 to 20 ms a frame while the
         // player flew to the pill, and the scaled-up tiny bitmap looks the same.
         int iw = art.getIntrinsicWidth(), ih = art.getIntrinsicHeight();
@@ -1329,7 +1337,7 @@ public final class MeeTunePlayerSkin {
                 new android.graphics.drawable.TransitionDrawable(new android.graphics.drawable.Drawable[] {old, bg});
         melt.setCrossFadeEnabled(true);
         mBg.setImageDrawable(melt);
-        melt.startTransition(700);
+        melt.startTransition(meltMs);
     }
 
     /** The showing art's height over its width (1: square). */

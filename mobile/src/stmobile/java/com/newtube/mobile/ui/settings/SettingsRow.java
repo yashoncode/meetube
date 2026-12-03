@@ -91,6 +91,8 @@ public final class SettingsRow {
     @Nullable Pick<Object> pick;
     @Nullable BooleanSupplier enabled;
     @Nullable Custom custom;
+    /** Opened on a long press instead (Ambient mode's long press is its Glow speed). */
+    @Nullable SettingsRow longPress;
     /** The change only lands after the app restarts: offer the restart. */
     boolean restart;
     /** Red title: an action that deletes something. */
@@ -240,6 +242,11 @@ public final class SettingsRow {
     /** This custom row sits on the card with its neighbours (SettingsCards). */
     SettingsRow carded() {
         this.carded = true;
+        return this;
+    }
+
+    public SettingsRow longPress(@Nullable SettingsRow row) {
+        longPress = row;
         return this;
     }
 

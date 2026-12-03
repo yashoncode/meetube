@@ -197,10 +197,21 @@ final class PlayerPages {
 
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_watch_page)));
         // MEETUBE(ambient): on by default in the dark theme, off in the light one.
-        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_ambient),
+        SettingsRow ambient = SettingsRow.toggle(context.getString(R.string.mobile_settings_ambient),
                 context.getString(R.string.mobile_settings_ambient_summary),
                 () -> com.newtube.mobile.ui.playback.AmbientGlow.isOn(context),
-                on -> com.newtube.mobile.ui.playback.AmbientGlow.setOn(context, on)));
+                on -> com.newtube.mobile.ui.playback.AmbientGlow.setOn(context, on));
+        rows.add(ambient);
+        SettingsRow.Choice<Integer> glowSpeed = SettingsRow.choice(context.getString(R.string.mobile_settings_ambient_speed));
+        int[] speeds = {R.string.mobile_settings_ambient_instant, R.string.mobile_settings_ambient_fast,
+                R.string.mobile_settings_ambient_normal, R.string.mobile_settings_ambient_slow};
+        for (int i = 0; i < speeds.length; i++) {
+            glowSpeed.option(context.getString(speeds[i]), i);
+        }
+        SettingsRow speedRow = glowSpeed.bind(() -> com.newtube.mobile.ui.playback.AmbientGlow.speed(context),
+                speed -> com.newtube.mobile.ui.playback.AmbientGlow.setSpeed(context, speed));
+        rows.add(speedRow);
+        ambient.longPress(speedRow);
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_sharp_ends),
                 context.getString(R.string.mobile_settings_shorts_sharp_ends_summary),
                 () -> com.newtube.mobile.ui.playback.AmbientGlow.isShortsSharpEnds(context),

@@ -431,6 +431,13 @@ final class MeeTuneSettings {
         row(card, R.drawable.ic_meetune_pulse, getString(R.string.meetune_pulse_strength), strengths[strength], null, true,
                 v -> choose(getString(R.string.meetune_pulse_strength), strengths, null, strength,
                         picked -> MeeTune.setPulseStrength(mActivity, picked)));
+        card.addView(divider());
+        String[] speeds = {getString(R.string.meetune_ambient_instant), getString(R.string.meetune_ambient_fast),
+                getString(R.string.meetune_ambient_normal), getString(R.string.meetune_ambient_slow)};
+        int speed = MeeTune.ambientSpeed(mActivity);
+        row(card, R.drawable.ic_meetune_ambient, getString(R.string.meetune_ambient_speed), speeds[speed], null, true,
+                v -> choose(getString(R.string.meetune_ambient_speed), speeds, null, speed,
+                        picked -> MeeTune.setAmbientSpeed(mActivity, picked)));
         note(R.string.meetune_canvas_note);
     }
 

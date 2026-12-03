@@ -4487,7 +4487,7 @@ public class MobilePlaybackActivity extends MobileActivity
                         () -> {
                             com.newtube.mobile.ui.meetune.MeeTune.setAmbient(this, !com.newtube.mobile.ui.meetune.MeeTune.ambient(this));
                             mMeeTune.applyAmbient();
-                        }),
+                        }).onLongPress(() -> showGlowSpeedSheet(true)),
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_meetune_pulse, R.string.meetune_beat_pulse,
                         () -> getString(com.newtube.mobile.ui.meetune.MeeTune.beatPulse(this) ? R.string.mobile_menu_on : R.string.mobile_menu_off),
                         () -> com.newtube.mobile.ui.meetune.MeeTune.setBeatPulse(this, !com.newtube.mobile.ui.meetune.MeeTune.beatPulse(this))),
@@ -6118,8 +6118,16 @@ public class MobilePlaybackActivity extends MobileActivity
                     null, false, this::enterPipFromMenu);
         }
         // MEETUBE(ambient): the video's colours around it - on unless turned off here or in Settings.
+        // Long press: how fast the glow follows the picture (issue #367).
         addMenuRow(content, sheet, R.drawable.ic_player_brightness_high, R.string.mobile_settings_ambient,
-                stateLabel(AmbientGlow.isOn(this)), false, this::toggleAmbient);
+                stateLabel(AmbientGlow.isOn(this)), false, this::toggleAmbient).setOnLongClickListener(v -> {
+                    Haptics.longPress(v);
+                    if (mSheetHandingOff != sheet) {
+                        showGlowSpeedSheet(false);
+                        handOffSheet(sheet);
+                    }
+                    return true;
+                });
         // MEETUBE(issue #108): this Short, out of the Shorts player into the regular one.
         if (mShorts != null && mShorts.isActive()) {
             addMenuRow(content, sheet, R.drawable.ic_player_fullscreen, R.string.mobile_menu_watch_regular,
@@ -6529,7 +6537,7 @@ public class MobilePlaybackActivity extends MobileActivity
      * One gear-sheet row, official-app anatomy: leading icon, label, then (optionally) the
      * current value in secondary color and a chevron when the row opens a sub-picker.
      */
-    private void addMenuRow(LinearLayout container, BottomSheetDialog sheet, int iconRes,
+    private View addMenuRow(LinearLayout container, BottomSheetDialog sheet, int iconRes,
                             int labelRes, String trailing, boolean chevron, Runnable action) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -6590,6 +6598,7 @@ public class MobilePlaybackActivity extends MobileActivity
         });
 
         container.addView(row);
+        return row;
     }
 
     /** NEWTUBE(sheet-landscape): the sheet waiting for what one of its rows opened (handOffSheet). */
@@ -11621,6 +11630,38 @@ public class MobilePlaybackActivity extends MobileActivity
             });
         }
 
+        dialog.setOnDismissListener(d -> armAutoHide());
+        showPlayerSheet(dialog);
+    }
+
+    /** The glow speed picker, MeeTube's (Settings > Player) or a MeeTune song's own. */
+    void showGlowSpeedSheet(boolean meeTune) {
+        cancelAutoHide();
+        BottomSheetDialog dialog = Haptics.watch(new BottomSheetDialog(this));
+        View content = getLayoutInflater().inflate(R.layout.sheet_mobile_speed, null);
+        dialog.setContentView(content);
+        ((TextView) content.findViewById(R.id.speed_sheet_title)).setText(
+                meeTune ? R.string.meetune_ambient_speed : R.string.mobile_settings_ambient_speed);
+        content.findViewById(R.id.speed_sheet_more).setVisibility(View.GONE);
+        LinearLayout list = content.findViewById(R.id.speed_sheet_list);
+        int[] labels = meeTune
+                ? new int[] {R.string.meetune_ambient_instant, R.string.meetune_ambient_fast,
+                        R.string.meetune_ambient_normal, R.string.meetune_ambient_slow}
+                : new int[] {R.string.mobile_settings_ambient_instant, R.string.mobile_settings_ambient_fast,
+                        R.string.mobile_settings_ambient_normal, R.string.mobile_settings_ambient_slow};
+        int picked = meeTune ? com.newtube.mobile.ui.meetune.MeeTune.ambientSpeed(this) : AmbientGlow.speed(this);
+        for (int i = 0; i < labels.length; i++) {
+            int speed = i;
+            addQualityRow(list, getString(labels[i]), i == picked, () -> {
+                if (meeTune) {
+                    com.newtube.mobile.ui.meetune.MeeTune.setAmbientSpeed(this, speed);
+                } else {
+                    AmbientGlow.setSpeed(this, speed);
+                    applyAmbientSetting(); // the playing video takes the new speed now
+                }
+                dialog.dismiss();
+            });
+        }
         dialog.setOnDismissListener(d -> armAutoHide());
         showPlayerSheet(dialog);
     }

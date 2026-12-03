@@ -33,6 +33,8 @@ public final class MeeTuneSongMenu {
         final int label;
         @Nullable final Supplier<String> detail;
         final Runnable run;
+        /** Optional: a long press runs this instead (Ambient blur's long press picks its speed). */
+        @Nullable Runnable longPress;
 
         public Row(int icon, int label, Runnable run) {
             this(icon, label, null, run);
@@ -43,6 +45,11 @@ public final class MeeTuneSongMenu {
             this.label = label;
             this.detail = detail;
             this.run = run;
+        }
+
+        public Row onLongPress(Runnable longPress) {
+            this.longPress = longPress;
+            return this;
         }
     }
 
@@ -216,6 +223,14 @@ public final class MeeTuneSongMenu {
                     extra.run.run();
                 });
                 if (extra.detail != null) refreshDetail(popup, view, label, extra.detail, detail);
+                if (extra.longPress != null) {
+                    view.setOnLongClickListener(x -> {
+                        Haptics.longPress(x);
+                        popup.dismiss();
+                        extra.longPress.run();
+                        return true;
+                    });
+                }
             }
         }
         return popup;
