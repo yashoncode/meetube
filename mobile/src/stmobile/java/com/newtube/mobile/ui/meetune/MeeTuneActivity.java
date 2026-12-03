@@ -1589,14 +1589,13 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             String id = here.browseId;
             if (id != null && (MeeTune.CACHED.equals(id) || MeeTune.DOWNLOADS.equals(id) || MeeTuneLocal.PAGE.equals(id)
                     || MeeTuneLibrary.isPlaylist(id) || id.startsWith("VL") || id.startsWith("MPRE")) // albums, playlists (#394)
-                    && here.rows != null) { // the songs after it on the page play on
+                    && siblings != null) { // the songs after it on the page play on, in the order shown
+                // The tapped row's own list: a playlist's song rows carry no shelf, so scanning rows for
+                // shelves found nothing on an untitled list and the player fell back to radio.
                 boolean after = false;
-                for (MeeTuneAdapter.Row row : here.rows) {
-                    if (row.shelf == null) continue;
-                    for (MusicApi.Item song : row.shelf.items) {
-                        if (after && song.playable()) then.add(song);
-                        if (song == item) after = true;
-                    }
+                for (MusicApi.Item song : siblings) {
+                    if (after && song.playable()) then.add(song);
+                    if (song == item) after = true;
                 }
             }
             // A downloaded song from anywhere else: the other downloads play on, and only they (#353).
