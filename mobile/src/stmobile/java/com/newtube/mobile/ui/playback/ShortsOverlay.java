@@ -222,7 +222,7 @@ final class ShortsOverlay {
         // the actions keep their 48dp discs, the labels their shadows.
         mGlass = com.newtube.mobile.ui.common.Glass.isPlayerFrost(
                 root.getContext()) ? root.findViewById(R.id.mobile_player_glass) : null;
-        GlassDrawable.applyButton(mOverlay.findViewById(R.id.mobile_shorts_flash), mGlass, 0, true);
+        GlassDrawable.applyButton(mOverlay.findViewById(R.id.mobile_shorts_flash), mGlass, 0, true, false); // always a disc, as YouTube's paused short
         fitActionsBelowTopRow(root.getResources().getDisplayMetrics().density);
         arrangeButtons();
         // MEETUBE(shorts description, issue #33): the title opens the Description panel, as YouTube's.
@@ -485,7 +485,24 @@ final class ShortsOverlay {
 
     /** The tap's answer, as YouTube's: no glyph in the middle; paused shows the paused screen. */
     void flashPlayState(boolean playing) {
+        boolean wasPaused = mPausedShown;
         showPaused(!playing);
+        if (playing && wasPaused) {
+            // a tap to play: the play icon morphs into pause and pops away, as on YouTube
+            mFlash.animate().cancel();
+            mFlash.setAlpha(1f);
+            morphFlash(R.drawable.avd_player_play_to_pause);
+            mFlash.animate().alpha(0f).scaleX(1.25f).scaleY(1.25f).setStartDelay(280).setDuration(220)
+                    .setInterpolator(new android.view.animation.AccelerateInterpolator()).start();
+        }
+    }
+
+    private void morphFlash(int avd) {
+        android.graphics.drawable.Drawable d = androidx.core.content.ContextCompat.getDrawable(mFlash.getContext(), avd);
+        mFlash.setImageDrawable(d);
+        if (d instanceof android.graphics.drawable.Animatable) {
+            ((android.graphics.drawable.Animatable) d).start();
+        }
     }
 
     /**
@@ -509,6 +526,19 @@ final class ShortsOverlay {
             } else {
                 v.setVisibility(View.GONE);
             }
+        }
+        // the frosted play button in the centre stays while paused, as on YouTube
+        mFlash.animate().cancel();
+        if (paused) {
+            // pops in with a little bounce while the pause icon morphs into play
+            morphFlash(R.drawable.avd_player_pause_to_play);
+            mFlash.setScaleX(0.6f);
+            mFlash.setScaleY(0.6f);
+            mFlash.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(0).setDuration(260)
+                    .setInterpolator(new android.view.animation.OvershootInterpolator(2f)).start();
+        } else {
+            mFlash.animate().alpha(0f).scaleX(1.1f).scaleY(1.1f).setStartDelay(0).setDuration(150)
+                    .setInterpolator(new android.view.animation.AccelerateInterpolator()).start();
         }
         if (!mScrubbing) {
             mProgress.getThumb().setAlpha(paused ? 255 : 0);

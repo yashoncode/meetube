@@ -282,6 +282,11 @@ public class MobileChannelActivity extends MobileActivity
         avatar.setClickable(live);
         findViewById(R.id.mobile_channel_banner_frame).setVisibility(info.bannerUrl != null ? View.VISIBLE : View.GONE);
         if (info.bannerUrl != null) {
+            // its room up front (YouTube's banners are 2560x423): it no longer pushes the header down on load
+            View column = (View) findViewById(R.id.mobile_channel_banner_frame).getParent();
+            int width = (column.getWidth() > 0 ? column.getWidth() : getResources().getDisplayMetrics().widthPixels)
+                    - column.getPaddingLeft() - column.getPaddingRight();
+            findViewById(R.id.mobile_channel_banner).setMinimumHeight(width * 423 / 2560);
             glide.load(info.bannerUrl).transition(fade).into((android.widget.ImageView) findViewById(R.id.mobile_channel_banner));
         }
         // The wash: the banner (or avatar) decoded tiny and stretched - the upscale is the blur.
@@ -298,10 +303,43 @@ public class MobileChannelActivity extends MobileActivity
         }
         if (header.getVisibility() != View.VISIBLE) {
             header.setVisibility(View.VISIBLE);
-            header.setAlpha(0f);
-            header.animate().alpha(1f).setDuration(220).start();
+            arriveHeader(header);
         }
     }
+
+    /**
+     * MEETUBE(channel open): the header arrives in parts - the banner settles from a slight zoom, the
+     * avatar pops with a bounce, and the name, description and Subscribe rows rise one after another.
+     */
+    private void arriveHeader(View header) {
+        header.setAlpha(0f);
+        header.animate().alpha(1f).setDuration(200).start();
+        float lift = 18 * getResources().getDisplayMetrics().density;
+        android.view.animation.Interpolator ease = new android.view.animation.DecelerateInterpolator(2f);
+        View banner = findViewById(R.id.mobile_channel_banner);
+        banner.setScaleX(1.08f);
+        banner.setScaleY(1.08f);
+        banner.animate().scaleX(1f).scaleY(1f).setDuration(700).setInterpolator(ease).start();
+        View avatar = (View) findViewById(R.id.mobile_channel_avatar).getParent();
+        avatar.setScaleX(0.5f);
+        avatar.setScaleY(0.5f);
+        avatar.animate().scaleX(1f).scaleY(1f).setStartDelay(90).setDuration(420)
+                .setInterpolator(new android.view.animation.OvershootInterpolator(2.2f)).start();
+        android.view.ViewGroup column = (android.view.ViewGroup) findViewById(R.id.mobile_channel_banner_frame).getParent();
+        long delay = 60;
+        for (int i = 0; i < column.getChildCount(); i++) {
+            View row = column.getChildAt(i);
+            if (row.getId() == R.id.mobile_channel_banner_frame || row.getVisibility() != View.VISIBLE) {
+                continue;
+            }
+            row.setTranslationY(lift);
+            row.animate().translationY(0f).setStartDelay(delay).setDuration(420).setInterpolator(ease).start();
+            delay += 70;
+        }
+    }
+
+    /** The first cards of this channel have popped in (only the first list gets the arrival). */
+    private boolean mCardsArrived;
 
     /** MEETUBE(channel subscribe): the channel whose subscribed state was asked for, once. */
     @Nullable
@@ -1254,6 +1292,10 @@ public class MobileChannelActivity extends MobileActivity
                 // A new list (a sort, a search) starts at its first card: the diff otherwise keeps
                 // the old top card in place, leaving the grid in the middle of the new list.
                 mLayoutManager.scrollToPositionWithOffset(0, 0);
+            }
+            if (!mCardsArrived && !mPeekSwapPending && active != null && !active.videos.isEmpty()) {
+                mCardsArrived = true;
+                SkeletonReveal.fadeOverCards(null, mGrid, () -> true, () -> { });
             }
             if (mPeekSwapPending) {
                 mPeekSwapPending = false;

@@ -729,4 +729,6 @@
     <string name="mobile_settings_notify_channels_master_summary">Tắt: không kênh nào gửi thông báo. Chuông của từng kênh vẫn giữ như bạn đã đặt</string>
     <string name="mobile_settings_notify_select_all">Chọn tất cả</string>
     <string name="mobile_settings_widget_glass">Độ trong suốt của tiện ích</string>
+    <string name="mobile_settings_shorts_nav">Thanh điều hướng trên Shorts</string>
+    <string name="mobile_settings_shorts_nav_summary">Giữ thanh điều hướng bên dưới short. Khi tắt, Shorts sẽ lấp đầy màn hình và thanh sẽ trượt ẩn đi</string>
 </resources>
