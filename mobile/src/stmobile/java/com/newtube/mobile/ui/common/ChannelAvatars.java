@@ -101,6 +101,8 @@ public final class ChannelAvatars {
                 anyone |= ((Wanted) entry[0]).wanted();
             }
             String url = anyone ? lookup(query, id, name) : null;
+            android.util.Log.d("ChannelAvatars", "lookup " + query + ": " + (!anyone ? "not wanted"
+                    : url == null ? "no answer" : url.isEmpty() ? "no match" : "found " + url));
             sMain.post(() -> {
                 sPending.remove(query);
                 if (url == null) {

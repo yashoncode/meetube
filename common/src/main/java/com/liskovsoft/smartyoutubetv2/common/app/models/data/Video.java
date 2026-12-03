@@ -381,7 +381,8 @@ public final class Video {
 
         if (secondTitle != null) {
             secondTitle = secondTitle.replace(TERTIARY_TEXT_DELIM + " LIVE", ""); // remove special marks
-            String[] split = secondTitle.split(TERTIARY_TEXT_DELIM);
+            // Some accounts' TV feeds part the byline with "     " instead of the bullet.
+            String[] split = secondTitle.split(TERTIARY_TEXT_DELIM + "|\\s+ \\s+");
 
             if (split.length <= 1) {
                 result = secondTitle;
