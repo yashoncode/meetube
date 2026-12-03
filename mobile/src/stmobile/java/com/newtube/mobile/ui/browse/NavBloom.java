@@ -47,7 +47,7 @@ public final class NavBloom extends Drawable {
     public static final int MODE_WHITE = 3;
     private static final String PREFS = "meetube_app";
     private static final String KEY_MODE = "nav_bloom";
-    private static final long GLIDE_MS = 360;
+    private static final long GLIDE_MS = 280;
     public static final long JELLY_GLIDE_MS = 280;
     private static final float RADIUS_DP = 30f;
     /** The glow is an ellipse this much flatter than wide: it stays inside the bar. */
@@ -133,6 +133,14 @@ public final class NavBloom extends Drawable {
             return;
         }
         int itemId = mBar.getSelectedItemId();
+        if (mHeadingTo != View.NO_ID) {
+            // ponytail: a switch dropped mid-glide comes back to the lit tab after 1.5 s
+            if (mHeadingTo == itemId || android.os.SystemClock.uptimeMillis() - mHeadingAt > 1500) {
+                mHeadingTo = View.NO_ID;
+            } else {
+                itemId = mHeadingTo;
+            }
+        }
         View tab = mBar.findViewById(itemId);
         View icon = tab != null ? tab.findViewById(com.google.android.material.R.id.navigation_bar_item_icon_view) : null;
         if (icon == null || icon.getWidth() == 0) {
@@ -180,6 +188,19 @@ public final class NavBloom extends Drawable {
     }
 
     private boolean mFollowing;
+    /** The tab a lens is gliding to: the glow leaves with the lens, not once it lands (headTo). */
+    private int mHeadingTo = View.NO_ID;
+    private long mHeadingAt;
+
+    /** The glow starts for {@code itemId} now, before the bar's selection catches up when the lens lands. */
+    public static void headTo(BottomNavigationView bar, int itemId) {
+        if (bar.getBackground() instanceof NavBloom) {
+            NavBloom bloom = (NavBloom) bar.getBackground();
+            bloom.mHeadingTo = itemId;
+            bloom.mHeadingAt = android.os.SystemClock.uptimeMillis();
+            bar.invalidate();
+        }
+    }
     private float mTabW;
     private float mTabH;
 

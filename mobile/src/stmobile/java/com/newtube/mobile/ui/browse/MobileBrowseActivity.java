@@ -1761,6 +1761,7 @@ public class MobileBrowseActivity extends MobileActivity
         mBottomNav.setItemBackground(null);
         mNavLensGliding = true;
         mNavSwap = swap;
+        NavBloom.headTo(mBottomNav, toItemId); // the glow leaves with the lens
         lens.play((com.newtube.mobile.ui.common.GlassView) bar, fromX, to, dragged, () -> {
             runNavSwap();
             mBottomNav.setItemBackground(mNavPill);
