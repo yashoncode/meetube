@@ -10,6 +10,7 @@ Every MeeTube release, newest first.<br>
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**3.7.0** Fuego](#370-fuego) | 2026-12-03 | Sleek |
 | [**3.6.8** Siuu](#368-siuu) | 2026-12-01 | Your buttons |
 | [**3.6.5** Vega](#365-vega) | 2026-11-30 | Ask |
 | [**3.6.4** Swag](#364-swag) | 2026-11-27 | Coolest |
@@ -55,6 +56,66 @@ Every MeeTube release, newest first.<br>
 | [**1.5.0**](#150) | 2026-10-07 | Shorts |
 | [**1.0.0**](#100) | 2026-10-07 | Floating Glass |
 
+
+## 3.7.0 Fuego
+
+> **Sleek**<br>
+> 📅 2026-12-03 · closes #330, #345, #353, #367, #372, #395, #396, #398, #399, #400, #401 and #402
+
+### ✨ Highlights
+
+- **Sheet style:** Customize > Effects can turn comments, description, lyrics, transcript, the video menu and settings, Shorts sheets and dialogs into AMOLED (pure black in dark mode, plain white in light) or Mist, a misty grainy sheet over a softly blurred page. Glass stays the default.
+- **A new nav bar page:** all the bar settings in one place, three bar styles (MeeTube, Glassy glass, Minimal jelly) with their own transparency and blur, the selection lens's size, zoom, refraction and frost, and a Reset nav bar to default row.
+- **Your face on the You tab:** the bottom bar shows your account picture with a ring when it's open, and Settings > Tabs can turn it off.
+- **Glow speed:** pick how fast Ambient mode follows the video, Instant, Fast, Normal or Slow. Hold any Ambient switch to change it (#367).
+- **Downloads work offline again:** downloaded videos play, the next one starts right away, and offline the next video or song comes from your downloads instead of waiting on YouTube (#353).
+- **Tap the seekbar to jump** there, with a light vibration as you touch and drag. It can be turned off in Settings.
+- **Frosted glass captions** as a new caption style.
+
+### 🎵 MeeTune
+
+- "Because you played" rows on Home built from your History, and plays are reported to YouTube Music so its Home learns from them (#372).
+- A Comments button in the player's bottom row, and Customize can turn each bottom row button on or off.
+- Songs with only plain lyrics get a "Lyrics available" pill that opens them right there.
+- Playing a downloaded song queues the other downloaded songs, and song downloads keep a big cover so it's sharp offline.
+- Glow speed for songs playing as video, under Beat pulse strength in MeeTune settings.
+- Open artist or album from the player brings the page up, and the artist page has section chips and a find box.
+- Songs opened from a music.youtube.com link get their canvas (#395).
+- Settings pages get the same top bar as MeeTube Settings.
+
+### New
+
+- Shuffle on the watch page's playlist card: next and autoplay pick a random video from that playlist.
+- A zoomed video pans with one finger (#330).
+- Shorts in Ambient mode keep sharp sides with a glow in the video's own colours, and a switch makes the whole short a sharp rounded card.
+- A switch in Downloads settings keeps downloads out of Gallery and Files.
+- Live videos auto play on Home too.
+
+### Changed
+
+- The tab glow leaves with the lens when you switch tabs and glides quicker.
+- Settings pages run edge to edge under the gesture bar and vibrate softly when you pull past the ends.
+- The History row on the You tab shows right away and updates in place instead of blinking.
+- Android 11 to 15 draw under the status and nav bars like Android 16, so OG Mode and the MeeTune player lose the black bands (#402).
+- Autoplay plays the first video shown in Up next.
+
+### Fixed
+
+- Scrolling the playlist card scrolls only the card, the page no longer jumps or opens fullscreen (#345).
+- Frosted player buttons stay frosted on 60 fps videos when the phone keeps up (#396).
+- The player notification goes away when you close the app with a video paused (#398).
+- Web sign-in waits for a slow YouTube instead of giving up (#399).
+- Buttons hidden in Player buttons stay hidden, Ask kept showing (#400).
+- Hyped's rank numbers no longer stick on Home and Subscriptions cards (#401).
+- The MeeTube pill widget no longer cuts off its buttons on a one row home screen.
+
+### 🧪 Beta builds
+
+Want the new stuff before it ships? I post beta builds between releases on Telegram, join [t.me/meetubebeta](https://t.me/meetubebeta) to try them first and tell me what breaks.
+
+### Thanks
+
+Thank you all for using MeeTube and for every report and idea, they keep this going. This release thanks @Rex000, @AbhishekGanvir, @m0in01, @damhqervwe, @SachinDezinr, @aaalthaff, @MoRDekai1364, @itzHamza, @Hrcosmos and @keyvearay for reporting. If MeeTube makes your day a bit better, you can [buy me a coffee](https://buymeacoffee.com/yashwynth), every bit of support helps me keep the updates coming. Come say hi at [t.me/meetubecommunity](https://t.me/meetubecommunity).
 
 ## 3.6.8 Siuu
 
