@@ -207,6 +207,7 @@
     <string name="action_signin">登录</string>
     <string name="mobile_empty_generic">这里暂时没有内容</string>
     <string name="mobile_empty_subscriptions">你订阅的频道的视频会显示在这里</string>
+    <string name="mobile_empty_home_history_off">你的账号关闭了观看记录时，YouTube 不会提供首页推荐。请在 YouTube 记录设置中开启它，看几个视频后下拉刷新。</string>
     <string name="mobile_empty_no_connection">无连接。检查你的网络后重试。</string>
     <string name="mobile_page_load_error">无法加载此页面。</string>
     <string name="mobile_load_more_error">无法加载更多。</string>

@@ -361,6 +361,7 @@
     <string name="action_signin">Đăng nhập</string>
     <string name="mobile_empty_generic">Chưa có nội dung nào ở đây</string>
     <string name="mobile_empty_subscriptions">Video từ các kênh bạn đăng ký sẽ xuất hiện tại đây</string>
+    <string name="mobile_empty_home_history_off">YouTube không hiển thị trang chủ khi nhật ký xem trong tài khoản của bạn đang tắt. Hãy bật lại trong cài đặt nhật ký YouTube, xem vài video rồi kéo xuống để làm mới.</string>
     <string name="mobile_empty_my_videos">Các video công khai bạn tải lên sẽ hiện ở đây. YouTube không đưa video riêng tư và không công khai vào kiểu đăng nhập TV mà MeeTube sử dụng.</string>
     <!-- Same empty state, but the device has no working network: say so instead of blaming the feed. -->
     <string name="mobile_empty_no_connection">Không có kết nối. Hãy kiểm tra mạng và thử lại.</string>

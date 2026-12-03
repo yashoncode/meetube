@@ -300,6 +300,7 @@
     <string name="action_signin">Zaloguj się</string>
     <string name="mobile_empty_generic">Nic tu jeszcze nie ma</string>
     <string name="mobile_empty_subscriptions">Tu pojawią się filmy z subskrybowanych kanałów</string>
+    <string name="mobile_empty_home_history_off">YouTube nie pokazuje strony głównej, gdy historia oglądania na Twoim koncie jest wyłączona. Włącz ją w ustawieniach historii YouTube, obejrzyj kilka filmów i przeciągnij, aby odświeżyć.</string>
     <string name="mobile_empty_my_videos">Tu pojawią się Twoje publiczne filmy. YouTube nie udostępnia filmów prywatnych i niepublicznych przez logowanie TV, którego używa MeeTube.</string>
     <string name="mobile_empty_no_connection">Brak połączenia. Sprawdź sieć i spróbuj ponownie.</string>
     <string name="mobile_page_load_error">Nie udało się wczytać tej strony.</string>

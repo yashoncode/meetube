@@ -213,6 +213,7 @@
     <string name="action_signin">Autentifică-te</string>
     <string name="mobile_empty_generic">Deocamdată nu avem nimic de arătat aici</string>
     <string name="mobile_empty_subscriptions">Aici apar videoclipurile de pe canalele la care te-ai abonat</string>
+    <string name="mobile_empty_home_history_off">YouTube nu afișează feedul Acasă cât timp istoricul vizionărilor este dezactivat în contul tău. Activează-l din setările istoricului YouTube, urmărește câteva videoclipuri, apoi trage pentru reîmprospătare.</string>
     <string name="mobile_empty_no_connection">Nu există conexiune. Verifică rețeaua și încearcă din nou.</string>
     <string name="mobile_page_load_error">Nu s-a putut încărca această pagină.</string>
     <string name="mobile_load_more_error">Nu s-au mai putut încărca alte rezultate.</string>
