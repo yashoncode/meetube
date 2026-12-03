@@ -4383,6 +4383,12 @@ public class MobilePlaybackActivity extends MobileActivity
             @Override public void cast() {
                 openCastPicker();
             }
+            @Override public boolean hasComments() {
+                return mCommentsKey != null;
+            }
+            @Override public void comments() {
+                openMeeTuneComments();
+            }
             @Override public List<Video> related() {
                 return new ArrayList<>(mRelatedVideos);
             }
@@ -12216,6 +12222,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // New video: clear comments/chat availability and any buffered chat until metadata returns.
         mCommentsKey = null;
         mLiveChatKey = null;
+        if (mMeeTune != null) mMeeTune.commentsChanged(); // MEETUNE: its Comments button waits for the key
         if (mWatchCommentsEntry != null) {
             setCommentsEntryVisibility(View.VISIBLE); // reserved; see above
         }
@@ -12383,6 +12390,7 @@ public class MobilePlaybackActivity extends MobileActivity
             // non-null live-chat key = live stream. Reuse the same keys the TV controllers use.
             mCommentsKey = metadata.getCommentsKey();
             mLiveChatKey = metadata.getLiveChatKey();
+            if (mMeeTune != null) mMeeTune.commentsChanged();
             if (mWatchCommentsEntry != null) {
                 setCommentsEntryVisibility(mCommentsKey != null ? View.VISIBLE : View.GONE);
             }

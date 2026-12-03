@@ -23,6 +23,7 @@
     <string name="meetune_play_pause">Play or pause</string>
     <string name="meetune_next">Next</string>
     <string name="meetune_lyrics_finding">Finding the lyrics</string>
+    <string name="meetune_plain_lyrics_hint">Lyrics available</string>
     <string name="meetune_lyrics_coming">Lyrics are coming…</string>
     <string name="meetune_lyrics_none">No lyrics for this song</string>
     <string name="meetune_share">Share</string>
@@ -196,6 +197,13 @@
     <string name="meetune_best_part">Best part</string>
     <string name="meetune_player_comments">Comments in the player menu</string>
     <string name="meetune_player_comments_summary">A Comments row in the player\'s More menu, for songs that have them</string>
+    <string name="meetune_player_comments_button_summary">In the player\'s bottom row, for songs that have comments</string>
+    <string name="meetune_button_mode">Play mode button</string>
+    <string name="meetune_button_lyrics">Lyrics button</string>
+    <string name="meetune_button_cast">Cast button</string>
+    <string name="meetune_button_queue">Queue button</string>
+    <string name="meetune_button_comments">Comments button</string>
+    <string name="meetune_button_summary">In the player\'s bottom row</string>
     <string name="meetune_best_part_pill">Best part button</string>
     <string name="meetune_mini_like">Like on the mini player</string>
     <string name="meetune_mini_like_summary">The heart beside pause on the song bar. Off leaves only play and pause</string>

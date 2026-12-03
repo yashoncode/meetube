@@ -75,6 +75,11 @@ public final class MeeTunePlayerSkin {
 
         void cast();
 
+        /** The song's comments are there to open (its comments key came in). */
+        boolean hasComments();
+
+        void comments();
+
         /** YouTube's suggestions: the queue page's list until the radio is in. */
         java.util.List<Video> related();
 
@@ -347,8 +352,11 @@ public final class MeeTunePlayerSkin {
                 mControls.more();
             }
         });
+        mRoot.findViewById(R.id.meetune_player_plain_hint_close).setOnClickListener(v -> endPlainHint());
+        mRoot.findViewById(R.id.meetune_player_plain_hint).setOnClickListener(v -> openPlainLyrics());
         mLineRow.setOnClickListener(v -> {
             if (!mGamesHint) {
+                endPlainHint();
                 setMode(LYRICS);
                 return;
             }
@@ -366,6 +374,7 @@ public final class MeeTunePlayerSkin {
             return false;
         });
         bounce(mRoot.findViewById(R.id.meetune_player_cast), mControls::cast);
+        bounce(mRoot.findViewById(R.id.meetune_player_comments), mControls::comments);
         bounce(mRoot.findViewById(R.id.meetune_player_queue), () -> setMode(mMode == QUEUE ? NORMAL : QUEUE));
         android.widget.ImageView mode = mRoot.findViewById(R.id.meetune_player_mode);
         showPlayMode(mode, com.newtube.mobile.ui.meetune.MeeTune.playMode(mRoot.getContext()));
@@ -501,15 +510,14 @@ public final class MeeTunePlayerSkin {
 
     private void followArt() {
         if (mCanvas.getVisibility() != View.VISIBLE) return;
-        View source = (View) mArt.getParent();
         ViewGroup.LayoutParams params = mCanvas.getLayoutParams();
         if (params.width != mArt.getWidth() || params.height != mArt.getHeight()) {
             params.width = mArt.getWidth();
             params.height = mArt.getHeight();
             mCanvas.setLayoutParams(params);
         }
-        mCanvas.setTranslationX(source.getLeft() + source.getTranslationX() + mArt.getLeft() + mArt.getTranslationX());
-        mCanvas.setTranslationY(source.getTop() + source.getTranslationY() + mArt.getTop() + mArt.getTranslationY());
+        mCanvas.setTranslationX(mArt.getLeft() + mArt.getTranslationX()); // both in the glass source
+        mCanvas.setTranslationY(mArt.getTop() + mArt.getTranslationY());
         mCanvas.setPivotX(mArt.getPivotX());
         mCanvas.setPivotY(mArt.getPivotY());
         mCanvas.setScaleX(mArt.getScaleX());
@@ -770,23 +778,77 @@ public final class MeeTunePlayerSkin {
     /** YouTube's most replayed moment, when the video has the graph: the Best part pill seeks there. */
     private void loadBestPart(String videoId) {
         View pill = mRoot.findViewById(R.id.meetune_player_best_part);
-        pill.setVisibility(View.GONE);
+        mBestPartReady = false;
+        pill.setVisibility(pillAway());
         if (!com.newtube.mobile.ui.meetune.MeeTune.bestPart(mRoot.getContext())) return;
         com.newtube.mobile.ui.playback.MostReplayed.fetch(videoId, scores -> mRoot.post(() -> {
             if (scores == null || !videoId.equals(mVideoId)) return;
-            pill.setVisibility(View.VISIBLE);
+            mBestPartReady = true;
+            if (mMode == NORMAL) {
+                pill.setVisibility(View.VISIBLE);
+                blurIn(pill); // out of blur, not a blink
+            }
             pill.setOnClickListener(v -> {
                 long length = mControls.duration();
                 if (length <= 0) return;
                 com.newtube.mobile.ui.common.Haptics.click(v);
                 mControls.seek(com.newtube.mobile.ui.meetune.MeeTuneCanvas.partStart(scores, length, 0));
                 if (!mControls.playing()) mControls.playPause();
+                mBestPartReady = false;
                 v.animate().alpha(0f).setDuration(200).withEndAction(() -> { // done its job: away
-                    v.setVisibility(View.GONE);
+                    v.setVisibility(pillAway());
                     v.setAlpha(1f);
                 }).start();
             });
         }));
+    }
+
+    /**
+     * The Best part pill with nothing to show: gone, but in the bare layout and Focus its room stays, since there
+     * the column has a fixed height and the title under the pill would move with every song.
+     */
+    /**
+     * A pill comes in slowly out of a deep blur, growing a little as it clears: softer than frostIn,
+     * which is quick enough for a page but read as a blink on a small pill.
+     */
+    private static void blurIn(View view) {
+        view.animate().cancel();
+        Object old = view.getTag(R.id.meetune_player_best_part);
+        if (old instanceof android.animation.Animator) ((android.animation.Animator) old).cancel();
+        float radius = 18 * view.getResources().getDisplayMetrics().density;
+        boolean blur = android.os.Build.VERSION.SDK_INT >= 31;
+        android.animation.ValueAnimator in = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        in.setDuration(720);
+        in.setInterpolator(com.newtube.mobile.ui.common.Motion.EMPHASIZED_DECELERATE);
+        in.addUpdateListener(a -> {
+            float f = (float) a.getAnimatedValue();
+            view.setAlpha(Math.min(1f, f * 1.6f));
+            view.setScaleX(0.9f + 0.1f * f);
+            view.setScaleY(0.9f + 0.1f * f);
+            float r = (1f - f) * radius;
+            if (blur) view.setRenderEffect(r < 0.5f ? null
+                    : android.graphics.RenderEffect.createBlurEffect(r, r, android.graphics.Shader.TileMode.DECAL));
+        });
+        in.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) { // also after cancel()
+                view.setAlpha(1f);
+                view.setScaleX(1f);
+                view.setScaleY(1f);
+                if (blur) view.setRenderEffect(null);
+            }
+        });
+        view.setTag(R.id.meetune_player_best_part, in);
+        view.setAlpha(0f);
+        in.start();
+    }
+
+    /** This song's Best part is known (and not used yet): the pill shows whenever the player page does. */
+    private boolean mBestPartReady;
+
+    private int pillAway() {
+        boolean pinned = mBare || mFocus && mMode == NORMAL; // Focus pins the column's height as bare does
+        return pinned && com.newtube.mobile.ui.meetune.MeeTune.bestPart(mRoot.getContext()) ? View.INVISIBLE : View.GONE;
     }
 
     /** The canvas was asked for before the song had a name (a music.youtube.com link): no lookup could match it. */
@@ -1290,7 +1352,7 @@ public final class MeeTunePlayerSkin {
             // No gap over the pill: a moving cover gets all the room down to it (shown whole, at its foot),
             // a wide still one sits on it.
             View pill = mRoot.findViewById(R.id.meetune_player_best_part);
-            View name = pill.getVisibility() == View.VISIBLE ? pill : mRoot.findViewById(R.id.meetune_player_title_row);
+            View name = pill.getVisibility() != View.GONE ? pill : mRoot.findViewById(R.id.meetune_player_title_row);
             int foot = controls.getTop() + name.getTop() - Math.round(6 * mRoot.getResources().getDisplayMetrics().density);
             int under = bars().top + Math.round(28 * mRoot.getResources().getDisplayMetrics().density); // clear of the bar and the handle
             if (canvasTall() && mRoot.getHeight() > 0) { // full screen
@@ -1612,6 +1674,7 @@ public final class MeeTunePlayerSkin {
         mLine.setAlpha(0f);
         ((ViewGroup) mLineRow).getChildAt(1).setAlpha(0f);
         mGamesHint = false;
+        endPlainHint();
         mLyricsHeld = true;
         mLyricsHeldAt = android.os.SystemClock.uptimeMillis();
         mLyrics = null;
@@ -1727,6 +1790,93 @@ public final class MeeTunePlayerSkin {
         else showLine(""); // the sung line (if timed) comes in on the next follow
         followLyrics(mControls.position());
         if (mLyricsAsked && (mLyrics == null || mLyrics.lines.isEmpty()) && mMode == NORMAL) offerGames();
+        else if (mLyrics != null && mLyrics.times == null && !mLyrics.lines.isEmpty() && mMode == NORMAL) offerPlainLyrics();
+    }
+
+    private boolean mPlainHint;
+    @Nullable private String mPlainHintFor;
+
+    /** Lyrics, but none timed: no line to sing over the bar, so its room says they are there (once a song). */
+    private void offerPlainLyrics() {
+        String id = mVideoId;
+        if (mPlainHint || id == null || id.equals(mPlainHintFor)) return;
+        mPlainHintFor = id;
+        mPlainHint = true;
+        mLineRow.setVisibility(View.VISIBLE);
+        lineHolds(true);
+        ((ViewGroup) mLineRow).getChildAt(1).setVisibility(View.GONE);
+        View hint = mRoot.findViewById(R.id.meetune_player_plain_hint);
+        hint.setVisibility(View.VISIBLE);
+        blurIn(hint);
+    }
+
+    @Nullable private android.widget.ScrollView mPlainScroll;
+
+    /** The sung line hidden but holding the row's height (two lines, whatever the layout), with no width. */
+    private void lineHolds(boolean on) {
+        android.widget.LinearLayout.LayoutParams params = (android.widget.LinearLayout.LayoutParams) mLine.getLayoutParams();
+        params.width = on ? 0 : ViewGroup.LayoutParams.WRAP_CONTENT;
+        params.weight = on ? 0 : 1;
+        mLine.setLayoutParams(params);
+        mLine.setVisibility(on ? View.INVISIBLE : View.VISIBLE);
+    }
+
+    /** The open words fill the row: all of it in Focus's layout (weighted), else the sung line's two lines. */
+    private void sizePlain() {
+        if (mPlainScroll == null) return;
+        boolean big = ((android.widget.LinearLayout.LayoutParams) mLineRow.getLayoutParams()).weight > 0;
+        ViewGroup.LayoutParams params = mPlainScroll.getLayoutParams();
+        params.height = big ? ViewGroup.LayoutParams.MATCH_PARENT
+                : mLine.getLineHeight() * 2 + mLine.getPaddingTop() + mLine.getPaddingBottom();
+        mPlainScroll.setLayoutParams(params);
+        ((TextView) mPlainScroll.getChildAt(0)).setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, mLine.getTextSize());
+    }
+
+    /** The hint tapped: the words themselves, scrolling in the sung line's room (a tap on them: the lyrics page). */
+    private void openPlainLyrics() {
+        if (!mPlainHint || mLyrics == null || mPlainScroll != null) return;
+        android.content.Context context = mRoot.getContext();
+        View hint = mRoot.findViewById(R.id.meetune_player_plain_hint);
+        hint.setVisibility(View.GONE);
+        TextView words = new TextView(context);
+        words.setText(android.text.TextUtils.join("\n", mLyrics.lines));
+        words.setTextColor(0xD9FFFFFF);
+        words.setTypeface(mLine.getTypeface());
+        words.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, mLine.getTextSize());
+        words.setLineSpacing(0f, 1.15f);
+        words.setOnClickListener(v -> {
+            endPlainHint();
+            setMode(LYRICS);
+        });
+        android.widget.ScrollView scroll = new android.widget.ScrollView(context);
+        scroll.setVerticalScrollBarEnabled(false);
+        // The row lets its children draw past it (frostButtons, for the glass), so the words clip themselves.
+        scroll.setOutlineProvider(android.view.ViewOutlineProvider.BOUNDS);
+        scroll.setClipToOutline(true);
+        scroll.setVerticalFadingEdgeEnabled(true);
+        scroll.setFadingEdgeLength(Math.round(12 * context.getResources().getDisplayMetrics().density));
+        scroll.setOnTouchListener((v, event) -> { // its own drags: the page under it does not slide away
+            if (event.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) v.getParent().requestDisallowInterceptTouchEvent(true);
+            return false;
+        });
+        scroll.addView(words);
+        ((ViewGroup) mLineRow).addView(scroll, new android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        mPlainScroll = scroll;
+        sizePlain();
+        blurIn(scroll);
+    }
+
+    private void endPlainHint() {
+        if (!mPlainHint) return;
+        mPlainHint = false;
+        if (mPlainScroll != null) {
+            ((ViewGroup) mLineRow).removeView(mPlainScroll);
+            mPlainScroll = null;
+        }
+        mRoot.findViewById(R.id.meetune_player_plain_hint).setVisibility(View.GONE);
+        lineHolds(false);
+        ((ViewGroup) mLineRow).getChildAt(1).setVisibility(View.VISIBLE);
+        mLineRow.setVisibility(lineRowVisibility(mMode));
     }
 
     private boolean mGamesHint;
@@ -1760,7 +1910,7 @@ public final class MeeTunePlayerSkin {
         // Games: its room always (two lines, fixed), so the board is one size whatever the song is.
         if (mode == GAMES) return timed() ? View.VISIBLE : View.INVISIBLE;
         if (mode == QUEUE) return timed() ? View.VISIBLE : View.GONE;
-        return mode != NORMAL ? View.GONE : timed() || lyricsLoading() ? View.VISIBLE : View.INVISIBLE;
+        return mode != NORMAL ? View.GONE : timed() || lyricsLoading() || mPlainHint ? View.VISIBLE : View.INVISIBLE;
     }
 
     private TextView lyricLine(CharSequence text, int sp, int color) {
@@ -1962,6 +2112,17 @@ public final class MeeTunePlayerSkin {
             setFocus(false); // each page's focus lays out differently: undo it in the old one
         }
         mMode = mode;
+        setBare(false); // Focus's layout is the player page's alone
+        if (mode == NORMAL) mControlsColumn.post(this::showExtras); // back there: bare again if both are off
+        View bestPart = mRoot.findViewById(R.id.meetune_player_best_part); // the player page's alone too
+        if (mode == NORMAL && mBestPartReady) {
+            if (bestPart.getVisibility() != View.VISIBLE) {
+                bestPart.setVisibility(View.VISIBLE);
+                blurIn(bestPart);
+            }
+        } else {
+            bestPart.setVisibility(pillAway());
+        }
         mGamesBack.setEnabled(games);
         if (from == GAMES) mGamesPage.closeGame();
         boolean lyrics = mode != NORMAL;
@@ -2313,6 +2474,58 @@ public final class MeeTunePlayerSkin {
         mRoot.findViewById(R.id.meetune_player_volume_row).setVisibility(mFocus || !volume ? View.GONE : View.VISIBLE);
         mRoot.findViewById(R.id.meetune_player_info).setVisibility(mFocus || mLand || !format ? View.GONE : View.VISIBLE);
         mRoot.findViewById(R.id.meetune_player_focus).setVisibility(mLand || !(volume || format) ? View.GONE : View.VISIBLE);
+        setBare(!volume && !format && !mLand && mMode == NORMAL);
+        commentsChanged();
+    }
+
+    private static final int[] BUTTONS = {R.id.meetune_player_mode, R.id.meetune_player_lyrics, R.id.meetune_player_cast,
+            R.id.meetune_player_queue, R.id.meetune_player_comments};
+
+    /**
+     * The bottom row as Customize has it. Comments keeps its place for a song without them (or not known
+     * yet), dimmed: dropping it re-spaced the whole row on every song switch.
+     */
+    void commentsChanged() {
+        android.content.Context context = mRoot.getContext();
+        for (int i = 0; i < BUTTONS.length; i++) {
+            boolean on = com.newtube.mobile.ui.meetune.MeeTune.playerButton(context,
+                    com.newtube.mobile.ui.meetune.MeeTune.PLAYER_BUTTONS[i]);
+            ((View) mRoot.findViewById(BUTTONS[i]).getParent().getParent()).setVisibility(on ? View.VISIBLE : View.GONE);
+        }
+        View comments = mRoot.findViewById(R.id.meetune_player_comments);
+        boolean has = mControls.hasComments();
+        comments.setEnabled(has);
+        ((View) comments.getParent()).animate().alpha(has ? 1f : 0.4f).setDuration(200).start();
+    }
+
+    /** Both off for good: the page as in Focus, for good (its title where it always is, the sung line big). */
+    private boolean mBare;
+
+    private void setBare(boolean on) {
+        if (on == mBare) return;
+        if (on && mControlsColumn.getWidth() == 0) { // not laid out yet
+            mControlsColumn.post(this::showExtras);
+            return;
+        }
+        mBare = on;
+        View pill = mRoot.findViewById(R.id.meetune_player_best_part);
+        if (pill.getVisibility() != View.VISIBLE) pill.setVisibility(pillAway());
+        int height = ViewGroup.LayoutParams.WRAP_CONTENT;
+        if (on) { // the column's height with the volume and the pill in it, so nothing above it moves
+            View volume = mRoot.findViewById(R.id.meetune_player_volume_row);
+            View info = mRoot.findViewById(R.id.meetune_player_info);
+            View arrow = mRoot.findViewById(R.id.meetune_player_focus); // gone too, but there in the full page
+            volume.setVisibility(View.VISIBLE);
+            info.setVisibility(View.VISIBLE);
+            arrow.setVisibility(View.VISIBLE);
+            mControlsColumn.measure(View.MeasureSpec.makeMeasureSpec(mControlsColumn.getWidth(), View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            height = mControlsColumn.getMeasuredHeight();
+            volume.setVisibility(View.GONE);
+            info.setVisibility(View.GONE);
+            arrow.setVisibility(View.GONE);
+        }
+        lineLayout(on, height);
     }
 
     /**
@@ -2330,24 +2543,15 @@ public final class MeeTunePlayerSkin {
                 .setInterpolator(com.newtube.mobile.ui.common.Motion.STANDARD).start();
         // On the lyrics page that is all: the column shrinks and the lines take its room (padPage).
         if (mMode != NORMAL) return;
-        // The column keeps its height, so the title stays put; the sung line's row takes the room
-        // the volume and the pill leave, and the controls settle to the foot.
-        ViewGroup.LayoutParams column = mControlsColumn.getLayoutParams();
-        column.height = on ? mControlsColumn.getHeight() : ViewGroup.LayoutParams.WRAP_CONTENT;
-        mControlsColumn.setLayoutParams(column);
-        android.widget.LinearLayout.LayoutParams row = (android.widget.LinearLayout.LayoutParams) mLineRow.getLayoutParams();
-        row.height = on ? 0 : ViewGroup.LayoutParams.WRAP_CONTENT;
-        row.weight = on ? 1 : 0;
-        mLineRow.setLayoutParams(row);
+        View bestPart = mRoot.findViewById(R.id.meetune_player_best_part);
+        if (bestPart.getVisibility() != View.VISIBLE) bestPart.setVisibility(pillAway()); // its room kept while pinned
         float from = mLine.getTextSize();
-        android.util.DisplayMetrics metrics = mRoot.getResources().getDisplayMetrics();
-        float size = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, on ? 26 : 14, metrics);
-        if (on) { // three lines in the room left: with the volume or the pill off for good it is less (#402)
-            float small = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 14, metrics);
-            size = Math.max(small, Math.min(size, lineRoom() / (3f * mLine.getLineHeight() / from)));
+        if (on || !mBare) {
+            lineLayout(on, on ? mControlsColumn.getHeight() : ViewGroup.LayoutParams.WRAP_CONTENT);
+        } else { // out of Focus into the bare page (both turned off while in Focus): its layout, not the plain one
+            mBare = false;
+            setBare(true);
         }
-        mLine.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
-        mLine.setMaxLines(on ? 3 : 2);
         // The new size lays out at once; the words grow (or shrink) into it.
         float scale = from / mLine.getTextSize();
         mLine.setPivotX(mLine.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? mLine.getWidth() : 0);
@@ -2358,9 +2562,33 @@ public final class MeeTunePlayerSkin {
                 .setDuration(360).start();
     }
 
-    /** The sung line's room in Focus: the column's pinned height less every child still shown (old layout). */
-    private int lineRoom() {
-        int room = mControlsColumn.getHeight() - mControlsColumn.getPaddingTop() - mControlsColumn.getPaddingBottom();
+    /**
+     * Focus's layout ({@code on}): the column keeps {@code height}, so the title stays put; the sung
+     * line's row takes the room the volume and the pill leave, big, and the controls settle to the foot.
+     */
+    private void lineLayout(boolean on, int height) {
+        ViewGroup.LayoutParams column = mControlsColumn.getLayoutParams();
+        column.height = height;
+        mControlsColumn.setLayoutParams(column);
+        android.widget.LinearLayout.LayoutParams row = (android.widget.LinearLayout.LayoutParams) mLineRow.getLayoutParams();
+        row.height = on ? 0 : ViewGroup.LayoutParams.WRAP_CONTENT;
+        row.weight = on ? 1 : 0;
+        mLineRow.setLayoutParams(row);
+        float from = mLine.getTextSize();
+        android.util.DisplayMetrics metrics = mRoot.getResources().getDisplayMetrics();
+        float size = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, on ? 26 : 14, metrics);
+        if (on) { // three lines in the room left: with the volume or the pill off for good it is less (#402)
+            float small = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 14, metrics);
+            size = Math.max(small, Math.min(size, lineRoom(height) / (3f * mLine.getLineHeight() / from)));
+        }
+        mLine.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
+        mLine.setMaxLines(on ? 3 : 2);
+        sizePlain(); // open plain lyrics grow and shrink with the room
+    }
+
+    /** The sung line's room in Focus: the column's pinned {@code height} less every child still shown (old layout). */
+    private int lineRoom(int height) {
+        int room = height - mControlsColumn.getPaddingTop() - mControlsColumn.getPaddingBottom();
         for (int i = 0; i < ((ViewGroup) mControlsColumn).getChildCount(); i++) {
             View child = ((ViewGroup) mControlsColumn).getChildAt(i);
             ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) child.getLayoutParams();
@@ -2620,7 +2848,7 @@ public final class MeeTunePlayerSkin {
         ViewGroup source = mRoot.findViewById(R.id.meetune_player_source);
         for (int i = 0; i < source.getChildCount(); i++) {
             View child = source.getChildAt(i);
-            if (child != mArt) child.setAlpha(base(child) * ground);
+            if (child != mArt && child != mCanvas) child.setAlpha(base(child) * ground); // the canvas follows the art (followArt)
         }
     }
 

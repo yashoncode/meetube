@@ -1490,6 +1490,17 @@ public final class MeeTune {
         prefs(context).edit().putBoolean("best_part", on).apply();
     }
 
+    /** The player's bottom row buttons, each on unless Customize took it away: mode, lyrics, cast, queue, comments. */
+    public static final String[] PLAYER_BUTTONS = {"mode", "lyrics", "cast", "queue", "comments"};
+
+    public static boolean playerButton(Context context, String name) {
+        return prefs(context).getBoolean("player_button_" + name, true);
+    }
+
+    static void setPlayerButton(Context context, String name, boolean on) {
+        prefs(context).edit().putBoolean("player_button_" + name, on).apply();
+    }
+
     /** The player's volume slider (issue #402). */
     public static boolean playerVolume(Context context) {
         return prefs(context).getBoolean("player_volume", true);

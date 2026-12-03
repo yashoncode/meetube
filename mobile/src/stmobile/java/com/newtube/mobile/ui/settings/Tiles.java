@@ -120,6 +120,9 @@ public final class Tiles {
     public static final int MT_HIGH_REFRESH = 56;
     public static final int MT_VOLUME = 57;
     public static final int MT_FORMAT = 58;
+    /** The player's bottom row, button {@code MT_BUTTON_MODE + i} lit: mode, lyrics, cast, queue, comments. */
+    public static final int MT_BUTTON_MODE = 59;
+    public static final int MT_BUTTON_COMMENTS = 63;
     // MeeTube's own pictures MeeTune's same switches show.
     public static final int SEARCH_GLOW = FX_SEARCH;
     public static final int TYPING_GLOW = FX_TYPING;
@@ -845,6 +848,26 @@ public final class Tiles {
             float h = b.height();
             float cx = b.centerX();
             float cy = b.centerY();
+            if (mKind >= MT_BUTTON_MODE && mKind <= MT_BUTTON_COMMENTS) {
+                // The bottom row's five discs, this switch's one lit.
+                int[] icons = {R.drawable.ic_meetune_autoplay, R.drawable.ic_meetune_lyrics, R.drawable.ic_mobile_cast,
+                        R.drawable.ic_player_queue, R.drawable.ic_watch_comment};
+                float step = w / icons.length, r = Math.min(step * 0.42f, h * 0.3f);
+                for (int i = 0; i < icons.length; i++) {
+                    boolean lit = i == mKind - MT_BUTTON_MODE;
+                    float x = b.left + step * (i + 0.5f);
+                    mPaint.setColor(lit ? ACCENT : mBlock);
+                    canvas.drawCircle(x, cy, lit ? r * 1.12f : r, mPaint);
+                    Drawable icon = ContextCompat.getDrawable(mContext, icons[i]);
+                    if (icon == null) continue;
+                    icon = icon.mutate();
+                    icon.setTint(lit ? 0xFFFFFFFF : mInk);
+                    int half = Math.round(r * (lit ? 0.68f : 0.6f));
+                    icon.setBounds(Math.round(x) - half, Math.round(cy) - half, Math.round(x) + half, Math.round(cy) + half);
+                    icon.draw(canvas);
+                }
+                return;
+            }
             switch (mKind) {
                 case GLOW_WHITE:
                 case GLOW_TABS:

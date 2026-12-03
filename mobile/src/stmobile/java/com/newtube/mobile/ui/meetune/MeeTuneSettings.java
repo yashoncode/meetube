@@ -363,7 +363,7 @@ final class MeeTuneSettings {
                 null, true, v -> choose(getString(R.string.mobile_settings_download_quality), qualityLabels, qualityNotes,
                         quality, picked -> MeeTune.setDownloadQuality(mActivity, values[picked])));
         card.addView(divider());
-        tip(card, R.drawable.ic_watch_lyrics, getString(R.string.meetune_download_lyrics),
+        tip(card, R.drawable.ic_meetune_lyrics, getString(R.string.meetune_download_lyrics),
                 getString(R.string.meetune_download_lyrics_summary), MeeTune.downloadLyrics(mActivity), false,
                 v -> MeeTune.setDownloadLyrics(mActivity, !MeeTune.downloadLyrics(mActivity)));
         note(R.string.meetune_downloads_note);
@@ -395,7 +395,7 @@ final class MeeTuneSettings {
                 getString(R.string.meetune_car_autoplay_summary), CarMusic.autoplay(mActivity), false,
                 v -> CarMusic.setAutoplay(mActivity, !CarMusic.autoplay(mActivity)));
         card.addView(divider());
-        tip(card, R.drawable.ic_watch_lyrics, getString(R.string.meetune_car_lyrics),
+        tip(card, R.drawable.ic_meetune_lyrics, getString(R.string.meetune_car_lyrics),
                 getString(R.string.meetune_car_lyrics_summary), CarMusic.lyrics(mActivity), false,
                 v -> CarMusic.setLyrics(mActivity, !CarMusic.lyrics(mActivity)));
         note(R.string.meetune_car_note);
@@ -765,6 +765,17 @@ final class MeeTuneSettings {
                 MeeTune.playerComments(mActivity), false,
                 v -> MeeTune.setPlayerComments(mActivity, !MeeTune.playerComments(mActivity))),
                 () -> MeeTune.playerComments(mActivity));
+        // The bottom row's buttons, a switch each; the picture lights the one it is.
+        int[] buttonTitles = {R.string.meetune_button_mode, R.string.meetune_button_lyrics, R.string.meetune_button_cast,
+                R.string.meetune_button_queue, R.string.meetune_button_comments};
+        for (int i = 0; i < MeeTune.PLAYER_BUTTONS.length; i++) {
+            String name = MeeTune.PLAYER_BUTTONS[i];
+            pictured(Tiles.MT_BUTTON_MODE + i, row(card, 0, getString(buttonTitles[i]),
+                    i == 4 ? getString(R.string.meetune_player_comments_button_summary) : getString(R.string.meetune_button_summary),
+                    MeeTune.playerButton(mActivity, name), false,
+                    v -> MeeTune.setPlayerButton(mActivity, name, !MeeTune.playerButton(mActivity, name))),
+                    () -> MeeTune.playerButton(mActivity, name));
+        }
         pictured(Tiles.MT_BEST_PART, row(card, 0, getString(R.string.meetune_best_part_pill), getString(R.string.meetune_best_part_pill_summary),
                 MeeTune.bestPart(mActivity), false, v -> MeeTune.setBestPart(mActivity, !MeeTune.bestPart(mActivity))),
                 () -> MeeTune.bestPart(mActivity));
