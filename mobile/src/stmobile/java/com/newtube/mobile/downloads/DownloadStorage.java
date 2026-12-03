@@ -56,6 +56,14 @@ final class DownloadStorage {
     }
 
     Target create(String fileName, boolean audioOnly, String mime) throws IOException {
+        if (!DownloadFolder.inGallery(mContext)) { // MEETUBE(#353): MeeTube's own storage, no folder
+            File dir = privateDir(audioOnly);
+            if (dir == null) {
+                throw new IOException("no app storage");
+            }
+            File file = uniqueFile(dir, fileName);
+            return new Target(Uri.fromFile(file), file, null);
+        }
 
         // MEETUBE(download-folder): the user's own folder first; if it is gone or no longer
         // writable, the download still lands in the default place instead of failing.
@@ -142,7 +150,7 @@ final class DownloadStorage {
                 values.put(MediaStore.MediaColumns.IS_PENDING, 0);
                 mContext.getContentResolver().update(target.uri, values, null, null);
             }
-        } else if (target.file != null) {
+        } else if (target.file != null && !isPrivate(target.uri.toString())) {
             MediaScannerConnection.scanFile(mContext, new String[]{target.file.getAbsolutePath()}, null, null);
         }
     }
@@ -259,6 +267,30 @@ final class DownloadStorage {
             return FileHelpers.getFileUri(mContext, uri.getPath());
         }
         return uri;
+    }
+
+    /** Android/data/<package>/files/Movies (or Music)/MeeTube: no gallery or file manager lists it. */
+    @Nullable
+    private File privateDir(boolean audioOnly) {
+        File base = mContext.getExternalFilesDir(audioOnly ? Environment.DIRECTORY_MUSIC : Environment.DIRECTORY_MOVIES);
+        if (base == null) {
+            base = new File(mContext.getFilesDir(), audioOnly ? "Music" : "Movies");
+        }
+        File dir = new File(base, FOLDER);
+        //noinspection ResultOfMethodCallIgnored
+        dir.mkdirs();
+        return dir.isDirectory() ? dir : null;
+    }
+
+    /** A file kept in MeeTube's own storage (the gallery switch off): no folder to open. */
+    boolean isPrivate(@Nullable String uriString) {
+        Uri uri = uriString != null ? Uri.parse(uriString) : null;
+        if (uri == null || !ContentResolver.SCHEME_FILE.equals(uri.getScheme()) || uri.getPath() == null) {
+            return false;
+        }
+        File external = mContext.getExternalFilesDir(null);
+        return uri.getPath().startsWith(mContext.getFilesDir().getAbsolutePath())
+                || external != null && uri.getPath().startsWith(external.getAbsolutePath());
     }
 
     @Nullable

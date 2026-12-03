@@ -36,11 +36,13 @@ public final class DownloadMenu {
                         dialog.closeDialog();
                         share(context, item);
                     }));
-            dialog.appendSingleButton(UiOptionItem.from(context.getString(R.string.mobile_download_open_folder),
-                    optionItem -> {
-                        dialog.closeDialog();
-                        openFolder(context, item);
-                    }));
+            if (!storage.isPrivate(item.outputUri)) { // MeeTube's own storage has no folder to show
+                dialog.appendSingleButton(UiOptionItem.from(context.getString(R.string.mobile_download_open_folder),
+                        optionItem -> {
+                            dialog.closeDialog();
+                            openFolder(context, item);
+                        }));
+            }
         }
         if (item.isFailed() || item.isPaused()) {
             dialog.appendSingleButton(UiOptionItem.from(context.getString(item.isPaused()

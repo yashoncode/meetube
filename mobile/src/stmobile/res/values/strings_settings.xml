@@ -50,6 +50,8 @@
     <string name="mobile_settings_auto_none">None</string>
     <string name="mobile_settings_auto_watch_later">Watch later</string>
     <string name="mobile_settings_auto_quality">Auto download quality</string>
+    <string name="mobile_settings_download_gallery">Show downloads in Gallery and Files</string>
+    <string name="mobile_settings_download_gallery_summary">Off, new downloads stay inside MeeTube, hidden from your gallery and file managers</string>
     <string name="mobile_settings_download_wifi">Download on Wi-Fi only</string>
     <string name="mobile_settings_download_wifi_summary">On mobile data, downloads wait and start once you are back on Wi-Fi</string>
     <string name="mobile_download_wifi_wait">Queued. It downloads once you are on Wi-Fi</string>

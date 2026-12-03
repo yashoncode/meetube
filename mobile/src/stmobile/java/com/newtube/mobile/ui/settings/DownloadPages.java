@@ -30,6 +30,10 @@ final class DownloadPages {
     static SettingsPages.Page downloads(Context context) {
         List<SettingsRow> rows = new ArrayList<>();
 
+        // MEETUBE(#353): off, new downloads stay in MeeTube, out of the gallery and the file managers.
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_download_gallery),
+                context.getString(R.string.mobile_settings_download_gallery_summary),
+                () -> DownloadFolder.inGallery(context), on -> DownloadFolder.setInGallery(context, on)));
         if (DownloadFolder.isSupported()) { // MEETUBE(download-folder): also a long press on any Download button
             rows.add(SettingsRow.action(0, context.getString(R.string.mobile_download_folder_video),
                     () -> DownloadFolder.label(context, false),

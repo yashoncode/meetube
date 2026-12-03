@@ -35,6 +35,18 @@ public final class DownloadFolder {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O;
     }
 
+    /**
+     * MEETUBE(#353): off keeps new downloads in MeeTube's own storage, out of the gallery and the
+     * file managers (the official app's choice); on (the default) they go to the folders below.
+     */
+    public static boolean inGallery(Context context) {
+        return prefs(context).getBoolean("in_gallery", true);
+    }
+
+    public static void setInGallery(Context context, boolean on) {
+        prefs(context).edit().putBoolean("in_gallery", on).apply();
+    }
+
     @Nullable
     static Uri get(Context context, boolean audio) {
         SharedPreferences prefs = prefs(context);

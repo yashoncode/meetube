@@ -84,6 +84,10 @@ public final class MeeTune {
                 (context, video) -> context != null && isMusic(video) && automix(context) ? 60_000 : 0;
         com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SuggestionsController.sMusicNext = (playing, usual) -> {
             if (!isMusic(playing)) return usual; // a MeeTube video: nothing changes
+            Context app = MeeTune.sApp;
+            if (app != null && !com.liskovsoft.smartyoutubetv2.common.utils.LoadFailure.hasValidatedNetwork(app)) {
+                return offlineNext(app, playing, usual); // #353: offline, only what the phone holds
+            }
             Video next = usual;
             if (usual == null || !usual.fromQueue) { // the listener's own queue first, then the radio
                 List<Video> radio = upNext(playing);
@@ -94,6 +98,48 @@ public final class MeeTune {
         };
     }
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    /** The app, for the next song's pick (it has no context of its own); set by every song played. */
+    @Nullable
+    private static Context sApp;
+
+    /**
+     * Offline: the queue's next song if the phone holds it, else the radio's next it holds, else
+     * the next of Library's downloaded or cached songs. Null: nothing left to play offline.
+     */
+    @Nullable
+    private static Video offlineNext(Context app, Video playing, @Nullable Video usual) {
+        if (usual != null && usual.fromQueue) {
+            offline(app, usual);
+            if (usual.isLocal()) return usual;
+        }
+        for (Video v : upNext(playing)) {
+            offline(app, v);
+            if (v.isLocal()) {
+                RADIO_NEXT.add(v.videoId);
+                return v;
+            }
+        }
+        List<MusicApi.Item> held = new java.util.ArrayList<>();
+        List<MusicApi.Shelf> shelves = new java.util.ArrayList<>(downloads(app));
+        shelves.addAll(MeeTuneSongCache.songs(app));
+        for (MusicApi.Shelf shelf : shelves) {
+            for (MusicApi.Item item : shelf.items) if (!shelf.header && item.videoId != null) held.add(item);
+        }
+        int at = -1;
+        for (int i = 0; i < held.size(); i++) if (held.get(i).videoId.equals(playing.videoId)) at = i;
+        for (int i = 1; i <= held.size(); i++) {
+            MusicApi.Item item = held.get((at + i) % held.size());
+            if (item.videoId.equals(playing.videoId) || wasPlayed(item.videoId)) continue;
+            ITEMS.put(item.videoId, item);
+            Video v = video(item);
+            offline(app, v);
+            if (v.isLocal()) {
+                RADIO_NEXT.add(v.videoId);
+                return v;
+            }
+        }
+        return null;
+    }
     /** Square art of the songs MeeTune showed, by video id; the player's cover. */
     private static final Map<String, String> ART = new HashMap<>();
     /** The songs MeeTune started or queued, by video id: the music player's menu (album, artist). */
@@ -840,6 +886,7 @@ public final class MeeTune {
      */
     public static void learn(Activity activity, Video video) {
         if (video == null || video.videoId == null) return;
+        sApp = activity.getApplicationContext();
         String id = video.videoId;
         loadAvoid(activity);
         noteSkip(activity, id);
@@ -969,6 +1016,27 @@ public final class MeeTune {
                 ? com.newtube.mobile.downloads.DownloadOptions.formatBytes(Math.round(download.bytesPerSec)) + "/s" : null;
     }
 
+    /**
+     * The downloaded songs to queue after {@code videoId} when it is one of them: those after it on the
+     * Downloads page, then those before it. Empty when it is not downloaded.
+     */
+    static List<MusicApi.Item> downloadsAfter(Context context, @Nullable String videoId) {
+        List<MusicApi.Item> done = new java.util.ArrayList<>();
+        com.newtube.mobile.downloads.DownloadsBridge bridge = com.newtube.mobile.downloads.DownloadsBridge.instance(context);
+        for (MusicApi.Shelf shelf : downloads(context)) {
+            if (shelf.header) continue;
+            for (MusicApi.Item item : shelf.items) {
+                if (item.videoId != null && bridge.localSongUri(item.videoId) != null) done.add(item);
+            }
+        }
+        int at = -1;
+        for (int i = 0; i < done.size(); i++) if (done.get(i).videoId.equals(videoId)) at = i;
+        List<MusicApi.Item> then = new java.util.ArrayList<>();
+        if (at < 0) return then;
+        for (int i = 1; i < done.size(); i++) then.add(done.get((at + i) % done.size()));
+        return then;
+    }
+
     /** The songs downloaded from MeeTune, newest first, one shelf; a song still coming says how far it is. */
     static List<MusicApi.Shelf> downloads(Context context) {
         MusicApi.Shelf shelf = new MusicApi.Shelf();
@@ -983,6 +1051,9 @@ public final class MeeTune {
             fillDownload(context, item, download);
             item.art = download.thumbPath != null && new java.io.File(download.thumbPath).exists()
                     ? download.thumbPath : download.thumbUrl;
+            if (com.liskovsoft.smartyoutubetv2.common.utils.LoadFailure.hasValidatedNetwork(context)) {
+                com.newtube.mobile.downloads.DownloadJob.upgradeCover(context, download);
+            }
             if (download.durationMs > 0) {
                 long s = download.durationMs / 1000;
                 item.duration = s / 60 + ":" + String.format(java.util.Locale.US, "%02d", s % 60);

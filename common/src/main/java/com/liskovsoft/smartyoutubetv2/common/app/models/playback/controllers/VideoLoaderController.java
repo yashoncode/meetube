@@ -522,6 +522,11 @@ public class VideoLoaderController extends BasePlayerController {
 
         // NEWTUBE(downloads): a downloaded video plays straight from its file. There is nothing to
         // resolve and nothing to fail over to, so the whole /player path is skipped.
+        // MEETUBE(#353): offline, a downloaded copy plays at once instead of after /player fails.
+        if (!video.isLocal() && VideoDownloads.localUriFor(video.videoId) != null
+                && !com.liskovsoft.smartyoutubetv2.common.utils.LoadFailure.hasValidatedNetwork(getContext())) {
+            video.localUri = VideoDownloads.localUriFor(video.videoId);
+        }
         if (video.isLocal()) {
             mPreMediaRetry.clear();
             getPlayer().showProgressBar(false);

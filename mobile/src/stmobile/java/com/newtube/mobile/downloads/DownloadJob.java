@@ -41,7 +41,7 @@ import okhttp3.Protocol;
  * fetch the thumbnail, mux, publish. Progress lands on the item and goes out through the
  * registry; the service turns it into the notification.
  */
-final class DownloadJob {
+public final class DownloadJob {
     private static final String TAG = DownloadJob.class.getSimpleName();
 
     interface Listener {
@@ -181,11 +181,50 @@ final class DownloadJob {
         if (mItem.thumbUrl == null) {
             return;
         }
+        if (mItem.song && fetchBigCover(mFetcher, mContext, mItem)) return;
         File thumb = new File(DownloadRegistry.dir(mContext), mItem.id + ".jpg");
         if (mFetcher.fetchSmall(mItem.thumbUrl, thumb) != null) {
             mItem.thumbPath = thumb.getAbsolutePath();
         }
     }
+
+    /**
+     * A song's cover fills the player's width, so it is kept big: the card's 480x360 thumbnail, cropped
+     * to a square, was 270 pixels stretched over the screen and looked blurred offline.
+     */
+    private static boolean fetchBigCover(StreamFetcher fetcher, Context context, DownloadItem item) {
+        String url = item.thumbUrl;
+        if (url == null) return false;
+        File thumb = new File(DownloadRegistry.dir(context), item.id + "-big.jpg");
+        boolean got;
+        if (url.contains("i.ytimg.com/vi/") && item.videoId != null) { // many songs have no maxresdefault
+            String base = "https://i.ytimg.com/vi/" + item.videoId + "/";
+            got = fetcher.fetchSmall(base + "maxresdefault.jpg", thumb) != null
+                    || fetcher.fetchSmall(base + "sddefault.jpg", thumb) != null;
+        } else {
+            String big = url.replaceAll("=w\\d+-h\\d+", "=w1200-h1200");
+            got = !big.equals(url) && fetcher.fetchSmall(big, thumb) != null;
+        }
+        if (!got) return false;
+        String old = item.thumbPath;
+        item.thumbPath = thumb.getAbsolutePath();
+        //noinspection ResultOfMethodCallIgnored
+        if (old != null && !old.equals(item.thumbPath)) new File(old).delete();
+        return true;
+    }
+
+    /** A song downloaded before covers were kept big gets its big one, once, in the background. */
+    public static void upgradeCover(Context context, DownloadItem item) {
+        if (!item.song || item.thumbPath == null || item.thumbPath.endsWith("-big.jpg") || !UPGRADING.add(item.id)) return;
+        Context app = context.getApplicationContext();
+        ParallelFetch.POOL.submit(() -> {
+            if (fetchBigCover(new StreamFetcher(downloadClient(), Media3SourceFactory.MEDIA_USER_AGENT), app, item)) {
+                DownloadRegistry.instance(app).notifyChanged();
+            }
+        });
+    }
+
+    private static final java.util.Set<String> UPGRADING = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
 
     /** Client routes to walk when googlevideo refuses the links, like the player's remint loop. */
     private static final int MAX_ROUTE_ATTEMPTS = 4;

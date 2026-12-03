@@ -9830,6 +9830,10 @@ public class MobilePlaybackActivity extends MobileActivity
                 && com.newtube.mobile.ui.meetune.MeeTune.musicPlayer(this)) {
             return false;
         }
+        // MEETUBE(#353): one download into the next plays on at once, like a playlist on the phone.
+        if (next != null && next.isLocal() && getVideo() != null && getVideo().isLocal()) {
+            return false;
+        }
         showControls(false);
         mNextCountdown.show(next != null ? next.getTitle() : null, playNext);
         return true;
