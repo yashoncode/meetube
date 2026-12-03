@@ -17,6 +17,7 @@
     <string name="mobile_player_next">Următorul</string>
     <string name="mobile_playlist_play_all">Redă tot</string>
     <string name="mobile_playlist_shuffle">Amestecare</string>
+    <string name="mobile_playlist_find">Caută în playlist</string>
     <string name="mobile_player_zoom_fill">Mărire pentru a umple ecranul</string>
     <string name="mobile_player_zoom_original">Original</string>
     <string name="mobile_player_more">Mai multe opțiuni</string>

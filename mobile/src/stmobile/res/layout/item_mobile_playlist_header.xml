@@ -181,7 +181,45 @@
                 android:src="@drawable/ic_watch_download"
                 app:tint="@color/mobile_color_on_surface" />
 
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/mobile_channel_uploads_find"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_glass_circle"
+                android:contentDescription="@string/mobile_playlist_find"
+                android:padding="13dp"
+                android:src="@drawable/ic_mobile_search"
+                app:tint="@color/mobile_color_on_surface" />
+
         </LinearLayout>
+
+        <!-- MEETUBE(playlist find): the search icon opens this; it filters the cards by title and channel. -->
+        <FrameLayout
+            android:id="@+id/mobile_channel_uploads_find_box"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_glass_pill"
+            android:visibility="gone">
+
+            <EditText
+                android:id="@+id/mobile_channel_uploads_find_field"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@null"
+                android:hint="@string/mobile_playlist_find"
+                android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLines="1"
+                android:paddingHorizontal="16dp"
+                android:textColor="@color/mobile_color_on_surface"
+                android:textColorHint="@color/mobile_color_on_surface_secondary"
+                android:textCursorDrawable="@drawable/meetube_search_cursor"
+                android:textSize="16sp" />
+
+        </FrameLayout>
 
         <!-- MEETUBE(playlist page): the sort chip, then the liquid All | Videos | Shorts segment
              (GlassChipTrack, the Home chips' control) when the list holds Shorts. -->

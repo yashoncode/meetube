@@ -17,6 +17,7 @@
     <string name="mobile_player_next">Следующий</string>
     <string name="mobile_playlist_play_all">Воспроизвести все</string>
     <string name="mobile_playlist_shuffle">Перемешать</string>
+    <string name="mobile_playlist_find">Поиск в плейлисте</string>
     <string name="mobile_player_zoom_fill">Масштабировано для заполнения</string>
     <string name="mobile_player_zoom_original">Оригинал</string>
     <string name="mobile_player_more">Ещё</string>

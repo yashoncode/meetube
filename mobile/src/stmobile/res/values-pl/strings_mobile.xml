@@ -30,6 +30,7 @@
     <string name="mobile_player_next">Następny</string>
     <string name="mobile_playlist_play_all">Odtwórz wszystko</string>
     <string name="mobile_playlist_shuffle">Losowo</string>
+    <string name="mobile_playlist_find">Szukaj w playliście</string>
     <string name="mobile_player_zoom_fill">Powiększono do wypełnienia</string>
     <string name="mobile_player_zoom_original">Oryginalny</string>
     <string name="mobile_player_more">Więcej opcji</string>

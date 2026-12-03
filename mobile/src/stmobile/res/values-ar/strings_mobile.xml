@@ -30,6 +30,7 @@
     <string name="mobile_player_next">التالي</string>
     <string name="mobile_playlist_play_all">تشغيل الكل</string>
     <string name="mobile_playlist_shuffle">تشغيل عشوائي</string>
+    <string name="mobile_playlist_find">البحث في قائمة التشغيل</string>
     <string name="mobile_player_zoom_fill">تم التكبير لملء الشاشة</string>
     <string name="mobile_player_zoom_original">الحجم الأصلي</string>
     <string name="mobile_player_more">المزيد من الخيارات</string>

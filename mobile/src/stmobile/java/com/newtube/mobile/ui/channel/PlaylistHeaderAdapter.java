@@ -36,6 +36,8 @@ class PlaylistHeaderAdapter extends RecyclerView.Adapter<PlaylistHeaderAdapter.H
         void onFilter(int filter);
         void onAddVideos();
         void onSave();
+        /** MEETUBE(playlist find): the search field's text, "" when closed. */
+        void onFind(String query);
     }
 
     /** MEETUBE(playlist page): the All | Videos | Shorts pills. */
@@ -55,6 +57,9 @@ class PlaylistHeaderAdapter extends RecyclerView.Adapter<PlaylistHeaderAdapter.H
     private boolean mCanAdd;
     private boolean mCanSave;
     private boolean mSaved;
+    /** MEETUBE(playlist find): kept here so a recycled or rebound header shows the same search. */
+    private boolean mFindOpen;
+    private String mQuery = "";
 
     PlaylistHeaderAdapter(Callbacks callbacks) {
         mCallbacks = callbacks;
@@ -170,6 +175,7 @@ class PlaylistHeaderAdapter extends RecyclerView.Adapter<PlaylistHeaderAdapter.H
     public void onBindViewHolder(@NonNull HeaderHolder holder, int position) {
         holder.bind(mPlaylist, mActionsEnabled, mBusy, mSort, mFirstCover, mVideoCount);
         holder.bindFilter(mFilter, mHasShorts);
+        holder.bindFind(this);
         holder.mAdd.setVisibility(mCanAdd ? View.VISIBLE : View.GONE);
         holder.mSave.setVisibility(mCanSave ? View.VISIBLE : View.GONE);
         holder.mSave.setImageResource(mSaved ? R.drawable.ic_mobile_bookmark_filled : R.drawable.ic_mobile_bookmark);
@@ -192,6 +198,9 @@ class PlaylistHeaderAdapter extends RecyclerView.Adapter<PlaylistHeaderAdapter.H
         private final TextView mSortLabel;
         private final ProgressBar mSortProgress;
         private final com.newtube.mobile.ui.common.GlassChipTrack mFilters;
+        private final View mFindBox;
+        private final android.widget.EditText mFindField;
+        private PlaylistHeaderAdapter mOwnerAdapter;
         private final Callbacks mCallbacks;
 
         HeaderHolder(@NonNull View itemView, Callbacks callbacks) {
@@ -225,6 +234,48 @@ class PlaylistHeaderAdapter extends RecyclerView.Adapter<PlaylistHeaderAdapter.H
             mShuffle.setOnClickListener(v -> callbacks.onShuffle());
             mDownload.setOnClickListener(v -> callbacks.onDownloadAll());
             mSort.setOnClickListener(v -> callbacks.onSort());
+            mFindBox = itemView.findViewById(R.id.mobile_channel_uploads_find_box);
+            mFindField = itemView.findViewById(R.id.mobile_channel_uploads_find_field);
+            mFindField.addTextChangedListener(new android.text.TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                }
+
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                }
+
+                @Override
+                public void afterTextChanged(android.text.Editable s) {
+                    if (mOwnerAdapter != null && !s.toString().equals(mOwnerAdapter.mQuery)) {
+                        mOwnerAdapter.mQuery = s.toString();
+                        callbacks.onFind(mOwnerAdapter.mQuery);
+                    }
+                }
+            });
+            mFindField.setOnEditorActionListener((v, actionId, event) -> {
+                hideKeyboard(); // the results are already showing; Search just puts the keyboard away
+                return true;
+            });
+            itemView.findViewById(R.id.mobile_channel_uploads_find).setOnClickListener(v -> {
+                if (mOwnerAdapter == null) {
+                    return;
+                }
+                mOwnerAdapter.mFindOpen = !mOwnerAdapter.mFindOpen;
+                if (mOwnerAdapter.mFindOpen) {
+                    mFindBox.setVisibility(View.VISIBLE);
+                    mFindField.requestFocus();
+                    android.view.inputmethod.InputMethodManager input = (android.view.inputmethod.InputMethodManager)
+                            v.getContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+                    if (input != null) {
+                        input.showSoftInput(mFindField, 0);
+                    }
+                } else {
+                    hideKeyboard();
+                    mFindField.setText(null); // closing shows the whole playlist again
+                    mFindBox.setVisibility(View.GONE);
+                }
+            });
         }
 
         void bind(Video playlist, boolean actionsEnabled, boolean busy, int sort, String firstCover, int count) {
@@ -281,6 +332,23 @@ class PlaylistHeaderAdapter extends RecyclerView.Adapter<PlaylistHeaderAdapter.H
             }
             Glide.with(mCover).load(coverUrl).centerCrop().into(mCover);
             mCallbacks.onCoverChanged(coverUrl);
+        }
+
+        void bindFind(PlaylistHeaderAdapter adapter) {
+            mOwnerAdapter = adapter;
+            mFindBox.setVisibility(adapter.mFindOpen ? View.VISIBLE : View.GONE);
+            if (!mFindField.getText().toString().equals(adapter.mQuery)) {
+                mFindField.setText(adapter.mQuery);
+            }
+        }
+
+        private void hideKeyboard() {
+            android.view.inputmethod.InputMethodManager input = (android.view.inputmethod.InputMethodManager)
+                    mFindField.getContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+            if (input != null) {
+                input.hideSoftInputFromWindow(mFindField.getWindowToken(), 0);
+            }
+            mFindField.clearFocus();
         }
 
         void bindFilter(int filter, boolean hasShorts) {
