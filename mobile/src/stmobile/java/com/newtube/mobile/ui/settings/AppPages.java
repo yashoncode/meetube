@@ -980,6 +980,10 @@ final class AppPages {
                 context.getString(R.string.mobile_settings_you_hide_email_summary),
                 () -> com.newtube.mobile.ui.browse.MobileBrowseActivity.isYouEmailHidden(context),
                 on -> com.newtube.mobile.ui.browse.MobileBrowseActivity.setYouEmailHidden(context, on)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_you_nav_avatar),
+                context.getString(R.string.mobile_settings_you_nav_avatar_summary),
+                () -> com.newtube.mobile.ui.browse.MobileBrowseActivity.isYouAvatarShown(context),
+                on -> com.newtube.mobile.ui.browse.MobileBrowseActivity.setYouAvatarShown(context, on)));
         rows.add(SettingsRow.toggle(context.getString(R.string.header_history), null,
                 () -> sidebar.isSectionPinned(MediaGroup.TYPE_HISTORY),
                 on -> BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_HISTORY, on)));

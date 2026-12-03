@@ -4114,6 +4114,7 @@ public class MobileBrowseActivity extends MobileActivity
         // The synthetic You tab always sits last (account + extra sections + settings).
         menu.add(Menu.NONE, YOU_ITEM_ID, navSections.size() + 1, R.string.mobile_nav_you)
                 .setIcon(R.drawable.ic_nav_you);
+        updateNavAvatar();
 
         // Re-assert the highlight after clear()/add() wiped it, so the current tab stays lit.
         reassertNavHighlight(menu, true);
@@ -4422,7 +4423,54 @@ public class MobileBrowseActivity extends MobileActivity
         context.getSharedPreferences("meetube_app", MODE_PRIVATE).edit().putBoolean("you_hide_email", hidden).apply();
     }
 
+    public static boolean isYouAvatarShown(android.content.Context context) {
+        return context.getSharedPreferences("meetube_app", MODE_PRIVATE).getBoolean("you_nav_avatar", true);
+    }
+
+    public static void setYouAvatarShown(android.content.Context context, boolean shown) {
+        context.getSharedPreferences("meetube_app", MODE_PRIVATE).edit().putBoolean("you_nav_avatar", shown).apply();
+    }
+
+    @Nullable private String mNavAvatarUrl;
+    @Nullable private android.graphics.Bitmap mNavAvatar;
+
+    /** MEETUBE(you avatar): the You tab wears the account's picture, like YouTube's; the person icon otherwise. */
+    private void updateNavAvatar() {
+        if (mBottomNav == null) return;
+        android.view.MenuItem you = mBottomNav.getMenu().findItem(YOU_ITEM_ID);
+        if (you == null) return;
+        Account account = MediaServiceManager.instance().getSelectedAccount();
+        String url = account != null && isYouAvatarShown(this) ? account.getAvatarImageUrl() : null;
+        if (url == null || url.isEmpty()) {
+            mNavAvatarUrl = null;
+            you.setIcon(R.drawable.ic_nav_you);
+            return;
+        }
+        if (url.equals(mNavAvatarUrl) && mNavAvatar != null) {
+            you.setIcon(new com.newtube.mobile.ui.common.AvatarIcon(getResources(), mNavAvatar));
+            return;
+        }
+        mNavAvatarUrl = url;
+        int px = Math.round(48 * getResources().getDisplayMetrics().density);
+        com.bumptech.glide.Glide.with(this).asBitmap().load(url).circleCrop()
+                .into(new com.bumptech.glide.request.target.CustomTarget<android.graphics.Bitmap>(px, px) {
+                    @Override
+                    public void onResourceReady(@androidx.annotation.NonNull android.graphics.Bitmap bitmap,
+                                                @Nullable com.bumptech.glide.request.transition.Transition<? super android.graphics.Bitmap> t) {
+                        if (!url.equals(mNavAvatarUrl)) return;
+                        mNavAvatar = bitmap;
+                        android.view.MenuItem item = mBottomNav.getMenu().findItem(YOU_ITEM_ID);
+                        if (item != null) item.setIcon(new com.newtube.mobile.ui.common.AvatarIcon(getResources(), bitmap));
+                    }
+
+                    @Override
+                    public void onLoadCleared(@Nullable android.graphics.drawable.Drawable placeholder) {
+                    }
+                });
+    }
+
     private void updateAccountRow() {
+        updateNavAvatar();
         if (mYouAccountText == null) {
             return;
         }
@@ -4591,7 +4639,10 @@ public class MobileBrowseActivity extends MobileActivity
         for (int i = 0; i < source.size(); i++) {
             android.view.MenuItem item = source.getItem(i);
             android.graphics.drawable.Drawable icon = item.getIcon();
-            if (icon != null && icon.getConstantState() != null) {
+            if (icon instanceof com.newtube.mobile.ui.common.AvatarIcon) { // keeps its own colours
+                icon = new com.newtube.mobile.ui.common.AvatarIcon(screen.getResources(),
+                        ((com.newtube.mobile.ui.common.AvatarIcon) icon).getBitmap());
+            } else if (icon != null && icon.getConstantState() != null) {
                 icon = icon.getConstantState().newDrawable(screen.getResources()).mutate();
             }
             menu.add(Menu.NONE, item.getItemId(), item.getOrder(), item.getTitle()).setIcon(icon);
