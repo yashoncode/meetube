@@ -781,6 +781,18 @@ final class AppPages {
                 () -> com.newtube.mobile.ui.common.Glass.isLiquid(context),
                 on -> com.newtube.mobile.ui.common.Glass.setLiquid(context, on)).needsRestart(), Tiles.FX_GLASS));
 
+        // Sheets, side panels, menus and dialogs: frosted glass (default), AMOLED or Mist.
+        rows.add(Tiles.of(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_sheet_style))
+                .option(context.getString(R.string.mobile_settings_sheet_glass),
+                        context.getString(R.string.mobile_settings_sheet_glass_desc), com.newtube.mobile.ui.common.SheetGlass.STYLE_GLASS)
+                .option(context.getString(R.string.mobile_settings_sheet_amoled),
+                        context.getString(R.string.mobile_settings_sheet_amoled_desc), com.newtube.mobile.ui.common.SheetGlass.STYLE_AMOLED)
+                .option(context.getString(R.string.mobile_settings_sheet_mist),
+                        context.getString(R.string.mobile_settings_sheet_mist_desc), com.newtube.mobile.ui.common.SheetGlass.STYLE_MIST)
+                .bind(() -> com.newtube.mobile.ui.common.SheetGlass.style(context),
+                        style -> com.newtube.mobile.ui.common.SheetGlass.setStyle(context, style)),
+                72, Tiles.SHEET_GLASS, Tiles.SHEET_AMOLED, Tiles.SHEET_MIST));
+
         // MEETUBE(progress glow): the light at the head of the seek bar and the cards' watched line.
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_progress_glow),
                 context.getString(R.string.mobile_settings_progress_glow_summary),

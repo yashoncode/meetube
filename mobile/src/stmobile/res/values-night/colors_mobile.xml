@@ -52,6 +52,7 @@
     <color name="meetube_glass_pill_tint">#1FFFFFFF</color>
     <!-- A frosted sheet's tint over the blurred page: dark glass, as the search bar and dialogs (the grey surface at 78% read as milk). -->
     <color name="meetube_sheet_glass">#A6000000</color>
+    <color name="meetube_sheet_mist">#8C3A3D42</color>
     <color name="meetube_glass_fill">#17FFFFFF</color>
     <color name="meetube_glass_stroke">#24FFFFFF</color>
     <!-- MEETUBE(glass): the lit rim and top sheen of glass with nothing to blur (sheets, icon circles). -->

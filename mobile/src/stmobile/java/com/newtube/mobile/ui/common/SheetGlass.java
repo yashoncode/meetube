@@ -58,6 +58,36 @@ public final class SheetGlass {
     private static final float LIVE_BLUR_PX = 47f;
 
     private static WeakReference<Activity> sBackdrop = new WeakReference<>(null);
+
+    /** Settings > Customize > Effects > Sheet style: the frosted glass (default), AMOLED, or Mist. */
+    public static final int STYLE_GLASS = 0;
+    public static final int STYLE_AMOLED = 1;
+    public static final int STYLE_MIST = 2;
+    private static int sStyle = -1;
+
+    public static int style(Context context) {
+        if (sStyle == -1) {
+            sStyle = context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE).getInt("sheet_style", STYLE_GLASS);
+        }
+        return sStyle;
+    }
+
+    public static void setStyle(Context context, int style) {
+        sStyle = style;
+        context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE).edit().putInt("sheet_style", style).apply();
+    }
+
+    /** Mist: the page behind a dialog's window blurs too (Android 12+, where the device allows it). */
+    private static void mistBehind(@Nullable Window window) {
+        if (window == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || style(window.getContext()) != STYLE_MIST) {
+            return;
+        }
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+        android.view.WindowManager.LayoutParams lp = window.getAttributes();
+        lp.setBlurBehindRadius(Math.round(10 * window.getContext().getResources().getDisplayMetrics().density));
+        lp.dimAmount = 0.25f;
+        window.setAttributes(lp);
+    }
     @Nullable
     private static Class<? extends Activity> sLivePage;
 
@@ -123,6 +153,7 @@ public final class SheetGlass {
 
     /** As above; square corners for a sheet that is a full-height column (the landscape live chat). */
     public static void frost(@NonNull Dialog dialog, boolean rounded) {
+        mistBehind(dialog.getWindow());
         View frame = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
         Activity activity = activityOf(dialog.getContext());
         if (frame instanceof ViewGroup && ((ViewGroup) frame).getChildCount() > 0 && activity != null) {
@@ -153,6 +184,7 @@ public final class SheetGlass {
         if (window == null || panel == null || activity == null) {
             return;
         }
+        mistBehind(window);
         Drawable surface = window.getDecorView().getBackground();
         android.graphics.Rect inset = new android.graphics.Rect();
         if (surface != null) {
@@ -221,16 +253,27 @@ public final class SheetGlass {
     /** {@code tint} 0: the sheets' own. */
     private static void frost(@NonNull View target, @Nullable Window page, @NonNull View cover, float cornerPx,
             boolean live, int tint) {
+        int style = tint == 0 ? style(target.getContext()) : STYLE_GLASS; // the message pill keeps its glass
+        if (style == STYLE_AMOLED) {
+            // Plain: pure black in the dark theme (AMOLED), white in the light one, no glass.
+            int solid = ThemeMode.isLight(target.getContext()) ? 0xFFFFFFFF : 0xFF000000;
+            target.setBackground(new Backdrop(target, cover, cornerPx, false, solid, false));
+            return;
+        }
         if (cornerPx > 0) {
             // The message pill (its own tint) takes the hairline alone: the sheen is a sheet's 72dp
             // top light, and cut down to a 48dp capsule it left two painted-on arcs at the ends.
             rim(cover, cornerPx, tint == 0);
         }
+        if (style == STYLE_MIST) {
+            // A milky veil with a fine grain over the page, blurred like the glass.
+            tint = ContextCompat.getColor(target.getContext(), R.color.meetube_sheet_mist);
+        }
         View decor = page != null ? page.peekDecorView() : null;
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || decor == null) {
             return;
         }
-        new Feed(target, page, decor, cover, cornerPx, live, tint).copy();
+        new Feed(target, page, decor, cover, cornerPx, live, tint, style == STYLE_MIST).copy();
     }
 
     /**
@@ -280,14 +323,16 @@ public final class SheetGlass {
         private final float mCorner;
         private final boolean mLive;
         private final int mTint;
+        private final boolean mMist;
         private final Handler mMain = new Handler(Looper.getMainLooper());
         private final Bitmap[] mRing = new Bitmap[3];
         private int mNext;
         @Nullable
         private Backdrop mBackdrop;
 
-        Feed(View target, Window page, View decor, View cover, float corner, boolean live, int tint) {
+        Feed(View target, Window page, View decor, View cover, float corner, boolean live, int tint, boolean mist) {
             mTint = tint;
+            mMist = mist;
             mTarget = target;
             mPage = page;
             mDecor = decor;
@@ -319,7 +364,7 @@ public final class SheetGlass {
                     boolean copied = result == PixelCopy.SUCCESS;
                     if (copied && !mLive) {
                         // The message pill is frosted, not see-through: twice the blur, shapes gone.
-                        blur(page, mTint != 0 ? BLUR_RADIUS * 2 : BLUR_RADIUS);
+                        blur(page, mTint != 0 && !mMist ? BLUR_RADIUS * 2 : BLUR_RADIUS);
                     }
                     mMain.post(() -> show(copied ? page : null, origin, pageW, pageH));
                 }, worker());
@@ -352,7 +397,7 @@ public final class SheetGlass {
             }
             if (page != null) {
                 if (mBackdrop == null) {
-                    mBackdrop = new Backdrop(mTarget, mCover, mCorner, mLive, mTint);
+                    mBackdrop = new Backdrop(mTarget, mCover, mCorner, mLive, mTint, mMist);
                     mBackdrop.setPage(page, origin, pageW, pageH);
                     mTarget.setBackground(mBackdrop);
                 } else {
@@ -427,6 +472,24 @@ public final class SheetGlass {
         }
     }
 
+    @Nullable
+    private static Bitmap sGrain;
+
+    /** A 128px tile of noise: light and dark specks, faint, seeded so every sheet shares one. */
+    private static Bitmap grain() {
+        if (sGrain == null) {
+            int size = 128;
+            int[] pixels = new int[size * size];
+            java.util.Random random = new java.util.Random(7);
+            for (int i = 0; i < pixels.length; i++) {
+                int alpha = random.nextInt(34);
+                pixels[i] = (alpha << 24) | (random.nextBoolean() ? 0xFFFFFF : 0);
+            }
+            sGrain = Bitmap.createBitmap(pixels, size, size, Bitmap.Config.ARGB_8888);
+        }
+        return sGrain;
+    }
+
     /** The blurred page under a sheet, screen-aligned, saturated a little like {@link GlassView}, then tinted. */
     private static final class Backdrop extends Drawable {
         private final View mTarget;
@@ -448,8 +511,23 @@ public final class SheetGlass {
         private final android.graphics.RenderNode mBlurNode;
         private final android.graphics.Path mClip = new android.graphics.Path();
 
-        Backdrop(View target, View cover, float corner, boolean live, int tint) {
+        /** Mist's film grain, tiled over the veil. */
+        @Nullable
+        private final Paint mGrain;
+
+        Backdrop(View target, View cover, float corner, boolean live, int tint, boolean mist) {
             mTarget = target;
+            if (mist) {
+                mGrain = new Paint();
+                BitmapShader grain = new BitmapShader(grain(), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+                Matrix scale = new Matrix();
+                float px = Math.max(1f, target.getResources().getDisplayMetrics().density * 0.6f);
+                scale.setScale(px, px); // a grain about 0.6dp across, not one device pixel
+                grain.setLocalMatrix(scale);
+                mGrain.setShader(grain);
+            } else {
+                mGrain = null;
+            }
             mCover = cover;
             if (live && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 mBlurNode = new android.graphics.RenderNode("MeeTube sheet glass");
@@ -492,19 +570,18 @@ public final class SheetGlass {
 
         @Override
         public void draw(@NonNull Canvas canvas) {
+            if (mShader == null) { // AMOLED: the solid colour alone, in the sheet's shape
+                fillRect();
+                canvas.drawRoundRect(mRect, mCorner, mCorner, mTint);
+                return;
+            }
             mTarget.getLocationOnScreen(mLoc);
             mDrawnX = mLoc[0];
             mDrawnY = mLoc[1];
             mMatrix.setScale(mScaleX, mScaleY);
             mMatrix.postTranslate(mOrigin[0] - mLoc[0], mOrigin[1] - mLoc[1]);
             mShader.setLocalMatrix(mMatrix);
-            if (mCover == mTarget) {
-                mRect.set(getBounds());
-            } else { // the parent's box, in the target's coordinates
-                mRect.set(-mTarget.getLeft(), -mTarget.getTop(),
-                        mCover.getWidth() - mTarget.getLeft(), mCover.getHeight() - mTarget.getTop());
-            }
-            mRect.bottom += dockedOverhang(mCover, mCorner);
+            fillRect();
             if (mBlurNode != null && canvas.isHardwareAccelerated()) {
                 // The node holds the sheet's box unrounded, so the blur's edges clamp to the page
                 // instead of fading out; the rounding is a clip around the blurred result. It is
@@ -531,6 +608,19 @@ public final class SheetGlass {
                 canvas.drawRoundRect(mRect, mCorner, mCorner, mPage);
             }
             canvas.drawRoundRect(mRect, mCorner, mCorner, mTint);
+            if (mGrain != null) {
+                canvas.drawRoundRect(mRect, mCorner, mCorner, mGrain);
+            }
+        }
+
+        private void fillRect() {
+            if (mCover == mTarget) {
+                mRect.set(getBounds());
+            } else { // the parent's box, in the target's coordinates
+                mRect.set(-mTarget.getLeft(), -mTarget.getTop(),
+                        mCover.getWidth() - mTarget.getLeft(), mCover.getHeight() - mTarget.getTop());
+            }
+            mRect.bottom += dockedOverhang(mCover, mCorner);
         }
 
         @Override

@@ -123,6 +123,10 @@ public final class Tiles {
     /** The player's bottom row, button {@code MT_BUTTON_MODE + i} lit: mode, lyrics, cast, queue, comments. */
     public static final int MT_BUTTON_MODE = 59;
     public static final int MT_BUTTON_COMMENTS = 63;
+    // Sheet style: a video with a sheet over its lower half - frosted, solid, or misty and grainy.
+    static final int SHEET_GLASS = 64;
+    static final int SHEET_AMOLED = 65;
+    static final int SHEET_MIST = 66;
     // MeeTube's own pictures MeeTune's same switches show.
     public static final int SEARCH_GLOW = FX_SEARCH;
     public static final int TYPING_GLOW = FX_TYPING;
@@ -869,6 +873,52 @@ public final class Tiles {
                 return;
             }
             switch (mKind) {
+                case SHEET_GLASS:
+                case SHEET_AMOLED:
+                case SHEET_MIST: {
+                    boolean dark = mScreen != 0xFFFFFFFF;
+                    float corner = h * 0.14f;
+                    float pw = Math.min(w, h * 1.5f);
+                    RectF page = new RectF(cx - pw / 2, b.top, cx + pw / 2, b.bottom);
+                    video(canvas, page, corner);
+                    mPath.reset();
+                    mPath.addRoundRect(page, corner, corner, Path.Direction.CW);
+                    canvas.save();
+                    canvas.clipPath(mPath);
+                    if (mKind == SHEET_MIST) { // the page behind blurred: a soft veil over it
+                        mPaint.setColor(dark ? 0x33000000 : 0x40FFFFFF);
+                        canvas.drawRect(page, mPaint);
+                    }
+                    RectF sheet = new RectF(page.left, page.top + h * 0.42f, page.right, page.bottom + corner);
+                    int fill = mKind == SHEET_AMOLED ? (dark ? 0xFF000000 : 0xFFFFFFFF)
+                            : mKind == SHEET_MIST ? (dark ? 0xB84A4D52 : 0xC8F1F3F6)
+                            : (dark ? 0xA6000000 : 0xC8FFFFFF);
+                    mPaint.setColor(fill);
+                    canvas.drawRoundRect(sheet, corner, corner, mPaint);
+                    if (mKind == SHEET_MIST) { // grain
+                        java.util.Random random = new java.util.Random(7);
+                        float dot = Math.max(1f, h * 0.012f);
+                        for (int i = 0; i < 260; i++) {
+                            mPaint.setColor(random.nextBoolean() ? 0x30FFFFFF : 0x30000000);
+                            float x = sheet.left + random.nextFloat() * sheet.width();
+                            float y = sheet.top + random.nextFloat() * (page.bottom - sheet.top);
+                            canvas.drawRect(x, y, x + dot, y + dot, mPaint);
+                        }
+                    }
+                    if (mKind != SHEET_AMOLED) { // the glass's rim
+                        mPaint.setStyle(Paint.Style.STROKE);
+                        mPaint.setStrokeWidth(Math.max(1f, h * 0.015f));
+                        mPaint.setColor(dark ? 0x3DFFFFFF : 0x1F000000);
+                        canvas.drawRoundRect(sheet, corner, corner, mPaint);
+                        mPaint.setStyle(Paint.Style.FILL);
+                    }
+                    float pad = h * 0.1f;
+                    pill(canvas, cx - h * 0.1f, sheet.top + h * 0.05f, cx + h * 0.1f, sheet.top + h * 0.08f, mLine);
+                    block(canvas, sheet.left + pad, sheet.top + h * 0.16f, sheet.right - pad, sheet.top + h * 0.24f, mLine);
+                    block(canvas, sheet.left + pad, sheet.top + h * 0.32f, sheet.right - pad * 3, sheet.top + h * 0.40f, mLine);
+                    canvas.restore();
+                    break;
+                }
                 case GLOW_WHITE:
                 case GLOW_TABS:
                 case GLOW_ACCENT:

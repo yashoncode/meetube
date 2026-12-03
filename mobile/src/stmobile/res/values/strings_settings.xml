@@ -434,6 +434,13 @@
     <string name="mobile_settings_ambient_fast">Fast, every 0.5 s</string>
     <string name="mobile_settings_ambient_normal">Normal, every 2 s (default)</string>
     <string name="mobile_settings_ambient_slow">Slow, every 4 s, saves the most battery</string>
+    <string name="mobile_settings_sheet_style">Sheet style</string>
+    <string name="mobile_settings_sheet_glass">Glass (default)</string>
+    <string name="mobile_settings_sheet_glass_desc">Frosted glass over the page</string>
+    <string name="mobile_settings_sheet_amoled">AMOLED</string>
+    <string name="mobile_settings_sheet_amoled_desc">Pure black in dark mode, plain white in light mode</string>
+    <string name="mobile_settings_sheet_mist">Mist</string>
+    <string name="mobile_settings_sheet_mist_desc">A soft misty veil, the page behind blurred</string>
     <string name="mobile_settings_shorts_sharp_ends">Sharp top and bottom on Shorts</string>
     <string name="mobile_settings_shorts_sharp_ends_summary">The top and bottom of a short get sharp rounded edges like its sides, instead of fading into the glow</string>
     <string name="mobile_settings_ambient_summary">The video\'s colours glow under the player and fill the black bands in vertical fullscreen</string>
