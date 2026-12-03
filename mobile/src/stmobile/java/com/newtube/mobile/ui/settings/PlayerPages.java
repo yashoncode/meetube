@@ -201,6 +201,10 @@ final class PlayerPages {
                 context.getString(R.string.mobile_settings_ambient_summary),
                 () -> com.newtube.mobile.ui.playback.AmbientGlow.isOn(context),
                 on -> com.newtube.mobile.ui.playback.AmbientGlow.setOn(context, on)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_sharp_ends),
+                context.getString(R.string.mobile_settings_shorts_sharp_ends_summary),
+                () -> com.newtube.mobile.ui.playback.AmbientGlow.isShortsSharpEnds(context),
+                on -> com.newtube.mobile.ui.playback.AmbientGlow.setShortsSharpEnds(context, on)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_hide_related),
                 context.getString(R.string.mobile_settings_hide_related_summary),
                 tweaks::isSuggestionsDisabled, tweaks::setSuggestionsDisabled));

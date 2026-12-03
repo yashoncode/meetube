@@ -99,8 +99,11 @@ public class PinchZoomLayout extends FrameLayout {
     private final RectF mFadePictureAt = new RectF();
     private LinearGradient mFadeTopShader;
     private LinearGradient mFadeBottomShader;
-    private LinearGradient mFadeLeftShader;
-    private LinearGradient mFadeRightShader;
+    private final android.graphics.Path mFadeOutside = new android.graphics.Path();
+    private final Paint mGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.Shader[] mGlowShader = new android.graphics.Shader[2];
+    private final int[][] mGlowColors = new int[2][];
+    private int mGlowTop, mGlowBottom;
     private final OnLayoutChangeListener mFadeRelayout = (v, l, t, r, b, ol, ot, or, ob) -> invalidate();
 
     public PinchZoomLayout(Context context) {
@@ -115,6 +118,7 @@ public class PinchZoomLayout extends FrameLayout {
         super(context, attrs, defStyleAttr);
         mTouchSlop = android.view.ViewConfiguration.get(context).getScaledTouchSlop();
         mFadePaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_OUT));
+        mFadePaint.setAntiAlias(true);
         mScaleDetector = new ScaleGestureDetector(context,
                 new ScaleGestureDetector.SimpleOnScaleGestureListener() {
                     @Override
@@ -377,10 +381,9 @@ public class PinchZoomLayout extends FrameLayout {
         return true;
     }
     /**
-     * MEETUBE(shorts): fade the edges of {@code picture} (inside {@code child}) {@code px} into this
-     * box's background (the ambient fill), like Instagram's reels - no hard line where the video
-     * meets the blur. A picture as big as the child (a zoomed short on a phone) fades at the
-     * child's top and bottom; one narrower (a whole short on a tablet) fades at its sides too.
+     * MEETUBE(shorts): {@code picture} (inside {@code child}) on this box's background (the ambient
+     * fill): its top and bottom fade {@code px} into it, its sides stay sharp with a glow (Ambient
+     * mode on). With "Sharp top and bottom" on, the whole picture is sharp with rounded corners.
      * Null switches it off. Only that child fades; the overlays above it stay sharp.
      */
     public void setEdgeFade(@Nullable View child, @Nullable View picture, int px) {
@@ -424,29 +427,55 @@ public class PinchZoomLayout extends FrameLayout {
             }
         }
         int fadeY = Math.min(mFadePx, mFadeAt.height() / 8);
-        int fadeX = Math.min(mFadePx, mFadeAt.width() / 8);
+        float radius = mFadePx * 0.6f;
         if (!mFadeAt.equals(mFadeEdges)) {
             mFadeEdges.set(mFadeAt);
             Rect e = mFadeEdges;
             mFadeTopShader = fade(0, e.top, 0, e.top + fadeY);
             mFadeBottomShader = fade(0, e.bottom, 0, e.bottom - fadeY);
-            mFadeLeftShader = fade(e.left, 0, e.left + fadeX, 0);
-            mFadeRightShader = fade(e.right, 0, e.right - fadeX, 0);
+            mFadeOutside.reset();
+            mFadeOutside.addRoundRect(new RectF(e), radius, radius, android.graphics.Path.Direction.CW);
+            mFadeOutside.setFillType(android.graphics.Path.FillType.INVERSE_WINDING);
+            mGlowPaint.setMaskFilter(new android.graphics.BlurMaskFilter(mFadePx, android.graphics.BlurMaskFilter.Blur.OUTER));
         }
         Rect e = mFadeEdges;
+        // The left and right edges stay sharp with a glow; the top and bottom fade into the fill
+        // unless "Sharp top and bottom" is on, then the whole picture is a rounded card.
+        boolean sharpEnds = AmbientGlow.isShortsSharpEnds(getContext());
+        int[] glowLeft = AmbientGlow.sEdgeLeft, glowRight = AmbientGlow.sEdgeRight;
+        if (AmbientGlow.isOn(getContext()) && glowLeft != null && glowRight != null) {
+            // The glow takes the video's own colours: each side those down its edge.
+            int glowTop = sharpEnds ? 0 : e.top, glowBottom = sharpEnds ? getHeight() : e.bottom;
+            for (int side = 0; side < 2; side++) {
+                if (mGlowShader[side] == null || mGlowColors[side] != (side == 0 ? glowLeft : glowRight)
+                        || mGlowTop != e.top || mGlowBottom != e.bottom) {
+                    mGlowColors[side] = side == 0 ? glowLeft : glowRight;
+                    mGlowShader[side] = new android.graphics.LinearGradient(0, e.top, 0, e.bottom,
+                            mGlowColors[side], null, android.graphics.Shader.TileMode.CLAMP);
+                }
+                canvas.save();
+                int mid = e.centerX();
+                canvas.clipRect(side == 0 ? 0 : mid, glowTop, side == 0 ? mid : getWidth(), glowBottom);
+                mGlowPaint.setShader(mGlowShader[side]);
+                canvas.drawRoundRect(e.left, e.top, e.right, e.bottom, radius, radius, mGlowPaint);
+                canvas.restore();
+            }
+            mGlowTop = e.top;
+            mGlowBottom = e.bottom;
+        }
         int save = canvas.saveLayer(left, top, right, bottom, null);
         boolean more = super.drawChild(canvas, child, drawingTime);
-        mFadePaint.setShader(mFadeTopShader);
-        canvas.drawRect(e.left, e.top, e.right, e.top + fadeY, mFadePaint);
-        mFadePaint.setShader(mFadeBottomShader);
-        canvas.drawRect(e.left, e.bottom - fadeY, e.right, e.bottom, mFadePaint);
-        if (e.left > left) {
-            mFadePaint.setShader(mFadeLeftShader);
-            canvas.drawRect(e.left, e.top, e.left + fadeX, e.bottom, mFadePaint);
-        }
-        if (e.right < right) {
-            mFadePaint.setShader(mFadeRightShader);
-            canvas.drawRect(e.right - fadeX, e.top, e.right, e.bottom, mFadePaint);
+        if (sharpEnds) {
+            canvas.clipRect(left, top, right, bottom);
+            canvas.drawPath(mFadeOutside, mFadePaint); // rounded corners
+        } else {
+            mFadePaint.setShader(mFadeTopShader);
+            canvas.drawRect(e.left, e.top, e.right, e.top + fadeY, mFadePaint);
+            mFadePaint.setShader(mFadeBottomShader);
+            canvas.drawRect(e.left, e.bottom - fadeY, e.right, e.bottom, mFadePaint);
+            mFadePaint.setShader(null);
+            if (e.left > left) canvas.drawRect(left, e.top, e.left, e.bottom, mFadePaint);
+            if (e.right < right) canvas.drawRect(e.right, e.top, right, e.bottom, mFadePaint);
         }
         canvas.restoreToCount(save);
         return more;

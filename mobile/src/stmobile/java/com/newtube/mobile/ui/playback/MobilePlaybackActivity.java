@@ -1275,7 +1275,7 @@ public class MobilePlaybackActivity extends MobileActivity
                     | WindowInsetsCompat.Type.displayCutout()) : Insets.NONE;
             insetShortsOverlay((ViewGroup) v, bars.top, bars.bottom);
             // The short fills the screen between the bars (cropped, as before); the ambient fill
-            // takes the bars' strips and the video's edges fade into it.
+            // takes the bars' strips, the video keeps crisp rounded edges on it.
             View glass = findViewById(R.id.mobile_player_glass); // the video's box (MEETUBE(glass))
             FrameLayout.LayoutParams video = (FrameLayout.LayoutParams) glass.getLayoutParams();
             if (video.topMargin != bars.top || video.bottomMargin != bars.bottom) {

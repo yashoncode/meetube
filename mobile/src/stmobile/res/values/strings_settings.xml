@@ -427,6 +427,8 @@
     <string name="mobile_settings_resume_live_summary">Pick up a live stream where you left it, not at the live point</string>
     <string name="mobile_settings_watch_page">Under the video</string>
     <string name="mobile_settings_ambient">Ambient mode</string>
+    <string name="mobile_settings_shorts_sharp_ends">Sharp top and bottom on Shorts</string>
+    <string name="mobile_settings_shorts_sharp_ends_summary">The top and bottom of a short get sharp rounded edges like its sides, instead of fading into the glow</string>
     <string name="mobile_settings_ambient_summary">The video\'s colours glow under the player and fill the black bands in vertical fullscreen</string>
     <string name="mobile_settings_hide_related">Hide Up next</string>
     <string name="mobile_settings_hide_related_summary">Leaves out the related videos under the player</string>
@@ -600,6 +602,8 @@
     <string name="mobile_settings_watched_bar_summary">How much of a video you have watched, under its thumbnail</string>
     <string name="mobile_settings_badge_icons">Icons on time pills</string>
     <string name="mobile_settings_badge_icons_summary">Radio waves before Mix, a music note before a music video time</string>
+    <string name="mobile_settings_seek_tap">Tap to seek and vibrate</string>
+    <string name="mobile_settings_seek_tap_summary">Tap the seekbar to jump to that spot, and it vibrates on touch and while you drag</string>
     <string name="mobile_settings_seek_pill">Seek pill</string>
     <string name="mobile_settings_seek_pill_summary">Double tap to skip shows a springy +10 pill and nudges the video; off for the classic ripple</string>
     <string name="mobile_settings_home_cast">Cast button</string>

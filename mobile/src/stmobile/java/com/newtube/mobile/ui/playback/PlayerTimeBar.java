@@ -194,6 +194,8 @@ public class PlayerTimeBar extends View implements TimeBar {
     private boolean mEndTickArmed;
     private long mLastTickAt;
     private int mStepTick;
+    /** The "Tap to seek and vibrate" setting, read when a touch starts. */
+    private boolean mTapSeek = true;
 
     /** A touch on the band that has not moved {@link #DRAG_SLOP_DP} yet: nothing shows, nothing seeks. */
     private boolean mTouchPending;
@@ -274,6 +276,15 @@ public class PlayerTimeBar extends View implements TimeBar {
     }
 
     /** MEETUBE(issue #200): Settings > Customize can turn the portrait line off; on by default. */
+    /** Tapping the bar jumps there, and it vibrates on touch and while dragged. On by default. */
+    public static boolean isTapSeekOn(Context context) {
+        return context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE).getBoolean("seek_tap", true);
+    }
+
+    public static void setTapSeekOn(Context context, boolean on) {
+        context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE).edit().putBoolean("seek_tap", on).apply();
+    }
+
     public static boolean isLineOn(Context context) {
         return context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE).getBoolean("seek_line", true);
     }
@@ -772,7 +783,8 @@ public class PlayerTimeBar extends View implements TimeBar {
                 }
                 mTouchPending = true;
                 mDownX = x;
-                Haptics.click(this);
+                mTapSeek = isTapSeekOn(getContext());
+                if (mTapSeek) Haptics.click(this);
                 return true;
             case MotionEvent.ACTION_MOVE:
                 if (mTouchPending && Math.abs(x - mDownX) > touchDp(DRAG_SLOP_DP)) {
@@ -790,9 +802,11 @@ public class PlayerTimeBar extends View implements TimeBar {
                     return true;
                 }
                 if (mTouchPending) {
-                    endTouch(false); // a tap: seeks straight to the tapped spot
-                    beginScrub(positionAtTrackX(x));
-                    stopScrubbing(false);
+                    endTouch(false); // a tap: seeks straight to the tapped spot (unless turned off)
+                    if (mTapSeek) {
+                        beginScrub(positionAtTrackX(x));
+                        stopScrubbing(false);
+                    }
                     return true;
                 }
                 break;
@@ -844,7 +858,7 @@ public class PlayerTimeBar extends View implements TimeBar {
         mGainRight = Math.max(1f, (right - mAnchorTrackX) / Math.max(1f, rightStop - mAnchorX));
         beginScrub(mPosition);
         mDragByTouch = true;
-        Haptics.click(this);
+        if (mTapSeek) Haptics.click(this);
     }
 
     /** A drag or an arrow key starts a scrub from where playback is. */
@@ -926,7 +940,7 @@ public class PlayerTimeBar extends View implements TimeBar {
             mEndTickArmed = true;
         }
         int step = stepAt(position);
-        boolean stepTick = step != mStepTick;
+        boolean stepTick = step != mStepTick && mTapSeek;
         mStepTick = step;
         int chapter = chapterAt(position);
         if (chapter != mScrubChapter || endTick || stepTick) {
