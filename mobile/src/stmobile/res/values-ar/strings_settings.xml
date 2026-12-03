@@ -452,4 +452,6 @@
     <string name="mobile_settings_notify_channels_master_summary">عند الإيقاف لا تُرسل أي قناة إشعارات، ويبقى جرس كل قناة كما ضبطته</string>
     <string name="mobile_settings_notify_select_all">تحديد الكل</string>
     <string name="mobile_settings_widget_glass">شفافية الأداة</string>
+    <string name="mobile_settings_shorts_nav">شريط التنقل في Shorts</string>
+    <string name="mobile_settings_shorts_nav_summary">يبقى شريط التنقل أسفل المقطع القصير. عند إيقافه، تملأ Shorts الشاشة بالكامل وينزلق الشريط بعيدًا</string>
 </resources>

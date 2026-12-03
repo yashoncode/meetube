@@ -611,4 +611,6 @@
     <string name="mobile_settings_notify_channels_master_summary">Wyłączone: żaden kanał nie wysyła powiadomień. Dzwonek każdego kanału zostaje tak, jak go ustawiono</string>
     <string name="mobile_settings_notify_select_all">Zaznacz wszystkie</string>
     <string name="mobile_settings_widget_glass">Przezroczystość widżetu</string>
+    <string name="mobile_settings_shorts_nav">Pasek nawigacji w Shorts</string>
+    <string name="mobile_settings_shorts_nav_summary">Pasek nawigacji zostaje pod shortem. Wyłączone: Shorts zajmują cały ekran, a pasek się chowa</string>
 </resources>

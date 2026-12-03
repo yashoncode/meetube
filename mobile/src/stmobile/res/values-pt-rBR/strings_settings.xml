@@ -616,4 +616,6 @@
     <string name="mobile_settings_notify_channels_master_summary">Desativado: nenhum canal notifica você. O sino de cada canal fica como você deixou</string>
     <string name="mobile_settings_notify_select_all">Selecionar tudo</string>
     <string name="mobile_settings_widget_glass">Transparência do widget</string>
+    <string name="mobile_settings_shorts_nav">Barra de navegação nos Shorts</string>
+    <string name="mobile_settings_shorts_nav_summary">Mantém a barra de navegação abaixo do short. Desativada, os Shorts ocupam a tela inteira e a barra se esconde</string>
 </resources>
