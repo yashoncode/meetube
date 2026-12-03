@@ -82,6 +82,20 @@ public final class NavStyle {
         return prefs(context).getInt(KEY_STYLE, MEETUBE);
     }
 
+    /**
+     * MEETUBE(nav reset): the bottom bar as MeeTube ships it - the MeeTube style at its usual size,
+     * spacing, glass and lens, the tab switch motion, the tab glow, tab names, hiding on a scroll
+     * and the Search bubble's corner. The tabs' order has its own reset (Tabs page).
+     */
+    public static void reset(Context context) {
+        prefs(context).edit().remove(KEY_STYLE).remove(KEY_SIZE).remove(KEY_SPACING).remove(KEY_CLEAR)
+                .remove(KEY_BLUR).remove(KEY_LENS_SIZE).remove(KEY_LENS_ZOOM).remove(KEY_LENS_REFRACTION)
+                .remove(KEY_LENS_FROST).remove("tab_switch_motion").apply(); // NavLens's key, same file
+        com.newtube.mobile.ui.browse.NavBloom.resetMode(context);
+        com.newtube.mobile.ui.browse.NavTabs.resetNavLook(context);
+        NavHider.setFixed(context, false, false);
+    }
+
     public static void setStyle(Context context, int style) {
         prefs(context).edit().putInt(KEY_STYLE, style).apply();
     }

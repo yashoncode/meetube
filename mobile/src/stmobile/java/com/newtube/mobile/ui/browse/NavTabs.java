@@ -186,6 +186,11 @@ public final class NavTabs {
                 .putInt(KEY_SEARCH_POSITION, searchPosition).putBoolean(KEY_SEARCH_ON_TOP, searchOnTop).apply();
     }
 
+    /** MEETUBE(nav reset): tab names shown, the Search bubble on the right. */
+    public static void resetNavLook(Context context) {
+        prefs(context).edit().remove(KEY_LABELS).remove(KEY_SEARCH_FAB_LEFT).apply();
+    }
+
     private static SharedPreferences prefs(Context context) {
         return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }

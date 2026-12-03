@@ -145,7 +145,7 @@ public final class BounceOverscroll extends RecyclerView.EdgeEffectFactory {
         @Override
         public void onAbsorb(int velocity) {
             if (hapticsOn(mList)) {
-                Haptics.nav(mList, 20, Math.min(255, 120 + Math.abs(velocity) / 40)); // a fling hits the end
+                Haptics.nav(mList, 15, Math.min(110, 50 + Math.abs(velocity) / 100)); // a fling hits the end, softly
             }
             begin();
             mSpring.setStartValue(mOffset);
@@ -174,9 +174,9 @@ public final class BounceOverscroll extends RecyclerView.EdgeEffectFactory {
             show(mSign * Math.max(0f, Math.min(max, next * mSign))); // never past rest, nor the limit on a fast pull
             if (deltaDistance > 0f && hapticsOn(mList)) {
                 if (atRest && mOffset != 0f) {
-                    Haptics.nav(mList, 22, 255); // the edge reached (the platform TICK was too faint to feel)
+                    Haptics.nav(mList, 15, 80); // the edge reached: a light touch (the platform TICK was too faint to feel)
                 } else if (!wasFull && Math.abs(mOffset) >= max) {
-                    Haptics.nav(mList, 26, 255); // pulled as far as it goes
+                    Haptics.nav(mList, 15, 100); // pulled as far as it goes
                 }
             }
         }

@@ -761,6 +761,13 @@ final class AppPages {
         rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_tabs),
                 () -> context.getString(R.string.mobile_settings_tabs_summary), SettingsPages.FEEDS_TABS));
 
+        // MEETUBE(nav reset): the bar as older versions had it, every size at its default.
+        rows.add(SettingsRow.action(context.getString(R.string.mobile_settings_nav_reset),
+                context.getString(R.string.mobile_settings_nav_reset_summary), page -> {
+                    NavStyle.reset(context);
+                    page.rebuild();
+                }));
+
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_customize_nav), rows);
     }
 

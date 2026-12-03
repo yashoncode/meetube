@@ -365,6 +365,8 @@
     <string name="mobile_settings_nav_lens_frost">Lens frost</string>
     <string name="mobile_settings_tab_motion_summary">A glass lens glides to the tab and the bar wiggles. Off on slower phones until you turn it on</string>
     <!-- MEETUBE(bar reset) -->
+    <string name="mobile_settings_nav_reset">Reset nav bar to default</string>
+    <string name="mobile_settings_nav_reset_summary">The default MeeTube bar: style, size, spacing, glass, lens, glow, tab names and hiding</string>
     <string name="mobile_settings_tabs_reset">Reset bar to default</string>
     <string name="mobile_settings_tabs_reset_summary">Home, Shorts, Search, Subs, You</string>
     <!-- MEETUBE(list layout, issue #82) -->

@@ -112,6 +112,12 @@ public final class NavBloom extends Drawable {
 
     private static final int UNSET = -2;
 
+    /** Back to no pick: the default glow for the theme and style. */
+    public static void resetMode(Context context) {
+        sMode = -1;
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_MODE).apply();
+    }
+
     public static void setMode(Context context, int mode) {
         sMode = mode;
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_MODE, mode).apply();
