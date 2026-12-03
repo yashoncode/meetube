@@ -109,6 +109,10 @@ public class MobileChannelUploadsActivity extends MobileActivity
     private static final int BULK_NONE = 0;
     private static final int BULK_SORT = 1;
     private static final int BULK_SELECT = 2;
+    /** MEETUBE(playlist find): a search covers the whole playlist, so it loads every page. */
+    private static final int BULK_FIND = 3;
+    /** The search field's words, lowercased; "" shows every card. */
+    private String mQuery = "";
     private static final Pattern PLAYLIST_COUNT = Pattern.compile("(?i)^\\s*([0-9][0-9,\\u00a0 ]*)\\s*(?:videos?)?\\s*$");
     private int mSort = PlaylistSort.MANUAL;
     private int mFilter = PlaylistHeaderAdapter.FILTER_ALL;
@@ -246,6 +250,11 @@ public class MobileChannelUploadsActivity extends MobileActivity
 
     private void bindViews() {
         mGrid = findViewById(R.id.mobile_channel_uploads_grid);
+        // The header holds the playlist search field: a change animation swaps in a fresh header
+        // view, which drops the field's focus and keyboard mid-typing.
+        if (mGrid.getItemAnimator() instanceof androidx.recyclerview.widget.SimpleItemAnimator) {
+            ((androidx.recyclerview.widget.SimpleItemAnimator) mGrid.getItemAnimator()).setSupportsChangeAnimations(false);
+        }
         // NEWTUBE(mini-inset): the last row can scroll clear of the docked mini-player card.
         com.newtube.mobile.ui.playback.MiniPlayerListInset.attach(findViewById(R.id.mobile_mini_player), mGrid);
         mProgressBar = findViewById(R.id.mobile_channel_uploads_progress);
@@ -315,6 +324,15 @@ public class MobileChannelUploadsActivity extends MobileActivity
             @Override
             public void onFilter(int filter) {
                 mFilter = filter;
+                submitVideos();
+            }
+
+            @Override
+            public void onFind(String query) {
+                mQuery = query.trim().toLowerCase(java.util.Locale.ROOT);
+                if (!mQuery.isEmpty() && mLastGroup != null && mLastGroup.getNextPageKey() != null) {
+                    loadPlaylist(BULK_FIND); // no-op while another load runs; its pages show up here too
+                }
                 submitVideos();
             }
         });
@@ -790,14 +808,19 @@ public class MobileChannelUploadsActivity extends MobileActivity
         for (Video video : mVideos) {
             boolean isShort = ShortsFilter.isShort(video);
             hasShorts |= isShort;
-            if (mFilter == PlaylistHeaderAdapter.FILTER_ALL
-                    || isShort == (mFilter == PlaylistHeaderAdapter.FILTER_SHORTS)) {
+            if ((mFilter == PlaylistHeaderAdapter.FILTER_ALL
+                    || isShort == (mFilter == PlaylistHeaderAdapter.FILTER_SHORTS)) && matchesQuery(video)) {
                 filtered.add(video);
             }
         }
         if (!hasShorts && mFilter != PlaylistHeaderAdapter.FILTER_ALL) {
             mFilter = PlaylistHeaderAdapter.FILTER_ALL;
-            filtered = mVideos;
+            filtered = new ArrayList<>();
+            for (Video video : mVideos) {
+                if (matchesQuery(video)) {
+                    filtered.add(video);
+                }
+            }
         }
         mHeaderAdapter.setFilter(mFilter, hasShorts);
         mShown = PlaylistSort.apply(filtered, mSort);
@@ -846,6 +869,16 @@ public class MobileChannelUploadsActivity extends MobileActivity
                 }
                 break;
         }
+    }
+
+    private boolean matchesQuery(Video video) {
+        if (mQuery.isEmpty()) {
+            return true;
+        }
+        String title = video.getTitle();
+        String author = video.getAuthor();
+        return title != null && title.toLowerCase(java.util.Locale.ROOT).contains(mQuery)
+                || author != null && author.toLowerCase(java.util.Locale.ROOT).contains(mQuery);
     }
 
     private boolean playlistBusy() {

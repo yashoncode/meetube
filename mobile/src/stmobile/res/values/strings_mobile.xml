@@ -46,6 +46,7 @@
     <string name="mobile_player_next">Next</string>
     <string name="mobile_playlist_play_all">Play all</string>
     <string name="mobile_playlist_shuffle">Shuffle</string>
+    <string name="mobile_playlist_find">Search in playlist</string>
     <!-- Shown after Shuffle, because it also turns the player's repeat mode to shuffle -->
     <!-- Pinch-zoom hint chip, same copy as the YouTube app -->
     <string name="mobile_player_zoom_fill">Zoomed to fill</string>

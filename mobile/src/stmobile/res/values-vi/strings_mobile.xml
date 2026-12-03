@@ -40,6 +40,7 @@
     <string name="mobile_player_next">Tiếp theo</string>
     <string name="mobile_playlist_play_all">Phát tất cả</string>
     <string name="mobile_playlist_shuffle">Phát ngẫu nhiên</string>
+    <string name="mobile_playlist_find">Tìm trong danh sách phát</string>
     <!-- Shown after Shuffle, because it also turns the player's repeat mode to shuffle -->
     <!-- Pinch-zoom hint chip, same copy as the YouTube app -->
     <string name="mobile_player_zoom_fill">Phóng đầy màn hình</string>
