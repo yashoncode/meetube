@@ -751,6 +751,11 @@ final class AppPages {
                 () -> com.newtube.mobile.ui.common.NavHider.isFixed(context, false),
                 on -> com.newtube.mobile.ui.common.NavHider.setFixed(context, false, on)), Tiles.FX_MOTION));
 
+        // MEETUBE(shorts nav): off, a short fills the whole screen and the bar slides away, as before.
+        rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_nav),
+                context.getString(R.string.mobile_settings_shorts_nav_summary),
+                () -> NavTabs.shortsNav(context), on -> NavTabs.setShortsNav(context, on)), Tiles.FX_MOTION));
+
         // MEETUBE(search fab): the corner Search floats to while a scroll has the bar slid away.
         rows.add(Tiles.of(SettingsRow.<Boolean>choice(context.getString(R.string.mobile_settings_search_fab))
                 .option(context.getString(R.string.mobile_settings_search_fab_right), false)

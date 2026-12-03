@@ -8520,7 +8520,8 @@ public class MobilePlaybackActivity extends MobileActivity
     private void setupShortsNav() {
         com.google.android.material.bottomnavigation.BottomNavigationView bar = findViewById(R.id.mobile_shorts_bottom_nav);
         View pill = findViewById(R.id.mobile_shorts_nav_glass);
-        if (!com.newtube.mobile.ui.browse.MobileBrowseActivity.copyNavTabs(this, bar, false, () -> { })) {
+        if (!com.newtube.mobile.ui.browse.NavTabs.shortsNav(this) // turned off: full screen, as before
+                || !com.newtube.mobile.ui.browse.MobileBrowseActivity.copyNavTabs(this, bar, false, () -> { })) {
             mShortsNav = null;
             pill.setVisibility(View.GONE);
             return;

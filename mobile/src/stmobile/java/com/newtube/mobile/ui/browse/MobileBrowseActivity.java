@@ -2088,7 +2088,7 @@ public class MobileBrowseActivity extends MobileActivity
                 com.newtube.mobile.ui.playback.MobilePlaybackActivity.sShortsSlideIn = android.os.SystemClock.uptimeMillis();
                 // The player's bar lights what this one does (Shorts, or Home under a card's short),
                 // and this one rests in place under it.
-                if (mNavHider != null) {
+                if (mNavHider != null && NavTabs.shortsNav(this)) {
                     mNavHider.show();
                 }
                 com.newtube.mobile.ui.playback.MobilePlaybackActivity.sShortsNavLit =
@@ -2192,8 +2192,10 @@ public class MobileBrowseActivity extends MobileActivity
         }
         // MEETUBE(shorts nav): the bar stays - the short opens under its own copy of it, in the same
         // place - so nothing slides away and back (it blinked on every open).
-        holdNav(false);
-        if (shorts && mNavHider != null) {
+        // Turned off in Customize: the bar slides away under a full-screen short, as it used to.
+        boolean keep = NavTabs.shortsNav(this);
+        holdNav(shorts && !keep);
+        if (shorts && keep && mNavHider != null) {
             mNavHider.show();
         }
     }
