@@ -127,6 +127,8 @@ public final class Tiles {
     static final int SHEET_GLASS = 64;
     static final int SHEET_AMOLED = 65;
     static final int SHEET_MIST = 66;
+    /** The seek bar tapped ahead of the dot: a ripple where the finger lands and a buzz either side. */
+    static final int FX_SEEK_TAP = 67;
     // MeeTube's own pictures MeeTune's same switches show.
     public static final int SEARCH_GLOW = FX_SEARCH;
     public static final int TYPING_GLOW = FX_TYPING;
@@ -605,7 +607,7 @@ public final class Tiles {
         Picture(Context context, int kind) {
             mContext = context;
             mKind = kind;
-            boolean dark = kind == THEME_DARK || kind == FX_SEEK_PILL || kind == FX_SEEK_LINE || kind == FX_HEATMAP
+            boolean dark = kind == THEME_DARK || kind == FX_SEEK_PILL || kind == FX_SEEK_LINE || kind == FX_HEATMAP || kind == FX_SEEK_TAP
                     || kind == YOU_GLOW_ACCENT || kind == YOU_GLOW_RGB
                     || kind != THEME_LIGHT && kind != THEME_SYSTEM
                     && (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
@@ -1214,6 +1216,38 @@ public final class Tiles {
                     block(canvas, l, barY - t, played, barY + t, ACCENT);
                     mPaint.setColor(ACCENT);
                     canvas.drawCircle(played, barY, h * 0.075f, mPaint);
+                    break;
+                }
+                case FX_SEEK_TAP: {
+                    float corner = h * 0.14f;
+                    video(canvas, b, corner);
+                    float barY = b.bottom - h * 0.16f;
+                    float l = b.left + w * 0.06f;
+                    float r = b.right - w * 0.06f;
+                    float played = l + (r - l) * 0.3f;
+                    float tap = l + (r - l) * 0.72f;
+                    float t = h * 0.035f;
+                    block(canvas, l, barY - t, r, barY + t, mLine);
+                    block(canvas, l, barY - t, played, barY + t, ACCENT);
+                    mPaint.setColor(ACCENT);
+                    canvas.drawCircle(played, barY, h * 0.07f, mPaint);
+                    // the tap: a soft disc and a ring where the finger lands
+                    mPaint.setColor(0x55FFFFFF);
+                    canvas.drawCircle(tap, barY, h * 0.13f, mPaint);
+                    mPaint.setStyle(Paint.Style.STROKE);
+                    mPaint.setStrokeWidth(Math.max(1f, h * 0.022f));
+                    mPaint.setStrokeCap(Paint.Cap.ROUND);
+                    mPaint.setColor(0xCCFFFFFF);
+                    canvas.drawCircle(tap, barY, h * 0.2f, mPaint);
+                    // the buzz: short arcs either side of it
+                    for (int side = -1; side <= 1; side += 2) {
+                        for (int i = 0; i < 2; i++) {
+                            float x = tap + side * (h * 0.3f + i * h * 0.08f);
+                            canvas.drawLine(x, barY - h * (0.1f - i * 0.03f), x, barY + h * (0.1f - i * 0.03f), mPaint);
+                        }
+                    }
+                    mPaint.setStyle(Paint.Style.FILL);
+                    mPaint.setStrokeCap(Paint.Cap.BUTT);
                     break;
                 }
                 case FX_SEEK_PILL:

@@ -602,10 +602,10 @@ final class AppPages {
                 context.getString(R.string.mobile_settings_seek_line_summary),
                 () -> com.newtube.mobile.ui.playback.PlayerTimeBar.isLineOn(context),
                 on -> com.newtube.mobile.ui.playback.PlayerTimeBar.setLineOn(context, on)), Tiles.FX_SEEK_LINE));
-        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_seek_tap),
+        rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_seek_tap),
                 context.getString(R.string.mobile_settings_seek_tap_summary),
                 () -> com.newtube.mobile.ui.playback.PlayerTimeBar.isTapSeekOn(context),
-                on -> com.newtube.mobile.ui.playback.PlayerTimeBar.setTapSeekOn(context, on)));
+                on -> com.newtube.mobile.ui.playback.PlayerTimeBar.setTapSeekOn(context, on)), Tiles.FX_SEEK_TAP));
 
         // MEETUBE(most replayed): YouTube's graph of the most watched parts, over the dragged seek bar.
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_most_replayed),
