@@ -1676,12 +1676,14 @@ public class MobileBrowseActivity extends MobileActivity
                 int itemId = item.getItemId();
                 // MEETUBE(shorts): Shorts too - the lens lands, then the short opens: begun with the
                 // tap, the player's start-up took the glide's frames and the lens jumped.
-                if (playNavLens(itemId, () -> onNavItemChosen(itemId))) {
+                // Shorts with its bar turned off: the bar slides away at once, no lens gliding to a
+                // tab that is leaving with it.
+                boolean navLeaving = itemId == shortsNavItemId() && !NavTabs.shortsNav(this);                if (!navLeaving && playNavLens(itemId, () -> onNavItemChosen(itemId))) {
                     // The page swaps as the lens lands (playNavLens): built under a gliding lens, a
                     // heavy page (You) took the glide's frames and the lens jumped to its tab.
                 } else {
                     View glass = findViewById(R.id.mobile_nav_glass);
-                    if (glass != null && glass.getScaleX() == 1f // not while a drag's pop settles (#90)
+                    if (!navLeaving && glass != null && glass.getScaleX() == 1f // not while a drag's pop settles (#90)
                             && !com.newtube.mobile.ui.common.YouTubeMode.isOn(this)) { // a docked bar holds still
                         Motion.nudge(glass); // MEETUBE(motion): the bar acknowledges the switch
                     }
@@ -2062,12 +2064,24 @@ public class MobileBrowseActivity extends MobileActivity
 
     /** MEETUBE(shorts): the Shorts tab is waiting to open the player. */
     private boolean mShortsLaunchPending;
+    /** When the Shorts tab sent the bar away (Shorts bar off); NavHider's slide takes NAV_LEAVE_MS. */
+    private long mNavLeftAt;
+    private static final long NAV_LEAVE_MS = 240;
+    private final Runnable mLaunchShortsLater = this::maybeLaunchShorts;
     /** MEETUBE(shorts): the tab to come back to when the Shorts player closes. */
     private int mLastNonShortsNavItem = MediaGroup.TYPE_HOME + ITEM_ID_OFFSET;
 
     private void maybeLaunchShorts() {
         if (!mShortsLaunchPending || mCurrentSectionId != MediaGroup.TYPE_SHORTS || mYouShowing || mNavLensGliding
                 || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+            return;
+        }
+        // The bar sliding away (Shorts bar off): the player's start-up took its frames and the slide
+        // stuttered right before the short came. The short waits for the bar to be gone.
+        long navGoneIn = mNavLeftAt + NAV_LEAVE_MS - android.os.SystemClock.uptimeMillis();
+        if (navGoneIn > 0) {
+            mBottomNav.removeCallbacks(mLaunchShortsLater);
+            mBottomNav.postDelayed(mLaunchShortsLater, navGoneIn);
             return;
         }
         // Three pages of nothing new: play what there is rather than spin forever (the YT client's
@@ -2194,6 +2208,9 @@ public class MobileBrowseActivity extends MobileActivity
         // place - so nothing slides away and back (it blinked on every open).
         // Turned off in Customize: the bar slides away under a full-screen short, as it used to.
         boolean keep = NavTabs.shortsNav(this);
+        if (shorts && !keep && !mNavHeld) {
+            mNavLeftAt = android.os.SystemClock.uptimeMillis();
+        }
         holdNav(shorts && !keep);
         if (shorts && keep && mNavHider != null) {
             mNavHider.show();
