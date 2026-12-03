@@ -34,11 +34,13 @@ One app for YouTube videos **and** YouTube Music. Tap the logo on Home and MeeTu
 - 🎤 **AI Karaoke (beta):** removes the vocals from any song right on your phone, so you can sing along. Nothing is uploaded.
 - 🎧 **MeeTuneMix:** songs flow into each other like a DJ set. The ending song fades out where its music ends and the next one fades in, with no volume jumps or cut vocals.
 - **Your music:** YouTube Music's Home, Explore, Library and Search, with albums, artists, playlists, moods and your liked songs.
-- **A real music player:** synced lyrics, a moving cover, the song's format on a glass pill, and a radio that keeps the songs coming.
+- **A real music player:** synced lyrics, looping canvas covers, the song's music video a tap away, a **Best part** pill that jumps to the hook, comments, double tap the cover to skip, the song's format on a glass pill, and a radio that keeps the songs coming.
+- 🎮 **Games while you listen:** eight small games in the song menu, tinted with the cover's colour, with the synced lyric line still under the board.
+- **Learns your taste:** "Because you played" rows on Home built from your History, and plays reported to YouTube Music so its Home learns from them.
 - **Sound that surrounds you:** Spatial sound with a real head model (MIT KEMAR) and a Cinema level with deeper bass, Head tracking on Android 13+ through your phone's own spatial audio, Dolby, headphone correction, and crossfade between songs.
 - **Quality your way:** pick the audio quality for Wi-Fi and for mobile data, and a speed for your songs (0.25x to 4x, in 0.01 steps) that a video's speed never changes.
 - 🚗 **Android Auto:** MeeTune in your car with Home, Made for you, Recents and Library, voice search and lyrics. Tap **Connect to car** in the player menu to move the song you're playing to the car.
-- **Plays anywhere:** downloads with lyrics play offline, and cached songs play with no network at all.
+- **Plays anywhere:** downloads with lyrics play offline, cached songs play with no network at all, Phone music plays the songs already on your phone, and music.youtube.com links open right in MeeTune.
 - **Its own space:** a History, Downloads and an equalizer just for your songs, and a player kept apart from your videos.
 
 MeeTune is in beta and growing with every release.
@@ -81,7 +83,7 @@ Music videos get live, line-by-line lyrics from the provider you pick. The **equ
 <td width="50%">
 
 ### Channels, posts and live chat
-Channel pages with the banner, Subscribe and every tab. Like and reply to **community posts**. On a live stream, **live chat** sits under the video, or beside it in fullscreen, and you can chat as any of your accounts.
+Channel pages with the banner, Subscribe, every tab and a search for the channel's videos. Like and reply to **community posts**. On a live stream, **live chat** sits under the video, or beside it in fullscreen, and you can chat as any of your accounts.
 
 </td>
 </tr>
@@ -100,7 +102,7 @@ YouTube's one-tap chips for Videos, Shorts, Live and Recently uploaded, plus the
 <td colspan="2">
 
 ### Downloads in 4K, smart and automatic
-Save videos up to **4K** in any folder you pick. **Smart downloads** remember your quality, so one tap saves. Turn on **auto download** and new uploads from the channels and playlists you choose download on their own.
+Save videos up to **4K** in any folder you pick, fast over several connections at once, with subtitles if you want them. Tick just the videos you want from a playlist. **Smart downloads** remember your quality, so one tap saves. Turn on **auto download** and new uploads from the channels and playlists you choose download on their own.
 
 </td>
 </tr>
@@ -113,9 +115,15 @@ Save videos up to **4K** in any folder you pick. **Smart downloads** remember yo
 | 🚫 **No ads, no sponsors** | Ads are gone, and SponsorBlock skips sponsors, intros and "like and subscribe" reminders. |
 | 👎 **Dislikes are back** | Return YouTube Dislike shows the real count, and DeArrow swaps clickbait titles and thumbnails. |
 | 🎧 **Background play** | Lock the screen or switch apps and it keeps playing, with picture-in-picture for videos and Shorts. |
-| 📱 **Shorts done right** | A clean full-screen player with glass like, comment and share buttons. |
-| 🎨 **Make it yours** | Theme, light or dark, app icon, glass, Home layout, tabs and the video menu, all on one page. |
-| 🌏 **Speaks your language** | English, Español, Polski, Português (Brasil), Română, Русский, 简体中文, 繁體中文 and العربية. [Help translate](TRANSLATING.md). |
+| 📱 **Shorts done right** | A clean full-screen player with glass like, comment, save and share buttons you can hide and reorder, the nav bar right under the video, and an ambient glow in the short's own colours. |
+| ✨ **Ask about any video** | Tap the sparkle next to Share and Gemini answers with your own key, citing times you can tap to jump to. Long videos get answered from the part you're watching. |
+| 💬 **Captions that teach** | Dual captions show a second language under the first, frosted glass captions are a style of their own, and the transcript translates a word on tap, replays a line and lights up the spoken word. |
+| 🕒 **Timed comments** | Comments with timestamps pop up as the video reaches their moment, with a Timed filter next to Top and Newest. |
+| 🔔 **Notifications** | Your YouTube inbox with All, Comments and Mentions, plus a history of the new uploads you missed. |
+| 🧩 **Widgets and shortcuts** | Glass home screen widgets for MeeTune, Quick actions and Now playing, and MeeTune, Shorts, Search and Subscriptions in the app icon's menu. |
+| 📐 **Tablets too** | Comments and live chat open on the right with Up next under the video. |
+| 🎨 **Make it yours** | Theme, light or dark, app icon and its background, three nav bar styles with a lens you size and zoom, Glass, AMOLED or Mist sheets, launch animations, ambient glow speed, Home layout, tabs and player buttons you drag into order on a picture of the real player. |
+| 🌏 **Speaks your language** | English, Español, Polski, Português (Brasil), Română, Русский, Türkçe, Tiếng Việt, 简体中文, 繁體中文 and العربية. [Help translate](TRANSLATING.md). |
 | 🔐 **Your account** | Sign in with a code, or use it without an account. Cast to your TV. |
 
 ## Download
