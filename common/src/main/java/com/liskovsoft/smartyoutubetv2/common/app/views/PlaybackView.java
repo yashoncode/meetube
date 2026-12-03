@@ -43,6 +43,11 @@ public interface PlaybackView extends PlayerManager {
         return null;
     }
 
+    /** MEETUBE(#345): a random video of the playlist card, for a queue shuffled there. Null: none. */
+    default com.liskovsoft.smartyoutubetv2.common.app.models.data.Video shuffledNext() {
+        return null;
+    }
+
     /**
      * MEETUBE(sponsorblock): offer a SponsorBlock skip as a small pill on the player for
      * {@code timeoutMs}, {@code skip} on a tap. Return false (the default) for the TV's dialog.

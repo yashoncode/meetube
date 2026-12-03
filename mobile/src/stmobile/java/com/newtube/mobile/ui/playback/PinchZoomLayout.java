@@ -27,7 +27,8 @@ import androidx.annotation.Nullable;
  * at the parent level to work in both overlay states (like the official app). The layout only
  * takes over the gesture once a SECOND finger lands ({@code ACTION_POINTER_DOWN}); interception
  * then cancels the children automatically, so a pending single-tap (controls toggle), double-tap
- * (seek) or pressed state is dropped cleanly. Single-finger gestures are never touched.</p>
+ * (seek) or pressed state is dropped cleanly. Single-finger gestures are never touched, but for a
+ * drag over a zoomed picture, which pans it (issue #330).</p>
  *
  * <p>The listener gets a discrete event each time the cumulative pinch span crosses the trigger
  * ratio, and the accumulator resets, so one long gesture can toggle fill -> original -> fill,
@@ -77,6 +78,12 @@ public class PinchZoomLayout extends FrameLayout {
     private float mFocusY;
     private final Rect mZoomBox = new Rect();
     private boolean mSnapEnabled;
+    /** MEETUBE(issue #330): one finger pans a zoomed picture, like the official app. */
+    private final int mTouchSlop;
+    private float mDownX;
+    private float mDownY;
+    /** A finger went up: the next move restarts the pan from where the finger left is. */
+    private boolean mPanRestart;
 
     /** MEETUBE(shorts): the child whose picture's edges fade into this box's background. */
     @Nullable
@@ -106,6 +113,7 @@ public class PinchZoomLayout extends FrameLayout {
 
     public PinchZoomLayout(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
+        mTouchSlop = android.view.ViewConfiguration.get(context).getScaledTouchSlop();
         mFadePaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_OUT));
         mScaleDetector = new ScaleGestureDetector(context,
                 new ScaleGestureDetector.SimpleOnScaleGestureListener() {
@@ -323,8 +331,19 @@ public class PinchZoomLayout extends FrameLayout {
         // Every event passes through exactly one of intercept/onTouch, so feeding the detector
         // from both keeps it on a single consistent stream.
         mScaleDetector.onTouchEvent(ev);
+        int action = ev.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            mDownX = ev.getX();
+            mDownY = ev.getY();
+        } else if (action == MotionEvent.ACTION_MOVE && mZoom > 1f && mZoomTarget != null
+                && ev.getPointerCount() == 1 && Math.hypot(ev.getX() - mDownX, ev.getY() - mDownY) > mTouchSlop) {
+            // Zoomed in, a one-finger drag pans (a tap still reaches the controls below).
+            mFocusX = ev.getX();
+            mFocusY = ev.getY();
+            return true;
+        }
         // Second finger down = this is a pinch; take the gesture (children get ACTION_CANCEL).
-        return ev.getActionMasked() == MotionEvent.ACTION_POINTER_DOWN;
+        return action == MotionEvent.ACTION_POINTER_DOWN;
     }
 
     @Override
@@ -341,6 +360,20 @@ public class PinchZoomLayout extends FrameLayout {
             return super.onTouchEvent(ev);
         }
         mScaleDetector.onTouchEvent(ev);
+        int action = ev.getActionMasked();
+        if (action == MotionEvent.ACTION_POINTER_UP) {
+            mPanRestart = true;
+        } else if (action == MotionEvent.ACTION_MOVE && ev.getPointerCount() == 1 && mZoom > 1f
+                && mZoomTarget != null && !mScaleDetector.isInProgress()) {
+            if (mPanRestart) { // the finger still down, not the one that left
+                mPanRestart = false;
+                mFocusX = ev.getX();
+                mFocusY = ev.getY();
+            }
+            zoomBy(1f, ev.getX(), ev.getY()); // a pan: the picture follows the finger
+        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            mPanRestart = false;
+        }
         return true;
     }
     /**

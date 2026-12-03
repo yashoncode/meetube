@@ -1095,6 +1095,19 @@
 
                         </LinearLayout>
 
+                        <!-- MEETUBE(#345): shuffle this playlist (lit while on); Next and autoplay pick at random. -->
+                        <ImageView
+                            android:id="@+id/mobile_watch_queue_shuffle"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:layout_marginVertical="-8dp"
+                            android:layout_marginEnd="6dp"
+                            android:padding="9dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/mobile_menu_shuffle"
+                            android:src="@drawable/ic_player_shuffle"
+                            android:visibility="gone" />
+
                         <ImageView
                             android:id="@+id/mobile_watch_queue_chevron"
                             android:layout_width="24dp"

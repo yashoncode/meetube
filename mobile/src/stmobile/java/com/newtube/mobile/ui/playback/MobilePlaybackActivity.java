@@ -12,6 +12,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.content.pm.ActivityInfo;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.app.PendingIntent;
 import android.graphics.Bitmap;
@@ -29,6 +30,7 @@ import android.util.SparseIntArray;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.Surface;
 import android.view.TextureView;
 import android.view.View;
@@ -485,6 +487,10 @@ public class MobilePlaybackActivity extends MobileActivity
     private TextView mQueueTitle;
     private TextView mQueueSubtitle;
     private ImageView mQueueChevron;
+    private ImageView mQueueShuffle;
+    /** MEETUBE(#345): the shuffled pick for the video playing, kept so Next and the prefetch agree. */
+    private String mShuffledFor;
+    private Video mShuffledNext;
     private MaxHeightRecyclerView mQueueList;
     private RelatedVideoAdapter mQueueAdapter;
     /** Collapsed by default, like YouTube's queue. Survives video changes within a session. */
@@ -1259,6 +1265,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mQueueTitle = findViewById(R.id.mobile_watch_queue_title);
         mQueueSubtitle = findViewById(R.id.mobile_watch_queue_subtitle);
         mQueueChevron = findViewById(R.id.mobile_watch_queue_chevron);
+        mQueueShuffle = findViewById(R.id.mobile_watch_queue_shuffle);
         mQueueList = findViewById(R.id.mobile_watch_queue_list);
         mWatchCommentsEntry = findViewById(R.id.mobile_watch_comments_entry);
         View shortsOverlay = findViewById(R.id.mobile_shorts_overlay);
@@ -1775,7 +1782,30 @@ public class MobilePlaybackActivity extends MobileActivity
                 }
             }
         });
+        // MEETUBE(#345): a drag inside the card scrolls only the card. Nested scrolling handed what was
+        // left at either end (and the fling) to the watch page, which jumped under the finger.
+        mQueueList.setNestedScrollingEnabled(false);
+        mQueueList.addOnItemTouchListener(new RecyclerView.SimpleOnItemTouchListener() {
+            @Override
+            public boolean onInterceptTouchEvent(@NonNull RecyclerView list, @NonNull MotionEvent e) {
+                if (e.getActionMasked() == MotionEvent.ACTION_DOWN
+                        && (list.canScrollVertically(1) || list.canScrollVertically(-1))) {
+                    list.getParent().requestDisallowInterceptTouchEvent(true);
+                }
+                return false;
+            }
+        });
         mQueueHeader.setOnClickListener(v -> toggleQueueExpanded());
+        mQueueShuffle.setOnClickListener(v -> {
+            Video video = getVideo();
+            if (QueuePlaybackMode.coversQueueOf(video)) {
+                QueuePlaybackMode.clear();
+            } else if (video != null) {
+                QueuePlaybackMode.shuffle(video.getPlaylistId());
+            }
+            mShuffledFor = null; // a new pick on every tap
+            syncQueueShuffle();
+        });
 
         // Expandable description: tap the title or the views/date row (MEETUBE: no chevron).
         findViewById(R.id.mobile_watch_header).setOnClickListener(v -> showDescriptionSheet());
@@ -8273,6 +8303,10 @@ public class MobilePlaybackActivity extends MobileActivity
                 || (openSidePanel() != null)) {
             return false;
         }
+        // MEETUBE(#345): a pull on the playlist card scrolls it back up while it can.
+        if (mQueueList != null && mQueueList.isShown() && mQueueList.canScrollVertically(-1) && isOn(mQueueList, event)) {
+            return false;
+        }
         int[] at = new int[2];
         mWatchScroll.getLocationOnScreen(at);
         float x = event.getRawX();
@@ -13705,6 +13739,47 @@ public class MobilePlaybackActivity extends MobileActivity
         mQueueAdapter.submitList(new ArrayList<>(mQueueVideos));
         mQueueCard.setVisibility(View.VISIBLE);
         applyQueueExpanded();
+        syncQueueShuffle();
+    }
+
+    /** The card's Shuffle: shown for a real playlist (the shuffle is keyed by its id), lit while on. */
+    private void syncQueueShuffle() {
+        Video video = getVideo();
+        boolean can = video != null && !TextUtils.isEmpty(video.getPlaylistId()) && mQueueVideos.size() > 2;
+        mQueueShuffle.setVisibility(can ? View.VISIBLE : View.GONE);
+        boolean on = can && QueuePlaybackMode.coversQueueOf(video);
+        mQueueShuffle.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this,
+                on ? R.color.mobile_color_primary : R.color.mobile_color_on_surface_secondary)));
+    }
+
+    /** A random video of the card's list, not the one playing nor one played this session if any is left. */
+    @Override
+    public Video shuffledNext() {
+        Video current = getVideo();
+        if (current == null || current.videoId == null) {
+            return null;
+        }
+        if (current.videoId.equals(mShuffledFor)) {
+            return mShuffledNext;
+        }
+        java.util.Set<String> played = new java.util.HashSet<>();
+        for (Video v : com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist.instance().getAll()) {
+            played.add(v.videoId);
+        }
+        List<Video> fresh = new ArrayList<>();
+        List<Video> others = new ArrayList<>();
+        for (Video v : mQueueVideos) {
+            if (v != null && v.videoId != null && v.hasVideo() && !v.videoId.equals(current.videoId)) {
+                others.add(v);
+                if (!played.contains(v.videoId)) {
+                    fresh.add(v);
+                }
+            }
+        }
+        List<Video> pool = fresh.isEmpty() ? others : fresh;
+        mShuffledFor = current.videoId;
+        mShuffledNext = pool.isEmpty() ? null : pool.get(new java.util.Random().nextInt(pool.size()));
+        return mShuffledNext;
     }
 
     /** Position of {@code videoId} among the queue rows in hand, or -1. */

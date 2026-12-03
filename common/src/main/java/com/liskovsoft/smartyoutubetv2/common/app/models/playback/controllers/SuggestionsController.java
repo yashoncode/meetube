@@ -749,6 +749,9 @@ public class SuggestionsController extends BasePlayerController {
         if (next != null) {
             next.fromQueue = true;
             result = next;
+        } else if (com.liskovsoft.smartyoutubetv2.common.app.models.playback.QueuePlaybackMode.coversQueueOf(getVideo())
+                && getPlayer().shuffledNext() != null) {
+            result = getPlayer().shuffledNext(); // MEETUBE(#345): the card's shuffle, any playlist size
         } else if (mNextSectionVideo != null && !getVideo().isShuffled) {
             result = mNextSectionVideo;
         } else if (!getVideo().hasPlaylist() && getPlayer().firstUpNext() != null) {
