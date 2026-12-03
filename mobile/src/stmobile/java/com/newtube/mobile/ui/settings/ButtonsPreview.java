@@ -508,13 +508,8 @@ final class ButtonsPreview extends View {
     }
 
     private void drawShort(Canvas canvas, float w, float h) {
-        // the top-left: back and the "Shorts" lettering
+        // the top-left: back
         fixed(canvas, R.drawable.ic_mobile_back_arrow, 24, 28, 24, 20, "mobile_shorts_back");
-        mText.setTextAlign(Paint.Align.LEFT);
-        mText.setTypeface(Typeface.DEFAULT_BOLD);
-        mText.setTextSize(22 * mDp);
-        mText.setColor(0xFFFFFFFF);
-        canvas.drawText(getContext().getString(R.string.header_shorts), 54 * mDp, 36 * mDp, mText);
         // the top-right row, ending 4dp from the edge: 48dp buttons
         List<String> top = order(WatchLook.KEY_SHORTS_TOP, WatchLook.SHORTS_TOP);
         List<float[]> topSlots = new ArrayList<>();

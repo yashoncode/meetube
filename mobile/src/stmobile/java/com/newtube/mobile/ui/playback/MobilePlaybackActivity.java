@@ -1273,18 +1273,28 @@ public class MobilePlaybackActivity extends MobileActivity
             // MEETUBE(shorts): the content is edge to edge only while a short fills the screen.
             Insets bars = isShortsMode() ? insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout()) : Insets.NONE;
-            insetShortsOverlay((ViewGroup) v, bars.top, bars.bottom);
+            // MEETUBE(shorts nav): upright, Browse's tab bar sits under the short; the short, its
+            // text and buttons end above it.
+            boolean nav = mShortsNav != null && isShortsMode() && !isLandscape();
+            if (mShortsNav != null) {
+                mShortsNav.setVisibility(nav ? View.VISIBLE : View.GONE);
+            }
+            int navSpace = nav ? shortsNavSpace() : 0;
+            // The seek line and the title sit just over the bar (the line's 24dp touch strip
+            // overlaps the pill's top edge; the 3dp line itself stays clear of it).
+            insetShortsOverlay((ViewGroup) v, bars.top, bars.bottom, mShortsNav, Math.max(0, navSpace - dp(8)));
+            pinShortTop();
             // The short fills the screen between the bars (cropped, as before); the ambient fill
             // takes the bars' strips, the video keeps crisp rounded edges on it.
             View glass = findViewById(R.id.mobile_player_glass); // the video's box (MEETUBE(glass))
             FrameLayout.LayoutParams video = (FrameLayout.LayoutParams) glass.getLayoutParams();
-            if (video.topMargin != bars.top || video.bottomMargin != bars.bottom) {
+            if (video.topMargin != bars.top || video.bottomMargin != bars.bottom + navSpace) {
                 video.topMargin = bars.top;
-                video.bottomMargin = bars.bottom;
+                video.bottomMargin = bars.bottom + navSpace;
                 glass.setLayoutParams(video);
             }
             if (mShorts != null) {
-                mShorts.alignPeek(bars.top, bars.bottom);
+                mShorts.alignPeek(bars.top, bars.bottom + navSpace);
             }
             // MEETUBE(issue #265): sideways the whole short has crisp left and right edges on the blur.
             mVideoArea.setEdgeFade(isShortsMode() && !isLandscape() ? glass : null,
@@ -1297,6 +1307,9 @@ public class MobilePlaybackActivity extends MobileActivity
             public void onShortsModeChanged(boolean on) {
                 // No double-tap seek ripple over a short: double tap likes it instead.
                 mPlayerView.controller(on ? null : mYouTubeOverlay);
+                if (on) {
+                    setupShortsNav(); // Browse's tabs as they are now
+                }
                 applyShortsLayout();
                 if (on) {
                     hideControls();
@@ -8337,7 +8350,7 @@ public class MobilePlaybackActivity extends MobileActivity
      * scrims run on under them - padding the whole overlay cut each scrim off in a hard line at
      * the status bar and the navigation bar. The XML values are kept in each child's tag.
      */
-    private static void insetShortsOverlay(ViewGroup overlay, int top, int bottom) {
+    private static void insetShortsOverlay(ViewGroup overlay, int top, int bottom, @Nullable View nav, int navSpace) {
         for (int i = 0; i < overlay.getChildCount(); i++) {
             View child = overlay.getChildAt(i);
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) child.getLayoutParams();
@@ -8349,7 +8362,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 child.setTag(new int[] {lp.height, lp.topMargin, lp.bottomMargin});
             }
             int[] base = (int[]) child.getTag();
-            int inset = vertical == Gravity.TOP ? top : bottom;
+            int inset = vertical == Gravity.TOP ? top : child == nav ? bottom : bottom + navSpace;
             if (child.getClass() == View.class) { // a scrim: taller by the bar it runs under
                 lp.height = base[0] + inset;
             } else if (vertical == Gravity.TOP) {
@@ -8358,6 +8371,94 @@ public class MobilePlaybackActivity extends MobileActivity
                 lp.bottomMargin = base[2] + inset;
             }
             child.setLayoutParams(lp);
+        }
+    }
+
+    /** MEETUBE(shorts nav): the pill under the short, null while no Browse is open to copy its tabs. */
+    @Nullable
+    private View mShortsNav;
+
+    /** MEETUBE(shorts nav): Browse's tab bar under the short, Shorts lit; another tab closes the short onto it. */
+    private void setupShortsNav() {
+        com.google.android.material.bottomnavigation.BottomNavigationView bar = findViewById(R.id.mobile_shorts_bottom_nav);
+        View pill = findViewById(R.id.mobile_shorts_nav_glass);
+        if (!com.newtube.mobile.ui.browse.MobileBrowseActivity.copyNavTabs(this, bar, false, () -> { })) {
+            mShortsNav = null;
+            pill.setVisibility(View.GONE);
+            return;
+        }
+        int shorts = com.newtube.mobile.ui.browse.MobileBrowseActivity.shortsNavItemId();
+        bar.setOnItemSelectedListener(null);
+        bar.setOnItemReselectedListener(null);
+        if (bar.getMenu().findItem(shorts) != null) {
+            bar.setSelectedItemId(shorts);
+        }
+        // The pill floats above the system bar already: the bar must not pad itself by it too.
+        ViewCompat.setOnApplyWindowInsetsListener(bar, (v, insets) -> insets);
+        // The same bar as Browse's: its glass over the short, and Settings' style, size and spacing.
+        com.newtube.mobile.ui.common.Glass.blur(pill, findViewById(R.id.mobile_player_glass));
+        com.newtube.mobile.ui.common.NavStyle.apply((com.newtube.mobile.ui.common.GlassView) pill, bar);
+        bar.setOnItemSelectedListener(item -> {
+            onShortsNavTab(bar, item.getItemId(), shorts);
+            return false; // Shorts stays lit while the short closes
+        });
+        bar.setOnItemReselectedListener(item -> onShortsNavTab(bar, item.getItemId(), shorts));
+        if (mShortsNav == null) {
+            // The pill lives in the video area, which slides with a swipe to the next short: undo
+            // that slide on it so the bar stays put, as Browse's does.
+            mVideoArea.getViewTreeObserver().addOnPreDrawListener(() -> {
+                float y = -mVideoArea.getTranslationY();
+                if (pill.getTranslationY() != y) {
+                    pill.setTranslationY(y);
+                }
+                return true;
+            });
+        }
+        if (mShortsNav == null) { // first layout (or a new height): re-place everything over the real pill
+            pill.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (b - t != ob - ot) {
+                    ViewCompat.requestApplyInsets((View) v.getParent());
+                }
+            });
+        }
+        mShortsNav = pill;
+    }
+
+    private void onShortsNavTab(View bar, int itemId, int shorts) {
+        if (itemId == shorts) {
+            return;
+        }
+        com.newtube.mobile.ui.common.Haptics.nav(bar, 40, 255);
+        if (itemId == com.newtube.mobile.ui.browse.MobileBrowseActivity.SEARCH_ITEM_ID) {
+            com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter.instance(this).startSearch(null); // a button, as on Browse
+            return;
+        }
+        com.newtube.mobile.ui.browse.MobileBrowseActivity.sShortsLeaveTo = itemId;
+        getOnBackPressedDispatcher().onBackPressed(); // the short's own close, onto that tab
+    }
+
+    /** MEETUBE(shorts nav): the pill's measured height plus its own margin; the usual clearance until laid out. */
+    private int shortsNavSpace() {
+        if (mShortsNav == null || mShortsNav.getHeight() == 0) {
+            return getResources().getDimensionPixelSize(R.dimen.meetube_nav_clearance);
+        }
+        Object base = mShortsNav.getTag(); // insetShortsOverlay keeps the XML margins here
+        int margin = base instanceof int[] ? ((int[]) base)[2]
+                : ((ViewGroup.MarginLayoutParams) mShortsNav.getLayoutParams()).bottomMargin;
+        return mShortsNav.getHeight() + margin;
+    }
+
+    /** MEETUBE(shorts nav): an upright short sits right under the status bar, any spare band below it. */
+    private void pinShortTop() {
+        View frame = mPlayerView != null ? mPlayerView.getContentFrame() : null;
+        if (frame == null || !(frame.getLayoutParams() instanceof FrameLayout.LayoutParams)) {
+            return;
+        }
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) frame.getLayoutParams();
+        int gravity = isShortsMode() && !isLandscape() ? Gravity.TOP | Gravity.CENTER_HORIZONTAL : Gravity.CENTER;
+        if (lp.gravity != gravity) {
+            lp.gravity = gravity;
+            frame.setLayoutParams(lp);
         }
     }
 

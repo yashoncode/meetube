@@ -128,7 +128,7 @@ public class MobileBrowseActivity extends MobileActivity
      */
     static final int YOU_ITEM_ID = 2_000_000;
     /** MEETUBE(search): the Search tab - opens the search screen, never stays selected. */
-    static final int SEARCH_ITEM_ID = 2_000_001;
+    public static final int SEARCH_ITEM_ID = 2_000_001;
     private static final int REQUEST_POST_NOTIFICATIONS = 1;
     /** Intent action (download notifications) that lands on the Downloads tab. */
     public static final String ACTION_OPEN_DOWNLOADS = "com.newtube.mobile.OPEN_DOWNLOADS";
@@ -2115,6 +2115,14 @@ public class MobileBrowseActivity extends MobileActivity
      * opening) waits, and the onPause after it cancels the leave.
      */
     public static boolean sShortsClosed;
+
+    /** MEETUBE(shorts nav): the tab a tap on the Shorts player's nav bar closed it onto, 0 for none. */
+    public static int sShortsLeaveTo;
+
+    /** MEETUBE(shorts nav): the Shorts tab's id in the copied bar (copyNavTabs). */
+    public static int shortsNavItemId() {
+        return toMenuItemId(MediaGroup.TYPE_SHORTS);
+    }
 
     /** Pages asked for while the Shorts tab looked for an unseen short. */
     private int mShortsLaunchPages;
@@ -4353,6 +4361,15 @@ public class MobileBrowseActivity extends MobileActivity
         mBottomNav.removeCallbacks(mLeaveShortsTab);
         boolean shortsClosed = sShortsClosed;
         sShortsClosed = false;
+        int leaveTo = shortsClosed ? sShortsLeaveTo : 0;
+        sShortsLeaveTo = 0;
+        if (leaveTo != 0 && mBottomNav.getMenu().findItem(leaveTo) != null) {
+            if (mCurrentSectionId == MediaGroup.TYPE_SHORTS) {
+                mLastNonShortsNavItem = leaveTo; // mLeaveShortsTab below lands there
+            } else if (mBottomNav.getSelectedItemId() != leaveTo) {
+                mBottomNav.setSelectedItemId(leaveTo); // a short opened from a card, not the tab
+            }
+        }
         if (mCurrentSectionId == MediaGroup.TYPE_SHORTS && !mShortsLaunchPending && !mYouShowing) {
             if (shortsClosed) {
                 mLeaveShortsTab.run();
