@@ -115,7 +115,7 @@ Want the new stuff before it ships? I post beta builds between releases on Teleg
 
 ### Thanks
 
-Thank you all for using MeeTube and for every report and idea, they keep this going. This release thanks @Rex000, @AbhishekGanvir, @m0in01, @damhqervwe, @SachinDezinr, @aaalthaff, @MoRDekai1364, @itzHamza, @Hrcosmos and @keyvearay for reporting. If MeeTube makes your day a bit better, you can [buy me a coffee](https://buymeacoffee.com/yashwynth), every bit of support helps me keep the updates coming. Come say hi at [t.me/meetubecommunity](https://t.me/meetubecommunity).
+Thank you first to my Community members for bugs and feature suggestions and all for using MeeTube and for every report and idea, they keep this going. This release thanks for github reporters @Rex000, @AbhishekGanvir, @m0in01, @damhqervwe, @SachinDezinr, @aaalthaff, @MoRDekai1364, @itzHamza, @Hrcosmos and @keyvearay for reporting. If MeeTube makes your day a bit better, you can [buy me a coffee](https://buymeacoffee.com/yashwynth), every bit of support helps me keep the updates coming. Come say hi at [t.me/meetubecommunity](https://t.me/meetubecommunity).
 
 ## 3.6.8 Siuu
 
