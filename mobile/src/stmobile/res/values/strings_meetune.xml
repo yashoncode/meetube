@@ -34,6 +34,7 @@
     <string name="meetune_set_widgets">Widgets</string>
     <string name="meetune_widgets_note">Long-press your home screen, tap Widgets and pick MeeTube to add MeeTune cover or MeeTune pill. With nothing playing they show your last song, paused where you left it.</string>
     <string name="meetune_mood">Find Your Mood</string>
+    <string name="meetune_because_played">Because you played</string>
     <string name="meetune_error">Could not reach YouTube Music.</string>
     <string name="meetune_retry">Try again</string>
     <string name="meetune_empty">Nothing here yet.</string>

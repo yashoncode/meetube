@@ -526,6 +526,27 @@ public class MobilePlaybackActivity extends MobileActivity
     private PlaybackPresenter mPresenter;
     private Media3PlayerInitializer mPlayerInitializer;
     private Media3PlayerController mExoPlayerController;
+    /** MEETUNE(issue #372): how long each MeeTune song played, told to YouTube Music so its Home learns from it. */
+    private final com.newtube.mobile.ui.meetune.MeeTuneWatchtime mWatchtime = new com.newtube.mobile.ui.meetune.MeeTuneWatchtime(
+            new com.newtube.mobile.ui.meetune.MeeTuneWatchtime.Source() {
+        @Override public String songId() {
+            Video video = getVideo();
+            return mPlayer != null && video != null && com.newtube.mobile.ui.meetune.MeeTune.isMusic(video) ? video.videoId : null;
+        }
+
+        @Override public long positionMs() {
+            return mPlayer != null ? mPlayer.getCurrentPosition() : 0;
+        }
+
+        @Override public long lengthMs() {
+            return mPlayer != null && mPlayer.getDuration() > 0 ? mPlayer.getDuration() : 0;
+        }
+
+        @Override public boolean playing() {
+            return mPlayer != null && mPlayer.isPlaying();
+        }
+    });
+
     /** MEETUNE: the crossfade between MeeTune songs (Settings > Crossfade; off at 0 s). */
     private final MeeTuneCrossfade mCrossfade = new MeeTuneCrossfade(this, new MeeTuneCrossfade.Host() {
         @Override
@@ -755,6 +776,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
         createPlayerObjects();
         mCrossfade.start(); // MEETUNE(crossfade)
+        mWatchtime.start(this); // MEETUNE(issue #372)
 
         registerPipReceiver();
 
@@ -2816,6 +2838,7 @@ public class MobilePlaybackActivity extends MobileActivity
     @Override
     protected void onDestroy() {
         mCrossfade.stop();
+        mWatchtime.stop();
         if (mShorts != null) {
             mShorts.releasePeek();
         }
@@ -9762,6 +9785,25 @@ public class MobilePlaybackActivity extends MobileActivity
         showControls(false);
         mNextCountdown.show(next != null ? next.getTitle() : null, playNext);
         return true;
+    }
+
+    /** The first video Up next shows (the picked chip's list), left out: Shorts, upcoming, played this session. */
+    @Override
+    public Video firstUpNext() {
+        if (isRelatedHidden()) {
+            return null;
+        }
+        List<Video> shown = mChipVideos != null ? mChipVideos : mRelatedVideos;
+        java.util.Set<String> played = new java.util.HashSet<>(); // by id: Video.equals weighs the playlist too
+        for (Video v : com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist.instance().getAll()) {
+            played.add(v.videoId);
+        }
+        for (Video v : shown) {
+            if (v != null && v.videoId != null && v.hasVideo() && !v.isUpcoming && !played.contains(v.videoId)) {
+                return v;
+            }
+        }
+        return null;
     }
 
     @Override

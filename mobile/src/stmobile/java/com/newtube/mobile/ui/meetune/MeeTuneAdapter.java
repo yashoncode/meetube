@@ -370,6 +370,9 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         switch (row.type) {
             case TITLE:
                 ((TextView) view.findViewById(R.id.meetune_shelf_title)).setText(row.shelf.title);
+                TextView strapline = view.findViewById(R.id.meetune_shelf_strapline);
+                strapline.setText(row.shelf.strapline);
+                strapline.setVisibility(row.shelf.strapline != null ? View.VISIBLE : View.GONE);
                 TextView more = view.findViewById(R.id.meetune_shelf_more);
                 // A songs shelf with nothing more to show (Quick picks): Play all, then its radio plays on (#329).
                 boolean playAll = row.shelf.moreBrowseId == null && row.shelf.items.size() > 1 && row.shelf.allSongs();

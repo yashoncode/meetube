@@ -751,6 +751,8 @@ public class SuggestionsController extends BasePlayerController {
             result = next;
         } else if (mNextSectionVideo != null && !getVideo().isShuffled) {
             result = mNextSectionVideo;
+        } else if (!getVideo().hasPlaylist() && getPlayer().firstUpNext() != null) {
+            result = getPlayer().firstUpNext(); // MEETUBE: what Up next shows first, not YouTube's hidden pick
         } else if (getVideo().nextMediaItem != null) {
             result = Video.from(getVideo().nextMediaItem);
         }
