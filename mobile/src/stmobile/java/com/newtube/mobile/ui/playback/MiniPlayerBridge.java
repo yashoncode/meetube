@@ -350,6 +350,12 @@ public final class MiniPlayerBridge {
     }
 
     /** MEETUNE: the song before, from a swipe on the music pill. No-op when no mini session is active. */
+    /** False when Previous has nothing to go back to (it only restarts what plays). */
+    public static boolean hasPrevious() {
+        MobilePlaybackActivity activity = sActivity.get();
+        return activity == null || activity.hasPreviousForMiniPlayer();
+    }
+
     public static void previous() {
         if (isActive()) {
             sActivity.get().previousFromMiniPlayer();

@@ -2400,9 +2400,9 @@ public class MobileBrowseActivity extends MobileActivity
         RecyclerView historyList = findViewById(R.id.mobile_you_history_list);
         historyList.setLayoutManager(new LinearLayoutManager(this, RecyclerView.HORIZONTAL, false));
         historyList.setAdapter(mYouHistoryAdapter);
-        // MEETUBE(issue #215): no fades or slides when the fresh list replaces the cached one; they
-        // blanked the first card for a moment and crossfaded titles on every visit.
-        historyList.setItemAnimator(null);
+        // MEETUBE(issue #215): a video just watched pops in and the rest slide over; a card that only
+        // got fresh data is rebound in place (the crossfade blanked the first card on every visit).
+        historyList.setItemAnimator(new com.newtube.mobile.ui.common.PopInItemAnimator());
         historyList.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
@@ -2453,7 +2453,7 @@ public class MobileBrowseActivity extends MobileActivity
             showYouHistory(null);
             return;
         }
-        List<Video> cached = FeedCache.get(MediaGroup.TYPE_HISTORY);
+        List<Video> cached = FeedCache.getOrRestore(MediaGroup.TYPE_HISTORY); // last session's, at once
         if (cached != null || mYouHistoryAdapter.getItemCount() == 0) {
             showYouHistory(cached);
         }
@@ -2485,7 +2485,12 @@ public class MobileBrowseActivity extends MobileActivity
                     }
                     return videos;
                 }),
-                videos -> runOnUiThread(() -> showYouHistory(videos)),
+                videos -> runOnUiThread(() -> {
+                    if (!videos.isEmpty()) {
+                        FeedCache.put(MediaGroup.TYPE_HISTORY, videos); // the next visit and launch show these first
+                    }
+                    showYouHistory(videos);
+                }),
                 error -> android.util.Log.w("MobileBrowse", "You history: " + error));
     }
 
@@ -4293,6 +4298,9 @@ public class MobileBrowseActivity extends MobileActivity
         mBellButton.setVisibility(bellShown ? View.VISIBLE : View.GONE);
         ((View) mCastButton.getParent().getParent()).setVisibility(castShown || bellShown || searchOnTop ? View.VISIBLE : View.GONE);
         updateStrip();
+        if (mYouShowing && mYouHistoryAdapter != null) {
+            loadYouHistory(); // back from a video: it pops into the History row
+        }
         if (searchOnTop == (mBottomNav.getMenu().findItem(SEARCH_ITEM_ID) != null)) {
             rebuildNavigation();
         }

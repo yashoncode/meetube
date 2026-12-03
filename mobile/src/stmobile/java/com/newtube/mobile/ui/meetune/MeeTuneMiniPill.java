@@ -831,6 +831,12 @@ final class MeeTuneMiniPill {
                         return true;
                     }
                     int side = dx < 0 ? -1 : 1;
+                    if (side > 0 && !MiniPlayerBridge.hasPrevious()) { // no song before: bounce back, Previous only restarts this one
+                        MiniPlayerBridge.previous();
+                        mSpring.setStartVelocity(speed * 0.3f); // as a swipe let go short
+                        mSpring.animateToFinalPosition(0f);
+                        return true;
+                    }
                     float left = Math.abs(mPill.getWidth() * 0.6f - Math.abs(mRow.getTranslationX()));
                     long ms = Math.max(90, Math.min(180, Math.round(left / Math.max(1f, Math.abs(speed)) * 1000)));
                     mRow.animate().translationX(side * mPill.getWidth() * 0.6f).alpha(0f).setDuration(ms)

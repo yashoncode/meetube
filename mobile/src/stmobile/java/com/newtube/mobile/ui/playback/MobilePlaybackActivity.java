@@ -9658,6 +9658,14 @@ public class MobilePlaybackActivity extends MobileActivity
         }
     }
 
+    /** Is there a song or video before this one (false: Previous only restarts it)? */
+    boolean hasPreviousForMiniPlayer() {
+        com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SuggestionsController suggestions =
+                mPresenter != null ? mPresenter.getController(
+                        com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SuggestionsController.class) : null;
+        return suggestions == null || suggestions.hasPrevious();
+    }
+
     void previousFromMiniPlayer() {
         if (mPresenter != null) {
             mPresenter.onPreviousClicked();
