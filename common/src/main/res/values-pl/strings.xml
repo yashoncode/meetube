@@ -743,4 +743,45 @@
   <string name="enable_conscrypt_desc">Poprawia zgodność z protokołami HTTPS,TLS i VPN na niektórych urządzeniach,ale może czasami powodować problemy z odtwarzaniem lub wolniejszą wydajność sieci</string>
   <string name="network_settings">Ustawienia sieciowe</string>
   <string name="comments_disabled">Komentarze do tego wideo są wyłączone</string>
+  <string name="header_downloads">Pobrane</string>
+  <string name="dialog_download">Pobierz</string>
+  <string name="msg_sign_in_to_save">Zaloguj się, aby zapisywać filmy na playlistach</string>
+  <string name="about_app">O aplikacji %1$s</string>
+  <string name="about_source_code">Kod źródłowy</string>
+  <string name="about_license">Licencja</string>
+  <string name="diagnostic_log_send">Wyślij dziennik diagnostyczny</string>
+  <string name="diagnostic_log_send_desc">Pomaga w zgłaszaniu błędów. Zawiera listę otwieranych filmów i kanałów. Hasła i tokeny logowania są usuwane.</string>
+  <string name="diagnostic_log_subject">Dziennik diagnostyczny %1$s %2$s</string>
+  <string name="diagnostic_log_failed">Nie udało się utworzyć dziennika diagnostycznego</string>
+  <string name="signed_in_success">Zalogowano</string>
+  <string name="feedback_failed">Nie udało się wysłać informacji do YouTube. Spróbuj ponownie.</string>
+  <string name="subscribed_to_channel_name">Zasubskrybowano kanał %1$s</string>
+  <string name="unsubscribed_from_channel_name">Anulowano subskrypcję kanału %1$s</string>
+  <string name="subscribe_failed">Nie udało się zasubskrybować kanału. Spróbuj ponownie.</string>
+  <string name="unsubscribe_failed">Nie udało się anulować subskrypcji. Spróbuj ponownie.</string>
+  <string name="action_undo">Cofnij</string>
+  <string name="msg_player_no_connection_retry">Brak połączenia. Odtwarzanie zostanie wznowione po połączeniu z siecią. Dotknij przycisku odtwarzania, aby spróbować teraz.</string>
+  <string name="msg_player_no_connection_short">Brak połączenia. Ponawianie…</string>
+  <string name="msg_player_no_connection_tap">Brak połączenia. Dotknij ▶, aby ponowić</string>
+  <string name="unpin_playlist">Odepnij playlistę od paska bocznego</string>
+  <string name="msg_quality_pin_fallback">Nie można odtwarzać w jakości %1$s. Włączono automatyczny dobór jakości dla tego filmu.</string>
+  <string name="msg_audio_pin_fallback">Nie można odtworzyć wybranej ścieżki dźwiękowej. Włączono domyślną ścieżkę dla tego filmu.</string>
+  <string name="update_check_failed">Nie udało się sprawdzić dostępności aktualizacji. Spróbuj ponownie później.</string>
+  <string name="playlist_name_hint">Nazwa playlisty</string>
+  <string name="subtitle_white_glass">Białe na tle z matowego szkła</string>
+  <string name="player_return_youtube_dislike">Liczba ocen negatywnych (Return YouTube Dislike)</string>
+  <string name="channel_sort_failed">Nie udało się posortować zawartości kanału. Spróbuj ponownie.</string>
+  <string name="header_live">Na żywo</string>
+  <plurals name="hours">
+    <item quantity="one">%s godzina</item>
+    <item quantity="few">%s godziny</item>
+    <item quantity="many">%s godzin</item>
+    <item quantity="other">%s godziny</item>
+  </plurals>
+  <plurals name="seconds">
+    <item quantity="one">%s sekunda</item>
+    <item quantity="few">%s sekundy</item>
+    <item quantity="many">%s sekund</item>
+    <item quantity="other">%s sekundy</item>
+  </plurals>
 </resources>
