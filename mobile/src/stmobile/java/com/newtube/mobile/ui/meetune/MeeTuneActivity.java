@@ -1789,6 +1789,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     private com.newtube.mobile.ui.browse.ChipBar mChipBar;
     /** The frost runs 40dp past the row (or the chips) so its fade ends below them. */
     private static final int FADE_DP = 40;
+    private static final int SETTINGS_FADE_DP = 20;
     /** MEETUBE(youtube mode): MeeTube Home's top bar, one flat frost with the brand and avatar on it. */
     private boolean mYouTubeBar;
     private int mStatusTop;
@@ -1799,9 +1800,20 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         boolean chips = mStack.isEmpty() && mTab == HOME && !MeeTune.sHomeChips.isEmpty() && mHomeChipRow != null;
         mChipBar.setActive(chips);
         int chipsHeight = chips ? MeeTuneAdapter.dp(this, CHIPS_DP) : 0;
-        int frost = mStatusTop + MeeTuneAdapter.dp(this, 64) + chipsHeight + (mYouTubeBar ? 0 : MeeTuneAdapter.dp(this, FADE_DP));
-        // Progressive: full under the status bar, then thinning out over the row (and chips) to nothing.
-        if (!mYouTubeBar) mTopFrost.setFadeBottom(frost - mStatusTop); // progressive: full at the status bar, thinning out to nothing
+        // A settings page wears MeeTube Settings' bar: the light frost, solid, fading over its last 20dp.
+        boolean settings = !mYouTubeBar && current().settings != 0;
+        int frost = mStatusTop + MeeTuneAdapter.dp(this, 64) + chipsHeight
+                + (mYouTubeBar ? 0 : MeeTuneAdapter.dp(this, settings ? SETTINGS_FADE_DP : FADE_DP));
+        if (settings) {
+            mTopFrost.setBlur(8f);
+            mTopFrost.setTint(androidx.core.content.ContextCompat.getColor(this, R.color.meetube_glass_tint));
+            mTopFrost.setFadeBottom(MeeTuneAdapter.dp(this, SETTINGS_FADE_DP));
+        } else if (!mYouTubeBar) {
+            mTopFrost.setBlur(24f);
+            mTopFrost.setTint(Glass.barTint(this));
+            // Progressive: full under the status bar, then thinning out over the row (and chips) to nothing.
+            mTopFrost.setFadeBottom(frost - mStatusTop);
+        }
         if (mTopFrost.getLayoutParams().height != frost) {
             mTopFrost.getLayoutParams().height = frost;
             mTopFrost.requestLayout();
@@ -1817,7 +1829,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
      * mode a tab's bar is always frosted, as MeeTube Home's; a pushed page keeps its cover clear.
      */
     private void syncTopFrost() {
-        float alpha = mYouTubeBar && mStack.isEmpty() ? 1f
+        float alpha = mYouTubeBar && mStack.isEmpty() || !mYouTubeBar && current().settings != 0 ? 1f
                 : Math.min(1f, mList.computeVerticalScrollOffset() / (float) MeeTuneAdapter.dp(this, 48));
         if (mTopFrost.getAlpha() != alpha) mTopFrost.setAlpha(alpha);
     }

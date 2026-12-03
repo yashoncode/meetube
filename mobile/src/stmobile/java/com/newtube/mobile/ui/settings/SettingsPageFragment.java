@@ -123,7 +123,7 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
     private void blendIntoStatusBar(View root) {
         View bar = root.findViewById(R.id.settings_bar);
         View search = root.findViewById(R.id.settings_search_field);
-        int[] base = new int[3];
+        int[] base = new int[4];
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             int top = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()
                     | androidx.core.view.WindowInsetsCompat.Type.displayCutout()).top;
@@ -132,6 +132,7 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
             if (base[0] == 0) {
                 base[0] = barParams.height;
                 base[1] = mList.getPaddingTop();
+                base[3] = mList.getPaddingBottom();
                 base[2] = searchParams.topMargin;
             }
             barParams.height = base[0] + top;
@@ -139,7 +140,9 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
             ViewGroup.MarginLayoutParams row = (ViewGroup.MarginLayoutParams) ((ViewGroup) bar).getChildAt(0).getLayoutParams();
             row.topMargin = top;
             ((ViewGroup) bar).getChildAt(0).setLayoutParams(row);
-            mList.setPadding(mList.getPaddingLeft(), base[1] + top, mList.getPaddingRight(), mList.getPaddingBottom());
+            // Edge to edge: the rows run under the gesture bar and the last one scrolls clear of it.
+            int navBar = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom;
+            mList.setPadding(mList.getPaddingLeft(), base[1] + top, mList.getPaddingRight(), base[3] + navBar);
             searchParams.topMargin = base[2] + top;
             search.setLayoutParams(searchParams);
             return insets;

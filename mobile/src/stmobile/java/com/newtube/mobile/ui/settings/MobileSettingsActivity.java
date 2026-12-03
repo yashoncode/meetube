@@ -48,7 +48,7 @@ public class MobileSettingsActivity extends MobileActivity {
     @Override
     protected androidx.core.graphics.Insets contentInsets(androidx.core.view.WindowInsetsCompat windowInsets) {
         androidx.core.graphics.Insets bars = super.contentInsets(windowInsets);
-        return androidx.core.graphics.Insets.of(bars.left, 0, bars.right, bars.bottom);
+        return androidx.core.graphics.Insets.of(bars.left, 0, bars.right, 0); // under the gesture bar too
     }
 
     @Override

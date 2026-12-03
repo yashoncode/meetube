@@ -125,7 +125,7 @@ public final class SettingsSearchFragment extends Fragment {
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(),
-                    basePadding + Math.max(0, ime.bottom - bars.bottom));
+                    basePadding + Math.max(ime.bottom, bars.bottom)); // under the gesture bar, clear of it
             return insets;
         });
 
