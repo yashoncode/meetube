@@ -34,6 +34,16 @@
         android:layout_height="match_parent"
         android:importantForAccessibility="no" />
 
+    <!-- MEETUBE(shorts): the status bar's strip, plain black as YouTube's, in OG Mode only
+         (insetShortsOverlay grows it by the bar); elsewhere the ambient glow shows there. -->
+    <View
+        android:id="@+id/mobile_shorts_status_strip"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_gravity="top"
+        android:background="@android:color/black"
+        android:importantForAccessibility="no" />
+
     <View
         android:layout_width="match_parent"
         android:layout_height="120dp"
@@ -59,6 +69,20 @@
             android:padding="12dp"
             android:src="@drawable/ic_mobile_back_arrow"
             android:tint="@android:color/white" />
+
+        <!-- MEETUBE(shorts pause): YouTube's heading, shown only while the short is paused. -->
+        <TextView
+            android:id="@+id/mobile_shorts_heading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="?attr/appFontMedium"
+            android:shadowColor="#B3000000"
+            android:shadowRadius="4"
+            android:text="@string/header_shorts"
+            android:textColor="@android:color/white"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
     </LinearLayout>
 
@@ -104,6 +128,14 @@
 
     </LinearLayout>
 
+    <!-- MEETUBE(shorts): a gradient blur over the short's foot, clear above, frosted at the nav bar. -->
+    <com.newtube.mobile.ui.common.GlassView
+        android:id="@+id/mobile_shorts_foot_blur"
+        android:layout_width="match_parent"
+        android:layout_height="140dp"
+        android:layout_gravity="bottom"
+        android:importantForAccessibility="no" />
+
     <View
         android:layout_width="match_parent"
         android:layout_height="200dp"
@@ -130,7 +162,7 @@
         android:layout_gravity="center"
         android:alpha="0"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_watch_thumb_up"
+        android:src="@drawable/ic_meetune_heart_filled"
         android:tint="@android:color/white" />
 
     <LinearLayout
@@ -171,7 +203,6 @@
                 android:shadowRadius="4"
                 android:textColor="@android:color/white"
                 android:textSize="15sp"
-                android:textStyle="bold"
                 tools:text="\@channel" />
 
             <TextView
@@ -196,11 +227,12 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:ellipsize="end"
-            android:maxLines="2"
+            android:maxLines="1"
             android:shadowColor="#B3000000"
             android:shadowRadius="4"
             android:textColor="@android:color/white"
-            android:textSize="14sp"
+            android:textSize="15sp"
+            android:textStyle="bold"
             tools:text="A short's title that may run onto a second line" />
 
         <TextView
@@ -223,7 +255,7 @@
         android:layout_width="64dp"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        android:layout_marginEnd="6dp"
+        android:layout_marginEnd="0dp"
         android:layout_marginBottom="28dp"
         android:gravity="center_horizontal"
         android:orientation="vertical">
@@ -232,7 +264,7 @@
             android:id="@+id/mobile_shorts_like"
             style="@style/MeeTubeShortsAction"
             android:contentDescription="@string/mobile_watch_like"
-            android:src="@drawable/ic_watch_thumb_up_outline" />
+            android:src="@drawable/ic_meetune_heart" />
 
         <TextView
             android:id="@+id/mobile_shorts_like_count"
@@ -242,9 +274,8 @@
         <ImageButton
             android:id="@+id/mobile_shorts_dislike"
             style="@style/MeeTubeShortsAction"
-            android:layout_marginTop="14dp"
             android:contentDescription="@string/mobile_watch_dislike"
-            android:src="@drawable/ic_watch_thumb_down_outline" />
+            android:src="@drawable/ic_meetune_heart_broken" />
 
         <TextView
             style="@style/MeeTubeShortsActionLabel"
@@ -253,9 +284,8 @@
         <ImageButton
             android:id="@+id/mobile_shorts_comments"
             style="@style/MeeTubeShortsAction"
-            android:layout_marginTop="14dp"
             android:contentDescription="@string/mobile_comments_title"
-            android:src="@drawable/ic_watch_comment" />
+            android:src="@drawable/ic_shorts_comment" />
 
         <TextView
             android:id="@+id/mobile_shorts_comments_count"
@@ -265,7 +295,6 @@
         <ImageButton
             android:id="@+id/mobile_shorts_share"
             style="@style/MeeTubeShortsAction"
-            android:layout_marginTop="14dp"
             android:contentDescription="@string/mobile_watch_share"
             android:src="@drawable/ic_watch_share" />
 
@@ -277,9 +306,8 @@
         <ImageButton
             android:id="@+id/mobile_shorts_save"
             style="@style/MeeTubeShortsAction"
-            android:layout_marginTop="14dp"
             android:contentDescription="@string/mobile_watch_save"
-            android:src="@drawable/ic_player_playlist_add" />
+            android:src="@drawable/ic_shorts_save" />
 
         <TextView
             style="@style/MeeTubeShortsActionLabel"
@@ -288,7 +316,6 @@
         <ImageButton
             android:id="@+id/mobile_shorts_more"
             style="@style/MeeTubeShortsAction"
-            android:layout_marginTop="14dp"
             android:contentDescription="@string/mobile_menu_more"
             android:src="@drawable/ic_mobile_more_vert" />
 

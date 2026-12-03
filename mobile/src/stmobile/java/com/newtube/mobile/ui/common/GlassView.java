@@ -392,6 +392,23 @@ public class GlassView extends FrameLayout {
         invalidate();
     }
 
+    /** MEETUBE(shorts): the frost fades in down the whole view, clear at its top (a gradient blur). */
+    public void setFadeUp() {
+        mFadeUp = true;
+        mFadeBottom = Math.max(1, getHeight());
+        if (getHeight() > 0) {
+            mFadePaint.setShader(fadeUp(getHeight()));
+        }
+        invalidate();
+    }
+
+    private boolean mFadeUp;
+
+    /** Clear at the top, fully frosted at the foot. */
+    private static Shader fadeUp(int h) {
+        return new LinearGradient(0, 0, 0, h, 0x00000000, 0xFF000000, Shader.TileMode.CLAMP);
+    }
+
     /** MEETUBE(stats): a heavier frost than the default, for a card that sits on glass already. */
     public void setBlur(float dp) {
         if (dp == mBlurDp) return;
@@ -453,7 +470,10 @@ public class GlassView extends FrameLayout {
         } else {
             mRimPaint.setShader(rimShader(w, h, radius(w, h)));
         }
-        if (mFadeBottom > 0) {
+        if (mFadeUp) {
+            mFadeBottom = h;
+            mFadePaint.setShader(fadeUp(h));
+        } else if (mFadeBottom > 0) {
             mFadePaint.setShader(new LinearGradient(0, h - mFadeBottom, 0, h,
                     0xFF000000, 0x00000000, Shader.TileMode.CLAMP));
         }

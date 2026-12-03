@@ -272,16 +272,23 @@ public class CommentsPanelLayout extends FrameLayout implements NestedScrollingP
             return;
         }
         boolean closing = !mOpen;
-        ValueAnimator animator = ValueAnimator.ofFloat(from, to);
-        animator.setDuration(durationMs);
-        animator.setInterpolator(interpolator);
-        animator.addUpdateListener(a -> {
-            float y = (float) a.getAnimatedValue();
+        // Each frame moves the sheet by at most a frame and a bit of its time: opening, the first
+        // frames lay out and draw the whole sheet (and, for a short, the page under it), and a
+        // clock-driven slide skipped that time - the sheet jumped most of the way up at once.
+        android.animation.TimeAnimator animator = new android.animation.TimeAnimator();
+        long[] played = new long[1];
+        animator.setTimeListener((a, total, delta) -> {
+            played[0] += Math.min(delta, 20);
+            float f = durationMs <= 0 ? 1f : Math.min(1f, played[0] / (float) durationMs);
+            float y = from + (to - from) * interpolator.getInterpolation(f);
             if (closing) {
                 // Closing: the scrim runs on its own, longer fade (closeFrom); only move the sheet.
                 moveSheet(y);
             } else {
                 setOffset(y);
+            }
+            if (f >= 1f) {
+                a.end();
             }
         });
         animator.addListener(new AnimatorListenerAdapter() {

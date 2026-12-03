@@ -101,16 +101,18 @@ public final class ChannelAvatars {
                 anyone |= ((Wanted) entry[0]).wanted();
             }
             String url = anyone ? lookup(query, id, name) : null;
-            boolean asked = anyone;
             sMain.post(() -> {
                 sPending.remove(query);
-                if (url != null) {
+                if (url == null) {
+                    return; // not asked, or the network failed: the next bind asks again
+                }
+                if (!url.isEmpty()) {
                     put(app, channelId, name, url);
                     for (Object[] entry : list) {
                         ((Callback) entry[1]).onAvatar(url);
                     }
-                } else if (asked) {
-                    sMissing.add(query); // no such channel (or offline): not again this run
+                } else {
+                    sMissing.add(query); // YouTube answered and has no such channel: not again this run
                 }
             });
         }), urgent ? 0 : FETCH_DELAY_MS);
@@ -118,7 +120,8 @@ public final class ChannelAvatars {
 
     /**
      * The avatar of the channel search result whose id is {@code channelId} or, with no id (the
-     * signed-in TV feeds give none), whose name is exactly {@code name}. Worker thread.
+     * signed-in TV feeds give none), whose name is exactly {@code name}. Worker thread. Empty: YouTube
+     * answered with no match; null: no answer (slow or no network), worth asking again later.
      */
     @Nullable
     private static String lookup(String query, @Nullable String channelId, @Nullable String name) {
@@ -137,11 +140,14 @@ public final class ChannelAvatars {
                     .build();
             try (Response response = sHttp.newCall(request).execute()) {
                 if (!response.isSuccessful() || response.body() == null) {
+                    android.util.Log.w("ChannelAvatars", "lookup " + query + ": HTTP " + response.code());
                     return null;
                 }
-                return find(new org.json.JSONObject(response.body().string()), channelId, name);
+                String url = find(new org.json.JSONObject(response.body().string()), channelId, name);
+                return url != null ? url : "";
             }
         } catch (Exception e) {
+            android.util.Log.w("ChannelAvatars", "lookup " + query + ": " + e);
             return null;
         }
     }

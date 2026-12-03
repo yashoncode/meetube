@@ -594,11 +594,11 @@ final class ButtonsPreview extends View {
 
     private static int shortsIcon(String key) {
         switch (key) {
-            case "mobile_shorts_like": return R.drawable.ic_watch_thumb_up_outline;
-            case "mobile_shorts_dislike": return R.drawable.ic_watch_thumb_down_outline;
-            case "mobile_shorts_comments": return R.drawable.ic_watch_comment;
+            case "mobile_shorts_like": return R.drawable.ic_meetune_heart;
+            case "mobile_shorts_dislike": return R.drawable.ic_meetune_heart_broken;
+            case "mobile_shorts_comments": return R.drawable.ic_shorts_comment;
             case "mobile_shorts_share": return R.drawable.ic_watch_share;
-            case "mobile_shorts_save": return R.drawable.ic_player_playlist_add;
+            case "mobile_shorts_save": return R.drawable.ic_shorts_save;
             case "mobile_shorts_more": return R.drawable.ic_mobile_more_vert;
             case "mobile_shorts_mute": return R.drawable.ic_player_volume_up;
             case "mobile_shorts_search": return R.drawable.ic_mobile_search;
