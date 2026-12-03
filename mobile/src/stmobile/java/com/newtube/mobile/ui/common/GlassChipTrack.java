@@ -492,6 +492,19 @@ public class GlassChipTrack extends HorizontalScrollView {
         }
     }
 
+    /**
+     * A detach cancels the springs mid-flight (a list re-render detaches the chip row right after a pick),
+     * which froze the pill half-lifted on the old chip. Back on screen it settles and runs on to the pick.
+     */
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        mLift.setValue(0f);
+        mLiftSpring.getSpring().setFinalPosition(0f);
+        glideToSelected(true);
+        recolor();
+    }
+
     @Override
     protected void onDetachedFromWindow() {
         removeCallbacks(mDrop);
