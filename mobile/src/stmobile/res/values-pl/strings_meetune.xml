@@ -243,6 +243,7 @@
     <string name="meetune_info_artist">Wykonawca</string>
     <string name="meetune_info_album">Album</string>
     <string name="meetune_info_length">Czas trwania</string>
+    <string name="meetune_info_audio">Dźwięk</string>
     <string name="meetune_spatial">Dźwięk przestrzenny</string>
     <string name="meetune_spatial_off_summary">Utwory brzmią tak, jak je nagrano</string>
     <string name="meetune_spatial_light">Subtelny</string>
