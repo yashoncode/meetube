@@ -207,6 +207,12 @@ public class MobileChannelUploadsActivity extends MobileActivity
      * a header that just repeats the toolbar, so they keep the compact toolbar button.</p>
      */
     private void applyHeader(Video opener) {
+        // A search result's playlist card carries only its browse id ("VL" + playlist id), so it
+        // opened as a bare list with no header (no search, sort, save): take the id from there.
+        if (opener != null && opener.getPlaylistId() == null && opener.videoId == null
+                && opener.channelId != null && opener.channelId.startsWith("VL")) {
+            opener.playlistId = opener.channelId.substring(2);
+        }
         boolean isPlaylist = opener != null && opener.getPlaylistId() != null;
 
         mHeaderAdapter.setPlaylist(isPlaylist ? opener : null);
@@ -1011,13 +1017,17 @@ public class MobileChannelUploadsActivity extends MobileActivity
             return;
         }
         String key = mLastGroup.getNextPageKey();
-        if (key != null) {
+        // A key asked for already means its page came back with nothing new (continueGroup
+        // completes empty at the playlist's real end, its key left in place): that is the end, not
+        // a failure - an error would have set the footer failed above.
+        if (key != null && !mBulkPageKeys.contains(key)) {
             Video anchor = continuationAnchor();
-            if (anchor == null || !mBulkPageKeys.add(key)) {
+            if (anchor == null) {
                 mLoadMoreFooter.setFailed(true);
                 failPlaylistLoad();
                 return;
             }
+            mBulkPageKeys.add(key);
             // MEETUBE(playlist page): use the presenter's continuation, anchored in server order.
             mPresenter.onScrollEnd(anchor);
             return;
