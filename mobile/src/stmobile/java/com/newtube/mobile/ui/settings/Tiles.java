@@ -129,6 +129,10 @@ public final class Tiles {
     static final int SHEET_MIST = 66;
     /** The seek bar tapped ahead of the dot: a ripple where the finger lands and a buzz either side. */
     static final int FX_SEEK_TAP = 67;
+    // MEETUBE(issue #409): a phone buzzing, one to three waves a side for Light, Medium, Strong.
+    static final int HAPTIC_LIGHT = 68;
+    static final int HAPTIC_MEDIUM = 69;
+    static final int HAPTIC_STRONG = 70;
     // MeeTube's own pictures MeeTune's same switches show.
     public static final int SEARCH_GLOW = FX_SEARCH;
     public static final int TYPING_GLOW = FX_TYPING;
@@ -179,6 +183,32 @@ public final class Tiles {
                 if (row.restart && page instanceof SettingsPageFragment) {
                     ((SettingsPageFragment) page).offerRestart();
                 }
+            });
+            return view;
+        };
+        return row;
+    }
+
+    /** {@code link} (a row opening a page) with a picture in front like the switches', lit while {@code lit}. */
+    static SettingsRow link(@NonNull SettingsRow link, int picture, @NonNull java.util.function.BooleanSupplier lit) {
+        SettingsRow row = link.asCustom();
+        row.custom = (parent, page) -> {
+            View view = android.view.LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_mobile_settings_row, parent, false);
+            ImageView icon = view.findViewById(R.id.settings_row_icon);
+            TextView title = view.findViewById(R.id.settings_row_title);
+            TextView summary = view.findViewById(R.id.settings_row_summary);
+            preview(icon, picture, lit.getAsBoolean());
+            title.setText(row.title);
+            CharSequence text = row.summaryText();
+            summary.setText(text);
+            summary.setVisibility(text != null ? View.VISIBLE : View.GONE);
+            view.findViewById(R.id.settings_row_chevron).setVisibility(View.VISIBLE);
+            view.setContentDescription(row.title + (text != null ? ", " + text : ""));
+            pressScale(view, icon);
+            view.setOnClickListener(v -> {
+                Haptics.click(v);
+                page.onRowClicked(link);
             });
             return view;
         };
@@ -1622,6 +1652,33 @@ public final class Tiles {
                     canvas.drawRoundRect(mRect, h * 0.06f, h * 0.06f, mPaint);
                     mPaint.setShader(null);
                     block(canvas, textRight + w * 0.03f, cy - h * 0.12f, textRight + w * 0.05f, cy + h * 0.12f, mInk); // the caret
+                    break;
+                }
+                case HAPTIC_LIGHT:
+                case HAPTIC_MEDIUM:
+                case HAPTIC_STRONG: {
+                    // A phone, and its buzz in waves either side: more of them, and bolder, the stronger.
+                    int waves = mKind - HAPTIC_LIGHT + 1;
+                    float pw = h * 0.34f;
+                    float ph = h * 0.68f;
+                    mRect.set(cx - pw / 2, cy - ph / 2, cx + pw / 2, cy + ph / 2);
+                    mPaint.setColor(mBlock);
+                    canvas.drawRoundRect(mRect, pw * 0.22f, pw * 0.22f, mPaint);
+                    pill(canvas, cx - pw * 0.18f, cy - ph / 2 + h * 0.05f, cx + pw * 0.18f, cy - ph / 2 + h * 0.08f, mLine);
+                    mPaint.setStyle(Paint.Style.STROKE);
+                    mPaint.setStrokeCap(Paint.Cap.ROUND);
+                    mPaint.setStrokeWidth(h * (0.035f + 0.01f * waves));
+                    mPaint.setColor(ACCENT);
+                    for (int i = 0; i < waves; i++) {
+                        mPaint.setAlpha(255 - i * 70);
+                        float r = pw / 2 + h * (0.1f + 0.11f * i);
+                        mRect.set(cx - r, cy - r, cx + r, cy + r);
+                        canvas.drawArc(mRect, -32, 64, false, mPaint);
+                        canvas.drawArc(mRect, 148, 64, false, mPaint);
+                    }
+                    mPaint.setAlpha(255);
+                    mPaint.setStrokeCap(Paint.Cap.BUTT);
+                    mPaint.setStyle(Paint.Style.FILL);
                     break;
                 }
                 case FX_REFRESH: {

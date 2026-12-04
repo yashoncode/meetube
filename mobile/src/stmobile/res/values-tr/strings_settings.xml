@@ -553,6 +553,10 @@
     <string name="mobile_settings_home_chips_summary">Ana Sayfa’da üst çubuğun altında konu filtrelerini göster</string>
     <string name="mobile_settings_haptics">Dokunsal geri bildirim</string>
     <string name="mobile_settings_haptics_summary">Dokunurken, sürüklerken ve basılı tutarken hafifçe titrer</string>
+    <string name="mobile_settings_haptics_strength">Güç</string>
+    <string name="mobile_settings_haptics_light">Hafif</string>
+    <string name="mobile_settings_haptics_medium">Orta</string>
+    <string name="mobile_settings_haptics_strong">Güçlü</string>
     <string name="mobile_settings_refresh_sound">Yenileme sesi</string>
     <string name="mobile_settings_refresh_sound_summary">Sayfayı yenilemek için aşağı çektiğinizde hafif bir ses çalar</string>
 
