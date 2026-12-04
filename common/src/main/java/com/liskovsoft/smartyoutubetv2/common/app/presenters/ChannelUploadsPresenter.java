@@ -248,7 +248,11 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
                             Log.e(TAG, "continueGroup error: %s", error.getMessage());
                             if (getView() != null) {
                                 getView().showProgressBar(false);
-                                getView().showLoadMoreFailure();
+                                // continueGroup returns null at a playlist's real end (a last key
+                                // that leads nowhere): online, that is the end, not "Couldn't load more".
+                                if (LoadFailure.classify(getContext(), error) != LoadFailure.EMPTY) {
+                                    getView().showLoadMoreFailure();
+                                }
                             }
                         },
                         () -> {
