@@ -175,6 +175,12 @@ public class MobileChannelPostsActivity extends MobileActivity implements MiniPl
         mState = new PageLoadState(findViewById(R.id.mobile_page_load_state), () -> load(true));
         mFooter = new LoadMoreFailureAdapter(() -> load(false));
         mAdapter = new CommunityPostAdapter(this::openLink, this::openComments, this::like);
+        // MEETUBE(glass): the top bar frosts the posts under it; edge to edge, up under the status bar.
+        com.newtube.mobile.ui.common.Glass.blur(findViewById(R.id.mobile_posts_bar), findViewById(R.id.mobile_posts_source));
+        underBars(findViewById(R.id.mobile_posts_bar), GROW, KEEP);
+        underBars(mList, PAD, KEEP);
+        underBars(findViewById(R.id.mobile_posts_comments_area), MARGIN, KEEP);
+        mSwipe.setProgressViewEndTarget(false, Math.round(120 * getResources().getDisplayMetrics().density));
         mComments = new CommentsPanel(this, findViewById(R.id.mobile_comments_panel), new CommentsPanel.Host() {
             @Override public void onCommentTimestamp(long positionMs) { }
             @Override public void onCommentVideoLink(String videoId) {
@@ -363,4 +369,8 @@ public class MobileChannelPostsActivity extends MobileActivity implements MiniPl
 
     @Override public Class<?> getMiniHostViewClass() { return MobileChannelPostsActivity.class; }
     @Override public int getMiniCardBottomOffsetPx() { return 0; }
+    @Override
+    protected boolean drawsUnderStatusBar() {
+        return true; // MEETUBE(edge to edge)
+    }
 }
