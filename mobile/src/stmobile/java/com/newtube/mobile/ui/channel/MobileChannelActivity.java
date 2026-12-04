@@ -98,6 +98,8 @@ public class MobileChannelActivity extends MobileActivity
     private ChannelPresenter mPresenter;
 
     private RecyclerView mGrid;
+    /** MEETUBE(feed autoplay): the centred card plays muted, by Settings > Playback > Autoplay elsewhere. */
+    private com.newtube.mobile.ui.browse.HomePreview mPreview;
     private GridLayoutManager mLayoutManager;
     private VideoCardAdapter mAdapter;
     private TabLayout mTabs;
@@ -748,6 +750,11 @@ public class MobileChannelActivity extends MobileActivity
         mGrid.setLayoutManager(mLayoutManager);
         // Cards first, so grid positions below the footer are card positions.
         mGrid.setAdapter(new ConcatAdapter(mAdapter, mLoadMoreFooter));
+        View mini = findViewById(R.id.mobile_mini_player);
+        mPreview = com.newtube.mobile.ui.browse.HomePreview.attach(mGrid,
+                () -> com.newtube.mobile.ui.browse.HomePreview.feedMode(this),
+                () -> getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+                        && (mini == null || mini.getVisibility() != View.VISIBLE));
         // Next cards' thumbnails decoded before they scroll in (no grey card + fade on a fling).
         com.newtube.mobile.ui.common.FeedThumbnailPreloader.attach(mGrid, mAdapter);
         mGrid.addOnScrollListener(new RecyclerView.OnScrollListener() {
@@ -941,6 +948,9 @@ public class MobileChannelActivity extends MobileActivity
         Section active = mSections.get(mActiveSectionId);
         if (video.belongsToShorts() && active != null && active.shorts) {
             ShortsFilter.queueAround(new ArrayList<>(active.videos), video); // swipe on through the tab
+        }
+        if (mPreview != null) {
+            mPreview.continueInto(video);
         }
         mPresenter.onVideoItemClicked(video);
     }
@@ -1345,6 +1355,9 @@ public class MobileChannelActivity extends MobileActivity
             mMiniPlayer.sync(mAnimateMiniFromPlayer);
             mAnimateMiniFromPlayer = false;
         }
+        if (mPreview != null) {
+            mPreview.schedule();
+        }
     }
 
     @Override
@@ -1380,6 +1393,9 @@ public class MobileChannelActivity extends MobileActivity
         if (mMiniPlayer != null) {
             mMiniPlayer.onHostPause();
         }
+        if (mPreview != null) {
+            mPreview.stop();
+        }
         super.onPause();
 
         if (mPresenter != null) {
@@ -1399,6 +1415,9 @@ public class MobileChannelActivity extends MobileActivity
     protected void onDestroy() {
         MiniPlayerBridge.unregisterMiniHost(this);
         mTornDown = true;
+        if (mPreview != null) {
+            mPreview.release();
+        }
 
         if (mPresenter != null && mPresenter.getView() == this) {
             mPresenter.onViewDestroyed();

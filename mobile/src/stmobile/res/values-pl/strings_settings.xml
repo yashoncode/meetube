@@ -535,6 +535,9 @@
     <string name="mobile_settings_home_autoplay_always_desc">Odtwarza bez dźwięku także na danych komórkowych</string>
     <string name="mobile_settings_home_autoplay_off">Wył.</string>
     <string name="mobile_settings_home_autoplay_off_desc">Strona główna pokazuje tylko miniatury</string>
+    <string name="mobile_settings_feed_autoplay">Autoodtwarzanie w wyszukiwaniu, subskrypcjach i na kanałach</string>
+    <string name="mobile_settings_feed_autoplay_wifi_desc">Film na środku listy odtwarza się bez dźwięku, nie na danych komórkowych</string>
+    <string name="mobile_settings_feed_autoplay_off_desc">Te strony pokazują tylko miniatury</string>
     <string name="mobile_settings_coffee_title">Zaparz jedną dla twórcy ☕</string>
     <string name="mobile_settings_coffee_subtitle">Skąd pijesz?</string>
     <string name="mobile_settings_coffee_india">Indie</string>

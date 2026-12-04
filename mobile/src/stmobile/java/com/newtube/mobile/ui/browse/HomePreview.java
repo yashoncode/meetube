@@ -51,6 +51,15 @@ public final class HomePreview implements HomePreviewPlayer.Callback {
         prefs(context).edit().putInt("home_autoplay", mode).apply();
     }
 
+    /** Search, Subscriptions and channel pages: their own choice, off by default whatever Home's is. */
+    public static int feedMode(Context context) {
+        return prefs(context).getInt("feed_autoplay", OFF);
+    }
+
+    public static void setFeedMode(Context context, int mode) {
+        prefs(context).edit().putInt("feed_autoplay", mode).apply();
+    }
+
     /** Issue #320: a tapped card opens where its preview got to, not at 0:00. */
     public static boolean continues(Context context) {
         return prefs(context).getBoolean("home_preview_continue", true);
@@ -58,6 +67,15 @@ public final class HomePreview implements HomePreviewPlayer.Callback {
 
     public static void setContinues(Context context, boolean on) {
         prefs(context).edit().putBoolean("home_preview_continue", on).apply();
+    }
+
+    /** Issue #320: a tapped card that is previewing opens where its preview got to. */
+    public void continueInto(Video video) {
+        long preview = continueMs(video);
+        if (preview > 0) {
+            video.pendingPosMs = preview; // over its saved spot too: the preview is the newest
+            video.pendingPosResume = true; // its keyframe, as a history resume: an exact seek took seconds
+        }
     }
 
     /** Where {@code video}'s preview is playing now, in ms; 0 when it isn't (or Continue is off). */
@@ -77,6 +95,7 @@ public final class HomePreview implements HomePreviewPlayer.Callback {
     private final Context mContext;
     private final RecyclerView mGrid;
     private final BooleanSupplier mAllowed;
+    private final java.util.function.IntSupplier mMode;
     private final Handler mMain = new Handler(Looper.getMainLooper());
     private final float mDp;
     private final FrameLayout mOverlay;
@@ -119,9 +138,12 @@ public final class HomePreview implements HomePreviewPlayer.Callback {
         }
     };
 
-    HomePreview(@NonNull RecyclerView grid, @NonNull BooleanSupplier allowed) {
+    /** {@code mode}: the screen's setting ({@link #mode} or {@link #feedMode}), read at each pick. */
+    public HomePreview(@NonNull RecyclerView grid, @NonNull java.util.function.IntSupplier mode,
+                       @NonNull BooleanSupplier allowed) {
         mContext = grid.getContext();
         mGrid = grid;
+        mMode = mode;
         mAllowed = allowed;
         mDp = mContext.getResources().getDisplayMetrics().density;
         mMuted = prefs(mContext).getBoolean("home_preview_muted", true);
@@ -224,28 +246,69 @@ public final class HomePreview implements HomePreviewPlayer.Callback {
         });
     }
 
+    /**
+     * The preview on any card list (Search, a channel page): it looks again whenever the list
+     * changes. The screen still calls {@link #schedule} on resume, {@link #stop} on pause and
+     * {@link #release} on destroy.
+     */
+    public static HomePreview attach(@NonNull RecyclerView grid, @NonNull java.util.function.IntSupplier mode,
+                                     @NonNull BooleanSupplier allowed) {
+        HomePreview preview = new HomePreview(grid, mode, allowed);
+        RecyclerView.Adapter<?> adapter = grid.getAdapter();
+        if (adapter != null) {
+            adapter.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
+                @Override
+                public void onChanged() {
+                    preview.onDataChanged();
+                }
+
+                @Override
+                public void onItemRangeChanged(int start, int count) {
+                    preview.onDataChanged();
+                }
+
+                @Override
+                public void onItemRangeInserted(int start, int count) {
+                    preview.onDataChanged();
+                }
+
+                @Override
+                public void onItemRangeRemoved(int start, int count) {
+                    preview.onDataChanged();
+                }
+            });
+        }
+        boolean[] was = {false};
+        grid.getViewTreeObserver().addOnGlobalLayoutListener(() -> { // e.g. the mini player closed: look again
+            boolean now = allowed.getAsBoolean();
+            if (now && !was[0]) preview.schedule();
+            was[0] = now;
+        });
+        return preview;
+    }
+
     /** Looks again for the card to play, once the screen has been still for a moment. */
-    void schedule() {
+    public void schedule() {
         mMain.removeCallbacks(mPick);
         mMain.postDelayed(mPick, SETTLE_MS);
     }
 
     /** The feed changed under us: drop a preview whose card now shows another video, else look again. */
-    void onDataChanged() {
+    public void onDataChanged() {
         if (mHolder != null && (mHolder.video() == null || !mHolder.video().videoId.equals(mPlayer.videoId()))) {
             stop();
         }
         schedule();
     }
 
-    void stop() {
+    public void stop() {
         mMain.removeCallbacks(mPick);
         mMain.removeCallbacks(mTick);
         mPlayer.stop();
         detach();
     }
 
-    void release() {
+    public void release() {
         stop();
         mPlayer.release();
     }
@@ -292,7 +355,7 @@ public final class HomePreview implements HomePreviewPlayer.Callback {
     }
 
     private boolean enabled() {
-        int mode = mode(mContext);
+        int mode = mMode.getAsInt();
         if (mode == OFF || !mAllowed.getAsBoolean()) {
             return false;
         }

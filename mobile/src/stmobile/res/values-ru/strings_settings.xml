@@ -526,6 +526,9 @@
     <string name="mobile_settings_home_autoplay_always_desc">Видео также воспроизводятся без звука через мобильный интернет</string>
     <string name="mobile_settings_home_autoplay_off">Выкл.</string>
     <string name="mobile_settings_home_autoplay_off_desc">На главной отображаются только миниатюры</string>
+    <string name="mobile_settings_feed_autoplay">Автовоспроизведение в поиске, подписках и на каналах</string>
+    <string name="mobile_settings_feed_autoplay_wifi_desc">Видео в центре списка играет без звука, не по мобильной сети</string>
+    <string name="mobile_settings_feed_autoplay_off_desc">На этих страницах только миниатюры</string>
     <string name="mobile_settings_coffee_title">Угостить разработчика кофе ☕</string>
     <string name="mobile_settings_coffee_subtitle">Вы из какой страны?</string>
     <string name="mobile_settings_coffee_india_emoji">🇮🇳</string>

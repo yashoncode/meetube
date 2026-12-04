@@ -118,6 +118,8 @@ public class MobileSearchActivity extends MobileActivity
     private RecyclerView mSuggestions;
     private SearchTagAdapter mTagAdapter;
     private RecyclerView mGrid;
+    /** MEETUBE(feed autoplay): the centred result plays muted, by Settings > Playback > Autoplay elsewhere. */
+    private com.newtube.mobile.ui.browse.HomePreview mPreview;
     private GridLayoutManager mLayoutManager;
     private VideoCardAdapter mAdapter;
     private View mSkeleton;
@@ -507,6 +509,13 @@ public class MobileSearchActivity extends MobileActivity
         mGrid.setItemViewCacheSize(8);
         mGrid.setLayoutManager(mLayoutManager);
         mGrid.setAdapter(mAdapter);
+        View mini = findViewById(R.id.mobile_mini_player);
+        mPreview = com.newtube.mobile.ui.browse.HomePreview.attach(mGrid,
+                () -> com.newtube.mobile.ui.browse.HomePreview.feedMode(this),
+                () -> getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+                        && mGrid.getVisibility() == View.VISIBLE
+                        && (mSuggestions == null || mSuggestions.getVisibility() != View.VISIBLE)
+                        && (mini == null || mini.getVisibility() != View.VISIBLE));
         // Next cards' thumbnails decoded before they scroll in (no grey card + fade on a fling).
         com.newtube.mobile.ui.common.FeedThumbnailPreloader.attach(mGrid, mAdapter);
         mGrid.addOnScrollListener(new RecyclerView.OnScrollListener() {
@@ -722,6 +731,9 @@ public class MobileSearchActivity extends MobileActivity
         if (video.belongsToShorts()) {
             queueShorts(video);
         }
+        if (mPreview != null) {
+            mPreview.continueInto(video);
+        }
         mPresenter.onVideoItemClicked(video);
     }
 
@@ -916,6 +928,9 @@ public class MobileSearchActivity extends MobileActivity
         if (mMiniPlayer != null) {
             mMiniPlayer.sync(false);
         }
+        if (mPreview != null) {
+            mPreview.schedule();
+        }
     }
 
     private void addToPlaylist(Video video) {
@@ -942,6 +957,9 @@ public class MobileSearchActivity extends MobileActivity
         if (mMiniPlayer != null) {
             mMiniPlayer.onHostPause();
         }
+        if (mPreview != null) {
+            mPreview.stop();
+        }
         super.onPause();
 
         if (mPresenter != null) {
@@ -961,6 +979,9 @@ public class MobileSearchActivity extends MobileActivity
     protected void onDestroy() {
         MiniPlayerBridge.unregisterMiniHost(this);
         mTornDown = true; // NEWTUBE(shorts): the teardown's spinner-off must not page on
+        if (mPreview != null) {
+            mPreview.release();
+        }
 
         if (mPresenter != null && mPresenter.getView() == this) {
             mPresenter.onViewDestroyed();
