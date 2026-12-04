@@ -622,4 +622,6 @@
     <string name="mobile_settings_widget_glass">Transparência do widget</string>
     <string name="mobile_settings_shorts_nav">Barra de navegação nos Shorts</string>
     <string name="mobile_settings_shorts_nav_summary">Mantém a barra de navegação abaixo do short. Desativada, os Shorts ocupam a tela inteira e a barra se esconde</string>
+    <string name="mobile_settings_shake_report">Agitar para relatar um erro</string>
+    <string name="mobile_settings_shake_report_summary">Agite o celular em qualquer tela para enviar o registro de diagnóstico</string>
 </resources>

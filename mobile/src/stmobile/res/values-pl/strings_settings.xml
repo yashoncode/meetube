@@ -786,4 +786,6 @@
     <string name="mobile_settings_gemini_key_unset">Brak klucza. Jest potrzebny do korzystania z funkcji „Zapytaj o ten film”</string>
     <string name="mobile_settings_gemini_key_save">Zapisz</string>
     <string name="mobile_settings_gemini_key_clear">Usuń</string>
+    <string name="mobile_settings_shake_report">Potrząśnij, aby zgłosić błąd</string>
+    <string name="mobile_settings_shake_report_summary">Potrząśnij telefonem na dowolnym ekranie, aby wysłać dziennik diagnostyczny</string>
 </resources>

@@ -177,6 +177,13 @@ public final class SheetGlass {
      * keeps the Material background's insets (where the card sits) but paints nothing, and the
      * card itself (parentPanel) takes the blurred page, rounded like the Material shape (28dp).
      */
+    private static final java.util.Map<Dialog, Boolean> sAlwaysGlass = new java.util.WeakHashMap<>();
+
+    /** This alert stays frosted whatever the Sheet style (the shake report's bug button). */
+    public static void alwaysGlass(@NonNull Dialog dialog) {
+        sAlwaysGlass.put(dialog, true);
+    }
+
     static void frostAlert(@NonNull Dialog dialog) {
         Window window = dialog.getWindow();
         View panel = dialog.findViewById(androidx.appcompat.R.id.parentPanel);
@@ -200,7 +207,8 @@ public final class SheetGlass {
                 outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), corner);
             }
         });
-        panel.post(() -> frost(panel, activity.getWindow(), panel, corner, false, 0));
+        int tint = sAlwaysGlass.containsKey(dialog) ? ContextCompat.getColor(panel.getContext(), R.color.meetube_sheet_glass) : 0;
+        panel.post(() -> frost(panel, activity.getWindow(), panel, corner, false, tint));
     }
 
     /**
