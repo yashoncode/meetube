@@ -402,6 +402,8 @@ public class MobileBrowseActivity extends MobileActivity
         // mini card; ordinary navigation still uses BrowseWindowAnimation's quick fade.
 
         setContentView(R.layout.activity_mobile_browse);
+        underBars(findViewById(R.id.mobile_top_glass), PAD, KEEP); // MEETUBE(edge to edge): the pills sit below the status bar
+        underBars(findViewById(R.id.mobile_you_top_fade), GROW, KEEP);
         com.newtube.mobile.ui.common.LaunchSplash.play(this);
         MediaServiceManager.instance().addAccountListener(mAccountListener);
 
@@ -5820,5 +5822,9 @@ public class MobileBrowseActivity extends MobileActivity
             setSkeletonVisible(false);
             mContentSwipe.setRefreshing(false);
         });
+    }
+    @Override
+    protected boolean drawsUnderStatusBar() {
+        return true; // MEETUBE(edge to edge)
     }
 }

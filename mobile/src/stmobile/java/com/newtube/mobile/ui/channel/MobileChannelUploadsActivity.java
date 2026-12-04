@@ -147,6 +147,10 @@ public class MobileChannelUploadsActivity extends MobileActivity
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_mobile_channel_uploads);
+        // MEETUBE(edge to edge): the top bar's frost runs up under the status bar, the list under the gesture bar.
+        underBars(findViewById(R.id.mobile_channel_uploads_bar), GROW, KEEP);
+        underBars(findViewById(R.id.mobile_channel_uploads_grid), PAD, PAD);
+        underBars(findViewById(R.id.mobile_mini_player), KEEP, MARGIN);
 
         registerBackHandler(this::handleBack);
 
@@ -1353,5 +1357,14 @@ public class MobileChannelUploadsActivity extends MobileActivity
             mLoadMoreFooter.setFailed(true);
             failPlaylistLoad();
         });
+    }
+    @Override
+    protected boolean drawsUnderStatusBar() {
+        return true; // MEETUBE(edge to edge)
+    }
+
+    @Override
+    protected boolean shouldInsetContentForNavigationBar() {
+        return false; // MEETUBE(edge to edge): the list scrolls under the gesture bar
     }
 }

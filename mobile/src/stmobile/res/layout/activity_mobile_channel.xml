@@ -27,6 +27,7 @@
          bar and the tabs: -104dp = bar 56dp + tabs 48dp, given back as the grids' top padding, so
          the first card still starts right under the tabs. -->
     <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:id="@+id/mobile_channel_page"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
