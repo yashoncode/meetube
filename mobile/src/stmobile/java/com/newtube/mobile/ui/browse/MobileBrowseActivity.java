@@ -278,6 +278,16 @@ public class MobileBrowseActivity extends MobileActivity
     /** MEETUBE(issue #215): the History row is to land at its start once this visit's lists are in. */
     private boolean mYouHistoryToStart;
     @Nullable private List<Video> mSubsChannels;
+    /** MEETUBE(subs shorts): the subscribed channels' latest Shorts, from RSS; see loadRssShorts. */
+    @Nullable private List<Video> mRssShorts;
+    private long mRssShortsAt = -10 * 60_000;
+    /**
+     * MEETUBE(subs shorts): the tiles and rows already shown, by video id. Every page load rebuilds
+     * the list, and fresh copies made the adapter rebind (and fade in) every visible tile.
+     */
+    private final java.util.Map<String, Video> mShortTiles = new java.util.HashMap<>();
+    private final java.util.Map<String, Video> mShortRows = new java.util.HashMap<>();
+    @Nullable private io.reactivex.rxjava3.disposables.Disposable mRssShortsAction;
     // MEETUBE(issue #87): Video holds its group weakly; keep the strip's menu context alive.
     @Nullable private VideoGroup mSubsChannelsGroup;
     @Nullable private VideoGroup mSubsMenuGroup;
@@ -646,6 +656,9 @@ public class MobileBrowseActivity extends MobileActivity
             // New subscriptions show up in the strip too: asked again, the channels shown staying
             // until it answers (issue #384: dropping them crashed with a channel picked).
             com.liskovsoft.sharedutils.rx.RxHelper.disposeActions(mSubsChannelsAction);
+            mRssShortsAt = -10 * 60_000; // the channels' answer asks RSS again for new Shorts
+            mShortTiles.clear();
+            mShortRows.clear();
             loadSubsChannels();
         }
         if (isHomeChip(mCurrentSectionId) && mHomeChip == null) {
@@ -3456,26 +3469,126 @@ public class MobileBrowseActivity extends MobileActivity
     private List<Video> segmented(List<Video> videos) {
         List<Video> shown = new ArrayList<>(videos.size());
         int filter = mSegment != null && isSegmentSection() ? mSegment.filter() : ShortsSegment.ALL;
+        boolean allSubs = isAllSubs();
+        if (filter == ShortsSegment.SHORTS) {
+            // MEETUBE(subs shorts): Shorts alone are tall tiles, three to a row (a shelf opens out
+            // into them), not wide cards cropping a portrait video.
+            List<Video> all = shortTiles(videos, allSubs);
+            for (int i = 0; i < all.size(); i += 3) {
+                Video row = shortsRow("grid:", all.get(i), all.subList(i, Math.min(all.size(), i + 3)));
+                row.shelfOfThree = true;
+                row.shelfGridRow = true;
+                shown.add(row);
+            }
+            return shown;
+        }
+        boolean shelved = false;
         for (Video video : videos) {
-            if (filter == ShortsSegment.SHORTS && video != null && video.shortsShelf != null && video.shelfOfThree) {
-                // MEETUBE(downloads): Shorts alone: the shelf opens out into rows of three, a grid.
-                List<Video> shorts = video.shortsShelf;
-                for (int i = 0; i < shorts.size(); i += 3) {
-                    Video row = shorts.get(i).copy();
-                    row.isShorts = true;
-                    row.shortsShelf = new ArrayList<>(shorts.subList(i, Math.min(shorts.size(), i + 3)));
-                    row.shelfOfThree = true;
-                    row.shelfGridRow = true;
-                    shown.add(row);
+            boolean isShort = video != null && video.hasVideo() && ShortsFilter.isShort(video);
+            if (allSubs && filter == ShortsSegment.ALL && isShort) {
+                // MEETUBE(subs shorts): on All the Shorts are one row of tall tiles, at the first one's place.
+                if (!shelved) {
+                    shelved = true;
+                    shown.add(shortsRow("shelf:", video, shortTiles(videos, true)));
                 }
                 continue;
             }
-            boolean isShort = video != null && video.hasVideo() && ShortsFilter.isShort(video);
             if (filter == ShortsSegment.ALL || (filter == ShortsSegment.SHORTS) == isShort) {
                 shown.add(video);
             }
         }
         return shown;
+    }
+
+    /** Subscriptions itself: no channel picked from the strip. */
+    private boolean isAllSubs() {
+        return mCurrentSectionId == MediaGroup.TYPE_SUBSCRIPTIONS && mSubsChannel == null && mHomeChip == null
+                && !mYouShowing;
+    }
+
+    /**
+     * MEETUBE(subs shorts): every Short in {@code videos} (a shelf's too) as tile copies - the
+     * feed's own cards stay as they are. With {@code withRss}, the channels' RSS Shorts come
+     * first (newest first) and the feed's join after, once per video.
+     */
+    private List<Video> shortTiles(List<Video> videos, boolean withRss) {
+        List<Video> shorts = new ArrayList<>();
+        if (withRss && mRssShorts != null) {
+            shorts.addAll(mRssShorts);
+        }
+        for (Video video : videos) {
+            if (video != null && video.shortsShelf != null) {
+                shorts.addAll(video.shortsShelf);
+            } else if (video != null && video.hasVideo() && ShortsFilter.isShort(video)) {
+                shorts.add(video);
+            }
+        }
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        List<Video> tiles = new ArrayList<>(shorts.size());
+        for (Video item : shorts) {
+            if (item.videoId != null && !seen.add(item.videoId)) {
+                continue; // equals() compares the source item too: the same Short from RSS and the feed differ
+            }
+            Video tile = item.videoId != null ? mShortTiles.get(item.videoId) : null;
+            if (tile == null) {
+                tile = item.copy();
+                tile.isShorts = true;
+                tile.markShorts(); // plays in the Shorts player, drawn as a tile
+                if (item.videoId != null) {
+                    mShortTiles.put(item.videoId, tile);
+                }
+            }
+            tiles.add(tile);
+        }
+        return tiles;
+    }
+
+    /** A row of Shorts tiles, the one already shown while it holds the same tiles (no rebind). */
+    private Video shortsRow(String kind, Video first, List<Video> tiles) {
+        String key = kind + first.videoId;
+        Video row = mShortRows.get(key);
+        if (row == null || !tiles.equals(row.shortsShelf)) {
+            row = first.copy(); // equal to its first short: a reload finds the same card
+            row.setGroup(null); // titled "Shorts", not the feed's name
+            row.isShorts = true;
+            row.shortsShelf = new ArrayList<>(tiles);
+            mShortRows.put(key, row);
+        }
+        return row;
+    }
+
+    /**
+     * MEETUBE(subs shorts): the TV feed brings one shelf of 30 Shorts and no later page has any,
+     * so the subscribed channels' RSS feeds (each one's last 15 uploads) fill the rest. Asked at
+     * most every 5 minutes.
+     * ponytail: RssService reads the first 100 channels; more need paging the channel list.
+     */
+    private void loadRssShorts() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (mSubsChannels == null || mSubsChannels.isEmpty() || now - mRssShortsAt < 5 * 60_000
+                || com.liskovsoft.sharedutils.rx.RxHelper.isAnyActionRunning(mRssShortsAction)) {
+            return;
+        }
+        List<String> ids = new ArrayList<>();
+        for (Video channel : mSubsChannels) {
+            if (channel.channelId != null) {
+                ids.add(channel.channelId);
+            }
+        }
+        if (ids.isEmpty()) {
+            return;
+        }
+        mRssShortsAt = now;
+        mRssShortsAction = com.liskovsoft.sharedutils.rx.RxHelper.execute(
+                com.liskovsoft.youtubeapi.service.YouTubeServiceManager.instance().getContentService()
+                        .getRssShortsObserve(ids.toArray(new String[0])),
+                group -> runOnUiThread(() -> {
+                    mRssShorts = VideoGroup.from(group).getVideos();
+                    if (isAllSubs() && !isDestroyed()) {
+                        submitGrid();
+                    }
+                }),
+                error -> android.util.Log.w("MobileBrowse", "Subscriptions RSS Shorts: " + error));
     }
 
     private static boolean isHomeChip(int sectionId) {
@@ -3744,6 +3857,9 @@ public class MobileBrowseActivity extends MobileActivity
                     }
                     if (mCurrentSectionId == MediaGroup.TYPE_SUBSCRIPTIONS) {
                         updateStrip();
+                        if (isAllSubs()) {
+                            loadRssShorts();
+                        }
                     }
                 }),
                 error -> android.util.Log.w("MobileBrowse", "Subscribed channels: " + error));
@@ -4796,7 +4912,7 @@ public class MobileBrowseActivity extends MobileActivity
         mPreview.release();
         mNavHandler.removeCallbacks(mNavRebuild);
         mNavHandler.removeCallbacks(mRunwayCheck);
-        com.liskovsoft.sharedutils.rx.RxHelper.disposeActions(mSubsAction, mSubsChannelsAction, mYouHistoryAction,
+        com.liskovsoft.sharedutils.rx.RxHelper.disposeActions(mSubsAction, mSubsChannelsAction, mRssShortsAction, mYouHistoryAction,
                 mHomeChipsAction, mSubsMenuAction);
         cancelFeedSwap(); // NEWTUBE(feed-swap)
         mContentGrid.removeCallbacks(mRestoreItemAnimator);
@@ -5337,11 +5453,18 @@ public class MobileBrowseActivity extends MobileActivity
 
     private void submitGrid() {
         markLiveChannels();
+        if (isAllSubs()) {
+            loadRssShorts();
+        }
         List<Video> list = segmented(mCurrentVideos);
         // MEETUBE(issue #309): Shorts on Subscriptions hid every loaded card, and with nothing to
         // scroll nothing asked for the next page. Page on until the filter has a screen's worth.
         int loaded = mCurrentVideos.size();
-        if (list.size() < 12 && list.size() < loaded && loaded != mSegmentPagedAt && loaded < 400
+        int cards = 0; // a row of Shorts tiles is three cards
+        for (Video video : list) {
+            cards += video.shelfGridRow && video.shortsShelf != null ? video.shortsShelf.size() : 1;
+        }
+        if (cards < 12 && cards < loaded && loaded != mSegmentPagedAt && loaded < 400
                 && mPresenter != null) {
             mSegmentPagedAt = loaded;
             if (mSubsChannel != null) {

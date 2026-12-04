@@ -194,7 +194,7 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
                     mClickListener, mLongClickListener);
         }
         if (viewType == VIEW_TYPE_SHORTS_SHELF) {
-            return new ShortsShelfHolder(parent.getContext(), mClickListener, mLongClickListener);
+            return new ShortsShelfHolder(parent.getContext(), mClickListener, mLongClickListener, shelfTilePool());
         }
         VideoViewHolder holder = new VideoViewHolder(inflater.inflate(viewType == VIEW_TYPE_VIDEO_ROW
                 ? R.layout.item_video_row : R.layout.item_video_card, parent, false), mClickListener);
@@ -229,6 +229,21 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
         }
     }
 
+    @Nullable private RecyclerView.RecycledViewPool mShelfTilePool;
+
+    /**
+     * MEETUBE(subs shorts): one pool for every shelf's tiles. A grid of Shorts is a row of three
+     * per shelf, each its own RecyclerView: with a pool each, every row scrolled in inflated three
+     * new tiles on the UI thread (61 ms frames on a cold scroll).
+     */
+    private RecyclerView.RecycledViewPool shelfTilePool() {
+        if (mShelfTilePool == null) {
+            mShelfTilePool = new RecyclerView.RecycledViewPool();
+            mShelfTilePool.setMaxRecycledViews(VIEW_TYPE_VIDEO, 15); // a screenful of rows of three
+        }
+        return mShelfTilePool;
+    }
+
     /** MEETUBE(issue #43): the shelf's title over a sideways strip of Shorts tiles. */
     static class ShortsShelfHolder extends RecyclerView.ViewHolder {
         private final TextView mTitle;
@@ -237,7 +252,7 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
         private final int mEdge;
 
         ShortsShelfHolder(Context context, OnVideoClickListener clickListener,
-                @Nullable OnVideoLongClickListener longClickListener) {
+                @Nullable OnVideoLongClickListener longClickListener, RecyclerView.RecycledViewPool pool) {
             super(new android.widget.LinearLayout(context));
             float density = context.getResources().getDisplayMetrics().density;
             android.widget.LinearLayout root = (android.widget.LinearLayout) itemView;
@@ -281,6 +296,9 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             strip.setLayoutManager(new androidx.recyclerview.widget.LinearLayoutManager(context, RecyclerView.HORIZONTAL, false));
             strip.setNestedScrollingEnabled(false);
             strip.setClipToPadding(false);
+            // A row scrolled away hands its tiles back to the shared pool for the next row.
+            ((androidx.recyclerview.widget.LinearLayoutManager) strip.getLayoutManager()).setRecycleChildrenOnDetach(true);
+            strip.setRecycledViewPool(pool);
             int edge = Math.round(13 * density); // + a card's 3dp margin: in line with the title
             mEdge = edge;
             strip.setPadding(edge, 0, edge, 0);
@@ -293,9 +311,14 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             Context context = itemView.getContext();
             float density = context.getResources().getDisplayMetrics().density;
             // MEETUBE(downloads): three to a row, edge to edge; Home's keep their fixed width.
-            int row = itemView.getParent() instanceof View && ((View) itemView.getParent()).getWidth() > 0
-                    ? ((View) itemView.getParent()).getWidth() : context.getResources().getDisplayMetrics().widthPixels;
-            mTileWidth[0] = shelf.shelfOfThree ? (row - 2 * mEdge) / 3 : Math.round(SHELF_TILE_WIDTH_DP * density);
+            View parent = itemView.getParent() instanceof View ? (View) itemView.getParent() : null;
+            int row = parent != null && parent.getWidth() > 0
+                    ? parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight()
+                    : context.getResources().getDisplayMetrics().widthPixels;
+            // Each card keeps a 3dp margin on both sides: without them three overflowed the row,
+            // which then scrolled, flush left with the third tile clipped.
+            mTileWidth[0] = shelf.shelfOfThree ? (row - 2 * mEdge - 6 * Math.round(3 * density)) / 3
+                    : Math.round(SHELF_TILE_WIDTH_DP * density);
             mTitle.setVisibility(shelf.shelfGridRow ? View.GONE : View.VISIBLE);
             itemView.setPadding(0, shelf.shelfGridRow ? 0 : Math.round(8 * density), 0,
                     Math.round((shelf.shelfGridRow ? 4 : 16) * density));
