@@ -1,6 +1,5 @@
 package com.newtube.mobile.ui.common;
 
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
@@ -9,8 +8,6 @@ import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffXfermode;
 import android.graphics.Shader;
-import android.os.Build;
-import android.provider.Settings;
 import android.util.AttributeSet;
 import android.view.View;
 import android.view.animation.AnimationUtils;
@@ -106,11 +103,7 @@ public class ShimmerLinearLayout extends LinearLayout {
     }
 
     private boolean animationsEnabled() {
-        if (Build.VERSION.SDK_INT >= 26) {
-            return ValueAnimator.areAnimatorsEnabled();
-        }
-        return Settings.Global.getFloat(getContext().getContentResolver(),
-                Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f;
+        return BatterySaver.animationsEnabled(getContext());
     }
 
     private void ensureShader(int windowWidth) {

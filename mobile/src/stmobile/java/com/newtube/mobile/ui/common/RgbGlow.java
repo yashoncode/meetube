@@ -111,7 +111,7 @@ public final class RgbGlow extends View {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        if (!ValueAnimator.areAnimatorsEnabled()) {
+        if (!BatterySaver.animationsEnabled(getContext())) {
             return;
         }
         mCycle = ValueAnimator.ofFloat(0f, 360f);

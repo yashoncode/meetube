@@ -46,7 +46,6 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 import java.util.function.LongConsumer;
@@ -543,7 +542,11 @@ public final class AskSheet {
         File file = file(context, videoId);
         if (file.isFile()) {
             try {
-                JSONObject saved = new JSONObject(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
+                byte[] bytes = new byte[(int) file.length()]; // #419: java.nio.file is Android 8+
+                try (java.io.DataInputStream in = new java.io.DataInputStream(new java.io.FileInputStream(file))) {
+                    in.readFully(bytes);
+                }
+                JSONObject saved = new JSONObject(new String(bytes, StandardCharsets.UTF_8));
                 JSONArray turns = saved.getJSONArray("turns");
                 JSONArray shown = saved.getJSONArray("shown");
                 for (int i = 0; i < turns.length(); i++) {
@@ -566,7 +569,9 @@ public final class AskSheet {
             //noinspection ResultOfMethodCallIgnored
             file.getParentFile().mkdirs();
             JSONObject saved = new JSONObject().put("turns", session.turns).put("shown", session.shown);
-            Files.write(file.toPath(), saved.toString().getBytes(StandardCharsets.UTF_8));
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(file)) {
+                out.write(saved.toString().getBytes(StandardCharsets.UTF_8));
+            }
         } catch (Exception e) {
             android.util.Log.w("AskSheet", "save failed: " + e);
         }

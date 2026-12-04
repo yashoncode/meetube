@@ -1,6 +1,5 @@
 package com.newtube.mobile.ui.common;
 
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -55,7 +54,7 @@ public final class VolumeFace extends View {
         mInk = ContextCompat.getColor(context, R.color.mobile_color_on_surface);
         TypedValue accent = new TypedValue();
         mAccent = context.getTheme().resolveAttribute(R.attr.meetubeAccent, accent, true) ? accent.data : mInk;
-        mMotion = ValueAnimator.areAnimatorsEnabled() && !NavLens.lowEnd(context);
+        mMotion = BatterySaver.animationsEnabled(context) && !NavLens.lowEnd(context);
         mPaint.setStrokeCap(Paint.Cap.ROUND);
         mRound = new android.graphics.CornerPathEffect(1.6f * mDp);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); // the slider speaks the level
