@@ -223,7 +223,7 @@ public abstract class MobileActivity extends MotherActivity {
             if (shouldInsetContentForSystemBars()) {
                 Insets insets = contentInsets(windowInsets);
                 boolean under = !shouldInsetContentForNavigationBar();
-                view.setPadding(insets.left, insets.top, insets.right, under ? 0 : insets.bottom);
+                view.setPadding(insets.left, drawsUnderStatusBar() ? 0 : insets.top, insets.right, under ? 0 : insets.bottom);
                 if (under) {
                     onDrawUnderNavigationBar(insets.bottom);
                 }
@@ -238,6 +238,67 @@ public abstract class MobileActivity extends MotherActivity {
     /** The bars and cutout the content keeps clear of. */
     protected Insets contentInsets(WindowInsetsCompat windowInsets) {
         return windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+    }
+
+    /**
+     * MEETUBE(edge to edge): the page runs up under the status bar; the screen moves its top bar
+     * and lists down itself ({@link #underBars}).
+     */
+    protected boolean drawsUnderStatusBar() {
+        return false;
+    }
+
+    protected static final int KEEP = 0;
+    /** The bar's height added to the view's padding on that side. */
+    protected static final int PAD = 1;
+    /** The bar's height added to the view's margin on that side. */
+    protected static final int MARGIN = 2;
+    /** A top bar whose frost runs up through the status bar: its height grows, its children move down. */
+    protected static final int GROW = 3;
+
+    /**
+     * MEETUBE(edge to edge): {@code view} keeps clear of the status bar ({@code top}) and the
+     * gesture bar ({@code bottom}) on a screen that runs under them, each side by KEEP, PAD,
+     * MARGIN or GROW (top only).
+     */
+    protected static void underBars(@androidx.annotation.Nullable View view, int top, int bottom) {
+        if (view == null) {
+            return;
+        }
+        android.view.ViewGroup.LayoutParams params = view.getLayoutParams();
+        // A list inside a SwipeRefreshLayout has no margins: PAD only there.
+        android.view.ViewGroup.MarginLayoutParams lp = params instanceof android.view.ViewGroup.MarginLayoutParams
+                ? (android.view.ViewGroup.MarginLayoutParams) params : new android.view.ViewGroup.MarginLayoutParams(params);
+        int[] base = {view.getPaddingTop(), lp.topMargin, lp.height, view.getPaddingBottom(), lp.bottomMargin};
+        ViewCompat.setOnApplyWindowInsetsListener(view, (v, windowInsets) -> {
+            int status = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()).top;
+            int nav = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+            v.setPadding(v.getPaddingLeft(), top == PAD ? base[0] + status : v.getPaddingTop(),
+                    v.getPaddingRight(), bottom == PAD ? base[3] + nav : v.getPaddingBottom());
+            if (top == MARGIN) {
+                lp.topMargin = base[1] + status;
+            }
+            if (bottom == MARGIN) {
+                lp.bottomMargin = base[4] + nav;
+            }
+            if (top == GROW) {
+                lp.height = base[2] + status;
+                if (v instanceof android.view.ViewGroup) {
+                    android.view.ViewGroup group = (android.view.ViewGroup) v;
+                    for (int i = 0; i < group.getChildCount(); i++) {
+                        android.view.ViewGroup.MarginLayoutParams child =
+                                (android.view.ViewGroup.MarginLayoutParams) group.getChildAt(i).getLayoutParams();
+                        child.topMargin = status;
+                        group.getChildAt(i).setLayoutParams(child);
+                    }
+                }
+            }
+            if (lp == params) {
+                v.setLayoutParams(lp);
+            }
+            return windowInsets;
+        });
+        ViewCompat.requestApplyInsets(view);
     }
 
     /** Override for a screen that intentionally draws behind hidden system bars. */

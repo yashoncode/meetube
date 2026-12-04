@@ -159,6 +159,10 @@ public class MobileChannelActivity extends MobileActivity
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_mobile_channel);
+        // MEETUBE(edge to edge): the top bar's frost runs up under the status bar.
+        underBars(findViewById(R.id.mobile_channel_bar), GROW, KEEP);
+        underBars(findViewById(R.id.mobile_channel_tabs_bar), MARGIN, KEEP);
+        underBars(findViewById(R.id.mobile_channel_page), PAD, KEEP);
 
         registerBackHandler(this::handleBack);
 
@@ -1690,5 +1694,9 @@ public class MobileChannelActivity extends MobileActivity
             mLoadMoreFailedSectionId = mPagingSectionId != -1 ? mPagingSectionId : mActiveSectionId;
             syncLoadMoreFooter();
         });
+    }
+    @Override
+    protected boolean drawsUnderStatusBar() {
+        return true; // MEETUBE(edge to edge)
     }
 }
