@@ -38,6 +38,7 @@ import com.newtube.mobile.ui.playback.MobileMiniPlayerController;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -98,8 +99,58 @@ public class MobileChannelPostsActivity extends MobileActivity implements MiniPl
     }
 
     public static void open(Context context, String channelId, @Nullable String name) {
+        open(context, channelId, name, null);
+    }
+
+    /** MEETUBE(notifications): with {@code postId}, the page scrolls to that post and lights it up once. */
+    public static void open(Context context, String channelId, @Nullable String name, @Nullable String postId) {
         context.startActivity(new Intent(context, MobileChannelPostsActivity.class)
-                .putExtra(CHANNEL_ID, channelId).putExtra(CHANNEL_NAME, name));
+                .putExtra(CHANNEL_ID, channelId).putExtra(CHANNEL_NAME, name).putExtra(POST_ID, postId));
+    }
+
+    private static final String POST_ID = "post_id";
+    /** The post a notification asked for, until it is on screen (or 10 pages went by without it). */
+    @Nullable
+    private String mTargetPost;
+    private int mTargetPages;
+
+    private void showTarget(List<CommunityPost> posts) {
+        if (mTargetPost == null) return;
+        for (int i = 0; i < posts.size(); i++) {
+            if (mTargetPost.equals(posts.get(i).id)) {
+                mTargetPost = null;
+                int at = i;
+                mLayout.scrollToPositionWithOffset(at, 0);
+                mList.post(() -> {
+                    RecyclerView.ViewHolder holder = mList.findViewHolderForAdapterPosition(at);
+                    if (holder != null) flash(holder.itemView);
+                });
+                return;
+            }
+        }
+        if (mNext != null && ++mTargetPages <= 10) {
+            load(false); // an older post: keep paging until it turns up
+        } else {
+            mTargetPost = null;
+        }
+    }
+
+    /** A soft accent wash over the post that fades out, so the eye lands on it. */
+    private static void flash(View card) {
+        android.graphics.drawable.Drawable before = card.getForeground();
+        android.graphics.drawable.ColorDrawable wash = new android.graphics.drawable.ColorDrawable(
+                com.google.android.material.color.MaterialColors.getColor(card, androidx.appcompat.R.attr.colorPrimary));
+        card.setForeground(wash);
+        android.animation.ObjectAnimator fade = android.animation.ObjectAnimator.ofInt(wash, "alpha", 70, 0);
+        fade.setStartDelay(250);
+        fade.setDuration(1400);
+        fade.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                card.setForeground(before);
+            }
+        });
+        fade.start();
     }
 
     @Override
@@ -112,6 +163,7 @@ public class MobileChannelPostsActivity extends MobileActivity implements MiniPl
                 com.newtube.mobile.ui.browse.MobileBrowseActivity.class);
         registerBackHandler(this::finish);
         mChannelId = getIntent().getStringExtra(CHANNEL_ID);
+        mTargetPost = getIntent().getStringExtra(POST_ID);
         String name = getIntent().getStringExtra(CHANNEL_NAME);
         ((TextView) findViewById(R.id.mobile_posts_title)).setText(getString(R.string.mobile_posts_title,
                 name != null ? name : getString(R.string.header_channels)));
@@ -207,6 +259,7 @@ public class MobileChannelPostsActivity extends MobileActivity implements MiniPl
             if (generation != mGeneration || isDestroyed()) return;
             mLoading = false;
             if (posts.isEmpty() && mNext == null) showState(LoadFailure.EMPTY);
+            showTarget(posts);
             mList.post(this::maybeLoadMore);
         });
     }
