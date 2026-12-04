@@ -456,4 +456,7 @@
     <string name="meetune_discover_next">Next song</string>
     <string name="meetune_discover_open">Open in player</string>
     <string name="meetune_discover_swipe_hint">Swipe up for the next song</string>
+    <string name="meetune_library_podcasts">Podcasts</string>
+    <string name="meetune_liked_summary">Every song you liked</string>
+    <string name="meetune_liked_named">A playlist, not your likes</string>
 </resources>

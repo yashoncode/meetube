@@ -82,13 +82,15 @@ final class CoverGlow extends RecyclerView.ItemDecoration {
 
     private void glow(Canvas canvas, RecyclerView list, ImageView art) {
         Drawable cover = art.getDrawable();
-        if (cover == null || cover.getIntrinsicWidth() <= 0) return;
-        Integer accent = ACCENTS.get(cover);
+        boolean icon = cover instanceof MeeTuneGlyphCard; // an icon card (New playlist): no art, a soft white glow, a shadow in light
+        if (cover == null || (!icon && cover.getIntrinsicWidth() <= 0)) return;
+        Integer accent = icon ? Integer.valueOf(com.newtube.mobile.ui.common.ThemeMode.isLight(art.getContext()) ? 0xFF000000 : 0xFFF2F2F2)
+                : ACCENTS.get(cover);
         if (accent == null) {
             accent = MeeTunePlayerSkin.accent(cover);
             ACCENTS.put(cover, accent);
         }
-        boolean grey = accent == 0xFFF2F2F2; // black and white or grey: a softer white glow
+        boolean grey = icon || accent == 0xFFF2F2F2; // black and white or grey: a softer white glow
         View frame = art.getParent() instanceof MaterialCardView ? (View) art.getParent() : art;
         if (frame.getVisibility() != View.VISIBLE) return;
         mRect.set(0, 0, frame.getWidth(), frame.getHeight());

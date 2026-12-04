@@ -70,6 +70,8 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
     static final int GRID = 4;
     /** A shelf YouTube sent one card for (Listen together, often): that card across the row, not a lone tile. */
     static final int WIDE = 6;
+    /** The Library's Downloads, History, Cached songs and Phone music: small icon tiles, two a row. */
+    static final int SHORTCUTS = 7;
 
     static final class Row {
         final int type;
@@ -432,9 +434,12 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 break;
             default:
                 RecyclerView list = (RecyclerView) view;
-                boolean grid = row.style == GRID;
-                if (grid != list.getLayoutManager() instanceof androidx.recyclerview.widget.GridLayoutManager) {
-                    list.setLayoutManager(grid ? new androidx.recyclerview.widget.GridLayoutManager(view.getContext(), 3)
+                boolean grid = row.style == GRID || row.style == SHORTCUTS;
+                int span = row.style == SHORTCUTS ? 2 : 3;
+                RecyclerView.LayoutManager now = list.getLayoutManager();
+                boolean gridNow = now instanceof androidx.recyclerview.widget.GridLayoutManager;
+                if (grid != gridNow || (grid && ((androidx.recyclerview.widget.GridLayoutManager) now).getSpanCount() != span)) {
+                    list.setLayoutManager(grid ? new androidx.recyclerview.widget.GridLayoutManager(view.getContext(), span)
                             : shelfLayout(view.getContext()));
                 }
                 // a grid cell's 5dp margins make it 20; a column's songs bring 10dp of their own (room for the press pill)
@@ -789,6 +794,13 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                     column.addView(song);
                 }
                 view = column;
+            } else if (mRow.style == SHORTCUTS) {
+                view = inflater.inflate(R.layout.meetune_shortcut, parent, false);
+                int gap = dp(parent.getContext(), 5);
+                RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT);
+                lp.setMargins(gap, 0, gap, dp(parent.getContext(), 10));
+                view.setLayoutParams(lp);
             } else {
                 int layout = mRow.style == BIG || mRow.style == WIDE ? R.layout.meetune_card_big
                         : mRow.style == MOODS ? R.layout.meetune_mood : R.layout.meetune_tile;
@@ -809,7 +821,9 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                     card.getLayoutParams().width = ViewGroup.LayoutParams.MATCH_PARENT;
                     card.getLayoutParams().height = size;
                     ((TextView) view.findViewById(R.id.meetune_title)).setTextSize(13);
-                    ((TextView) view.findViewById(R.id.meetune_subtitle)).setTextSize(12);
+                    TextView subtitle = view.findViewById(R.id.meetune_subtitle);
+                    subtitle.setTextSize(12);
+                    subtitle.setMaxLines(2); // "A playlist, not your likes • 0 tracks" whole, not cut at a third of the row
                 }
             }
             return new RecyclerView.ViewHolder(view) { };
@@ -862,6 +876,12 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             if (mRow.style == MOODS) {
                 ((TextView) view.findViewById(R.id.meetune_title)).setText(item.title);
                 bindStack(view, item, moodColor(item, position));
+            } else if (mRow.style == SHORTCUTS) {
+                ((TextView) view.findViewById(R.id.meetune_title)).setText(item.title);
+                TextView subtitle = view.findViewById(R.id.meetune_subtitle);
+                subtitle.setText(item.subtitle);
+                subtitle.setVisibility(item.subtitle == null ? View.GONE : View.VISIBLE);
+                ((ImageView) view.findViewById(R.id.meetune_art)).setImageResource(item.icon);
             } else {
                 bindItem(view, item);
             }
