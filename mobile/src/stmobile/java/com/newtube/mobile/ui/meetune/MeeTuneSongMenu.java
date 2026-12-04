@@ -86,14 +86,130 @@ public final class MeeTuneSongMenu {
 
     /** The player's menu alone: MeeTune's Equalizer, opened in MeeTune with the song minimized. */
     private static Row[] withEqualizer(Activity activity, Row[] tail, Runnable minimize) {
-        Row[] rows = new Row[tail.length + 1];
+        Row[] rows = new Row[tail.length + 2];
         rows[0] = new Row(R.drawable.ic_player_equalizer, R.string.meetune_eq, () -> {
             MeeTune.openOnReturn(MeeTune.EQUALIZER);
             minimize.run();
             showMeeTune(activity);
         });
-        System.arraycopy(tail, 0, rows, 1, tail.length);
+        rows[1] = new Row(R.drawable.ic_mobile_tune, R.string.meetune_slowed, () -> activity.getString(
+                MeeTuneSlowed.isActive(activity) ? R.string.mobile_menu_on : R.string.mobile_menu_off),
+                () -> slowedSheet(activity));
+        System.arraycopy(tail, 0, rows, 2, tail.length);
         return rows;
+    }
+
+    /** Slowed + reverb: its presets, then Speed, Reverb and Bass, and Keep original pitch; all live. */
+    static void slowedSheet(Activity a) {
+        LinearLayout content = new LinearLayout(a);
+        PopupWindow popup = glassPopup(a, content, 300, 28);
+        TextView title = new TextView(a);
+        title.setText(R.string.meetune_slowed);
+        title.setTextSize(18);
+        title.setTextColor(a.getColor(R.color.mobile_color_on_surface));
+        int pad = MeeTuneAdapter.dp(a, 22);
+        title.setPadding(pad, MeeTuneAdapter.dp(a, 10), pad, MeeTuneAdapter.dp(a, 4));
+        content.addView(title);
+        LinearLayout presets = new LinearLayout(a);
+        presets.setPadding(MeeTuneAdapter.dp(a, 8), 0, MeeTuneAdapter.dp(a, 8), 0);
+        content.addView(presets);
+        android.widget.SeekBar speed = slider(content, R.string.meetune_slowed_speed, 20,
+                p -> String.format(java.util.Locale.getDefault(), "%.2fx", 0.5f + p * 0.05f));
+        android.widget.SeekBar reverb = slider(content, R.string.meetune_slowed_reverb, 20, p -> p * 5 + "%");
+        android.widget.SeekBar bass = slider(content, R.string.meetune_slowed_bass, 20, p -> p * 5 + "%");
+        boolean[] keep = {MeeTuneSlowed.keepPitch(a)};
+        TextView[] pitchRow = new TextView[1];
+        Runnable showPitch = () -> setRowText(pitchRow[0], a.getString(R.string.meetune_slowed_keep_pitch),
+                a.getString(keep[0] ? R.string.mobile_menu_on : R.string.mobile_menu_off));
+        // on: what the sliders say, played now (the speed through the song's own, the pitch through the hook)
+        java.util.function.Consumer<Boolean> apply = on -> {
+            MeeTune.setSpeed(a, on ? 0.5f + speed.getProgress() * 0.05f : 1f);
+            MeeTuneSlowed.set(a, on, reverb.getProgress() * 0.05f, bass.getProgress() * 0.05f, keep[0]);
+            if (a instanceof com.newtube.mobile.ui.playback.MobilePlaybackActivity) {
+                com.newtube.mobile.ui.playback.MobilePlaybackActivity p = (com.newtube.mobile.ui.playback.MobilePlaybackActivity) a;
+                p.setSpeed(MeeTune.speed(a));
+                p.setPitch(com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData.instance(a).getPitch());
+            } else if (MeeTuneEq.isPlaying()) { // opened from the mini player's chip: the song playing under it
+                androidx.media3.exoplayer.ExoPlayer player = com.newtube.mobile.ui.playback.MiniPlayerBridge.getPlayer();
+                if (player != null) player.setPlaybackParameters(new androidx.media3.common.PlaybackParameters(MeeTune.speed(a),
+                        MeeTuneSlowed.pitch(a, com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData.instance(a).getPitch())));
+            }
+        };
+        java.util.function.Consumer<float[]> preset = v -> {
+            speed.setProgress(Math.round((v[0] - 0.5f) / 0.05f));
+            reverb.setProgress(Math.round(v[1] * 20));
+            bass.setProgress(Math.round(v[2] * 20));
+            keep[0] = false;
+            showPitch.run();
+            apply.accept(true);
+        };
+        button(presets, R.drawable.ic_meetune_rewind, R.string.meetune_slowed_preset, () -> preset.accept(MeeTuneSlowed.SLOWED));
+        button(presets, R.drawable.ic_meetune_forward, R.string.meetune_slowed_nightcore, () -> preset.accept(MeeTuneSlowed.NIGHTCORE));
+        button(presets, R.drawable.ic_meetune_broom, R.string.mobile_menu_off, () -> {
+            speed.setProgress(10);
+            apply.accept(false);
+        });
+        pitchRow[0] = row(content, R.drawable.ic_player_speed, "", null, () -> {
+            keep[0] = !keep[0];
+            showPitch.run();
+            apply.accept(true);
+        });
+        showPitch.run();
+        boolean on = MeeTuneSlowed.isOn(a);
+        speed.setProgress(Math.round((MeeTune.speed(a) - 0.5f) / 0.05f));
+        reverb.setProgress(Math.round((on ? MeeTuneSlowed.reverb(a) : MeeTuneSlowed.SLOWED[1]) * 20));
+        bass.setProgress(Math.round((on ? MeeTuneSlowed.bass(a) : MeeTuneSlowed.SLOWED[2]) * 20));
+        for (android.widget.SeekBar s : new android.widget.SeekBar[] {speed, reverb, bass}) {
+            s.setTag(apply); // the slider's listener plays the change
+        }
+        place(a, popup, null, true);
+    }
+
+    /** A labelled glass slider, its value at the label's end; a drag plays the sheet's settings ({@code apply} in the tag). */
+    @SuppressWarnings("unchecked")
+    private static android.widget.SeekBar slider(LinearLayout parent, int label, int max,
+                                                 java.util.function.IntFunction<String> value) {
+        android.content.Context c = parent.getContext();
+        LinearLayout top = new LinearLayout(c);
+        int pad = MeeTuneAdapter.dp(c, 22);
+        top.setPadding(pad, MeeTuneAdapter.dp(c, 10), pad, 0);
+        TextView name = new TextView(c);
+        name.setText(label);
+        name.setTextSize(15);
+        name.setTextColor(c.getColor(R.color.mobile_color_on_surface));
+        top.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView shown = new TextView(c);
+        shown.setTextSize(15);
+        shown.setTextColor(c.getColor(R.color.mobile_color_on_surface_secondary));
+        top.addView(shown);
+        parent.addView(top);
+        com.newtube.mobile.ui.common.GlassSlider slider = new com.newtube.mobile.ui.common.GlassSlider(c);
+        slider.setMax(max);
+        slider.setContentDescription(c.getString(label));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.setMarginStart(MeeTuneAdapter.dp(c, 8));
+        params.setMarginEnd(MeeTuneAdapter.dp(c, 8));
+        parent.addView(slider, params);
+        slider.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar s, int progress, boolean fromUser) {
+                shown.setText(value.apply(progress));
+                if (!fromUser) return;
+                Haptics.tick(s);
+                ((Consumer<Boolean>) s.getTag()).accept(true);
+            }
+
+            @Override
+            public void onStartTrackingTouch(android.widget.SeekBar s) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(android.widget.SeekBar s) {
+            }
+        });
+        shown.setText(value.apply(0));
+        return slider;
     }
 
     /**

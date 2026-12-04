@@ -11,11 +11,11 @@ import androidx.core.graphics.ColorUtils;
 
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
-/** A status label carried by the title during the player's minimize animation. */
+/** A status label carried by the title during the player's minimize animation: Karaoke, else Slowed + reverb's. */
 public final class KaraokeChip extends LinearLayout {
     private final Runnable listener = this::refresh;
     private TextView label;
-    private View mic;
+    private android.widget.ImageView mic;
     private View progress;
 
     public KaraokeChip(Context context, AttributeSet attrs) {
@@ -40,17 +40,37 @@ public final class KaraokeChip extends LinearLayout {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         MeeTuneKaraoke.addStateListener(listener);
+        MeeTuneSlowed.addListener(listener);
         refresh();
     }
 
     @Override
     protected void onDetachedFromWindow() {
         MeeTuneKaraoke.removeStateListener(listener);
+        MeeTuneSlowed.removeListener(listener);
         super.onDetachedFromWindow();
     }
 
     private void refresh() {
+        if (!MeeTuneKaraoke.isOn() && MeeTuneSlowed.isActive(getContext())) {
+            mic.setImageResource(R.drawable.ic_mobile_tune);
+            mic.setVisibility(VISIBLE);
+            progress.setVisibility(GONE);
+            label.setText(MeeTuneSlowed.label(getContext()));
+            setVisibility(VISIBLE);
+            setOnClickListener(v -> { // a tap opens its sheet
+                Context c = getContext();
+                while (c instanceof android.content.ContextWrapper && !(c instanceof android.app.Activity)) {
+                    c = ((android.content.ContextWrapper) c).getBaseContext();
+                }
+                if (c instanceof android.app.Activity) MeeTuneSongMenu.slowedSheet((android.app.Activity) c);
+            });
+            return;
+        }
+        setOnClickListener(null);
+        setClickable(false);
         boolean preparing = MeeTuneKaraoke.isPreparing();
+        mic.setImageResource(R.drawable.ic_mobile_mic);
         mic.setVisibility(preparing ? GONE : VISIBLE);
         progress.setVisibility(preparing ? VISIBLE : GONE);
         label.setText(preparing ? R.string.meetune_karaoke_preparing : R.string.meetune_karaoke);
