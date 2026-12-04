@@ -786,18 +786,6 @@ final class AppPages {
                 () -> com.newtube.mobile.ui.common.Glass.isLiquid(context),
                 on -> com.newtube.mobile.ui.common.Glass.setLiquid(context, on)).needsRestart(), Tiles.FX_GLASS));
 
-        // Sheets, side panels, menus and dialogs: frosted glass (default), AMOLED or Mist.
-        rows.add(Tiles.of(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_sheet_style))
-                .option(context.getString(R.string.mobile_settings_sheet_glass),
-                        context.getString(R.string.mobile_settings_sheet_glass_desc), com.newtube.mobile.ui.common.SheetGlass.STYLE_GLASS)
-                .option(context.getString(R.string.mobile_settings_sheet_amoled),
-                        context.getString(R.string.mobile_settings_sheet_amoled_desc), com.newtube.mobile.ui.common.SheetGlass.STYLE_AMOLED)
-                .option(context.getString(R.string.mobile_settings_sheet_mist),
-                        context.getString(R.string.mobile_settings_sheet_mist_desc), com.newtube.mobile.ui.common.SheetGlass.STYLE_MIST)
-                .bind(() -> com.newtube.mobile.ui.common.SheetGlass.style(context),
-                        style -> com.newtube.mobile.ui.common.SheetGlass.setStyle(context, style)),
-                72, Tiles.SHEET_GLASS, Tiles.SHEET_AMOLED, Tiles.SHEET_MIST));
-
         // MEETUBE(progress glow): the light at the head of the seek bar and the cards' watched line.
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_progress_glow),
                 context.getString(R.string.mobile_settings_progress_glow_summary),
@@ -826,18 +814,59 @@ final class AppPages {
                 () -> com.newtube.mobile.ui.common.BadgeIcons.isShown(context),
                 on -> com.newtube.mobile.ui.common.BadgeIcons.setShown(context, on)).needsRestart(), Tiles.FX_BADGES));
 
+        rows.add(SettingsRow.divider());
         // MEETUBE(issue #120): the pop when a pull-to-refresh lets go; off by default.
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_refresh_sound),
                 context.getString(R.string.mobile_settings_refresh_sound_summary),
                 () -> RefreshFeedback.isSoundOn(context), on -> RefreshFeedback.setSoundOn(context, on)), Tiles.FX_REFRESH));
 
+        // MEETUBE(issue #409): the app's vibration has a page of its own - on/off and how strong.
+        rows.add(Tiles.link(SettingsRow.page(context.getString(R.string.mobile_settings_haptics),
+                () -> com.newtube.mobile.ui.common.Haptics.isOn(context)
+                        ? strengthLabel(context, com.newtube.mobile.ui.common.Haptics.strength(context))
+                        : context.getString(R.string.mobile_menu_off), SettingsPages.HAPTICS),
+                Tiles.HAPTIC_MEDIUM, () -> com.newtube.mobile.ui.common.Haptics.isOn(context)));
+
+        rows.add(SettingsRow.divider());
+        // Sheets, side panels, menus and dialogs: frosted glass (default), AMOLED or Mist.
+        rows.add(Tiles.of(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_sheet_style))
+                .option(context.getString(R.string.mobile_settings_sheet_glass),
+                        context.getString(R.string.mobile_settings_sheet_glass_desc), com.newtube.mobile.ui.common.SheetGlass.STYLE_GLASS)
+                .option(context.getString(R.string.mobile_settings_sheet_amoled),
+                        context.getString(R.string.mobile_settings_sheet_amoled_desc), com.newtube.mobile.ui.common.SheetGlass.STYLE_AMOLED)
+                .option(context.getString(R.string.mobile_settings_sheet_mist),
+                        context.getString(R.string.mobile_settings_sheet_mist_desc), com.newtube.mobile.ui.common.SheetGlass.STYLE_MIST)
+                .bind(() -> com.newtube.mobile.ui.common.SheetGlass.style(context),
+                        style -> com.newtube.mobile.ui.common.SheetGlass.setStyle(context, style)),
+                72, Tiles.SHEET_GLASS, Tiles.SHEET_AMOLED, Tiles.SHEET_MIST));
+
+        return new SettingsPages.Page(context.getString(R.string.mobile_settings_customize_effects), rows);
+    }
+
+    /** MEETUBE(issue #409): Haptics - the switch, and a strength that buzzes once as it is picked. */
+    static SettingsPages.Page haptics(Context context) {
+        List<SettingsRow> rows = new ArrayList<>();
         // MEETUBE(haptics): the app's vibration on taps, drags and holds; on by default.
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_haptics),
                 context.getString(R.string.mobile_settings_haptics_summary),
                 () -> com.newtube.mobile.ui.common.Haptics.isOn(context),
-                on -> com.newtube.mobile.ui.common.Haptics.setOn(context, on)), Tiles.FX_REFRESH));
+                on -> com.newtube.mobile.ui.common.Haptics.setOn(context, on)), Tiles.HAPTIC_MEDIUM));
+        SettingsRow.Choice<Integer> strength = SettingsRow.choice(context.getString(R.string.mobile_settings_haptics_strength));
+        for (int level : new int[] {com.newtube.mobile.ui.common.Haptics.LIGHT,
+                com.newtube.mobile.ui.common.Haptics.MEDIUM, com.newtube.mobile.ui.common.Haptics.STRONG}) {
+            strength.option(strengthLabel(context, level), level);
+        }
+        rows.add(Tiles.of(strength.bind(() -> com.newtube.mobile.ui.common.Haptics.strength(context), level -> {
+            com.newtube.mobile.ui.common.Haptics.setStrength(context, level);
+            com.newtube.mobile.ui.common.Haptics.preview(context);
+        }), 72, Tiles.HAPTIC_LIGHT, Tiles.HAPTIC_MEDIUM, Tiles.HAPTIC_STRONG));
+        return new SettingsPages.Page(context.getString(R.string.mobile_settings_haptics), rows);
+    }
 
-        return new SettingsPages.Page(context.getString(R.string.mobile_settings_customize_effects), rows);
+    private static String strengthLabel(Context context, int level) {
+        return context.getString(level == com.newtube.mobile.ui.common.Haptics.LIGHT ? R.string.mobile_settings_haptics_light
+                : level == com.newtube.mobile.ui.common.Haptics.MEDIUM ? R.string.mobile_settings_haptics_medium
+                : R.string.mobile_settings_haptics_strong);
     }
 
     /** MEETUBE(watch-look): which buttons the player shows (PlayerButton hides the rest). */

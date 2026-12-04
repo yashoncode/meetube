@@ -94,20 +94,91 @@ public final class Haptics {
         context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE).edit().putBoolean("haptics", on).apply();
     }
 
+    /**
+     * MEETUBE(issue #409): Settings > Customization > Effects > Haptics > Strength. Strong is the
+     * app as it always felt (the platform's own clicks, full-strength buzzes). Light and Medium
+     * scale every buzz and play taps as a scaled CLICK primitive; a phone without primitives can
+     * not scale the platform's click, so Light plays its lightest constant there instead.
+     */
+    public static final int LIGHT = 0;
+    public static final int MEDIUM = 1;
+    public static final int STRONG = 2;
+
+    public static int strength(@NonNull Context context) {
+        return context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE).getInt("haptics_strength", LIGHT);
+    }
+
+    public static void setStrength(@NonNull Context context, int strength) {
+        context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE).edit().putInt("haptics_strength", strength).apply();
+    }
+
+    private static float scale(Context context) {
+        switch (strength(context)) {
+            case LIGHT:
+                return 0.3f;
+            case MEDIUM:
+                return 0.6f;
+            default:
+                return 1f;
+        }
+    }
+
+    /** A tap's click at the chosen strength ({@code weight} of a full click); Strong is the platform's own. */
+    private static void play(View view, int constant, float weight) {
+        int strength = strength(view.getContext());
+        if (strength != STRONG) {
+            Vibrator composer = composer(view);
+            if (composer != null) {
+                vibrate(composer, VibrationEffect.startComposition()
+                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, weight * scale(view.getContext()))
+                        .compose());
+                return;
+            }
+            if (strength == LIGHT) {
+                constant = HapticFeedbackConstants.CLOCK_TICK;
+            }
+        }
+        view.performHapticFeedback(constant);
+    }
+
+    /** Settings' strength picker: one tap's click at the strength just picked, so it can be felt. */
+    public static void preview(@NonNull Context context) {
+        if (!isOn(context)) {
+            return;
+        }
+        Vibrator composer = composer(context);
+        if (composer != null) {
+            vibrate(composer, VibrationEffect.startComposition()
+                    .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, scale(context)).compose());
+            return;
+        }
+        Vibrator vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+        try {
+            if (vibrator != null && vibrator.hasVibrator()) {
+                vibrator.vibrate(VibrationEffect.createOneShot(20, amplitude(context, 255)));
+            }
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    private static int amplitude(Context context, int full) {
+        return Math.max(1, Math.round(full * scale(context)));
+    }
+
     /** A boundary crossed while dragging (a chapter on the seek bar, a zoom snap). */
     public static void tick(@Nullable View view) {
         if (view != null && isOn(view.getContext())) {
             // SEGMENT_TICK is the platform's name for exactly this (API 34); before it,
             // CONTEXT_CLICK is the constant that plays the same light TICK effect.
-            view.performHapticFeedback(Build.VERSION.SDK_INT >= 34
-                    ? HapticFeedbackConstants.SEGMENT_TICK : HapticFeedbackConstants.CONTEXT_CLICK);
+            play(view, Build.VERSION.SDK_INT >= 34
+                    ? HapticFeedbackConstants.SEGMENT_TICK : HapticFeedbackConstants.CONTEXT_CLICK, 0.5f);
         }
     }
 
     /** A snap into a resting place, or an action taking effect (like, dislike). */
     public static void click(@Nullable View view) {
         if (view != null && isOn(view.getContext()) && SystemClock.uptimeMillis() - sLastTapAt > TAP_GUARD_MS) {
-            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            play(view, HapticFeedbackConstants.VIRTUAL_KEY, 1f);
         }
     }
 
@@ -120,7 +191,8 @@ public final class Haptics {
         try {
             if (vibrator != null && vibrator.hasVibrator()) {
                 vibrator.vibrate(VibrationEffect.createWaveform(
-                        new long[] {0, 40, 30, 40}, new int[] {0, 255, 0, 255}, -1));
+                        new long[] {0, 40, 30, 40}, new int[] {0, amplitude(view.getContext(), 255), 0,
+                                amplitude(view.getContext(), 255)}, -1));
                 return;
             }
         } catch (RuntimeException ignored) {
@@ -142,7 +214,7 @@ public final class Haptics {
         Vibrator vibrator = (Vibrator) view.getContext().getSystemService(Context.VIBRATOR_SERVICE);
         try {
             if (vibrator != null && vibrator.hasVibrator()) {
-                vibrator.vibrate(VibrationEffect.createOneShot(ms, amplitude));
+                vibrator.vibrate(VibrationEffect.createOneShot(ms, amplitude(view.getContext(), amplitude)));
                 return;
             }
         } catch (RuntimeException ignored) {
@@ -154,7 +226,7 @@ public final class Haptics {
     /** Press-and-hold switching a mode on. */
     public static void longPress(@Nullable View view) {
         if (view != null && isOn(view.getContext())) {
-            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            play(view, HapticFeedbackConstants.LONG_PRESS, 1f);
         }
     }
 
@@ -170,7 +242,7 @@ public final class Haptics {
         Vibrator composer = composer(view);
         if (composer != null) {
             vibrate(composer, VibrationEffect.startComposition()
-                    .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, THRESHOLD_CLICK_SCALE)
+                    .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, THRESHOLD_CLICK_SCALE * scale(view.getContext()))
                     .compose());
         } else if (Build.VERSION.SDK_INT >= 34) {
             view.performHapticFeedback(engaged ? HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE
@@ -199,7 +271,7 @@ public final class Haptics {
         }
         sLastTensionAt = now;
         double pulled = 0.5 * Math.min(1f, progress);
-        float scale = (float) Math.min(1.0, Math.pow(TENSION_GAIN * Math.pow(pulled, 1.27), 1 / 0.89));
+        float scale = (float) Math.min(1.0, Math.pow(TENSION_GAIN * Math.pow(pulled, 1.27), 1 / 0.89)) * scale(view.getContext());
         VibrationEffect.Composition grain = VibrationEffect.startComposition();
         for (int i = 0; i < TENSION_TICKS; i++) {
             grain.addPrimitive(VibrationEffect.Composition.PRIMITIVE_LOW_TICK, scale);
@@ -233,7 +305,7 @@ public final class Haptics {
                         && !(target instanceof EditText) && !(held && target.isLongClickable())
                         && !(target instanceof com.google.android.material.navigation.NavigationBarItemView)) { // its own crunch
                     sLastTapAt = SystemClock.uptimeMillis();
-                    target.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                    play(target, HapticFeedbackConstants.VIRTUAL_KEY, 1f);
                 }
                 break;
             case MotionEvent.ACTION_POINTER_DOWN:
@@ -309,10 +381,14 @@ public final class Haptics {
     /** The vibrator when it can compose primitives and touch feedback is on, else null. */
     @Nullable
     private static Vibrator composer(View view) {
-        if (Build.VERSION.SDK_INT < 33 || !view.isHapticFeedbackEnabled()) {
+        return view.isHapticFeedbackEnabled() ? composer(view.getContext()) : null;
+    }
+
+    @Nullable
+    private static Vibrator composer(Context context) {
+        if (Build.VERSION.SDK_INT < 33) {
             return null;
         }
-        Context context = view.getContext();
         if (Settings.System.getInt(context.getContentResolver(),
                 Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) == 0) {
             return null;

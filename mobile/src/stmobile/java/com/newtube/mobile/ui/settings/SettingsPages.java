@@ -42,6 +42,7 @@ public final class SettingsPages {
     public static final String CUSTOMIZE_BARS = "customize_bars";
     public static final String CUSTOMIZE_NAV = "customize_nav";
     public static final String CUSTOMIZE_EFFECTS = "customize_effects";
+    public static final String HAPTICS = "haptics"; // MEETUBE(issue #409)
     public static final String FEEDS = "feeds";
     public static final String FEEDS_TABS = "feeds_tabs";
     public static final String FEEDS_HIDDEN = "feeds_hidden";
@@ -99,6 +100,8 @@ public final class SettingsPages {
                 return AppPages.customizeNav(context);
             case CUSTOMIZE_EFFECTS:
                 return AppPages.customizeEffects(context);
+            case HAPTICS:
+                return AppPages.haptics(context);
             case FEEDS:
                 return AppPages.feeds(context);
             case FEEDS_TABS:
