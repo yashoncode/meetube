@@ -191,6 +191,7 @@ public class MobileSearchActivity extends MobileActivity
         }
         // Clear the query, keep editing: focus stays, history rows replace the suggestions.
         mClearButton.setOnClickListener(v -> {
+            sKeptQuery = null; // cleared by hand: the next Search opens empty
             setQueryText("");
             showKeyboard();
             loadSearchTags("");
@@ -682,6 +683,7 @@ public class MobileSearchActivity extends MobileActivity
         mSearchInput.removeCallbacks(mSuggestReload); // a pending suggest reload is moot now
         mSuggestGeneration++;                         // and any in-flight response is stale
         mSubmittedQuery = normalized;
+        sKeptQuery = normalized;
         mPendingFailure = -1;
         mSearchMessage.setVisibility(View.GONE);
         hideKeyboard();
@@ -963,6 +965,10 @@ public class MobileSearchActivity extends MobileActivity
         if (mPresenter != null && mPresenter.getView() == this) {
             mPresenter.onViewDestroyed();
         }
+        sKeptPage = sKeptQuery != null && sKeptQuery.equals(mSubmittedQuery) && !mVideos.isEmpty()
+                ? new Object[] {sKeptQuery, new ArrayList<>(mVideos), new ArrayList<>(mResultGroups),
+                        new java.util.LinkedHashMap<>(mSearchShorts), mLayoutManager.onSaveInstanceState()}
+                : null;
 
         super.onDestroy();
     }
@@ -1006,8 +1012,20 @@ public class MobileSearchActivity extends MobileActivity
             mSuggestions.setVisibility(View.GONE);
             return;
         }
+        sKeptQuery = null; // closed by hand
         finish();
     }
+
+    /**
+     * MEETUBE(search kept): the last search, until it is closed by hand (Back, or the clear
+     * button) or the app's process ends. Leaving Search through the nav bar keeps it, and Search
+     * opened again without a query of its own runs it again.
+     */
+    @Nullable
+    private static String sKeptQuery;
+    /** The kept search's pages and scroll spot, so it comes back as it was left instead of loading again. */
+    @Nullable
+    private static Object[] sKeptPage;
 
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
@@ -1308,7 +1326,12 @@ public class MobileSearchActivity extends MobileActivity
     @Override
     public void startSearch(String searchText) {
         runOnUiThread(() -> {
-            if (TextUtils.isEmpty(searchText)) {
+            String text = TextUtils.isEmpty(searchText) ? sKeptQuery : searchText;
+            Object[] kept = sKeptPage;
+            sKeptPage = null;
+            if (kept != null && TextUtils.isEmpty(searchText) && kept[0].equals(text)) {
+                restoreKept(kept);
+            } else if (TextUtils.isEmpty(text)) {
                 // Opened fresh (no query): clear the field, focus it, surface the keyboard,
                 // and show the user's search history right away (the focus listener only
                 // fires on focus CHANGES, so ask explicitly too — the load is deduped by
@@ -1317,10 +1340,30 @@ public class MobileSearchActivity extends MobileActivity
                 showKeyboard();
                 loadSearchTags("");
             } else {
-                setQueryText(searchText);
-                submitSearch(searchText);
+                setQueryText(text);
+                submitSearch(text);
             }
         });
+    }
+
+    @SuppressWarnings("unchecked")
+    private void restoreKept(Object[] kept) {
+        String query = (String) kept[0];
+        setQueryText(query);
+        mSubmittedQuery = query;
+        mVideos.addAll((List<Video>) kept[1]);
+        for (VideoGroup group : (List<VideoGroup>) kept[2]) {
+            mGenerations.accept(group); // a next page of these still lands
+            mResultGroups.add(group);
+        }
+        mSearchShorts.putAll((java.util.Map<String, Video>) kept[3]);
+        hideKeyboard();
+        mSearchInput.clearFocus();
+        mSuggestions.setVisibility(View.GONE);
+        mSearchMessage.setVisibility(View.GONE);
+        setSkeletonVisible(false);
+        mAdapter.submitList(gridItems(), () -> mLayoutManager.onRestoreInstanceState((android.os.Parcelable) kept[4]));
+        NetPath.log("search-results restored total=" + mVideos.size());
     }
 
     @Override
