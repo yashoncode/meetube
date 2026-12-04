@@ -379,6 +379,13 @@ public class MobileBrowseActivity extends MobileActivity
      */
     private boolean mAwaitingFreshContent;
     /**
+     * MEETUBE(issue #418): each tab's scroll spot, saved as it is left. Coming back while its cards
+     * are still the cached ones (the 5 min a section is not refetched) puts the list back there.
+     */
+    private final android.util.SparseArray<android.os.Parcelable> mSectionScroll = new android.util.SparseArray<>();
+    @Nullable private android.os.Parcelable mScrollToRestore;
+    private boolean mRestoreSameSection;
+    /**
      * NEWTUBE(feed-swap): the stale -> fresh swap in flight while the fresh first screen's pictures
      * warm up (see {@link #submitFeed}). While it is pending, grid submissions wait for it - it
      * submits the newest {@link #mCurrentVideos} when it lands.
@@ -2055,6 +2062,11 @@ public class MobileBrowseActivity extends MobileActivity
         } else {
             boolean fromYou = mYouShowing;
             mSectionFromYou = false;
+            if (fromYou && itemId - ITEM_ID_OFFSET == mCurrentSectionId && mHomeChip == null && mSubsChannel == null) {
+                // MEETUBE(issue #418): back to the tab under You - it stays where it was scrolled to.
+                mSectionScroll.put(mCurrentSectionId, mLayoutManager.onSaveInstanceState());
+                mRestoreSameSection = true;
+            }
             hideYouPanel();
             onSectionChosen(itemId - ITEM_ID_OFFSET);
             if (fromYou && !mSectionSwapPending && mContentGrid.getVisibility() == View.VISIBLE) {
@@ -3073,6 +3085,11 @@ public class MobileBrowseActivity extends MobileActivity
         }
 
         boolean switched = mCurrentSectionId != sectionId;
+        if (switched) {
+            // A chip's or a strip channel's list is not the section's cached one: that one starts at the top.
+            mSectionScroll.put(mCurrentSectionId, mHomeChip == null && mSubsChannel == null && !mYouShowing
+                    ? mLayoutManager.onSaveInstanceState() : null);
+        }
         if (switched || mSubsChannel != null) {
             clearSubsChannel(); // MEETUBE(feed-strip): a filter belongs to the visit that set it
         }
@@ -3119,6 +3136,8 @@ public class MobileBrowseActivity extends MobileActivity
 
         mCurrentVideos.clear();
         mAwaitingFreshContent = cached != null;
+        mScrollToRestore = (switched || mRestoreSameSection) && cached != null ? mSectionScroll.get(sectionId) : null;
+        mRestoreSameSection = false;
         if (cached != null) {
             mCurrentVideos.addAll(visibleFeedItems(cached));
         }
@@ -3149,7 +3168,12 @@ public class MobileBrowseActivity extends MobileActivity
         }
         if (!mCurrentVideos.isEmpty()) {
             setSkeletonVisible(false);
-            mContentGrid.scrollToPosition(0);
+            if (mScrollToRestore == null) {
+                mContentGrid.scrollToPosition(0);
+            } else if (!switched) { // no swap commit comes for the same tab: back to its spot now
+                mLayoutManager.onRestoreInstanceState(mScrollToRestore);
+                mScrollToRestore = null;
+            }
             com.newtube.mobile.LaunchMilestones.onFeedSnapshotPainted(sectionId, mCurrentVideos.size());
         } else if (mLastSessionFallback != null) {
             setSkeletonVisible(true);
@@ -5285,8 +5309,13 @@ public class MobileBrowseActivity extends MobileActivity
         }
         mSectionSwapPending = false;
         // DiffUtil keeps the viewport anchored on a card both sections share; a new section starts
-        // at its top.
-        mLayoutManager.scrollToPositionWithOffset(0, 0);
+        // at its top - or where it was left (issue #418).
+        if (mScrollToRestore != null) {
+            mLayoutManager.onRestoreInstanceState(mScrollToRestore);
+            mScrollToRestore = null;
+        } else {
+            mLayoutManager.scrollToPositionWithOffset(0, 0);
+        }
         if (mAdapter.getItemCount() > 0) {
             Motion.frostIn(mContentGrid); // MEETUBE(frost): the new tab clears out of frosted glass
         }
