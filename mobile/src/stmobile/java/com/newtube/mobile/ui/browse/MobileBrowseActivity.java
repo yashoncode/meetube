@@ -4723,6 +4723,10 @@ public class MobileBrowseActivity extends MobileActivity
             menu.add(Menu.NONE, item.getItemId(), item.getOrder(), item.getTitle()).setIcon(icon);
         }
         bar.setLabelVisibilityMode(browse.mBottomNav.getLabelVisibilityMode());
+        // One bar app-wide: Settings > Customization's style, size and spacing, as Browse's own wears them.
+        if (bar.getParent() instanceof com.newtube.mobile.ui.common.GlassView) {
+            com.newtube.mobile.ui.common.NavStyle.apply((com.newtube.mobile.ui.common.GlassView) bar.getParent(), bar);
+        }
         NavBloom.attach(bar);
         // Search in the top bar (MEETUBE(search place)): the tab Browse is on stays lit, and a tap on it goes back too.
         boolean hasSearch = searchLit && source.findItem(SEARCH_ITEM_ID) != null;
