@@ -210,7 +210,7 @@ public final class MeeTuneSongMenu {
         }
         row(content, R.drawable.ic_meetune_info, a.getString(R.string.meetune_song_info), null, () -> {
             popup.dismiss();
-            songInfo(a, item);
+            songInfo(a, item, null);
         });
         if (tail.length > 0) {
             content.addView(divider(a));
@@ -541,14 +541,20 @@ public final class MeeTuneSongMenu {
         return copy;
     }
 
-    /** Song info: its title, artist, album and length on the same frosted glass. */
-    private static void songInfo(Activity a, MusicApi.Item item) {
+    /** MEETUBE(issue #413): a long press on the music player's cover, with what is playing ("OPUS · 147 kbps"). */
+    public static void songInfoForPlayer(Activity a, Video video, @Nullable String audio) {
+        songInfo(a, MeeTune.item(video), audio);
+    }
+
+    /** Song info: its title, artist, album and length (and audio, from the player) on the same frosted glass. */
+    private static void songInfo(Activity a, MusicApi.Item item, @Nullable String audio) {
         LinearLayout content = new LinearLayout(a);
         PopupWindow popup = glassPopup(a, content, 300, 28);
         infoLine(content, R.string.meetune_info_title, item.title);
         infoLine(content, R.string.meetune_info_artist, item.artist != null ? item.artist : MeeTune.artist(item.subtitle));
         infoLine(content, R.string.meetune_info_album, item.album);
         infoLine(content, R.string.meetune_info_length, item.duration);
+        infoLine(content, R.string.meetune_info_audio, audio);
         place(a, popup, null, true);
     }
 

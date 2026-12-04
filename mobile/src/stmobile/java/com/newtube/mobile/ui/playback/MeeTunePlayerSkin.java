@@ -319,6 +319,35 @@ public final class MeeTunePlayerSkin {
                     public boolean onDoubleTap(android.view.MotionEvent e) {
                         return seekFromCover(e.getRawX(), e.getRawY());
                     }
+
+                    // MEETUBE(issue #413): a swipe across the cover changes the song, a long press shows
+                    // its info. Sideways drags reach the page: the music look's container only takes down.
+                    @Override
+                    public boolean onFling(@Nullable android.view.MotionEvent down, @androidx.annotation.NonNull android.view.MotionEvent up,
+                                           float vx, float vy) {
+                        if (down == null || !onCover(down.getRawX(), down.getRawY())) return false;
+                        float dx = up.getRawX() - down.getRawX();
+                        if (Math.abs(dx) < mArt.getWidth() * 0.2f || Math.abs(vx) < 2 * Math.abs(vy)) return false;
+                        Haptics.click(mRoot);
+                        if (dx < 0) playNext();
+                        else playPrevious();
+                        return true;
+                    }
+
+                    @Override
+                    public void onLongPress(@androidx.annotation.NonNull android.view.MotionEvent e) {
+                        if (!onCover(e.getRawX(), e.getRawY()) || mVideo == null) return;
+                        Context host = mRoot.getContext();
+                        while (host instanceof android.content.ContextWrapper && !(host instanceof android.app.Activity)) {
+                            host = ((android.content.ContextWrapper) host).getBaseContext();
+                        }
+                        if (!(host instanceof android.app.Activity)) return;
+                        Haptics.longPress(mRoot);
+                        CharSequence sub = ((TextView) mRoot.findViewById(R.id.meetune_player_format_sub)).getText();
+                        String audio = android.text.TextUtils.isEmpty(mFormat.getText()) ? null
+                                : mFormat.getText() + (android.text.TextUtils.isEmpty(sub) ? "" : "  ·  " + sub);
+                        com.newtube.mobile.ui.meetune.MeeTuneSongMenu.songInfoForPlayer((android.app.Activity) host, mVideo, audio);
+                    }
                 });
         mRoot.setOnTouchListener((v, event) -> {
             taps.onTouchEvent(event);
@@ -328,16 +357,8 @@ public final class MeeTunePlayerSkin {
             mControls.playPause();
             mPlay.postDelayed(this::update, 100);
         });
-        bounce(mRoot.findViewById(R.id.meetune_player_previous), () -> {
-            ((GlowIcon) mRoot.findViewById(R.id.meetune_player_previous)).dash(-1);
-            mDir = -1; // the songs move back (Previous only restarting the song: forward again soon)
-            mRoot.postDelayed(() -> mDir = 1, 3000);
-            mControls.previous();
-        });
-        bounce(mRoot.findViewById(R.id.meetune_player_next), () -> {
-            ((GlowIcon) mRoot.findViewById(R.id.meetune_player_next)).dash(1);
-            mControls.next();
-        });
+        bounce(mRoot.findViewById(R.id.meetune_player_previous), this::playPrevious);
+        bounce(mRoot.findViewById(R.id.meetune_player_next), this::playNext);
         glassPress(mPlay);
         for (int id : new int[] {R.id.meetune_player_previous, R.id.meetune_player_next}) {
             mRoot.findViewById(id).setBackground(null); // no splash: their arrows' slide is the feedback
@@ -2925,6 +2946,26 @@ public final class MeeTunePlayerSkin {
         mSeekSign = 0;
         if (mSeekLabel != null) mSeekLabel.animate().alpha(0f).setDuration(200).start();
     };
+
+    private void playPrevious() {
+        ((GlowIcon) mRoot.findViewById(R.id.meetune_player_previous)).dash(-1);
+        mDir = -1; // the songs move back (Previous only restarting the song: forward again soon)
+        mRoot.postDelayed(() -> mDir = 1, 3000);
+        mControls.previous();
+    }
+
+    private void playNext() {
+        ((GlowIcon) mRoot.findViewById(R.id.meetune_player_next)).dash(1);
+        mControls.next();
+    }
+
+    /** (rawX, rawY) on the cover, on the main page (not lyrics or the queue). */
+    private boolean onCover(float rawX, float rawY) {
+        if (mMode != NORMAL || mArt.getVisibility() != View.VISIBLE) return false;
+        int[] at = new int[2];
+        mArt.getLocationOnScreen(at);
+        return rawX >= at[0] && rawX <= at[0] + mArt.getWidth() && rawY >= at[1] && rawY <= at[1] + mArt.getHeight();
+    }
 
     /** A double tap at (rawX, rawY): on the cover's left third back, right third forward. */
     private boolean seekFromCover(float rawX, float rawY) {

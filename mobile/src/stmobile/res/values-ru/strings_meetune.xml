@@ -138,6 +138,7 @@
     <string name="meetune_info_artist">Исполнитель</string>
     <string name="meetune_info_album">Альбом</string>
     <string name="meetune_info_length">Длительность</string>
+    <string name="meetune_info_audio">Звук</string>
     <string name="meetune_set_stream">Качество потока</string>
     <string name="meetune_stream_high">Высокое</string>
     <string name="meetune_stream_high_summary">Лучший доступный звук, до ~160 кбит/с</string>

@@ -244,6 +244,7 @@
     <string name="meetune_info_artist">Artist</string>
     <string name="meetune_info_album">Album</string>
     <string name="meetune_info_length">Length</string>
+    <string name="meetune_info_audio">Audio</string>
     <!-- Settings: Spatial sound (issue #262) -->
     <string name="meetune_spatial">Spatial sound</string>
     <string name="meetune_spatial_off_summary">Songs as they were recorded</string>

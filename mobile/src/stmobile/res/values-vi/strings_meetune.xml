@@ -171,6 +171,7 @@
     <string name="meetune_info_artist">Nghệ sĩ</string>
     <string name="meetune_info_album">Album</string>
     <string name="meetune_info_length">Thời lượng</string>
+    <string name="meetune_info_audio">Âm thanh</string>
     <!-- Settings: Spatial sound (issue #262) -->
     <string name="meetune_spatial">Âm thanh không gian</string>
     <string name="meetune_spatial_off_summary">Giữ nguyên âm thanh như bản thu gốc</string>
