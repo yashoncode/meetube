@@ -69,6 +69,8 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
         String text, time, avatar, thumb, videoId;
         /** A community post's comment (no video): its channel's posts page opens. */
         String postChannelId;
+        /** That post, which the posts page scrolls to. */
+        String postId;
         boolean unread, comment, mention;
     }
 
@@ -416,7 +418,10 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
             if (inbox != null) {
                 item.comment = true; // a reply, heart or comment on the user's comment
                 if (item.videoId == null) item.videoId = inbox.optString("videoId", null);
-                if (item.videoId == null) item.postChannelId = inbox.optString("externalChannelId", null);
+                if (item.videoId == null) {
+                    item.postChannelId = inbox.optString("externalChannelId", null);
+                    item.postId = inbox.optString("postId", null);
+                }
             }
             JSONObject meta = endpoint.optJSONObject("commandMetadata");
             JSONObject web = meta != null ? meta.optJSONObject("webCommandMetadata") : null;
@@ -541,7 +546,7 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
                     PlaybackPresenter.instance(MobileNotificationsActivity.this).openVideo(item.videoId);
                 } else {
                     com.newtube.mobile.ui.channel.MobileChannelPostsActivity.open(MobileNotificationsActivity.this,
-                            item.postChannelId, null);
+                            item.postChannelId, null, item.postId);
                 }
             });
         }
