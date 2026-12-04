@@ -176,9 +176,14 @@ public final class NavTabs {
         prefs(context).edit().putBoolean(KEY_TOP_BAR_PINNED, shown).apply();
     }
 
-    /** MEETUBE(shorts nav): the bar under a short (default); off, Shorts fill the screen as in older versions. */
+    /**
+     * MEETUBE(shorts nav): the bar under a short; off, Shorts fill the screen as in older versions.
+     * Untouched, it is on except on a low-end phone, where the glass bar over a scrolling short lags.
+     */
     public static boolean shortsNav(Context context) {
-        return prefs(context).getBoolean(KEY_SHORTS_NAV, true);
+        SharedPreferences prefs = prefs(context);
+        return prefs.contains(KEY_SHORTS_NAV) ? prefs.getBoolean(KEY_SHORTS_NAV, true)
+                : !com.newtube.mobile.ui.common.NavLens.lowEnd(context);
     }
 
     public static void setShortsNav(Context context, boolean shown) {
