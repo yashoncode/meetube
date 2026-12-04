@@ -55,7 +55,7 @@ final class SwipeLevels {
 
     /** Shows the level while a swipe sets it; implemented by the player over its pill views. */
     interface Pill {
-        void showLevel(@DrawableRes int iconRes, float level);
+        void showLevel(@DrawableRes int iconRes, float level, @Nullable CharSequence percent);
 
         void hideLevel();
     }
@@ -164,6 +164,9 @@ final class SwipeLevels {
         if (BuildConfig.DEBUG) {
             NetPath.log("gesture level " + (mKind == VOLUME ? "volume step=" + mVolumeStep
                     : mAuto ? "brightness=auto" : "brightness=" + Math.round(mLevel * 100) + "%"));
+        }
+        if (mKind == BRIGHTNESS && PlayerGesturePrefs.isRememberBrightnessOn(mWindow.getContext())) {
+            PlayerGesturePrefs.saveBrightness(mWindow.getContext(), mAuto ? -1f : mLevel); // once a swipe, not every move
         }
         mKind = 0;
         mHapticView.removeCallbacks(mHidePill);
@@ -308,7 +311,10 @@ final class SwipeLevels {
         return clamp(setting / 255f);
     }
 
-    private static float rememberedBrightness() {
+    private float rememberedBrightness() {
+        if (PlayerGesturePrefs.isRememberBrightnessOn(mWindow.getContext())) {
+            return PlayerGesturePrefs.savedBrightness(mWindow.getContext());
+        }
         if (sBrightness < 0f || SystemClock.elapsedRealtime() - sBrightnessAt > BRIGHTNESS_MEMORY_MS) {
             return -1f;
         }
@@ -328,7 +334,9 @@ final class SwipeLevels {
     // ---------------------------------------------------------------------------------
 
     private void showPill() {
-        mPill.showLevel(mAuto ? R.drawable.ic_player_brightness_auto : iconFor(mKind, mLevel), mLevel);
+        // MEETUBE(issue #420): the level in numbers too; Auto has its own icon and no number.
+        mPill.showLevel(mAuto ? R.drawable.ic_player_brightness_auto : iconFor(mKind, mLevel), mLevel,
+                mAuto ? null : java.text.NumberFormat.getPercentInstance().format(mLevel));
     }
 
     @VisibleForTesting

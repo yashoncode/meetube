@@ -20,6 +20,8 @@ public final class PlayerGesturePrefs {
     private static final String KEY_SEEK_SWIPE = "seek_swipe";
     private static final String KEY_BRIGHTNESS_SWIPE = "brightness_swipe";
     private static final String KEY_VOLUME_SWIPE = "volume_swipe";
+    private static final String KEY_REMEMBER_BRIGHTNESS = "remember_brightness";
+    private static final String KEY_BRIGHTNESS = "brightness";
 
     private PlayerGesturePrefs() {
     }
@@ -50,6 +52,27 @@ public final class PlayerGesturePrefs {
 
     private static boolean levelSwipes(Context context) {
         return prefs(context).getBoolean(KEY_LEVEL_SWIPES, true);
+    }
+
+    /**
+     * MEETUBE(issue #420): the swiped brightness comes back on every video, after a restart too.
+     * Off, it lasts the app session for a few hours (SwipeLevels).
+     */
+    public static boolean isRememberBrightnessOn(Context context) {
+        return prefs(context).getBoolean(KEY_REMEMBER_BRIGHTNESS, false);
+    }
+
+    public static void setRememberBrightnessOn(Context context, boolean on) {
+        prefs(context).edit().putBoolean(KEY_REMEMBER_BRIGHTNESS, on).apply();
+    }
+
+    /** The saved brightness 0..1, or -1 for the phone's own. */
+    static float savedBrightness(Context context) {
+        return prefs(context).getFloat(KEY_BRIGHTNESS, -1f);
+    }
+
+    static void saveBrightness(Context context, float level) {
+        prefs(context).edit().putFloat(KEY_BRIGHTNESS, level).apply();
     }
 
     /** Swipe sideways on the video to seek. */

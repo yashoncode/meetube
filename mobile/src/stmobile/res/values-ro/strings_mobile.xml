@@ -234,6 +234,8 @@
     <string name="mobile_settings_gestures">Gesturi</string>
     <string name="mobile_settings_gesture_brightness">Glisează pentru luminozitate</string>
     <string name="mobile_settings_gesture_brightness_summary">Sus și jos, în stânga videoclipului afișat pe ecranul complet</string>
+    <string name="mobile_settings_gesture_remember_brightness">Ține minte luminozitatea</string>
+    <string name="mobile_settings_gesture_remember_brightness_summary">Păstrează luminozitatea setată prin glisare pentru fiecare videoclip, chiar și după închiderea aplicației</string>
     <string name="mobile_settings_gesture_volume">Glisează pentru volum</string>
     <string name="mobile_settings_gesture_volume_summary">Sus și jos, în dreapta videoclipului afișat pe ecranul complet</string>
     <string name="mobile_settings_gesture_seek">Glisează pentru a căuta</string>
