@@ -255,6 +255,7 @@ public class MobilePlaybackActivity extends MobileActivity
     @Nullable private View mLevelPill;
     @Nullable private ImageView mLevelIcon;
     @Nullable private LevelBar mLevelBar;
+    @Nullable private TextView mLevelPercent; // MEETUBE(issue #420)
     /** The controls faded aside for a seek-bar drag (setScrubChrome). */
     private boolean mScrubChromeHidden;
     private ProgressBar mProgressBar;
@@ -1123,6 +1124,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mLevelPill = findViewById(R.id.mobile_player_level_pill);
         mLevelIcon = findViewById(R.id.mobile_player_level_icon);
         mLevelBar = findViewById(R.id.mobile_player_level_bar);
+        mLevelPercent = findViewById(R.id.mobile_player_level_percent);
         mProgressBar = findViewById(R.id.mobile_player_progress);
         mSpinnerShown = mProgressBar != null && mProgressBar.getVisibility() == View.VISIBLE;
         mSeekTime = findViewById(R.id.mobile_player_seek_time);
@@ -1535,10 +1537,14 @@ public class MobilePlaybackActivity extends MobileActivity
             private boolean mShown;
 
             @Override
-            public void showLevel(int iconRes, float level) {
+            public void showLevel(int iconRes, float level, @Nullable CharSequence percent) {
                 if (mLevelIcon != null && mLevelBar != null) {
                     mLevelIcon.setImageResource(iconRes);
                     mLevelBar.setLevel(level);
+                }
+                if (mLevelPercent != null) {
+                    mLevelPercent.setText(percent);
+                    mLevelPercent.setVisibility(percent != null ? View.VISIBLE : View.GONE);
                 }
                 if (!mShown) {
                     mShown = true;

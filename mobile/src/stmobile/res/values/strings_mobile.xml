@@ -455,6 +455,8 @@
     <string name="mobile_settings_gestures">Gestures</string>
     <string name="mobile_settings_gesture_brightness">Swipe for brightness</string>
     <string name="mobile_settings_gesture_brightness_summary">Up and down on the left of the fullscreen video</string>
+    <string name="mobile_settings_gesture_remember_brightness">Remember brightness</string>
+    <string name="mobile_settings_gesture_remember_brightness_summary">Keep the brightness you swiped to for every video, even after closing the app</string>
     <string name="mobile_settings_gesture_volume">Swipe for volume</string>
     <string name="mobile_settings_gesture_volume_summary">Up and down on the right of the fullscreen video</string>
     <string name="mobile_settings_gesture_seek">Swipe to seek</string>

@@ -324,6 +324,8 @@
     <string name="mobile_settings_gestures">Gesty</string>
     <string name="mobile_settings_gesture_brightness">Przesuń, aby zmienić jasność</string>
     <string name="mobile_settings_gesture_brightness_summary">W górę i w dół po lewej stronie filmu na pełnym ekranie</string>
+    <string name="mobile_settings_gesture_remember_brightness">Zapamiętaj jasność</string>
+    <string name="mobile_settings_gesture_remember_brightness_summary">Zachowuje jasność ustawioną przesunięciem dla każdego filmu, także po zamknięciu aplikacji</string>
     <string name="mobile_settings_gesture_volume">Przesuń, aby zmienić głośność</string>
     <string name="mobile_settings_gesture_volume_summary">W górę i w dół po prawej stronie filmu na pełnym ekranie</string>
     <string name="mobile_settings_gesture_seek">Przesuń, aby przewinąć</string>

@@ -662,6 +662,22 @@
                     android:layout_height="4dp"
                     android:layout_marginStart="12dp" />
 
+                <!-- MEETUBE(issue #420): the level as a percentage; one width for 0% to 100%, so
+                     the pill holds still while the number changes. -->
+                <TextView
+                    android:id="@+id/mobile_player_level_percent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:fontFeatureSettings="tnum"
+                    android:gravity="end"
+                    android:minWidth="38dp"
+                    android:textColor="@android:color/white"
+                    android:textSize="13sp"
+                    android:visibility="gone"
+                    tools:text="57%"
+                    tools:visibility="visible" />
+
             </LinearLayout>
 
             <!-- Center loading stack: the spinner plus (fresh installs only) the one-time-setup

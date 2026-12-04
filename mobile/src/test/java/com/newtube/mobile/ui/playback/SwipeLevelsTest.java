@@ -47,8 +47,9 @@ public class SwipeLevelsTest {
         mLevels = new SwipeLevels(mActivity, mActivity.getWindow(), mActivity.getWindow().getDecorView(),
                 new SwipeLevels.Pill() {
                     @Override
-                    public void showLevel(int iconRes, float level) {
+                    public void showLevel(int iconRes, float level, CharSequence percent) {
                         mShown.add(level);
+                        mPercent = percent;
                     }
 
                     @Override
@@ -56,6 +57,20 @@ public class SwipeLevelsTest {
                         mHidden++;
                     }
                 });
+    }
+
+    private CharSequence mPercent;
+
+    @Test
+    public void aRememberedBrightnessIsSavedAndShownInPercent() {
+        PlayerGesturePrefs.setRememberBrightnessOn(mActivity, true);
+        mLevels.begin(SwipeLevels.BRIGHTNESS, 1000f);
+        mLevels.move(1000f); // past the top: full
+        mLevels.end();
+        assertEquals("100%", String.valueOf(mPercent));
+        assertEquals(1f, PlayerGesturePrefs.savedBrightness(mActivity), 1e-6f);
+        mLevels.setBrightnessActive(true); // a later fullscreen, a restart too: the saved level
+        assertEquals(1f, mActivity.getWindow().getAttributes().screenBrightness, 1e-6f);
     }
 
     @Test

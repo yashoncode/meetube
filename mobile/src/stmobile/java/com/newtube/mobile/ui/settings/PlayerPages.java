@@ -179,6 +179,11 @@ final class PlayerPages {
                 context.getString(R.string.mobile_settings_gesture_brightness_summary),
                 () -> PlayerGesturePrefs.isBrightnessSwipeOn(context),
                 on -> PlayerGesturePrefs.setBrightnessSwipeOn(context, on)));
+        // MEETUBE(issue #420): the swiped brightness on every video, after a restart too.
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_gesture_remember_brightness),
+                context.getString(R.string.mobile_settings_gesture_remember_brightness_summary),
+                () -> PlayerGesturePrefs.isRememberBrightnessOn(context),
+                on -> PlayerGesturePrefs.setRememberBrightnessOn(context, on)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_gesture_volume),
                 context.getString(R.string.mobile_settings_gesture_volume_summary),
                 () -> PlayerGesturePrefs.isVolumeSwipeOn(context),

@@ -404,6 +404,8 @@
     <string name="mobile_settings_gestures">Cử chỉ</string>
     <string name="mobile_settings_gesture_brightness">Vuốt để chỉnh độ sáng</string>
     <string name="mobile_settings_gesture_brightness_summary">Vuốt lên và xuống ở bên trái video toàn màn hình</string>
+    <string name="mobile_settings_gesture_remember_brightness">Ghi nhớ độ sáng</string>
+    <string name="mobile_settings_gesture_remember_brightness_summary">Giữ độ sáng bạn đã vuốt cho mọi video, kể cả sau khi đóng ứng dụng</string>
     <string name="mobile_settings_gesture_volume">Vuốt để chỉnh âm lượng</string>
     <string name="mobile_settings_gesture_volume_summary">Vuốt lên và xuống ở bên phải video toàn màn hình</string>
     <string name="mobile_settings_gesture_seek">Vuốt để tua</string>

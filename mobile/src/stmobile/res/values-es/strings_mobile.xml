@@ -180,6 +180,8 @@
     <string name="mobile_settings_gestures">Gestos</string>
     <string name="mobile_settings_gesture_brightness">Deslizar para el brillo</string>
     <string name="mobile_settings_gesture_brightness_summary">Arriba y abajo a la izquierda del vídeo a pantalla completa</string>
+    <string name="mobile_settings_gesture_remember_brightness">Recordar el brillo</string>
+    <string name="mobile_settings_gesture_remember_brightness_summary">Mantiene el brillo que elegiste deslizando en todos los vídeos, incluso al cerrar la app</string>
     <string name="mobile_settings_gesture_volume">Deslizar para el volumen</string>
     <string name="mobile_settings_gesture_volume_summary">Arriba y abajo a la derecha del vídeo a pantalla completa</string>
     <string name="mobile_settings_gesture_seek">Deslizar para avanzar o retroceder</string>

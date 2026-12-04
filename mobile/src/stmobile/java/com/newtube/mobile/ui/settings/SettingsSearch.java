@@ -80,6 +80,7 @@ final class SettingsSearch {
             {R.string.mobile_settings_channels_order, R.string.mobile_settings_search_kw_channels_order},
             {R.string.mobile_settings_watch_history, R.string.mobile_settings_search_kw_watch_history},
             {R.string.mobile_settings_gesture_brightness, R.string.mobile_settings_search_kw_gesture_levels},
+            {R.string.mobile_settings_gesture_remember_brightness, R.string.mobile_settings_search_kw_gesture_levels},
             {R.string.mobile_settings_gesture_volume, R.string.mobile_settings_search_kw_gesture_levels},
             {R.string.mobile_settings_gesture_seek, R.string.mobile_settings_search_kw_gesture_seek},
             {R.string.mobile_settings_double_tap_seek, R.string.mobile_settings_search_kw_double_tap_seek},
