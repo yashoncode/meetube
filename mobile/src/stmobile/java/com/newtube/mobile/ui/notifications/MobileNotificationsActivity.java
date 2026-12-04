@@ -145,8 +145,23 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
             findViewById(R.id.mobile_notif_account).setOnClickListener(v -> pickAccount());
             showAccount();
         }
+        // MEETUBE(glass): the top bar frosts the list under it, as Settings'; edge to edge, the
+        // frost runs up under the status bar and the list scrolls under the gesture bar.
+        Glass.blur((com.newtube.mobile.ui.common.GlassView) findViewById(R.id.mobile_notif_bar),
+                findViewById(R.id.mobile_notif_source));
+        underBars(findViewById(R.id.mobile_notif_bar), GROW, KEEP);
+        underBars(mList, PAD, PAD);
+        underBars(findViewById(R.id.mobile_notif_chip_track), MARGIN, KEEP);
+        underBars(findViewById(R.id.mobile_notif_chips_scroll), MARGIN, KEEP);
+        underBars(findViewById(R.id.mobile_mini_player), KEEP, MARGIN);
+        mSwipe.setProgressViewEndTarget(false, Math.round(160 * getResources().getDisplayMetrics().density));
         mMiniPlayer = new MobileMiniPlayerController(this);
         load(true);
+    }
+
+    @Override
+    protected boolean drawsUnderStatusBar() {
+        return true; // MEETUBE(edge to edge)
     }
 
     /** The app's chips, as Search's: a glass segment or glass pills (Settings > Customization > Chips style). */
@@ -210,7 +225,10 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
                     })
                     .show());
         });
-        mList.setPadding(mList.getPaddingLeft(), 0, mList.getPaddingRight(), mList.getPaddingBottom());
+        // No chips here: the bar is the title alone, and the list starts right under it.
+        float density = getResources().getDisplayMetrics().density;
+        findViewById(R.id.mobile_notif_bar).getLayoutParams().height = Math.round(76 * density);
+        mList.setPadding(mList.getPaddingLeft(), Math.round(56 * density), mList.getPaddingRight(), mList.getPaddingBottom());
         // Swipe a row away to delete it.
         new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT) {
             @Override
@@ -561,4 +579,8 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
 
     @Override public Class<?> getMiniHostViewClass() { return MobileNotificationsActivity.class; }
     @Override public int getMiniCardBottomOffsetPx() { return 0; }
+    @Override
+    protected boolean shouldInsetContentForNavigationBar() {
+        return false; // MEETUBE(edge to edge): the list scrolls under the gesture bar
+    }
 }
