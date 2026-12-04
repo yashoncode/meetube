@@ -220,7 +220,7 @@ public final class MeeTuneLibrary {
         make.kind = MusicApi.CARD;
         make.title = c.getString(R.string.meetune_new_playlist);
         make.browseId = NEW;
-        make.icon = R.drawable.ic_mobile_add;
+        make.icon = R.drawable.ic_meetune_card_add;
         shelf.items.add(make);
         JSONObject library = load(c);
         List<MusicApi.Item> pinned = new ArrayList<>(), rest = new ArrayList<>();
@@ -235,7 +235,7 @@ public final class MeeTuneLibrary {
             card.browseId = PLAYLIST + p.optString("id");
             card.subtitle = c.getResources().getQuantityString(R.plurals.meetune_playlist_count, n, n);
             card.art = n > 0 ? songs.optJSONObject(0).optString("art", null) : null;
-            if (card.art == null) card.icon = R.drawable.ic_player_queue;
+            if (card.art == null) card.icon = R.drawable.ic_meetune_card_playlist;
             (p.optBoolean("pinned") ? pinned : rest).add(card);
         }
         JSONArray saved = library.optJSONArray("saved");

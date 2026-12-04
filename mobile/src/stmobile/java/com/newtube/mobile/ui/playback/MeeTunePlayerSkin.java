@@ -3609,7 +3609,7 @@ public final class MeeTunePlayerSkin {
         @Nullable private android.animation.ValueAnimator mDashAnim;
 
         /** Next ({@code dir} 1) or Previous (-1): each arrow nudges that way and back, one after the other. */
-        void dash(int dir) {
+        public void dash(int dir) {
             mDashDir = dir;
             if (mDashAnim != null) mDashAnim.cancel();
             mDashAnim = android.animation.ValueAnimator.ofFloat(0f, 1f);

@@ -20,6 +20,7 @@
         android:scaleType="centerCrop" />
 
     <View
+        android:id="@+id/meetune_scrim"
         android:layout_width="match_parent"
         android:layout_height="170dp"
         android:layout_gravity="bottom"

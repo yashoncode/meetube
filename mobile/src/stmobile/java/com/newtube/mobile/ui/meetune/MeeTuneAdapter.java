@@ -581,6 +581,13 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             subtitle.setText(item.subtitle);
             subtitle.setVisibility(item.subtitle == null || item.subtitle.isEmpty() ? View.GONE : View.VISIBLE);
         }
+        View scrim = view.findViewById(R.id.meetune_scrim);
+        if (scrim != null && title != null && subtitle != null) { // issue #411: an icon card is pale glass, its name in the theme's ink
+            boolean plain = item.icon != 0 && item.art == null;
+            scrim.setVisibility(plain ? View.GONE : View.VISIBLE);
+            title.setTextColor(plain ? view.getContext().getColor(R.color.mobile_color_on_surface) : 0xFFFFFFFF);
+            subtitle.setTextColor(plain ? view.getContext().getColor(R.color.mobile_color_on_surface_secondary) : 0xD9FFFFFF);
+        }
         View badge = view.findViewById(R.id.meetune_explicit);
         if (badge != null) badge.setVisibility(item.explicit ? View.VISIBLE : View.GONE);
         View card = view.findViewById(R.id.meetune_art_card);
@@ -593,17 +600,7 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         }
         if (art != null) {
             android.graphics.drawable.Drawable cover = new MeeTuneCover(item.title);
-            if (item.icon != 0) { // its sign in the middle of its cover
-                android.graphics.drawable.Drawable glyph = art.getContext().getDrawable(item.icon).mutate();
-                glyph.setTint(0xF2FFFFFF);
-                android.graphics.drawable.LayerDrawable layers =
-                        new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {
-                                new MeeTuneCover(item.title, 0xFF2E7DFF), glyph});
-                int side = dp(art.getContext(), 56);
-                layers.setLayerSize(1, side, side);
-                layers.setLayerGravity(1, android.view.Gravity.CENTER);
-                cover = layers;
-            }
+            if (item.icon != 0) cover = new MeeTuneGlyphCard(art.getContext(), item.icon); // issue #411: its line icon on glass
             // Art comes at 544px for the big cards and the player; a song row's 48dp cover asked at its
             // own size is a tenth of the bytes, so lists and Quick picks fill in far sooner.
             int side = card != null ? card.getLayoutParams().width : 0;
