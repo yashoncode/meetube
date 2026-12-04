@@ -458,4 +458,7 @@
     <string name="meetune_discover_next">Następny utwór</string>
     <string name="meetune_discover_open">Otwórz w odtwarzaczu</string>
     <string name="meetune_discover_swipe_hint">Przesuń w górę, aby przejść do następnego utworu</string>
+    <string name="meetune_library_podcasts">Podcasty</string>
+    <string name="meetune_liked_summary">Wszystkie polubione utwory</string>
+    <string name="meetune_liked_named">Playlista, nie Twoje polubienia</string>
 </resources>

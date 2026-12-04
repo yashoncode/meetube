@@ -194,4 +194,7 @@
     <string name="meetune_discover_next">Следующая песня</string>
     <string name="meetune_discover_open">Открыть в плеере</string>
     <string name="meetune_discover_swipe_hint">Проведите вверх, чтобы перейти к следующей песне</string>
+    <string name="meetune_library_podcasts">Подкасты</string>
+    <string name="meetune_liked_summary">Все песни, которые вы лайкнули</string>
+    <string name="meetune_liked_named">Плейлист, а не ваши лайки</string>
 </resources>

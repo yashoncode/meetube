@@ -22,4 +22,7 @@
     <string name="meetune_discover_next">Sonraki şarkı</string>
     <string name="meetune_discover_open">Oynatıcıda aç</string>
     <string name="meetune_discover_swipe_hint">Sonraki şarkı için yukarı kaydır</string>
+    <string name="meetune_library_podcasts">Podcastler</string>
+    <string name="meetune_liked_summary">Beğendiğin tüm şarkılar</string>
+    <string name="meetune_liked_named">Bir çalma listesi, beğenilerin değil</string>
 </resources>

@@ -370,4 +370,7 @@
     <string name="meetune_discover_next">Bài tiếp theo</string>
     <string name="meetune_discover_open">Mở trong trình phát</string>
     <string name="meetune_discover_swipe_hint">Vuốt lên để nghe bài tiếp theo</string>
+    <string name="meetune_library_podcasts">Podcast</string>
+    <string name="meetune_liked_summary">Mọi bài hát bạn đã thích</string>
+    <string name="meetune_liked_named">Một danh sách phát, không phải bài đã thích</string>
 </resources>

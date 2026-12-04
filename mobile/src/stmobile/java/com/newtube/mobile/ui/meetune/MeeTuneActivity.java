@@ -602,10 +602,12 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         }, done);
     }
 
-    /** The Library's card rows as grids: every card on screen, three a row. */
+    /** The Library's card rows as grids: every card on screen, three a row; this phone's four as shortcuts, two a row. */
     private static List<MeeTuneAdapter.Row> grid(List<MeeTuneAdapter.Row> rows) {
         for (MeeTuneAdapter.Row row : rows) {
-            if (row.type == MeeTuneAdapter.CAROUSEL && row.style == MeeTuneAdapter.TILE) row.style = MeeTuneAdapter.GRID;
+            if (row.type != MeeTuneAdapter.CAROUSEL || row.shelf == null || row.shelf.items.isEmpty()) continue;
+            if (MeeTune.DOWNLOADS.equals(row.shelf.items.get(0).browseId)) row.style = MeeTuneAdapter.SHORTCUTS;
+            else if (row.style == MeeTuneAdapter.TILE || row.style == MeeTuneAdapter.WIDE) row.style = MeeTuneAdapter.GRID;
         }
         return rows;
     }
@@ -621,7 +623,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
                     item.subtitle = getResources().getQuantityString(R.plurals.meetune_history_count, n, n);
                 } else if (MeeTune.DOWNLOADS.equals(item.browseId)) {
                     List<MusicApi.Shelf> saved = MeeTune.downloads(this);
-                    int n = saved.isEmpty() ? 0 : saved.get(0).items.size();
+                    int n = saved.isEmpty() ? 0 : saved.get(saved.size() - 1).items.size();
                     item.subtitle = getResources().getQuantityString(R.plurals.meetune_download_count, n, n);
                 } else if (MeeTune.CACHED.equals(item.browseId)) {
                     item.subtitle = getString(R.string.meetune_cached_summary);
@@ -648,7 +650,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         downloads.browseId = MeeTune.DOWNLOADS;
         downloads.icon = R.drawable.ic_meetune_card_downloads;
         List<MusicApi.Shelf> saved = MeeTune.downloads(this);
-        int count = saved.isEmpty() ? 0 : saved.get(0).items.size();
+        int count = saved.isEmpty() ? 0 : saved.get(saved.size() - 1).items.size();
         downloads.subtitle = getResources().getQuantityString(R.plurals.meetune_download_count, count, count);
         MusicApi.Item history = new MusicApi.Item(); // the songs played in MeeTune, never MeeTube's History
         history.kind = MusicApi.CARD;
@@ -670,32 +672,90 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         local.browseId = MeeTuneLocal.PAGE;
         local.icon = R.drawable.ic_meetune_card_local;
         local.subtitle = getString(R.string.meetune_local_summary);
-        MusicApi.Shelf liked = null; // YouTube Music lists its own Liked Music now: no second one
-        for (MusicApi.Shelf shelf : shelves) {
-            for (MusicApi.Item item : shelf.items) if ("VLLM".equals(item.browseId)) liked = shelf;
-        }
-        if (liked != null) { // Downloads and History first in Liked Music's row, cards like it
-            liked.items.add(0, local);
-            liked.items.add(0, cached);
-            liked.items.add(0, history);
-            liked.items.add(0, downloads);
-            shelves.add(shelves.indexOf(liked) + 1, phone);
-            return shelves;
-        }
         top.items.add(downloads);
         top.items.add(history);
         top.items.add(cached);
         top.items.add(local);
-        if (account) {
-            MusicApi.Item item = new MusicApi.Item();
-            item.kind = MusicApi.CARD;
-            item.title = getString(R.string.meetune_liked);
-            item.browseId = "VLLM";
-            top.items.add(item);
+        // The rest in sections, whoever keeps the card: Playlists (New playlist and Liked Music first), Albums, Artists, Podcasts
+        int[] names = {R.string.meetune_filter_playlists, R.string.meetune_filter_albums, R.string.meetune_filter_artists,
+                R.string.meetune_library_podcasts};
+        MusicApi.Shelf[] sections = new MusicApi.Shelf[names.length];
+        for (int i = 0; i < names.length; i++) {
+            sections[i] = new MusicApi.Shelf();
+            sections[i].title = getString(names[i]);
         }
-        shelves.add(0, phone);
-        shelves.add(0, top);
-        return shelves;
+        MusicApi.Item liked = null; // YouTube Music lists its own Liked Music now: no second one
+        for (MusicApi.Shelf shelf : shelves) {
+            for (MusicApi.Item item : shelf.items) if ("VLLM".equals(item.browseId)) liked = item;
+        }
+        if (liked == null && account) {
+            liked = new MusicApi.Item();
+            liked.kind = MusicApi.CARD;
+            liked.title = getString(R.string.meetune_liked);
+            liked.browseId = "VLLM";
+        }
+        java.util.Set<String> seen = new java.util.HashSet<>(); // a page saved on the phone and in the account: once
+        List<MusicApi.Item> order = new ArrayList<>();
+        order.add(phone.items.get(0)); // New playlist
+        if (liked != null) order.add(liked);
+        order.addAll(phone.items.subList(1, phone.items.size())); // pinned first, as the phone keeps them
+        for (MusicApi.Item item : order) {
+            if (item.browseId == null || seen.add(item.browseId)) sections[Math.max(0, section(item))].items.add(item);
+        }
+        List<MusicApi.Shelf> out = new ArrayList<>();
+        out.add(top);
+        List<MusicApi.Shelf> others = new ArrayList<>(); // what fits no section stays in YouTube's own shelf, last
+        for (MusicApi.Shelf shelf : shelves) {
+            MusicApi.Shelf left = new MusicApi.Shelf();
+            left.title = shelf.title;
+            for (MusicApi.Item item : shelf.items) {
+                if (item.browseId != null && !seen.add(item.browseId)) continue;
+                int at = section(item);
+                (at < 0 ? left : sections[at]).items.add(item);
+            }
+            if (!left.items.isEmpty()) others.add(left);
+        }
+        for (MusicApi.Item item : sections[0].items) dress(item);
+        for (MusicApi.Shelf section : sections) if (!section.items.isEmpty()) out.add(section);
+        out.addAll(others);
+        return out;
+    }
+
+    /**
+     * YouTube's own playlists drawn like the phone's cards (a line icon, not its gradient picture), and
+     * each liked list saying what it is: Liked Music holds the songs liked with the heart, while a
+     * playlist merely named so (an empty "Liked Songs" in the account) is not it.
+     */
+    private void dress(MusicApi.Item item) {
+        String id = item.browseId;
+        if (item.art != null && item.art.contains("/pbg/playlist-empty-state")) { // an empty playlist: YouTube's grey stock picture
+            item.art = null;
+            item.icon = R.drawable.ic_meetune_card_playlist;
+        }
+        if ("VLLM".equals(id)) {
+            item.art = null;
+            item.icon = R.drawable.ic_meetune_card_liked;
+            item.subtitle = getString(R.string.meetune_liked_summary);
+        } else if ("VLRDPN".equals(id) || "VLSE".equals(id)) { // New Episodes, Episodes for later
+            item.art = null;
+            item.icon = R.drawable.ic_meetune_card_episodes;
+        } else if (id != null && item.title != null
+                && item.title.toLowerCase(java.util.Locale.ROOT).contains("liked") && !MeeTuneLibrary.NEW.equals(id)) {
+            String sub = item.subtitle;
+            int dot = sub != null ? sub.lastIndexOf(" • ") : -1;
+            item.subtitle = getString(R.string.meetune_liked_named) + (dot >= 0 ? sub.substring(dot) : "");
+        }
+    }
+
+    /** A Library card's section: 0 Playlists, 1 Albums, 2 Artists, 3 Podcasts, -1 none of them (a song). */
+    private static int section(MusicApi.Item item) {
+        String id = item.browseId;
+        if (item.kind == MusicApi.SONG || id == null) return -1;
+        if (item.round || id.startsWith("UC") || id.startsWith("MPLA")) return 2;
+        if (id.startsWith("MPRE")) return 1;
+        if (id.startsWith("MPSP")) return 3;
+        if (id.startsWith("VL") || id.startsWith("PL") || MeeTuneLibrary.isPlaylist(id) || MeeTuneLibrary.NEW.equals(id)) return 0;
+        return -1;
     }
 
     private void search(String query) {
