@@ -544,4 +544,5 @@
     <string name="mobile_shorts_clean_on">الأزرار مخفية. اضغط مطولًا لإعادتها</string>
     <string name="mobile_shorts_clean_off">عادت الأزرار. اضغط مطولًا لإخفائها</string>
     <string name="mobile_shorts_clean_tip">نصيحة: اضغط مطولًا على أي Short لإخفاء أزراره</string>
+    <string name="mobile_mini_needs_keep_activities">يحتاج المشغل المصغر إلى إيقاف خيار عدم الاحتفاظ بالأنشطة في خيارات المطور</string>
 </resources>

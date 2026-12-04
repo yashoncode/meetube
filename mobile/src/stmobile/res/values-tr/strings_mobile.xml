@@ -129,4 +129,5 @@
     <string name="mobile_download_subtitles">Altyazılar</string>
     <string name="mobile_download_subtitles_off">Kapalı</string>
     <string name="mobile_download_subtitles_current">Seçili</string>
+    <string name="mobile_mini_needs_keep_activities">Mini oynatıcı için Geliştirici seçeneklerinde Etkinlikleri saklama kapalı olmalı</string>
 </resources>
