@@ -16,4 +16,10 @@
     <string name="meetune_downloads_none_coming">İndirilen bir şey yok</string>
     <string name="meetune_local">Telefondaki müzik</string>
     <string name="meetune_local_summary">Kendi müzik dosyalarınız</string>
+    <string name="meetune_discover">MeeTune Reels</string>
+    <string name="meetune_discover_summary">Senin için seçilen şarkılarda kaydır</string>
+    <string name="meetune_discover_empty">Şu an keşfedilecek bir şey yok. Bağlantını kontrol edip tekrar dene.</string>
+    <string name="meetune_discover_next">Sonraki şarkı</string>
+    <string name="meetune_discover_open">Oynatıcıda aç</string>
+    <string name="meetune_discover_swipe_hint">Sonraki şarkı için yukarı kaydır</string>
 </resources>

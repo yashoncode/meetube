@@ -188,4 +188,10 @@
     <string name="meetune_downloads_resumed">Возобновлено загрузок: %1$d</string>
     <string name="meetune_downloads_cancelled">Отменено загрузок: %1$d</string>
     <string name="meetune_downloads_none_coming">Ничего не скачивается</string>
+    <string name="meetune_discover">MeeTune Reels</string>
+    <string name="meetune_discover_summary">Листайте песни, подобранные для вас</string>
+    <string name="meetune_discover_empty">Пока нечего открыть. Проверьте подключение и попробуйте снова.</string>
+    <string name="meetune_discover_next">Следующая песня</string>
+    <string name="meetune_discover_open">Открыть в плеере</string>
+    <string name="meetune_discover_swipe_hint">Проведите вверх, чтобы перейти к следующей песне</string>
 </resources>

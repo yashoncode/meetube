@@ -364,4 +364,10 @@
     <string name="meetune_downloads_none_coming">Không có gì đang tải</string>
     <string name="meetune_local">Nhạc trên điện thoại</string>
     <string name="meetune_local_summary">Tệp nhạc của bạn</string>
+    <string name="meetune_discover">MeeTune Reels</string>
+    <string name="meetune_discover_summary">Vuốt qua những bài hát chọn cho bạn</string>
+    <string name="meetune_discover_empty">Hiện chưa có gì để khám phá. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="meetune_discover_next">Bài tiếp theo</string>
+    <string name="meetune_discover_open">Mở trong trình phát</string>
+    <string name="meetune_discover_swipe_hint">Vuốt lên để nghe bài tiếp theo</string>
 </resources>

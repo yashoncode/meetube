@@ -452,4 +452,10 @@
     <string name="meetune_downloads_resumed">Wznowione pobrania: %1$d</string>
     <string name="meetune_downloads_cancelled">Anulowane pobrania: %1$d</string>
     <string name="meetune_downloads_none_coming">Nic nie jest teraz pobierane</string>
+    <string name="meetune_discover">MeeTune Reels</string>
+    <string name="meetune_discover_summary">Przewijaj utwory wybrane dla ciebie</string>
+    <string name="meetune_discover_empty">Na razie nic do odkrycia. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="meetune_discover_next">Następny utwór</string>
+    <string name="meetune_discover_open">Otwórz w odtwarzaczu</string>
+    <string name="meetune_discover_swipe_hint">Przesuń w górę, aby przejść do następnego utworu</string>
 </resources>

@@ -72,6 +72,7 @@ public final class HomePreviewPlayer {
     @Nullable private String mRetried;
     private int mGeneration;
     private boolean mMuted = true;
+    private boolean mPaused;
     private boolean mCaptions;
     private int mVideoW;
     private int mVideoH;
@@ -133,7 +134,7 @@ public final class HomePreviewPlayer {
                 player.setVolume(mMuted ? 0f : 1f);
                 if (!mMuted) com.newtube.mobile.ui.meetune.MeeTubeSongPill.quiet(); // MEETUNE(song pill): the preview's sound wins
                 player.prepare();
-                player.setPlayWhenReady(true);
+                player.setPlayWhenReady(!mPaused);
                 NetPath.log("home-preview play video=" + mVideoId);
             });
         });
@@ -163,6 +164,12 @@ public final class HomePreviewPlayer {
         if (!on) {
             mCallback.onCues("");
         }
+    }
+
+    /** MEETUNE(discover, #410): the feed's play button. Home's previews never pause. */
+    public void setPaused(boolean paused) {
+        mPaused = paused; // paused while it loads: it stays so once built
+        if (mPlayer != null) mPlayer.setPlayWhenReady(!paused);
     }
 
     /** Milliseconds left, or -1 until the duration is known. */

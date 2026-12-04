@@ -450,4 +450,10 @@
     <string name="meetune_downloads_resumed">Resumed %1$d downloads</string>
     <string name="meetune_downloads_cancelled">Cancelled %1$d downloads</string>
     <string name="meetune_downloads_none_coming">Nothing is downloading</string>
+    <string name="meetune_discover">MeeTune Reels</string>
+    <string name="meetune_discover_summary">Swipe through songs picked for you</string>
+    <string name="meetune_discover_empty">Nothing to discover right now. Check your connection and try again.</string>
+    <string name="meetune_discover_next">Next song</string>
+    <string name="meetune_discover_open">Open in player</string>
+    <string name="meetune_discover_swipe_hint">Swipe up for the next song</string>
 </resources>

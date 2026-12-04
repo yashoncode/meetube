@@ -593,8 +593,12 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             if (pushed) {
                 return MeeTuneAdapter.rows(MusicApi.browse(this, page.browseId, page.params), true, false);
             }
-            return tab == EXPLORE ? MeeTuneAdapter.rows(MusicApi.browse(this, "FEmusic_explore", null), false, false)
-                    : grid(MeeTuneAdapter.rows(library(), false, false));
+            if (tab == EXPLORE) { // Discover's card first (#410), then YouTube Music's Explore
+                List<MusicApi.Shelf> explore = new ArrayList<>(MusicApi.browse(this, "FEmusic_explore", null));
+                explore.add(0, MeeTuneDiscover.card(this));
+                return MeeTuneAdapter.rows(explore, false, false);
+            }
+            return grid(MeeTuneAdapter.rows(library(), false, false));
         }, done);
     }
 
@@ -642,7 +646,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         downloads.kind = MusicApi.CARD;
         downloads.title = getString(R.string.meetune_downloads);
         downloads.browseId = MeeTune.DOWNLOADS;
-        downloads.icon = R.drawable.ic_meetune_download;
+        downloads.icon = R.drawable.ic_meetune_card_downloads;
         List<MusicApi.Shelf> saved = MeeTune.downloads(this);
         int count = saved.isEmpty() ? 0 : saved.get(0).items.size();
         downloads.subtitle = getResources().getQuantityString(R.plurals.meetune_download_count, count, count);
@@ -650,7 +654,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         history.kind = MusicApi.CARD;
         history.title = getString(R.string.meetune_history);
         history.browseId = MeeTune.HISTORY;
-        history.icon = R.drawable.ic_meetune_history;
+        history.icon = R.drawable.ic_meetune_card_history;
         List<MusicApi.Shelf> played = MeeTune.history(this);
         int plays = played.isEmpty() ? 0 : played.get(0).items.size();
         history.subtitle = getResources().getQuantityString(R.plurals.meetune_history_count, plays, plays);
@@ -658,13 +662,13 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         cached.kind = MusicApi.CARD;
         cached.title = getString(R.string.meetune_cached);
         cached.browseId = MeeTune.CACHED;
-        cached.icon = R.drawable.ic_settings_storage;
+        cached.icon = R.drawable.ic_meetune_card_cached;
         cached.subtitle = getString(R.string.meetune_cached_summary);
         MusicApi.Item local = new MusicApi.Item(); // the music files already on the phone (issue #383)
         local.kind = MusicApi.CARD;
         local.title = getString(R.string.meetune_local);
         local.browseId = MeeTuneLocal.PAGE;
-        local.icon = R.drawable.ic_menu_folder;
+        local.icon = R.drawable.ic_meetune_card_local;
         local.subtitle = getString(R.string.meetune_local_summary);
         MusicApi.Shelf liked = null; // YouTube Music lists its own Liked Music now: no second one
         for (MusicApi.Shelf shelf : shelves) {
@@ -1604,6 +1608,10 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             return;
         }
         if (item.browseId == null) return;
+        if (MeeTuneDiscover.PAGE.equals(item.browseId)) {
+            MeeTuneDiscover.open(this);
+            return;
+        }
         if (MeeTuneLibrary.NEW.equals(item.browseId)) {
             MeeTuneLibrary.askName(this, null, name -> MeeTuneLibrary.create(this, name));
             return;

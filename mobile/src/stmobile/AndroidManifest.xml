@@ -845,6 +845,14 @@
             android:windowSoftInputMode="adjustNothing"
             android:theme="@style/Theme.NewTube" />
 
+        <!-- MEETUNE: Explore's Discover feed, one song a screen (#410). -->
+        <activity
+            android:name="com.newtube.mobile.ui.meetune.MeeTuneDiscover"
+            android:exported="false"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"
+            android:screenOrientation="unspecified"
+            android:theme="@style/Theme.NewTube" />
+
         <activity
             android:name="com.newtube.mobile.ui.channel.MobileChannelActivity"
             android:exported="false"
