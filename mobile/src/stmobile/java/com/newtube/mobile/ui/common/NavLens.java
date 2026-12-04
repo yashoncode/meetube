@@ -98,14 +98,37 @@ public final class NavLens extends View {
     }
 
     /**
-     * Android's own low-RAM flag, about 3 GB or less (a 4 GB phone reports ~3.7), or under six
-     * cores. ponytail: a coarse guess - a measured frame-time check would catch a slow GPU too.
+     * Android's own low-RAM flag, about 3 GB or less (a 4 GB phone reports ~3.7), under six cores,
+     * or a budget chip: its fastest core tops out under 2.1 GHz (Helio G85, Snapdragon 4 Gen 1,
+     * Exynos 850, Unisoc T6xx). ponytail: a coarse guess - a measured frame-time check would catch
+     * a slow GPU too.
      */
     public static boolean lowEnd(Context context) {
-        android.app.ActivityManager am = (android.app.ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
-        android.app.ActivityManager.MemoryInfo memory = new android.app.ActivityManager.MemoryInfo();
-        am.getMemoryInfo(memory);
-        return am.isLowRamDevice() || memory.totalMem < 3_500_000_000L || Runtime.getRuntime().availableProcessors() < 6;
+        if (sLowEnd == null) {
+            android.app.ActivityManager am = (android.app.ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+            android.app.ActivityManager.MemoryInfo memory = new android.app.ActivityManager.MemoryInfo();
+            am.getMemoryInfo(memory);
+            long maxKhz = maxCpuKhz();
+            sLowEnd = am.isLowRamDevice() || memory.totalMem < 3_500_000_000L
+                    || Runtime.getRuntime().availableProcessors() < 6 || (maxKhz > 0 && maxKhz < 2_100_000);
+        }
+        return sLowEnd;
+    }
+
+    private static Boolean sLowEnd; // the hardware does not change while the app runs
+
+    /** The fastest core's top clock in kHz, 0 when sysfs will not say. */
+    private static long maxCpuKhz() {
+        long max = 0;
+        for (int i = 0; i < Runtime.getRuntime().availableProcessors(); i++) {
+            java.io.File f = new java.io.File("/sys/devices/system/cpu/cpu" + i + "/cpufreq/cpuinfo_max_freq");
+            try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f))) {
+                max = Math.max(max, Long.parseLong(r.readLine().trim()));
+            } catch (Exception ignored) {
+                // offline core or a locked-down kernel
+            }
+        }
+        return max;
     }
 
     /**
