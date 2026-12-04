@@ -1685,7 +1685,7 @@ final class MeeTuneSettings {
             mInk = ContextCompat.getColor(context, R.color.mobile_color_on_surface);
             TypedValue accent = new TypedValue();
             mAccent = context.getTheme().resolveAttribute(R.attr.meetubeAccent, accent, true) ? accent.data : mInk;
-            mMotion = ValueAnimator.areAnimatorsEnabled() && !NavLens.lowEnd(context);
+            mMotion = com.newtube.mobile.ui.common.BatterySaver.animationsEnabled(context) && !NavLens.lowEnd(context);
             mPaint.setStrokeCap(Paint.Cap.ROUND);
             mSpring = new SpringAnimation(mShare);
             mSpring.setSpring(new SpringForce(0f).setStiffness(SpringForce.STIFFNESS_LOW).setDampingRatio(0.55f));

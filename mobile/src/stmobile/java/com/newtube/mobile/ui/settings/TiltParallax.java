@@ -1,12 +1,10 @@
 package com.newtube.mobile.ui.settings;
 
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
-import android.os.Build;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
@@ -51,7 +49,7 @@ public final class TiltParallax implements SensorEventListener, View.OnAttachSta
     public static void attach(ViewGroup card, float strength, View... floating) {
         SensorManager sensors = (SensorManager) card.getContext().getSystemService(Context.SENSOR_SERVICE);
         Sensor gravity = sensors != null ? sensors.getDefaultSensor(Sensor.TYPE_GRAVITY) : null;
-        if (gravity == null || (Build.VERSION.SDK_INT >= 26 && !ValueAnimator.areAnimatorsEnabled())) {
+        if (gravity == null || !com.newtube.mobile.ui.common.BatterySaver.animationsEnabled(card.getContext())) {
             return;
         }
         // What floats moves into the card's padding: drawn there, not cut at its edge.

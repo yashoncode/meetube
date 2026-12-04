@@ -88,12 +88,25 @@ public final class AppFont {
         return new File(context.getApplicationContext().getFilesDir(), "custom_font");
     }
 
+    /** The font in {@code file}, or null. #419: Typeface.Builder is Android 8+, createFromFile does it before. */
+    @Nullable
+    static Typeface load(File file) {
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            return new Typeface.Builder(file).build();
+        }
+        try {
+            return Typeface.createFromFile(file);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     /** Puts the file into Typeface's family map once per process; false when that can't be done. */
     private static boolean register(Context context) {
         if (sCustom != null) {
             return sRegistered;
         }
-        sCustom = new Typeface.Builder(file(context)).build();
+        sCustom = load(file(context));
         if (sCustom == null) {
             return false;
         }
@@ -213,7 +226,7 @@ public final class AppFont {
             } catch (Exception e) {
                 total = -1;
             }
-            boolean ok = total > 0 && total <= MAX_BYTES && new Typeface.Builder(tmp).build() != null
+            boolean ok = total > 0 && total <= MAX_BYTES && load(tmp) != null
                     && tmp.renameTo(file(this));
             //noinspection ResultOfMethodCallIgnored
             tmp.delete();

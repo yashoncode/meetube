@@ -154,7 +154,7 @@ public final class Haptics {
         }
         Vibrator vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
         try {
-            if (vibrator != null && vibrator.hasVibrator()) {
+            if (Build.VERSION.SDK_INT >= 26 && vibrator != null && vibrator.hasVibrator()) { // #419: VibrationEffect is 8+
                 vibrator.vibrate(VibrationEffect.createOneShot(20, amplitude(context, 255)));
             }
         } catch (RuntimeException ignored) {
@@ -189,7 +189,7 @@ public final class Haptics {
         }
         Vibrator vibrator = (Vibrator) view.getContext().getSystemService(Context.VIBRATOR_SERVICE);
         try {
-            if (vibrator != null && vibrator.hasVibrator()) {
+            if (Build.VERSION.SDK_INT >= 26 && vibrator != null && vibrator.hasVibrator()) { // #419: VibrationEffect is 8+
                 vibrator.vibrate(VibrationEffect.createWaveform(
                         new long[] {0, 40, 30, 40}, new int[] {0, amplitude(view.getContext(), 255), 0,
                                 amplitude(view.getContext(), 255)}, -1));
@@ -213,7 +213,7 @@ public final class Haptics {
         sLastTapAt = SystemClock.uptimeMillis(); // the tap's own VIRTUAL_KEY would only blur it
         Vibrator vibrator = (Vibrator) view.getContext().getSystemService(Context.VIBRATOR_SERVICE);
         try {
-            if (vibrator != null && vibrator.hasVibrator()) {
+            if (Build.VERSION.SDK_INT >= 26 && vibrator != null && vibrator.hasVibrator()) { // #419: VibrationEffect is 8+
                 vibrator.vibrate(VibrationEffect.createOneShot(ms, amplitude(view.getContext(), amplitude)));
                 return;
             }

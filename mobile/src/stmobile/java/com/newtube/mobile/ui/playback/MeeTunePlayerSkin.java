@@ -1293,7 +1293,8 @@ public final class MeeTunePlayerSkin {
         if (w <= 0 || h <= 0) return d; // no bitmap behind it (a colour, a drawn cover): nothing to lose
         if (d instanceof android.graphics.drawable.BitmapDrawable) { // a plain copy, not a software redraw
             android.graphics.Bitmap b = ((android.graphics.drawable.BitmapDrawable) d).getBitmap();
-            if (b != null && !b.isRecycled() && b.getConfig() != null && b.getConfig() != android.graphics.Bitmap.Config.HARDWARE) {
+            if (b != null && !b.isRecycled() && b.getConfig() != null && (android.os.Build.VERSION.SDK_INT < 26 // #419: HARDWARE is Android 8+
+                    || b.getConfig() != android.graphics.Bitmap.Config.HARDWARE)) {
                 return new android.graphics.drawable.BitmapDrawable(view.getResources(), b.copy(b.getConfig(), false));
             }
         }

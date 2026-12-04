@@ -124,8 +124,9 @@ public class GlassSlider extends SeekBar {
         float railLeft = SIDE_ROOM * mDp - END_INSET * mDp;
         float railRight = width - railLeft;
         float railH = RAIL_H * mDp;
-        float span = Math.max(1, getMax() - getMin());
-        float fraction = Math.max(0f, Math.min(1f, (getProgress() - getMin()) / span));
+        int min = android.os.Build.VERSION.SDK_INT >= 26 ? getMin() : 0; // #419: getMin is Android 8+, 0 before
+        float span = Math.max(1, getMax() - min);
+        float fraction = Math.max(0f, Math.min(1f, (getProgress() - min) / span));
 
         // The knob trails the finger on a spring; the first draw (or a rebind) just places it.
         if (!mPlaced) {

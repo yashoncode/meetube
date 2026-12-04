@@ -107,6 +107,19 @@ public final class BatterySaver {
                 () -> setMode(app, LIGHT), MobileSnackbar.NOTICE_DURATION_MS);
     }
 
+    /**
+     * Whether animators run: not when the phone turned them off, nor in this lite mode.
+     * MEETUBE(issue #419): ValueAnimator.areAnimatorsEnabled() is Android 8+; called bare at
+     * launch, it crashed every Android 7 phone. Below 8 the setting and the lite flag stand in.
+     */
+    public static boolean animationsEnabled(Context context) {
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            return ValueAnimator.areAnimatorsEnabled();
+        }
+        return !sLite && Settings.Global.getFloat(context.getContentResolver(),
+                Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f;
+    }
+
     private static void update(Context context) {
         boolean lite = isManual(context) || (powerSave(context) && mode(context) == LIGHT);
         if (lite == sLite) {
