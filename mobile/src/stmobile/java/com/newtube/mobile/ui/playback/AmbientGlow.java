@@ -67,6 +67,8 @@ public final class AmbientGlow implements Runnable {
     @Nullable
     private SurfaceView mSurface;
     private boolean mCopying;
+    @Nullable
+    private Bitmap mLastFrame;
     private final Handler mMain = new Handler(Looper.getMainLooper());
 
     /** Until the user sets it: on in the dark theme, off in the light one (a glow on a white page). */
@@ -217,6 +219,11 @@ public final class AmbientGlow implements Runnable {
     }
 
     private void show(@Nullable Bitmap frame) {
+        // Paused, the same frame comes back every tick: fading it into itself blinked the glow.
+        if (frame != null && mLastFrame != null && frame.sameAs(mLastFrame)) {
+            return;
+        }
+        mLastFrame = frame != null ? frame.copy(Bitmap.Config.ARGB_8888, false) : mLastFrame;
         if (frame != null) {
             blur(frame);
             mDrawable.push(frame);

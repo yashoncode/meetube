@@ -703,6 +703,8 @@ public final class MeeTunePlayerSkin {
         }
     }
 
+    @Nullable private android.graphics.Bitmap mLastAmbientFrame;
+
     /** The ambient follows the video: a tiny frame of it, blurred and melted in like a new cover's. */
     private void videoAmbient(int meltMs) {
         if (!MeeTune.ambient(mRoot.getContext())) return;
@@ -710,8 +712,14 @@ public final class MeeTunePlayerSkin {
         if (!(surface instanceof android.view.TextureView) || !((android.view.TextureView) surface).isAvailable()) return;
         android.graphics.Bitmap frame = ((android.view.TextureView) surface).getBitmap(64, 36);
         if (frame == null) return;
-        ambient(new android.graphics.drawable.BitmapDrawable(mRoot.getResources(), frame), meltMs);
-        frame.recycle(); // ambient drew its own copy
+        // Paused, the same frame comes back every tick: melting it into itself blinked the ambient.
+        if (mLastAmbientFrame != null && frame.sameAs(mLastAmbientFrame)) {
+            frame.recycle();
+            return;
+        }
+        if (mLastAmbientFrame != null) mLastAmbientFrame.recycle();
+        mLastAmbientFrame = frame;
+        ambient(new android.graphics.drawable.BitmapDrawable(mRoot.getResources(), frame), meltMs); // ambient draws its own copy
     }
 
     /** Back to the cover, and the picture back to the video player (a song, or a MeeTube video). */
