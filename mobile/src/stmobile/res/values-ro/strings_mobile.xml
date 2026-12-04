@@ -419,4 +419,5 @@
     <string name="mobile_settings_gesture_seek_summary">Într-o parte pe videoclip</string>
     <string name="mobile_shorts_mute">Dezactivează sunetul</string>
     <string name="mobile_shorts_unmute">Activează sunetul</string>
+    <string name="mobile_mini_needs_keep_activities">Mini playerul are nevoie ca Nu păstra activitățile să fie dezactivat în Opțiuni dezvoltator</string>
 </resources>

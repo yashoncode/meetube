@@ -567,4 +567,5 @@
     <string name="mobile_shorts_clean_off">Os botões voltaram. Pressione e segure para ocultá-los</string>
     <string name="mobile_shorts_clean_tip">Dica: pressione e segure um Short para ocultar os botões</string>
     <string name="mobile_player_most_replayed">Mais reproduzidos</string>
+    <string name="mobile_mini_needs_keep_activities">O miniplayer precisa que Não manter atividades esteja desativado nas Opções do desenvolvedor</string>
 </resources>

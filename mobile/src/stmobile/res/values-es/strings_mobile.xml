@@ -566,4 +566,5 @@
     <string name="mobile_shorts_clean_on">Botones ocultos. Mantén pulsado para que vuelvan</string>
     <string name="mobile_shorts_clean_off">Botones de vuelta. Mantén pulsado para ocultarlos</string>
     <string name="mobile_shorts_clean_tip">Consejo: mantén pulsado un Short para ocultar sus botones</string>
+    <string name="mobile_mini_needs_keep_activities">El minirreproductor necesita que No conservar actividades esté desactivado en Opciones de desarrollador</string>
 </resources>

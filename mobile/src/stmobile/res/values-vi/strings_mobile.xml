@@ -777,4 +777,5 @@
     <string name="mobile_download_subtitles">Phụ đề</string>
     <string name="mobile_download_subtitles_off">Tắt</string>
     <string name="mobile_download_subtitles_current">Đã chọn</string>
+    <string name="mobile_mini_needs_keep_activities">Trình phát mini cần tắt Không lưu hoạt động trong Tùy chọn cho nhà phát triển</string>
 </resources>

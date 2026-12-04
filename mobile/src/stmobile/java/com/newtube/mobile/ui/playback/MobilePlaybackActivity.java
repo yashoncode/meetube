@@ -3012,7 +3012,7 @@ public class MobilePlaybackActivity extends MobileActivity
         Utils.removeCallbacks(mReleaseWatchMetadata);
         Utils.removeCallbacks(mPrefetchComments);
         Utils.removeCallbacks(mLoadWatchExtras);
-        Utils.removeCallbacks(mNextTopComment);
+        clearTopComments(); // a fade in flight would bind an avatar into a destroyed activity (crash)
         if (mCommentsPanel != null) {
             mCommentsPanel.release();
         }
@@ -9806,12 +9806,20 @@ public class MobilePlaybackActivity extends MobileActivity
      * player. Called once the release animation has landed on the mini-card rectangle.
      */
     private void minimizeByDrag() {
-        if (MiniSize.type(this) == MiniSize.DISABLED) { // MEETUBE(issue #188): no mini player, minimizing closes
+        // MEETUBE(issue #421): the mini player is this activity kept alive behind the host, and
+        // "Don't keep activities" destroys it the moment the host covers it, taking playback with
+        // it. Close it as the off setting (#188) does and say why, instead of a card that flashes.
+        boolean destroyedWhenHidden = systemDestroysHiddenActivities();
+        if (destroyedWhenHidden || MiniSize.type(this) == MiniSize.DISABLED) {
             if (mPresenter != null) {
                 mPresenter.onFinish();
             }
             finish();
             overridePendingTransition(0, 0);
+            if (destroyedWhenHidden) { // after finish(): the message waits for the screen below
+                com.liskovsoft.sharedutils.helpers.MessageHelpers.showLongMessage(this,
+                        R.string.mobile_mini_needs_keep_activities);
+            }
             return;
         }
         // WHOLE-APP-IN-PIP GUARD: the host reorder below launches Browse into THIS activity's task.
@@ -9882,13 +9890,19 @@ public class MobilePlaybackActivity extends MobileActivity
             return false;
         }
 
-        if (!prepareMiniPlayerHandoff(true)) {
+        if (systemDestroysHiddenActivities() || !prepareMiniPlayerHandoff(true)) {
             return false;
         }
         // The channel is already launched and on top here, so the docked player can leave the
         // logical back stack immediately (the drag path defers this until after its reorder).
         getViewManager().removeTop(this);
         return true;
+    }
+
+    /** Developer options' "Don't keep activities": a covered activity is destroyed at once. */
+    private boolean systemDestroysHiddenActivities() {
+        return android.provider.Settings.Global.getInt(getContentResolver(),
+                android.provider.Settings.Global.ALWAYS_FINISH_ACTIVITIES, 0) != 0;
     }
 
     /** Capture/freeze the current frame and make the session texture available to a mini host. */

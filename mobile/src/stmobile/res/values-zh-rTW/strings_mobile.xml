@@ -649,4 +649,5 @@
     <string name="mobile_about_site_url">https://github.com/yashoncode/meetube</string>
     <string name="mobile_shorts_mute">靜音</string>
     <string name="mobile_shorts_unmute">取消靜音</string>
+    <string name="mobile_mini_needs_keep_activities">迷你播放器需要在開發人員選項中關閉「不要保留活動」</string>
 </resources>

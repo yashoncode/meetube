@@ -896,4 +896,5 @@
     <string name="mobile_notifications_history_clear_confirm">Delete all notification history?</string>
     <string name="mobile_notifications_history_empty">No missed notifications. New uploads MeeTube notified you about stay here for a day.</string>
     <string name="mobile_notifications_history_deleted">Removed from history</string>
+    <string name="mobile_mini_needs_keep_activities">The mini player needs Don\'t keep activities turned off in Developer options</string>
 </resources>
