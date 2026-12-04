@@ -726,4 +726,6 @@
     <string name="mobile_settings_widget_glass">Прозрачность виджета</string>
     <string name="mobile_settings_shorts_nav">Панель навигации в Shorts</string>
     <string name="mobile_settings_shorts_nav_summary">Панель навигации остаётся под шортсом. Если выключено, Shorts занимают весь экран, а панель скрывается</string>
+    <string name="mobile_settings_shake_report">Встряхнуть, чтобы сообщить об ошибке</string>
+    <string name="mobile_settings_shake_report_summary">Встряхните телефон на любом экране, чтобы отправить диагностический журнал</string>
 </resources>

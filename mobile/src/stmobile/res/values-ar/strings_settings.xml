@@ -454,4 +454,6 @@
     <string name="mobile_settings_widget_glass">شفافية الأداة</string>
     <string name="mobile_settings_shorts_nav">شريط التنقل في Shorts</string>
     <string name="mobile_settings_shorts_nav_summary">يبقى شريط التنقل أسفل المقطع القصير. عند إيقافه، تملأ Shorts الشاشة بالكامل وينزلق الشريط بعيدًا</string>
+    <string name="mobile_settings_shake_report">هز الهاتف للإبلاغ عن خطأ</string>
+    <string name="mobile_settings_shake_report_summary">هز الهاتف في أي شاشة لإرسال سجل التشخيص</string>
 </resources>

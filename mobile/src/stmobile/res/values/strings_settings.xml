@@ -824,4 +824,6 @@
     <string name="mobile_settings_gemini_key_unset">Not set. Needed for Ask about this video</string>
     <string name="mobile_settings_gemini_key_save">Save</string>
     <string name="mobile_settings_gemini_key_clear">Remove</string>
+    <string name="mobile_settings_shake_report">Shake to report a bug</string>
+    <string name="mobile_settings_shake_report_summary">Shake the phone on any screen to send the diagnostic log</string>
 </resources>

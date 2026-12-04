@@ -713,4 +713,6 @@
     <string name="mobile_settings_widget_glass">Widget saydamlığı</string>
     <string name="mobile_settings_shorts_nav">Shorts\'ta gezinme çubuğu</string>
     <string name="mobile_settings_shorts_nav_summary">Gezinme çubuğu shortun altında kalır. Kapalıyken Shorts tüm ekranı kaplar ve çubuk kayarak gizlenir</string>
+    <string name="mobile_settings_shake_report">Hata bildirmek için salla</string>
+    <string name="mobile_settings_shake_report_summary">Tanılama günlüğünü göndermek için telefonu herhangi bir ekranda salla</string>
 </resources>

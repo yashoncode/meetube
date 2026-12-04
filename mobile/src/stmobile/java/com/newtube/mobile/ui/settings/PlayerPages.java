@@ -953,6 +953,10 @@ final class PlayerPages {
                 () -> context.getString(com.newtube.mobile.ui.playback.AskSheet.key(context).isEmpty()
                         ? R.string.mobile_settings_gemini_key_unset : R.string.mobile_settings_gemini_key_set),
                 PlayerPages::editGeminiKey));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shake_report),
+                context.getString(R.string.mobile_settings_shake_report_summary),
+                () -> com.newtube.mobile.ui.common.ShakeReport.isOn(context),
+                on -> com.newtube.mobile.ui.common.ShakeReport.setOn(context, on)));
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_advanced), rows);
     }
 }
