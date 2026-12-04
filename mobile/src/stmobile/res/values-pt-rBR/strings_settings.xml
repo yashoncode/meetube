@@ -533,6 +533,9 @@
     <string name="mobile_settings_home_autoplay_always_desc">Toca sem som também nos dados móveis</string>
     <string name="mobile_settings_home_autoplay_off">Desligada</string>
     <string name="mobile_settings_home_autoplay_off_desc">A Início mostra só as miniaturas</string>
+    <string name="mobile_settings_feed_autoplay">Reprodução automática na pesquisa, inscrições e canais</string>
+    <string name="mobile_settings_feed_autoplay_wifi_desc">O vídeo no meio da lista toca sem som, não nos dados móveis</string>
+    <string name="mobile_settings_feed_autoplay_off_desc">Essas páginas mostram só miniaturas</string>
     <string name="mobile_settings_coffee_title">Prepare um café para o dev ☕</string>
     <string name="mobile_settings_coffee_subtitle">De onde você está tomando o seu?</string>
     <string name="mobile_settings_coffee_india_emoji">🇮🇳</string>

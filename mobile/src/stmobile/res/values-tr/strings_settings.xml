@@ -613,6 +613,9 @@
     <string name="mobile_settings_home_autoplay_always_desc">Mobil veride de sessiz oynatılır</string>
     <string name="mobile_settings_home_autoplay_off">Kapalı</string>
     <string name="mobile_settings_home_autoplay_off_desc">Ana Sayfa’da yalnızca küçük resimler görünür</string>
+    <string name="mobile_settings_feed_autoplay">Aramada, aboneliklerde ve kanallarda otomatik oynatma</string>
+    <string name="mobile_settings_feed_autoplay_wifi_desc">Listenin ortasındaki video sessiz oynar, mobil veride oynamaz</string>
+    <string name="mobile_settings_feed_autoplay_off_desc">Bu sayfalar yalnızca küçük resim gösterir</string>
     <string name="mobile_settings_home_preview_continue">Ana Sayfa önizlemesinden devam et</string>
     <string name="mobile_settings_home_preview_continue_summary">Önizlemesi oynayan bir videoya dokunduğunuzda video kaldığı yerden açılır</string>
 

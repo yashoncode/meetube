@@ -81,6 +81,19 @@ final class PlayerPages {
                         com.newtube.mobile.ui.browse.HomePreview.ALWAYS)
                 .bind(() -> com.newtube.mobile.ui.browse.HomePreview.mode(context),
                         mode -> com.newtube.mobile.ui.browse.HomePreview.setMode(context, mode)));
+        // MEETUBE(feed autoplay): the same, on Search, Subscriptions and channel pages. Its own choice, off by default.
+        rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_feed_autoplay))
+                .option(context.getString(R.string.mobile_settings_home_autoplay_off),
+                        context.getString(R.string.mobile_settings_feed_autoplay_off_desc),
+                        com.newtube.mobile.ui.browse.HomePreview.OFF)
+                .option(context.getString(R.string.mobile_settings_home_autoplay_wifi),
+                        context.getString(R.string.mobile_settings_feed_autoplay_wifi_desc),
+                        com.newtube.mobile.ui.browse.HomePreview.WIFI)
+                .option(context.getString(R.string.mobile_settings_home_autoplay_always),
+                        context.getString(R.string.mobile_settings_home_autoplay_always_desc),
+                        com.newtube.mobile.ui.browse.HomePreview.ALWAYS)
+                .bind(() -> com.newtube.mobile.ui.browse.HomePreview.feedMode(context),
+                        mode -> com.newtube.mobile.ui.browse.HomePreview.setFeedMode(context, mode)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_home_preview_continue),
                 context.getString(R.string.mobile_settings_home_preview_continue_summary),
                 () -> com.newtube.mobile.ui.browse.HomePreview.continues(context),

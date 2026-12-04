@@ -1525,8 +1525,11 @@ public class MobileBrowseActivity extends MobileActivity
                 maybeTriggerPagination();
             }
         });
-        // MEETUBE(home autoplay): the centred Home card plays muted, as on YouTube.
-        mPreview = new HomePreview(mContentGrid, () -> isHomeChip(mCurrentSectionId) && !mYouShowing
+        // MEETUBE(home autoplay): the centred Home card plays muted, as on YouTube; Subscriptions
+        // too, by its own setting (Settings > Playback > Autoplay elsewhere).
+        mPreview = new HomePreview(mContentGrid, () -> isHomeChip(mCurrentSectionId) ? HomePreview.mode(this)
+                : mCurrentSectionId == MediaGroup.TYPE_SUBSCRIPTIONS ? HomePreview.feedMode(this) : HomePreview.OFF,
+                () -> (isHomeChip(mCurrentSectionId) || mCurrentSectionId == MediaGroup.TYPE_SUBSCRIPTIONS) && !mYouShowing
                 && !mRowsShown && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
                 && (mMiniPlayerBar == null || mMiniPlayerBar.getVisibility() != View.VISIBLE));
         mAdapter.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
@@ -3237,10 +3240,8 @@ public class MobileBrowseActivity extends MobileActivity
 
         mPresenter.onVideoItemSelected(video);
 
-        long preview = mPreview != null ? mPreview.continueMs(video) : 0; // MEETUBE(issue #320)
-        if (preview > 0) {
-            video.pendingPosMs = preview; // over its saved spot too: the preview is the newest
-            video.pendingPosResume = true; // its keyframe, as a history resume: an exact seek took seconds
+        if (mPreview != null) {
+            mPreview.continueInto(video); // MEETUBE(issue #320)
         }
 
         // MEETUBE(shorts): a short opens the vertical player with the tab's shorts as its queue,
