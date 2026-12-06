@@ -48,8 +48,8 @@ public final class SheetGlass {
     private static final int SCALE = 8;
     private static final int BLUR_RADIUS = 3;
     private static final float CORNER_DP = 28f;
-    /** A live sheet's copies: about the frame rate of most videos. */
-    private static final long LIVE_FRAME_MS = 33;
+    /** A live sheet's copies: 15 fps is visually identical under the 47 px blur and halves GPU PixelCopy load. */
+    private static final long LIVE_FRAME_MS = 66;
     /**
      * A live copy's GPU blur, in page pixels: as soft as {@link #blur} makes a 1/8 copy (three box
      * passes of radius 3 are a sigma of 3.5 there, 28 on the page; RenderEffect's radius r is a sigma
@@ -229,6 +229,7 @@ public final class SheetGlass {
      */
     public static void frost(@NonNull View target, @Nullable Activity page) {
         boolean live = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                && !BatterySaver.lite()
                 && sLivePage != null && sLivePage.isInstance(page);
         frost(target, page != null ? page.getWindow() : null, target,
                 CORNER_DP * target.getResources().getDisplayMetrics().density, live);
@@ -327,6 +328,7 @@ public final class SheetGlass {
         private final Handler mMain = new Handler(Looper.getMainLooper());
         private final Bitmap[] mRing = new Bitmap[3];
         private int mNext;
+        private boolean mStopped;
         @Nullable
         private Backdrop mBackdrop;
 
@@ -339,9 +341,33 @@ public final class SheetGlass {
             mCover = cover;
             mCorner = corner;
             mLive = live;
+            if (live) {
+                mTarget.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                    @Override
+                    public void onViewAttachedToWindow(@NonNull View v) {
+                    }
+
+                    @Override
+                    public void onViewDetachedFromWindow(@NonNull View v) {
+                        v.removeOnAttachStateChangeListener(this);
+                        stop();
+                    }
+                });
+            }
+        }
+
+        private void stop() {
+            mStopped = true;
+            mMain.removeCallbacksAndMessages(null);
+            for (int i = 0; i < mRing.length; i++) {
+                mRing[i] = null;
+            }
         }
 
         void copy() {
+            if (mStopped) {
+                return;
+            }
             int pageW = mDecor.getWidth();
             int pageH = mDecor.getHeight();
             if (pageW == 0 || pageH == 0) {
@@ -374,6 +400,9 @@ public final class SheetGlass {
         }
 
         private void show(@Nullable Bitmap page, int[] origin, int pageW, int pageH) {
+            if (mStopped) {
+                return;
+            }
             if (!mTarget.isAttachedToWindow()) {
                 if (mBackdrop == null && page != null) {
                     // Not there yet, not gone: a message pill queued behind the one still showing
@@ -393,6 +422,7 @@ public final class SheetGlass {
                 return; // the sheet is gone, or not shown yet
             }
             if (mBackdrop != null && mTarget.getBackground() != mBackdrop) {
+                stop();
                 return; // the sheet has another surface now
             }
             if (page != null) {

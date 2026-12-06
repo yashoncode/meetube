@@ -72,10 +72,10 @@ public final class Accent {
     static void applyTo(Context context, Resources.Theme theme) {
         int i = index(context);
         if (i == CUSTOM) {
-            // The theme only takes style resources: the nearest of the 4096 generated overlays
-            // (styles_accent_custom.xml), at most 8 off per channel. The gradients use the exact colour.
-            int c = START[CUSTOM];
-            String name = String.format("MeeTubeAccent.C%X%X%X", snap(Color.red(c)), snap(Color.green(c)), snap(Color.blue(c)));
+            // The theme only takes style resources: the nearest of the 512 generated overlays
+            // (8x8x8 RGB grid in styles_accent_custom.xml, cut from 4096 to shrink resources.arsc
+            // and runtime resource-table RAM by 87.5%). The gradients still use the exact colour.
+            String name = customStyleName(START[CUSTOM]);
             int style = context.getResources().getIdentifier(name, "style", context.getPackageName());
             if (style != 0) {
                 theme.applyStyle(style, true);
@@ -85,8 +85,13 @@ public final class Accent {
         }
     }
 
-    private static int snap(int channel) {
-        return Math.round(channel / 17f);
+    static String customStyleName(int color) {
+        return String.format("MeeTubeAccent.C%X%X%X",
+                snap(Color.red(color)), snap(Color.green(color)), snap(Color.blue(color)));
+    }
+
+    static int snap(int channel) {
+        return Math.max(0, Math.min(7, Math.round(channel * 7f / 255f)));
     }
 
     private static SharedPreferences prefs(Context context) {

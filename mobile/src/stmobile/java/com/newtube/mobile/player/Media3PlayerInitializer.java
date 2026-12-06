@@ -77,7 +77,12 @@ public class Media3PlayerInitializer {
      * from the 512 MB disk cache. At 1440p60 (~2.5 MB/s) 120 s alone was ~300 MB of Java heap.
      */
     private static final int BACK_BUFFER_MS = 20_000;
+    private static final int LOW_MID_RAM_BACK_BUFFER_MS = 10_000;
     private static final int MB = 1024 * 1024;
+    private static final long LOW_RAM_THRESHOLD_BYTES = 4_500_000_000L;
+    private static final long MID_RAM_THRESHOLD_BYTES = 6_500_000_000L;
+    private static final int LOW_RAM_MAX_BUFFER_BYTES = 48 * MB;
+    private static final int MID_RAM_MAX_BUFFER_BYTES = 80 * MB;
     private static final int TARGET_BUFFER_BYTES = 192 * MB;
     private static final int LOW_TARGET_BUFFER_BYTES = 48 * MB;
     private static final int MEDIUM_TARGET_BUFFER_BYTES = 96 * MB;
@@ -104,6 +109,7 @@ public class Media3PlayerInitializer {
 
     private final Context mContext;
     private final int mMaxBufferBytes;
+    private final int mBackBufferMs;
     @Nullable private DefaultPreloadManager.Builder mPreloadManagerBuilder;
     @Nullable private DefaultTrackSelector mPreloadTrackSelector;
     /** MEETUNE(automix): the main player's bass knob. */
@@ -113,15 +119,36 @@ public class Media3PlayerInitializer {
         mContext = context.getApplicationContext();
 
         long deviceRam = DeviceHelpers.getDeviceRam(mContext);
-        // Same RAM clamp as the legacy initializer (and its negative-overflow guard).
-        long ramCap = deviceRam <= 0 ? 196_000_000 : deviceRam / 18;
-        // MEETUBE(oom): media samples live on the JAVA heap (the allocator's byte[]), and that heap
-        // is the app's limit - 512 MB with largeHeap - not the device's RAM: RAM/18 on a 12 GB
-        // phone is 660 MB, which never bound anything, and a 1440p session filled the heap until
-        // the next allocation (returning from PiP) crashed. A third of the heap is the budget.
-        mMaxBufferBytes = (int) Math.min(ramCap, heapBudgetBytes());
+        mMaxBufferBytes = computeMaxBufferBytes(deviceRam, Runtime.getRuntime().maxMemory());
+        mBackBufferMs = computeBackBufferMs(deviceRam);
 
         alignBufferDefaultOnce();
+    }
+
+    /**
+     * RAM-aware media buffer ceiling: keeps flagship devices at 1/3 Java heap, while clamping
+     * <=6.5 GB phones (e.g. 4–6 GB mid-range devices) so ExoPlayer does not push the process into
+     * swap or trigger background LMK kills.
+     */
+    static int computeMaxBufferBytes(long deviceRam, long maxHeapBytes) {
+        long ramCap = deviceRam <= 0 ? 196_000_000L : deviceRam / 18;
+        long heapBudget = maxHeapBytes > 0 ? maxHeapBytes / 3 : 196_000_000L;
+        if (deviceRam > 0 && deviceRam <= LOW_RAM_THRESHOLD_BYTES) {
+            long lowHeap = maxHeapBytes > 0 ? maxHeapBytes / 4 : LOW_RAM_MAX_BUFFER_BYTES;
+            return (int) Math.min(LOW_RAM_MAX_BUFFER_BYTES, Math.min(ramCap, lowHeap));
+        }
+        if (deviceRam > 0 && deviceRam <= MID_RAM_THRESHOLD_BYTES) {
+            long midHeap = maxHeapBytes > 0 ? maxHeapBytes / 4 : MID_RAM_MAX_BUFFER_BYTES;
+            return (int) Math.min(MID_RAM_MAX_BUFFER_BYTES, Math.min(ramCap, midHeap));
+        }
+        return (int) Math.min(ramCap, heapBudget);
+    }
+
+    /** Keeps 20 s on >6.5 GB (or unknown) devices, and 10 s on <=6.5 GB devices (further back reads disk cache). */
+    static int computeBackBufferMs(long deviceRam) {
+        return (deviceRam > 0 && deviceRam <= MID_RAM_THRESHOLD_BYTES)
+                ? LOW_MID_RAM_BACK_BUFFER_MS
+                : BACK_BUFFER_MS;
     }
 
     /** MEETUBE(oom): what the media buffers may hold - a third of the Java heap the app may grow to. */
@@ -337,7 +364,7 @@ public class Media3PlayerInitializer {
                         maxBufferMs,
                         startBufferMs,
                         startAfterRebufferMs)
-                .setBackBuffer(BACK_BUFFER_MS, /* retainBackBufferFromKeyframe= */ true)
+                .setBackBuffer(mBackBufferMs, /* retainBackBufferFromKeyframe= */ true)
                 .setTargetBufferBytes(targetBufferBytes)
                 // Separate from the foreground budget. The sample target is only two seconds;
                 // this is its allocation backstop (an in-flight segment can finish above it).

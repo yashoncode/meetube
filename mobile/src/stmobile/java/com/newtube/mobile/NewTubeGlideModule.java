@@ -10,9 +10,13 @@ import com.bumptech.glide.Registry;
 import com.bumptech.glide.integration.okhttp3.OkHttpUrlLoader;
 import com.bumptech.glide.load.model.GlideUrl;
 import com.bumptech.glide.annotation.GlideModule;
+import com.bumptech.glide.load.DecodeFormat;
+import com.bumptech.glide.load.engine.cache.InternalCacheDiskCacheFactory;
 import com.bumptech.glide.load.engine.cache.MemorySizeCalculator;
 import com.bumptech.glide.load.engine.executor.GlideExecutor;
 import com.bumptech.glide.module.AppGlideModule;
+import com.bumptech.glide.request.RequestOptions;
+import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 
 import java.io.InputStream;
 import java.util.concurrent.TimeUnit;
@@ -86,9 +90,37 @@ public final class NewTubeGlideModule extends AppGlideModule {
         // cards from disk and faded them in again. 3 screens keeps both tabs' first screens and
         // the look-ahead hot. Still capped by Glide at 40% of the app's memory class, and the cache
         // is dropped on onTrimMemory like before.
+        long deviceRam = DeviceHelpers.getDeviceRam(context);
         builder.setMemorySizeCalculator(new MemorySizeCalculator.Builder(context)
-                .setMemoryCacheScreens(MEMORY_CACHE_SCREENS));
+                .setMemoryCacheScreens(memoryCacheScreensForRam(deviceRam))
+                .setBitmapPoolScreens(bitmapPoolScreensForRam(deviceRam)));
+        // RGB_565 halves bitmap RAM for opaque thumbnails while transparent PNGs still decode with alpha.
+        builder.setDefaultRequestOptions(new RequestOptions().format(DecodeFormat.PREFER_RGB_565));
+        builder.setDiskCache(new InternalCacheDiskCacheFactory(context, DISK_CACHE_BYTES));
     }
 
-    private static final float MEMORY_CACHE_SCREENS = 3;
+    static float memoryCacheScreensForRam(long deviceRamBytes) {
+        if (deviceRamBytes > 0 && deviceRamBytes <= LOW_RAM_THRESHOLD_BYTES) {
+            return 1.5f;
+        }
+        if (deviceRamBytes > 0 && deviceRamBytes <= MID_RAM_THRESHOLD_BYTES) {
+            return 2.0f;
+        }
+        return MEMORY_CACHE_SCREENS;
+    }
+
+    static float bitmapPoolScreensForRam(long deviceRamBytes) {
+        if (deviceRamBytes > 0 && deviceRamBytes <= LOW_RAM_THRESHOLD_BYTES) {
+            return 1.0f;
+        }
+        if (deviceRamBytes > 0 && deviceRamBytes <= MID_RAM_THRESHOLD_BYTES) {
+            return 1.5f;
+        }
+        return 2.0f;
+    }
+
+    private static final float MEMORY_CACHE_SCREENS = 3f;
+    private static final long LOW_RAM_THRESHOLD_BYTES = 4_500_000_000L;
+    private static final long MID_RAM_THRESHOLD_BYTES = 6_500_000_000L;
+    private static final long DISK_CACHE_BYTES = 100L * 1024 * 1024;
 }

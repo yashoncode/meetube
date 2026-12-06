@@ -44,6 +44,15 @@ public class GlassSource extends FrameLayout {
     }
 
     @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        // Release GPU RenderNode display lists for recycled RecyclerView cards and paused screens.
+        if (node != null) {
+            node.discardDisplayList();
+        }
+    }
+
+    @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
         if (node != null && sampling && !BatterySaver.lite() && canvas.isHardwareAccelerated()) {
             node.setPosition(0, 0, getWidth(), getHeight());
