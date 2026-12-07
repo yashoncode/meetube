@@ -726,6 +726,23 @@
     <string name="mobile_about_star_short">Star</string>
     <string name="mobile_about_share_short">Share</string>
     <string name="mobile_about_log_short">Send log</string>
+    <string name="mobile_report_heading">Report to MeeTube</string>
+    <string name="mobile_report_bug">Bug</string>
+    <string name="mobile_report_idea">Idea</string>
+    <string name="mobile_report_title">Title (optional)</string>
+    <string name="mobile_report_what_happened">What happened?</string>
+    <string name="mobile_report_what_idea">What would you like MeeTube to do?</string>
+    <string name="mobile_report_video">Video link (optional)</string>
+    <string name="mobile_report_how_use">How would you use it? (optional)</string>
+    <string name="mobile_report_phone">Include phone details</string>
+    <string name="mobile_report_open">Open on GitHub</string>
+    <string name="mobile_report_needs_text">Tell us a little first</string>
+    <string name="mobile_report_log_title">Diagnostic log</string>
+    <string name="mobile_report_log_desc">GitHub links can\'t carry files. Share the log, then attach it to the issue.</string>
+    <string name="mobile_report_log_share">Share log file</string>
+    <string name="mobile_report_copy">Copy</string>
+    <string name="mobile_report_copied">Report copied</string>
+    <string name="mobile_report_no_browser">No browser to open GitHub</string>
     <string name="mobile_about_creator">Creator</string>
     <string name="mobile_about_coffee_note"><![CDATA[<font color="#FF5F56">●</font> <font color="#FFBD2E">●</font> <font color="#27C93F">●</font><br><br><font color="#4ADE80">$</font> meetube --thank-you<br><font color="#E6EDF3">&#160;&#160;ads: 0 | sponsors: skipped</font><br><font color="#8B949E">// built at 3am on pure caffeine<br>// refill? totally optional :)</font>]]></string>
     <string name="mobile_about_coffee_cta" translatable="false">sudo brew coffee</string>
@@ -769,6 +786,9 @@
     <string name="mobile_about_contributors_built_on">Built on</string>
     <string name="mobile_about_credit_zh_tw">Traditional Chinese translation (#14)</string>
     <string name="mobile_about_credit_ru">Russian translation (#194)</string>
+    <string name="mobile_about_credit_vi">Vietnamese translation and changelog (#315)</string>
+    <string name="mobile_about_credit_signin">Web account sign-in fix for regions YouTube refuses (#422)</string>
+    <string name="mobile_about_credit_storage">Smaller caches on phones low on storage or memory (#434)</string>
     <string name="mobile_about_credit_icons">Red CRT, Chrome Play, Pixel Play, Starry Night and GTA VI app icons (#193)</string>
     <string name="mobile_about_credit_smarttube">SmartTube: the player and the YouTube backend MeeTube runs on</string>
     <string name="mobile_about_credit_newtube">NewTube: the phone app MeeTube grew from</string>
