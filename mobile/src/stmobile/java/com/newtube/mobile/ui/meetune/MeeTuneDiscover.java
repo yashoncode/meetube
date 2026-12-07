@@ -1,8 +1,10 @@
 package com.newtube.mobile.ui.meetune;
 
 import android.content.Context;
+import android.app.PendingIntent;
 import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -20,6 +22,13 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.ViewCompat;
+import androidx.media3.common.AudioAttributes;
+import androidx.media3.common.C;
+import androidx.media3.common.ForwardingSimpleBasePlayer;
+import androidx.media3.common.MediaMetadata;
+import androidx.media3.common.Player;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.session.MediaSession;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.PagerSnapHelper;
@@ -39,6 +48,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
 
 /**
  * MEETUNE (issue #410): Explore's Discover feed. One song a screen, swiped up for the next and down for
@@ -98,6 +109,10 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
     /** Opened in the player: back here it waits, paused, for a tap. */
     private boolean mHandedOff;
     private float mDp;
+    /** On screen: off it (the app in the background) songs still change, without scrolling or haptics. */
+    private boolean mStarted;
+    @Nullable private MediaSession mSession;
+    @Nullable private SongPlayer mSongPlayer;
 
     private final Runnable mTick = new Runnable() {
         @Override
@@ -134,6 +149,7 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
         sound.setAlpha(0f);
         mPreview = new HomePreviewPlayer(this, sound, this);
         mPreview.setMuted(false);
+        startSession(mPreview.player());
 
         // One backdrop for the feed (the song on screen's cover at a few pixels, scaled up: soft light),
         // under the pages, so the cover glow the list draws under its pages shows.
@@ -464,7 +480,8 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
                 .into(mBackdrop);
         MeeTune.checkLike(this, song.videoId, this::bindControls);
         bindControls();
-        Haptics.tick(mPager);
+        if (mSongPlayer != null) mSongPlayer.refresh(); // the notification's title and cover
+        if (mStarted) Haptics.tick(mPager);
         RecyclerView.ViewHolder holder = mPager.findViewHolderForAdapterPosition(at);
         if (holder != null) { // the cover settles in
             View cover = holder.itemView.findViewById(R.id.meetune_art_card);
@@ -543,7 +560,7 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
             bindControls();
             return;
         }
-        if (mCurrent + 1 < mSongs.size()) mPager.smoothScrollToPosition(mCurrent + 1); // on to the next, as a feed does
+        step(1); // on to the next, as a feed does
     }
 
     // ------------------------------------------------------------------ lifecycle
@@ -551,25 +568,125 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
     @Override
     protected void onStart() {
         super.onStart();
+        mStarted = true;
         mMain.post(mTick);
     }
 
     @Override
     protected void onStop() {
         super.onStop();
+        mStarted = false; // MEETUBE(issue #432): the song plays on in the background, as MeeTune's player does
         mMain.removeCallbacks(mTick);
-        if (!mPaused && !mHandedOff) { // gone from the screen: it waits, paused, for a tap
-            mPaused = true;
-            mPreview.setPaused(true);
-            bindControls();
-        }
     }
 
     @Override
     protected void onDestroy() {
         mMain.removeCallbacksAndMessages(null);
+        stopSession();
         mPreview.release();
         super.onDestroy();
+    }
+
+    /** The next ({@code by} 1) or previous (-1) song: scrolled to on screen, straight to it off screen. */
+    private void step(int by) {
+        int to = mCurrent + by;
+        if (to < 0 || to >= mSongs.size()) return;
+        if (mStarted) {
+            mPager.smoothScrollToPosition(to);
+        } else { // no frames in the background: a smooth scroll would never settle and select
+            mPager.scrollToPosition(to);
+            select(to);
+        }
+    }
+
+    // ------------------------------------------------------------------ MEETUBE(issue #432) background play
+
+    /**
+     * The feed's player as a media session, served by {@link MeeTuneDiscoverService}: the media
+     * notification, the foreground that keeps it playing with the app in the background, and a tap that
+     * comes back here at the song playing. It takes audio focus as music does, and its pauses (a call,
+     * headphones out, the notification) show on the play button.
+     */
+    private void startSession(ExoPlayer player) {
+        player.setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
+                .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true);
+        player.setHandleAudioBecomingNoisy(true);
+        player.addListener(new Player.Listener() {
+            @Override
+            public void onPlayWhenReadyChanged(boolean playWhenReady, int reason) {
+                if (mPaused == playWhenReady && !mHandedOff) {
+                    mPaused = !playWhenReady;
+                    bindControls();
+                }
+            }
+        });
+        mSongPlayer = new SongPlayer(player);
+        PendingIntent back = PendingIntent.getActivity(this, 0, new Intent(this, MeeTuneDiscover.class)
+                .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        try {
+            mSession = new MediaSession.Builder(this, mSongPlayer)
+                    .setId("meetune-discover-" + System.identityHashCode(this))
+                    .setSessionActivity(back)
+                    .build();
+            MeeTuneDiscoverService.sSession = mSession;
+            startService(new Intent(this, MeeTuneDiscoverService.class));
+            com.newtube.mobile.ui.playback.MobilePlaybackService.refreshNotification(); // its tap opens the reel now
+        } catch (RuntimeException e) { // no session: the feed still plays on screen
+            android.util.Log.w("MeeTuneDiscover", "No background session: " + e);
+            stopSession();
+        }
+    }
+
+    private void stopSession() {
+        if (mSession == null) return;
+        if (MeeTuneDiscoverService.sSession == mSession) {
+            MeeTuneDiscoverService.sSession = null;
+            stopService(new Intent(this, MeeTuneDiscoverService.class));
+            com.newtube.mobile.ui.playback.MobilePlaybackService.refreshNotification(); // and its own player again
+        }
+        mSession.release();
+        mSession = null;
+    }
+
+    /** The preview's player as the session shows it: the feed's song, and next and previous through the feed. */
+    private final class SongPlayer extends ForwardingSimpleBasePlayer {
+        SongPlayer(Player player) {
+            super(player);
+        }
+
+        void refresh() {
+            invalidateState();
+        }
+
+        @NonNull
+        @Override
+        protected State getState() {
+            State state = super.getState();
+            State.Builder shown = state.buildUpon().setAvailableCommands(state.availableCommands.buildUpon()
+                    .addAll(COMMAND_SEEK_TO_NEXT, COMMAND_SEEK_TO_PREVIOUS).build());
+            MusicApi.Item song = current();
+            if (song != null) {
+                MediaMetadata.Builder metadata = state.currentMetadata.buildUpon()
+                        .setTitle(song.title).setDisplayTitle(song.title).setArtist(song.subtitle);
+                if (song.art != null) metadata.setArtworkUri(Uri.parse(song.art));
+                shown.setPlaylist(state.timeline, state.currentTracks, metadata.build());
+            }
+            return shown.build();
+        }
+
+        @NonNull
+        @Override
+        protected ListenableFuture<?> handleSeek(int mediaItemIndex, long positionMs, int seekCommand) {
+            if (seekCommand == COMMAND_SEEK_TO_NEXT || seekCommand == COMMAND_SEEK_TO_NEXT_MEDIA_ITEM) {
+                step(1);
+                return Futures.immediateVoidFuture();
+            }
+            if (seekCommand == COMMAND_SEEK_TO_PREVIOUS || seekCommand == COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM) {
+                step(-1);
+                return Futures.immediateVoidFuture();
+            }
+            return super.handleSeek(mediaItemIndex, positionMs, seekCommand);
+        }
     }
 
     private int dp(float v) {
