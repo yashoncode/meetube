@@ -211,7 +211,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         });
         // MEETUNE(greeting): holding the brand opens the music greeting, as on MeeTube.
         GreetingOverlay greeting = new GreetingOverlay(this, findViewById(R.id.mobile_greet_overlay),
-                source, true, this::showAccountMenu);
+                source, true, () -> push(settingsPage(MeeTuneSettings.SETTINGS)));
         brand.setOnLongClickListener(v -> {
             greeting.show();
             return true;
