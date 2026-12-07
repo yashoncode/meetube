@@ -63,11 +63,9 @@ final class PlayerPages {
     // Playback
     // ---------------------------------------------------------------------------------------------
 
-    static SettingsPages.Page playback(Context context) {
+    /** MEETUBE(autoplay previews): Home's and the feeds' muted card previews, on their own page, with their quality. */
+    static SettingsPages.Page previews(Context context) {
         List<SettingsRow> rows = new ArrayList<>();
-        PlayerData playerData = PlayerData.instance(context);
-        PlayerTweaksData tweaks = PlayerTweaksData.instance(context);
-
         // MEETUBE(home autoplay): the centred Home card plays muted, as on YouTube. Off by default.
         rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_home_autoplay))
                 .option(context.getString(R.string.mobile_settings_home_autoplay_off),
@@ -98,6 +96,24 @@ final class PlayerPages {
                 context.getString(R.string.mobile_settings_home_preview_continue_summary),
                 () -> com.newtube.mobile.ui.browse.HomePreview.continues(context),
                 on -> com.newtube.mobile.ui.browse.HomePreview.setContinues(context, on)));
+
+        // Up to 4K; 480p stays the default (the cap the preview always had).
+        String[] heights = {"360p", "480p", "720p", "1080p", "1440p", "4K"};
+        int[] values = {360, 480, 720, 1080, 1440, 2160};
+        SettingsRow.Choice<Integer> quality = SettingsRow.choice(context.getString(R.string.mobile_settings_preview_quality));
+        for (int i = 0; i < values.length; i++) {
+            quality.option(heights[i], values[i] == 480 ? context.getString(R.string.mobile_settings_preview_quality_480_desc)
+                    : values[i] == 2160 ? context.getString(R.string.mobile_settings_preview_quality_4k_desc) : null, values[i]);
+        }
+        rows.add(quality.bind(() -> com.newtube.mobile.ui.browse.HomePreview.quality(context),
+                height -> com.newtube.mobile.ui.browse.HomePreview.setQuality(context, height)));
+        return new SettingsPages.Page(context.getString(R.string.mobile_settings_previews), rows);
+    }
+
+    static SettingsPages.Page playback(Context context) {
+        List<SettingsRow> rows = new ArrayList<>();
+        PlayerData playerData = PlayerData.instance(context);
+        PlayerTweaksData tweaks = PlayerTweaksData.instance(context);
 
         rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_video_ends))
                 .option(context.getString(R.string.mobile_settings_video_ends_next), PlayerConstants.PLAYBACK_MODE_ALL)
