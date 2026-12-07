@@ -3292,14 +3292,14 @@ public class MobilePlaybackActivity extends MobileActivity
                 return; // already on its way down
             }
             mShortsSlidingOut = true;
-            com.newtube.mobile.ui.browse.MobileBrowseActivity.shortsClosing(); // the tab opens beneath as it slides
-            slideShort(false, () -> {
+            // the tab opens beneath, then the short slides down off it
+            com.newtube.mobile.ui.browse.MobileBrowseActivity.shortsClosing(() -> slideShort(false, () -> {
                 if (mPresenter != null) {
                     mPresenter.onFinish();
                 }
                 finish();
                 overridePendingTransition(0, 0);
-            });
+            }));
             return;
         }
         if (mBackPreview || canMinimizeByBack()) {
