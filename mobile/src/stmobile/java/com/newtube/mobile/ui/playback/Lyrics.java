@@ -92,6 +92,9 @@ final class Lyrics {
     static final String[] PROVIDERS = {"Lastwave", "lrc.red", "BiniLyrics", "BetterLyrics", "BetterLyrics Portato",
             "LyricsPlus", "Unison", "YouTube Music", "KuGou", "LRCLIB", "PaxSenix", "Genius"};
     private static final int BINI = 2;
+    private static final int LRCLIB_AT = 9;
+    /** How long better ranked sources still get once an answer that will do is in. */
+    private static final long GRACE_MS = 1500;
     private static final int PAXSENIX = 10;
     private static final int GENIUS = 11;
     /** A source's answer when it has no lyrics for the song. */
@@ -126,6 +129,8 @@ final class Lyrics {
      */
     @Nullable
     Word[][] words;
+    /** Timed by a recording its source found as long as the one asked about (LRCLIB's, Lastwave's own check). */
+    boolean sameLength;
 
     Lyrics(String title, String artist, List<String> lines, @Nullable long[] times, String source) {
         this.title = title;
@@ -258,7 +263,9 @@ final class Lyrics {
         boolean timedOk = (track != null && track.audioTrack) || (recording != null && videoSeconds > 0
                 && Math.abs(recording.seconds - videoSeconds) <= SAME_LENGTH_S);
         String lyricsId = track != null ? track.lyricsId : null;
-        Song song = new Song(query, timedOk, lyricsId);
+        // No recording identified: the length the sources check theirs against is the video's own, so a
+        // timed answer that passed that check fits this video too (a music video lrc.red does not know)
+        Song song = new Song(query, timedOk, recording == null && videoSeconds > 0, lyricsId);
 
         // Priority order; sources that are gone or want a key are left out (see LyricsSources)
         List<Future<Lyrics>> racing = new ArrayList<>();
@@ -268,20 +275,49 @@ final class Lyrics {
             racing.add(i == BINI && query.isrc != null ? null : POOL.submit(() -> ask(song, provider)));
         }
         try {
-            int plain = -1;
-            for (int i = 0; i < racing.size(); i++) {
-                Lyrics found = racing.get(i) != null ? song.answer(i, await(racing.get(i))) : null;
-                if (found == null) {
-                    continue;
+            // All raced at once; the best ranked answer that will do is shown, and once one is in, the
+            // better ranked sources still out get GRACE_MS more, not their whole timeout.
+            int plain;
+            long graceEnd = 0;
+            while (true) {
+                int timed = -1;
+                int firstOut = -1;
+                plain = -1;
+                for (int i = 0; i < racing.size(); i++) {
+                    Future<Lyrics> answer = racing.get(i);
+                    if (answer == null) {
+                        continue;
+                    }
+                    if (!answer.isDone()) {
+                        if (firstOut < 0) firstOut = i;
+                        continue;
+                    }
+                    Lyrics found = song.asked(i) ? song.answers[i] : song.answer(i, await(answer));
+                    if (found == null || found == MISS) {
+                        continue;
+                    }
+                    if (timed < 0 && song.timed(found)) timed = i;
+                    if (plain < 0) plain = i;
                 }
-                if (timedOk && found.times != null) {
-                    return song.show(i);
+                // Words do when no timing can fit, or when LRCLIB, the one source that may still bring
+                // timing that fits a video no one identified, is in without it.
+                Future<Lyrics> lrclib = racing.get(LRCLIB_AT);
+                boolean wordsDo = !timedOk && (!song.videoLength || lrclib == null || lrclib.isDone());
+                int pick = timed >= 0 ? timed : wordsDo ? plain : -1;
+                if (pick >= 0) {
+                    long now = System.currentTimeMillis();
+                    if (graceEnd == 0) graceEnd = now + GRACE_MS;
+                    if (firstOut < 0 || firstOut > pick || now >= graceEnd) {
+                        return song.show(pick);
+                    }
+                } else if (firstOut < 0) {
+                    break; // all in, and none will do
                 }
-                if (plain < 0) {
-                    plain = i;
-                }
-                if (!timedOk) {
-                    return song.show(plain); // nothing further down can do better than words
+                try {
+                    Thread.sleep(50);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return null;
                 }
             }
             // Asked only now, not raced: PaxSenix fetches Apple's 3 MB web player for a token, and
@@ -326,7 +362,7 @@ final class Lyrics {
             case 6: return LyricsSources.unison(query);
             case 7: return song.lyricsId != null ? youtubeMusic(song.lyricsId, query) : null;
             case 8: return LyricsSources.kuGou(query);
-            case 9: return lrclib(query);
+            case LRCLIB_AT: return lrclib(query);
             case PAXSENIX: return LyricsSources.paxSenix(query);
             default: return LyricsSources.genius(query);
         }
@@ -348,9 +384,13 @@ final class Lyrics {
         /** The source whose lyrics are shown. */
         int shown;
 
-        Song(LyricsSources.Query query, boolean timedOk, @Nullable String lyricsId) {
+        /** The sources were asked about the video's own length (no recording identified). */
+        final boolean videoLength;
+
+        Song(LyricsSources.Query query, boolean timedOk, boolean videoLength, @Nullable String lyricsId) {
             this.query = query;
             this.timedOk = timedOk;
+            this.videoLength = videoLength;
             this.lyricsId = lyricsId;
         }
 
@@ -362,7 +402,12 @@ final class Lyrics {
         @Nullable
         Lyrics lyrics(int provider) {
             Lyrics answer = answers[provider];
-            return answer == null || answer == MISS ? null : timedOk ? answer : answer.untimed();
+            return answer == null || answer == MISS ? null : timed(answer) ? answer : answer.untimed();
+        }
+
+        /** {@code lyrics} carry timing that is this video's. */
+        boolean timed(Lyrics lyrics) {
+            return lyrics.times != null && (timedOk || videoLength && lyrics.sameLength);
         }
 
         /** Keeps {@code provider}'s answer, and hands it back. */
@@ -472,7 +517,9 @@ final class Lyrics {
             return null;
         }
         if (timed(hit, seconds)) {
-            return parseLrc(hit.synced, title, artist, "LRCLIB");
+            Lyrics lyrics = parseLrc(hit.synced, title, artist, "LRCLIB");
+            if (lyrics != null) lyrics.sameLength = true;
+            return lyrics;
         }
         String plain = hit.plain != null ? hit.plain : hit.synced;
         List<String> lines = new ArrayList<>();

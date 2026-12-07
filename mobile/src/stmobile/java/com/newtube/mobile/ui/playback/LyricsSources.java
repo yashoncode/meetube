@@ -185,6 +185,7 @@ final class LyricsSources {
         long length = root.optLong("durationMs") / 1000;
         timed &= query.seconds <= 0 || length <= 0 || Math.abs(length - query.seconds) <= Lyrics.SAME_LENGTH_S;
         Lyrics lyrics = new Lyrics(query.title, query.artist, lines, timed ? toArray(times) : null, "Lastwave");
+        lyrics.sameLength = timed && query.seconds > 0 && length > 0;
         if (timed) { // a line ending 3 s or more before the next one begins: a break from its end
             List<Long> pauses = new ArrayList<>();
             for (int i = 0; i + 1 < times.size(); i++) {
