@@ -58,6 +58,8 @@ import org.robolectric.annotation.LooperMode;
 @ConscryptMode(ConscryptMode.Mode.OFF)
 @LooperMode(LooperMode.Mode.PAUSED)
 public class Media3PreloadSampleHandoffTest {
+    /** One 1 s sample a load: the preload stops at its target (4 s now, was 2 s). */
+    private static final int TARGET_SAMPLES = (int) (Media3NextPreloader.TARGET_DURATION_MS / 1000);
     private static final PlayerId FOREGROUND = new PlayerId("preload-handoff-test");
     private final MemorySource source = new MemorySource();
     private final Control control = new Control();
@@ -106,12 +108,12 @@ public class Media3PreloadSampleHandoffTest {
 
         assertNull(control.error);
         assertEquals(1, control.completions);
-        assertEquals(2, source.period.loads);
-        assertEquals(2, source.period.queue.getWriteIndex());
-        assertEquals(2_000_000, source.period.getBufferedPositionUs());
+        assertEquals(TARGET_SAMPLES, source.period.loads);
+        assertEquals(TARGET_SAMPLES, source.period.queue.getWriteIndex());
+        assertEquals(TARGET_SAMPLES * 1_000_000L, source.period.getBufferedPositionUs());
         assertFalse(source.period.released);
         shadowOf(Looper.getMainLooper()).idle();
-        assertEquals(2, source.period.loads);
+        assertEquals(TARGET_SAMPLES, source.period.loads);
     }
 
     @Test
@@ -142,7 +144,7 @@ public class Media3PreloadSampleHandoffTest {
         sample.clear();
         assertEquals(C.RESULT_BUFFER_READ, streams[0].readData(holder, sample, 0));
         assertEquals(1_000_000, sample.timeUs);
-        assertEquals(2, loaded.loads); // no foreground re-fetch was needed for either sample
+        assertEquals(TARGET_SAMPLES, loaded.loads); // no foreground re-fetch was needed for either sample
     }
 
     @Test

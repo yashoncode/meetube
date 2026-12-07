@@ -33,7 +33,7 @@ import java.util.Locale;
 
 /**
  * NEWTUBE(seek bar): the seek bar's touch rules, YouTube's - a drag moves the dot as far as the
- * finger moves, from wherever it lands (no jump, a tap seeks nothing), after a 6 dp slop; near a
+ * finger moves, from wherever it lands (no jump; a tap jumps to its spot unless that's turned off), after a 6 dp slop; near a
  * screen edge the dot runs just fast enough to reach that end 16 dp short of the edge; a drag that
  * went away and comes back onto where playback was arms "Release to cancel" without sticking there;
  * the hidden bar leaves touches to the video. Density 1 here, so dp = px: a 1000 px track over a
@@ -90,7 +90,16 @@ public class PlayerTimeBarTest {
     }
 
     @Test
-    public void aTapSeeksNothing() {
+    public void aTapSeeksToTheTappedSpot() {
+        assertTrue(touch(MotionEvent.ACTION_DOWN, 800));
+        touch(MotionEvent.ACTION_MOVE, 805);
+        assertTrue(touch(MotionEvent.ACTION_UP, 805));
+        assertEquals(Arrays.asList("start 80500", "stop 80500"), mEvents);
+    }
+
+    @Test
+    public void aTapSeeksNothingWithTapToSeekOff() {
+        PlayerTimeBar.setTapSeekOn(RuntimeEnvironment.getApplication(), false);
         assertTrue(touch(MotionEvent.ACTION_DOWN, 800));
         touch(MotionEvent.ACTION_MOVE, 805);
         assertTrue(touch(MotionEvent.ACTION_UP, 805));
@@ -465,7 +474,7 @@ public class PlayerTimeBarTest {
     public void noSwipeScrubWhileAFingerIsOnTheBar() {
         touch(MotionEvent.ACTION_DOWN, 300);
         assertFalse(mBar.startSwipeScrub(300));
-        touch(MotionEvent.ACTION_UP, 300);
+        touch(MotionEvent.ACTION_CANCEL, 300); // an UP would be a tap, which seeks
         assertTrue(mEvents.isEmpty());
     }
 

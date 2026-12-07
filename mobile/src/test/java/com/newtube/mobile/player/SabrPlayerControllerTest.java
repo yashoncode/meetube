@@ -33,18 +33,24 @@ public class SabrPlayerControllerTest {
     @Before public void defaults() { Overrides.preferred = ""; Overrides.fallback = ""; }
     @After public void restore() { SabrVodCapability.setEnabled(false); }
 
-    @Test public void everyPreferredSabrPlayerErrorIsTerminalWithoutReprepareOrNestedSecrets() {
+    /**
+     * Issue #109: the opt-in preferred source failing no longer stops the video. Every error hands
+     * its real cause to the shared fixer, whose reload plays this video over DASH.
+     */
+    @Test public void everyPreferredSabrPlayerErrorDefersToRecoveryWithItsRealCause() {
         List<Throwable> errors = new ArrayList<>();
         Media3PlayerController controller = sabrControllerThatMustNotTouchThePlayer(errors, false);
+        List<IOException> causes = new ArrayList<>();
         for (int code : new int[]{PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS,
                 PlaybackException.ERROR_CODE_DECODING_FAILED, PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW}) {
-            controller.onPlayerError(new PlaybackException("source failure", new IOException("private-fixture"), code));
+            IOException cause = new IOException("private-fixture");
+            causes.add(cause);
+            controller.onPlayerError(new PlaybackException("source failure", cause, code));
         }
         assertEquals(3, errors.size());
-        for (Throwable error : errors) {
-            assertTrue(error instanceof TerminalSourceException);
-            assertNull(error.getCause());
-            assertFalse(error.getMessage().contains("private-fixture"));
+        for (int i = 0; i < errors.size(); i++) {
+            assertSame(causes.get(i), errors.get(i));
+            assertFalse(errors.get(i) instanceof TerminalSourceException);
         }
     }
 
