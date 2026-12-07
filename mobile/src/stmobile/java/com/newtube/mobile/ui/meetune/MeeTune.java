@@ -517,6 +517,16 @@ public final class MeeTune {
         play(context, item, 0);
     }
 
+    /** MeeTube's Open in MeeTune (issue #417): its video, a song YouTube Music has, plays on as one from {@code positionMs}. */
+    public static void continueAsSong(Context context, Video video, long positionMs) {
+        MusicApi.Item song = new MusicApi.Item();
+        song.kind = MusicApi.SONG;
+        song.videoId = video.videoId;
+        song.title = video.getTitle();
+        song.subtitle = video.getAuthor();
+        play(context, song, Math.max(0, positionMs));
+    }
+
     /** Plays {@code item} from {@code positionMs} (0: its start, or where MeeTube last left it). */
     static void play(Context context, MusicApi.Item item, long positionMs) {
         play(context, item, positionMs, null);
@@ -1549,6 +1559,15 @@ public final class MeeTune {
 
     static void setSmoothSwitch(Context context, boolean on) {
         prefs(context).edit().putBoolean("smooth_switch", on).apply();
+    }
+
+    /** Lyrics with word timing light word by word (MeeTune's page and MeeTube's sheet); off, line by line. */
+    public static boolean wordLyrics(Context context) {
+        return prefs(context).getBoolean("word_lyrics", true);
+    }
+
+    static void setWordLyrics(Context context, boolean on) {
+        prefs(context).edit().putBoolean("word_lyrics", on).apply();
     }
 
     /** After the first eased skip, the player shows where to turn it off, until its X closes that. */

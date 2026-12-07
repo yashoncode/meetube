@@ -265,6 +265,8 @@ public class MobilePlaybackActivity extends MobileActivity
     private TextView mNoticeView;
     /** MEETUBE(sponsorblock): "Skip Sponsor" by the fullscreen button (showSkipSegment). */
     private TextView mSkipSegmentPill;
+    /** MEETUBE(issue #417): Open in MeeTune, top right, for a song YouTube Music has. */
+    private View mMeeTuneButton;
     private final Runnable mHideSkipSegment = this::hideSkipSegment;
     /** MEETUBE(issue #223): Chapter pop-ups (showChapterPill). */
     private TextView mChapterPill;
@@ -1132,6 +1134,8 @@ public class MobilePlaybackActivity extends MobileActivity
         mSetupHint = findViewById(R.id.mobile_player_setup_hint);
         mNoticeView = findViewById(R.id.mobile_player_notice);
         mSkipSegmentPill = findViewById(R.id.mobile_player_skip_segment);
+        mMeeTuneButton = findViewById(R.id.mobile_player_meetune);
+        mMeeTuneButton.setOnClickListener(v -> continueInMeeTune());
         mNextCountdown = new NextCountdown(findViewById(R.id.mobile_next_countdown), this::isPlaying, () -> {
             setPositionMs(0);
             setPlayWhenReady(true);
@@ -1156,7 +1160,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // with Player buttons on Minimal, no discs at all (applyButton).
         com.newtube.mobile.ui.common.GlassSource videoGlass =
                 com.newtube.mobile.ui.common.Glass.isPlayerFrost(this) ? findViewById(R.id.mobile_player_glass) : null;
-        for (View control : new View[] {mBackButton, mAudioButton, mCastButton, mSubtitlesButton, mMoreButton,
+        for (View control : new View[] {mBackButton, mAudioButton, mMeeTuneButton, mCastButton, mSubtitlesButton, mMoreButton,
                 mPrevButton, mNextButton, mFullscreenButton, mActionsToggle}) {
             com.newtube.mobile.ui.common.GlassDrawable.applyButton(control, videoGlass, dp(4), true,
                     !com.newtube.mobile.ui.common.Glass.buttonBubble(this, getResources().getResourceEntryName(control.getId())));
@@ -1187,7 +1191,7 @@ public class MobilePlaybackActivity extends MobileActivity
             com.newtube.mobile.ui.common.GlassDrawable.apply(pill, videoGlass, 0);
         }
         if (videoGlass != null) {
-            mGlassControls = new View[] {mBackButton, mAudioButton, mCastButton, mSubtitlesButton, mMoreButton,
+            mGlassControls = new View[] {mBackButton, mAudioButton, mMeeTuneButton, mCastButton, mSubtitlesButton, mMoreButton,
                     mPrevButton, mNextButton, mFullscreenButton, mActionsToggle, mPlayPauseButton, time, mActionsRow,
                     mPlayerLock, mPlayerUnlock, mSpeedPill, mQualityPill};
         }
@@ -2058,7 +2062,7 @@ public class MobilePlaybackActivity extends MobileActivity
     private void sizePlayerControls(boolean compact) {
         int icon = compact ? dp(40) : getResources().getDimensionPixelSize(R.dimen.mobile_player_icon_button);
         int pad = compact ? dp(10) : dp(12);
-        for (View button : new View[] {mBackButton, mAudioButton, mCastButton, mSubtitlesButton, mMoreButton,
+        for (View button : new View[] {mBackButton, mAudioButton, mMeeTuneButton, mCastButton, mSubtitlesButton, mMoreButton,
                 mPrevButton, mNextButton, mFullscreenButton}) {
             if (button != null) {
                 ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) button.getLayoutParams();
@@ -3794,7 +3798,7 @@ public class MobilePlaybackActivity extends MobileActivity
         ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) mTitleView.getLayoutParams();
         lp.setMarginStart(dp(full ? 16 : 104));
         lp.topMargin = dp(full ? 62 : 10);
-        lp.setMarginEnd(dp(full ? 16 : 148));
+        lp.setMarginEnd(dp(full ? 16 : 148 + (mMeeTuneButton != null && mMeeTuneButton.getVisibility() == View.VISIBLE ? 48 : 0)));
         mTitleView.setLayoutParams(lp);
         // Landscape: centred on the top row's buttons (issue #165); upright: its first line at the top.
         // Both: TextView.setMinHeight leaves the View-level floor (the layout's minHeight) in place,
@@ -13732,6 +13736,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         mMusicPillVideoId = videoId;
         mWatchMusic.setVisibility(View.GONE);
+        showMeeTuneButton(false);
         closeSidePanelImmediately(mLyricsPanel);
         if (mLyricsSheet != null) {
             mLyricsSheet.dismiss();
@@ -13741,11 +13746,35 @@ public class MobilePlaybackActivity extends MobileActivity
             return;
         }
         MusicLink.check(videoId, music -> {
-            if (music && Helpers.equals(videoId, mMusicPillVideoId) && !isDestroyed()
-                    && WatchLook.isShown(this, "mobile_watch_music")) { // #400
+            if (!music || !Helpers.equals(videoId, mMusicPillVideoId) || isDestroyed()) {
+                return;
+            }
+            video.isMusic = true; // History's Music chip lists it (VideoStateService keeps it)
+            if (WatchLook.isShown(this, "mobile_watch_music")) { // #400
                 mWatchMusic.setVisibility(View.VISIBLE);
             }
+            showMeeTuneButton(!meeTuneSong()); // #417: not for one already playing there
         });
+    }
+
+    private void showMeeTuneButton(boolean show) {
+        if (mMeeTuneButton != null && (mMeeTuneButton.getVisibility() == View.VISIBLE) != show) {
+            mMeeTuneButton.setVisibility(show ? View.VISIBLE : View.GONE); // stays gone when hidden in Player buttons
+            placeTitle(); // the title keeps clear of it
+        }
+    }
+
+    /**
+     * MEETUBE(issue #417): the song goes on in MeeTune's player from where it is, the same stream
+     * (shown only for videos YouTube Music has, so MeeTune has it too).
+     */
+    private void continueInMeeTune() {
+        Video video = getVideo();
+        if (video == null || TextUtils.isEmpty(video.videoId) || mExoPlayerController == null) {
+            return;
+        }
+        showMeeTuneButton(false);
+        com.newtube.mobile.ui.meetune.MeeTune.continueAsSong(this, video, mExoPlayerController.getPositionMs());
     }
 
     /** MEETUBE(lyrics): the Music pill opens the song's lyrics (LyricsSheet) under the video. */
