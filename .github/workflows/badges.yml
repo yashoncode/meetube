@@ -1,7 +1,7 @@
 name: Badges
 
 # README badges: APK downloads across every release (update-check JSON excluded)
-# and the latest release tag, written as shields.io endpoint JSON to the `badges` branch.
+# and the latest release tag, rendered as SVG to the `badges` branch.
 on:
   schedule:
     - cron: '17 */3 * * *'
@@ -33,16 +33,15 @@ jobs:
           tag=$(gh api "repos/$REPO/releases/latest" --jq .tag_name)
           echo "APK downloads: $downloads, latest: $tag"
           mkdir out && cd out
-          python3 - "$downloads" "$tag" <<'PY'
-          import json, sys
-          n, tag = int(sys.argv[1]), sys.argv[2]
-          short = f"{n / 1e6:.1f}M" if n >= 1e6 else f"{n // 1000}k" if n >= 1000 else str(n)
-          def badge(file, label, message, color):
-              json.dump({"schemaVersion": 1, "label": label, "message": message,
-                         "color": color, "cacheSeconds": 3600}, open(file, "w"))
-          badge("downloads.json", "Downloads", short, "2ea44f")
-          badge("release.json", "Release", tag, "0e75b6")
-          PY
+          short=$(awk -v n="$downloads" 'BEGIN { if (n >= 1e6) printf "%.1fM", n / 1e6; else if (n >= 1000) printf "%dk", n / 1000; else print n }')
+          # Rendered here and served from raw.githubusercontent.com: GitHub's image proxy times out
+          # (4 s) on shields.io dynamic badges with a cold cache, which showed as a broken image.
+          badge() {
+            curl -sSf -G -o "$1" https://img.shields.io/static/v1 --data-urlencode "label=$2" \
+              --data-urlencode "message=$3" --data-urlencode "color=$4" --data-urlencode style=for-the-badge
+          }
+          badge downloads.svg Downloads "$short" 2ea44f
+          badge release.svg Release "$tag" 0e75b6
           git init -q -b badges
           git add .
           git -c user.name='github-actions[bot]' \
