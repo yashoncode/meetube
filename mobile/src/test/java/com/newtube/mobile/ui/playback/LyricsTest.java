@@ -118,7 +118,7 @@ public class LyricsTest {
     @Test
     public void aSongKeepsWhatEachProviderAnswered() {
         Lyrics timed = Lyrics.parseLrc(SYNCED, "t", "a", "s");
-        Lyrics.Song song = new Lyrics.Song(new LyricsSources.Query("t", "a", 212, null), false, null);
+        Lyrics.Song song = new Lyrics.Song(new LyricsSources.Query("t", "a", 212, null), false, false, null);
         assertFalse(song.asked(0));
         assertSame(timed, song.answer(0, timed));
         assertNull(song.answer(1, null));
