@@ -94,6 +94,15 @@ public final class Haptics {
         context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE).edit().putBoolean("haptics", on).apply();
     }
 
+    /** A tick as a swipe pages to the next or previous short; on by default, its own switch under Haptics. */
+    public static boolean shortsSwipe(@NonNull Context context) {
+        return context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE).getBoolean("haptics_shorts", true);
+    }
+
+    public static void setShortsSwipe(@NonNull Context context, boolean on) {
+        context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE).edit().putBoolean("haptics_shorts", on).apply();
+    }
+
     /**
      * MEETUBE(issue #409): Settings > Customization > Effects > Haptics > Strength. Strong is the
      * app as it always felt (the platform's own clicks, full-strength buzzes). Light and Medium

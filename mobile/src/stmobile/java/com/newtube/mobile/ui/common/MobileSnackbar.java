@@ -42,9 +42,13 @@ import java.lang.ref.WeakReference;
 public final class MobileSnackbar {
     private static final long PENDING_MAX_AGE_MS = 3_000;
     private static final long FALLBACK_TOAST_MS = 1_500;
-    /** Long enough to read and reach the action (Material: 4-10 s for a snackbar with an action). */
-    private static final int ACTION_DURATION_MS = 4_000;
-    private static final int PLAIN_DURATION_MS = 2_750;
+    /**
+     * MEETUBE(issue #426): a confirmation (liked, saved, with its Undo or not) is read at a glance;
+     * it was 2.75 s, 4 s with a button. The
+     * Snackbar's clock starts once it has slid in (~250 ms) and it slides out after (~250 ms), so
+     * 500 here is about a second on screen.
+     */
+    private static final int PLAIN_DURATION_MS = 500;
     /**
      * A notice the person didn't just cause with a tap (an update finished downloading, the app was
      * updated): they may be looking elsewhere, so it stays longer (Material: up to 10 s).
@@ -79,7 +83,7 @@ public final class MobileSnackbar {
         sInstalled = true;
         // MEETUBE(toasts): the shared code's messages too, as this pill rather than a system Toast.
         MessageHelpers.setSink((context, message, isLong) ->
-                show(context, message, null, null, isLong ? ACTION_DURATION_MS : 0));
+                show(context, message, null, null, 0)); // issue #426: no 4 s ones either
         // Card/section menu confirmations (pin to You, subscribe) come from the shared menu presenters.
         com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.BaseMenuPresenter.setConfirmationSink(
                 MobileSnackbar::show);
@@ -198,6 +202,9 @@ public final class MobileSnackbar {
     /** @param durationMs 0 = the default for a message with/without an action */
     public static void show(Context context, CharSequence text, @Nullable CharSequence action,
                             @Nullable Runnable onAction, int durationMs) {
+        if (!isEnabled(context)) {
+            return;
+        }
         Activity front = sResumed != null ? sResumed.get() : null;
         if (canHost(front)) {
             make(front, text, action, onAction, durationMs);
@@ -223,6 +230,15 @@ public final class MobileSnackbar {
      * e.g. "Download started" once a small file is already done before the Snackbar has gone.
      * Does nothing once the message is gone or another one replaced it.
      */
+    /** MEETUBE(issue #426): Settings > General > Pop-up messages; off, no message pill (nor its Toast) anywhere. */
+    public static boolean isEnabled(@NonNull Context context) {
+        return context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE).getBoolean("message_pills", true);
+    }
+
+    public static void setEnabled(@NonNull Context context, boolean on) {
+        context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE).edit().putBoolean("message_pills", on).apply();
+    }
+
     public static void replaceText(CharSequence from, CharSequence to) {
         Pending pending = sPending != null ? sPending : sPosted;
         if (pending != null && TextUtils.equals(pending.text, from)) {
@@ -259,7 +275,7 @@ public final class MobileSnackbar {
             return;
         }
         Snackbar snackbar = Snackbar.make(root, text,
-                durationMs > 0 ? durationMs : action != null ? ACTION_DURATION_MS : PLAIN_DURATION_MS);
+                durationMs > 0 ? durationMs : PLAIN_DURATION_MS); // issue #426: Undo ones too
         if (action != null && onAction != null) {
             snackbar.setAction(action, v -> onAction.run());
         }

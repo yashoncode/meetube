@@ -82,6 +82,12 @@ final class AppPages {
                 context.getString(R.string.mobile_settings_indian_counts_summary),
                 () -> CountStyle.isIndian(context), on -> CountStyle.setIndian(context, on)).needsRestart());
 
+        // MEETUBE(issue #426): the pill that confirms a like, a save, a download.
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_message_pills),
+                context.getString(R.string.mobile_settings_message_pills_summary),
+                () -> com.newtube.mobile.ui.common.MobileSnackbar.isEnabled(context),
+                on -> com.newtube.mobile.ui.common.MobileSnackbar.setEnabled(context, on)));
+
         // MEETUBE(performance): every screen at the display's top refresh rate.
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_performance)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_high_refresh),
@@ -860,6 +866,10 @@ final class AppPages {
             com.newtube.mobile.ui.common.Haptics.setStrength(context, level);
             com.newtube.mobile.ui.common.Haptics.preview(context);
         }), 72, Tiles.HAPTIC_LIGHT, Tiles.HAPTIC_MEDIUM, Tiles.HAPTIC_STRONG));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_haptics_shorts),
+                context.getString(R.string.mobile_settings_haptics_shorts_summary),
+                () -> com.newtube.mobile.ui.common.Haptics.shortsSwipe(context),
+                on -> com.newtube.mobile.ui.common.Haptics.setShortsSwipe(context, on)));
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_haptics), rows);
     }
 

@@ -17,6 +17,7 @@ import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.PixelCopy;
+import android.view.Surface;
 import android.view.SurfaceView;
 import android.view.TextureView;
 import android.view.View;
@@ -67,6 +68,12 @@ public final class AmbientGlow implements Runnable {
     @Nullable
     private SurfaceView mSurface;
     private boolean mCopying;
+    /** Copies in a row that brought no frame; at 3 this phone's PixelCopy can't read the texture. */
+    private static int sTextureCopyFails;
+    @Nullable
+    private static Surface sProducer;
+    @Nullable
+    private static android.graphics.SurfaceTexture sProducerFor;
     @Nullable
     private Bitmap mLastFrame;
     private final Handler mMain = new Handler(Looper.getMainLooper());
@@ -185,7 +192,7 @@ public final class AmbientGlow implements Runnable {
             if (mSurface != null) {
                 copySurface(mSurface);
             } else if (mVideo.isAvailable()) {
-                show(mVideo.getBitmap(FRAME_W, FRAME_H));
+                copyTexture();
             }
         }
         mHost.postDelayed(this, INTERVAL_MS);
@@ -198,6 +205,64 @@ public final class AmbientGlow implements Runnable {
      */
     void setSurface(@Nullable SurfaceView surface) {
         mSurface = surface;
+    }
+
+    /**
+     * The texture's last frame without stopping the main thread: TextureView.getBitmap() waited 8-12 ms
+     * there for the render thread, on every tick (a janky frame in each Shorts swipe it landed in).
+     * PixelCopy reads the video's own buffer on its own thread instead, as for the HDR SurfaceView.
+     */
+    private void copyTexture() {
+        if (mCopying) {
+            return;
+        }
+        Surface producer = producer(mVideo);
+        if (producer == null) {
+            show(mVideo.getBitmap(FRAME_W, FRAME_H));
+            return;
+        }
+        mCopying = true;
+        Bitmap frame = Bitmap.createBitmap(FRAME_W, FRAME_H, Bitmap.Config.ARGB_8888);
+        copy(producer, frame, ok -> {
+            mCopying = false;
+            if (ok && mRunning) {
+                show(frame);
+            }
+        });
+    }
+
+    /**
+     * {@code video}'s producer side (the Surface the decoder queues into), for {@link #copy}; null
+     * where PixelCopy cannot read it. One at a time: the player has one video texture.
+     */
+    @Nullable
+    static Surface producer(TextureView video) {
+        android.graphics.SurfaceTexture texture = video.getSurfaceTexture();
+        if (sTextureCopyFails >= 3 || texture == null) { // the blocking readback, as before
+            return null;
+        }
+        if (texture != sProducerFor) {
+            if (sProducer != null) {
+                sProducer.release();
+            }
+            sProducer = new Surface(texture);
+            sProducerFor = texture;
+        }
+        return sProducer.isValid() ? sProducer : null;
+    }
+
+    /** {@code into}, scaled, from the last frame queued to {@code producer}; {@code done} on the main thread. */
+    static void copy(Surface producer, Bitmap into, java.util.function.Consumer<Boolean> done) {
+        Handler main = new Handler(Looper.getMainLooper());
+        try {
+            PixelCopy.request(producer, into, result -> {
+                sTextureCopyFails = result == PixelCopy.SUCCESS ? 0 : sTextureCopyFails + 1;
+                done.accept(result == PixelCopy.SUCCESS);
+            }, main);
+        } catch (IllegalArgumentException e) { // the surface went away in between
+            sTextureCopyFails++;
+            done.accept(false);
+        }
     }
 
     private void copySurface(SurfaceView surface) {

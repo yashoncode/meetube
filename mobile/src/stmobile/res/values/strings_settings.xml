@@ -347,6 +347,9 @@
     <string name="mobile_settings_player_buttons_minimal_desc">No discs, just the icons with a soft shadow, like YouTube</string>
     <!-- MEETUBE(performance) -->
     <string name="mobile_settings_performance">Performance</string>
+    <!-- MEETUBE(issue #426) -->
+    <string name="mobile_settings_message_pills">Pop-up messages</string>
+    <string name="mobile_settings_message_pills_summary">The short message at the bottom after you like, save or download something. Off hides them everywhere</string>
     <string name="mobile_settings_high_refresh">High performance mode</string>
     <string name="mobile_settings_high_refresh_summary">Keeps the app at %1$d Hz for the smoothest motion. Uses more battery; Android may lower it when the phone is hot or the battery saver is on</string>
     <!-- MEETUBE(nav lens, issue #46) -->
@@ -630,6 +633,8 @@
     <string name="mobile_settings_home_chips_summary">Show the topic chips under the top bar of Home</string>
     <string name="mobile_settings_haptics">Haptics</string>
     <string name="mobile_settings_haptics_summary">A small vibration on taps, drags and long presses</string>
+    <string name="mobile_settings_haptics_shorts">Shorts swipe</string>
+    <string name="mobile_settings_haptics_shorts_summary">A light tick when a swipe moves to the next or previous short</string>
     <string name="mobile_settings_haptics_strength">Strength</string>
     <string name="mobile_settings_haptics_light">Light</string>
     <string name="mobile_settings_haptics_medium">Medium</string>
