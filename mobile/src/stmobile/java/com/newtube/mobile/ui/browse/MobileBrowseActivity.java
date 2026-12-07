@@ -2179,12 +2179,36 @@ public class MobileBrowseActivity extends MobileActivity
      * Left to the resume after the slide, the Shorts tab showed through first: black, then a stray
      * short, then black again until the tab came.
      */
-    public static void shortsClosing() {
+    public static void shortsClosing(Runnable slide) {
         sShortsClosed = true;
         MobileBrowseActivity browse = sUnderShorts != null ? sUnderShorts.get() : null;
-        if (browse != null && !browse.isFinishing() && !browse.isDestroyed()) {
-            browse.leaveClosedShorts();
+        if (browse == null || browse.isFinishing() || browse.isDestroyed()) {
+            slide.run();
+            return;
         }
+        browse.leaveClosedShorts();
+        // The tab beneath builds and draws first, then the short slides off it: built during the
+        // slide, its layout landed between the slide's frames and the short stuttered down (realme).
+        View decor = browse.getWindow().getDecorView();
+        android.view.ViewTreeObserver observer = decor.getViewTreeObserver();
+        boolean[] done = {false};
+        Runnable once = () -> {
+            if (done[0]) return;
+            done[0] = true;
+            slide.run();
+        };
+        android.view.ViewTreeObserver.OnDrawListener drawn = new android.view.ViewTreeObserver.OnDrawListener() {
+            @Override
+            public void onDraw() {
+                decor.post(() -> {
+                    if (observer.isAlive()) observer.removeOnDrawListener(this);
+                    once.run();
+                });
+            }
+        };
+        observer.addOnDrawListener(drawn);
+        decor.invalidate();
+        decor.postDelayed(once, 150); // a tab that draws nothing new: the slide waits no longer than this
     }
 
     /** The Shorts player was closed: back to the tab before Shorts (or the one its bar was tapped on). */
