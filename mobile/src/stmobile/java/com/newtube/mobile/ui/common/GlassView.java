@@ -201,7 +201,9 @@ public class GlassView extends FrameLayout {
     @Nullable private Object mHighlight;
 
     private final ViewTreeObserver.OnPreDrawListener mTrackPosition = () -> {
-        if (mSource != null && hasMoved()) {
+        // Only a live frost records its offset. A tint (Battery saving, Android 11 and older, glass
+        // hidden) never does, so hasMoved() stayed true and this redrew the screen every frame, idle.
+        if (canBeLive() && hasMoved()) {
             invalidate(); // re-record at the new offset
         }
         return true;
@@ -213,7 +215,7 @@ public class GlassView extends FrameLayout {
      * a smear trailing the page). Any scroll in the window re-records it.
      */
     private final ViewTreeObserver.OnScrollChangedListener mTrackScroll = () -> {
-        if (mSource != null) {
+        if (canBeLive()) {
             invalidate();
         }
     };
@@ -605,6 +607,12 @@ public class GlassView extends FrameLayout {
     /** The corner as drawn, at the current size (NavLens clips the bar it re-draws to it). */
     float corner() {
         return radius(getWidth(), getHeight());
+    }
+
+    /** What onDraw needs for the live frost, short of the canvas: a tint alone needs no redraw on a move. */
+    private boolean canBeLive() {
+        return mGlassShown && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && mNode != null
+                && mSource != null && mSource.node != null && !BatterySaver.lite();
     }
 
     /** Refreshes the on-screen offsets; true when they differ from the last recording. */
