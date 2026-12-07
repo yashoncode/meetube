@@ -3584,7 +3584,13 @@ public final class MeeTunePlayerSkin {
         protected synchronized void onDraw(Canvas canvas) {
             int range = getMax();
             int progress = getProgress();
-            float half = 4 * mDensity * (1f + 0.6f * mPop); // the 8dp line (meetune_seek), fatter while held
+            // the line's own height (meetune_seek's 8dp, the volume's thin 4dp), fatter while held
+            float line = getProgressDrawable() != null && getProgressDrawable().getIntrinsicHeight() > 0
+                    ? getProgressDrawable().getIntrinsicHeight() : 8 * mDensity;
+            float half = line / 2f * (1f + 0.6f * mPop);
+            boolean thin = line < 6 * mDensity; // the volume: softer white, a smaller glow
+            mFill.setColor(thin ? 0x99FFFFFF : 0xF2FFFFFF);
+            mHalo.setColor(thin ? 0x33FFFFFF : 0x73FFFFFF);
             if (range > 0 && progress > 0 && GlowProgressBar.enabled(getContext())) {
                 int left = getPaddingLeft();
                 float x = left + (getWidth() - left - getPaddingRight()) * (float) progress / range;
@@ -3593,7 +3599,8 @@ public final class MeeTunePlayerSkin {
                     canvas.drawRoundRect(left, cy - half, x, cy + half, half, half, mHalo);
                 }
                 if (progress < range) {
-                    mHead.draw(getContext(), canvas, x, cy, 20 * mDensity * (1f + 0.5f * mPop), 0xFFFFFFFF);
+                    mHead.draw(getContext(), canvas, x, cy, (thin ? 12 : 20) * mDensity * (1f + 0.5f * mPop),
+                            thin ? 0x80FFFFFF : 0xFFFFFFFF);
                 }
             }
             super.onDraw(canvas);
