@@ -91,8 +91,12 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
     private LinearLayoutManager mLayout;
     private HomePreviewPlayer mPreview;
     private MeeTunePlayerSkin.GlowIcon mPlay;
-    private MeeTunePlayerSkin.GlowIcon mPrevious;
-    private MeeTunePlayerSkin.GlowIcon mNext;
+    /** The song on screen's lyrics, for its flipped cover: null lines while asked, or when there are none. */
+    @Nullable private String mLyricsId;
+    @Nullable private List<String> mLyricLines;
+    @Nullable private long[] mLyricTimes;
+    private boolean mLyricsAsked;
+    private int mLyricLit = -1;
     private ImageView mLike;
     private MeeTunePlayerSkin.GlowSeek mSeek;
     private TextView mElapsed;
@@ -122,6 +126,7 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
             long left = mPreview.remainingMs();
             mElapsed.setText(time(at));
             mRemaining.setText(left < 0 ? "" : "-" + time(left));
+            followLyrics(at);
             mMain.postDelayed(this, 250);
         }
     };
@@ -213,6 +218,14 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
         TextView title = text(17, 0xFFFFFFFF, true);
         title.setText(R.string.meetune_discover);
         bar.addView(title, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        // Lyrics: the close's mirror; flips the cover over to the song's words (a sideways swipe on it too).
+        ImageView lyrics = button(R.drawable.ic_meetune_lyrics, 44, 24);
+        lyrics.setContentDescription(getString(R.string.meetune_lyrics));
+        lyrics.setOnClickListener(v -> {
+            Card card = card();
+            if (card != null) flip(card, !card.flipped, 1);
+        });
+        bar.addView(lyrics, new FrameLayout.LayoutParams(dp(44), dp(44), Gravity.END | Gravity.CENTER_VERTICAL));
         return bar;
     }
 
@@ -255,32 +268,11 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
         }
         box.addView(times, new LinearLayout.LayoutParams(-1, -2));
 
-        // The player's back, play and next: bare icons over the bar's glow.
-        LinearLayout transport = new LinearLayout(this);
-        transport.setGravity(Gravity.CENTER);
-        mPrevious = glowIcon(R.drawable.ic_meetune_rewind, 16);
-        mPrevious.setContentDescription(getString(R.string.meetune_back));
-        mPrevious.setOnClickListener(v -> {
-            if (mCurrent > 0) {
-                mPrevious.dash(-1);
-                mPager.smoothScrollToPosition(mCurrent - 1);
-            }
-        });
+        // Play alone, a bare icon over the bar's glow: songs change by swiping, as a feed does.
         mPlay = glowIcon(R.drawable.ic_meetune_pause, 20);
         mPlay.setContentDescription(getString(R.string.meetune_play_pause));
         mPlay.setOnClickListener(v -> togglePlay());
-        mNext = glowIcon(R.drawable.ic_meetune_forward, 16);
-        mNext.setContentDescription(getString(R.string.meetune_discover_next));
-        mNext.setOnClickListener(v -> {
-            if (mCurrent + 1 < mSongs.size()) {
-                mNext.dash(1);
-                mPager.smoothScrollToPosition(mCurrent + 1);
-            }
-        });
-        transport.addView(wrap(mPrevious, dp(88)), new LinearLayout.LayoutParams(0, -2, 1f));
-        transport.addView(wrap(mPlay, dp(112)), new LinearLayout.LayoutParams(0, -2, 1f));
-        transport.addView(wrap(mNext, dp(88)), new LinearLayout.LayoutParams(0, -2, 1f));
-        box.addView(transport, new LinearLayout.LayoutParams(-1, -2));
+        box.addView(wrap(mPlay, dp(112)), new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -475,6 +467,7 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
         mSeek.setProgress(0);
         mElapsed.setText("");
         mRemaining.setText("");
+        askLyrics(song);
         com.bumptech.glide.Glide.with(this).load(song.art).override(24, 24)
                 .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(400))
                 .into(mBackdrop);
@@ -482,6 +475,10 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
         bindControls();
         if (mSongPlayer != null) mSongPlayer.refresh(); // the notification's title and cover
         if (mStarted) Haptics.tick(mPager);
+        for (int i = 0; i < mPager.getChildCount(); i++) { // the song left keeps its cover face up
+            RecyclerView.ViewHolder other = mPager.getChildViewHolder(mPager.getChildAt(i));
+            if (other instanceof Card && other.getBindingAdapterPosition() != at) faceUp((Card) other);
+        }
         RecyclerView.ViewHolder holder = mPager.findViewHolderForAdapterPosition(at);
         if (holder != null) { // the cover settles in
             View cover = holder.itemView.findViewById(R.id.meetune_art_card);
@@ -693,7 +690,145 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
         return Math.round(v * mDp);
     }
 
+    // ------------------------------------------------------------------ lyrics on the cover's back
+
+    /** The song on screen's page, or null while none is. */
+    @Nullable
+    private Card card() {
+        RecyclerView.ViewHolder holder = mCurrent >= 0 ? mPager.findViewHolderForAdapterPosition(mCurrent) : null;
+        return holder instanceof Card ? (Card) holder : null;
+    }
+
+    private void askLyrics(MusicApi.Item song) {
+        String id = song.videoId;
+        mLyricsId = id;
+        mLyricLines = null;
+        mLyricTimes = null;
+        mLyricsAsked = false;
+        mLyricLit = -1;
+        if (id == null) return;
+        MeeTunePlayerSkin.findLyrics(id, song.title, song.artist != null ? song.artist : song.subtitle, (lines, times) -> {
+            if (!id.equals(mLyricsId) || isDestroyed()) return; // an answer for a song swiped past
+            mLyricsAsked = true;
+            mLyricLines = lines;
+            mLyricTimes = times;
+            mLyricLit = -1;
+            Card card = card();
+            if (card != null && card.flipped) fillLyrics(card);
+        });
+    }
+
+    /**
+     * Turns {@code card} over, about its upright axis, the way {@code direction} (1 right, -1 left)
+     * points: a quick half turn to edge-on, the faces swap there, then it eases flat the rest of the way.
+     */
+    private void flip(Card card, boolean toBack, int direction) {
+        if (card.flipped == toBack) return;
+        card.flipped = toBack;
+        Haptics.click(card.card);
+        View face = card.card;
+        face.setCameraDistance(12000 * mDp);
+        face.animate().cancel();
+        face.animate().rotationY(direction * 90f).setDuration(170)
+                .setInterpolator(new android.view.animation.AccelerateInterpolator(1.5f))
+                .withEndAction(() -> {
+                    showFace(card, toBack);
+                    face.setRotationY(-direction * 90f);
+                    face.animate().rotationY(0f).setDuration(320)
+                            .setInterpolator(new android.view.animation.OvershootInterpolator(1.1f))
+                            .withEndAction(null).start();
+                }).start();
+    }
+
+    /** Straight back to the cover, no turn (the song swiped away). */
+    private void faceUp(Card card) {
+        if (!card.flipped) return;
+        card.flipped = false;
+        card.card.animate().cancel();
+        card.card.setRotationY(0f);
+        showFace(card, false);
+    }
+
+    private void showFace(Card card, boolean back) {
+        card.back.setVisibility(back ? View.VISIBLE : View.GONE);
+        if (android.os.Build.VERSION.SDK_INT >= 31) { // the cover blurred under the words
+            card.art.setRenderEffect(back ? android.graphics.RenderEffect.createBlurEffect(
+                    24 * mDp, 24 * mDp, android.graphics.Shader.TileMode.CLAMP) : null);
+        }
+        if (back) fillLyrics(card);
+    }
+
+    /** The back's words: timed lines dim but the sung one, untimed all bright; either scrolls under a finger. */
+    private void fillLyrics(Card card) {
+        card.lines.removeAllViews();
+        card.scroll.scrollTo(0, 0);
+        mLyricLit = -1;
+        List<String> lines = mLyricLines;
+        if (lines == null) {
+            TextView note = lyricLine(getString(mLyricsAsked ? R.string.meetune_lyrics_none : R.string.meetune_lyrics_finding));
+            note.setTextColor(0xB3FFFFFF);
+            card.lines.addView(note);
+            card.scroll.setTag(null);
+            return;
+        }
+        boolean timed = mLyricTimes != null;
+        for (String line : lines) {
+            TextView row = lyricLine(line.trim().isEmpty() ? (timed ? "♪" : "") : line);
+            row.setTextColor(timed ? 0x59FFFFFF : 0xE6FFFFFF);
+            card.lines.addView(row);
+        }
+        card.scroll.setTag(timed ? Boolean.TRUE : null); // timed: followLyrics keeps the sung line in view
+        if (timed) followLyrics(mPreview.positionMs());
+    }
+
+    private TextView lyricLine(CharSequence text) {
+        TextView line = new TextView(this);
+        line.setText(text);
+        line.setTextSize(19);
+        line.setTypeface(AppFont.medium(this));
+        line.setGravity(Gravity.CENTER);
+        line.setPadding(0, dp(6), 0, dp(6));
+        line.setLineSpacing(0, 1.1f);
+        return line;
+    }
+
+    /** Timed lyrics on a flipped cover: the line being sung lit and eased to the middle. */
+    private void followLyrics(long positionMs) {
+        Card card = card();
+        long[] times = mLyricTimes;
+        if (card == null || !card.flipped || times == null || card.scroll.getTag() == null) return;
+        int lit = -1;
+        for (int i = 0; i < times.length && i < card.lines.getChildCount() && times[i] <= positionMs; i++) lit = i;
+        if (lit == mLyricLit) return;
+        if (mLyricLit >= 0 && mLyricLit < card.lines.getChildCount()) {
+            ((TextView) card.lines.getChildAt(mLyricLit)).setTextColor(0x59FFFFFF);
+        }
+        mLyricLit = lit;
+        if (lit < 0) return;
+        TextView line = (TextView) card.lines.getChildAt(lit);
+        line.setTextColor(0xFFFFFFFF);
+        if (android.os.SystemClock.uptimeMillis() - card.touchedAt < 3000) return; // a finger is reading ahead
+        int y = line.getTop() + line.getHeight() / 2 - card.scroll.getHeight() / 2;
+        card.scroll.smoothScrollTo(0, Math.max(0, y));
+    }
+
     // ------------------------------------------------------------------ pages
+
+    /** A song's page: its cover card, whose back holds the lyrics. */
+    private final class Card extends RecyclerView.ViewHolder {
+        MaterialCardView card;
+        ImageView art;
+        View back;
+        android.widget.ScrollView scroll;
+        LinearLayout lines;
+        boolean flipped;
+        /** When a finger was last on the back: the sung line waits a moment before taking the view back. */
+        long touchedAt;
+
+        Card(View page) {
+            super(page);
+        }
+    }
 
     private final class Pages extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         @NonNull
@@ -701,12 +836,49 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
             FrameLayout page = new FrameLayout(parent.getContext());
             page.setLayoutParams(new RecyclerView.LayoutParams(-1, -1));
+            Card holder = new Card(page);
 
             LinearLayout column = new LinearLayout(parent.getContext());
             column.setOrientation(LinearLayout.VERTICAL);
             column.setGravity(Gravity.CENTER_HORIZONTAL);
             int side = Math.min(Math.round(parent.getWidth() * 0.78f), Math.round(parent.getHeight() * 0.38f));
-            MaterialCardView card = new MaterialCardView(parent.getContext());
+            // A sideways swipe on the cover turns it over; a tap still plays and pauses. The pager is asked to
+            // keep out as soon as a drag goes more sideways than up (a swipe drifts a little, and the feed took
+            // that drift for its own). On the back the words scroll under the finger, so the feed waits there too.
+            int slop = android.view.ViewConfiguration.get(parent.getContext()).getScaledTouchSlop();
+            float[] down = new float[2];
+            MaterialCardView card = new MaterialCardView(parent.getContext()) {
+                private boolean mSideways;
+
+                @Override
+                public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+                    float dx = event.getRawX() - down[0], dy = event.getRawY() - down[1];
+                    switch (event.getActionMasked()) {
+                        case android.view.MotionEvent.ACTION_DOWN:
+                            down[0] = event.getRawX();
+                            down[1] = event.getRawY();
+                            mSideways = false;
+                            if (holder.flipped) getParent().requestDisallowInterceptTouchEvent(true);
+                            break;
+                        case android.view.MotionEvent.ACTION_MOVE:
+                            if (!mSideways && Math.abs(dx) > slop / 2f && Math.abs(dx) > Math.abs(dy)) {
+                                mSideways = true;
+                                getParent().requestDisallowInterceptTouchEvent(true);
+                            }
+                            break;
+                        case android.view.MotionEvent.ACTION_UP:
+                            if (mSideways && Math.abs(dx) > dp(40) && Math.abs(dx) > Math.abs(dy)) {
+                                flip(holder, !holder.flipped, dx > 0 ? 1 : -1);
+                                event.setAction(android.view.MotionEvent.ACTION_CANCEL); // the swipe was no tap
+                            }
+                            break;
+                        default:
+                            break;
+                    }
+                    if (holder.flipped) holder.touchedAt = android.os.SystemClock.uptimeMillis();
+                    return super.dispatchTouchEvent(event);
+                }
+            };
             card.setId(R.id.meetune_art_card);
             card.setRadius(dp(20));
             card.setCardElevation(0); // the cover glow is its light
@@ -716,7 +888,26 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
             art.setId(R.id.meetune_art);
             art.setScaleType(ImageView.ScaleType.CENTER_CROP);
             card.addView(art, new FrameLayout.LayoutParams(-1, -1));
+            // The back: the blurred cover darkened, the words over it.
+            FrameLayout back = new FrameLayout(parent.getContext());
+            back.setBackgroundColor(0xA6000000);
+            back.setVisibility(View.GONE);
+            android.widget.ScrollView scroll = new android.widget.ScrollView(parent.getContext());
+            scroll.setVerticalScrollBarEnabled(false);
+            scroll.setFadingEdgeLength(dp(28));
+            scroll.setVerticalFadingEdgeEnabled(true);
+            LinearLayout lines = new LinearLayout(parent.getContext());
+            lines.setOrientation(LinearLayout.VERTICAL);
+            lines.setPadding(dp(18), dp(24), dp(18), dp(24)); // inside the scroll: the fade sits at the card's edge
+            scroll.addView(lines, new FrameLayout.LayoutParams(-1, -2));
+            back.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
+            card.addView(back, new FrameLayout.LayoutParams(-1, -1));
             card.setOnClickListener(v -> togglePlay());
+            holder.card = card;
+            holder.art = art;
+            holder.back = back;
+            holder.scroll = scroll;
+            holder.lines = lines;
             LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(side, side);
             cardLp.bottomMargin = dp(28);
             column.addView(card, cardLp);
@@ -736,13 +927,14 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
             // bottom margin, so half the controls' extra height over the bar's.
             columnLp.setMargins(dp(28), 0, dp(28), dp(80));
             page.addView(column, columnLp);
-            return new RecyclerView.ViewHolder(page) { };
+            return holder;
         }
 
         @Override
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
             MusicApi.Item song = mSongs.get(position);
             View page = holder.itemView;
+            faceUp((Card) holder); // a reused page comes cover up
             ((TextView) page.findViewById(R.id.meetune_title)).setText(song.title);
             ((TextView) page.findViewById(R.id.meetune_subtitle)).setText(song.artist != null ? song.artist : song.subtitle);
             ImageView art = page.findViewById(R.id.meetune_art);

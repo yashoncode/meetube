@@ -1778,6 +1778,20 @@ public final class MeeTunePlayerSkin {
                 });
     }
 
+    /** A song's lyrics for MeeTune Reels' flipped cover: its lines (null: none found) and, when timed, their starts. */
+    public interface LyricsResult {
+        void accept(@Nullable java.util.List<String> lines, @Nullable long[] times);
+    }
+
+    /** The player's own lyrics search (same sources and cache), answered on the main thread. */
+    public static void findLyrics(String videoId, @Nullable String title, @Nullable String artist, LyricsResult result) {
+        Lyrics.fetch(videoId, title != null ? title : "", artist != null ? artist : "", song -> {
+            Lyrics lyrics = song != null ? song.lyrics(song.shown) : null;
+            boolean any = lyrics != null && !lyrics.lines.isEmpty();
+            result.accept(any ? lyrics.lines : null, any ? lyrics.times : null);
+        });
+    }
+
     private static java.io.File lyricsFile(Context context, String videoId) {
         return new java.io.File(context.getFilesDir(), "meetune_lyrics/" + videoId + ".lrc");
     }
