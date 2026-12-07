@@ -235,6 +235,7 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
         box.setClipChildren(false); // the bar's glow reaches past its ends
         box.setClipToPadding(false);
         mSeek = new MeeTunePlayerSkin.GlowSeek(this, null); // the player's own bar, glow and all
+        mSeek.setPictureThumb(true);
         mSeek.setBackground(null);
         mSeek.setProgressDrawable(getDrawable(R.drawable.meetune_seek));
         mSeek.setThumb(new android.graphics.drawable.ColorDrawable(0));
@@ -280,7 +281,7 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
         mLike.setContentDescription(getString(R.string.meetune_like));
         mLike.setOnClickListener(v -> {
             MusicApi.Item song = current();
-            if (song != null) MeeTune.toggleLike(this, song.videoId, this::bindControls);
+            if (song != null) MeeTune.toggleLike(this, song, this::bindControls);
         });
         ImageView add = button(R.drawable.ic_player_playlist_add, 48, 24);
         add.setContentDescription(getString(R.string.mobile_menu_playlist_add));

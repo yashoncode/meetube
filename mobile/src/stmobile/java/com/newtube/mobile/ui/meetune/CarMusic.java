@@ -182,7 +182,7 @@ public final class CarMusic {
 
     /** The phone playlist the car's likes go in, made if {@code make} (again, if it was deleted). */
     @Nullable
-    private static synchronized String phoneLiked(Context context, boolean make) {
+    static synchronized String phoneLiked(Context context, boolean make) {
         String id = MeeTune.prefs(context).getString("car_liked", null);
         if (id != null && MeeTuneLibrary.exists(context, id)) {
             return id;

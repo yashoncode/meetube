@@ -35,28 +35,44 @@ public final class SeekThumb extends LocalizedPickerActivity {
     public static final int DOT = 0;
     public static final int PICTURE = 1;
 
-    private static File file(Context context) {
-        return new File(context.getFilesDir(), "seek_thumb");
+    /** MeeTune's song bar keeps its own picture, apart from MeeTube's. */
+    private static final String EXTRA_MUSIC = "music";
+
+    private static File file(Context context, boolean music) {
+        return new File(context.getFilesDir(), music ? "meetune_seek_thumb" : "seek_thumb");
     }
 
     public static int type(Context context) {
-        return file(context).exists() ? PICTURE : DOT;
+        return type(context, false);
+    }
+
+    public static int type(Context context, boolean music) {
+        return file(context, music).exists() ? PICTURE : DOT;
     }
 
     public static void setType(Context context, int type) {
+        setType(context, type, false);
+    }
+
+    public static void setType(Context context, int type, boolean music) {
         if (type == PICTURE) {
-            context.startActivity(new Intent(context, SeekThumb.class)
+            context.startActivity(new Intent(context, SeekThumb.class).putExtra(EXTRA_MUSIC, music)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } else {
             //noinspection ResultOfMethodCallIgnored
-            file(context).delete();
+            file(context, music).delete();
         }
+    }
+
+    @Nullable
+    static Drawable load(Context context) {
+        return load(context, false);
     }
 
     /** A new drawable each call (an animated one keeps a single callback, so one per bar). */
     @Nullable
-    static Drawable load(Context context) {
-        File f = file(context);
+    public static Drawable load(Context context, boolean music) {
+        File f = file(context, music);
         if (!f.exists()) {
             return null;
         }
@@ -107,8 +123,10 @@ public final class SeekThumb extends LocalizedPickerActivity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         Uri uri = resultCode == RESULT_OK && data != null ? data.getData() : null;
+        boolean music = getIntent().getBooleanExtra(EXTRA_MUSIC, false);
+        File target = file(this, music);
         if (uri != null) {
-            File tmp = new File(getFilesDir(), "seek_thumb.tmp");
+            File tmp = new File(getFilesDir(), target.getName() + ".tmp");
             long total = 0;
             try (InputStream in = getContentResolver().openInputStream(uri);
                  OutputStream out = new FileOutputStream(tmp)) {
@@ -121,17 +139,17 @@ public final class SeekThumb extends LocalizedPickerActivity {
                 total = -1;
             }
             // A too big or unreadable pick leaves the previous picture (or the dot) as it was.
-            File old = new File(getFilesDir(), "seek_thumb.old");
-            boolean hadOld = file(this).renameTo(old);
-            if (total > 0 && total <= MAX_BYTES && tmp.renameTo(file(this)) && load(this) != null) {
+            File old = new File(getFilesDir(), target.getName() + ".old");
+            boolean hadOld = target.renameTo(old);
+            if (total > 0 && total <= MAX_BYTES && tmp.renameTo(target) && load(this, music) != null) {
                 //noinspection ResultOfMethodCallIgnored
                 old.delete();
             } else {
                 //noinspection ResultOfMethodCallIgnored
-                file(this).delete();
+                target.delete();
                 if (hadOld) {
                     //noinspection ResultOfMethodCallIgnored
-                    old.renameTo(file(this));
+                    old.renameTo(target);
                 }
                 com.newtube.mobile.ui.common.MobileSnackbar.show(this,
                         com.liskovsoft.smartyoutubetv2.tv.R.string.mobile_settings_seek_thumb_failed);

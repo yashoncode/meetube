@@ -92,6 +92,7 @@ final class MeeTuneMiniPill {
     private SwipeSkip mSwipe;
     @Nullable
     private String mVideoId;
+    private Video mVideo; // the heart keeps a signed-out like on the phone, title and cover with it
     /** MEETUNE(video song): the song's picture plays over the pill's cover. */
     private final android.view.TextureView mArtVideo;
     private boolean mVideoOn;
@@ -116,7 +117,7 @@ final class MeeTuneMiniPill {
         mNext.setOnClickListener(v -> {
             Haptics.click(v);
             Motion.pop(v);
-            MeeTune.toggleLike(mActivity, mVideoId, this::showLike);
+            MeeTune.toggleLike(mActivity, mVideo, this::showLike);
         });
         mListPad = list.getPaddingBottom();
         mDp = MeeTuneAdapter.dp(activity, 1);
@@ -332,6 +333,7 @@ final class MeeTuneMiniPill {
         if (!Objects.equals(video.videoId, mVideoId)) {
             if (mVideoId != null && mPill.isShown()) mRing.lap();
             mVideoId = video.videoId;
+            mVideo = video;
             showLike();
             if (MeeTune.miniLike(mActivity)) MeeTune.checkLike(mActivity, mVideoId, this::showLike);
         }
