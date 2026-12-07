@@ -75,6 +75,16 @@ final class ChaptersSheet {
         return () -> list.setAdapter(null); // its rows' frames go with it
     }
 
+    /**
+     * Moves the highlight to the chapter now playing: the player calls this while the list is open,
+     * so the filled row follows playback instead of staying where it was when the list opened.
+     */
+    static void setCurrent(@androidx.annotation.Nullable RecyclerView list, int currentIndex) {
+        if (list != null && list.getAdapter() instanceof ChapterAdapter) {
+            ((ChapterAdapter) list.getAdapter()).setCurrent(currentIndex);
+        }
+    }
+
     private static RecyclerView bindList(View content, List<Video> chapters, int currentIndex,
                                          Listener listener, Runnable close) {
         RecyclerView list = content.findViewById(R.id.chapters_sheet_list);
@@ -93,13 +103,27 @@ final class ChaptersSheet {
 
     private static class ChapterAdapter extends RecyclerView.Adapter<ChapterHolder> {
         private final List<Video> mChapters;
-        private final int mCurrentIndex;
+        private int mCurrentIndex;
         private final Listener mListener;
 
         ChapterAdapter(List<Video> chapters, int currentIndex, Listener listener) {
             mChapters = chapters;
             mCurrentIndex = currentIndex;
             mListener = listener;
+        }
+
+        void setCurrent(int index) {
+            if (index == mCurrentIndex) {
+                return;
+            }
+            int old = mCurrentIndex;
+            mCurrentIndex = index;
+            if (old >= 0 && old < mChapters.size()) {
+                notifyItemChanged(old);
+            }
+            if (index >= 0 && index < mChapters.size()) {
+                notifyItemChanged(index);
+            }
         }
 
         @NonNull

@@ -2999,6 +2999,7 @@ public class MobilePlaybackActivity extends MobileActivity
     protected void onDestroy() {
         mCrossfade.stop();
         mWatchtime.stop();
+        Utils.removeCallbacks(mChaptersListTick);
         if (mShorts != null) {
             mShorts.releasePeek();
         }
@@ -11028,6 +11029,36 @@ public class MobilePlaybackActivity extends MobileActivity
         mTimeBar.setChapterStarts(starts);
     }
 
+    private final Runnable mChaptersListTick = this::onChaptersListTick;
+
+    private void startChaptersListTick() {
+        Utils.removeCallbacks(mChaptersListTick);
+        Utils.postDelayed(mChaptersListTick, CHAPTERS_LIST_TICK_MS);
+    }
+
+    /**
+     * While the Chapters list is open its filled row follows playback. The controls' progress loop
+     * stops while the list covers them, so the list keeps its own half-second check, and the loop
+     * ends once neither the sheet nor the panel shows the list.
+     */
+    private void onChaptersListTick() {
+        RecyclerView list = null;
+        if (mChaptersSheet != null && mChaptersSheet.isShowing()) {
+            list = mChaptersSheet.findViewById(R.id.chapters_sheet_list);
+        } else if (mChaptersPanel != null && mChaptersPanel.isOpen()) {
+            list = mChaptersPanel.getSheet().findViewById(R.id.chapters_sheet_list);
+        }
+        if (list == null || list.getAdapter() == null || isFinishing()) {
+            return;
+        }
+        if (mExoPlayerController != null) {
+            ChaptersSheet.setCurrent(list, chapterIndexAt(Math.max(mExoPlayerController.getPositionMs(), 0)));
+        }
+        Utils.postDelayed(mChaptersListTick, CHAPTERS_LIST_TICK_MS);
+    }
+
+    private static final long CHAPTERS_LIST_TICK_MS = 500;
+
     /** The chapter playing at {@code positionMs}: an index into mChapterVideos, -1 if none. */
     private int chapterIndexAt(long positionMs) {
         int index = -1;
@@ -11260,6 +11291,7 @@ public class MobilePlaybackActivity extends MobileActivity
                     chapterIndexAt(positionMs), chapter -> seekFromList(chapter.startTimeMs, CHAPTER_SEEK_PARAMETERS)));
             mChaptersPanel.open();
             mFullAfterChapters = fromFull;
+            startChaptersListTick();
             return;
         }
         cancelAutoHide();
@@ -11286,6 +11318,7 @@ public class MobilePlaybackActivity extends MobileActivity
             dialog.getWindow().setDimAmount(0f);
         }
         showPlayerSheet(dialog, true);
+        startChaptersListTick();
         if (isLandscape()) {
             hideControls(); // the picture beside the card, clear
         }
