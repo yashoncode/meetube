@@ -519,12 +519,29 @@ public final class MeeTune {
 
     /** MeeTube's Open in MeeTune (issue #417): its video, a song YouTube Music has, plays on as one from {@code positionMs}. */
     public static void continueAsSong(Context context, Video video, long positionMs) {
-        MusicApi.Item song = new MusicApi.Item();
-        song.kind = MusicApi.SONG;
-        song.videoId = video.videoId;
-        song.title = video.getTitle();
-        song.subtitle = video.getAuthor();
-        play(context, song, Math.max(0, positionMs));
+        Context app = context.getApplicationContext();
+        WORKER.execute(() -> {
+            MusicApi.Item song = new MusicApi.Item();
+            song.kind = MusicApi.SONG;
+            song.videoId = video.videoId;
+            song.title = video.getTitle();
+            song.subtitle = video.getAuthor();
+            long at = Math.max(0, positionMs);
+            try { // a music video plays on as its song, the audio YouTube Music pairs with it, not the video again
+                String[] twin = MusicApi.songOf(app, video.videoId);
+                if (twin != null) {
+                    song.videoId = twin[0];
+                    long ms = MeeTuneCanvas.durationMs(twin[1]);
+                    // the video's intro or outro moves the song: its spot only carries over when the two are as long
+                    long length = video.getDurationMs();
+                    if (ms <= 0 || length <= 0 || Math.abs(ms - length) > 5000) at = 0;
+                }
+            } catch (Exception e) {
+                android.util.Log.w("MeeTune", "continueAsSong: no song for " + video.videoId + ": " + e);
+            }
+            long from = at;
+            MAIN.post(() -> play(context, song, from));
+        });
     }
 
     /** Plays {@code item} from {@code positionMs} (0: its start, or where MeeTube last left it). */
