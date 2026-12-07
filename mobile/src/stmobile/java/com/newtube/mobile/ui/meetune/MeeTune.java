@@ -1613,6 +1613,15 @@ public final class MeeTune {
         prefs(context).edit().putBoolean("player_format", on).apply();
     }
 
+    /** The player's look: false MeeTune's glass (the default), true Glacier (big tonal buttons, a wavy bar). */
+    public static boolean glacierPlayer(Context context) {
+        return prefs(context).getBoolean("player_glacier", false);
+    }
+
+    static void setGlacierPlayer(Context context, boolean on) {
+        prefs(context).edit().putBoolean("player_glacier", on).apply();
+    }
+
     /** The heart beside pause on the mini player; off leaves pause alone. */
     static boolean miniLike(Context context) {
         return prefs(context).getBoolean("mini_like", true);

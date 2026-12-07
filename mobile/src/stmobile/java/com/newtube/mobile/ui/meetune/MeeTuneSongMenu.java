@@ -59,9 +59,11 @@ public final class MeeTuneSongMenu {
     /**
      * The music player's More: the playing song's menu, {@code upgrade} (when there is one) over
      * Convert to video and {@code tail} at the bottom. Open album or artist calls {@code minimize}
-     * first: MeeTune shows the page when it comes back.
+     * first: MeeTune shows the page when it comes back. With an {@code anchor} (Glacier's top right
+     * More) it opens under it, grown out of the button; without, at the screen's end edge.
      */
-    public static void showForPlayer(Activity activity, Video video, Runnable minimize, @Nullable Row upgrade, Row... tail) {
+    public static void showForPlayer(Activity activity, Video video, Runnable minimize, @Nullable View anchor,
+            @Nullable Row upgrade, Row... tail) {
         MusicApi.Item item = MeeTune.item(video);
         Row car = null;
         if (com.newtube.mobile.car.CarMediaService.carConnected()
@@ -81,7 +83,7 @@ public final class MeeTuneSongMenu {
             minimize.run();
             showMeeTune(activity);
         }, car, upgrade, withEqualizer(activity, tail, minimize));
-        place(activity, popup, null, false);
+        place(activity, popup, anchor, false);
     }
 
     /** The player's menu alone: MeeTune's Equalizer, opened in MeeTune with the song minimized. */
