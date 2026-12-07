@@ -18,12 +18,14 @@ import java.util.Arrays;
 
 /**
  * MEETUBE(feed segment): the All | Videos | Shorts pill at the top of Subscriptions and of a
- * channel pinned to You, the playlist page's control. One row in front of the cards, or none.
+ * channel pinned to You, the playlist page's control; History's adds Music. One row in front of
+ * the cards, or none.
  */
 class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     static final int ALL = 0;
     static final int VIDEOS = 1;
     static final int SHORTS = 2;
+    static final int MUSIC = 3;
 
     interface Picked {
         void onPicked(int filter);
@@ -32,6 +34,7 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private final Picked mPicked;
     private boolean mShown;
     private int mFilter = ALL;
+    private boolean mMusic;
 
     ShortsSegment(Picked picked) {
         mPicked = picked;
@@ -41,10 +44,16 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         return mFilter;
     }
 
-    /** Shown or not; a new page starts on All. */
-    void show(boolean shown, boolean reset) {
+    /** Shown or not, with History's Music chip or without; a new page starts on All. */
+    void show(boolean shown, boolean reset, boolean music) {
         if (reset) {
             mFilter = ALL;
+        }
+        if (music != mMusic) {
+            mMusic = music;
+            if (shown && mShown) {
+                notifyItemChanged(0); // its chips change: a holder of the other kind
+            }
         }
         if (shown != mShown) {
             mShown = shown;
@@ -66,7 +75,14 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     /** MEETUBE(issue #309): Settings > Chips style, as on Home and Search (it was always the segment, YouTube mode's tabs). */
     @Override
     public int getItemViewType(int position) {
-        return Glass.chipStyle(mContext);
+        return Glass.chipStyle(mContext) * 2 + (mMusic ? 1 : 0);
+    }
+
+    private int[] labels() {
+        return mMusic ? new int[] {R.string.mobile_playlist_filter_all, R.string.mobile_playlist_filter_videos,
+                R.string.mobile_playlist_filter_shorts, R.string.header_music}
+                : new int[] {R.string.mobile_playlist_filter_all, R.string.mobile_playlist_filter_videos,
+                R.string.mobile_playlist_filter_shorts};
     }
 
     private android.content.Context mContext;
@@ -84,10 +100,9 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         frame.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         frame.setPadding(Math.round(12 * dp), Math.round(4 * dp), Math.round(12 * dp), Math.round(8 * dp));
-        if (viewType == Glass.CHIPS_PILLS) {
+        int[] labels = labels();
+        if (viewType / 2 == Glass.CHIPS_PILLS) {
             LinearLayout row = new LinearLayout(parent.getContext());
-            int[] labels = {R.string.mobile_playlist_filter_all, R.string.mobile_playlist_filter_videos,
-                    R.string.mobile_playlist_filter_shorts};
             for (int i = 0; i < labels.length; i++) {
                 TextView chip = (TextView) LayoutInflater.from(parent.getContext())
                         .inflate(R.layout.mobile_search_chip, row, false);
@@ -108,9 +123,11 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
         GlassChipTrack track = new GlassChipTrack(parent.getContext());
         track.setGlassSource(null);
-        track.setChips(Arrays.asList(parent.getContext().getString(R.string.mobile_playlist_filter_all),
-                parent.getContext().getString(R.string.mobile_playlist_filter_videos),
-                parent.getContext().getString(R.string.mobile_playlist_filter_shorts)));
+        java.util.List<String> chips = new java.util.ArrayList<>();
+        for (int label : labels) {
+            chips.add(parent.getContext().getString(label));
+        }
+        track.setChips(chips);
         track.setOnPicked(index -> {
             mFilter = index;
             mPicked.onPicked(index);

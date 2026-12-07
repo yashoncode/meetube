@@ -1933,7 +1933,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         for (State state : stateService.getStates()) {
             if (lastHistoryItem == null || state.timestamp > stateService.getSessionStartTimeMs()) {
-                videoGroup.add(0, state.video);
+                videoGroup.add(0, state.forHistory());
             }
         }
     }
