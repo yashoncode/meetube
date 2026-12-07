@@ -36,7 +36,8 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 /**
  * MEETUBE(home autoplay): the muted preview that plays on the centred Home card, as YouTube's does.
  * One small ExoPlayer on a TextureView: it resolves the video's /player answer, builds the same DASH
- * source the main player would (same transports and media cache), and plays it capped to 480p.
+ * source the main player would (same transports and media cache), and plays it capped to 480p, or the
+ * height Settings > Autoplay previews picks (up to 4K).
  * Muted by default; captions off by default, drawn by the caller from {@link Callback#onCues}.
  *
  * <p>ponytail: a failure (a 403, SABR-only, a past stream's replay) just leaves the thumbnail; nothing
@@ -76,6 +77,7 @@ public final class HomePreviewPlayer {
     private boolean mCaptions;
     private int mVideoW;
     private int mVideoH;
+    private int mMaxHeight = 480;
 
     public HomePreviewPlayer(@NonNull Context context, @NonNull TextureView view, @NonNull Callback callback) {
         mContext = context.getApplicationContext();
@@ -223,6 +225,22 @@ public final class HomePreviewPlayer {
         }
     }
 
+    /** The top quality, as a 16:9 video's height: 480 (the default) to 2160; the next play uses it. */
+    public void setMaxHeight(int height) {
+        if (height == mMaxHeight) return;
+        mMaxHeight = height;
+        applyMaxHeight();
+    }
+
+    private void applyMaxHeight() {
+        if (mSelector == null) return;
+        // A square of the 16:9 width: caps the long side, so a portrait Short gets the same quality.
+        int side = (mMaxHeight * 16 + 8) / 9; // 480 -> 854, 2160 -> 3840
+        mSelector.setParameters(mSelector.buildUponParameters()
+                .setMaxVideoSize(side, side)
+                .setMaxVideoBitrate(mMaxHeight <= 480 ? MAX_BITRATE : Integer.MAX_VALUE));
+    }
+
     /** The player itself, made on first use (MeeTune Discover hands it to its media session). */
     public ExoPlayer player() {
         if (mPlayer == null) {
@@ -231,8 +249,8 @@ public final class HomePreviewPlayer {
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !mCaptions)
                     .setPreferredTextLanguage(Locale.getDefault().getLanguage())
                     .setSelectUndeterminedTextLanguage(true)
-                    .setMaxVideoSize(854, 480)
-                    .setMaxVideoBitrate(MAX_BITRATE));
+                    .clearViewportSizeConstraints()); // the screen's size would hold 4K back to 1080p
+            applyMaxHeight();
             mPlayer = new ExoPlayer.Builder(mContext)
                     .setTrackSelector(mSelector)
                     .setLoadControl(new DefaultLoadControl.Builder()

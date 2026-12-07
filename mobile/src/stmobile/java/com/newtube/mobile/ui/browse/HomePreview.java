@@ -32,7 +32,7 @@ import java.util.function.BooleanSupplier;
  * it and a thin progress line, which a drag scrubs; scroll it away and it stops, the next centred card takes over.
  * Tapping the card still opens the video (the overlay only swallows its two buttons). Mixes,
  * playlists and music videos preview their first video.
- * Settings > Playback > Home autoplay picks Off (the default) / Wi-Fi only / Always.
+ * Settings > Autoplay previews > Home autoplay picks Off (the default) / Wi-Fi only / Always.
  */
 public final class HomePreview implements HomePreviewPlayer.Callback {
     public static final int OFF = 0;
@@ -58,6 +58,15 @@ public final class HomePreview implements HomePreviewPlayer.Callback {
 
     public static void setFeedMode(Context context, int mode) {
         prefs(context).edit().putInt("feed_autoplay", mode).apply();
+    }
+
+    /** The previews' top video height, 360 to 2160 (4K); 480 by default, the cap they always had. */
+    public static int quality(Context context) {
+        return prefs(context).getInt("preview_quality", 480);
+    }
+
+    public static void setQuality(Context context, int height) {
+        prefs(context).edit().putInt("preview_quality", height).apply();
     }
 
     /** Issue #320: a tapped card opens where its preview got to, not at 0:00. */
@@ -374,6 +383,7 @@ public final class HomePreview implements HomePreviewPlayer.Callback {
         mMute.setVisibility(View.GONE);
         mCc.setVisibility(View.GONE);
         attach(card);
+        mPlayer.setMaxHeight(quality(mContext));
         mPlayer.play(card.video().videoId);
     }
 

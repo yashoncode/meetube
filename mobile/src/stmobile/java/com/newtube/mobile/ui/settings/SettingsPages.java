@@ -50,6 +50,7 @@ public final class SettingsPages {
     public static final String PLAYER_BUTTONS = "player_buttons";
     public static final String PRIVACY = "privacy";
     public static final String PLAYBACK = "playback";
+    public static final String PREVIEWS = "previews";
     public static final String QUALITY = "quality";
     public static final String AUDIO = "audio";
     public static final String CAPTIONS = "captions";
@@ -116,6 +117,8 @@ public final class SettingsPages {
                 return AppPages.privacy(context);
             case PLAYBACK:
                 return PlayerPages.playback(context);
+            case PREVIEWS:
+                return PlayerPages.previews(context);
             case QUALITY:
                 return PlayerPages.quality(context);
             case AUDIO:
@@ -177,6 +180,8 @@ public final class SettingsPages {
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_group_video)));
         rows.add(SettingsRow.page(R.drawable.ic_settings_playback, context.getString(R.string.mobile_settings_playback),
                 context.getString(R.string.mobile_settings_playback_summary), PLAYBACK));
+        rows.add(SettingsRow.page(R.drawable.ic_player_autoplay, context.getString(R.string.mobile_settings_previews),
+                context.getString(R.string.mobile_settings_previews_summary), PREVIEWS));
         rows.add(SettingsRow.page(R.drawable.ic_settings_quality, context.getString(R.string.mobile_settings_quality),
                 null, QUALITY).summary(() -> PlayerPages.qualitySummary(context)));
         rows.add(SettingsRow.page(R.drawable.ic_settings_audio, context.getString(R.string.mobile_settings_audio_quality),

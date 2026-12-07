@@ -693,6 +693,11 @@
     <string name="mobile_settings_feed_autoplay">Autoplay in Search, Subscriptions and channels</string>
     <string name="mobile_settings_feed_autoplay_wifi_desc">The video in the middle of the list plays muted, not on mobile data</string>
     <string name="mobile_settings_feed_autoplay_off_desc">These pages show thumbnails only</string>
+    <string name="mobile_settings_previews">Autoplay previews</string>
+    <string name="mobile_settings_previews_summary">Video cards that play muted, and their quality</string>
+    <string name="mobile_settings_preview_quality">Preview quality</string>
+    <string name="mobile_settings_preview_quality_480_desc">Default, light on data</string>
+    <string name="mobile_settings_preview_quality_4k_desc">Sharpest, uses the most data and battery</string>
     <string name="mobile_settings_home_preview_continue">Continue from Home preview</string>
     <string name="mobile_settings_home_preview_continue_summary">A video you tap while its preview plays opens where the preview got to</string>
     <!-- MEETUBE(coffee): a small thank-you, wherever you are sipping. -->
