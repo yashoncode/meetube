@@ -672,6 +672,10 @@ public class Media3PlayerController implements Player.Listener {
         mLastVideoLoadStartMs = -1;
         armRepoint(netPathType);
         PlayerInfrastructureWarmup.onPlaybackPreparing();
+        // MEETUBE(issue #435): the answer's track loudness before the first sample. The format's own
+        // value only lands once the renderer reads it (posted to main), so a loud video used to start
+        // at full volume for a moment, or at the previous video's gain.
+        updateLoudnessGain(null);
         mPlayer.setMediaSource(mediaSource);
         mPlayer.prepare();
         sendFirstFrameFence();
@@ -1682,7 +1686,7 @@ public class Media3PlayerController implements Player.Listener {
      * NEWTUBE(loudness): re-derive the normalization from the audio format now playing, so a new
      * video, a dub or a stable-volume variant each get their own value.
      */
-    private void updateLoudnessGain(Format audio) {
+    private void updateLoudnessGain(@Nullable Format audio) {
         if (mPlayer == null) {
             return;
         }
@@ -1693,13 +1697,13 @@ public class Media3PlayerController implements Player.Listener {
         float gain = 1f;
         if (loudness != null && PlayerTweaksData.instance(mContext).isPlayerAutoVolumeEnabled()
                 && (!MeeTune.isMusic(video) || MeeTune.loudness(mContext))) {
-            db = loudness.dbFor(audio.id, audio.label, audio.language);
+            db = audio != null ? loudness.dbFor(audio.id, audio.label, audio.language) : loudness.getTrackDb();
             gain = AudioLoudness.gain(db);
         }
         if (gain != mLoudnessGain) {
             mLoudnessGain = gain;
             mPlayer.setVolume(Math.min(mUserVolume, 1f) * mLoudnessGain * mFadeGain);
-            NetPath.log("loudness video=" + getVideoId() + " format=" + audio.id + " db=" + db
+            NetPath.log("loudness video=" + getVideoId() + " format=" + (audio != null ? audio.id : "track") + " db=" + db
                     + " gain=" + gain);
         }
     }
