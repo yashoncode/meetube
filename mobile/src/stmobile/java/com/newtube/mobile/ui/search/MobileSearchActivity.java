@@ -664,6 +664,18 @@ public class MobileSearchActivity extends MobileActivity
         }
     }
 
+    /** A video, playlist or channel link on a host the link router takes, with or without its https://; else null. */
+    @Nullable
+    static android.net.Uri youTubeLink(String text) {
+        if (text.contains(" ")) return null;
+        android.net.Uri uri = android.net.Uri.parse(text.contains("://") ? text : "https://" + text);
+        String host = uri.getHost() != null ? uri.getHost().toLowerCase(java.util.Locale.ROOT) : "";
+        boolean youTube = host.equals("youtu.be") || host.equals("youtube.com") || host.equals("www.youtube.com")
+                || host.equals("m.youtube.com") || host.equals("music.youtube.com");
+        String path = uri.getPath();
+        return youTube && path != null && path.length() > 1 ? uri.buildUpon().scheme("https").authority(host).build() : null;
+    }
+
     private void submitSearch(String query) {
         submitSearch(query, "ui");
     }
@@ -673,6 +685,17 @@ public class MobileSearchActivity extends MobileActivity
         if (mPresenter == null || TextUtils.isEmpty(normalized)) {
             NetPath.log("search-submit ignored source=" + source + " reason="
                     + (mPresenter == null ? "presenter-null" : "empty"));
+            return;
+        }
+
+        // MEETUBE(issue #425): a pasted YouTube link opens what it points to, the way a shared link does
+        android.net.Uri link = youTubeLink(normalized);
+        if (link != null) {
+            NetPath.log("search-submit link source=" + source);
+            hideKeyboard();
+            startActivity(new Intent(Intent.ACTION_VIEW, link)
+                    .setComponent(new android.content.ComponentName(this, "com.liskovsoft.smartyoutubetv2.tv.ui.main.IntentRouterActivity"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return;
         }
 
