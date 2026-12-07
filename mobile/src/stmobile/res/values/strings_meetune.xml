@@ -214,6 +214,7 @@
     <string name="meetune_player_style">Player style</string>
     <string name="meetune_player_style_meetune">MeeTune Style</string>
     <string name="meetune_player_style_glacier">Glacier Style</string>
+    <string name="meetune_player_style_glastic">Glastic Glacier Style</string>
     <string name="meetune_cust_player">Player</string>
     <string name="meetune_cust_player_summary">Player style, what the player shows, its buttons</string>
     <string name="meetune_cust_player_shows">What it shows</string>
@@ -224,6 +225,8 @@
     <string name="meetune_cust_home_summary">Speed dial, the song bar\'s heart, home screen icon</string>
     <string name="meetune_cust_effects">Effects</string>
     <string name="meetune_cust_effects_summary">Cover glow, search and typing glow, high performance</string>
+    <string name="meetune_lyrics_hint">Lyrics available hint</string>
+    <string name="meetune_lyrics_hint_summary">On songs whose lyrics do not scroll, a pill says they are there for 5 seconds after the song starts</string>
     <string name="meetune_best_part_pill_summary">The pill on the player that jumps to the song\'s most replayed moment</string>
     <string name="meetune_player_volume">Volume bar</string>
     <string name="meetune_player_volume_summary">The volume slider under the player\'s controls</string>
@@ -404,7 +407,6 @@
     <string name="meetune_unsaved_phone">Removed from this phone</string>
     <string name="meetune_added_to">Added to %1$s</string>
     <string name="meetune_already_in">Already in %1$s</string>
-    <string name="meetune_youtube_playlist">YouTube playlist</string>
     <string name="meetune_set_library">Library on this phone</string>
     <string name="meetune_export">Export library</string>
     <string name="meetune_export_summary">Your phone playlists and saved albums and playlists, as a file</string>

@@ -318,10 +318,14 @@ public final class MeeTuneLibrary {
     // ------------------------------------------------------------------------------ sheets
 
     /**
-     * A song's Add to playlist: a phone playlist (New playlist first), or, signed in, a YouTube playlist
-     * as before.
+     * A song's Add to playlist. Signed in: straight to the YouTube playlists (New playlist first), not
+     * a sheet with one more tap to get there. Signed out: a phone playlist (New playlist first).
      */
     static void addSheet(Activity a, MusicApi.Item song) {
+        if (MusicApi.signedIn(a)) {
+            com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil.showAddToPlaylistDialog(a, MeeTune.video(song), null);
+            return;
+        }
         LinearLayout content = new LinearLayout(a);
         PopupWindow popup = MeeTuneSongMenu.glassPopup(a, content, 264, 28);
         List<MusicApi.Item> one = new ArrayList<>();
@@ -340,13 +344,6 @@ public final class MeeTuneLibrary {
                 popup.dismiss();
                 MobileSnackbar.show(a, a.getString(add(a, card.browseId, one) > 0
                         ? R.string.meetune_added_to : R.string.meetune_already_in, card.title));
-            });
-        }
-        if (MusicApi.signedIn(a)) {
-            content.addView(MeeTuneSongMenu.divider(a));
-            MeeTuneSongMenu.row(content, R.drawable.ic_player_playlist_add, a.getString(R.string.meetune_youtube_playlist), null, () -> {
-                popup.dismiss();
-                com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil.showAddToPlaylistDialog(a, MeeTune.video(song), null);
             });
         }
         MeeTuneSongMenu.place(a, popup, null, true);

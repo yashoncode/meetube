@@ -1627,6 +1627,15 @@ public final class MeeTune {
         prefs(context).edit().putBoolean("best_part", on).apply();
     }
 
+    /** The player's "Lyrics available" hint on songs with only unsynced lyrics (5 s a song); on by default. */
+    public static boolean lyricsHint(Context context) {
+        return prefs(context).getBoolean("lyrics_hint", true);
+    }
+
+    static void setLyricsHint(Context context, boolean on) {
+        prefs(context).edit().putBoolean("lyrics_hint", on).apply();
+    }
+
     /** The player's bottom row buttons, each on unless Customize took it away: mode, lyrics, cast, queue, comments. */
     public static final String[] PLAYER_BUTTONS = {"mode", "lyrics", "cast", "queue", "comments"};
 
@@ -1656,13 +1665,21 @@ public final class MeeTune {
         prefs(context).edit().putBoolean("player_format", on).apply();
     }
 
-    /** The player's look: false MeeTune's glass (the default), true Glacier (big tonal buttons, a wavy bar). */
-    public static boolean glacierPlayer(Context context) {
-        return prefs(context).getBoolean("player_glacier", false);
+    /** Player styles: MeeTune's glass (the default), Glacier (big tonal buttons, a wavy bar), Glastic Glacier (Glacier in glass). */
+    public static final int STYLE_MEETUNE = 0, STYLE_GLACIER = 1, STYLE_GLASTIC = 2;
+
+    public static int playerStyle(Context context) {
+        SharedPreferences prefs = prefs(context);
+        return prefs.getInt("player_style", prefs.getBoolean("player_glacier", false) ? STYLE_GLACIER : STYLE_MEETUNE);
     }
 
-    static void setGlacierPlayer(Context context, boolean on) {
-        prefs(context).edit().putBoolean("player_glacier", on).apply();
+    static void setPlayerStyle(Context context, int style) {
+        prefs(context).edit().putInt("player_style", style).apply();
+    }
+
+    /** Glacier's layout, solid or in glass. */
+    public static boolean glacierPlayer(Context context) {
+        return playerStyle(context) != STYLE_MEETUNE;
     }
 
     /** The heart beside pause on the mini player; off leaves pause alone. */
