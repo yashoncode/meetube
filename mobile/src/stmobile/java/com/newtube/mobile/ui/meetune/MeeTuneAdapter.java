@@ -899,7 +899,7 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                     mHost.songMenu(v, item);
                     return true;
                 });
-            } else if (MeeTuneLibrary.isPlaylist(item.browseId)
+            } else if (MeeTuneLibrary.isPlaylist(item.browseId) || MeeTuneLocal.PAGE.equals(item.browseId)
                     || MeeTuneLibrary.isSaved(view.getContext(), item.browseId)
                     || (item.browseId != null && item.browseId.startsWith("VLPL") && MusicApi.signedIn(view.getContext()))) {
                 view.setOnLongClickListener(v -> { // an account playlist: the host opens it in the Library only
