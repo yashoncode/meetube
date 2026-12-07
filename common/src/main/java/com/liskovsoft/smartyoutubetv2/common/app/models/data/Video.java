@@ -391,6 +391,11 @@ public final class Video {
                 // Two cases to detect label: 1) Description is long (4 items); 2) First item of info is too short (2 letters)
                 //result = split.length < 4 && split[0].trim().length() > 2 ? split[0] : split[1];
                 result = split.length < 4 ? split[0] : split[1];
+                // MEETUBE: unless the label trails ("Author • 19M views • 2 months ago • Members only"):
+                // then the second part is the view count, not the author.
+                if (split.length >= 4 && !split[1].trim().isEmpty() && Character.isDigit(split[1].trim().charAt(0))) {
+                    result = split[0];
+                }
             }
         }
 
