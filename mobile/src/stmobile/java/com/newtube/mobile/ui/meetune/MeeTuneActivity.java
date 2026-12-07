@@ -1718,7 +1718,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
 
     @Override
     public void cardMenu(View anchor, MusicApi.Item card) {
-        if (MeeTuneLibrary.isPlaylist(card.browseId) || MeeTuneLibrary.isSaved(this, card.browseId)) {
+        if (MeeTuneLocal.PAGE.equals(card.browseId)) { // issue #428: which folders Phone music reads
+            MeeTuneLocal.pickFolders(this, null);
+        } else if (MeeTuneLibrary.isPlaylist(card.browseId) || MeeTuneLibrary.isSaved(this, card.browseId)) {
             MeeTuneLibrary.cardMenu(this, anchor, card);
         } else if (current() == mTabs[LIBRARY]) {
             accountPlaylistMenu(anchor, card); // only in the Library: Home's playlists are not the account's

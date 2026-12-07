@@ -353,6 +353,9 @@ final class MeeTuneSettings {
         card.addView(divider());
         tip(card, R.drawable.ic_meetune_download, getString(R.string.meetune_import),
                 getString(R.string.meetune_import_summary), null, true, v -> screen.importLibrary());
+        card.addView(divider());
+        tip(card, R.drawable.ic_meetune_card_local, getString(R.string.meetune_local_folders),
+                getString(R.string.meetune_local_folders_summary), null, true, v -> MeeTuneLocal.pickFolders(mActivity, null));
         note(R.string.meetune_library_note);
     }
 
