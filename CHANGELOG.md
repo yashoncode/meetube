@@ -10,6 +10,7 @@ Every MeeTube release, newest first.<br>
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**3.7.2** Snow](#372-snow) | 2026-12-07 | Frosty |
 | [**3.7.0** Fuego](#370-fuego) | 2026-12-03 | Sleek |
 | [**3.6.8** Siuu](#368-siuu) | 2026-12-01 | Your buttons |
 | [**3.6.5** Vega](#365-vega) | 2026-11-30 | Ask |
@@ -56,6 +57,85 @@ Every MeeTube release, newest first.<br>
 | [**1.5.0**](#150) | 2026-10-07 | Shorts |
 | [**1.0.0**](#100) | 2026-10-07 | Floating Glass |
 
+
+## 3.7.2 Snow
+
+> **Frosty**<br>
+> 📅 2026-12-07 · closes #399, #405, #410, #411, #412, #413, #417, #419, #420, #421, #424, #425, #426, #428, #430, #432, #434 and #435
+
+### ✨ Highlights
+
+- **Shorts with the nav bar:** the same bar as Home sits right under the short and stays put while you swipe. New rail icons, a frosted play button when you pause, a light tap on every swipe, and a Navigation bar on Shorts switch in Customize for the old full screen look.
+- **MeeTune Reels:** a swipe feed of songs picked for you in Explore. Like a song, add it to a playlist, flip the card to see the lyrics, or carry on in the full player. It keeps playing when you leave the app (#410, #432).
+- **Open in MeeTune:** music videos get a button at the top of the player that carries on the song in MeeTune from the same spot (#417).
+- **Report a bug or an idea from the app:** Send log opens a form that fills in the GitHub issue for you, with your phone details if you leave them ticked, and shares the log file to attach or send anywhere. Shake the phone a couple of times on any screen to open it.
+- **Word by word lyrics:** lyrics come from Lastwave first, with synced lines for a lot more songs, and the words light up as they're sung. They also show up faster on music videos.
+- **Slowed + reverb:** pick Slowed or Nightcore in the song menu, or set the speed, reverb and bass yourself.
+- **Glacier and Glastic Glacier:** two new MeeTune player styles, picked with a preview in Customization.
+
+### 🎵 MeeTune
+
+- Swipe the cover left for the next song and right for the previous one, long press it for the song's audio quality and format (#413).
+- The Library is sorted into small tiles on top, then Playlists, Albums, Artists and Podcasts, with line icons, and it shows all your saved items, not just the first page (#411, #424).
+- Phone music can hide folders, so call and voice recordings stay out of it (#428).
+- Like songs without signing in, they go to Liked music on the phone. Signed in, Liked music has an Account / On this phone pill.
+- Save to playlist opens your playlists straight away with New playlist on top.
+- The player grows out of the mini player's cover when you open it, and pages pop in as they load.
+- Search puts the song on top when YouTube Music tops it with the music video.
+- Playing a song from a playlist goes on to the next songs in that playlist.
+- The seek bar can use a picture as its thumb, like MeeTube's.
+- The Lyrics available pill goes away after 5 seconds and can be turned off.
+- MeeTune settings in the long press greeting opens the settings page (#412).
+- Home loads faster.
+
+### New
+
+- Playlists have a search that filters by title or channel as you type.
+- Pasting a YouTube link in search opens the video, playlist or channel straight away (#425).
+- Tapping a channel's description opens its full About page with the creator's links and channel info (#430).
+- Channels show members only videos in Videos, marked Members only.
+- History has All, Videos, Shorts and Music chips, and Shorts you watched in a row sit together in one sideways row.
+- Subscriptions Shorts show as tall tiles, three to a row.
+- Swiping brightness or volume shows the percent, and Remember brightness keeps your brightness for every video (#420).
+- Search, Subscriptions and channel pages can autoplay the video in the middle of the list, with a preview quality from 360p up to 4K.
+- Haptics has its own page in Effects with Light, Medium and Strong.
+- Tapping a community post in Notifications opens that channel's posts right at that post.
+
+### Changed
+
+- Home, channels, playlists, Notifications and posts go edge to edge under a frosted top bar.
+- Video cards rise in one after another when a feed loads.
+- Search keeps your results and scroll spot when you switch tabs, and Home keeps its scroll spot too.
+- The bottom bar looks the same on every page.
+- The Skip sponsor pill sits in the corner of the player again (#405).
+- Pop up messages show for about a second and can be turned off (#426).
+- Budget and low end phones open Shorts full screen and get plain tinted top bars, so scrolling stays smooth.
+- The video cache gets smaller when the phone is low on storage, and thumbnails on disk are capped at 100 MB (#434).
+- Polish is complete across the whole app and MeeTune.
+
+### Fixed
+
+- MeeTube opens on Android 7 again (#419).
+- Swiping the player down with Don't keep activities on no longer flashes a dying mini player (#421).
+- A video no longer starts very loud for a moment (#435).
+- Web sign-in works in regions YouTube refuses, like Myanmar (#399).
+- Tab names no longer go missing when you open Shorts with a video in the mini player (#426).
+- Closing a short no longer stutters, and going from Shorts to Home no longer flashes the watch page.
+- The Chapters list follows the video again.
+- Channel avatars on video cards load again on accounts that separate the byline with spaces.
+- A new post notification opens the post when tapped.
+- Ambient glow stays still when a video is paused.
+- Glass bars no longer redraw the screen nonstop while idle.
+- The status and gesture bars no longer disappear after swiping the MeeTune player down.
+- A preview on Home no longer keeps playing its sound after you switch to the You tab.
+
+### 🧪 Beta builds
+
+Want the new stuff before it ships? I post beta builds between releases on Telegram, join [t.me/meetubebeta](https://t.me/meetubebeta) to try them first and tell me what breaks.
+
+### Thanks
+
+Thank you first to my Community members for bugs and feature suggestions and all for using MeeTube and for every report and idea, they keep this going. This release thanks @itzHamza and @CaLeb-Nguy3n for their fixes, and github reporters @Ishaanj2007, @Evergreenpro, @LorianL98, @aanneion, @trisdo, @sauravdahalbro-ui, @Walidba00, @ra-rear, @Rex000 and @rafipasya for reporting. If MeeTube makes your day a bit better, you can [buy me a coffee](https://buymeacoffee.com/yashwynth), every bit of support helps me keep the updates coming. Come say hi at [t.me/meetubecommunity](https://t.me/meetubecommunity).
 
 ## 3.7.0 Fuego
 

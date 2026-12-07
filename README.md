@@ -34,11 +34,13 @@ One app for YouTube videos **and** YouTube Music. Tap the logo on Home and MeeTu
 - 🎤 **AI Karaoke (beta):** removes the vocals from any song right on your phone, so you can sing along. Nothing is uploaded.
 - 🎧 **MeeTuneMix:** songs flow into each other like a DJ set. The ending song fades out where its music ends and the next one fades in, with no volume jumps or cut vocals.
 - **Your music:** YouTube Music's Home, Explore, Library and Search, with albums, artists, playlists, moods and your liked songs.
-- **A real music player:** synced lyrics, looping canvas covers, the song's music video a tap away, a **Best part** pill that jumps to the hook, comments, double tap the cover to skip, the song's format on a glass pill, and a radio that keeps the songs coming.
+- **A real music player:** synced lyrics that light up word by word, looping canvas covers, three player styles (MeeTune, Glacier and Glastic Glacier), swipe the cover for the next or previous song, the song's music video a tap away, a **Best part** pill that jumps to the hook, comments, double tap the cover to skip, the song's format on a glass pill, and a radio that keeps the songs coming.
+- 📱 **Reels:** a swipe feed of songs picked for you in Explore. Like, save, flip the card for the lyrics, and it keeps playing when you leave the app.
+- 🎶 **Open in MeeTune:** a music video gets a button that carries on the song in MeeTune from the same spot.
 - 🎮 **Games while you listen:** eight small games in the song menu, tinted with the cover's colour, with the synced lyric line still under the board.
 - **Learns your taste:** "Because you played" rows on Home built from your History, and plays reported to YouTube Music so its Home learns from them.
 - **Sound that surrounds you:** Spatial sound with a real head model (MIT KEMAR) and a Cinema level with deeper bass, Head tracking on Android 13+ through your phone's own spatial audio, Dolby, headphone correction, and crossfade between songs.
-- **Quality your way:** pick the audio quality for Wi-Fi and for mobile data, and a speed for your songs (0.25x to 4x, in 0.01 steps) that a video's speed never changes.
+- **Quality your way:** pick the audio quality for Wi-Fi and for mobile data, and a speed for your songs (0.25x to 4x, in 0.01 steps) that a video's speed never changes. Slowed + reverb and Nightcore are in the song menu too.
 - 🚗 **Android Auto:** MeeTune in your car with Home, Made for you, Recents and Library, voice search and lyrics. Tap **Connect to car** in the player menu to move the song you're playing to the car.
 - **Plays anywhere:** downloads with lyrics play offline, cached songs play with no network at all, Phone music plays the songs already on your phone, and music.youtube.com links open right in MeeTune.
 - **Its own space:** a History, Downloads and an equalizer just for your songs, and a player kept apart from your videos.
@@ -124,6 +126,7 @@ Save videos up to **4K** in any folder you pick, fast over several connections a
 | 📐 **Tablets too** | Comments and live chat open on the right with Up next under the video. |
 | 🎨 **Make it yours** | Theme, light or dark, app icon and its background, three nav bar styles with a lens you size and zoom, Glass, AMOLED or Mist sheets, launch animations, ambient glow speed, Home layout, tabs and player buttons you drag into order on a picture of the real player. |
 | 🌏 **Speaks your language** | English, Español, Polski, Português (Brasil), Română, Русский, Türkçe, Tiếng Việt, 简体中文, 繁體中文 and العربية. [Help translate](TRANSLATING.md). |
+| 🐞 **Report from the app** | Send log (or a shake of the phone) opens a form that fills in the GitHub issue for you, with your phone details and the log file ready to attach or send anywhere. |
 | 🔐 **Your account** | Sign in with a code, or use it without an account. Cast to your TV. |
 
 ## Download
@@ -284,6 +287,13 @@ And thank you to everyone who sent a fix, reported a bug or suggested an idea. M
 <a href="https://github.com/beldimohamedlamine-ux" title="beldimohamedlamine-ux"><img src="https://github.com/beldimohamedlamine-ux.png?size=96" width="48" height="48" alt="beldimohamedlamine-ux"></a>
 <a href="https://github.com/murat0252" title="murat0252"><img src="https://github.com/murat0252.png?size=96" width="48" height="48" alt="murat0252"></a>
 <a href="https://github.com/kayronnBR" title="kayronnBR"><img src="https://github.com/kayronnBR.png?size=96" width="48" height="48" alt="kayronnBR"></a>
+<a href="https://github.com/itzHamza" title="itzHamza"><img src="https://github.com/itzHamza.png?size=96" width="48" height="48" alt="itzHamza"></a>
+<a href="https://github.com/CaLeb-Nguy3n" title="CaLeb-Nguy3n"><img src="https://github.com/CaLeb-Nguy3n.png?size=96" width="48" height="48" alt="CaLeb-Nguy3n"></a>
+<a href="https://github.com/LorianL98" title="LorianL98"><img src="https://github.com/LorianL98.png?size=96" width="48" height="48" alt="LorianL98"></a>
+<a href="https://github.com/aanneion" title="aanneion"><img src="https://github.com/aanneion.png?size=96" width="48" height="48" alt="aanneion"></a>
+<a href="https://github.com/trisdo" title="trisdo"><img src="https://github.com/trisdo.png?size=96" width="48" height="48" alt="trisdo"></a>
+<a href="https://github.com/Walidba00" title="Walidba00"><img src="https://github.com/Walidba00.png?size=96" width="48" height="48" alt="Walidba00"></a>
+<a href="https://github.com/rafipasya" title="rafipasya"><img src="https://github.com/rafipasya.png?size=96" width="48" height="48" alt="rafipasya"></a>
 </p>
 
 ## License
