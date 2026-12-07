@@ -384,7 +384,6 @@
     <string name="meetune_unsaved_phone">Usunięto z tego telefonu</string>
     <string name="meetune_added_to">Dodano do playlisty „%1$s”</string>
     <string name="meetune_already_in">Już jest na playliście „%1$s”</string>
-    <string name="meetune_youtube_playlist">Playlista YouTube</string>
     <string name="meetune_set_library">Biblioteka na tym telefonie</string>
     <string name="meetune_export">Eksportuj bibliotekę</string>
     <string name="meetune_export_summary">Zapisz w pliku playlisty utworzone na telefonie oraz albumy i playlisty dodane do biblioteki</string>

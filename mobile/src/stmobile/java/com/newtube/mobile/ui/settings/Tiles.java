@@ -133,6 +133,8 @@ public final class Tiles {
     static final int HAPTIC_LIGHT = 68;
     static final int HAPTIC_MEDIUM = 69;
     static final int HAPTIC_STRONG = 70;
+    /** MeeTune's "Lyrics available" pill, its X to close it. */
+    public static final int MT_LYRICS_HINT = 71;
     // MeeTube's own pictures MeeTune's same switches show.
     public static final int SEARCH_GLOW = FX_SEARCH;
     public static final int TYPING_GLOW = FX_TYPING;
@@ -1515,6 +1517,29 @@ public final class Tiles {
                     mPath.close();
                     mPaint.setColor(mBlock);
                     canvas.drawPath(mPath, mPaint);
+                    break;
+                }
+                case MT_LYRICS_HINT: {
+                    // The pill in the sung line's place, over the song's name.
+                    float top = b.top + h * 0.2f, bottom = b.top + h * 0.5f;
+                    float left = cx - w * 0.4f, right = cx + w * 0.4f;
+                    pill(canvas, left, top, right, bottom, mBlock);
+                    float mid = (top + bottom) / 2, r = (bottom - top) * 0.16f;
+                    mPaint.setColor(mInk);
+                    mPaint.setTextSize(h * 0.15f);
+                    mPaint.setTextAlign(Paint.Align.LEFT);
+                    mPaint.setFakeBoldText(true);
+                    canvas.drawText("Lyrics", left + (bottom - top) * 0.45f, mid + h * 0.05f, mPaint);
+                    mPaint.setFakeBoldText(false);
+                    float x = right - (bottom - top) * 0.45f;
+                    mPaint.setStyle(Paint.Style.STROKE);
+                    mPaint.setStrokeWidth(h * 0.025f);
+                    mPaint.setStrokeCap(Paint.Cap.ROUND);
+                    canvas.drawLine(x - r, mid - r, x + r, mid + r, mPaint);
+                    canvas.drawLine(x - r, mid + r, x + r, mid - r, mPaint);
+                    mPaint.setStyle(Paint.Style.FILL);
+                    block(canvas, b.left + w * 0.1f, b.top + h * 0.64f, b.left + w * 0.7f, b.top + h * 0.74f, mInk);
+                    block(canvas, b.left + w * 0.1f, b.top + h * 0.8f, b.left + w * 0.45f, b.top + h * 0.86f, mLine);
                     break;
                 }
                 case MT_COMMENTS: {

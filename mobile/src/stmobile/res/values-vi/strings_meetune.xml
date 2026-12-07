@@ -292,7 +292,6 @@
     <string name="meetune_unsaved_phone">Đã xóa khỏi điện thoại này</string>
     <string name="meetune_added_to">Đã thêm vào %1$s</string>
     <string name="meetune_already_in">Đã có trong %1$s</string>
-    <string name="meetune_youtube_playlist">Danh sách phát YouTube</string>
     <string name="meetune_set_library">Thư viện trên điện thoại này</string>
     <string name="meetune_export">Xuất thư viện</string>
     <string name="meetune_export_summary">Lưu danh sách phát trên điện thoại cùng các album và danh sách phát đã lưu thành tệp</string>

@@ -773,6 +773,9 @@ final class MeeTuneSettings {
         pictured(Tiles.MT_BEST_PART, row(card, 0, getString(R.string.meetune_best_part_pill), getString(R.string.meetune_best_part_pill_summary),
                 MeeTune.bestPart(mActivity), false, v -> MeeTune.setBestPart(mActivity, !MeeTune.bestPart(mActivity))),
                 () -> MeeTune.bestPart(mActivity));
+        pictured(Tiles.MT_LYRICS_HINT, row(card, 0, getString(R.string.meetune_lyrics_hint), getString(R.string.meetune_lyrics_hint_summary),
+                MeeTune.lyricsHint(mActivity), false, v -> MeeTune.setLyricsHint(mActivity, !MeeTune.lyricsHint(mActivity))),
+                () -> MeeTune.lyricsHint(mActivity));
         // MEETUNE(issue #402): the player's volume and audio quality pill, off for good.
         pictured(Tiles.MT_VOLUME, row(card, 0, getString(R.string.meetune_player_volume), getString(R.string.meetune_player_volume_summary),
                 MeeTune.playerVolume(mActivity), false, v -> MeeTune.setPlayerVolume(mActivity, !MeeTune.playerVolume(mActivity))),
@@ -908,17 +911,18 @@ final class MeeTuneSettings {
         strip.setPadding(dp(16), dp(4), dp(16), dp(8));
         strip.setClipChildren(false);
         strip.setClipToPadding(false);
-        int[] labels = {R.string.meetune_player_style_meetune, R.string.meetune_player_style_glacier};
-        View[] checks = new View[2];
-        for (int i = 0; i < 2; i++) {
-            boolean glacier = i == 1;
+        int[] labels = {R.string.meetune_player_style_meetune, R.string.meetune_player_style_glacier,
+                R.string.meetune_player_style_glastic};
+        View[] checks = new View[labels.length];
+        for (int i = 0; i < labels.length; i++) {
+            int style = i; // MeeTune.STYLE_*, in this order
             LinearLayout tile = new LinearLayout(mActivity);
             tile.setOrientation(LinearLayout.VERTICAL);
             tile.setGravity(Gravity.CENTER_HORIZONTAL);
             tile.setContentDescription(getString(labels[i]));
             FrameLayout frame = new FrameLayout(mActivity);
             android.widget.ImageView picture = new android.widget.ImageView(mActivity);
-            picture.setImageDrawable(new StylePicture(mActivity, glacier));
+            picture.setImageDrawable(new StylePicture(mActivity, style));
             picture.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
             frame.addView(picture, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             android.widget.ImageView check = new android.widget.ImageView(mActivity);
@@ -933,30 +937,30 @@ final class MeeTuneSettings {
             checkParams.setMargins(0, dp(8), dp(8), 0);
             frame.addView(check, checkParams);
             checks[i] = check;
-            check.setVisibility(glacier == MeeTune.glacierPlayer(mActivity) ? View.VISIBLE : View.INVISIBLE);
+            check.setVisibility(style == MeeTune.playerStyle(mActivity) ? View.VISIBLE : View.INVISIBLE);
             tile.addView(frame, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(236)));
             TextView label = text(14, R.color.mobile_color_on_surface);
             label.setText(labels[i]);
             label.setGravity(Gravity.CENTER_HORIZONTAL);
+            label.setMaxLines(2); // three abreast: Glastic Glacier Style wraps
             LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
             labelParams.topMargin = dp(8);
             tile.addView(label, labelParams);
             LinearLayout.LayoutParams tileParams = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            tileParams.setMarginStart(i == 0 ? 0 : dp(6));
-            tileParams.setMarginEnd(i == 0 ? dp(6) : 0);
+            tileParams.setMarginStart(i == 0 ? 0 : dp(4));
+            tileParams.setMarginEnd(i == labels.length - 1 ? 0 : dp(4));
             strip.addView(tile, tileParams);
             tile.setOnClickListener(v -> {
                 Motion.pop(frame);
-                if (glacier == MeeTune.glacierPlayer(mActivity)) {
+                if (style == MeeTune.playerStyle(mActivity)) {
                     Haptics.tick(v);
                     return;
                 }
                 Haptics.click(v);
-                MeeTune.setGlacierPlayer(mActivity, glacier);
-                checks[0].setVisibility(glacier ? View.INVISIBLE : View.VISIBLE);
-                checks[1].setVisibility(glacier ? View.VISIBLE : View.INVISIBLE);
-                Motion.pop(checks[glacier ? 1 : 0]);
+                MeeTune.setPlayerStyle(mActivity, style);
+                for (int j = 0; j < checks.length; j++) checks[j].setVisibility(j == style ? View.VISIBLE : View.INVISIBLE);
+                Motion.pop(checks[style]);
             });
         }
         mRoot.addView(strip);
@@ -1938,14 +1942,35 @@ final class MeeTuneSettings {
      */
     static final class StylePicture extends android.graphics.drawable.Drawable {
         private final boolean mGlacier;
+        /** Glastic Glacier: the same picture, its buttons see-through glass with a light rim. */
+        private final boolean mGlastic;
         private final float mDp;
         private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF mRect = new RectF();
         private final android.graphics.Path mPath = new android.graphics.Path();
 
-        StylePicture(Context context, boolean glacier) {
-            mGlacier = glacier;
+        StylePicture(Context context, int style) {
+            mGlacier = style != MeeTune.STYLE_MEETUNE;
+            mGlastic = style == MeeTune.STYLE_GLASTIC;
             mDp = context.getResources().getDisplayMetrics().density;
+        }
+
+        /** Glastic's light rim round a glass circle. */
+        private void rimCircle(Canvas canvas, float cx, float cy, float r, float u) {
+            mPaint.setStyle(Paint.Style.STROKE);
+            mPaint.setStrokeWidth(0.6f * u);
+            mPaint.setColor(0x80FFFFFF);
+            canvas.drawCircle(cx, cy, r, mPaint);
+            mPaint.setStyle(Paint.Style.FILL);
+        }
+
+        /** Glastic's light rim round {@code mRect}. */
+        private void rimRect(Canvas canvas, float corner, float u) {
+            mPaint.setStyle(Paint.Style.STROKE);
+            mPaint.setStrokeWidth(0.6f * u);
+            mPaint.setColor(0x80FFFFFF);
+            canvas.drawRoundRect(mRect, corner, corner, mPaint);
+            mPaint.setStyle(Paint.Style.FILL);
         }
 
         @Override
@@ -1977,7 +2002,8 @@ final class MeeTuneSettings {
             }
             // The cover.
             y += mGlacier ? 16 * u : 10 * u;
-            mRect.set(12 * u, y, 88 * u, y + 76 * u);
+            float cover = mGlacier ? 68 * u : 76 * u; // Glacier's taller stack: a smaller cover keeps play off the bar
+            mRect.set(50 * u - cover / 2, y, 50 * u + cover / 2, y + cover);
             mPaint.setShader(new android.graphics.LinearGradient(mRect.left, mRect.top, mRect.right, mRect.bottom,
                     0xFFFF8A65, 0xFFB03A8C, android.graphics.Shader.TileMode.CLAMP));
             canvas.drawRoundRect(mRect, 6 * u, 6 * u, mPaint);
@@ -1993,8 +2019,9 @@ final class MeeTuneSettings {
                 bar(canvas, 10 * u, y, 62 * u, y + 7 * u);
                 fill(0x99FFFFFF);
                 bar(canvas, 10 * u, y + 11 * u, 42 * u, y + 15 * u);
-                fill(0xFFF2F2F2);
+                fill(mGlastic ? 0x38FFFFFF : 0xFFF2F2F2);
                 canvas.drawCircle(85 * u, y + 7 * u, 7 * u, mPaint);
+                if (mGlastic) rimCircle(canvas, 85 * u, y + 7 * u, 7 * u, u);
                 fill(0xFFFF4D85);
                 canvas.drawCircle(85 * u, y + 7 * u, 2.8f * u, mPaint);
                 y += 27 * u;
@@ -2018,21 +2045,28 @@ final class MeeTuneSettings {
                 fill(soft & 0x33FFFFFF);
                 canvas.drawCircle(18 * u, y, 9 * u, mPaint);
                 canvas.drawCircle(82 * u, y, 9 * u, mPaint);
-                fill(soft);
+                if (mGlastic) {
+                    rimCircle(canvas, 18 * u, y, 9 * u, u);
+                    rimCircle(canvas, 82 * u, y, 9 * u, u);
+                }
+                fill(mGlastic ? soft & 0x73FFFFFF : soft);
                 mRect.set(32 * u, y - 11 * u, 68 * u, y + 11 * u);
                 canvas.drawRoundRect(mRect, 8 * u, 8 * u, mPaint);
-                fill(0xFF2A1638);
+                if (mGlastic) rimRect(canvas, 8 * u, u);
+                fill(mGlastic ? 0xFFFFFFFF : 0xFF2A1638);
                 play(canvas, 50 * u, y, 4.5f * u);
                 fill(0xFFFFFFFF);
                 skip(canvas, 18 * u, y, 2.6f * u, -1);
                 skip(canvas, 82 * u, y, 2.6f * u, 1);
                 // The dark segmented bottom bar.
                 y = h - 16 * u;
-                fill(0x59000000);
+                fill(mGlastic ? 0x1FFFFFFF : 0x59000000);
                 mRect.set(8 * u, y - 8 * u, 92 * u, y + 8 * u);
                 canvas.drawRoundRect(mRect, 8 * u, 8 * u, mPaint);
-                fill(0x1AFFFFFF);
-                for (int i = 0; i < 4; i++) {
+                if (mGlastic) rimRect(canvas, 8 * u, u);
+                fill(mGlastic ? 0xFFFFFFFF : 0x1AFFFFFF); // Glastic: bare icons on the glass bar
+                for (int i = 0; i < 4 && mGlastic; i++) canvas.drawCircle(20 * u + i * 20 * u, y, 1.6f * u, mPaint);
+                for (int i = 0; i < 4 && !mGlastic; i++) {
                     float x = 10 * u + i * 20.5f * u;
                     mRect.set(x, y - 6 * u, x + 19 * u, y + 6 * u);
                     canvas.drawRoundRect(mRect, 6 * u, 6 * u, mPaint);

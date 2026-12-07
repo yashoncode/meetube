@@ -148,6 +148,9 @@ public final class MeeTunePlayerSkin {
     private android.graphics.drawable.Drawable mLyricsButtonBg;
     /** Customize's Glacier player style: the same page restyled once, at build (applyGlacier). */
     private final boolean mGlacier;
+    /** Glastic Glacier: Glacier's layout with see-through glass in place of its solid fills. */
+    private final boolean mGlastic;
+    private final int mStyle;
     @Nullable private android.graphics.drawable.GradientDrawable mLyricsOn;
     @Nullable
     private Lyrics mLyrics;
@@ -201,7 +204,9 @@ public final class MeeTunePlayerSkin {
     MeeTunePlayerSkin(ViewGroup parent, Controls controls) {
         mControls = controls;
         Context context = parent.getContext();
-        mGlacier = MeeTune.glacierPlayer(context);
+        mStyle = MeeTune.playerStyle(context);
+        mGlacier = mStyle != MeeTune.STYLE_MEETUNE;
+        mGlastic = mStyle == MeeTune.STYLE_GLASTIC;
         mRoot = LayoutInflater.from(context).inflate(R.layout.meetune_player, parent, false);
         parent.addView(mRoot);
         mRoot.setElevation(100f); // over the watch page and its controls
@@ -1894,10 +1899,10 @@ public final class MeeTunePlayerSkin {
     @Nullable private android.graphics.drawable.Drawable mLineRipple;
     @Nullable private String mPlainHintFor;
 
-    /** Lyrics, but none timed: no line to sing over the bar, so its room says they are there (once a song). */
+    /** Lyrics, but none timed: no line to sing over the bar, so its room says they are there (once a song, 5 s). */
     private void offerPlainLyrics() {
         String id = mVideoId;
-        if (mPlainHint || id == null || id.equals(mPlainHintFor)) return;
+        if (mPlainHint || id == null || id.equals(mPlainHintFor) || !MeeTune.lyricsHint(mRoot.getContext())) return;
         mPlainHintFor = id;
         mPlainHint = true;
         mLineRow.setVisibility(View.VISIBLE);
@@ -1906,6 +1911,9 @@ public final class MeeTunePlayerSkin {
         View hint = mRoot.findViewById(R.id.meetune_player_plain_hint);
         hint.setVisibility(View.VISIBLE);
         blurIn(hint);
+        mLineRow.postDelayed(() -> { // gone after 5 s, unless it was tapped open to read
+            if (mPlainHint && mPlainScroll == null && id.equals(mVideoId)) endPlainHint();
+        }, 5000);
     }
 
     @Nullable private android.widget.ScrollView mPlainScroll;
@@ -2866,6 +2874,11 @@ public final class MeeTunePlayerSkin {
         return mGlacier;
     }
 
+    /** The Player style it was built in (MeeTune.STYLE_*): the activity rebuilds when Customize's differs. */
+    int style() {
+        return mStyle;
+    }
+
     /** Off the screen for good (the style changed): the video song's picture back, the clip let go. */
     void release() {
         dropVideo();
@@ -2893,7 +2906,7 @@ public final class MeeTunePlayerSkin {
         handle.setLayoutParams(hp);
         android.graphics.drawable.Drawable chevron = context.getDrawable(R.drawable.ic_chips_expand);
         handle.setBackground(ripple(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {
-                rounded(0x33FFFFFF, 22 * dp), new android.graphics.drawable.InsetDrawable(chevron, Math.round(10 * dp))})));
+                fill(0x33FFFFFF, 0x2EFFFFFF, 22 * dp, dp), new android.graphics.drawable.InsetDrawable(chevron, Math.round(10 * dp))})));
         handle.setContentDescription(context.getString(R.string.meetune_minimize));
         // The sung line over the name, centred.
         ViewGroup column = (ViewGroup) mControlsColumn;
@@ -2910,13 +2923,13 @@ public final class MeeTunePlayerSkin {
         mArtist.setTextSize(19);
         mArtist.setTypeface(mArtist.getTypeface(), android.graphics.Typeface.BOLD);
         mArtist.setTextColor(0x99FFFFFF);
-        // The heart in a white circle, last on the name's row: a plain circle, no glass.
+        // The heart in a white circle (Glastic: a glass one), last on the name's row.
         GlassView likeGlass = (GlassView) mLike.getParent();
         likeGlass.setGlassShown(false);
         sizeView(likeGlass, Math.round(50 * dp));
         int likePad = Math.round(13 * dp);
         mLike.setPadding(likePad, likePad, likePad, likePad);
-        mLike.setBackground(ripple(rounded(0xFFFFFFFF, 25 * dp)));
+        mLike.setBackground(ripple(fill(0xFFFFFFFF, 0x38FFFFFF, 25 * dp, dp)));
         mLike.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFE8336B));
         // More: top right, Minimize's mirror (its size, its circle, its margins). It follows the
         // handle's lift under the status bar, its fade and its hiding on the lyrics and queue pages.
@@ -2931,7 +2944,7 @@ public final class MeeTunePlayerSkin {
         ((ViewGroup) handle.getParent()).addView(moreGlass, mp);
         int morePad = Math.round(10 * dp);
         more.setPadding(morePad, morePad, morePad, morePad);
-        more.setBackground(ripple(rounded(0x33FFFFFF, 22 * dp)));
+        more.setBackground(ripple(fill(0x33FFFFFF, 0x2EFFFFFF, 22 * dp, dp)));
         more.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
         mRoot.getViewTreeObserver().addOnPreDrawListener(() -> {
             moreGlass.setTranslationY(handle.getTranslationY());
@@ -2939,39 +2952,49 @@ public final class MeeTunePlayerSkin {
             moreGlass.setVisibility(handle.getVisibility());
             return true;
         });
-        // Best part: a plain tonal pill like the other buttons here, no glass rim.
+        // Best part: a pill like the other buttons here.
         GlassView bestPart = mRoot.findViewById(R.id.meetune_player_best_part);
         bestPart.setGlassShown(false);
-        bestPart.getChildAt(0).setBackground(ripple(rounded(0x33FFFFFF, 999 * dp)));
+        bestPart.getChildAt(0).setBackground(ripple(fill(0x33FFFFFF, 0x2EFFFFFF, 999 * dp, dp)));
+        // The lyrics hint and the song's pill (format, device) look the same. Their glass's own
+        // background, not their content's: the song's pill blurs its content when it changes.
+        for (int id : new int[] {R.id.meetune_player_plain_hint, R.id.meetune_player_info}) {
+            GlassView pill = mRoot.findViewById(id);
+            pill.setGlassShown(false);
+            pill.setBackground(fill(0x33FFFFFF, 0x2EFFFFFF, 999 * dp, dp));
+        }
         // The bar: a wave up to a round thumb; padded by the thumb so a drag lands where it is drawn.
         int thumb = Math.round(GlowSeek.THUMB_DP * dp);
         mSeek.setPadding(thumb, 0, thumb, 0);
         ((GlowSeek) mSeek).setWavy(true);
-        // Back and next round and tonal, play a wide pill in the cover's colour (plain drawables:
+        // Back and next round, play a wide pill in the cover's colour (plain drawables:
         // bounce leaves back and next to their arrows' slide and play to its press).
         for (int id : new int[] {R.id.meetune_player_previous, R.id.meetune_player_next}) {
             GlowIcon side = mRoot.findViewById(id);
             side.setPlain(true);
-            side.setBackground(rounded(0x33FFFFFF, 999 * dp));
+            side.setBackground(fill(0x33FFFFFF, 0x2EFFFFFF, 999 * dp, dp));
             int pad = Math.round(18 * dp);
             side.setPadding(pad, pad, pad, pad);
         }
         ((GlowIcon) mPlay).setPlain(true);
-        mPlay.setBackground(rounded(0xFFF2F2F2, 28 * dp));
+        mPlay.setBackground(fill(0xFFF2F2F2, 0x73F2F2F2, 28 * dp, dp));
         ((LinearLayout.LayoutParams) ((View) mPlay.getParent()).getLayoutParams()).weight = 1.5f; // room for the pill
         int pad = Math.round(22 * dp);
         mPlay.setPadding(pad, pad, pad, pad);
         // The focus arrow a little lower, clear of the pill.
         ((ViewGroup.MarginLayoutParams) mRoot.findViewById(R.id.meetune_player_focus).getLayoutParams()).topMargin =
                 Math.round(14 * dp);
-        // The bottom buttons: one dark bar of rounded segments, Lyrics lit in the cover's colour while open.
-        mButtonRow.setBackground(rounded(0x59000000, 32 * dp));
+        // The bottom buttons: one dark bar of rounded segments (Glastic: one glass bar, its buttons bare
+        // on it), Lyrics lit in the cover's colour while open.
+        mButtonRow.setBackground(fill(0x59000000, 0x1FFFFFFF, 32 * dp, dp));
         int barPad = Math.round(6 * dp);
         mButtonRow.setPadding(barPad, barPad, barPad, barPad);
         for (int i = 0; i < ((ViewGroup) mButtonRow).getChildCount(); i++) {
             GlassView glass = (GlassView) ((ViewGroup) ((ViewGroup) mButtonRow).getChildAt(i)).getChildAt(0);
             glass.setGlassShown(false);
-            glass.getChildAt(0).setBackground(ripple(rounded(0x1AFFFFFF, 26 * dp)));
+            glass.getChildAt(0).setBackground(mGlastic ? new android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(0x33FFFFFF), null, rounded(0xFFFFFFFF, 26 * dp))
+                    : ripple(rounded(0x1AFFFFFF, 26 * dp)));
         }
         mLyricsButtonBg = mLyricsButton.getBackground();
         mLyricsOn = rounded(0x66FFFFFF, 26 * dp);
@@ -3001,7 +3024,7 @@ public final class MeeTunePlayerSkin {
         }
     }
 
-    /** The cover's colour, softened: play's pill and the wave in it, back and next faintly, play's icon deep. */
+    /** The cover's colour, softened: play's pill and the wave in it, back and next faintly, play's icon deep (Glastic: white). */
     private void tintGlacier(int accent) {
         float[] hsv = new float[3];
         Color.colorToHSV(accent, hsv);
@@ -3011,12 +3034,11 @@ public final class MeeTunePlayerSkin {
         hsv[1] = Math.min(1f, hsv[1] * 2f);
         hsv[2] = 0.2f;
         int deep = Color.HSVToColor(hsv);
-        ((android.graphics.drawable.GradientDrawable) mPlay.getBackground()).setColor(soft);
-        mPlay.setImageTintList(android.content.res.ColorStateList.valueOf(deep));
+        refill(mPlay.getBackground(), mGlastic ? (soft & 0x00FFFFFF) | 0x73000000 : soft);
+        mPlay.setImageTintList(android.content.res.ColorStateList.valueOf(mGlastic ? 0xFFFFFFFF : deep));
         ((GlowSeek) mSeek).setWaveColor(soft);
         for (int id : new int[] {R.id.meetune_player_previous, R.id.meetune_player_next}) {
-            ((android.graphics.drawable.GradientDrawable) mRoot.findViewById(id).getBackground())
-                    .setColor((soft & 0x00FFFFFF) | 0x33000000);
+            refill(mRoot.findViewById(id).getBackground(), (soft & 0x00FFFFFF) | 0x33000000);
         }
         if (mLyricsOn != null) mLyricsOn.setColor((soft & 0x00FFFFFF) | 0x66000000);
     }
@@ -3028,9 +3050,49 @@ public final class MeeTunePlayerSkin {
         return shape;
     }
 
+    /**
+     * Glacier's glass in place of Material's flat tonal fill: see-through, lighter at the top where
+     * the light falls, with the frosted controls' specular rim. No live blur (that costs frames).
+     */
+    private static android.graphics.drawable.LayerDrawable glass(int fill, float radius, float dp) {
+        android.graphics.drawable.GradientDrawable body = rounded(fill, radius);
+        body.setColors(sheen(fill));
+        return new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {
+                body, GlassView.rim(radius, dp)});
+    }
+
+    /** Glacier's solid {@code solid}, or Glastic's {@link #glass} of {@code glassy}. */
+    private android.graphics.drawable.Drawable fill(int solid, int glassy, float radius, float dp) {
+        return mGlastic ? glass(glassy, radius, dp) : rounded(solid, radius);
+    }
+
+    /** A {@link #fill} recoloured. */
+    private static void refill(android.graphics.drawable.Drawable fill, int color) {
+        if (fill instanceof android.graphics.drawable.LayerDrawable) {
+            ((android.graphics.drawable.GradientDrawable) ((android.graphics.drawable.LayerDrawable) fill).getDrawable(0))
+                    .setColors(sheen(color));
+        } else {
+            ((android.graphics.drawable.GradientDrawable) fill).setColor(color);
+        }
+    }
+
+    /** {@code fill} brighter at the top, fainter at the bottom (top to bottom). */
+    private static int[] sheen(int fill) {
+        int a = fill >>> 24, rgb = fill & 0x00FFFFFF;
+        return new int[] {Math.min(255, a * 3 / 2) << 24 | rgb, (a * 2 / 3) << 24 | rgb};
+    }
+
     private static android.graphics.drawable.RippleDrawable ripple(android.graphics.drawable.Drawable content) {
+        // Its own mask, the content's rounded shape: unmasked, a ripple draws its content into a software
+        // bitmap for the shape, and Glastic's rim (a RuntimeShader from Android 13) throws there.
+        android.graphics.drawable.Drawable shape = content;
+        while (shape instanceof android.graphics.drawable.LayerDrawable) {
+            shape = ((android.graphics.drawable.LayerDrawable) shape).getDrawable(0);
+        }
+        android.graphics.drawable.Drawable mask = shape instanceof android.graphics.drawable.GradientDrawable
+                ? rounded(0xFFFFFFFF, ((android.graphics.drawable.GradientDrawable) shape).getCornerRadius()) : null;
         return new android.graphics.drawable.RippleDrawable(
-                android.content.res.ColorStateList.valueOf(0x33FFFFFF), content, null);
+                android.content.res.ColorStateList.valueOf(0x33FFFFFF), content, mask);
     }
 
     // ----------------------------------------------------------------------------- minimize
