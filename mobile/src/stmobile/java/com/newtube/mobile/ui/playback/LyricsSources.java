@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
@@ -124,6 +125,111 @@ final class LyricsSources {
             answer.cancel(true);
             return null;
         }
+    }
+
+    /**
+     * Lastwave (clashgram.org), the most time-synced catalogue (LRCLIB's plus AMLL's word-timed
+     * TTML): one lookup by ISRC when lrc.red named the recording, by name when it did not or the
+     * ISRC is unknown there. Not by {@code yt_id}: that overrides the name, and its matches
+     * are another cut of the song, or a test entry, as often as not (2026-12-07). A miss is a 404.
+     */
+    @Nullable
+    static Lyrics lastwave(Query query) throws Exception {
+        return enough(parseLastwave(get("https://clashgram.org/v1/lyrics?title=" + enc(query.title)
+                + "&artist=" + enc(firstArtist(query.artist)) + duration("&duration=", query)
+                + (query.isrc != null ? "&isrc=" + enc(query.isrc) : "")), query));
+    }
+
+    /**
+     * Its {@code lines[]} ({@code start}/{@code end} ms, {@code isBg} backing vocals, which go in
+     * brackets after the line they answer, and each line's {@code words[]} when word-synced);
+     * untimed when its recording's length is not ours, since the server's own length match is loose.
+     */
+    static Lyrics parseLastwave(String json, Query query) throws Exception {
+        JSONObject root = new JSONObject(json);
+        JSONArray sung = root.optJSONArray("lines");
+        List<String> lines = new ArrayList<>();
+        List<Long> times = new ArrayList<>();
+        List<Long> ends = new ArrayList<>();
+        List<Lyrics.Word[]> words = new ArrayList<>();
+        boolean timed = true;
+        boolean wordTimed = false;
+        for (int i = 0; sung != null && i < sung.length(); i++) {
+            JSONObject line = sung.getJSONObject(i);
+            String text = line.optString("text").trim();
+            if (text.isEmpty()) {
+                continue;
+            }
+            if (line.optBoolean("isBg") && !lines.isEmpty()) {
+                int last = lines.size() - 1;
+                String lead = lines.get(last) + " ";
+                String joined = lead + (text.startsWith("(") ? text : "(" + text + ")");
+                lines.set(last, joined);
+                Lyrics.Word[] echo = words(line, joined, lead.length());
+                Lyrics.Word[] leadWords = words.get(last);
+                if (leadWords != null && echo != null) { // the echo lights only along with its line
+                    Lyrics.Word[] both = Arrays.copyOf(leadWords, leadWords.length + echo.length);
+                    System.arraycopy(echo, 0, both, leadWords.length, echo.length);
+                    words.set(last, both);
+                }
+                continue;
+            }
+            timed &= line.has("start");
+            lines.add(text);
+            times.add(line.optLong("start"));
+            ends.add(line.optLong("end"));
+            Lyrics.Word[] inLine = words(line, text, 0);
+            words.add(inLine);
+            wordTimed |= inLine != null;
+        }
+        long length = root.optLong("durationMs") / 1000;
+        timed &= query.seconds <= 0 || length <= 0 || Math.abs(length - query.seconds) <= Lyrics.SAME_LENGTH_S;
+        Lyrics lyrics = new Lyrics(query.title, query.artist, lines, timed ? toArray(times) : null, "Lastwave");
+        if (timed) { // a line ending 3 s or more before the next one begins: a break from its end
+            List<Long> pauses = new ArrayList<>();
+            for (int i = 0; i + 1 < times.size(); i++) {
+                if (ends.get(i) > times.get(i) && times.get(i + 1) - ends.get(i) >= 3000) {
+                    pauses.add(ends.get(i));
+                }
+            }
+            lyrics.breaks = toArray(pauses);
+            if (wordTimed) {
+                lyrics.words = words.toArray(new Lyrics.Word[0][]);
+            }
+        }
+        return lyrics;
+    }
+
+    /**
+     * A Lastwave line's {@code words[]}, each found in {@code text} from {@code from} on; null when
+     * it has none, or one is not there (its line is then lit whole).
+     */
+    @Nullable
+    private static Lyrics.Word[] words(JSONObject line, String text, int from) {
+        JSONArray sung = line.optJSONArray("words");
+        List<Lyrics.Word> words = new ArrayList<>();
+        for (int i = 0; sung != null && i < sung.length(); i++) {
+            JSONObject word = sung.optJSONObject(i);
+            String said = word != null ? word.optString("text").trim() : "";
+            if (said.isEmpty()) {
+                continue;
+            }
+            int at = text.indexOf(said, from);
+            if (at < 0 || !word.has("start")) {
+                return null;
+            }
+            from = at + said.length();
+            words.add(new Lyrics.Word(word.optLong("start"), word.optLong("end", -1), at, from));
+        }
+        // A word without its own end lasts till the next one starts, the last till its line ends.
+        for (int i = 0; i < words.size(); i++) {
+            Lyrics.Word word = words.get(i);
+            if (word.end <= word.at) {
+                long end = i + 1 < words.size() ? words.get(i + 1).at : line.optLong("end", word.at);
+                words.set(i, new Lyrics.Word(word.at, end, word.from, word.to));
+            }
+        }
+        return words.isEmpty() ? null : words.toArray(new Lyrics.Word[0]);
     }
 
     @Nullable

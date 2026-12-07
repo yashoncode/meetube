@@ -1859,6 +1859,7 @@ public final class MeeTunePlayerSkin {
         mLyricLines.removeAllViews();
         mSung = -2;
         mInBreak = false;
+        mWordLyrics = MeeTune.wordLyrics(context);
         if (mLyrics == null || mLyrics.lines.isEmpty()) {
             mLyricLines.addView(lyricLine(context.getString(mLyricsAsked
                     ? R.string.meetune_lyrics_none : R.string.meetune_lyrics_finding), 22, 0x99FFFFFF));
@@ -2041,19 +2042,21 @@ public final class MeeTunePlayerSkin {
             mLyricsHeld = false;
         }
         long[] times = mLyrics.times;
-        long at = position + LEAD_MS + mLyricsOffset;
+        long now = position + mLyricsOffset; // words light on their own time, lines a little ahead
+        long at = now + LEAD_MS;
         int sung = -1;
         while (sung + 1 < times.length && times[sung + 1] <= at) sung++;
-        // The next line lights on its own time, not up to a tick late.
+        // The next line, or word, lights on its own time, not up to a tick late.
         mRoot.removeCallbacks(mFollowNow);
-        if (sung + 1 < times.length && mControls.playing() && times[sung + 1] - at <= TICK_MS) {
-            mRoot.postDelayed(mFollowNow, Math.max(0, times[sung + 1] - at));
+        long next = sung + 1 < times.length ? times[sung + 1] - at : -1;
+        long word = mWordLyrics ? mLyrics.nextWordIn(sung, now) : -1;
+        if (word >= 0 && (next < 0 || word < next)) next = word;
+        if (next >= 0 && mControls.playing() && next <= TICK_MS) {
+            mRoot.postDelayed(mFollowNow, Math.max(0, next));
         }
         float rest = breakFill(sung, at);
         if (rest >= 0f) { // an instrumental break: dots fill in turn till the singing comes back
-            if (mSung >= 0 && mSung < mLyricLines.getChildCount()) {
-                ((TextView) mLyricLines.getChildAt(mSung)).setTextColor(0x59FFFFFF);
-            }
+            dimLine(mSung);
             CharSequence dots = dots(rest);
             if (mInBreak && mLine.length() > 0) mLine.setText(dots);
             else showLine(dots);
@@ -2061,23 +2064,33 @@ public final class MeeTunePlayerSkin {
             mSung = sung;
             return;
         }
+        CharSequence karaoke = mWordLyrics && sung < mLyricLines.getChildCount() ? mLyrics.sung(sung, now, 0xFFFFFFFF) : null;
+        if (karaoke != null) ((TextView) mLyricLines.getChildAt(sung)).setText(karaoke);
         if (sung == mSung && !mInBreak) return;
         mInBreak = false;
-        if (mSung >= 0 && mSung < mLyricLines.getChildCount()) {
-            ((TextView) mLyricLines.getChildAt(mSung)).setTextColor(0x59FFFFFF);
-        }
+        dimLine(mSung);
         mSung = sung;
         showLine(sung < 0 ? "" : mLyrics.lines.get(sung).replace("\u266A", "").trim());
         if (sung < 0 || sung >= mLyricLines.getChildCount()) return;
         View line = mLyricLines.getChildAt(sung);
-        ((TextView) line).setTextColor(0xFFFFFFFF);
+        if (karaoke == null) ((TextView) line).setTextColor(0xFFFFFFFF); // else its words light one by one
         if ((mMode == LYRICS || mMode == FULL) && android.os.SystemClock.uptimeMillis() - mTouchedAt > HANDS_OFF_MS) {
             mLyricsScroll.post(() -> mLyricsScroll.smoothScrollTo(0,
                     Math.max(0, mLyricLines.getTop() + line.getTop() - ((LyricsScroll) mLyricsScroll).room() / 3)));
         }
     }
 
+    /** Line {@code index} back to unsung, its lit words with it. */
+    private void dimLine(int index) {
+        if (index < 0 || index >= mLyricLines.getChildCount()) return;
+        TextView line = (TextView) mLyricLines.getChildAt(index);
+        line.setTextColor(0x59FFFFFF);
+        if (mLyrics != null && mLyrics.words != null && index < mLyrics.lines.size()) line.setText(mLyrics.lines.get(index));
+    }
+
     private boolean mInBreak;
+    /** The Word-by-word lyrics setting, as it was when these lyrics were shown. */
+    private boolean mWordLyrics = true;
     private final Runnable mFollowNow = new Runnable() {
         @Override
         public void run() {

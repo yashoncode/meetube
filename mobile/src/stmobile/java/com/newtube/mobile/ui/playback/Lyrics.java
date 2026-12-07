@@ -2,6 +2,9 @@ package com.newtube.mobile.ui.playback;
 
 import android.os.Handler;
 import android.os.Looper;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -60,8 +63,12 @@ import okhttp3.ResponseBody;
 final class Lyrics {
     private static final String LRCLIB = "https://lrclib.net/api/search?track_name=";
     static final String AGENT = "MeeTube (https://github.com/yashoncode/meetube)";
-    /** How far a recording's length may be from the video's for its timing to be this video's. */
-    static final int SAME_LENGTH_S = 3;
+    /**
+     * How far a recording's length may be from the video's for its timing to be this video's: 5 s, as
+     * an Official Audio upload often runs a few seconds of silence past the recording, while a music
+     * video's intro is longer than that.
+     */
+    static final int SAME_LENGTH_S = 5;
     /** Fewer lines than this is a vandalised or stub entry ("probe"), not lyrics. */
     static final int MIN_LINES = 4;
 
@@ -80,13 +87,13 @@ final class Lyrics {
 
     /**
      * Every source by the name the chooser shows, in the order {@link #find} asks them: the
-     * first nine raced, PaxSenix and Genius only when those miss. {@link #ask} goes by this index.
+     * first ten raced, PaxSenix and Genius only when those miss. {@link #ask} goes by this index.
      */
-    static final String[] PROVIDERS = {"lrc.red", "BiniLyrics", "BetterLyrics", "BetterLyrics Portato",
+    static final String[] PROVIDERS = {"Lastwave", "lrc.red", "BiniLyrics", "BetterLyrics", "BetterLyrics Portato",
             "LyricsPlus", "Unison", "YouTube Music", "KuGou", "LRCLIB", "PaxSenix", "Genius"};
-    private static final int BINI = 1;
-    private static final int PAXSENIX = 9;
-    private static final int GENIUS = 10;
+    private static final int BINI = 2;
+    private static final int PAXSENIX = 10;
+    private static final int GENIUS = 11;
     /** A source's answer when it has no lyrics for the song. */
     private static final Lyrics MISS = new Lyrics("", "", Collections.emptyList(), null, "");
 
@@ -113,6 +120,12 @@ final class Lyrics {
      * line's end well before the next one's start. Empty when the source marks none.
      */
     long[] breaks = new long[0];
+    /**
+     * Word by word timing, where the source has it (Lastwave): each line's words, null for a line
+     * without. Null for lyrics with none, and always when {@link #times} is.
+     */
+    @Nullable
+    Word[][] words;
 
     Lyrics(String title, String artist, List<String> lines, @Nullable long[] times, String source) {
         this.title = title;
@@ -120,6 +133,66 @@ final class Lyrics {
         this.lines = lines;
         this.times = times;
         this.source = source;
+    }
+
+    /** One sung word: its start and end (ms) and where it sits in its line's text. */
+    static final class Word {
+        final long at;
+        final long end;
+        final int from;
+        final int to;
+
+        Word(long at, long end, int from, int to) {
+            this.at = at;
+            this.end = end;
+            this.from = from;
+            this.to = to;
+        }
+
+        /** How many of its letters are lit at {@code t}: they light one by one while it is sung. */
+        int lit(long t) {
+            if (t < at) return 0;
+            if (t >= end) return to - from;
+            return Math.max(1, (int) ((to - from) * (t - at) / (end - at)));
+        }
+    }
+
+    /**
+     * Line {@code line} karaoke style: each word lights in {@code lit} letter by letter as it is
+     * sung, the rest in the view's own colour. Null when the line has no word timing.
+     */
+    @Nullable
+    CharSequence sung(int line, long at, int lit) {
+        Word[] inLine = words != null && line >= 0 && line < words.length ? words[line] : null;
+        if (inLine == null) {
+            return null;
+        }
+        SpannableString text = new SpannableString(lines.get(line));
+        for (Word word : inLine) {
+            int letters = word.lit(at);
+            if (letters > 0) {
+                text.setSpan(new ForegroundColorSpan(lit), word.from, word.from + letters, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+        }
+        return text;
+    }
+
+    /**
+     * How long after {@code at} line {@code line} next changes: its next letter while a word is
+     * being sung (30 ms at least), else its next word's start; -1 when nothing is still to come.
+     */
+    long nextWordIn(int line, long at) {
+        Word[] inLine = words != null && line >= 0 && line < words.length ? words[line] : null;
+        long next = -1;
+        for (int i = 0; inLine != null && i < inLine.length; i++) {
+            Word word = inLine[i];
+            long in = word.at > at ? word.at - at
+                    : at < word.end ? Math.max(30, (word.end - word.at) / Math.max(1, word.to - word.from)) : -1;
+            if (in >= 0 && (next < 0 || in < next)) {
+                next = in;
+            }
+        }
+        return next;
     }
 
     /** {@code result} gets the song, its lyrics found, on the main thread, or null when no source has them. */
@@ -244,15 +317,16 @@ final class Lyrics {
     private static Lyrics ask(Song song, int provider) throws Exception {
         LyricsSources.Query query = song.query;
         switch (provider) {
-            case 0: return LyricsSources.lrcRed(query);
+            case 0: return LyricsSources.lastwave(query);
+            case 1: return LyricsSources.lrcRed(query);
             case BINI: return LyricsSources.biniLyrics(query);
-            case 2: return LyricsSources.betterLyrics(query);
-            case 3: return LyricsSources.betterLyricsPortato(query);
-            case 4: return LyricsSources.lyricsPlus(query);
-            case 5: return LyricsSources.unison(query);
-            case 6: return song.lyricsId != null ? youtubeMusic(song.lyricsId, query) : null;
-            case 7: return LyricsSources.kuGou(query);
-            case 8: return lrclib(query);
+            case 3: return LyricsSources.betterLyrics(query);
+            case 4: return LyricsSources.betterLyricsPortato(query);
+            case 5: return LyricsSources.lyricsPlus(query);
+            case 6: return LyricsSources.unison(query);
+            case 7: return song.lyricsId != null ? youtubeMusic(song.lyricsId, query) : null;
+            case 8: return LyricsSources.kuGou(query);
+            case 9: return lrclib(query);
             case PAXSENIX: return LyricsSources.paxSenix(query);
             default: return LyricsSources.genius(query);
         }

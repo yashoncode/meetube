@@ -45,6 +45,8 @@ final class LyricsSheet {
     /** After the listener scrolls, leave the lyrics where they put them this long. */
     private static final long HANDS_OFF_MS = 4_000;
     private static final long TICK_MS = 200;
+    /** The soonest the next word is looked for, so a paused song is not polled every frame. */
+    private static final long WORD_MIN_MS = 40;
 
     private LyricsSheet() {
     }
@@ -250,15 +252,17 @@ final class LyricsSheet {
             line.setPadding(0, 0, 0, Math.round(14 * content.getResources().getDisplayMetrics().density));
             lines.addView(line);
         }
-        return follow(scroll, lines, lyrics.times, position, showing);
+        return follow(scroll, lines, lyrics, position, showing);
     }
 
     /**
-     * Lights the line being sung and keeps it a third of the way down, until the sheet closes or other
-     * lyrics take the lines' place.
+     * Lights the line being sung (word by word, where the lyrics time words) and keeps it a third of
+     * the way down, until the sheet closes or other lyrics take the lines' place.
      */
-    private static Runnable follow(NestedScrollView scroll, LinearLayout lines, long[] times,
+    private static Runnable follow(NestedScrollView scroll, LinearLayout lines, Lyrics lyrics,
                                    LongSupplier position, BooleanSupplier showing) {
+        long[] times = lyrics.times;
+        boolean words = com.newtube.mobile.ui.meetune.MeeTune.wordLyrics(scroll.getContext()); // the setting, line by line when off
         int dim = ContextCompat.getColor(scroll.getContext(), R.color.mobile_color_on_surface_secondary);
         int lit = ContextCompat.getColor(scroll.getContext(), R.color.mobile_color_on_surface);
         long[] touchedAt = {-HANDS_OFF_MS};
@@ -276,26 +280,36 @@ final class LyricsSheet {
                 if (!showing.getAsBoolean() || lines.getTag() != times) {
                     return;
                 }
-                long at = position.getAsLong() + LEAD_MS;
+                long now = position.getAsLong(); // words light on their own time, lines a little ahead
+                long at = now + LEAD_MS;
                 int sung = -1;
                 while (sung + 1 < times.length && times[sung + 1] <= at) {
                     sung++;
                 }
                 if (sung != mCurrent) {
                     if (mCurrent >= 0) {
-                        ((TextView) lines.getChildAt(mCurrent)).setTextColor(dim);
+                        TextView was = (TextView) lines.getChildAt(mCurrent);
+                        was.setTextColor(dim);
+                        if (words && lyrics.words != null) {
+                            was.setText(lyrics.lines.get(mCurrent)); // its lit words go out with it
+                        }
                     }
                     mCurrent = sung;
                     if (sung >= 0) {
                         View line = lines.getChildAt(sung);
-                        ((TextView) line).setTextColor(lit);
+                        ((TextView) line).setTextColor(words && lyrics.sung(sung, now, lit) != null ? dim : lit);
                         if (SystemClock.uptimeMillis() - touchedAt[0] > HANDS_OFF_MS) {
                             int y = lines.getTop() + line.getTop() - scroll.getHeight() / 3;
                             scroll.smoothScrollTo(0, Math.max(0, y));
                         }
                     }
                 }
-                lines.postDelayed(this, TICK_MS);
+                CharSequence karaoke = words ? lyrics.sung(sung, now, lit) : null;
+                if (karaoke != null) {
+                    ((TextView) lines.getChildAt(sung)).setText(karaoke);
+                }
+                long word = words ? lyrics.nextWordIn(sung, now) : -1; // the next word lights on its time, not a tick late
+                lines.postDelayed(this, word >= 0 ? Math.max(WORD_MIN_MS, Math.min(TICK_MS, word)) : TICK_MS);
             }
         };
         lines.post(follow);
