@@ -3865,9 +3865,29 @@ public class MobilePlaybackActivity extends MobileActivity
         // The playback notice sits just over the row (60 dp in portrait, as in the layout).
         // Sized to its text like the other pills (issue #237), kept off the screen edges.
         setMargins(mNoticeView, left + dp(16), 0, right + dp(16), dp(60) + bottom + lift);
-        // The skip pill: left of fullscreen (and its chevron outside portrait), centered on the row.
-        setMargins(mSkipSegmentPill, 0, 0, right + dp(inline ? 56 : 96) + pillsWidth, bottom + lift
+        // The skip pill (issue #405): in the corner, centered on the row; while the controls show,
+        // slid left of fullscreen (and its chevron outside portrait) and the speed / quality pills.
+        setMargins(mSkipSegmentPill, 0, 0, right + dp(12), bottom + lift
                 + getResources().getDimensionPixelSize(R.dimen.mobile_player_bottom_row_margin) + dp(8));
+        mSkipClearOfControls = dp(inline ? 44 : 84) + pillsWidth;
+        placeSkipSegment(false);
+    }
+
+    /** How far the skip pill moves in from the corner while the controls show (applySeekBarLayout). */
+    private int mSkipClearOfControls;
+
+    private void placeSkipSegment(boolean animate) {
+        if (mSkipSegmentPill == null) {
+            return;
+        }
+        float x = mControlsVisible ? mSkipClearOfControls
+                * (mSkipSegmentPill.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? 1 : -1) : 0;
+        mSkipSegmentPill.animate().cancel();
+        if (animate) {
+            mSkipSegmentPill.animate().translationX(x).setDuration(150).start();
+        } else {
+            mSkipSegmentPill.setTranslationX(x);
+        }
     }
 
     /**
@@ -5743,6 +5763,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         setLockedChrome(mPlayerLocked);
         mTimeBar.setShown(true, animate);
+        placeSkipSegment(animate);
         updatePlayPauseIcon();
 
         // NEWTUBE(perf): drive the 500ms progress loop only while controls are visible. startProgress
@@ -5767,6 +5788,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // keeps a slower one (startProgressUpdates picks).
         startProgressUpdates();
         mTimeBar.setShown(false, true);
+        placeSkipSegment(true);
         mControlsRoot.animate().cancel();
         mControlsRoot.animate().alpha(0f).setDuration(150)
                 .withEndAction(() -> {
