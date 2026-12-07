@@ -72,7 +72,13 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
         /** That post, which the posts page scrolls to. */
         String postId;
         boolean unread, comment, mention;
+        /** A MeeTube new-upload notification (NotifyHistory): when it was posted, in ms. */
+        long at;
     }
+
+    /** MeeTube's own new-upload notifications still to merge into All, newest first. */
+    private final List<Item> mUploads = new ArrayList<>();
+    private static final Pattern AGO = Pattern.compile("(\\d+)\\s*(second|minute|hour|day|week|month|year)");
 
     private final ExecutorService mWorker = Executors.newSingleThreadExecutor();
     private final List<Item> mItems = new ArrayList<>();
@@ -142,8 +148,9 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
             setupHistory();
         } else {
             setupChips();
-            findViewById(R.id.mobile_notif_history).setOnClickListener(v -> startActivity(
-                    new Intent(this, MobileNotificationsActivity.class).putExtra(EXTRA_HISTORY, true)));
+            // New-upload notifications sit in All now (merged by time), so no New Videos pill; the
+            // page itself stays, for the new-uploads summary notification.
+            findViewById(R.id.mobile_notif_history).setVisibility(View.GONE);
             findViewById(R.id.mobile_notif_account).setOnClickListener(v -> pickAccount());
             showAccount();
         }
@@ -260,6 +267,13 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
         mNext = null;
         mSwipe.setRefreshing(false);
         mItems.clear();
+        mItems.addAll(uploads());
+        mAdapter.rebuild();
+    }
+
+    /** MeeTube's new-upload notifications, newest first. */
+    private List<Item> uploads() {
+        List<Item> items = new ArrayList<>();
         for (NotifyHistory.Entry entry : NotifyHistory.all(this)) {
             Item item = new Item();
             item.text = entry.channel.isEmpty() ? entry.title : entry.channel + ": " + entry.title;
@@ -267,9 +281,53 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
                     DateUtils.MINUTE_IN_MILLIS).toString();
             item.thumb = "https://i.ytimg.com/vi/" + entry.videoId + "/mqdefault.jpg";
             item.videoId = entry.videoId;
-            mItems.add(item);
+            item.at = entry.at;
+            items.add(item);
         }
-        mAdapter.rebuild();
+        items.sort((a, b) -> Long.compare(b.at, a.at));
+        return items;
+    }
+
+    /** "3 hours ago" -> about when, in ms; -1 when the text says no age it knows (another language). */
+    static long ago(@Nullable String time, long now) {
+        if (time == null) return -1;
+        String t = time.toLowerCase(Locale.ROOT);
+        if (t.contains("just now")) return now;
+        Matcher m = AGO.matcher(t);
+        if (!m.find()) return -1;
+        long n = Long.parseLong(m.group(1));
+        long unit;
+        switch (m.group(2)) {
+            case "second": unit = 1_000L; break;
+            case "minute": unit = 60_000L; break;
+            case "hour": unit = 3_600_000L; break;
+            case "day": unit = 86_400_000L; break;
+            case "week": unit = 7 * 86_400_000L; break;
+            case "month": unit = 30 * 86_400_000L; break;
+            default: unit = 365 * 86_400_000L; break;
+        }
+        return now - n * unit;
+    }
+
+    /**
+     * The inbox page with the uploads newer than its last row put in by time; with no page after it,
+     * the rest of them go at the end. Rows whose age can't be read keep the time of the row before.
+     */
+    private List<Item> withUploads(List<Item> page, boolean last) {
+        long now = System.currentTimeMillis();
+        List<Item> out = new ArrayList<>();
+        long at = now;
+        for (Item item : page) {
+            long when = ago(item.time, now);
+            if (when >= 0) at = when;
+            while (!mUploads.isEmpty() && mUploads.get(0).at >= at) out.add(mUploads.remove(0));
+            out.add(item);
+        }
+        if (last) {
+            out.addAll(mUploads);
+            mUploads.clear();
+        }
+        return out;
     }
 
     private void pickFilter(int filter) {
@@ -308,6 +366,13 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
         if (!WebSignInState.isSignedIn(this)) {
             mLoading = false;
             mSwipe.setRefreshing(false);
+            if (!NotifyHistory.all(this).isEmpty()) { // no inbox, but MeeTube's own upload alerts still show
+                mNext = null;
+                mItems.clear();
+                mItems.addAll(uploads());
+                mAdapter.rebuild();
+                return;
+            }
             showMessage(R.string.mobile_notifications_signin, R.string.mobile_web_signin_google,
                     () -> mWebSignIn.launch(new Intent(this, MobileWebSignInActivity.class)));
             return;
@@ -346,9 +411,13 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
         mLoading = false;
         mProgress.setVisibility(View.GONE);
         mSwipe.setRefreshing(false);
-        if (first) mItems.clear();
-        mItems.addAll(page);
+        if (first) {
+            mItems.clear();
+            mUploads.clear();
+            mUploads.addAll(uploads());
+        }
         mNext = page.isEmpty() ? null : next;
+        mItems.addAll(withUploads(page, mNext == null));
         mAdapter.rebuild();
     }
 
@@ -430,7 +499,40 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
         String lower = item.text.toLowerCase(Locale.ROOT);
         item.mention = lower.contains("mentioned you") || lower.contains("@you");
         item.comment = item.comment || item.mention || url.contains("lc=") || lower.contains("comment") || lower.contains("replied");
+        if (item.videoId == null && item.postChannelId == null) {
+            JSONObject browse = endpoint != null ? endpoint.optJSONObject("browseEndpoint") : null;
+            String[] post = post(url, browse != null ? browse.optString("params", null) : null);
+            if (post != null) {
+                item.postChannelId = post[0];
+                item.postId = post[1];
+            }
+        }
         return item;
+    }
+
+    private static final Pattern POST_URL = Pattern.compile("^/post/([\\w-]+)");
+    private static final Pattern COMMUNITY_URL = Pattern.compile("^/channel/(UC[\\w-]{22})/(?:community|posts)\\?lb=([\\w-]+)");
+    private static final Pattern CHANNEL_ID = Pattern.compile("UC[\\w-]{22}");
+
+    /**
+     * A channel's new post ({channel id, post id}) or null. YouTube links it as /post/ID, whose
+     * browse params (protobuf, base64) carry the channel id, or as the older /channel/UC../community?lb=ID.
+     */
+    @Nullable
+    static String[] post(@Nullable String url, @Nullable String params) {
+        if (url == null) return null;
+        Matcher community = COMMUNITY_URL.matcher(url);
+        if (community.find()) return new String[] {community.group(1), community.group(2)};
+        Matcher post = POST_URL.matcher(url);
+        if (!post.find() || params == null) return null;
+        try {
+            byte[] bytes = android.util.Base64.decode(java.net.URLDecoder.decode(params, "UTF-8"),
+                    android.util.Base64.URL_SAFE);
+            Matcher channel = CHANNEL_ID.matcher(new String(bytes, java.nio.charset.StandardCharsets.ISO_8859_1));
+            return channel.find() ? new String[] {channel.group(), post.group(1)} : null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     @Nullable
@@ -458,6 +560,12 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
 
     // ponytail: groups by the English age text ("3 hours ago"); in another language the list is
     // shown without the headers. Use sentTimeText's timestamp if YouTube ever sends one.
+    /** An upload's group by its own time (its age text is in the phone's language). */
+    private static int groupOf(long at) {
+        long age = System.currentTimeMillis() - at;
+        return age < 86_400_000L ? 0 : age < 7 * 86_400_000L ? 1 : 2;
+    }
+
     private static int group(@Nullable String time) {
         if (time == null) return -1;
         String t = time.toLowerCase(Locale.ROOT);
@@ -484,7 +592,7 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
             int last = -2;
             for (Item item : mItems) {
                 if (mFilter == COMMENTS && !item.comment || mFilter == MENTIONS && !item.mention) continue;
-                int group = mHistory ? -1 : group(item.time);
+                int group = mHistory ? -1 : item.at > 0 ? groupOf(item.at) : group(item.time);
                 if (group >= 0 && group != last) mRows.add(GROUPS[group]);
                 last = group;
                 mRows.add(item);
@@ -533,7 +641,7 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
             ((TextView) view.findViewById(R.id.notif_time)).setText(item.time);
             view.findViewById(R.id.notif_dot).setVisibility(item.unread ? View.VISIBLE : View.INVISIBLE);
             ImageView avatar = view.findViewById(R.id.notif_avatar);
-            avatar.setVisibility(mHistory ? View.GONE : View.VISIBLE);
+            avatar.setVisibility(mHistory || item.at > 0 ? View.GONE : View.VISIBLE);
             Glide.with(avatar).load(item.avatar).circleCrop().placeholder(R.drawable.bg_notification_avatar).into(avatar);
             ImageView thumb = view.findViewById(R.id.notif_thumb);
             thumb.setVisibility(item.thumb != null ? View.VISIBLE : View.GONE);
