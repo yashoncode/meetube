@@ -554,24 +554,37 @@ final class MusicApi {
     private static JSONObject signed(Context context, Request.Builder request) throws IOException {
         CookieStore store = signedIn(context) ? WebSession.getCookieStore() : null;
         if (store == null) {
-            return execute(request.build(), null);
+            return execute(request.build(), null, null);
         }
-        // Same lock as WebSession: sign-out cannot race a rotated cookie back in.
+        String cookies;
+        String auth;
+        // WebSession's lock for the read only. Held for the whole call, it put every signed MeeTune
+        // request in one line (Home waited behind its side rows and the play pings, seconds each).
         synchronized (store) {
-            String cookies = store.get(ORIGIN + "/");
-            String auth = WebSession.authorization(cookies, System.currentTimeMillis() / 1000, ORIGIN);
-            if (auth != null) {
-                request.header("Cookie", cookies).header("Authorization", auth)
-                        .header("X-Goog-AuthUser", String.valueOf(WebSession.getAuthUser()));
-            }
-            return execute(request.build(), auth != null ? store : null);
+            cookies = store.get(ORIGIN + "/");
+            auth = WebSession.authorization(cookies, System.currentTimeMillis() / 1000, ORIGIN);
         }
+        if (auth != null) {
+            request.header("Cookie", cookies).header("Authorization", auth)
+                    .header("X-Goog-AuthUser", String.valueOf(WebSession.getAuthUser()));
+        }
+        return execute(request.build(), auth != null ? store : null, auth != null ? sapisid(cookies) : null);
     }
 
-    private static JSONObject execute(Request request, @Nullable CookieStore store) throws IOException {
+    /**
+     * {@code store}: where the answer's rotated cookies go, only while the account that sent it is
+     * still the one signed in ({@code sentAs}, its SAPISID), so a sign-out during the call holds.
+     */
+    private static JSONObject execute(Request request, @Nullable CookieStore store, @Nullable String sentAs)
+            throws IOException {
         try (Response response = CLIENT.newCall(request).execute()) {
-            if (store != null) {
-                for (String cookie : response.headers("Set-Cookie")) store.put(ORIGIN + "/", cookie);
+            List<String> rotated = store != null ? response.headers("Set-Cookie") : java.util.Collections.emptyList();
+            if (!rotated.isEmpty() && sentAs != null) {
+                synchronized (store) {
+                    if (sentAs.equals(sapisid(store.get(ORIGIN + "/")))) {
+                        for (String cookie : rotated) store.put(ORIGIN + "/", cookie);
+                    }
+                }
             }
             if (!response.isSuccessful()) {
                 throw new HttpError(response.code());
@@ -583,6 +596,20 @@ final class MusicApi {
                 throw new IOException("Unreadable YouTube Music response");
             }
         }
+    }
+
+    /** The SAPISID value in a Cookie header: which account it signs as. */
+    @Nullable
+    static String sapisid(@Nullable String cookies) {
+        if (cookies == null) return null;
+        for (String pair : cookies.split(";")) {
+            String trimmed = pair.trim();
+            if (trimmed.startsWith("SAPISID=")) {
+                String value = trimmed.substring("SAPISID=".length());
+                return value.isEmpty() ? null : value;
+            }
+        }
+        return null;
     }
 
     // ----------------------------------------------------------------------------- parsing
