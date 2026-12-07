@@ -74,6 +74,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         int section;
         @Nullable
         View sections;
+        /** Liked music, signed in: the phone's own liked list, its section 1 (Account | On this phone). */
+        @Nullable
+        String likedPhone;
         List<MusicApi.Item> queue;
         android.os.Parcelable scroll;
         int generation;
@@ -547,6 +550,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
                 return;
             }
             page.rows = rows;
+            if (CarMusic.LIKED.equals(page.browseId) && MusicApi.signedIn(this) && page.likedPhone == null) {
+                page.likedPhone = CarMusic.phoneLiked(this, true); // songs liked signed out: a pill away (empty till one)
+            }
             MeeTuneAdapter.Row head = head(rows);
             if (head != null && head.item != null && !MusicApi.signedIn(this)) {
                 head.item.saved = MeeTuneLibrary.isSaved(this, page.browseId); // its Add is the phone's
@@ -684,6 +690,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             sections[i] = new MusicApi.Shelf();
             sections[i].title = getString(names[i]);
         }
+        // Signed in, the phone's liked list is the Liked page's On this phone pill, not a second card.
+        String phoneLiked = account ? CarMusic.phoneLiked(this, false) : null;
+        if (phoneLiked != null) phone.items.removeIf(item -> phoneLiked.equals(item.browseId));
         MusicApi.Item liked = null; // YouTube Music lists its own Liked Music now: no second one
         for (MusicApi.Shelf shelf : shelves) {
             for (MusicApi.Item item : shelf.items) if ("VLLM".equals(item.browseId)) liked = item;
@@ -732,7 +741,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             item.art = null;
             item.icon = R.drawable.ic_meetune_card_playlist;
         }
-        if ("VLLM".equals(id)) {
+        if ("VLLM".equals(id) || (id != null && id.equals(CarMusic.phoneLiked(this, false)))) { // or the phone's, signed out
             item.art = null;
             item.icon = R.drawable.ic_meetune_card_liked;
             item.subtitle = getString(R.string.meetune_liked_summary);
@@ -1147,6 +1156,17 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
      */
     private List<MeeTuneAdapter.Row> display(Page page) {
         List<MeeTuneAdapter.Row> rows = shown(page);
+        if (page.likedPhone != null) { // Liked music: the account's likes, or the ones kept on this phone
+            List<MeeTuneAdapter.Row> out = new ArrayList<>(rows);
+            out.add(head(rows) != null ? 1 : 0, MeeTuneAdapter.viewRow(sectionChips(page,
+                    java.util.Arrays.asList(getString(R.string.meetune_liked_account), getString(R.string.meetune_on_phone)),
+                    () -> {
+                        page.browseId = page.section == 1 ? page.likedPhone : CarMusic.LIKED;
+                        page.scroll = null;
+                        load(page, false);
+                    })));
+            return out;
+        }
         if (page.browseId == null || !page.browseId.startsWith("UC") || head(rows) == null) return rows;
         List<String> titles = new ArrayList<>();
         titles.add(getString(R.string.meetune_filter_all));
@@ -1158,7 +1178,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         String find = page.find.trim().toLowerCase(java.util.Locale.ROOT);
         List<MeeTuneAdapter.Row> out = new ArrayList<>();
         out.add(rows.get(0));
-        out.add(MeeTuneAdapter.viewRow(sectionChips(page, titles)));
+        out.add(MeeTuneAdapter.viewRow(sectionChips(page, titles, () -> mAdapter.setTail(display(page)))));
         int section = 0;
         MeeTuneAdapter.Row title = null; // shown once its section has something to show
         for (int i = 1; i < rows.size(); i++) {
@@ -1191,8 +1211,8 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         return out;
     }
 
-    /** The artist page's section chips, kept with the page so the pill stays where it was picked. */
-    private View sectionChips(Page page, List<String> titles) {
+    /** A page's section chips (an artist's, Liked music's), kept with the page so the pill stays where it was picked. */
+    private View sectionChips(Page page, List<String> titles, Runnable picked) {
         if (page.sections == null) {
             android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
             frame.setPadding(MeeTuneAdapter.dp(this, 14), MeeTuneAdapter.dp(this, 4), MeeTuneAdapter.dp(this, 14),
@@ -1202,11 +1222,23 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             chips.setGlassSource(null); // over the blurred cover, as the watch page's Up next chips
             chips.setChips(titles);
             chips.setSelected(page.section);
+            // A reload takes the row off screen for a moment: back on it, the pill runs on to the picked chip.
+            chips.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override
+                public void onViewAttachedToWindow(View v) {
+                    chips.setSelected(-1);
+                    chips.setSelected(page.section);
+                }
+
+                @Override
+                public void onViewDetachedFromWindow(View v) {
+                }
+            });
             chips.setOnPicked(index -> {
                 if (index == page.section || current() != page) return;
                 Haptics.click(chips);
                 page.section = index;
-                mAdapter.setTail(display(page));
+                picked.run();
             });
             frame.addView(chips, new android.widget.FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, MeeTuneAdapter.dp(this, 44)));

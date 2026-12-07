@@ -213,6 +213,7 @@ public final class MeeTunePlayerSkin {
         mArtist = mRoot.findViewById(R.id.meetune_player_artist);
         mLike = mRoot.findViewById(R.id.meetune_player_like);
         mSeek = mRoot.findViewById(R.id.meetune_player_seek);
+        ((GlowSeek) mSeek).setPictureThumb(true); // MeeTune's own seek bar picture, when one is picked
         mElapsed = mRoot.findViewById(R.id.meetune_player_elapsed);
         mRemaining = mRoot.findViewById(R.id.meetune_player_remaining);
         mPlay = mRoot.findViewById(R.id.meetune_player_play);
@@ -3405,7 +3406,7 @@ public final class MeeTunePlayerSkin {
     /** The heart is YouTube Music's like (MeeTube's video like never takes for a song). */
     private void like() {
         if (mVideo != null && mRoot.getContext() instanceof android.app.Activity) {
-            com.newtube.mobile.ui.meetune.MeeTune.toggleLike((android.app.Activity) mRoot.getContext(), mVideo.videoId, this::update);
+            com.newtube.mobile.ui.meetune.MeeTune.toggleLike((android.app.Activity) mRoot.getContext(), mVideo, this::update);
         }
     }
 
@@ -3763,6 +3764,61 @@ public final class MeeTunePlayerSkin {
             mHalo.setMaskFilter(new BlurMaskFilter(7 * mDensity, BlurMaskFilter.Blur.NORMAL));
         }
 
+        /** The song's bar only (not the volume): the picture picked in MeeTune's Settings, in place of the dot. */
+        private boolean mPictureOn;
+        @Nullable private android.graphics.drawable.Drawable mPicture;
+
+        public void setPictureThumb(boolean on) {
+            mPictureOn = on;
+            if (isAttachedToWindow()) {
+                dropPicture();
+                loadPicture();
+            }
+        }
+
+        private void loadPicture() {
+            mPicture = mPictureOn ? SeekThumb.load(getContext(), true) : null; // picked up again each time the player opens
+            if (mPicture != null) mPicture.setCallback(this);
+            invalidate();
+        }
+
+        private void dropPicture() {
+            if (mPicture == null) return;
+            mPicture.setCallback(null);
+            if (mPicture instanceof android.graphics.drawable.Animatable) {
+                ((android.graphics.drawable.Animatable) mPicture).stop();
+            }
+            mPicture = null;
+        }
+
+        @Override
+        protected void onWindowVisibilityChanged(int visibility) {
+            super.onWindowVisibilityChanged(visibility);
+            if (visibility != VISIBLE) return;
+            dropPicture(); // the player stays alive under the mini player: a picture picked meanwhile shows on return
+            loadPicture();
+        }
+
+        @Override
+        protected void onDetachedFromWindow() {
+            super.onDetachedFromWindow();
+            dropPicture();
+        }
+
+        @Override
+        protected boolean verifyDrawable(@androidx.annotation.NonNull android.graphics.drawable.Drawable who) {
+            return who == mPicture || super.verifyDrawable(who);
+        }
+
+        /** The picture centred on the played part's end, kept whole inside the bar; a bit bigger while held. */
+        private void drawPicture(Canvas canvas, float x, float cy) {
+            // ponytail: square, the size of Glacier's thumb; a wide picture is squeezed into it.
+            int half = Math.round(THUMB_DP * mDensity * (1f + 0.2f * mPop));
+            int cx = Math.round(Math.max(half, Math.min(getWidth() - half, x)));
+            mPicture.setBounds(cx - half, Math.round(cy) - half, cx + half, Math.round(cy) + half);
+            mPicture.draw(canvas);
+        }
+
         /** 0 at rest, 1 held: the played part swells and its glow grows under the finger, springing in. */
         private float mPop;
         @Nullable private android.animation.ValueAnimator mPopAnim;
@@ -3857,6 +3913,10 @@ public final class MeeTunePlayerSkin {
                 canvas.drawPath(mWave, mFill);
             }
             mFill.setStyle(Paint.Style.FILL);
+            if (mPicture != null) {
+                drawPicture(canvas, x, cy);
+                return;
+            }
             mFill.setColor(0xFFFFFFFF);
             canvas.drawCircle(x, cy, r, mFill);
             mFill.setColor(mWaveColor);
@@ -3897,6 +3957,10 @@ public final class MeeTunePlayerSkin {
                 float x = left + (getWidth() - left - getPaddingRight()) * (float) progress / range;
                 float cy = getHeight() / 2f;
                 canvas.drawRoundRect(left, cy - half, Math.max(x, left + 2 * half), cy + half, half, half, mFill);
+            }
+            if (mPicture != null && range > 0) {
+                int left = getPaddingLeft();
+                drawPicture(canvas, left + (getWidth() - left - getPaddingRight()) * (float) progress / range, getHeight() / 2f);
             }
         }
     }

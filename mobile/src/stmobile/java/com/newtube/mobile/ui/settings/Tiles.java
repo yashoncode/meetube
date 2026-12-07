@@ -102,7 +102,7 @@ public final class Tiles {
     static final int FX_SEEK_PILL = 42;
     static final int FX_SEEK_LINE = 43;
     static final int SEEK_DOT = 44;
-    static final int SEEK_PICTURE = 45;
+    public static final int SEEK_PICTURE = 45;
     static final int FX_HEATMAP = 46;
     // The You page's top: its corner light in the accent, or in shifting colours.
     static final int YOU_GLOW_ACCENT = 47;

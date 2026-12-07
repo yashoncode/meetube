@@ -784,6 +784,7 @@ final class MeeTuneSettings {
                 MeeTune.playerComments(mActivity), false,
                 v -> MeeTune.setPlayerComments(mActivity, !MeeTune.playerComments(mActivity))),
                 () -> MeeTune.playerComments(mActivity));
+        seekThumb(card);
         // The bottom row's buttons, a switch each; the picture lights the one it is.
         header(R.string.meetune_cust_player_buttons);
         card = card();
@@ -797,6 +798,34 @@ final class MeeTuneSettings {
                     v -> MeeTune.setPlayerButton(mActivity, name, !MeeTune.playerButton(mActivity, name))),
                     () -> MeeTune.playerButton(mActivity, name));
         }
+    }
+
+    /** MEETUNE(seek thumb): the song bar's dot, or a picture picked for MeeTune alone (MeeTube's keeps its own). */
+    private void seekThumb(LinearLayout card) {
+        java.util.function.BooleanSupplier on = () -> com.newtube.mobile.ui.playback.SeekThumb.type(mActivity, true)
+                == com.newtube.mobile.ui.playback.SeekThumb.PICTURE;
+        View row = row(card, 0, getString(R.string.mobile_settings_seek_thumb),
+                getString(R.string.mobile_settings_seek_thumb_picture_desc), on.getAsBoolean(), false,
+                v -> com.newtube.mobile.ui.playback.SeekThumb.setType(mActivity, on.getAsBoolean()
+                        ? com.newtube.mobile.ui.playback.SeekThumb.DOT : com.newtube.mobile.ui.playback.SeekThumb.PICTURE, true));
+        pictured(Tiles.SEEK_PICTURE, row, on);
+        // The picker is a screen of its own: back from it, picked or cancelled, the switch says what the bar has.
+        android.view.ViewTreeObserver.OnWindowFocusChangeListener back = focus -> {
+            if (!focus) return;
+            ((CompoundButton) row.findViewById(R.id.settings_row_switch)).setChecked(on.getAsBoolean());
+            ((Runnable) row.getTag(R.id.settings_row_icon)).run();
+        };
+        row.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(View v) {
+                v.getViewTreeObserver().addOnWindowFocusChangeListener(back);
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(View v) {
+                v.getViewTreeObserver().removeOnWindowFocusChangeListener(back);
+            }
+        });
     }
 
     /** MeeTune's name on Home: shown or not, its label, font and opacity; then the app's font. */

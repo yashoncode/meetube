@@ -637,8 +637,15 @@ public final class MeeTuneSongMenu {
                 .setUpdateListener(v -> glass.setAlpha(Math.min(1f, v.getAnimatedFraction() * 3f))).start();
     }
 
-    /** A song's thumbs up or down on YouTube Music: the account's likes, so signed in only. */
+    /** A song's thumbs up or down on YouTube Music; signed out a like goes in the phone's Liked music. */
     private static void rate(Activity a, MusicApi.Item item, String action, int done) {
+        if (!MusicApi.signedIn(a) && "like".equals(action)) {
+            MeeTune.run(a, () -> {
+                CarMusic.like(a, item.videoId, item.title, item.artist != null ? item.artist : MeeTune.artist(item.subtitle), item.art, true);
+                return true;
+            }, (ok, error) -> MobileSnackbar.show(a, ok != null ? done : R.string.meetune_rate_failed));
+            return;
+        }
         if (!MusicApi.signedIn(a)) {
             MobileSnackbar.show(a, R.string.meetune_rate_sign_in);
             return;

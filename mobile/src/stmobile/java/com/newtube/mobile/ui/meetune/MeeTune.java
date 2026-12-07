@@ -1202,13 +1202,13 @@ public final class MeeTune {
     /** Not a browse id: the music player's Equalizer row, MeeTune's Equalizer page on return. */
     static final String EQUALIZER = "meetune:equalizer";
 
-    /** Songs liked from the music player this run (YouTube Music's like, not MeeTube's video like). */
+    /** Songs liked from the music player this run (YouTube Music's like, or signed out the phone's Liked music). */
     private static final java.util.Set<String> LIKED = new java.util.HashSet<>();
 
-    /** The song just opened: whether this account already likes it on YouTube Music. */
+    /** The song just opened: whether the account likes it on YouTube Music, signed out the phone's Liked music. */
     public static void checkLike(Activity a, @Nullable String videoId, Runnable changed) {
-        if (videoId == null || !MusicApi.signedIn(a)) return;
-        run(a, () -> MusicApi.liked(a, videoId), (liked, error) -> {
+        if (videoId == null) return;
+        run(a, () -> CarMusic.liked(a, videoId), (liked, error) -> {
             if (liked == null) return;
             if (liked) LIKED.add(videoId); else LIKED.remove(videoId);
             changed.run();
@@ -1219,17 +1219,24 @@ public final class MeeTune {
         return videoId != null && LIKED.contains(videoId);
     }
 
-    /** The music player's heart: likes the song on YouTube Music, or takes the like back. */
-    public static void toggleLike(Activity a, @Nullable String videoId, Runnable changed) {
-        if (videoId == null) return;
-        if (!MusicApi.signedIn(a)) {
-            com.newtube.mobile.ui.common.MobileSnackbar.show(a, R.string.meetune_rate_sign_in);
-            return;
-        }
+    public static void toggleLike(Activity a, @Nullable Video video, Runnable changed) {
+        if (video != null) toggleLike(a, item(video), changed);
+    }
+
+    /**
+     * The music player's heart: likes the song, or takes the like back. Signed in on YouTube Music;
+     * signed out in the phone's Liked music playlist (the car's same one).
+     */
+    static void toggleLike(Activity a, @Nullable MusicApi.Item song, Runnable changed) {
+        if (song == null || song.videoId == null) return;
+        String videoId = song.videoId;
         boolean like = !LIKED.contains(videoId);
         if (like) LIKED.add(videoId); else LIKED.remove(videoId);
         changed.run();
-        run(a, () -> MusicApi.rate(a, videoId, like ? "like" : "removelike"), (ok, error) -> {
+        run(a, () -> {
+            CarMusic.like(a, videoId, song.title, song.artist != null ? song.artist : artist(song.subtitle), song.art, like);
+            return true;
+        }, (ok, error) -> {
             if (ok == null) { // back as it was
                 if (like) LIKED.remove(videoId); else LIKED.add(videoId);
                 changed.run();
