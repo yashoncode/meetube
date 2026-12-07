@@ -40,6 +40,14 @@ import java.util.concurrent.Executors;
  */
 public final class MeeTune {
     private static final ExecutorService WORKER = Executors.newFixedThreadPool(3);
+    /**
+     * Home's side rows (Find your mood, Because you played) on their own threads: queued on WORKER
+     * behind the Home load that waits for them, two of them only started once others gave up, and
+     * Home took up to half a minute to show.
+     */
+    private static final ExecutorService HOME_EXTRAS = Executors.newCachedThreadPool();
+    /** How long, from the start of a Home load, its side rows may hold it back; late ones are left out. */
+    private static final long HOME_EXTRAS_WAIT_MS = 4_000;
     /** Songs MeeTune handed the player as its radio's next: music, even with no playlist in common. */
     private static final java.util.Set<String> RADIO_NEXT = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
 
@@ -402,13 +410,14 @@ public final class MeeTune {
 
     /** YouTube Music's Home, then a "Find Your Mood" row from its moods page, both asked at once. */
     private static List<MusicApi.Shelf> home(Context context, MusicApi.HomePage[] first) throws Exception {
+        long deadline = System.currentTimeMillis() + HOME_EXTRAS_WAIT_MS;
         java.util.concurrent.Future<List<MusicApi.Shelf>> moods =
-                WORKER.submit(() -> MusicApi.browse(context, "FEmusic_moods_and_genres", null));
+                HOME_EXTRAS.submit(() -> MusicApi.browse(context, "FEmusic_moods_and_genres", null));
         List<java.util.concurrent.Future<MusicApi.Shelf>> because = becauseYouPlayed(context);
         first[0] = MusicApi.home(context, null, null);
         List<MusicApi.Shelf> shelves = first[0].shelves;
         try {
-            for (MusicApi.Shelf shelf : moods.get(8, java.util.concurrent.TimeUnit.SECONDS)) {
+            for (MusicApi.Shelf shelf : moods.get(left(deadline), java.util.concurrent.TimeUnit.MILLISECONDS)) {
                 if (shelf.allMoods()) {
                     shelf.title = context.getString(R.string.meetune_mood);
                     shelf.moreBrowseId = "FEmusic_moods_and_genres";
@@ -418,20 +427,24 @@ public final class MeeTune {
                 }
             }
         } catch (Exception ignored) {
-            // Home stands without its moods row.
+            moods.cancel(true); // Home stands without its moods row.
         }
         shuffle(shelves);
         // Under YouTube Music's own rows, over Find Your Mood.
         int at = !shelves.isEmpty() && shelves.get(shelves.size() - 1).allMoods() ? shelves.size() - 1 : shelves.size();
         for (java.util.concurrent.Future<MusicApi.Shelf> row : because) {
             try {
-                MusicApi.Shelf shelf = row.get(8, java.util.concurrent.TimeUnit.SECONDS);
+                MusicApi.Shelf shelf = row.get(left(deadline), java.util.concurrent.TimeUnit.MILLISECONDS);
                 if (shelf != null) shelves.add(at++, shelf);
             } catch (Exception ignored) {
-                // Home stands without that row.
+                row.cancel(true); // Home stands without that row.
             }
         }
         return shelves;
+    }
+
+    private static long left(long deadline) {
+        return Math.max(0, deadline - System.currentTimeMillis());
     }
 
     /**
@@ -450,7 +463,7 @@ public final class MeeTune {
             MusicApi.Item seed = played.get(i);
             if (seed.title == null || MeeTuneLocal.is(seed.videoId)) continue;
             if (!artists.add(seed.artist != null ? seed.artist.toLowerCase(java.util.Locale.ROOT) : seed.videoId)) continue;
-            rows.add(WORKER.submit(() -> {
+            rows.add(HOME_EXTRAS.submit(() -> {
                 MusicApi.Shelf shelf = new MusicApi.Shelf();
                 shelf.strapline = context.getString(R.string.meetune_because_played);
                 shelf.title = songName(seed.title);
