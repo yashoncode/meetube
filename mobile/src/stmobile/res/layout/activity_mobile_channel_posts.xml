@@ -31,6 +31,7 @@
 
     <!-- The top bar: frosted over the posts, thinning out over its lower part (lighter near the cards). -->
     <com.newtube.mobile.ui.common.GlassView
+        app:glassTopBar="true"
         android:id="@+id/mobile_posts_bar"
         android:layout_width="match_parent"
         android:layout_height="96dp"

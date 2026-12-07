@@ -53,6 +53,7 @@
         app:glassTint="@color/meetube_glass_tint" />
 
     <com.newtube.mobile.ui.common.GlassView
+        app:glassTopBar="true"
         android:id="@+id/settings_search_glass"
         android:layout_width="match_parent"
         android:layout_height="52dp"
