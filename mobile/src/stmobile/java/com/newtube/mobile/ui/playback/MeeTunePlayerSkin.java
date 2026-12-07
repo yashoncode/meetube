@@ -218,6 +218,7 @@ public final class MeeTunePlayerSkin {
         mControlsColumn = mRoot.findViewById(R.id.meetune_player_controls);
         mTitleRow = mRoot.findViewById(R.id.meetune_player_title_row);
         mLineRow = mRoot.findViewById(R.id.meetune_player_line_row);
+        mLineRipple = mLineRow.getBackground();
         mLine = mRoot.findViewById(R.id.meetune_player_line);
         mLyricsScroll = mRoot.findViewById(R.id.meetune_player_lyrics_scroll);
         mLyricLines = mRoot.findViewById(R.id.meetune_player_lyrics_lines);
@@ -917,6 +918,7 @@ public final class MeeTunePlayerSkin {
         mCanvasVideo.setResizeMode(tall ? androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                 : androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT);
         videoAtFoot(!tall);
+        mArtGlide = true;
         fitArt();
     }
 
@@ -932,6 +934,7 @@ public final class MeeTunePlayerSkin {
             videoAtFoot(false);
             mArt.setImageAlpha(255);
         }
+        mArtGlide = true;
         fitArt();
     }
 
@@ -1403,12 +1406,45 @@ public final class MeeTunePlayerSkin {
                 top = foot - height;
             }
         }
-        if (params.height != height || params.topMargin != top) {
-            params.height = height;
-            params.topMargin = top;
-            mArt.setLayoutParams(params);
+        boolean glide = mArtGlide;
+        mArtGlide = false;
+        if (mArtFit != null) {
+            if (mArtFitTo[0] == height && mArtFitTo[1] == top) return; // already on its way there
+            mArtFit.cancel();
+            mArtFit = null;
         }
+        if (params.height == height && params.topMargin == top) return;
+        if (glide && mArt.isShown() && mArt.getHeight() > 0 && mMode == NORMAL) {
+            // A canvas found its shape (a 9:16 one fills the player): the cover grows there, the clip riding on it.
+            int fromHeight = params.height > 0 ? params.height : mArt.getHeight(), fromTop = params.topMargin;
+            mArtFitTo[0] = height;
+            mArtFitTo[1] = top;
+            mArtFit = android.animation.ValueAnimator.ofFloat(0f, 1f).setDuration(400);
+            mArtFit.setInterpolator(com.newtube.mobile.ui.common.Motion.EMPHASIZED);
+            mArtFit.addUpdateListener(a -> {
+                float f = (float) a.getAnimatedValue();
+                params.height = Math.round(fromHeight + (mArtFitTo[0] - fromHeight) * f);
+                params.topMargin = Math.round(fromTop + (mArtFitTo[1] - fromTop) * f);
+                mArt.setLayoutParams(params);
+            });
+            mArtFit.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(android.animation.Animator animation) {
+                    if (mArtFit == animation) mArtFit = null;
+                }
+            });
+            mArtFit.start();
+            return;
+        }
+        params.height = height;
+        params.topMargin = top;
+        mArt.setLayoutParams(params);
     }
+
+    /** The next fitArt animates (the canvas changed shape); a running one, and where it goes. */
+    private boolean mArtGlide;
+    @Nullable private android.animation.ValueAnimator mArtFit;
+    private final int[] mArtFitTo = new int[2];
 
     // ----------------------------------------------------------------------------- landscape
 
@@ -1832,6 +1868,7 @@ public final class MeeTunePlayerSkin {
     }
 
     private boolean mPlainHint;
+    @Nullable private android.graphics.drawable.Drawable mLineRipple;
     @Nullable private String mPlainHintFor;
 
     /** Lyrics, but none timed: no line to sing over the bar, so its room says they are there (once a song). */
@@ -2076,7 +2113,11 @@ public final class MeeTunePlayerSkin {
         View chevron = ((ViewGroup) mLineRow).getChildAt(1);
         float shift = 10 * mRoot.getResources().getDisplayMetrics().density;
         boolean lit = mLine.getAlpha() > 0f && mLine.length() > 0;
-        mLineRow.setClickable(!(words.length() == 0));
+        boolean tappable = words.length() != 0;
+        mLineRow.setClickable(tappable);
+        // Not tappable, it takes the page's pressed state: its splash lit up as a grey box under the
+        // Lyrics available pill at the start of every swipe down.
+        mLineRow.setBackground(tappable ? mLineRipple : null);
         if (lit && android.text.TextUtils.equals(words, mLine.getText())) return;
         mLine.animate().cancel();
         chevron.animate().alpha((words.length() == 0) ? 0f : 1f).setDuration(200).start();
