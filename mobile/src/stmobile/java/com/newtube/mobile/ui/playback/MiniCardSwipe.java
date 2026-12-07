@@ -78,6 +78,9 @@ public final class MiniCardSwipe implements View.OnTouchListener {
     private boolean mIgnoring;
     /** MEETUBE(issue #233): transform while pinching, then commit a single layout. */
     private final ScaleGestureDetector mPinch;
+    /** The card's own corner radius and rim while a pinch scales it, -1 otherwise. */
+    private float mBaseRadius = -1f;
+    private int mBaseStroke;
     private boolean mResizing;
     private ViewTreeObserver.OnPreDrawListener mResizeCommit;
     private final View[] mButtons;
@@ -190,6 +193,10 @@ public final class MiniCardSwipe implements View.OnTouchListener {
                 mCard.setPivotX(x + mCard.getWidth() / 2f < parent.getWidth() / 2f ? 0f : mCard.getWidth());
                 mCard.setPivotY(y + mCard.getHeight() / 2f < parent.getHeight() / 2f ? 0f : mCard.getHeight());
                 mCard.setAlpha(1f);
+                if (mCard instanceof com.google.android.material.card.MaterialCardView) {
+                    mBaseRadius = ((com.google.android.material.card.MaterialCardView) mCard).getRadius();
+                    mBaseStroke = ((com.google.android.material.card.MaterialCardView) mCard).getStrokeWidth();
+                }
                 return true;
             }
 
@@ -222,6 +229,17 @@ public final class MiniCardSwipe implements View.OnTouchListener {
     private void scaleCard(float scale) {
         mCard.setScaleX(scale);
         mCard.setScaleY(scale);
+        // The corners and the rim scale with the card: drawn at 1/scale they look the same size
+        // throughout, not growing under the fingers and snapping back on release.
+        if (mBaseRadius >= 0f && mCard instanceof com.google.android.material.card.MaterialCardView) {
+            com.google.android.material.card.MaterialCardView card = (com.google.android.material.card.MaterialCardView) mCard;
+            card.setRadius(mBaseRadius / scale);
+            if (mBaseStroke > 0) card.setStrokeWidth(Math.max(1, Math.round(mBaseStroke / scale)));
+            if (scale == 1f) {
+                card.setStrokeWidth(mBaseStroke);
+                mBaseRadius = -1f;
+            }
+        }
         for (View button : mButtons) {
             if (button != null) {
                 button.setScaleX(1f / scale);

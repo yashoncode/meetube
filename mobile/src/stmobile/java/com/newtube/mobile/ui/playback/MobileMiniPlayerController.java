@@ -67,6 +67,7 @@ public final class MobileMiniPlayerController {
     private boolean mTextureHasFrame;
     /** NEWTUBE(motion): pre-drawn for a minimize; the buttons fade in once the host is in front. */
     private boolean mButtonsFadePending;
+    private boolean mPopPending;
     private final MiniPlayerBridge.CardFold mCardFold = this::foldForPlayer;
 
     /**
@@ -270,6 +271,10 @@ public final class MobileMiniPlayerController {
         Utils.removeCallbacks(mTick);
         Utils.postDelayed(mTick, TICK_MS);
 
+        if (mPopPending && !animateFromPlayer) {
+            mPopPending = false;
+            MiniPlayerBridge.popIn(mBar);
+        }
         if (mButtonsFadePending && !animateFromPlayer) {
             mButtonsFadePending = false;
             fadeInControls();
@@ -300,6 +305,10 @@ public final class MobileMiniPlayerController {
         // is in front (its onResume sync) rather than appearing with the card in one frame.
         setControlsAlpha(0f);
         mButtonsFadePending = true;
+        mPopPending = MiniPlayerBridge.takePopEntry(); // back from a short: it pops in once in front
+        if (mPopPending) {
+            MiniPlayerBridge.hideForPop(mBar);
+        }
 
         // A pair of frame callbacks only proves that time passed; it does not prove this paused
         // window submitted a buffer. Gate the reorder on an actual draw containing the card, then
@@ -430,6 +439,12 @@ public final class MobileMiniPlayerController {
 
                 @Override
                 public void onSurfaceTextureUpdated(SurfaceTexture texture) {
+                    if (MiniPlayerBridge.freezeHeld(() -> {
+                        MiniPlayerBridge.fitToVideo(mFrame);
+                        onSurfaceTextureUpdated(texture);
+                    })) {
+                        return; // a short's leftover frame, not the docked video's
+                    }
                     mTextureHasFrame = true;
                     hideFreezeWhenReady();
                 }

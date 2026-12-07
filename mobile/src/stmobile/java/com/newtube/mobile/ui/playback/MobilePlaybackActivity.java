@@ -2800,7 +2800,19 @@ public class MobilePlaybackActivity extends MobileActivity
         Rect miniBounds = fromMini ? MiniPlayerBridge.takeMiniBounds() : null;
         if (fromMini) {
             Bitmap handoff = MiniPlayerBridge.takeHandoffStill();
-            if (handoff != null) {
+            if (mMiniBeforeShorts != null) {
+                // A short borrows the docked video's session: the card's frame, and the frames the
+                // old stream still sends, are that video's. The short's thumbnail (or black) covers
+                // them until the short's own first frame.
+                boolean thumb = mVideoStill != null && mVideoStill.getVisibility() == View.VISIBLE
+                        && mVideoStill.getAlpha() > 0.99f;
+                if (!thumb) {
+                    showHandoffStill(Bitmap.createBitmap(new int[] {0xFF000000}, 1, 1, Bitmap.Config.ARGB_8888));
+                }
+                mStillAwaitFrame = true;
+                armStillForReady();
+                NetPath.log("mini short-over-mini thumb=" + thumb);
+            } else if (handoff != null) {
                 showHandoffStill(handoff);
             } else {
                 mStillAwaitFrame = true; // minimize-time capture is showing; lift on first frame
@@ -2907,6 +2919,7 @@ public class MobilePlaybackActivity extends MobileActivity
     @Override
     protected void onStop() {
         super.onStop();
+        getWindow().getDecorView().setAlpha(1f); // hidden for the short-to-card handoff; behind the host now
 
         mIsStopped = true;
         MobileSheets.setPlayerShown(false, false); // onResume's bars pass sets it again
@@ -3299,7 +3312,19 @@ public class MobilePlaybackActivity extends MobileActivity
             // MEETUBE(issue #107): a short slides down off the screen as a window animation - the
             // system composes it, so the tab opening beneath (sShortsClosed) can't drop its frames.
             com.newtube.mobile.ui.browse.MobileBrowseActivity.sShortsClosed = true;
-            if (restoreMiniAfterShorts()) {
+            if (mMiniBeforeShorts != null && mPresenter != null && mPlayer != null) {
+                if (!mShortsSlidingOut) {
+                    mShortsSlidingOut = true;
+                    // The tab opens beneath first, then the short gives way straight to the card:
+                    // no watch page between them (the player window is hidden until it is behind).
+                    com.newtube.mobile.ui.browse.MobileBrowseActivity.shortsClosing(() -> {
+                        mShortsSlidingOut = false;
+                        if (!isFinishing() && !isDestroyed()) {
+                            getWindow().getDecorView().setAlpha(0f);
+                            restoreMiniAfterShorts();
+                        }
+                    });
+                }
                 return;
             }
             if (mShortsSlidingOut) {
@@ -3345,6 +3370,18 @@ public class MobilePlaybackActivity extends MobileActivity
         mShortPausedByLeave = false;
         loadPaused(video, position, mMiniQueue, mMiniQueueShuffled);
         NetPath.log("mini shorts-restore video=" + video.videoId + " pos-ms=" + position);
+        com.bumptech.glide.request.FutureTarget<Bitmap> thumb = mMiniThumbBeforeShorts;
+        mMiniThumbBeforeShorts = null;
+        mRestoreStill = null;
+        if (thumb != null && thumb.isDone()) {
+            try {
+                mRestoreStill = thumb.get();
+            } catch (Exception ignored) { // no thumbnail: a black card until the first frame
+            }
+        }
+        mRestoreStillPending = true;
+        MiniPlayerBridge.setPopEntry(true);
+        MiniPlayerBridge.holdFreeze();
         if (host != null) {
             MiniPlayerBridge.registerMiniHost(host);
         }
@@ -7212,6 +7249,7 @@ public class MobilePlaybackActivity extends MobileActivity
             }
             maybeLiftStillAtFrame();
             onVideoShapeKnown();
+            MiniPlayerBridge.releaseFreeze(); // back from a short: the card may show the video now
         }
     };
 
@@ -8571,6 +8609,13 @@ public class MobilePlaybackActivity extends MobileActivity
             child.setLayoutParams(lp);
         }
     }
+
+    /** The docked video's thumbnail, loading while a short borrows the mini session. */
+    @Nullable
+    private com.bumptech.glide.request.FutureTarget<Bitmap> mMiniThumbBeforeShorts;
+    @Nullable
+    private Bitmap mRestoreStill;
+    private boolean mRestoreStillPending;
 
     /** MEETUBE(shorts nav): the pill under the short, null while no Browse is open to copy its tabs. */
     @Nullable
@@ -9999,7 +10044,14 @@ public class MobilePlaybackActivity extends MobileActivity
         // can feed only one GL consumer at a time). The codec keeps decoding into the briefly
         // consumer-less texture - audio and playback never hiccup - and the card picks the live
         // stream up without any surface change on the player.
-        if (mVideoTexture != null && mVideoTexture.isAvailable()) {
+        if (mRestoreStillPending) {
+            // Back from a short: the texture still holds the short; the card waits on the video's
+            // thumbnail instead (or black) until the restored video's first frame.
+            mRestoreStillPending = false;
+            MiniPlayerBridge.setMiniEntryStill(mRestoreStill != null ? mRestoreStill
+                    : Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888));
+            mRestoreStill = null;
+        } else if (mVideoTexture != null && mVideoTexture.isAvailable()) {
             // A completed dismiss only needs a mini-card-sized bridge frame. Reading the entire
             // video TextureView back to a Bitmap on ACTION_UP forces a much larger GPU->CPU copy
             // on the UI thread and was the remaining hitch at the end of the gesture. Channel
@@ -14673,6 +14725,11 @@ public class MobilePlaybackActivity extends MobileActivity
                 mMiniBeforeShorts = previous;
                 mMiniHostBeforeShorts = MiniPlayerBridge.getMiniHost();
                 mMiniBeforeShortsPosition = Math.max(0, getPositionMs());
+                // The card shows this while the video loads again after the short (the session's
+                // own last frame is the short's by then).
+                String thumb = previous.getCardImageUrl();
+                mMiniThumbBeforeShorts = thumb == null ? null : Glide.with(getApplicationContext()).asBitmap()
+                        .load(thumb).submit(MiniSize.width(this), MiniSize.height(this));
             }
         } else if (item != null) {
             mMiniBeforeShorts = null;
