@@ -483,6 +483,8 @@ final class ButtonsPreview extends View {
                 R.string.mobile_player_subtitles, "mobile_player_subtitles");
         button(canvas, R.drawable.ic_mobile_cast, right - 2 * step, y, 24, 20, "mobile_player_cast",
                 R.string.mobile_cast_button, "mobile_player_cast");
+        button(canvas, R.drawable.ic_meetune_mark, right - 3 * step, y, 24, 20, "mobile_player_meetune",
+                R.string.mobile_player_open_meetune, "mobile_player_meetune"); // songs only (#417)
     }
 
     private void center(Canvas canvas, float w, float y) {

@@ -212,6 +212,20 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
+                    <!-- MEETUBE(issue #417): a song YouTube Music has goes on in MeeTune from where it
+                         is (continueInMeeTune); shown only for those (updateMusicPill). -->
+                    <com.newtube.mobile.ui.playback.PlayerButton
+                        android:id="@+id/mobile_player_meetune"
+                        android:layout_width="@dimen/mobile_player_icon_button"
+                        android:layout_height="@dimen/mobile_player_icon_button"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/mobile_player_open_meetune"
+                        android:padding="13dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_meetune_mark"
+                        android:tint="@color/mobile_player_on_video"
+                        android:visibility="gone" />
+
                     <!-- Cast picker (casting wave): lists DIAL-discovered TVs + paired screens.
                          Route B only for now; see com.newtube.mobile.casting. -->
                     <com.newtube.mobile.ui.playback.PlayerButton
