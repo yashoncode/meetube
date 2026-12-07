@@ -220,6 +220,42 @@ public final class MiniPlayerBridge {
         sHandoffStill = null;
         sMiniEntryStill = null;
         sMiniBounds = null;
+        sHoldFreeze = false;
+        sFreezeLift = null;
+    }
+
+    private static boolean sHoldFreeze;
+    @Nullable
+    private static Runnable sFreezeLift;
+
+    /**
+     * Back from a short: the session texture still gets the short's last frames, so the card keeps
+     * its still until the restored video's own first frame ({@link #releaseFreeze}).
+     */
+    static void holdFreeze() {
+        sHoldFreeze = true;
+        sFreezeLift = null;
+    }
+
+    /** A card's texture got a frame: true (and {@code lift} kept for later) while it must not show yet. */
+    public static boolean freezeHeld(Runnable lift) {
+        if (sHoldFreeze) {
+            sFreezeLift = lift;
+        }
+        return sHoldFreeze;
+    }
+
+    /** The restored video rendered its first frame. */
+    static void releaseFreeze() {
+        if (!sHoldFreeze) {
+            return;
+        }
+        sHoldFreeze = false;
+        Runnable lift = sFreezeLift;
+        sFreezeLift = null;
+        if (lift != null) {
+            lift.run();
+        }
     }
 
     /**
@@ -240,6 +276,36 @@ public final class MiniPlayerBridge {
     /** Initial full-size frame shown while a newly-created mini TextureView adopts the session. */
     static void setMiniEntryStill(@Nullable Bitmap frame) {
         sMiniEntryStill = frame;
+    }
+
+    private static boolean sPopEntry;
+
+    /** The card pops in (it comes back from a short, not down from the watch page). */
+    static void setPopEntry(boolean pop) {
+        sPopEntry = pop;
+    }
+
+    /** Hides the card until {@link #popIn} (the host is not in front yet). */
+    public static void hideForPop(android.view.View card) {
+        card.setAlpha(0f);
+    }
+
+    /** The card springs up from a little smaller, in its own place, while the video loads. */
+    public static void popIn(android.view.View card) {
+        card.setPivotX(card.getWidth() / 2f);
+        card.setPivotY(card.getHeight() / 2f);
+        card.setAlpha(0f);
+        card.setScaleX(0.8f);
+        card.setScaleY(0.8f);
+        card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(320)
+                .setInterpolator(new android.view.animation.OvershootInterpolator(1.6f)).start();
+    }
+
+    /** Consume the pop request (single use by the destination screen). */
+    public static boolean takePopEntry() {
+        boolean pop = sPopEntry;
+        sPopEntry = false;
+        return pop;
     }
 
     /** Consume the initial mini frame (single use by the destination screen). */
@@ -305,7 +371,9 @@ public final class MiniPlayerBridge {
             return;
         }
         VideoSize size = player.getVideoSize();
-        if (size.width > 0 && size.height > 0) {
+        if (sHoldFreeze) { // the size is still the short's; the thumbnail is 16:9
+            ((AspectRatioFrameLayout) frame).setAspectRatio(16f / 9f);
+        } else if (size.width > 0 && size.height > 0) {
             ((AspectRatioFrameLayout) frame).setAspectRatio(
                     size.width * size.pixelWidthHeightRatio / size.height);
         }

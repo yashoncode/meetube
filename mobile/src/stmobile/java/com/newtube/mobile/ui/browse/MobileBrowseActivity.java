@@ -354,6 +354,7 @@ public class MobileBrowseActivity extends MobileActivity
     private static final long MINI_FOLD_WAIT_MS = 50;
     /** NEWTUBE(motion): the card was pre-drawn for a minimize; its buttons fade in once it is ours. */
     private boolean mMiniButtonsFadePending;
+    private boolean mMiniPopPending;
     private com.newtube.mobile.ui.playback.MiniControls mMiniControls;
     private final MiniPlayerBridge.CardFold mMiniCardFold = onFolded -> {
         foldMiniCard();
@@ -1126,6 +1127,10 @@ public class MobileBrowseActivity extends MobileActivity
         // this screen is in front (onResume) rather than appearing with the card in one frame.
         setMiniButtonsAlpha(0f);
         mMiniButtonsFadePending = true;
+        mMiniPopPending = MiniPlayerBridge.takePopEntry(); // back from a short: it pops in once in front
+        if (mMiniPopPending) {
+            MiniPlayerBridge.hideForPop(mMiniPlayerBar);
+        }
 
         // A pair of frame callbacks only proves that time passed; it does not prove this paused
         // window submitted a buffer. Gate the reorder on an actual draw containing the card, then
@@ -1225,6 +1230,12 @@ public class MobileBrowseActivity extends MobileActivity
 
                 @Override
                 public void onSurfaceTextureUpdated(SurfaceTexture texture) {
+                    if (MiniPlayerBridge.freezeHeld(() -> {
+                        MiniPlayerBridge.fitToVideo(mMiniPlayerFrame);
+                        onSurfaceTextureUpdated(texture);
+                    })) {
+                        return; // a short's leftover frame, not the docked video's
+                    }
                     // First live frame in the card: lift the freeze frame.
                     if (mMiniFreeze != null && mMiniFreeze.getVisibility() == View.VISIBLE) {
                         if (BuildConfig.DEBUG) {
@@ -4619,6 +4630,12 @@ public class MobileBrowseActivity extends MobileActivity
         MiniPlayerBridge.registerMiniHost(this);
         MiniPlayerBridge.clearPendingCardFold(mMiniCardFold);
         syncMiniPlayer();
+        if (mMiniPopPending) {
+            mMiniPopPending = false;
+            if (mMiniPlayerBar.getVisibility() == View.VISIBLE) {
+                MiniPlayerBridge.popIn(mMiniPlayerBar);
+            }
+        }
         if (mMiniButtonsFadePending) {
             mMiniButtonsFadePending = false;
             if (mMiniPlayerBar.getVisibility() == View.VISIBLE) {
