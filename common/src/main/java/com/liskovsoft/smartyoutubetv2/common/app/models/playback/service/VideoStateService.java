@@ -158,6 +158,31 @@ public class VideoStateService implements ProfileChangeListener {
             this.positionMs = positionMs;
             this.durationMs = durationMs;
             this.speed = speed;
+            // MEETUBE(history): a video opened without its card's time (a link, the Music pill, a song)
+            // showed none in History; it is the length watched here.
+            if (video != null && !video.isLive && !video.isShorts && !video.belongsToShorts() && durationMs > 0 && (video.badge == null || video.badge.isEmpty())) {
+                long s = durationMs / 1000;
+                video.badge = s >= 3600 ? String.format(java.util.Locale.US, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
+                        : String.format(java.util.Locale.US, "%d:%02d", s / 60, s % 60);
+            }
+        }
+
+        /**
+         * MEETUBE(history): the video as History lists it. A short the Shorts tab played is still that
+         * tab's card (a 9:16 tile, outsized in History's rows); History's is a plain card labelled
+         * Shorts that opens as one.
+         */
+        public Video forHistory() {
+            if (!video.belongsToShorts()) {
+                return video;
+            }
+            Video card = video.copy();
+            card.setGroup(null);
+            card.isShorts = true;
+            card.author = video.author;
+            card.badge = video.badge;
+            card.isMusic = video.isMusic;
+            return card;
         }
 
         public static State from(String spec) {
@@ -181,6 +206,8 @@ public class VideoStateService implements ProfileChangeListener {
             }
 
             video.percentWatched = (positionMs * 100f) / lengthMs;
+            video.isShorts |= Helpers.parseBoolean(split, 4); // MEETUBE(history): a short stays one after a restart
+            video.isMusic |= Helpers.parseBoolean(split, 5); // and music music, for History's Music chip
 
             return new State(video, positionMs, lengthMs, speed);
         }
@@ -188,7 +215,7 @@ public class VideoStateService implements ProfileChangeListener {
         @NonNull
         @Override
         public String toString() {
-            return Helpers.merge(DELIM, video, positionMs, durationMs, speed);
+            return Helpers.merge(DELIM, video, positionMs, durationMs, speed, video.isShorts || video.belongsToShorts(), video.isMusic);
         }
 
         @Override

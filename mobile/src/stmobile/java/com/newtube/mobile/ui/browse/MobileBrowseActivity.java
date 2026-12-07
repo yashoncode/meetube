@@ -1492,8 +1492,10 @@ public class MobileBrowseActivity extends MobileActivity
                 0, androidx.recyclerview.widget.ItemTouchHelper.START | androidx.recyclerview.widget.ItemTouchHelper.END) {
             @Override
             public int getSwipeDirs(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder holder) {
-                return mCurrentSectionId == MediaGroup.TYPE_HISTORY && holder.getBindingAdapter() == mAdapter
-                        ? super.getSwipeDirs(recyclerView, holder) : 0;
+                int at = holder.getBindingAdapterPosition();
+                boolean shelf = at >= 0 && at < mAdapter.getItemCount() && mAdapter.getCurrentList().get(at).shortsShelf != null;
+                return mCurrentSectionId == MediaGroup.TYPE_HISTORY && holder.getBindingAdapter() == mAdapter && !shelf
+                        ? super.getSwipeDirs(recyclerView, holder) : 0; // a row of Shorts is no one video
             }
 
             @Override
@@ -2606,7 +2608,7 @@ public class MobileBrowseActivity extends MobileActivity
             List<Video> local = new ArrayList<>();
             for (com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State state
                     : com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.instance(this).getStates()) {
-                local.add(0, state.video);
+                local.add(0, state.forHistory()); // a short as a card, not the Shorts tab's tall tile
             }
             showYouHistory(local);
             return;
@@ -3482,9 +3484,13 @@ public class MobileBrowseActivity extends MobileActivity
         return (mStrip != null ? mStrip.getItemCount() : 0) + (mSegment != null ? mSegment.getItemCount() : 0);
     }
 
-    /** MEETUBE(feed segment): Subscriptions, or a channel pinned to You: they keep their Shorts, behind the pill. */
+    /**
+     * MEETUBE(feed segment): Subscriptions, or a channel pinned to You: they keep their Shorts, behind the
+     * pill. And History, as YouTube's: All | Videos | Shorts | Music.
+     */
     private boolean isSegmentSection() {
-        if (mCurrentSectionId == MediaGroup.TYPE_SUBSCRIPTIONS || isDownloadsSectionShowing()) {
+        if (mCurrentSectionId == MediaGroup.TYPE_SUBSCRIPTIONS || isDownloadsSectionShowing()
+                || (mCurrentSectionId == MediaGroup.TYPE_HISTORY && mHomeChip == null && mSubsChannel == null)) {
             return true;
         }
         BrowseSection section = findKnownSection(mCurrentSectionId);
@@ -3498,7 +3504,7 @@ public class MobileBrowseActivity extends MobileActivity
         }
         boolean switched = mSegmentSectionId != mCurrentSectionId;
         mSegmentSectionId = mCurrentSectionId;
-        mSegment.show(isSegmentSection(), switched);
+        mSegment.show(isSegmentSection(), switched, mCurrentSectionId == MediaGroup.TYPE_HISTORY);
     }
 
     /** The cards the pill lets through. */
@@ -3518,6 +3524,17 @@ public class MobileBrowseActivity extends MobileActivity
             }
             return shown;
         }
+        if (filter == ShortsSegment.MUSIC) { // History's: what YouTube marks music, or the watch page found was
+            for (Video video : videos) {
+                if (video != null && video.isMusic && !ShortsFilter.isShort(video)) {
+                    shown.add(video);
+                }
+            }
+            return shown;
+        }
+        if (filter == ShortsSegment.ALL && mCurrentSectionId == MediaGroup.TYPE_HISTORY) {
+            return historyShelves(videos);
+        }
         boolean shelved = false;
         for (Video video : videos) {
             boolean isShort = video != null && video.hasVideo() && ShortsFilter.isShort(video);
@@ -3531,6 +3548,30 @@ public class MobileBrowseActivity extends MobileActivity
             }
             if (filter == ShortsSegment.ALL || (filter == ShortsSegment.SHORTS) == isShort) {
                 shown.add(video);
+            }
+        }
+        return shown;
+    }
+
+    /**
+     * MEETUBE(history): History's All as YouTube's: Shorts watched one after another are one row of
+     * tall tiles at the first one's place; a Short on its own stays a card.
+     */
+    private List<Video> historyShelves(List<Video> videos) {
+        List<Video> shown = new ArrayList<>(videos.size());
+        for (int i = 0; i < videos.size(); ) {
+            int end = i;
+            while (end < videos.size() && videos.get(end) != null && videos.get(end).hasVideo()
+                    && ShortsFilter.isShort(videos.get(end))) {
+                end++;
+            }
+            if (end - i >= 2) {
+                List<Video> run = videos.subList(i, end);
+                shown.add(shortsRow("history:", run.get(0), shortTiles(run, false)));
+                i = end;
+            } else {
+                shown.add(videos.get(i));
+                i++;
             }
         }
         return shown;
