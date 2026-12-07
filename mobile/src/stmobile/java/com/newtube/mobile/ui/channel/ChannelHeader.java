@@ -38,6 +38,24 @@ final class ChannelHeader {
         /** MEETUBE(issue #73): the avatar's "LIVE" badge (YouTube's wording) and the stream, when live. */
         String liveBadge;
         String liveVideoId;
+        /** MEETUBE(issue #430): the continuation that loads the full About panel. */
+        String aboutToken;
+    }
+
+    /** MEETUBE(issue #430): the channel's About panel - full description, links and info rows. */
+    static final class About {
+        String description;
+        String descriptionLabel;
+        String linksLabel;
+        String infoLabel;
+        /** {title, shown link, url to open}. */
+        final List<String[]> links = new ArrayList<>();
+        final List<String> info = new ArrayList<>();
+    }
+
+    interface AboutCallback {
+        /** {@code about} is null when the panel could not be loaded. */
+        void onAbout(@Nullable About about);
     }
 
     interface Callback {
@@ -74,6 +92,87 @@ final class ChannelHeader {
                 });
             }
         });
+    }
+
+    /** Main thread; {@code callback} on it, always once. */
+    static void fetchAbout(String token, AboutCallback callback) {
+        sFetcher.execute(() -> {
+            About about = null;
+            try {
+                about = parseAbout(call("browse", new JSONObject().put("continuation", token)));
+            } catch (org.json.JSONException ignored) {
+                // a constant body
+            }
+            About result = about;
+            sMain.post(() -> callback.onAbout(result));
+        });
+    }
+
+    @Nullable
+    static About parseAbout(@Nullable JSONObject response) {
+        JSONObject vm = find(response, "aboutChannelViewModel");
+        if (vm == null) {
+            return null;
+        }
+        About about = new About();
+        about.description = vm.optString("description", "").trim();
+        about.descriptionLabel = text(vm.optJSONObject("descriptionLabel"));
+        about.linksLabel = text(vm.optJSONObject("customLinksLabel"));
+        about.infoLabel = text(vm.optJSONObject("additionalInfoLabel"));
+        JSONArray links = vm.optJSONArray("links");
+        for (int i = 0; links != null && i < links.length(); i++) {
+            JSONObject link = path(links.optJSONObject(i), "channelExternalLinkViewModel");
+            String shown = text(path(link, "link"));
+            if (shown == null) {
+                continue;
+            }
+            JSONObject endpoint = find(path(link, "link"), "urlEndpoint");
+            String url = endpoint != null ? endpoint.optString("url", "") : "";
+            // YouTube's redirect page asks "are you sure?": open the target itself.
+            String target = url.isEmpty() ? null : android.net.Uri.parse(url).getQueryParameter("q");
+            if (target == null) {
+                target = url.isEmpty() ? "https://" + shown : url;
+            }
+            String title = text(path(link, "title"));
+            about.links.add(new String[] {title != null ? title : shown, shown, target});
+        }
+        String url = vm.optString("displayCanonicalChannelUrl", "");
+        if (url.isEmpty()) {
+            url = vm.optString("canonicalChannelUrl", "").replaceFirst("^https?://(www\\.)?", "");
+        }
+        for (String row : new String[] {url, vm.optString("subscriberCountText"), vm.optString("videoCountText"),
+                vm.optString("viewCountText"), text(vm.optJSONObject("joinedDateText")), vm.optString("country")}) {
+            if (row != null && !row.trim().isEmpty()) {
+                about.info.add(row.trim());
+            }
+        }
+        return about;
+    }
+
+    /** The first object under {@code key}, depth first. */
+    @Nullable
+    private static JSONObject find(@Nullable Object node, String key) {
+        if (node instanceof JSONObject) {
+            JSONObject object = (JSONObject) node;
+            if (object.optJSONObject(key) != null) {
+                return object.optJSONObject(key);
+            }
+            for (java.util.Iterator<String> keys = object.keys(); keys.hasNext(); ) {
+                JSONObject found = find(object.opt(keys.next()), key);
+                if (found != null) {
+                    return found;
+                }
+            }
+        } else if (node instanceof JSONArray) {
+            JSONArray array = (JSONArray) node;
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject found = find(array.opt(i), key);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
     }
 
     interface ViewsCallback {
@@ -226,6 +325,8 @@ final class ChannelHeader {
         }
         info.bannerUrl = largest(path(header, "banner", "imageBannerViewModel", "image"), 1080);
         info.description = text(path(header, "description", "descriptionPreviewViewModel", "description"));
+        JSONObject more = find(path(header, "description"), "continuationCommand");
+        info.aboutToken = more != null && !more.optString("token").isEmpty() ? more.optString("token") : null;
         List<String> stats = new ArrayList<>();
         JSONArray rows = path(header, "metadata", "contentMetadataViewModel") != null
                 ? path(header, "metadata", "contentMetadataViewModel").optJSONArray("metadataRows") : null;

@@ -264,8 +264,19 @@ public class MobileChannelActivity extends MobileActivity
             description.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
         }
         description.setMaxLines(2);
-        description.setOnClickListener(v -> description.setMaxLines(
-                description.getMaxLines() == 2 ? Integer.MAX_VALUE : 2)); // tap: the rest, in place
+        // MEETUBE(issue #430): tap - the About panel (whole description, links, info); without one, the rest in place.
+        Runnable expand = () -> description.setMaxLines(description.getMaxLines() == 2 ? Integer.MAX_VALUE : 2);
+        description.setOnClickListener(info.aboutToken == null ? v -> expand.run() : v ->
+                ChannelHeader.fetchAbout(info.aboutToken, about -> {
+                    if (isDestroyed()) {
+                        return;
+                    }
+                    if (about != null) {
+                        ChannelAboutSheet.show(this, info.title, about);
+                    } else {
+                        expand.run();
+                    }
+                }));
 
         com.bumptech.glide.RequestManager glide = com.bumptech.glide.Glide.with(this);
         com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions fade =
