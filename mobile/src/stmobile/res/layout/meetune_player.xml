@@ -292,6 +292,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
+        android:clipToPadding="false"
         android:orientation="vertical"
         android:paddingHorizontal="28dp"
         android:paddingBottom="10dp">
@@ -460,12 +461,14 @@
 
         </LinearLayout>
 
-        <!-- The line being sung, over the bar; tap for the lyrics. -->
+        <!-- The line being sung, over the bar; tap for the lyrics. Padded out into the column's margin: the words stay put, the press pill frames them. -->
         <LinearLayout
             android:id="@+id/meetune_player_line_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
+            android:layout_marginHorizontal="-14dp"
+            android:paddingHorizontal="14dp"
             android:background="?attr/selectableItemBackground"
             android:gravity="center_vertical"
             android:orientation="horizontal"
