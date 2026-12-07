@@ -286,6 +286,8 @@
     <string name="meetune_loudness">Loudness normalization</string>
     <string name="meetune_loudness_summary">Levels every song to the same loudness. Off leaves an album\'s quiet and loud songs as recorded. Starts with the next song</string>
     <string name="meetune_smooth_switch">Smooth song changes</string>
+    <string name="meetune_word_lyrics">Word-by-word lyrics</string>
+    <string name="meetune_word_lyrics_summary">Lights each word as it is sung, where the lyrics have word timing. Off, the whole line lights at once. In MeeTube’s lyrics too</string>
     <string name="meetune_smooth_switch_summary">When you skip, go back or pick another song, the playing one fades out and the next fades in</string>
     <string name="meetune_bit_perfect">Bit-perfect USB DAC</string>
     <string name="meetune_bit_perfect_summary">With a USB DAC plugged in, songs reach it untouched at their own sample rate, past Android\'s mixer. Starts with the next song. For a pure signal keep the equalizer flat, Spatial sound off and Volume at 100%</string>
