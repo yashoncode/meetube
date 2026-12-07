@@ -53,6 +53,8 @@ final class MusicApi {
 
     static final class Item {
         String title;
+        /** YouTube Music's kind of track: MUSIC_VIDEO_TYPE_ATV a song, _OMV its official video, _UGC an upload. */
+        String videoType;
         /** Marked explicit (the E before its name). */
         boolean explicit;
         String subtitle;
@@ -285,7 +287,39 @@ final class MusicApi {
         JSONObject body = new JSONObject().put("query", query);
         if (filter != null) body.put("params", filter);
         walk(post(context, "search", body).opt("contents"), shelves);
+        if (filter == null) songFirst(shelves);
         return shelves;
+    }
+
+    /**
+     * YouTube Music now tops some songs' search with their music video: the song (the same title, by the same
+     * artist) goes back on top, the video just under it.
+     */
+    static void songFirst(List<Shelf> shelves) {
+        Shelf top = null;
+        for (Shelf shelf : shelves) if (shelf.top && !shelf.items.isEmpty()) { top = shelf; break; }
+        if (top == null || !"MUSIC_VIDEO_TYPE_OMV".equals(top.items.get(0).videoType)) return;
+        Item video = top.items.get(0);
+        String want = MeeTuneCanvas.normal(video.title);
+        String artist = MeeTuneCanvas.normal(video.artist);
+        for (Shelf shelf : shelves) {
+            for (int i = 0; i < shelf.items.size(); i++) {
+                Item song = shelf.items.get(i);
+                if (!"MUSIC_VIDEO_TYPE_ATV".equals(song.videoType)
+                        || !MeeTuneCanvas.sameTitle(want, MeeTuneCanvas.normal(song.title))) continue;
+                String by = MeeTuneCanvas.normal(song.artist != null ? song.artist : song.subtitle);
+                if (!artist.isEmpty() && !MeeTuneCanvas.words(by, artist)) continue;
+                shelf.items.remove(i);
+                top.items.add(0, song);
+                return;
+            }
+        }
+    }
+
+    @Nullable
+    private static String videoType(@Nullable JSONObject node) {
+        JSONObject config = find(node, "watchEndpointMusicConfig");
+        return config != null ? config.optString("musicVideoType", null) : null;
     }
 
     /** What music.youtube.com suggests as {@code input} is typed: words to search, then songs, albums and artists. */
@@ -421,16 +455,9 @@ final class MusicApi {
                 JSONObject twin = obj(counterparts.optJSONObject(i), "counterpartRenderer", "playlistPanelVideoRenderer");
                 if (twin != null) both.add(twin);
             }
-            boolean ours = false;
-            for (JSONObject r : both) ours |= videoId.equals(r.optString("videoId"));
-            if (!ours) continue;
-            for (JSONObject r : both) if (official(r)) return r.optString("videoId", null);
-            return null;
+            for (JSONObject r : both) if (videoId.equals(r.optString("videoId"))) return both;
         }
-        found.clear();
-        collect(next, "playlistPanelVideoRenderer", found, 0); // no twin: the song itself may be the video
-        for (JSONObject r : found) if (videoId.equals(r.optString("videoId")) && official(r)) return videoId;
-        return null;
+        return new ArrayList<>();
     }
 
     /**
@@ -751,6 +778,7 @@ final class MusicApi {
             item.subtitle = text(card.opt("subtitle"));
             item.art = thumb(obj(card, "thumbnail", "musicThumbnailRenderer"));
             endpoint(item, card.optJSONObject("onTap"));
+            item.videoType = videoType(card.optJSONObject("onTap"));
             endpoint(item, firstRunEndpoint(card.opt("title")));
             item.kind = item.videoId != null ? SONG : CARD;
             item.artist = artists(card.opt("subtitle"));
@@ -779,7 +807,9 @@ final class MusicApi {
         if (contents == null) return;
         for (int i = 0; i < contents.length(); i++) {
             Item item = item(contents.optJSONObject(i));
-            if (item != null) shelf.items.add(item);
+            if (item == null) continue;
+            item.videoType = videoType(contents.optJSONObject(i));
+            shelf.items.add(item);
         }
     }
 
