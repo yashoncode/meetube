@@ -1012,6 +1012,12 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             mList.scrollToPosition(0);
         }
         mList.post(this::followBackdrop); // a page come back to mid-scroll
+        if (page.settings == 0 && !page.rows.isEmpty()) {
+            // MeeTube's card pop: once laid out, the page's cards rise in one after another
+            int generation = mGeneration;
+            com.newtube.mobile.ui.common.SkeletonReveal.fadeOverCards(null, mList,
+                    () -> generation == mGeneration, () -> { });
+        }
     }
 
     // ----------------------------------------------------------------------------- a list's order
