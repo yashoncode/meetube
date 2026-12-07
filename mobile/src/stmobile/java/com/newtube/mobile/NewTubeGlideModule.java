@@ -10,6 +10,7 @@ import com.bumptech.glide.Registry;
 import com.bumptech.glide.integration.okhttp3.OkHttpUrlLoader;
 import com.bumptech.glide.load.model.GlideUrl;
 import com.bumptech.glide.annotation.GlideModule;
+import com.bumptech.glide.load.engine.cache.InternalCacheDiskCacheFactory;
 import com.bumptech.glide.load.engine.cache.MemorySizeCalculator;
 import com.bumptech.glide.load.engine.executor.GlideExecutor;
 import com.bumptech.glide.module.AppGlideModule;
@@ -88,7 +89,11 @@ public final class NewTubeGlideModule extends AppGlideModule {
         // is dropped on onTrimMemory like before.
         builder.setMemorySizeCalculator(new MemorySizeCalculator.Builder(context)
                 .setMemoryCacheScreens(MEMORY_CACHE_SCREENS));
+        // Thumbnails on disk: 100 MB (Glide's default is 250 MB) is still a couple of thousand
+        // cards, and keeps the app's storage use down on small phones.
+        builder.setDiskCache(new InternalCacheDiskCacheFactory(context, DISK_CACHE_BYTES));
     }
 
     private static final float MEMORY_CACHE_SCREENS = 3;
+    private static final long DISK_CACHE_BYTES = 100L * 1024 * 1024;
 }
