@@ -156,6 +156,8 @@ final class MeeTuneMiniPill {
             if (!MiniPlayerBridge.isActive()) {
                 if (mResuming) {
                     Haptics.click(v);
+                    // The player grows its cover out of the pill's, like a song tapped in a list.
+                    com.newtube.mobile.ui.playback.PlayerTransitionBridge.prepare(mArt);
                     MeeTune.resume(mActivity);
                 }
                 return;
@@ -170,6 +172,8 @@ final class MeeTuneMiniPill {
             if (player == null || mResuming) {
                 if (mResuming) {
                     Haptics.click(v);
+                    // The player grows its cover out of the pill's, like a song tapped in a list.
+                    com.newtube.mobile.ui.playback.PlayerTransitionBridge.prepare(mArt);
                     MeeTune.resume(mActivity);
                 }
                 return;
