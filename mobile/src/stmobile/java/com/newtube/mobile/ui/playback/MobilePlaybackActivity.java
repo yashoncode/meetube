@@ -8460,7 +8460,10 @@ public class MobilePlaybackActivity extends MobileActivity
                 || mTallBoxCollapse > 0 // the pull grows the box first (#36)
                 || isLandscape() || isTallMode() || mIsInPip || mClosing || mMorphFraction != 0f
                 || (mCommentsPanel != null && mCommentsPanel.isOpen())
-                || (openSidePanel() != null)) {
+                || (openSidePanel() != null)
+                // MeeTune's page covers the video page: a swipe down there is its minimize, never the
+                // hidden page's fullscreen, which only hid the status and nav bars under the music.
+                || (mMeeTune != null && mMeeTune.isShown())) {
             return false;
         }
         // MEETUBE(#345): a pull on the playlist card scrolls it back up while it can.
