@@ -2717,6 +2717,11 @@ public class MobileBrowseActivity extends MobileActivity
      */
     private void onYouPanelToggled() {
         showNav();
+        if (mYouShowing) {
+            mPreview.stop(); // the You panel covers the feed: a card's preview would play on, unseen
+        } else {
+            mPreview.schedule();
+        }
         int a11y = mYouShowing
                 ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO;
         mContentSwipe.setImportantForAccessibility(a11y);
