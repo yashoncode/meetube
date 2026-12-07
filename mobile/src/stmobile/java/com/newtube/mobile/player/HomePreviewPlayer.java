@@ -223,7 +223,8 @@ public final class HomePreviewPlayer {
         }
     }
 
-    private ExoPlayer player() {
+    /** The player itself, made on first use (MeeTune Discover hands it to its media session). */
+    public ExoPlayer player() {
         if (mPlayer == null) {
             mSelector = new DefaultTrackSelector(mContext);
             mSelector.setParameters(mSelector.buildUponParameters()

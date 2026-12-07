@@ -852,6 +852,11 @@
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"
             android:screenOrientation="unspecified"
             android:theme="@style/Theme.NewTube" />
+        <!-- MEETUBE(issue #432): Discover's song keeps playing in the background. -->
+        <service
+            android:name="com.newtube.mobile.ui.meetune.MeeTuneDiscoverService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <activity
             android:name="com.newtube.mobile.ui.channel.MobileChannelActivity"

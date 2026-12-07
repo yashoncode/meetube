@@ -383,6 +383,7 @@ public class MobilePlaybackService extends Service {
         mMediaSession.setActive(true);
         mContentIntent = contentIntent;
         NowPlayingWidget.sSession = mMediaSession; // MEETUBE(widget)
+        sLive = this;
 
         // Media3 batches callbacks into one event set. Sync once for that set, rather than rebuilding
         // and sending identical metadata/album-art parcels for each callback during an open or seek.
@@ -422,7 +423,9 @@ public class MobilePlaybackService extends Service {
                     @Nullable
                     @Override
                     public PendingIntent createCurrentContentIntent(Player player) {
-                        return contentIntent;
+                        // MEETUBE(issue #432): while Discover's reel plays, this (paused) song's tap opens the reel
+                        PendingIntent reel = com.newtube.mobile.ui.meetune.MeeTuneDiscoverService.reelActivity();
+                        return reel != null ? reel : contentIntent;
                     }
 
                     @Nullable
@@ -505,6 +508,14 @@ public class MobilePlaybackService extends Service {
     }
 
     /** Detach + tear down media session and notification. Called before the player is released. */
+    @Nullable private static MobilePlaybackService sLive;
+
+    /** MEETUBE(issue #432): the notification asks again where its tap goes (Discover's reel came or went). */
+    public static void refreshNotification() {
+        MobilePlaybackService service = sLive;
+        if (service != null && service.mNotificationManager != null) service.mNotificationManager.invalidate();
+    }
+
     public void detachPlayer() {
         releaseInternal(true);
     }
@@ -575,6 +586,7 @@ public class MobilePlaybackService extends Service {
 
     @Override
     public void onDestroy() {
+        if (sLive == this) sLive = null;
         mDemoteHandler.removeCallbacks(mDemote);
         releaseInternal(true);
         super.onDestroy();
