@@ -116,6 +116,18 @@ public final class GlassDrawable extends Drawable {
         int top = host.getPaddingTop();
         int end = host.getPaddingEnd();
         int bottom = host.getPaddingBottom();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            host.setRenderEffect(null);
+        }
+        if (shadow && host instanceof android.widget.ImageView) {
+            // The halo as a blurred bitmap of the icon, drawn under it: a RenderEffect made every
+            // button its own layer, re-rendered each frame (~8 layer passes a frame in Shorts, the
+            // bulk of a swipe's janky frames on a 120 Hz phone).
+            host.setBackground(new LayerDrawable(new Drawable[] {
+                    new Halo((android.widget.ImageView) host), press(host, insetPx)}));
+            host.setPaddingRelative(start, top, end, bottom);
+            return;
+        }
         host.setBackground(press(host, insetPx));
         host.setPaddingRelative(start, top, end, bottom);
         if (shadow && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -323,5 +335,85 @@ public final class GlassDrawable extends Drawable {
     @Override
     public int getOpacity() {
         return PixelFormat.TRANSLUCENT;
+    }
+
+    /**
+     * MEETUBE(minimal buttons): the soft dark halo around a bare icon, YouTube's look, as one cached
+     * bitmap: the icon's shape blurred 3dp, drawn in 60% black. Rebuilt when the icon, its size or its
+     * level changes, and every frame while an animated icon (play / pause morph) runs.
+     */
+    private static final class Halo extends Drawable {
+        private final android.widget.ImageView mIcon;
+        private final Paint mPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+        private final int[] mOffset = new int[2];
+        @Nullable private android.graphics.Bitmap mShadow;
+        @Nullable private Drawable mFor;
+        private int mForLevel;
+        private int mForW;
+        private int mForH;
+
+        Halo(android.widget.ImageView icon) {
+            mIcon = icon;
+            mPaint.setColor(0x99000000);
+        }
+
+        @Override
+        public void draw(@NonNull Canvas canvas) {
+            Drawable icon = mIcon.getDrawable();
+            int w = mIcon.getWidth();
+            int h = mIcon.getHeight();
+            if (icon == null || w <= 0 || h <= 0) {
+                return;
+            }
+            boolean running = icon instanceof android.graphics.drawable.Animatable
+                    && ((android.graphics.drawable.Animatable) icon).isRunning();
+            if (mShadow == null || running || icon != mFor || icon.getLevel() != mForLevel || w != mForW || h != mForH) {
+                build(icon, w, h);
+            }
+            if (mShadow != null) {
+                canvas.drawBitmap(mShadow, mOffset[0], mOffset[1], mPaint);
+            }
+        }
+
+        private void build(Drawable icon, int w, int h) {
+            mFor = icon;
+            mForLevel = icon.getLevel();
+            mForW = w;
+            mForH = h;
+            android.graphics.Bitmap shape;
+            try {
+                shape = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
+            } catch (RuntimeException | OutOfMemoryError e) {
+                mShadow = null;
+                return;
+            }
+            Canvas c = new Canvas(shape);
+            c.translate(mIcon.getPaddingLeft(), mIcon.getPaddingTop());
+            if (mIcon.getImageMatrix() != null) {
+                c.concat(mIcon.getImageMatrix());
+            }
+            icon.draw(c);
+            float blur = 3 * mIcon.getResources().getDisplayMetrics().density;
+            Paint soft = new Paint();
+            soft.setMaskFilter(new android.graphics.BlurMaskFilter(blur, android.graphics.BlurMaskFilter.Blur.NORMAL));
+            // an alpha mask, drawn in the paint's colour; the old one is left to the GC, as the
+            // last frame's display list may still hold it
+            mShadow = shape.extractAlpha(soft, mOffset);
+            shape.recycle();
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            mPaint.setAlpha(alpha * 0x99 / 255);
+        }
+
+        @Override
+        public void setColorFilter(@Nullable ColorFilter filter) {
+        }
+
+        @Override
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
     }
 }

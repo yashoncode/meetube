@@ -117,6 +117,24 @@ public final class NavLens extends View {
 
     private static Boolean sLowEnd; // the hardware does not change while the app runs
 
+    /**
+     * A flagship chip: its fastest core reaches 2.9 GHz (Snapdragon 8 Gen 1 and up, 7+ Gen 2,
+     * Tensor G3, Dimensity 9000), with 6 GB or more. Between this and {@link #lowEnd} is mid
+     * range (Snapdragon 7 Gen 3, Dimensity 7200, Tensor G2). ponytail: clock speed stands in for
+     * the GPU; a measured frame-time check would be exact.
+     */
+    public static boolean highEnd(Context context) {
+        if (sHighEnd == null) {
+            android.app.ActivityManager am = (android.app.ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+            android.app.ActivityManager.MemoryInfo memory = new android.app.ActivityManager.MemoryInfo();
+            am.getMemoryInfo(memory);
+            sHighEnd = !lowEnd(context) && memory.totalMem >= 5_500_000_000L && maxCpuKhz() >= 2_900_000;
+        }
+        return sHighEnd;
+    }
+
+    private static Boolean sHighEnd;
+
     /** The fastest core's top clock in kHz, 0 when sysfs will not say. */
     private static long maxCpuKhz() {
         long max = 0;

@@ -190,6 +190,7 @@ public class GlassView extends FrameLayout {
     /** Sits on glass already (glassOnGlass): its tint is drawn as given, see-through. */
     private boolean mOnGlass;
     private float mBlurDp = BLUR_DP;
+    private int mScale = 1;
     /** The widest it grows (glassMaxWidth), 0: no limit. */
     private final int mMaxWidth;
     /** A top bar on a low-end phone: the near-opaque tint, never the live blur (re-blurring the page each frame). */
@@ -386,6 +387,16 @@ public class GlassView extends FrameLayout {
         invalidate();
     }
 
+    /**
+     * MEETUBE(shorts nav): the tint as given over what is behind it, never a live blur. The Shorts
+     * bar on a mid-range phone: re-blurring the moving short under it cost frames on every swipe.
+     */
+    public void setSeeThrough() {
+        mTintOnly = true;
+        mOnGlass = true;
+        invalidate();
+    }
+
     /** A hard bottom edge (or a fade of {@code px}) in place of glassFadeBottom. */
     public void setFadeBottom(int px) {
         if (px == mFadeBottom) return;
@@ -400,6 +411,7 @@ public class GlassView extends FrameLayout {
     /** MEETUBE(shorts): the frost fades in down the whole view, clear at its top (a gradient blur). */
     public void setFadeUp() {
         mFadeUp = true;
+        mEffectW = -1;
         mFadeBottom = Math.max(1, getHeight());
         if (getHeight() > 0) {
             mFadePaint.setShader(fadeUp(getHeight()));
@@ -414,6 +426,17 @@ public class GlassView extends FrameLayout {
         return new LinearGradient(0, 0, 0, h, 0x00000000, 0xFF000000, Shader.TileMode.CLAMP);
     }
 
+    /**
+     * MEETUBE(shorts jank): blurs the backdrop at 1/{@code scale} size and draws it back up. A wide
+     * blur over moving video (the Shorts foot) re-blurs every frame; at full size it was half of
+     * a swipe's janky frames. A plain frost only: the lens refracts by the pixel.
+     */
+    public void setDownscale(int scale) {
+        mScale = Math.max(1, scale);
+        mEffectW = -1;
+        invalidate();
+    }
+
     /** MEETUBE(stats): a heavier frost than the default, for a card that sits on glass already. */
     public void setBlur(float dp) {
         if (dp == mBlurDp) return;
@@ -426,6 +449,7 @@ public class GlassView extends FrameLayout {
         if (topPx != mReachTop || bottomPx != mReachBottom) {
             mReachTop = topPx;
             mReachBottom = bottomPx;
+            mEffectW = -1;
             invalidate();
         }
     }
@@ -493,7 +517,7 @@ public class GlassView extends FrameLayout {
                 && !BatterySaver.lite() && !mTintOnly // MEETUBE(issue #93): the tint alone
                 && mSource.node != null && canvas.isHardwareAccelerated() && getWidth() > 0 && getHeight() > 0;
         // The frost (not the bar's children) in a layer, so its bottom can be faded out below.
-        int faded = mFadeBottom > 0 ? canvas.saveLayer(0, 0, getWidth(), getHeight(), null) : -1;
+        int faded = mFadeBottom > 0 && !(live && fadesInNode()) ? canvas.saveLayer(0, 0, getWidth(), getHeight(), null) : -1;
         if (live) {
             drawBackdrop(canvas);
             mTintPaint.setColor(mTint);
@@ -526,13 +550,15 @@ public class GlassView extends FrameLayout {
         mRecordedY = mLoc[1] - mSourceLoc[1];
         int w = getWidth();
         int h = getHeight();
-        node.setPosition(0, -mReachTop, w, h + mReachBottom);
+        int s = mLiquid ? 1 : mScale;
+        node.setPosition(0, 0, (w + s - 1) / s, (h + mReachTop + mReachBottom + s - 1) / s);
         if (w != mEffectW || h != mEffectH) {
             mEffectW = w;
             mEffectH = h;
             node.setRenderEffect(effect(w, h));
         }
         Canvas recording = node.beginRecording();
+        recording.scale(1f / s, 1f / s);
         recording.translate(-mRecordedX, -mRecordedY + mReachTop);
         // The source's own (opaque) background first: its node holds only the children, and text
         // on a bare background would blur to near-transparent and let the sharp page show through.
@@ -542,17 +568,29 @@ public class GlassView extends FrameLayout {
         }
         recording.drawRenderNode(mSource.node);
         node.endRecording();
+        int saved = canvas.save();
+        canvas.translate(0, -mReachTop);
+        canvas.scale(s, s);
         canvas.drawRenderNode(node);
+        canvas.restoreToCount(saved);
     }
 
     /** Saturate, blur, then (API 33+) refract the blurred backdrop. */
     @RequiresApi(api = Build.VERSION_CODES.S)
     private RenderEffect effect(int w, int h) {
-        float blur = mBlurDp * mDensity;
+        float blur = mBlurDp * mDensity / (mLiquid ? 1 : mScale);
         ColorMatrix saturate = new ColorMatrix();
         saturate.setSaturation(SATURATION);
         RenderEffect frost = RenderEffect.createBlurEffect(blur, blur,
                 RenderEffect.createColorFilterEffect(new ColorMatrixColorFilter(saturate)), Shader.TileMode.CLAMP);
+        if (fadesInNode()) {
+            // the fade inside the small layer: a full-size saveLayer for it cost as much as the blur
+            float top = mReachTop / (float) mScale;
+            Shader fade = new LinearGradient(0, top, 0, top + h / (float) mScale,
+                    0x00000000, 0xFF000000, Shader.TileMode.CLAMP);
+            return RenderEffect.createBlendModeEffect(frost, RenderEffect.createShaderEffect(fade),
+                    android.graphics.BlendMode.DST_IN);
+        }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || !mLiquid) {
             return frost;
         }
@@ -610,6 +648,11 @@ public class GlassView extends FrameLayout {
     /** The corner as drawn, at the current size (NavLens clips the bar it re-draws to it). */
     float corner() {
         return radius(getWidth(), getHeight());
+    }
+
+    /** A downscaled clear fade-up frost (the Shorts foot): its layer fades itself, no saveLayer. */
+    private boolean fadesInNode() {
+        return mScale > 1 && mFadeUp && !mLiquid && mOnGlass && (mTint >>> 24) == 0;
     }
 
     /** What onDraw needs for the live frost, short of the canvas: a tint alone needs no redraw on a move. */

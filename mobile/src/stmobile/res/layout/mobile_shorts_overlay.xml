@@ -49,6 +49,7 @@
         android:layout_height="120dp"
         android:layout_gravity="top"
         android:alpha="0.6"
+        android:forceHasOverlappingRendering="false"
         android:background="@drawable/mobile_player_top_scrim"
         android:importantForAccessibility="no" />
 
@@ -141,6 +142,7 @@
         android:layout_height="200dp"
         android:layout_gravity="bottom"
         android:alpha="0.55"
+        android:forceHasOverlappingRendering="false"
         android:background="@drawable/mobile_player_bottom_scrim"
         android:importantForAccessibility="no" />
 

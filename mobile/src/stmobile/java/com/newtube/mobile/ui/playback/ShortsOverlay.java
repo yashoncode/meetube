@@ -63,6 +63,9 @@ final class ShortsOverlay {
         /** Hold (or drop) the playing short's last frame over the video while the next one opens. */
         void freezeShortFrame(boolean freeze);
 
+        /** The swipe will page: start copying the playing short's frame now, so the open finds it ready. */
+        void prepareShortFrame();
+
         void openShortsComments();
 
         void openShortsMore();
@@ -634,6 +637,11 @@ final class ShortsOverlay {
     }
 
     void release(float dy, float yVelocity) {
+        release(dy, yVelocity, true);
+    }
+
+    /** {@code swiped}: a finger paged it (a tick), not a short that ended (issue #134). */
+    private void release(float dy, float yVelocity, boolean swiped) {
         float height = Math.max(1, mVideo.getHeight());
         boolean far = Math.abs(dy) > height * 0.18f;
         boolean fling = Math.abs(yVelocity) > FLING_PX_PER_S && Math.signum(yVelocity) == Math.signum(dy);
@@ -643,6 +651,10 @@ final class ShortsOverlay {
             return;
         }
         boolean next = dy < 0;
+        mHost.prepareShortFrame();
+        if (swiped && com.newtube.mobile.ui.common.Haptics.shortsSwipe(mVideo.getContext())) {
+            com.newtube.mobile.ui.common.Haptics.tick(mVideo); // the lightest tick, as the swipe lands
+        }
         float left = 1f - Math.min(1f, Math.abs(mVideo.getTranslationY()) / height);
         long duration = Math.max(90, (long) (OUT_MS * left));
         // The next short opens while the old one is still sliding away (it used to start only once
@@ -670,7 +682,7 @@ final class ShortsOverlay {
         if (mPeekVideo == null) {
             return false;
         }
-        release(-Math.max(1, mVideo.getHeight()), 0);
+        release(-Math.max(1, mVideo.getHeight()), 0, false);
         return true;
     }
 

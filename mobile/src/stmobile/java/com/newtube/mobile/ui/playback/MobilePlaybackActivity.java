@@ -1348,6 +1348,7 @@ public class MobilePlaybackActivity extends MobileActivity
         footBlur.setPlain();
         footBlur.setFadeUp();
         footBlur.setBlur(28); // wide, so the short's foot bleeds on down under the bar
+        footBlur.setDownscale(4); // 28dp of blur hides the 4x; full size it was half the swipe jank
         com.newtube.mobile.ui.common.Glass.blur(footBlur, findViewById(R.id.mobile_player_glass));
         ViewCompat.setOnApplyWindowInsetsListener(shortsOverlay, (v, insets) -> {
             // MEETUBE(shorts): the content is edge to edge only while a short fills the screen.
@@ -1448,6 +1449,11 @@ public class MobilePlaybackActivity extends MobileActivity
             @Override
             public void freezeShortFrame(boolean freeze) {
                 setShortFreeze(freeze);
+            }
+
+            @Override
+            public void prepareShortFrame() {
+                prepareShortFreeze();
             }
 
             @Override
@@ -7455,6 +7461,35 @@ public class MobilePlaybackActivity extends MobileActivity
      * sliding away. The old one keeps its last frame (half size is plenty for 200 ms of motion) over
      * whatever the new open draws - its still, its first frames - until the slide ends.
      */
+    /** A frame copied at the swipe's lift, off the main thread, for setShortFreeze; null when none came. */
+    @Nullable private Bitmap mShortFreezeReady;
+    private long mShortFreezeReadyAt;
+
+    /**
+     * MEETUBE(shorts jank): the frozen frame was a getBitmap() at the open, mid-slide, which held the
+     * main thread 8-12 ms (a dropped frame in every swipe). Now a PixelCopy starts at the lift and is
+     * in well before the open (40% of the slide). ponytail: that frame is ~100 ms older than the one
+     * the open would have read; nothing moves enough in 100 ms of a sliding short to show it.
+     */
+    private void prepareShortFreeze() {
+        mShortFreezeReady = null;
+        if (mVideoTexture == null || !mVideoTexture.isAvailable() || mHdrOutput) {
+            return;
+        }
+        android.view.Surface producer = AmbientGlow.producer(mVideoTexture);
+        if (producer == null) {
+            return;
+        }
+        Bitmap frame = Bitmap.createBitmap(Math.max(1, mVideoTexture.getWidth() / 2),
+                Math.max(1, mVideoTexture.getHeight() / 2), Bitmap.Config.ARGB_8888);
+        AmbientGlow.copy(producer, frame, ok -> {
+            if (ok) {
+                mShortFreezeReady = frame;
+                mShortFreezeReadyAt = android.os.SystemClock.uptimeMillis();
+            }
+        });
+    }
+
     private void setShortFreeze(boolean freeze) {
         if (!freeze) {
             if (mShortFreeze != null) {
@@ -7466,8 +7501,10 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mVideoTexture == null || !mVideoTexture.isAvailable()) {
             return;
         }
-        Bitmap frame = mVideoTexture.getBitmap(Math.max(1, mVideoTexture.getWidth() / 2),
+        Bitmap frame = mShortFreezeReady != null && android.os.SystemClock.uptimeMillis() - mShortFreezeReadyAt < 1000
+                ? mShortFreezeReady : mVideoTexture.getBitmap(Math.max(1, mVideoTexture.getWidth() / 2),
                 Math.max(1, mVideoTexture.getHeight() / 2));
+        mShortFreezeReady = null;
         if (frame == null) {
             return;
         }
@@ -8561,6 +8598,28 @@ public class MobilePlaybackActivity extends MobileActivity
         // The same bar as Browse's: its glass over the short, and Settings' style, size and spacing.
         com.newtube.mobile.ui.common.Glass.blur(pill, findViewById(R.id.mobile_player_glass));
         com.newtube.mobile.ui.common.NavStyle.apply((com.newtube.mobile.ui.common.GlassView) pill, bar);
+        // Frosted on a flagship; see-through on a mid-range phone (a low-end one has no bar here).
+        if (!com.newtube.mobile.ui.common.NavLens.highEnd(this)) {
+            ((com.newtube.mobile.ui.common.GlassView) pill).setSeeThrough();
+            if (com.newtube.mobile.ui.common.ThemeMode.isLight(this)) {
+                // A short is dark under the bar whatever the theme: unfrosted, the light theme's grey
+                // icons vanish on it. Light icons on a dark tint; the lit tab keeps its colour.
+                ((com.newtube.mobile.ui.common.GlassView) pill).setTint(0x66000000);
+                int[][] states = {{android.R.attr.state_checked}, {}};
+                for (boolean icons : new boolean[] {true, false}) {
+                    android.content.res.ColorStateList base = icons ? bar.getItemIconTintList() : bar.getItemTextColor();
+                    int litColor = base != null ? base.getColorForState(states[0], 0xFFFFFFFF) : 0xFFFFFFFF;
+                    android.content.res.ColorStateList onDark =
+                            new android.content.res.ColorStateList(states, new int[] {litColor, 0xCCFFFFFF});
+                    if (icons) bar.setItemIconTintList(onDark); else bar.setItemTextColor(onDark);
+                }
+            }
+        }
+        // The pill floats above the system bar: Material pads it by that inset too, whatever
+        // paddingBottomSystemWindowInsets says. From the docked mini player that inset reached it
+        // and squeezed the tab names out.
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(bar, (v, insets) -> insets);
+        bar.setPadding(bar.getPaddingLeft(), bar.getPaddingTop(), bar.getPaddingRight(), 0);
         bar.setOnItemSelectedListener(item -> {
             onShortsNavTab(bar, item.getItemId(), shorts);
             return false; // Shorts stays lit while the short closes
