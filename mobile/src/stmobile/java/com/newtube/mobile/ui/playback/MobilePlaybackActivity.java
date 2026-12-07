@@ -2703,6 +2703,10 @@ public class MobilePlaybackActivity extends MobileActivity
     protected void onResume() {
         super.onResume();
         WatchLook.arrangeWatchButtons(this); // a new order from Settings > Player buttons, the activity kept
+        if (mMeeTune != null && mMeeTune.isShown() && !MiniPlayerBridge.isActive()
+                && mMeeTune.glacier() != com.newtube.mobile.ui.meetune.MeeTune.glacierPlayer(this)) {
+            updateMeeTune(getVideo()); // MEETUNE: back from Customize with another Player style
+        }
         if (mMeeTune != null) {
             mMeeTune.restore(); // MEETUNE: back from the mini card, the music look comes back
         }
@@ -2799,6 +2803,10 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         MiniPlayerBridge.deactivate();
         updateHdrOutput(); // back from the card (#35)
+        if (launch == null && mMeeTune != null
+                && mMeeTune.glacier() != com.newtube.mobile.ui.meetune.MeeTune.glacierPlayer(this)) {
+            updateMeeTune(getVideo()); // MEETUNE: Player style changed while minimized: the song's page in it at once
+        }
 
         if (launch != null) {
             // A normal feed/search/channel tap: cover the video with the exact tapped thumbnail,
@@ -4488,6 +4496,10 @@ public class MobilePlaybackActivity extends MobileActivity
             }
             return;
         }
+        if (mMeeTune != null && mMeeTune.glacier() != com.newtube.mobile.ui.meetune.MeeTune.glacierPlayer(this)) {
+            mMeeTune.release(); // Customize's Player style changed: the page is built again in it
+            mMeeTune = null;
+        }
         if (mMeeTune == null) {
             mMeeTune = new MeeTunePlayerSkin(findViewById(R.id.mobile_player_container), meeTuneControls());
         }
@@ -4604,7 +4616,8 @@ public class MobilePlaybackActivity extends MobileActivity
                     com.newtube.mobile.ui.common.MobileSnackbar.show(this, R.string.meetune_upgraded);
                 }) : null;
         com.newtube.mobile.ui.meetune.MeeTuneSongMenu.showForPlayer(this, video,
-                () -> getOnBackPressedDispatcher().onBackPressed(), upgrade,
+                () -> getOnBackPressedDispatcher().onBackPressed(),
+                mMeeTune != null && mMeeTune.glacier() ? findViewById(R.id.meetune_player_more) : null, upgrade,
                 mCommentsKey != null && com.newtube.mobile.ui.meetune.MeeTune.playerComments(this)
                         ? new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_watch_comment,
                         R.string.mobile_comments_title, this::openMeeTuneComments) : null,
