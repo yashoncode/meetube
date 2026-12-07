@@ -34,5 +34,7 @@
         <attr name="glassMaxWidth" format="dimension" />
         <!-- A flat bar's frost thins out to nothing over this much of its bottom (Settings' top bar). -->
         <attr name="glassFadeBottom" format="dimension" />
+        <!-- A screen's top bar (or a pill on it): on a low-end phone its tint alone, no live blur. -->
+        <attr name="glassTopBar" format="boolean" />
     </declare-styleable>
 </resources>

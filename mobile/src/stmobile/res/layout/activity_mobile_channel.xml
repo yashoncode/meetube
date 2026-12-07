@@ -113,6 +113,7 @@
     </com.newtube.mobile.ui.common.GlassSource>
 
     <com.newtube.mobile.ui.common.GlassView
+        app:glassTopBar="true"
         android:id="@+id/mobile_channel_bar"
         android:layout_width="match_parent"
         android:layout_height="@dimen/mobile_title_bar_height"
@@ -247,6 +248,7 @@
          "WING IT! Production Logs (Pet Projects)" onto two lines); with 0 a scrollable tab
          takes its text's width, up to the screen width minus 56dp, like YouTube's tabs. -->
     <com.newtube.mobile.ui.common.GlassView
+        app:glassTopBar="true"
         android:id="@+id/mobile_channel_tabs_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

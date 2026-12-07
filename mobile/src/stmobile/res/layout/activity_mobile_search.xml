@@ -88,6 +88,7 @@
              nothing below them (as MeeTune's top bar); over the results only, under the chips.
              Solid under the pills, which show it rather than blurring the results again. -->
         <com.newtube.mobile.ui.common.GlassView
+            app:glassTopBar="true"
             android:id="@+id/mobile_search_frost"
             android:layout_width="match_parent"
             android:layout_height="128dp"
@@ -164,6 +165,7 @@
 
         <!-- A frosted circle like the search pill beside it (same tint, height and lift). -->
         <com.newtube.mobile.ui.common.GlassView
+            app:glassTopBar="true"
             android:id="@+id/mobile_search_back_glass"
             android:layout_width="44dp"
             android:layout_height="44dp"
@@ -184,6 +186,7 @@
         </com.newtube.mobile.ui.common.GlassView>
 
         <com.newtube.mobile.ui.common.GlassView
+            app:glassTopBar="true"
             android:id="@+id/mobile_search_glass"
             android:layout_width="0dp"
             android:layout_height="44dp"
@@ -247,6 +250,7 @@
         <!-- MEETUBE(search filters): upload date, duration, type, features, sort. -->
         <!-- A frosted circle like the search pill beside it (same tint, height and lift). -->
         <com.newtube.mobile.ui.common.GlassView
+            app:glassTopBar="true"
             android:id="@+id/mobile_search_filters_glass"
             android:layout_width="44dp"
             android:layout_height="44dp"

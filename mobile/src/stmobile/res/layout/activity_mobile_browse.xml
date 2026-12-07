@@ -393,6 +393,7 @@
          the tabs, full width, down to the tabs' foot (the top row alone when there are none). Gone
          unless YouTube mode is on; MobileBrowseActivity slides it with them. -->
     <com.newtube.mobile.ui.common.GlassView
+        app:glassTopBar="true"
         android:id="@+id/mobile_top_frost"
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -424,6 +425,7 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <com.newtube.mobile.ui.common.GlassView
+            app:glassTopBar="true"
             android:id="@+id/mobile_brand_glass"
             android:layout_width="wrap_content"
             android:layout_height="44dp"
@@ -497,6 +499,7 @@
             android:layout_weight="1" />
 
         <com.newtube.mobile.ui.common.GlassView
+            app:glassTopBar="true"
             android:id="@+id/mobile_actions_glass"
             android:layout_width="wrap_content"
             android:layout_height="44dp"

@@ -30,6 +30,7 @@
     <!-- The top bar: frosted over the rows, thinning out to nothing at its bottom edge
          (glassFadeBottom), with the back arrow in a glass bead like the rows' icons. -->
     <com.newtube.mobile.ui.common.GlassView
+        app:glassTopBar="true"
         android:id="@+id/settings_bar"
         android:layout_width="match_parent"
         android:layout_height="@dimen/mobile_settings_list_top"

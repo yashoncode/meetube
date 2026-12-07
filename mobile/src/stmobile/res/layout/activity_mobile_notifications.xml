@@ -33,6 +33,7 @@
     <!-- The top bar: frosted over the list, thinning out at its bottom edge like Settings', behind
          the title and the chips (128dp = bar 56 + chips 52 + fade 20; the history page has no chips). -->
     <com.newtube.mobile.ui.common.GlassView
+        app:glassTopBar="true"
         android:id="@+id/mobile_notif_bar"
         android:layout_width="match_parent"
         android:layout_height="128dp"

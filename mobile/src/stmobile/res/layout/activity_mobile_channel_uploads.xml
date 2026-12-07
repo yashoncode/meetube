@@ -95,6 +95,7 @@
 
     <!-- The top bar: frosted over the page, thinning out at its bottom edge like Settings'. -->
     <com.newtube.mobile.ui.common.GlassView
+        app:glassTopBar="true"
         android:id="@+id/mobile_channel_uploads_bar"
         android:layout_width="match_parent"
         android:layout_height="@dimen/mobile_playlist_bar_glass"
