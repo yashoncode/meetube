@@ -291,9 +291,9 @@ public class ViewportCappedTrackSelectionTest {
         capField.setAccessible(true);
         assertSame(VideoViewportCap.shared(), capField.get(factory));
         // The cap never becomes a selector parameter (that would recreate the video stream):
-        // the viewport stays media3's physical-display default.
+        // the viewport is cleared, so Auto is not held to the physical screen either.
         DefaultTrackSelector.Parameters parameters = selector.getParameters();
-        assertTrue(parameters.isViewportSizeLimitedByPhysicalDisplaySize);
+        assertFalse(parameters.isViewportSizeLimitedByPhysicalDisplaySize);
         assertEquals(Integer.MAX_VALUE, parameters.viewportWidth);
     }
 

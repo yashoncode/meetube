@@ -54,8 +54,9 @@ public class Media3PreloadInitializationTest {
     }
 
     @Test
-    public void unsetFlagKeepsOriginalPlayerBuilderAndCreatesNoPreloadComponents() {
-        player = initializer.createPlayer(foreground, bandwidth);
+    public void preloadingOffKeepsOriginalPlayerBuilderAndCreatesNoPreloadComponents() {
+        // the public createPlayer always preloads (shorts); off is the offline fixture's explicit opt-out
+        player = initializer.createPlayer(foreground, bandwidth, false);
         assertSame(foreground, player.getTrackSelector());
         assertNull(initializer.getPreloadManagerBuilder());
         assertNull(initializer.getPreloadTrackSelector());

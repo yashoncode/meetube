@@ -102,7 +102,7 @@ public class MobileSnackbarTest {
         idle(400);
         assertEquals(1, countShown(TEXT));
         idle(2_000);
-        assertEquals(1, countShown(TEXT));
+        assertEquals("gone after its second (issue #426), not shown again", 0, countShown(TEXT));
         assertNull(ShadowToast.getLatestToast());
     }
 

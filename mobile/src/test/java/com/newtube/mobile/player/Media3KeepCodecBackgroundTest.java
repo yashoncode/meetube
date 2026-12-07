@@ -63,6 +63,7 @@ public class Media3KeepCodecBackgroundTest {
                         case "addAnalyticsListener": return null;
                         case "getPlayWhenReady": return true;
                         case "getMediaItemCount": return 0;
+                        case "getAudioSessionId": return 0; // no session: the equalizer attaches nothing
                         default: throw new AssertionError("Unexpected player call: " + method.getName());
                     }
                 });

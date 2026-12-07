@@ -421,7 +421,7 @@ public class Media3NextPreloaderTest {
                         case "isLoading": return loading;
                         case "isCurrentMediaItemLive": return false;
                         case "getTotalBufferedDuration": return 10_000L;
-                        case "getDuration": return 60_000L;
+                        case "getDuration": return 600_000L; // past SHORT_CLIP_MAX_MS: a load in progress still blocks
                         case "getCurrentPosition": return 0L;
                         case "getPlaybackParameters": return PlaybackParameters.DEFAULT;
                         default: throw new AssertionError("Unexpected player observation: " + method.getName());
