@@ -1,0 +1,51 @@
+name: Badges
+
+# README badges: APK downloads across every release (update-check JSON excluded)
+# and the latest release tag, written as shields.io endpoint JSON to the `badges` branch.
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  release:
+    types: [published]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/badges.yml']
+
+permissions:
+  contents: write
+
+concurrency: badges
+
+jobs:
+  badges:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write badges
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          downloads=$(gh api --paginate "repos/$REPO/releases?per_page=100" \
+            --jq '[.[].assets[] | select(.name | endswith(".apk")) | .download_count] | add // 0' \
+            | awk '{ s += $1 } END { print s + 0 }')
+          tag=$(gh api "repos/$REPO/releases/latest" --jq .tag_name)
+          echo "APK downloads: $downloads, latest: $tag"
+          mkdir out && cd out
+          python3 - "$downloads" "$tag" <<'PY'
+          import json, sys
+          n, tag = int(sys.argv[1]), sys.argv[2]
+          short = f"{n / 1e6:.1f}M" if n >= 1e6 else f"{n // 1000}k" if n >= 1000 else str(n)
+          def badge(file, label, message, color):
+              json.dump({"schemaVersion": 1, "label": label, "message": message,
+                         "color": color, "cacheSeconds": 3600}, open(file, "w"))
+          badge("downloads.json", "Downloads", short, "2ea44f")
+          badge("release.json", "Release", tag, "0e75b6")
+          PY
+          git init -q -b badges
+          git add .
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -qm "Update badges"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" badges
