@@ -678,7 +678,7 @@
                 android:layout_height="20dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_player_volume_down"
-                android:tint="#B3FFFFFF" />
+                android:tint="#66FFFFFF" />
 
             <FrameLayout
                 android:layout_width="0dp"
@@ -695,7 +695,7 @@
                     android:layout_height="28dp"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
-                    android:progressDrawable="@drawable/meetune_seek"
+                    android:progressDrawable="@drawable/meetune_volume_seek"
                     android:splitTrack="false"
                     android:thumb="@android:color/transparent" />
 
@@ -706,7 +706,7 @@
                 android:layout_height="20dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_player_volume_up"
-                android:tint="#B3FFFFFF" />
+                android:tint="#66FFFFFF" />
 
         </LinearLayout>
 
