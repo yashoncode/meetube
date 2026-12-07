@@ -14,7 +14,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.liskovsoft.smartyoutubetv2.common.misc.DiagnosticLog;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 /**
@@ -115,7 +114,7 @@ public final class ShakeReport implements SensorEventListener, Application.Activ
         SheetGlass.alwaysGlass(dialog);
         button.findViewById(R.id.mobile_shake_report_send).setOnClickListener(v -> {
             dialog.dismiss();
-            DiagnosticLog.share(activity);
+            ReportForm.show(activity);
         });
         dialog.show();
     }

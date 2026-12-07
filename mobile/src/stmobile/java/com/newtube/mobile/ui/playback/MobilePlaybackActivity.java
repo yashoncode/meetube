@@ -4713,7 +4713,7 @@ public class MobilePlaybackActivity extends MobileActivity
                         () -> com.newtube.mobile.ui.meetune.MeeTuneSongMenu.lyricsOffset(this,
                                 mMeeTune::lyricsOffset, mMeeTune::setLyricsOffset)),
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_about_bug_report, R.string.meetune_send_log,
-                        () -> com.liskovsoft.smartyoutubetv2.common.misc.DiagnosticLog.share(this)));
+                        () -> com.newtube.mobile.ui.common.ReportForm.show(this)));
     }
 
     /** MEETUNE: Up next as a list of songs; a pick stays in the music look. */
