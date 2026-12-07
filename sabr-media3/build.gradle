@@ -31,9 +31,10 @@ dependencies {
 
 // Same pinned compiler as the isolated proof. Generated classes are build artifacts only.
 configurations { sabrProtoc }
+def protocArch = System.getProperty('os.arch') in ['aarch64', 'arm64'] ? 'aarch_64' : 'x86_64'
 def protocOs = System.getProperty('os.name').toLowerCase().contains('windows') ? 'windows-x86_64'
-        : System.getProperty('os.name').toLowerCase().contains('mac') ? 'osx-' + (System.getProperty('os.arch') == 'aarch64' ? 'aarch_64' : 'x86_64')
-        : 'linux-x86_64'
+        : System.getProperty('os.name').toLowerCase().contains('mac') ? 'osx-' + protocArch
+        : 'linux-' + protocArch
 dependencies { sabrProtoc "com.google.protobuf:protoc:3.22.3:${protocOs}@exe" }
 def protoRoot = file('src/main/proto')
 def generatedJava = layout.buildDirectory.dir('generated/sabr/java')
@@ -45,9 +46,10 @@ def generateProto = tasks.register('generateSabrProto', GenerateSabrProto) {
     inputs.files(configurations.sabrProtoc)
     outputDirectory.set(generatedJava)
     doFirst {
-        def compiler = configurations.sabrProtoc.singleFile
+        def customProtoc = project.findProperty('protocPath')?.toString()
+        def compiler = customProtoc ? new File(customProtoc) : configurations.sabrProtoc.singleFile
         if (!compiler.canExecute() && !compiler.setExecutable(true)) {
-            throw new GradleException('Cannot execute the SABR schema compiler')
+            throw new GradleException('Cannot execute the SABR schema compiler: ' + compiler.absolutePath)
         }
         def destination = generatedJava.get().asFile
         destination.mkdirs()

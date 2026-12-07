@@ -43,6 +43,20 @@ public final class Media3PlayerCache {
      * before a replay - defeating the stable-key replay win the cache exists for.
      */
     private static final long MAX_CACHE_BYTES = 512L * 1024 * 1024; // 512 MB
+    private static final long MID_CACHE_BYTES = 256L * 1024 * 1024; // 256 MB
+    private static final long LOW_CACHE_BYTES = 128L * 1024 * 1024; // 128 MB
+    private static final long LOW_STORAGE_THRESHOLD_BYTES = 2L * 1024 * 1024 * 1024; // 2 GB free
+    private static final long MID_STORAGE_THRESHOLD_BYTES = 6L * 1024 * 1024 * 1024; // 6 GB free
+
+    static long computeMaxCacheBytes(long usableSpaceBytes) {
+        if (usableSpaceBytes > 0 && usableSpaceBytes < LOW_STORAGE_THRESHOLD_BYTES) {
+            return LOW_CACHE_BYTES;
+        }
+        if (usableSpaceBytes > 0 && usableSpaceBytes < MID_STORAGE_THRESHOLD_BYTES) {
+            return MID_CACHE_BYTES;
+        }
+        return MAX_CACHE_BYTES;
+    }
 
     private static SimpleCache sCache;
 
@@ -133,9 +147,10 @@ public final class Media3PlayerCache {
         if (sCache == null) {
             try {
                 File cacheDir = new File(context.getApplicationContext().getCacheDir(), CACHE_DIR_NAME);
+                long cacheLimit = computeMaxCacheBytes(context.getApplicationContext().getCacheDir().getUsableSpace());
                 sCache = new SimpleCache(
                         cacheDir,
-                        new LeastRecentlyUsedCacheEvictor(MAX_CACHE_BYTES),
+                        new LeastRecentlyUsedCacheEvictor(cacheLimit),
                         new StandaloneDatabaseProvider(context.getApplicationContext()));
             } catch (Throwable e) {
                 Log.e(TAG, "Failed to create media cache: " + e.getMessage());
