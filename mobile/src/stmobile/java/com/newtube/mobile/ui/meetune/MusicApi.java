@@ -142,6 +142,13 @@ final class MusicApi {
         } else {
             response = post(context, "browse", body);
             if (browseId.startsWith("VL")) restOfPlaylist(context, response);
+            if (browseId.startsWith("FEmusic_library") || browseId.startsWith("FEmusic_liked")) {
+                try {
+                    restOfLibrary(context, response);
+                } catch (Exception e) { // what came on the first page still shows
+                    android.util.Log.w("MeeTune", "library: rest not loaded: " + e);
+                }
+            }
             if (keep(browseId)) PAGES.put(key, new Object[] {System.currentTimeMillis(), response});
         }
         List<Shelf> shelves = new ArrayList<>();
@@ -175,6 +182,40 @@ final class MusicApi {
             JSONArray items = more != null ? more.optJSONArray("continuationItems") : null;
             for (int i = 0; items != null && i < items.length(); i++) tracks.put(items.opt(i));
             if (items == null) return;
+        }
+    }
+
+    /**
+     * The library sends its playlists, albums and artists a page at a time (issue #424): fetches the rest into
+     * the first page's grid or list, by whichever kind of continuation it carries (a last row, or old style).
+     */
+    private static void restOfLibrary(Context context, JSONObject response) throws Exception {
+        JSONObject list = find(response.opt("contents"), "gridRenderer", "musicShelfRenderer");
+        if (list == null) return;
+        String key = list.has("items") ? "items" : "contents";
+        JSONArray items = list.optJSONArray(key);
+        JSONArray next = list.optJSONArray("continuations");
+        for (int page = 0; items != null && page < 40; page++) { // ponytail: ~1000-item cap, page lazily if that bites
+            JSONObject last = items.length() > 0 ? items.optJSONObject(items.length() - 1) : null;
+            JSONObject command = obj(last, "continuationItemRenderer", "continuationEndpoint", "continuationCommand");
+            JSONArray more;
+            if (command != null) {
+                items.remove(items.length() - 1);
+                JSONObject action = find(post(context, "browse", new JSONObject().put("continuation", command.optString("token")))
+                        .opt("onResponseReceivedActions"), "appendContinuationItemsAction");
+                more = action != null ? action.optJSONArray("continuationItems") : null;
+            } else {
+                JSONObject data = obj(next != null ? next.optJSONObject(0) : null, "nextContinuationData");
+                String token = data != null ? data.optString("continuation", null) : null;
+                if (token == null) return;
+                String t = java.net.URLEncoder.encode(token, "UTF-8");
+                JSONObject rest = find(post(context, "browse?ctoken=" + t + "&continuation=" + t + "&type=next", new JSONObject())
+                        .opt("continuationContents"), "gridContinuation", "musicShelfContinuation");
+                more = rest != null ? rest.optJSONArray(key) : null;
+                next = rest != null ? rest.optJSONArray("continuations") : null;
+            }
+            if (more == null) return;
+            for (int i = 0; i < more.length(); i++) items.put(more.opt(i));
         }
     }
 
