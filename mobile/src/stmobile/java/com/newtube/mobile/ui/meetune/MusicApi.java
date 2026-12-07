@@ -383,6 +383,33 @@ final class MusicApi {
     @Nullable
     static String musicVideo(Context context, String videoId) throws Exception {
         JSONObject next = post(context, "next", new JSONObject().put("videoId", videoId).put("isAudioOnly", true));
+        List<JSONObject> both = twins(next, videoId);
+        if (!both.isEmpty()) {
+            for (JSONObject r : both) if (official(r)) return r.optString("videoId", null);
+            return null;
+        }
+        List<JSONObject> found = new ArrayList<>();
+        collect(next, "playlistPanelVideoRenderer", found, 0); // no twin: the song itself may be the video
+        for (JSONObject r : found) if (videoId.equals(r.optString("videoId")) && official(r)) return videoId;
+        return null;
+    }
+
+    /**
+     * The song a music video is the video of (issue #417's Open in MeeTune): its audio-only twin's id and length
+     * ("3:45", or null); null when YouTube Music pairs it with none.
+     */
+    @Nullable
+    static String[] songOf(Context context, String videoId) throws Exception {
+        JSONObject next = post(context, "next", new JSONObject().put("videoId", videoId).put("isAudioOnly", true));
+        for (JSONObject r : twins(next, videoId)) {
+            String id = r.optString("videoId", null);
+            if (id != null && !id.equals(videoId) && !official(r)) return new String[] {id, text(r.opt("lengthText"))};
+        }
+        return null;
+    }
+
+    /** {@code videoId} and its twins (the song and its video) in a player page's queue; empty when it has none. */
+    private static List<JSONObject> twins(JSONObject next, String videoId) {
         List<JSONObject> found = new ArrayList<>();
         collect(next, "playlistPanelVideoWrapperRenderer", found, 0);
         for (JSONObject twins : found) {
