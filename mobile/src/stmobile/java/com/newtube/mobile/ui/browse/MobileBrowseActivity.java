@@ -5828,7 +5828,20 @@ public class MobileBrowseActivity extends MobileActivity
                 return card.shortsShelf;
             }
         }
-        return null;
+        // The pill's rows are built for the grid, not kept in the feed: a Subscriptions (or one
+        // channel's) Shorts grid plays on through all its rows of three, a shelf through its own tiles.
+        List<Video> grid = new ArrayList<>();
+        boolean inGrid = false;
+        for (Video row : mAdapter.getCurrentList()) {
+            if (row.shortsShelf == null) continue;
+            if (!row.shelfGridRow) {
+                if (row.shortsShelf.contains(video)) return row.shortsShelf;
+                continue;
+            }
+            inGrid |= row.shortsShelf.contains(video);
+            grid.addAll(row.shortsShelf);
+        }
+        return inGrid ? grid : null;
     }
 
     private boolean isVisibleFeedItem(Video video) {

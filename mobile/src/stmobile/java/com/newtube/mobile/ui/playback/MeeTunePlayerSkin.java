@@ -150,6 +150,10 @@ public final class MeeTunePlayerSkin {
     private final boolean mGlacier;
     /** Glastic Glacier: Glacier's layout with see-through glass in place of its solid fills. */
     private final boolean mGlastic;
+    /** A Glacier style with its cover as a rounded card (Customize's Cover as a card), not edge to edge. */
+    private final boolean mCard;
+    /** The card's glow in its cover's colour (Cover glow on), behind it in the glass source. */
+    @Nullable private CardGlow mCardGlow;
     private final int mStyle;
     @Nullable private android.graphics.drawable.GradientDrawable mLyricsOn;
     @Nullable
@@ -207,6 +211,7 @@ public final class MeeTunePlayerSkin {
         mStyle = MeeTune.playerStyle(context);
         mGlacier = mStyle != MeeTune.STYLE_MEETUNE;
         mGlastic = mStyle == MeeTune.STYLE_GLASTIC;
+        mCard = mGlacier && MeeTune.glacierCard(context);
         mRoot = LayoutInflater.from(context).inflate(R.layout.meetune_player, parent, false);
         parent.addView(mRoot);
         mRoot.setElevation(100f); // over the watch page and its controls
@@ -272,7 +277,20 @@ public final class MeeTunePlayerSkin {
             }
         });
         mArt.setClipToOutline(true);
-        ((FadeImage) mArt).setFeather(true);
+        ((FadeImage) mArt).setFeather(!mCard);
+        if (mCard) {
+            ((FadeImage) mArt).setFade(0f);
+            mArtRest = 20 * mRoot.getResources().getDisplayMetrics().density;
+            if (MeeTune.coverGlow(context)) {
+                mCardGlow = new CardGlow(context);
+                ViewGroup source = (ViewGroup) mArt.getParent();
+                source.addView(mCardGlow, source.indexOfChild(mArt), new ViewGroup.LayoutParams(0, 0));
+                mArt.getViewTreeObserver().addOnPreDrawListener(() -> {
+                    followGlow();
+                    return true;
+                });
+            }
+        }
         // The art at the top, full width, as tall as its own shape: a square cover square, a wide
         // video still whole (never cropped to its middle).
         mArt.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> fitArt());
@@ -339,7 +357,7 @@ public final class MeeTunePlayerSkin {
                         if (down == null || !onCover(down.getRawX(), down.getRawY())) return false;
                         float dx = up.getRawX() - down.getRawX();
                         if (Math.abs(dx) < mArt.getWidth() * 0.2f || Math.abs(vx) < 2 * Math.abs(vy)) return false;
-                        Haptics.click(mRoot);
+                        Haptics.nav(mRoot, 22, 255); // a firm buzz the song changed (the platform click went unfelt)
                         if (dx < 0) playNext();
                         else playPrevious();
                         return true;
@@ -518,6 +536,7 @@ public final class MeeTunePlayerSkin {
 
     private void initCanvas() {
         mCanvas = mRoot.findViewById(R.id.meetune_player_canvas);
+        ((FadeFrame) mCanvas).plain = mCard;
         mCanvasVideo = mRoot.findViewById(R.id.meetune_player_canvas_video);
         mCanvas.setOutlineProvider(mArt.getOutlineProvider());
         mCanvas.setClipToOutline(true);
@@ -667,6 +686,7 @@ public final class MeeTunePlayerSkin {
 
     /** The video song's picture sits at the square's foot, just over the song's name (a loop: centred). */
     private void videoAtFoot(boolean foot) {
+        if (mCard) foot = false; // the card holds it, centred
         View frame = mCanvasVideo.findViewById(androidx.media3.ui.R.id.exo_content_frame);
         if (frame == null || !(frame.getLayoutParams() instanceof android.widget.FrameLayout.LayoutParams)) return;
         android.widget.FrameLayout.LayoutParams params = (android.widget.FrameLayout.LayoutParams) frame.getLayoutParams();
@@ -926,9 +946,10 @@ public final class MeeTunePlayerSkin {
     /** A tall canvas fills the player; a wide one is a card shown whole, on the pill. */
     private void canvasShape() {
         boolean tall = canvasTall();
-        mCanvasVideo.setResizeMode(tall ? androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+        // a card fills its own shape, whatever the clip's
+        mCanvasVideo.setResizeMode(tall || mCard ? androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                 : androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT);
-        videoAtFoot(!tall);
+        videoAtFoot(!tall && !mCard);
         mArtGlide = true;
         fitArt();
     }
@@ -1392,6 +1413,10 @@ public final class MeeTunePlayerSkin {
             fitLandArt();
             return;
         }
+        if (mCard) {
+            fitCardArt();
+            return;
+        }
         int width = mArt.getWidth();
         if (width == 0) return;
         ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) mArt.getLayoutParams();
@@ -1492,9 +1517,9 @@ public final class MeeTunePlayerSkin {
             ((ViewGroup.MarginLayoutParams) mButtonRow.getLayoutParams()).topMargin = Math.round((land ? 10 : 16) * dp);
             if (mGlacier) sizeGlacier(land);
             mButtonRow.requestLayout();
-            ((FadeImage) mArt).setFeather(!land);
-            ((FadeImage) mArt).setFade(land ? 0f : 1f);
-            mArtRest = land ? 20 * dp : 0f;
+            ((FadeImage) mArt).setFeather(!land && !mCard);
+            ((FadeImage) mArt).setFade(land || mCard ? 0f : 1f);
+            mArtRest = land || mCard ? 20 * dp : 0f;
             mArt.invalidateOutline();
             if (!land) {
                 mRoot.findViewById(R.id.meetune_player_handle).setTranslationX(0f);
@@ -1531,6 +1556,102 @@ public final class MeeTunePlayerSkin {
         WindowInsetsCompat compat = WindowInsetsCompat.toWindowInsetsCompat(window);
         return Insets.max(compat.getInsets(WindowInsetsCompat.Type.systemBars()),
                 compat.getInsets(WindowInsetsCompat.Type.displayCutout()));
+    }
+
+    /** Portrait, a Glacier card: the cover in the middle of the room between the handle and the song's name. */
+    private void fitCardArt() {
+        int width = mRoot.getWidth();
+        View controls = mRoot.findViewById(R.id.meetune_player_controls);
+        if (width == 0 || controls.getTop() == 0) return;
+        float dp = mRoot.getResources().getDisplayMetrics().density;
+        // Over the song's name, which stays put (the column grows up from the bottom), less a fixed room for the
+        // Best part and Lyrics pills: their coming and going between songs no longer moves the card.
+        int under = bars().top + Math.round(40 * dp); // clear of the bar and the handle
+        int room = controls.getTop() + mTitleRow.getTop() - Math.round(100 * dp) - under;
+        if (room <= 0) return;
+        int side = Math.min(Math.round(width * 0.84f), Math.round(room / mArtShape)); // a wide video still whole
+        int artHeight = Math.round(side * mArtShape);
+        ViewGroup.MarginLayoutParams art = (ViewGroup.MarginLayoutParams) mArt.getLayoutParams();
+        int x = (width - side) / 2, y = under + (room - artHeight) / 2;
+        if (art.width != side || art.height != artHeight || art.leftMargin != x || art.topMargin != y) {
+            art.width = side;
+            art.height = artHeight;
+            art.leftMargin = x;
+            art.topMargin = y;
+            mArt.setLayoutParams(art);
+        }
+    }
+
+    /** The glow rides on the card: its place, size, swing and fade, every frame. */
+    private void followGlow() {
+        CardGlow glow = mCardGlow;
+        if (glow == null) return;
+        int pad = glow.pad;
+        ViewGroup.LayoutParams params = glow.getLayoutParams();
+        if (params.width != mArt.getWidth() + 2 * pad || params.height != mArt.getHeight() + 2 * pad) {
+            params.width = mArt.getWidth() + 2 * pad;
+            params.height = mArt.getHeight() + 2 * pad;
+            glow.setLayoutParams(params);
+        }
+        glow.setVisibility(mArt.getVisibility());
+        glow.setTranslationX(mArt.getLeft() + mArt.getTranslationX() - pad);
+        glow.setTranslationY(mArt.getTop() + mArt.getTranslationY() - pad);
+        glow.setPivotX(pad + mArt.getPivotX());
+        glow.setPivotY(pad + mArt.getPivotY());
+        glow.setScaleX(mArt.getScaleX());
+        glow.setScaleY(mArt.getScaleY());
+        glow.setRotation(mArt.getRotation());
+        glow.setRotationY(mArt.getRotationY());
+        glow.setCameraDistance(mArt.getCameraDistance());
+        glow.setAlpha(mArt.getAlpha());
+    }
+
+    /** A soft glow in the cover's colour under a card, peeking out at its sides and foot (as Reels' covers glow). */
+    private static final class CardGlow extends View {
+        final int pad;
+        private final float mBlur;
+        private final float mRadius;
+        private final Paint mPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+        @Nullable private android.graphics.Bitmap mMask;
+
+        CardGlow(Context context) {
+            super(context);
+            float dp = context.getResources().getDisplayMetrics().density;
+            mBlur = 26 * dp;
+            mRadius = 20 * dp;
+            pad = (int) Math.ceil(2 * mBlur);
+            setColor(0xFFF2F2F2);
+        }
+
+        void setColor(int accent) {
+            boolean grey = accent == 0xFFF2F2F2;
+            if (!grey) { // over the cover's own blurred colour: lit up, or it melts into the page
+                float[] hsv = new float[3];
+                Color.colorToHSV(accent, hsv);
+                hsv[1] = Math.min(1f, hsv[1] * 1.25f + 0.1f);
+                hsv[2] = Math.max(hsv[2], 0.95f);
+                accent = Color.HSVToColor(hsv);
+            }
+            mPaint.setColor(accent);
+            mPaint.setAlpha(grey ? 0x80 : 0xD9); // grey covers: a softer white glow
+            invalidate();
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            int w = getWidth() - 2 * pad, h = getHeight() - 2 * pad;
+            if (w <= 0 || h <= 0) return;
+            float inset = Math.min(w, h) * 0.04f; // it peeks out round the sides, most at the foot
+            int gw = Math.round(w - 2 * inset), gh = Math.round(h - inset);
+            if (mMask == null || mMask.getWidth() != gw + 2 * pad || mMask.getHeight() != gh + 2 * pad) {
+                // blurred once per size, as an alpha mask the paint colours
+                mMask = android.graphics.Bitmap.createBitmap(gw + 2 * pad, gh + 2 * pad, android.graphics.Bitmap.Config.ALPHA_8);
+                Paint blur = new Paint(Paint.ANTI_ALIAS_FLAG);
+                blur.setMaskFilter(new BlurMaskFilter(mBlur, BlurMaskFilter.Blur.NORMAL));
+                new Canvas(mMask).drawRoundRect(pad, pad, pad + gw, pad + gh, mRadius, mRadius, blur);
+            }
+            canvas.drawBitmap(mMask, inset, inset * 2f, mPaint);
+        }
     }
 
     /** The card in the middle of the left half. */
@@ -1633,6 +1754,7 @@ public final class MeeTunePlayerSkin {
         if (mGamesPage != null) mGamesPage.setAccent(accent);
         tintInfoPill(accent);
         if (mGlacier) tintGlacier(accent);
+        if (mCardGlow != null) mCardGlow.setColor(accent);
         Float at = SWUNG.get(mArt);
         if (at != null && Math.abs(at) >= 0.99f) { // it left: come in from the other side
             place(mArt, mDir, artDist(), 24f);
@@ -1866,6 +1988,8 @@ public final class MeeTunePlayerSkin {
         mSung = -2;
         mInBreak = false;
         mWordLyrics = MeeTune.wordLyrics(context);
+        mLyricsFont = MeeTune.lyricsFont(context);
+        mLyricsMotion = MeeTune.lyricsMotion(context);
         if (mLyrics == null || mLyrics.lines.isEmpty()) {
             mLyricLines.addView(lyricLine(context.getString(mLyricsAsked
                     ? R.string.meetune_lyrics_none : R.string.meetune_lyrics_finding), 22, 0x99FFFFFF));
@@ -2024,8 +2148,65 @@ public final class MeeTunePlayerSkin {
         line.setText(text);
         line.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sp);
         line.setTextColor(color);
-        line.setTypeface(com.newtube.mobile.ui.common.AppFont.bold(line.getContext()));
+        line.setTypeface(MeeTune.lyricsTypeface(line.getContext()));
         return line;
+    }
+
+    /** Customize's Lyrics font and animation as they were when these lyrics were shown (issue #441). */
+    private int mLyricsFont;
+    private int mLyricsMotion;
+
+    /** Back from Customize with another font or animation: these lyrics take them at the next line. */
+    private void lyricsLook() {
+        Context context = mRoot.getContext();
+        int motion = MeeTune.lyricsMotion(context);
+        if (motion != mLyricsMotion) {
+            for (int i = 0; i < mLyricLines.getChildCount(); i++) {
+                if (i != mSung) dimLine(i);
+                mLyricLines.getChildAt(i).setAlpha(1f);
+            }
+            mLyricsMotion = motion;
+        }
+        int font = MeeTune.lyricsFont(context);
+        if (font == mLyricsFont) return;
+        mLyricsFont = font;
+        android.graphics.Typeface face = MeeTune.lyricsTypeface(context);
+        int lines = mLyrics != null ? mLyrics.lines.size() : 0; // not the source line under them
+        for (int i = 0; i < Math.min(lines, mLyricLines.getChildCount()); i++) ((TextView) mLyricLines.getChildAt(i)).setTypeface(face);
+    }
+
+    /** Line {@code index} is being sung: lit the way the Lyrics animation says. */
+    private void lightLine(int index, boolean color) {
+        TextView line = (TextView) mLyricLines.getChildAt(index);
+        float dp = mRoot.getResources().getDisplayMetrics().density;
+        if (mLyricsMotion == MeeTune.LYRICS_FADE && color) fadeLine(line, 0xFFFFFFFF);
+        else if (color) line.setTextColor(0xFFFFFFFF);
+        if (mLyricsMotion == MeeTune.LYRICS_GROW) {
+            line.setPivotX(0f);
+            line.setPivotY((line.getHeight() - line.getPaddingBottom()) / 2f);
+            line.animate().scaleX(1.07f).scaleY(1.07f).setDuration(320)
+                    .setInterpolator(com.newtube.mobile.ui.common.Motion.STANDARD).start();
+        } else if (mLyricsMotion == MeeTune.LYRICS_GLOW) {
+            line.setShadowLayer(16 * dp, 0f, 0f, (mAccent & 0x00FFFFFF) | 0xE6000000);
+        }
+        if (mLyricsMotion == MeeTune.LYRICS_FOCUS) {
+            int lines = mLyrics != null ? Math.min(mLyrics.lines.size(), mLyricLines.getChildCount()) : 0;
+            for (int i = 0; i < lines; i++) {
+                float alpha = Math.max(0.25f, 1f - 0.3f * Math.abs(i - index));
+                View other = mLyricLines.getChildAt(i);
+                if (other.getAlpha() != alpha) other.animate().alpha(alpha).setDuration(400).start();
+            }
+        }
+    }
+
+    /** The line's colour eased to {@code to} (the Fade animation). */
+    private static void fadeLine(TextView line, int to) {
+        Object running = line.getTag();
+        if (running instanceof android.animation.ValueAnimator) ((android.animation.ValueAnimator) running).cancel();
+        android.animation.ValueAnimator fade = android.animation.ValueAnimator.ofArgb(line.getCurrentTextColor(), to).setDuration(420);
+        fade.addUpdateListener(a -> line.setTextColor((int) a.getAnimatedValue()));
+        line.setTag(fade);
+        fade.start();
     }
 
     public long lyricsOffset() {
@@ -2076,13 +2257,14 @@ public final class MeeTunePlayerSkin {
         CharSequence karaoke = mWordLyrics && sung < mLyricLines.getChildCount() ? mLyrics.sung(sung, now, 0xFFFFFFFF) : null;
         if (karaoke != null) ((TextView) mLyricLines.getChildAt(sung)).setText(karaoke);
         if (sung == mSung && !mInBreak) return;
+        lyricsLook();
         mInBreak = false;
         dimLine(mSung);
         mSung = sung;
         showLine(sung < 0 ? "" : mLyrics.lines.get(sung).replace("\u266A", "").trim());
         if (sung < 0 || sung >= mLyricLines.getChildCount()) return;
         View line = mLyricLines.getChildAt(sung);
-        if (karaoke == null) ((TextView) line).setTextColor(0xFFFFFFFF); // else its words light one by one
+        lightLine(sung, karaoke == null); // without word timing the whole line lights, else its words one by one
         if ((mMode == LYRICS || mMode == FULL) && android.os.SystemClock.uptimeMillis() - mTouchedAt > HANDS_OFF_MS) {
             mLyricsScroll.post(() -> mLyricsScroll.smoothScrollTo(0,
                     Math.max(0, mLyricLines.getTop() + line.getTop() - ((LyricsScroll) mLyricsScroll).room() / 3)));
@@ -2093,7 +2275,14 @@ public final class MeeTunePlayerSkin {
     private void dimLine(int index) {
         if (index < 0 || index >= mLyricLines.getChildCount()) return;
         TextView line = (TextView) mLyricLines.getChildAt(index);
-        line.setTextColor(0x59FFFFFF);
+        if (mLyricsMotion == MeeTune.LYRICS_FADE) {
+            fadeLine(line, 0x59FFFFFF);
+        } else {
+            if (line.getTag() instanceof android.animation.ValueAnimator) ((android.animation.ValueAnimator) line.getTag()).cancel();
+            line.setTextColor(0x59FFFFFF);
+        }
+        if (line.getScaleX() != 1f) line.animate().scaleX(1f).scaleY(1f).setDuration(320).start();
+        if (line.getShadowRadius() > 0f) line.setShadowLayer(0f, 0f, 0f, 0);
         if (mLyrics != null && mLyrics.words != null && index < mLyrics.lines.size()) line.setText(mLyrics.lines.get(index));
     }
 
@@ -2875,8 +3064,9 @@ public final class MeeTunePlayerSkin {
     }
 
     /** The Player style it was built in (MeeTune.STYLE_*): the activity rebuilds when Customize's differs. */
-    int style() {
-        return mStyle;
+    /** Customize changed the player's style or its card since this page was built: build it again. */
+    boolean stale(Context context) {
+        return mStyle != MeeTune.playerStyle(context) || mCard != (mGlacier && MeeTune.glacierCard(context));
     }
 
     /** Off the screen for good (the style changed): the video song's picture back, the clip let go. */
@@ -3143,7 +3333,7 @@ public final class MeeTunePlayerSkin {
         float corner = clamped < 0.25f ? 20 * clamped / 0.25f : 20 - 12 * (clamped - 0.25f) / 0.75f;
         mArtCorner = corner * density / scale;
         mArt.invalidateOutline();
-        ((FadeImage) mArt).setFade(1f - clamped); // its melting foot firms up into a tile
+        ((FadeImage) mArt).setFade(mLand || mCard ? 0f : 1f - clamped); // its melting foot firms up into a tile
         if (mFrom != null) { // out of a card: the cover grows from it, the name fades in with the page
             mArt.setAlpha(1f);
             text.setAlpha(Math.max(0f, 1f - 2.5f * f));
@@ -3220,7 +3410,7 @@ public final class MeeTunePlayerSkin {
         mArt.setTranslationY(0f);
         mArtCorner = 0f;
         mArt.invalidateOutline();
-        ((FadeImage) mArt).setFade(mLand ? 0f : 1f);
+        ((FadeImage) mArt).setFade(mLand || mCard ? 0f : 1f);
         mArt.setAlpha(1f);
         View text = (View) mTitle.getParent();
         text.setAlpha(1f);
@@ -3617,6 +3807,8 @@ public final class MeeTunePlayerSkin {
     /** The moving cover's frame: its foot fades out like {@link FadeImage}'s, into the blur under the controls. */
     public static final class FadeFrame extends android.widget.FrameLayout {
         private final Paint mMask = new Paint();
+        /** A card's canvas: no fades, its whole picture in the card's corners. */
+        boolean plain;
 
         public FadeFrame(Context context, AttributeSet attrs) {
             super(context, attrs);
@@ -3634,6 +3826,10 @@ public final class MeeTunePlayerSkin {
 
         @Override
         protected void dispatchDraw(android.graphics.Canvas canvas) {
+            if (plain) {
+                super.dispatchDraw(canvas);
+                return;
+            }
             int save = canvas.saveLayer(0, 0, getWidth(), getHeight(), null);
             super.dispatchDraw(canvas);
             canvas.drawRect(0, 0, getWidth(), getHeight(), mMask);

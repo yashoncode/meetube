@@ -352,6 +352,31 @@
     <string name="meetune_smooth_switch_summary">Khi bạn bỏ qua, quay lại hoặc chọn bài khác, bài đang phát sẽ nhỏ dần và bài tiếp theo to dần lên</string>
     <string name="meetune_cover_glow">Hiệu ứng phát sáng ảnh bìa</string>
     <string name="meetune_cover_glow_summary">Một vầng sáng nhẹ phía sau mỗi ảnh bìa. Tắt đi để cuộn mượt hơn</string>
+    <string name="meetune_cover_card">Ảnh bìa dạng thẻ</string>
+    <string name="meetune_cover_card_summary">Ở các kiểu Glacier, ảnh bìa là một thẻ bo góc với vầng sáng theo màu của nó, như Reels. Khi tắt, ảnh bìa phủ kín phần trên màn hình</string>
+    <string name="meetune_lyrics_font">Phông chữ lời bài hát</string>
+    <string name="meetune_lyrics_motion">Hiệu ứng lời bài hát</string>
+    <string-array name="meetune_lyrics_fonts">
+        <item>Phông của ứng dụng</item>
+        <item>Có chân</item>
+        <item>Hẹp</item>
+        <item>Đơn cách</item>
+        <item>Viết tay</item>
+    </string-array>
+    <string-array name="meetune_lyrics_motions">
+        <item>Cổ điển</item>
+        <item>Mờ dần</item>
+        <item>Phóng to</item>
+        <item>Phát sáng</item>
+        <item>Tập trung</item>
+    </string-array>
+    <string-array name="meetune_lyrics_motion_notes">
+        <item>Dòng đang hát sáng lên ngay lập tức</item>
+        <item>Dòng đang hát sáng dần lên rồi mờ đi</item>
+        <item>Dòng đang hát to lên một chút</item>
+        <item>Dòng đang hát phát sáng theo màu ảnh bìa</item>
+        <item>Các dòng càng xa dòng đang hát càng mờ</item>
+    </string-array>
     <string name="meetune_smooth_switch_hint">Chuyển bài có vẻ chậm? Hãy tắt Chuyển bài mượt mà trong Cài đặt MeeTune</string>
     <string name="meetune_download_all_queued">Đang tải %1$d bài hát. Xem trong Thư viện &gt; Tải xuống</string>
     <string name="meetune_download_all_skipped">Đang tải %1$d bài hát. %2$d bài không khả dụng.</string>

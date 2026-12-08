@@ -1594,6 +1594,34 @@ public final class MeeTune {
         prefs(context).edit().putBoolean("word_lyrics", on).apply();
     }
 
+    /** How the sung line lights (Customize's Lyrics animation, issue #441). */
+    public static final int LYRICS_CLASSIC = 0, LYRICS_FADE = 1, LYRICS_GROW = 2, LYRICS_GLOW = 3, LYRICS_FOCUS = 4;
+
+    public static int lyricsMotion(Context context) {
+        return prefs(context).getInt("lyrics_motion", LYRICS_CLASSIC);
+    }
+
+    static void setLyricsMotion(Context context, int motion) {
+        prefs(context).edit().putInt("lyrics_motion", motion).apply();
+    }
+
+    /** The lyrics' font (issue #441): 0 the app's, then serif, condensed, monospace, handwritten. */
+    public static int lyricsFont(Context context) {
+        return prefs(context).getInt("lyrics_font", 0);
+    }
+
+    static void setLyricsFont(Context context, int font) {
+        prefs(context).edit().putInt("lyrics_font", font).apply();
+    }
+
+    private static final String[] LYRICS_FAMILIES = {null, "serif", "sans-serif-condensed", "monospace", "cursive"};
+
+    public static android.graphics.Typeface lyricsTypeface(Context context) {
+        int font = lyricsFont(context);
+        if (font <= 0 || font >= LYRICS_FAMILIES.length) return com.newtube.mobile.ui.common.AppFont.bold(context);
+        return android.graphics.Typeface.create(LYRICS_FAMILIES[font], android.graphics.Typeface.BOLD);
+    }
+
     /** After the first eased skip, the player shows where to turn it off, until its X closes that. */
     public static void smoothSwitchHint(Context context) {
         if (!prefs(context).getBoolean("smooth_hint_due", false)) prefs(context).edit().putBoolean("smooth_hint_due", true).apply();
@@ -1691,8 +1719,17 @@ public final class MeeTune {
         prefs(context).edit().putBoolean("mini_like", on).apply();
     }
 
-    static boolean coverGlow(Context context) {
+    public static boolean coverGlow(Context context) {
         return prefs(context).getBoolean("cover_glow", true);
+    }
+
+    /** The Glacier styles' cover as a rounded card with its glow, like Reels (on by default); off, edge to edge. */
+    public static boolean glacierCard(Context context) {
+        return prefs(context).getBoolean("glacier_card", true);
+    }
+
+    static void setGlacierCard(Context context, boolean on) {
+        prefs(context).edit().putBoolean("glacier_card", on).apply();
     }
 
     static void setCoverGlow(Context context, boolean on) {

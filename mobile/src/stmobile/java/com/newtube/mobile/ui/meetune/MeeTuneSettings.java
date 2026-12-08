@@ -312,6 +312,20 @@ final class MeeTuneSettings {
         tip(playback, R.drawable.ic_meetune_lyrics, getString(R.string.meetune_word_lyrics),
                 getString(R.string.meetune_word_lyrics_summary), MeeTune.wordLyrics(mActivity), false,
                 v -> MeeTune.setWordLyrics(mActivity, !MeeTune.wordLyrics(mActivity)));
+        // MEETUBE(issue #441): the lyrics' font and how the sung line lights.
+        String[] fonts = mActivity.getResources().getStringArray(R.array.meetune_lyrics_fonts);
+        int font = Math.min(MeeTune.lyricsFont(mActivity), fonts.length - 1);
+        playback.addView(divider());
+        row(playback, R.drawable.ic_settings_font, getString(R.string.meetune_lyrics_font), fonts[font], null, true,
+                v -> choose(getString(R.string.meetune_lyrics_font), fonts, null, font,
+                        picked -> MeeTune.setLyricsFont(mActivity, picked)));
+        String[] motions = mActivity.getResources().getStringArray(R.array.meetune_lyrics_motions);
+        String[] motionNotes = mActivity.getResources().getStringArray(R.array.meetune_lyrics_motion_notes);
+        int motion = Math.min(MeeTune.lyricsMotion(mActivity), motions.length - 1);
+        playback.addView(divider());
+        row(playback, R.drawable.ic_meetune_lyrics, getString(R.string.meetune_lyrics_motion), motions[motion], null, true,
+                v -> choose(getString(R.string.meetune_lyrics_motion), motions, motionNotes, motion,
+                        picked -> MeeTune.setLyricsMotion(mActivity, picked)));
         crossfade();
         karaoke();
     }
@@ -770,6 +784,9 @@ final class MeeTuneSettings {
         playerStyle();
         header(R.string.meetune_cust_player_shows);
         LinearLayout card = card();
+        pictured(Tiles.MT_COVER_CARD, row(card, 0, getString(R.string.meetune_cover_card), getString(R.string.meetune_cover_card_summary),
+                MeeTune.glacierCard(mActivity), false, v -> MeeTune.setGlacierCard(mActivity, !MeeTune.glacierCard(mActivity))),
+                () -> MeeTune.glacierCard(mActivity));
         pictured(Tiles.MT_BEST_PART, row(card, 0, getString(R.string.meetune_best_part_pill), getString(R.string.meetune_best_part_pill_summary),
                 MeeTune.bestPart(mActivity), false, v -> MeeTune.setBestPart(mActivity, !MeeTune.bestPart(mActivity))),
                 () -> MeeTune.bestPart(mActivity));

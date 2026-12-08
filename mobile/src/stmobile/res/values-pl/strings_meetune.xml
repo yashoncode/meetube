@@ -283,6 +283,31 @@
     <string name="meetune_speed_dial">Szybki wybór</string>
     <string name="meetune_cover_glow">Poświata za okładką</string>
     <string name="meetune_cover_glow_summary">Delikatna poświata za każdą okładką. Wyłącz ją, aby przewijanie było płynniejsze</string>
+    <string name="meetune_cover_card">Okładka jako karta</string>
+    <string name="meetune_cover_card_summary">W stylach Glacier okładka to zaokrąglona karta z poświatą w jej kolorze, jak w Reels. Wyłączone: wypełnia górę od krawędzi do krawędzi</string>
+    <string name="meetune_lyrics_font">Czcionka tekstu</string>
+    <string name="meetune_lyrics_motion">Animacja tekstu</string>
+    <string-array name="meetune_lyrics_fonts">
+        <item>Czcionka aplikacji</item>
+        <item>Szeryfowa</item>
+        <item>Zwężona</item>
+        <item>O stałej szerokości</item>
+        <item>Odręczna</item>
+    </string-array>
+    <string-array name="meetune_lyrics_motions">
+        <item>Klasyczna</item>
+        <item>Przenikanie</item>
+        <item>Powiększenie</item>
+        <item>Poświata</item>
+        <item>Skupienie</item>
+    </string-array>
+    <string-array name="meetune_lyrics_motion_notes">
+        <item>Śpiewana linia rozświetla się od razu</item>
+        <item>Śpiewana linia płynnie się rozjaśnia i przygasa</item>
+        <item>Śpiewana linia lekko się powiększa</item>
+        <item>Śpiewana linia świeci w kolorze okładki</item>
+        <item>Linie bledną tym bardziej, im dalej są od śpiewanej</item>
+    </string-array>
     <string name="meetune_smooth_switch_hint">Zmiana utworu trwa za długo? Wyłącz opcję „Płynna zmiana utworów” w ustawieniach MeeTune</string>
     <string name="meetune_speed_dial_summary">Sekcja „Posłuchaj ponownie” na stronie głównej pokazuje po dziewięć kwadratowych kafelków na stronę</string>
     <string name="meetune_home_shortcut">Dodaj do ekranu głównego</string>

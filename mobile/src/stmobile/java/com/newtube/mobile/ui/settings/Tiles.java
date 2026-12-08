@@ -135,6 +135,8 @@ public final class Tiles {
     static final int HAPTIC_STRONG = 70;
     /** MeeTune's "Lyrics available" pill, its X to close it. */
     public static final int MT_LYRICS_HINT = 71;
+    /** MeeTune's Glacier cover as a card: a rounded cover glowing over the page, the song's lines under it. */
+    public static final int MT_COVER_CARD = 72;
     // MeeTube's own pictures MeeTune's same switches show.
     public static final int SEARCH_GLOW = FX_SEARCH;
     public static final int TYPING_GLOW = FX_TYPING;
@@ -1490,6 +1492,18 @@ public final class Tiles {
                     mPaint.setShader(null);
                     mPaint.setColor(0xCCFFFFFF);
                     canvas.drawCircle(cx, cy, art * 0.16f, mPaint);
+                    break;
+                }
+                case MT_COVER_CARD: {
+                    float art = h * 0.5f, top = b.top + h * 0.08f;
+                    glow(canvas, cx, top + art * 0.56f, art * 0.95f, 0xFFB45CFF);
+                    mPaint.setShader(new android.graphics.LinearGradient(cx - art / 2, top, cx + art / 2,
+                            top + art, 0xFFB45CFF, 0xFFFF6A88, android.graphics.Shader.TileMode.CLAMP));
+                    mRect.set(cx - art / 2, top, cx + art / 2, top + art);
+                    canvas.drawRoundRect(mRect, art * 0.14f, art * 0.14f, mPaint);
+                    mPaint.setShader(null);
+                    block(canvas, b.left + w * 0.18f, b.top + h * 0.7f, b.left + w * 0.66f, b.top + h * 0.78f, mInk);
+                    block(canvas, b.left + w * 0.18f, b.top + h * 0.84f, b.left + w * 0.46f, b.top + h * 0.89f, mLine);
                     break;
                 }
                 case MT_BEST_PART: {

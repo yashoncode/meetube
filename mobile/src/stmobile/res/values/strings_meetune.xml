@@ -308,6 +308,31 @@
     <string name="meetune_speed_dial">Speed dial</string>
     <string name="meetune_cover_glow">Cover glow</string>
     <string name="meetune_cover_glow_summary">A soft glow behind each cover. Turn it off for smoother scrolling</string>
+    <string name="meetune_cover_card">Cover as a card</string>
+    <string name="meetune_cover_card_summary">In the Glacier styles the cover is a rounded card with its colour glowing behind it, like Reels. Off, it fills the top edge to edge</string>
+    <string name="meetune_lyrics_font">Lyrics font</string>
+    <string name="meetune_lyrics_motion">Lyrics animation</string>
+    <string-array name="meetune_lyrics_fonts">
+        <item>App font</item>
+        <item>Serif</item>
+        <item>Condensed</item>
+        <item>Monospace</item>
+        <item>Handwritten</item>
+    </string-array>
+    <string-array name="meetune_lyrics_motions">
+        <item>Classic</item>
+        <item>Fade</item>
+        <item>Grow</item>
+        <item>Glow</item>
+        <item>Focus</item>
+    </string-array>
+    <string-array name="meetune_lyrics_motion_notes">
+        <item>The sung line lights up at once</item>
+        <item>The sung line fades into light and back out</item>
+        <item>The sung line grows a little while it is sung</item>
+        <item>The sung line glows in the cover’s colour</item>
+        <item>Lines fade away the further they are from the sung one</item>
+    </string-array>
     <string name="meetune_smooth_switch_hint">Song changes feel slow? Turn off Smooth song changes in MeeTune settings</string>
     <string name="meetune_speed_dial_summary">Home\'s Listen again as pages of square tiles, nine at a glance</string>
     <string name="meetune_home_shortcut">Add to Home screen</string>

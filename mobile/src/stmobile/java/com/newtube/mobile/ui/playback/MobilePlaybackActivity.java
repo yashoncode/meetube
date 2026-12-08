@@ -2742,7 +2742,7 @@ public class MobilePlaybackActivity extends MobileActivity
         super.onResume();
         WatchLook.arrangeWatchButtons(this); // a new order from Settings > Player buttons, the activity kept
         if (mMeeTune != null && mMeeTune.isShown() && !MiniPlayerBridge.isActive()
-                && mMeeTune.style() != com.newtube.mobile.ui.meetune.MeeTune.playerStyle(this)) {
+                && mMeeTune.stale(this)) {
             updateMeeTune(getVideo()); // MEETUNE: back from Customize with another Player style
         }
         if (mMeeTune != null) {
@@ -2854,7 +2854,7 @@ public class MobilePlaybackActivity extends MobileActivity
         MiniPlayerBridge.deactivate();
         updateHdrOutput(); // back from the card (#35)
         if (launch == null && mMeeTune != null
-                && mMeeTune.style() != com.newtube.mobile.ui.meetune.MeeTune.playerStyle(this)) {
+                && mMeeTune.stale(this)) {
             updateMeeTune(getVideo()); // MEETUNE: Player style changed while minimized: the song's page in it at once
         }
 
@@ -4591,7 +4591,7 @@ public class MobilePlaybackActivity extends MobileActivity
             }
             return;
         }
-        if (mMeeTune != null && mMeeTune.style() != com.newtube.mobile.ui.meetune.MeeTune.playerStyle(this)) {
+        if (mMeeTune != null && mMeeTune.stale(this)) {
             mMeeTune.release(); // Customize's Player style changed: the page is built again in it
             mMeeTune = null;
         }
