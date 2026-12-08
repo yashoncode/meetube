@@ -184,7 +184,7 @@
     <string name="mobile_settings_restore_summary">من نسخة احتياطية في %1$s</string>
     <string name="mobile_settings_auto_backup">النسخ الاحتياطي التلقائي</string>
     <string name="mobile_settings_auto_backup_off">أبدًا</string>
-    <string name="mobile_settings_backup_note">تتضمّن النسخة الاحتياطية كل إعداداتك في MeeTube. أمّا بيانات حسابك على YouTube، مثل الاشتراكات والسجلّ، فتبقى في حسابك.</string>
+    <string name="mobile_settings_backup_note">تتضمّن النسخة الاحتياطية كل إعداداتك في MeeTube. أمّا بيانات حسابك على YouTube، مثل الاشتراكات والسجلّ، فتبقى في حسابك. ويحفظ Android أيضًا إعدادات MeeTube في حسابك على Google تلقائيًا، ويعيدها عند إعادة تثبيت MeeTube على الحساب نفسه.</string>
     <string name="mobile_settings_home_layout">تنسيق الصفحة الرئيسية</string>
     <string name="mobile_settings_app_icon">رمز التطبيق</string>
     <string name="mobile_app_icon_default">كلاسيكي (الافتراضي)</string>
@@ -412,8 +412,12 @@
     <string name="mobile_settings_transfer_share_text">إعداداتي في MeeTube. في MeeTube: الإعدادات &gt; النسخ الاحتياطي &gt; استيراد الإعدادات من ملف</string>
     <string name="mobile_settings_transfer_import">استيراد الإعدادات من ملف</string>
     <string name="mobile_settings_transfer_import_summary">تحميل ملف إعدادات حفظته أو أرسله صديق</string>
-    <string name="mobile_settings_transfer_import_confirm">ستُستبدل إعداداتك بإعدادات الملف ويُعاد تشغيل MeeTube. تبقى حساباتك وسجلّ المشاهدة والتنزيلات وكلمات المرور كما هي.</string>
+    <string name="mobile_settings_transfer_import_confirm">ستُستبدل إعداداتك بإعدادات الملف ويُعاد تشغيل MeeTube. تبقى حساباتك وسجلّ المشاهدة والتنزيلات وكلمات المرور كما هي. وتُضاف قوائم تشغيل MeeTune الموجودة في الملف إلى قوائمك.</string>
     <string name="mobile_settings_transfer_import_button">استيراد</string>
+    <string name="mobile_settings_transfer_include">ما يُضمَّن</string>
+    <string name="mobile_settings_transfer_meetube">إعدادات MeeTube</string>
+    <string name="mobile_settings_transfer_meetune">إعدادات MeeTune وقوائم التشغيل</string>
+    <string name="mobile_settings_transfer_both">كلاهما</string>
     <string name="mobile_settings_transfer_saved">تم حفظ الإعدادات</string>
     <string name="mobile_settings_transfer_imported">تم استيراد الإعدادات. جارٍ إعادة تشغيل MeeTube</string>
     <string name="mobile_settings_transfer_failed">تعذّر حفظ ملف الإعدادات</string>

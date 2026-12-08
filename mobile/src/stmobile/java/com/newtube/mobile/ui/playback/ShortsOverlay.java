@@ -957,7 +957,7 @@ final class ShortsOverlay {
         if (url != null) {
             loadAvatar(url);
         } else {
-            com.newtube.mobile.ui.common.ChannelAvatars.fetch(context, item.channelId, item.getAuthor(),
+            com.newtube.mobile.ui.common.ChannelAvatars.fetch(context, item.channelId, item.getAuthor(), item.videoId,
                     () -> item.equals(mCurrent), found -> {
                 // MEETUBE(issue #172): the lookup can return after the player is destroyed.
                 if (item.equals(mCurrent) && mAvatar.isAttachedToWindow()) {

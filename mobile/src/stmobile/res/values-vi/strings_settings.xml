@@ -269,7 +269,7 @@
     <string name="mobile_settings_restore_summary">Từ bản sao lưu trong %1$s</string>
     <string name="mobile_settings_auto_backup">Tự động sao lưu</string>
     <string name="mobile_settings_auto_backup_off">Không bao giờ</string>
-    <string name="mobile_settings_backup_note">Bản sao lưu lưu lại toàn bộ thiết lập của bạn trong MeeTube. Những dữ liệu thuộc về tài khoản YouTube như kênh đăng ký và lịch sử vẫn nằm trên tài khoản đó.</string>
+    <string name="mobile_settings_backup_note">Bản sao lưu lưu lại toàn bộ thiết lập của bạn trong MeeTube. Những dữ liệu thuộc về tài khoản YouTube như kênh đăng ký và lịch sử vẫn nằm trên tài khoản đó. Android cũng tự lưu thiết lập MeeTube vào tài khoản Google của bạn và khôi phục khi bạn cài lại MeeTube với cùng tài khoản.</string>
 
     <!-- MEETUBE(home-rows): General > Home layout (issue #4). -->
     <string name="mobile_settings_home_layout">Bố cục Trang chủ</string>
@@ -591,8 +591,12 @@
     <string name="mobile_settings_transfer_share_text">Cài đặt MeeTube của tôi. Trong MeeTube: Cài đặt &gt; Sao lưu &gt; Nhập cài đặt từ tệp</string>
     <string name="mobile_settings_transfer_import">Nhập cài đặt từ tệp</string>
     <string name="mobile_settings_transfer_import_summary">Nạp tệp cài đặt bạn đã lưu hoặc được bạn bè gửi</string>
-    <string name="mobile_settings_transfer_import_confirm">Cài đặt hiện tại của bạn sẽ bị thay thế bằng nội dung trong tệp và MeeTube sẽ khởi động lại. Tài khoản, lịch sử xem, tệp tải xuống và mật khẩu vẫn giữ nguyên.</string>
+    <string name="mobile_settings_transfer_import_confirm">Cài đặt hiện tại của bạn sẽ bị thay thế bằng nội dung trong tệp và MeeTube sẽ khởi động lại. Tài khoản, lịch sử xem, tệp tải xuống và mật khẩu vẫn giữ nguyên. Danh sách phát MeeTune trong tệp được thêm vào danh sách của bạn.</string>
     <string name="mobile_settings_transfer_import_button">Nhập</string>
+    <string name="mobile_settings_transfer_include">Nội dung đưa vào</string>
+    <string name="mobile_settings_transfer_meetube">Thiết lập MeeTube</string>
+    <string name="mobile_settings_transfer_meetune">Thiết lập và danh sách phát MeeTune</string>
+    <string name="mobile_settings_transfer_both">Cả hai</string>
     <string name="mobile_settings_transfer_saved">Đã lưu cài đặt</string>
     <string name="mobile_settings_transfer_imported">Đã nhập cài đặt. MeeTube đang khởi động lại</string>
     <string name="mobile_settings_transfer_failed">Không thể lưu tệp cài đặt</string>

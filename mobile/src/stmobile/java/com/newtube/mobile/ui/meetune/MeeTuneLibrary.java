@@ -295,6 +295,14 @@ public final class MeeTuneLibrary {
         }
         JSONObject theirs = new JSONObject(bytes.toString("UTF-8"));
         if (theirs.optInt("meetune_library") != 1) throw new JSONException("not a MeeTune library");
+        return merge(c, theirs);
+    }
+
+    /**
+     * Adds {@code theirs} (a library, as stored) to this phone's: its playlists and saved pages not
+     * here yet. Also the settings file's way in (Settings > Backup). Returns {playlists, saved}.
+     */
+    public static synchronized int[] merge(Context c, JSONObject theirs) throws JSONException {
         JSONObject library = load(c);
         int[] counts = new int[2];
         JSONArray playlists = theirs.optJSONArray("playlists");

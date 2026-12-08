@@ -70,6 +70,30 @@
             android:fontFamily="?attr/appFontMedium"
             tools:text="Settings" />
 
+        <!-- Issue #476: the search pill below turns into this circle, mirroring the back button,
+             as the top level scrolls (SettingsPageFragment.followSearch). Gone on other pages. The
+             frame is what fades: press_3d animates the button's own alpha back to 1. -->
+        <FrameLayout
+            android:id="@+id/settings_search_slot"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
+            android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/settings_search_button"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_glass_circle"
+            android:contentDescription="@string/mobile_settings_search_hint"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_mobile_search"
+            android:stateListAnimator="@animator/press_3d"
+            android:tint="@color/mobile_color_on_surface" />
+
+        </FrameLayout>
+
     </LinearLayout>
 
     </com.newtube.mobile.ui.common.GlassView>

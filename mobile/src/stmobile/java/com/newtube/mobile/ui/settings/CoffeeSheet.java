@@ -22,10 +22,10 @@ import com.newtube.mobile.ui.common.FocusRing;
 import com.newtube.mobile.ui.common.MobileSheets;
 
 // MEETUBE(coffee): a warm thank-you sheet with local cups and a UPI fallback.
-final class CoffeeSheet {
+public final class CoffeeSheet {
     private CoffeeSheet() { }
 
-    static void show(Context context) {
+    public static void show(Context context) {
         BottomSheetDialog sheet = com.newtube.mobile.ui.common.Haptics.watch(new BottomSheetDialog(context)); // MEETUBE(glass): frosted
         Context themed = sheet.getContext();
         ViewGroup root = (ViewGroup) LayoutInflater.from(themed).inflate(R.layout.sheet_mobile_coffee, null);

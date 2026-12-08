@@ -289,7 +289,7 @@
     <string name="mobile_settings_restore_summary">From a backup in %1$s</string>
     <string name="mobile_settings_auto_backup">Automatic backup</string>
     <string name="mobile_settings_auto_backup_off">Never</string>
-    <string name="mobile_settings_backup_note">A backup holds everything you set up in MeeTube. What belongs to your YouTube account, like subscriptions and history, stays there.</string>
+    <string name="mobile_settings_backup_note">A backup holds everything you set up in MeeTube. What belongs to your YouTube account, like subscriptions and history, stays there. Android also saves your MeeTube settings to your Google account by itself and brings them back when you reinstall MeeTube with the same account.</string>
 
     <!-- MEETUBE(home-rows): General > Home layout (issue #4). -->
     <string name="mobile_settings_home_layout">Home layout</string>
@@ -654,8 +654,12 @@
     <string name="mobile_settings_transfer_share_text">My MeeTube settings. In MeeTube: Settings &gt; Backup &gt; Import settings from a file</string>
     <string name="mobile_settings_transfer_import">Import settings from a file</string>
     <string name="mobile_settings_transfer_import_summary">Load a settings file you saved or a friend sent</string>
-    <string name="mobile_settings_transfer_import_confirm">Your settings are replaced by the file\'s and MeeTube restarts. Your accounts, watch history, downloads and passwords stay as they are.</string>
+    <string name="mobile_settings_transfer_import_confirm">Your settings are replaced by the file\'s and MeeTube restarts. Your accounts, watch history, downloads and passwords stay as they are. MeeTune playlists in the file are added to yours.</string>
     <string name="mobile_settings_transfer_import_button">Import</string>
+    <string name="mobile_settings_transfer_include">What to include</string>
+    <string name="mobile_settings_transfer_meetube">MeeTube settings</string>
+    <string name="mobile_settings_transfer_meetune">MeeTune settings and playlists</string>
+    <string name="mobile_settings_transfer_both">Both</string>
     <string name="mobile_settings_transfer_saved">Settings saved</string>
     <string name="mobile_settings_transfer_imported">Settings imported. MeeTube is restarting</string>
     <string name="mobile_settings_transfer_failed">Couldn\'t save the settings file</string>

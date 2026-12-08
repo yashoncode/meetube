@@ -38,6 +38,10 @@ import java.util.Map;
  * MEETUBE(settings-transfer): the app's settings as one JSON file - saved for later, shared with a
  * friend, or imported back - and the invisible host for the system file pickers it needs.
  *
+ * <p>What goes in is picked on the Backup page ({@link #SCOPE_MEETUBE}, {@link #SCOPE_MEETUNE} or
+ * {@link #SCOPE_BOTH}); an import applies whatever the file holds. MeeTune's part is its own prefs
+ * file, with its phone playlists, which an import adds to the ones here instead of replacing them.
+ *
  * <p>Only settings travel, by allowlist: never the signed-in accounts, linked devices, watch
  * history, caches, the download folder (a path on this phone) or the settings / master password.
  * An import keeps this phone's passwords and restarts the app from the files it wrote (a normal
@@ -61,6 +65,28 @@ public final class SettingsTransferActivity extends LocalizedPickerActivity {
             "meetube_shorts", "mini_pip", "newtube_theme", "newtube_playback_sources"};
     /** general_data's settings password and master password (GeneralData.restoreData). */
     private static final int[] PASSWORDS = {33, 41};
+    /** MeeTune's settings and phone playlists (its "local_library" key). */
+    private static final String MEETUNE = "meetune";
+    private static final String MEETUNE_LIBRARY = "local_library";
+    /** MeeTune keys that are this phone's or personal, not settings: they never travel. */
+    private static final String[] MEETUNE_KEEP = {"history", "skips", "resume", "local_hidden_folders"};
+    static final int SCOPE_MEETUBE = 0;
+    static final int SCOPE_MEETUNE = 1;
+    static final int SCOPE_BOTH = 2;
+    private static final String SCOPE_KEY = "settings_transfer_scope";
+
+    /** What Save and Share put in the file; kept in prefs that never travel themselves. */
+    static int scope(Context context) {
+        return ownPrefs(context).getInt(SCOPE_KEY, SCOPE_MEETUBE);
+    }
+
+    static void setScope(Context context, int scope) {
+        ownPrefs(context).edit().putInt(SCOPE_KEY, scope).apply();
+    }
+
+    private static SharedPreferences ownPrefs(Context context) {
+        return context.getSharedPreferences(context.getPackageName() + "_preferences", Context.MODE_PRIVATE);
+    }
 
     static void export(Context context) {
         context.startActivity(new Intent(context, SettingsTransferActivity.class));
@@ -73,8 +99,9 @@ public final class SettingsTransferActivity extends LocalizedPickerActivity {
     /** Hands the settings file to the share sheet (a chat, mail, Drive). */
     static void share(Context context) {
         try {
-            File file = new File(context.getCacheDir(), fileName());
-            write(context, new FileOutputStream(file));
+            int scope = scope(context);
+            File file = new File(context.getCacheDir(), fileName(scope));
+            write(context, new FileOutputStream(file), scope);
             Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".update_provider", file);
             Intent send = new Intent(Intent.ACTION_SEND)
                     .setType("application/json")
@@ -98,7 +125,7 @@ public final class SettingsTransferActivity extends LocalizedPickerActivity {
                 ? new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                         .setType("*/*") // a file from a chat often comes as octet-stream
                 : new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                        .setType("application/json").putExtra(Intent.EXTRA_TITLE, fileName());
+                        .setType("application/json").putExtra(Intent.EXTRA_TITLE, fileName(scope(this)));
         try {
             startActivityForResult(pick, importing ? REQUEST_IMPORT : REQUEST_EXPORT);
         } catch (ActivityNotFoundException e) {
@@ -117,7 +144,7 @@ public final class SettingsTransferActivity extends LocalizedPickerActivity {
         }
         if (requestCode == REQUEST_EXPORT) {
             try {
-                write(this, getContentResolver().openOutputStream(uri, "wt"));
+                write(this, getContentResolver().openOutputStream(uri, "wt"), scope(this));
                 com.newtube.mobile.ui.common.MobileSnackbar.show(this, R.string.mobile_settings_transfer_saved);
             } catch (IOException | JSONException | RuntimeException e) {
                 com.newtube.mobile.ui.common.MobileSnackbar.show(this, R.string.mobile_settings_transfer_failed);
@@ -139,19 +166,35 @@ public final class SettingsTransferActivity extends LocalizedPickerActivity {
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> Utils.restartTheAppAsStored(app), 600);
     }
 
-    private static String fileName() {
-        return "MeeTube_settings_" + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()) + ".json";
+    private static String fileName(int scope) {
+        String what = scope == SCOPE_MEETUNE ? "MeeTune" : scope == SCOPE_BOTH ? "MeeTube_MeeTune" : "MeeTube";
+        return what + "_settings_" + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()) + ".json";
     }
 
     // ---------------------------------------------------------------------------------------------
     // The file
     // ---------------------------------------------------------------------------------------------
 
-    private static void write(Context context, OutputStream out) throws IOException, JSONException {
+    private static void write(Context context, OutputStream out, int scope) throws IOException, JSONException {
         if (out == null) {
             throw new IOException("no output");
         }
         JSONObject root = new JSONObject().put("format", FORMAT).put("version", 1);
+        if (scope != SCOPE_MEETUBE) {
+            JSONObject meetune = new JSONObject();
+            for (Map.Entry<String, ?> entry : context.getSharedPreferences(MEETUNE, Context.MODE_PRIVATE).getAll().entrySet()) {
+                if (travels(entry.getKey())) {
+                    putTyped(meetune, entry.getKey(), entry.getValue());
+                }
+            }
+            root.put(MEETUNE, meetune);
+        }
+        if (scope == SCOPE_MEETUNE) {
+            try (OutputStream o = out) {
+                o.write(root.toString(2).getBytes(StandardCharsets.UTF_8));
+            }
+            return;
+        }
         JSONObject data = new JSONObject();
         for (String key : DATA) {
             String value = contents(dataFile(context, key, true));
@@ -167,12 +210,7 @@ public final class SettingsTransferActivity extends LocalizedPickerActivity {
         for (String name : PREFS) {
             JSONObject values = new JSONObject();
             for (Map.Entry<String, ?> entry : context.getSharedPreferences(name, Context.MODE_PRIVATE).getAll().entrySet()) {
-                Object value = entry.getValue();
-                String type = value instanceof Boolean ? "b" : value instanceof Integer ? "i" : value instanceof Long ? "l"
-                        : value instanceof Float ? "f" : value instanceof String ? "s" : null;
-                if (type != null) {
-                    values.put(entry.getKey(), new JSONObject().put("t", type).put("v", value));
-                }
+                putTyped(values, entry.getKey(), entry.getValue());
             }
             if (values.length() > 0) {
                 prefs.put(name, values);
@@ -186,10 +224,63 @@ public final class SettingsTransferActivity extends LocalizedPickerActivity {
         }
     }
 
+    private static void putTyped(JSONObject values, String key, Object value) throws JSONException {
+        String type = value instanceof Boolean ? "b" : value instanceof Integer ? "i" : value instanceof Long ? "l"
+                : value instanceof Float ? "f" : value instanceof String ? "s" : null;
+        if (type != null) {
+            values.put(key, new JSONObject().put("t", type).put("v", value));
+        }
+    }
+
+    private static void getTyped(SharedPreferences.Editor editor, String key, JSONObject entry) throws JSONException {
+        switch (entry.getString("t")) {
+            case "b": editor.putBoolean(key, entry.getBoolean("v")); break;
+            case "i": editor.putInt(key, entry.getInt("v")); break;
+            case "l": editor.putLong(key, entry.getLong("v")); break;
+            case "f": editor.putFloat(key, (float) entry.getDouble("v")); break;
+            case "s": editor.putString(key, entry.getString("v")); break;
+            default: break;
+        }
+    }
+
+    /** A MeeTune key that is a setting (or the playlists), not this phone's history or files. */
+    private static boolean travels(String key) {
+        return !key.startsWith("local:") && !java.util.Arrays.asList(MEETUNE_KEEP).contains(key);
+    }
+
+    /**
+     * MeeTune's part of a file: its settings replace these, its playlists join the ones here. The
+     * history and anything tied to this phone's files stay.
+     */
+    private static void applyMeeTune(Context context, JSONObject meetune) throws JSONException {
+        String library = meetune.has(MEETUNE_LIBRARY) ? meetune.getJSONObject(MEETUNE_LIBRARY).optString("v", null) : null;
+        if (library != null) {
+            com.newtube.mobile.ui.meetune.MeeTuneLibrary.merge(context, new JSONObject(library));
+        }
+        SharedPreferences prefs = context.getSharedPreferences(MEETUNE, Context.MODE_PRIVATE);
+        SharedPreferences.Editor editor = prefs.edit();
+        for (String key : prefs.getAll().keySet()) {
+            if (travels(key) && !MEETUNE_LIBRARY.equals(key)) {
+                editor.remove(key);
+            }
+        }
+        for (Iterator<String> keys = meetune.keys(); keys.hasNext(); ) {
+            String key = keys.next();
+            if (travels(key) && !MEETUNE_LIBRARY.equals(key)) {
+                getTyped(editor, key, meetune.getJSONObject(key));
+            }
+        }
+        editor.commit(); // on disk before the restart, the merged playlists with it
+    }
+
     /** Writes an imported file's settings; anything not on the allowlists is ignored. */
     private static void apply(Activity activity, JSONObject root) throws JSONException {
         if (!FORMAT.equals(root.optString("format"))) {
             throw new JSONException("not a MeeTube settings file");
+        }
+        JSONObject meetune = root.optJSONObject(MEETUNE);
+        if (meetune != null) {
+            applyMeeTune(activity, meetune);
         }
         JSONObject data = root.optJSONObject("data");
         if (data != null) {
@@ -223,15 +314,7 @@ public final class SettingsTransferActivity extends LocalizedPickerActivity {
                 SharedPreferences.Editor editor = activity.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear();
                 for (Iterator<String> keys = values.keys(); keys.hasNext(); ) {
                     String key = keys.next();
-                    JSONObject entry = values.getJSONObject(key);
-                    switch (entry.getString("t")) {
-                        case "b": editor.putBoolean(key, entry.getBoolean("v")); break;
-                        case "i": editor.putInt(key, entry.getInt("v")); break;
-                        case "l": editor.putLong(key, entry.getLong("v")); break;
-                        case "f": editor.putFloat(key, (float) entry.getDouble("v")); break;
-                        case "s": editor.putString(key, entry.getString("v")); break;
-                        default: break;
-                    }
+                    getTyped(editor, key, values.getJSONObject(key));
                 }
                 editor.commit(); // on disk before the restart
             }

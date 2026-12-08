@@ -227,7 +227,7 @@
     <string name="mobile_settings_restore_summary">Z kopii w: %1$s</string>
     <string name="mobile_settings_auto_backup">Automatyczna kopia zapasowa</string>
     <string name="mobile_settings_auto_backup_off">Nigdy</string>
-    <string name="mobile_settings_backup_note">Kopia zawiera wszystko, co ustawisz w MeeTube. To, co należy do konta YouTube, np. subskrypcje i historia, zostaje na koncie.</string>
+    <string name="mobile_settings_backup_note">Kopia zawiera wszystko, co ustawisz w MeeTube. To, co należy do konta YouTube, np. subskrypcje i historia, zostaje na koncie. Android sam zapisuje też ustawienia MeeTube na Twoim koncie Google i przywraca je po ponownej instalacji MeeTube na tym samym koncie.</string>
     <string name="mobile_settings_home_layout">Układ strony głównej</string>
     <string name="mobile_settings_app_icon">Ikona aplikacji</string>
     <string name="mobile_app_icon_default">Klasyczna (domyślna)</string>
@@ -497,8 +497,12 @@
     <string name="mobile_settings_transfer_share_text">Moje ustawienia MeeTube. W MeeTube: Ustawienia &gt; Kopia zapasowa &gt; Importuj ustawienia z pliku</string>
     <string name="mobile_settings_transfer_import">Importuj ustawienia z pliku</string>
     <string name="mobile_settings_transfer_import_summary">Wczytaj zapisany plik ustawień lub plik od znajomego</string>
-    <string name="mobile_settings_transfer_import_confirm">Ustawienia zostaną zastąpione ustawieniami z pliku, a MeeTube uruchomi się ponownie. Konta, historia oglądania, pobrane pliki i hasła pozostaną bez zmian.</string>
+    <string name="mobile_settings_transfer_import_confirm">Ustawienia zostaną zastąpione ustawieniami z pliku, a MeeTube uruchomi się ponownie. Konta, historia oglądania, pobrane pliki i hasła pozostaną bez zmian. Playlisty MeeTune z pliku zostaną dodane do Twoich.</string>
     <string name="mobile_settings_transfer_import_button">Importuj</string>
+    <string name="mobile_settings_transfer_include">Co uwzględnić</string>
+    <string name="mobile_settings_transfer_meetube">Ustawienia MeeTube</string>
+    <string name="mobile_settings_transfer_meetune">Ustawienia i playlisty MeeTune</string>
+    <string name="mobile_settings_transfer_both">Oba</string>
     <string name="mobile_settings_transfer_saved">Ustawienia zapisane</string>
     <string name="mobile_settings_transfer_imported">Ustawienia zaimportowane. MeeTube uruchamia się ponownie</string>
     <string name="mobile_settings_transfer_failed">Nie udało się zapisać pliku ustawień</string>

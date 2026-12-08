@@ -1309,6 +1309,11 @@ final class AppPages {
 
         // MEETUBE(settings-transfer): settings only, as a file to keep, send a friend, or load.
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_transfer)));
+        rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_transfer_include))
+                .option(context.getString(R.string.mobile_settings_transfer_meetube), SettingsTransferActivity.SCOPE_MEETUBE)
+                .option(context.getString(R.string.mobile_settings_transfer_meetune), SettingsTransferActivity.SCOPE_MEETUNE)
+                .option(context.getString(R.string.mobile_settings_transfer_both), SettingsTransferActivity.SCOPE_BOTH)
+                .bind(() -> SettingsTransferActivity.scope(context), scope -> SettingsTransferActivity.setScope(context, scope)));
         rows.add(SettingsRow.action(context.getString(R.string.mobile_settings_transfer_export),
                 context.getString(R.string.mobile_settings_transfer_export_summary),
                 page -> SettingsTransferActivity.export(page.requireContext())));

@@ -78,9 +78,11 @@ public final class ChannelAvatars {
     /**
      * Main thread. {@code callback} runs on the main thread, only when an avatar was found.
      * {@code urgent}: no settle delay (the Shorts player shows one short at a time).
+     * {@code videoId}: a video of this channel (only when {@code name} is its uploader), the way
+     * in when the name search finds nothing (issue #480).
      */
     public static void fetch(Context context, @Nullable String channelId, @Nullable String name,
-                             Wanted wanted, Callback callback, boolean urgent) {
+                             @Nullable String videoId, Wanted wanted, Callback callback, boolean urgent) {
         String id = channelId != null && channelId.startsWith("UC") ? channelId : null;
         String query = id != null ? id : (name != null ? name.trim() : "");
         if (query.isEmpty() || sMissing.contains(query)) {
@@ -100,7 +102,8 @@ public final class ChannelAvatars {
             for (Object[] entry : new java.util.ArrayList<>(list)) {
                 anyone |= ((Wanted) entry[0]).wanted();
             }
-            String url = anyone ? lookup(query, id, name) : null;
+            String found = anyone ? lookup(query, id, name, null) : null;
+            String url = "".equals(found) && id == null && videoId != null ? byVideo(videoId) : found;
             android.util.Log.d("ChannelAvatars", "lookup " + query + ": " + (!anyone ? "not wanted"
                     : url == null ? "no answer" : url.isEmpty() ? "no match" : "found " + url));
             sMain.post(() -> {
@@ -125,8 +128,38 @@ public final class ChannelAvatars {
      * signed-in TV feeds give none), whose name is exactly {@code name}. Worker thread. Empty: YouTube
      * answered with no match; null: no answer (slow or no network), worth asking again later.
      */
+    /**
+     * Issue #480: a channel the name search can't find (names YouTube's index spells differently,
+     * like Arabic with tatweel, or several channels sharing one name) is found from one of its
+     * videos: oEmbed names the uploader's channel URL, and the channel search for that @handle has a
+     * result with the same URL. Same empty/null contract as {@link #lookup}. Worker thread.
+     */
     @Nullable
-    private static String lookup(String query, @Nullable String channelId, @Nullable String name) {
+    private static String byVideo(String videoId) {
+        try (Response response = sHttp.newCall(new Request.Builder()
+                .url("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=" + videoId)
+                .build()).execute()) {
+            if (!response.isSuccessful() || response.body() == null) {
+                return response.code() >= 500 ? null : ""; // 401/404: private or gone, nothing to find
+            }
+            String path = android.net.Uri.parse(new org.json.JSONObject(response.body().string())
+                    .optString("author_url")).getPath(); // decoded: /@handle or /channel/UC...
+            if (path == null) {
+                return "";
+            }
+            if (path.startsWith("/channel/UC")) {
+                String id = path.substring("/channel/".length());
+                return lookup(id, id, null, null);
+            }
+            return path.startsWith("/@") ? lookup(path.substring(1), null, null, path) : "";
+        } catch (Exception e) {
+            android.util.Log.w("ChannelAvatars", "video " + videoId + ": " + e);
+            return null;
+        }
+    }
+
+    @Nullable
+    private static String lookup(String query, @Nullable String channelId, @Nullable String name, @Nullable String path) {
         try {
             if (sHttp == null) {
                 sHttp = new OkHttpClient.Builder().callTimeout(10, TimeUnit.SECONDS).build();
@@ -145,7 +178,7 @@ public final class ChannelAvatars {
                     android.util.Log.w("ChannelAvatars", "lookup " + query + ": HTTP " + response.code());
                     return null;
                 }
-                String url = find(new org.json.JSONObject(response.body().string()), channelId, name);
+                String url = find(new org.json.JSONObject(response.body().string()), channelId, name, path);
                 return url != null ? url : "";
             }
         } catch (Exception e) {
@@ -155,7 +188,7 @@ public final class ChannelAvatars {
     }
 
     @Nullable
-    private static String find(Object node, @Nullable String channelId, @Nullable String name) {
+    private static String find(Object node, @Nullable String channelId, @Nullable String name, @Nullable String path) {
         if (node instanceof org.json.JSONObject) {
             org.json.JSONObject object = (org.json.JSONObject) node;
             java.util.Iterator<String> keys = object.keys();
@@ -163,12 +196,12 @@ public final class ChannelAvatars {
                 String key = keys.next();
                 Object value = object.opt(key);
                 if (key.endsWith("hannelRenderer") && value instanceof org.json.JSONObject) {
-                    String url = avatarIfMatch((org.json.JSONObject) value, channelId, name);
+                    String url = avatarIfMatch((org.json.JSONObject) value, channelId, name, path);
                     if (url != null) {
                         return url;
                     }
                 } else {
-                    String url = find(value, channelId, name);
+                    String url = find(value, channelId, name, path);
                     if (url != null) {
                         return url;
                     }
@@ -177,7 +210,7 @@ public final class ChannelAvatars {
         } else if (node instanceof org.json.JSONArray) {
             org.json.JSONArray array = (org.json.JSONArray) node;
             for (int i = 0; i < array.length(); i++) {
-                String url = find(array.opt(i), channelId, name);
+                String url = find(array.opt(i), channelId, name, path);
                 if (url != null) {
                     return url;
                 }
@@ -187,9 +220,14 @@ public final class ChannelAvatars {
     }
 
     @Nullable
-    private static String avatarIfMatch(org.json.JSONObject channel, @Nullable String channelId, @Nullable String name) {
+    private static String avatarIfMatch(org.json.JSONObject channel, @Nullable String channelId,
+                                        @Nullable String name, @Nullable String path) {
         boolean match;
-        if (channelId != null) {
+        if (path != null) {
+            org.json.JSONObject endpoint = channel.optJSONObject("navigationEndpoint");
+            endpoint = endpoint != null ? endpoint.optJSONObject("browseEndpoint") : null;
+            match = endpoint != null && path.equalsIgnoreCase(android.net.Uri.decode(endpoint.optString("canonicalBaseUrl")));
+        } else if (channelId != null) {
             match = channelId.equals(channel.optString("channelId"));
         } else {
             org.json.JSONObject title = channel.optJSONObject("title");

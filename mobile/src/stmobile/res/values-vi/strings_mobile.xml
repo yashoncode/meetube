@@ -141,7 +141,7 @@
     <!-- Comments panel (under the video: CommentsPanel) -->
     <string name="mobile_comments_entry">Bình luận</string>
     <string name="mobile_settings_card_style">Kiểu thẻ</string>
-    <string name="mobile_you_about">Giới thiệu MeeTube ›</string>
+    <string name="mobile_you_support">Ủng hộ MeeTube</string>
     <string name="mobile_card_style_plain">Tối giản</string>
     <string name="mobile_card_style_plain_desc">Kính mờ nhẹ trên nền đen với viền kính, không có màu nhấn</string>
     <string name="mobile_card_style_minimal">MeeTube tối giản</string>

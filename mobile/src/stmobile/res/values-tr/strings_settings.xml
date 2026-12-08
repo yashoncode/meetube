@@ -260,7 +260,7 @@
     <string name="mobile_settings_restore_summary">Yedek konumu: %1$s</string>
     <string name="mobile_settings_auto_backup">Otomatik yedekleme</string>
     <string name="mobile_settings_auto_backup_off">Hiçbir zaman</string>
-    <string name="mobile_settings_backup_note">Yedek, MeeTube’da yaptığınız tüm ayarları içerir. Abonelikleriniz ve izleme geçmişiniz gibi YouTube hesabınıza ait bilgiler hesabınızda kalır.</string>
+    <string name="mobile_settings_backup_note">Yedek, MeeTube’da yaptığınız tüm ayarları içerir. Abonelikleriniz ve izleme geçmişiniz gibi YouTube hesabınıza ait bilgiler hesabınızda kalır. Android ayrıca MeeTube ayarlarınızı Google hesabınıza kendiliğinden yedekler ve MeeTube’u aynı hesapla yeniden yüklediğinizde geri getirir.</string>
 
     <string name="mobile_settings_home_layout">Ana Sayfa düzeni</string>
     <string name="mobile_settings_app_icon">Uygulama simgesi</string>
@@ -572,8 +572,12 @@
     <string name="mobile_settings_transfer_share_text">MeeTube ayarlarım. MeeTube’da Ayarlar &gt; Yedekleme ve geri yükleme &gt; Ayarları dosyadan içe aktar yolunu izleyin.</string>
     <string name="mobile_settings_transfer_import">Ayarları dosyadan içe aktar</string>
     <string name="mobile_settings_transfer_import_summary">Kaydettiğiniz veya bir arkadaşınızın gönderdiği ayar dosyasını yükleyin</string>
-    <string name="mobile_settings_transfer_import_confirm">Mevcut ayarlarınızın yerini dosyadaki ayarlar alacak ve MeeTube yeniden başlayacak. Hesaplarınız, izleme geçmişiniz, indirmeleriniz ve şifreleriniz korunacak.</string>
+    <string name="mobile_settings_transfer_import_confirm">Mevcut ayarlarınızın yerini dosyadaki ayarlar alacak ve MeeTube yeniden başlayacak. Hesaplarınız, izleme geçmişiniz, indirmeleriniz ve şifreleriniz korunacak. Dosyadaki MeeTune çalma listeleri sizinkilere eklenir.</string>
     <string name="mobile_settings_transfer_import_button">İçe aktar</string>
+    <string name="mobile_settings_transfer_include">Neler dahil edilsin</string>
+    <string name="mobile_settings_transfer_meetube">MeeTube ayarları</string>
+    <string name="mobile_settings_transfer_meetune">MeeTune ayarları ve çalma listeleri</string>
+    <string name="mobile_settings_transfer_both">İkisi de</string>
     <string name="mobile_settings_transfer_saved">Ayarlar kaydedildi</string>
     <string name="mobile_settings_transfer_imported">Ayarlar içe aktarıldı. MeeTube yeniden başlatılıyor.</string>
     <string name="mobile_settings_transfer_failed">Ayar dosyası kaydedilemedi</string>

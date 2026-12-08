@@ -266,7 +266,7 @@ public class RelatedVideoAdapter extends ListAdapter<Video, RelatedVideoAdapter.
             }
             Glide.with(context.getApplicationContext()).clear(mAvatar);
             mAvatar.setImageDrawable(letter);
-            com.newtube.mobile.ui.common.ChannelAvatars.fetch(context, video.channelId, name,
+            com.newtube.mobile.ui.common.ChannelAvatars.fetch(context, video.channelId, name, video.videoId,
                     () -> mVideo == video, found -> {
                 if (mVideo == video) {
                     Glide.with(itemView.getContext()).load(found).circleCrop().placeholder(letter)

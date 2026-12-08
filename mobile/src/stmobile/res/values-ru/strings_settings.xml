@@ -191,7 +191,7 @@
     <string name="mobile_settings_restore_summary">Из резервной копии в %1$s</string>
     <string name="mobile_settings_auto_backup">Автоматическое резервное копирование</string>
     <string name="mobile_settings_auto_backup_off">Никогда</string>
-    <string name="mobile_settings_backup_note">Резервная копия содержит все ваши настройки MeeTube. Данные аккаунта YouTube, например подписки и история просмотров, остаются в аккаунте.</string>
+    <string name="mobile_settings_backup_note">Резервная копия содержит все ваши настройки MeeTube. Данные аккаунта YouTube, например подписки и история просмотров, остаются в аккаунте. Android также сам сохраняет настройки MeeTube в ваш аккаунт Google и возвращает их, когда вы снова устанавливаете MeeTube с тем же аккаунтом.</string>
 
     <!-- MEETUBE(home-rows): General > Home layout (issue #4). -->
     <string name="mobile_settings_home_layout">Макет главной страницы</string>
@@ -450,8 +450,12 @@
     <string name="mobile_settings_transfer_share_text">Мои настройки MeeTube. В MeeTube: Настройки &gt; Резервное копирование &gt; Импорт настроек из файла</string>
     <string name="mobile_settings_transfer_import">Импортировать настройки из файла</string>
     <string name="mobile_settings_transfer_import_summary">Загрузить файл настроек, который вы сохранили или получили от друга</string>
-    <string name="mobile_settings_transfer_import_confirm">Настройки будут заменены данными из файла, а MeeTube перезапустится. Аккаунты, история просмотров, загрузки и пароли останутся без изменений.</string>
+    <string name="mobile_settings_transfer_import_confirm">Настройки будут заменены данными из файла, а MeeTube перезапустится. Аккаунты, история просмотров, загрузки и пароли останутся без изменений. Плейлисты MeeTune из файла добавятся к вашим.</string>
     <string name="mobile_settings_transfer_import_button">Импортировать</string>
+    <string name="mobile_settings_transfer_include">Что включить</string>
+    <string name="mobile_settings_transfer_meetube">Настройки MeeTube</string>
+    <string name="mobile_settings_transfer_meetune">Настройки и плейлисты MeeTune</string>
+    <string name="mobile_settings_transfer_both">Оба</string>
     <string name="mobile_settings_transfer_saved">Настройки сохранены</string>
     <string name="mobile_settings_transfer_imported">Настройки импортированы. MeeTube перезапускается</string>
     <string name="mobile_settings_transfer_failed">Не удалось сохранить файл настроек</string>

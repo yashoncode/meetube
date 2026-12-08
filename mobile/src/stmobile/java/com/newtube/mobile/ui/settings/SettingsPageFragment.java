@@ -9,9 +9,11 @@ import android.app.Dialog;
 import android.content.Context;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.RadioButton;
 import android.widget.TextView;
@@ -166,17 +168,85 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
                     getResources().getDimensionPixelSize(R.dimen.mobile_settings_bar_height)
                             + getResources().getDimensionPixelSize(R.dimen.mobile_settings_search_room),
                     mList.getPaddingRight(), mList.getPaddingBottom());
-            search.setOnClickListener(v -> {
+            View circle = view.findViewById(R.id.settings_search_button);
+            View.OnClickListener open = v -> {
                 if (getActivity() instanceof MobileSettingsActivity) {
                     ((MobileSettingsActivity) getActivity()).openSearch(this);
                 }
+            };
+            search.setOnClickListener(open);
+            circle.setOnClickListener(open);
+            View slot = (View) circle.getParent();
+            slot.setAlpha(0f); // hidden until the pill has folded into it (followSearch)
+            circle.setClickable(false);
+            slot.setVisibility(View.VISIBLE);
+            mList.addOnScrollListener(new RecyclerView.OnScrollListener() {
+                @Override
+                public void onScrolled(@NonNull RecyclerView list, int dx, int dy) {
+                    followSearch(search, circle);
+                }
             });
+            // Laid out (first time, insets, back from another page): the fold as the list now stands.
+            view.addOnLayoutChangeListener((v, l, t, r, bottom, ol, ot, or, ob) -> followSearch(search, circle));
         }
         if (mHighlight != null) {
             String title = mHighlight;
             mHighlight = null;
             mList.postDelayed(() -> glow(title), HIGHLIGHT_DELAY_MS);
         }
+    }
+
+    /**
+     * Issue #476: the "Search settings" pill folds into the round search button at the top right,
+     * opposite the back button, as the rows scroll: it narrows to a circle and rides up with them
+     * to where the button sits, its words fading and its icon sliding to the button's, then the
+     * button takes over. Scrolling back to the top unfolds it.
+     */
+    private void followSearch(View search, View circle) {
+        View root = (View) search.getParent();
+        if (root.getWidth() == 0 || circle.getWidth() == 0) {
+            return;
+        }
+        float density = getResources().getDisplayMetrics().density;
+        int[] at = new int[2];
+        int[] base = new int[2];
+        circle.getLocationInWindow(at);
+        root.getLocationInWindow(base);
+        int circleTop = at[1] - base[1];
+        int circleEnd = root.getWidth() - (at[0] - base[0] + circle.getWidth());
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) search.getLayoutParams();
+        int edge = Math.round(16 * density);
+        float rise = Math.max(1f, params.topMargin - circleTop); // the pill keeps pace with the rows
+        float p = Math.min(1f, mList.computeVerticalScrollOffset() / rise);
+        float e = p * p * (3f - 2f * p); // eased, so it settles into the circle instead of snapping
+        int size = circle.getWidth();
+        int width = Math.round(lerp(root.getWidth() - 2 * edge, size, e));
+        int height = Math.round(lerp(52 * density, size, e));
+        int end = Math.round(lerp(edge, circleEnd, e));
+        if (params.width != width || params.height != height || params.getMarginEnd() != end
+                || params.gravity != (Gravity.TOP | Gravity.END)) {
+            params.width = width;
+            params.height = height;
+            params.gravity = Gravity.TOP | Gravity.END;
+            params.setMarginEnd(end);
+            search.setLayoutParams(params);
+        }
+        search.setTranslationY(-rise * p);
+        ViewGroup row = (ViewGroup) ((ViewGroup) search).getChildAt(0);
+        row.setPaddingRelative(Math.round(lerp(16 * density, (size - 24 * density) / 2f, e)), 0, 0, 0);
+        row.getChildAt(1).setAlpha(Math.max(0f, 1f - p / 0.4f)); // the words go first
+        float hand = Math.max(0f, (p - 0.85f) / 0.15f); // the last stretch: same shape, cross-fade
+        search.setAlpha(1f - hand);
+        search.setVisibility(hand >= 1f ? View.INVISIBLE : View.VISIBLE);
+        search.setClickable(hand < 1f);
+        ((View) circle.getParent()).setAlpha(hand);
+        circle.setClickable(hand > 0f);
+        circle.setImportantForAccessibility(hand > 0f ? View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                : View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+
+    private static float lerp(float from, float to, float t) {
+        return from + (to - from) * t;
     }
 
     /** Android Settings' way of showing where a search result is: the row lights up, then fades. */

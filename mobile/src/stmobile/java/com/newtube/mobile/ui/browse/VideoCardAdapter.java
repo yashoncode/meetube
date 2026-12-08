@@ -299,6 +299,23 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             // A row scrolled away hands its tiles back to the shared pool for the next row.
             ((androidx.recyclerview.widget.LinearLayoutManager) strip.getLayoutManager()).setRecycleChildrenOnDetach(true);
             strip.setRecycledViewPool(pool);
+            // ...which also empties it when the whole feed leaves the window (opening an Explore
+            // page from You). Put back without a new layout, it kept its height with no tiles: a
+            // blank block under the shelf's title. Back in the window, it lays its tiles out again.
+            strip.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override
+                public void onViewAttachedToWindow(@NonNull View v) {
+                    strip.post(() -> {
+                        if (strip.getChildCount() == 0 && strip.getAdapter() != null && strip.getAdapter().getItemCount() > 0) {
+                            strip.requestLayout();
+                        }
+                    });
+                }
+
+                @Override
+                public void onViewDetachedFromWindow(@NonNull View v) {
+                }
+            });
             int edge = Math.round(13 * density); // + a card's 3dp margin: in line with the title
             mEdge = edge;
             strip.setPadding(edge, 0, edge, 0);
@@ -578,21 +595,22 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             }
             mAvatar.setContentDescription(video.getAuthor());
             if (collab == null) {
-                loadAvatar(context, video, mAvatar, video.channelId, leadName(video.getAuthor()));
+                loadAvatar(context, video, mAvatar, video.channelId, leadName(video.getAuthor()), video.videoId);
             } else {
                 // The TV tile's channel id is the first collaborator's; the second is known by name.
-                loadAvatar(context, video, mAvatar, video.channelId, collab[0]);
-                loadAvatar(context, video, mAvatar2, null, collab[1]);
+                loadAvatar(context, video, mAvatar, video.channelId, collab[0], null);
+                loadAvatar(context, video, mAvatar2, null, collab[1], null);
             }
         }
 
-        private void loadAvatar(Context context, Video video, ImageView view, @Nullable String channelId, String name) {
+        private void loadAvatar(Context context, Video video, ImageView view, @Nullable String channelId, String name,
+                                @Nullable String videoId) {
             android.graphics.drawable.Drawable letter = com.newtube.mobile.ui.common.ChannelAvatars.placeholder(name);
             String url = com.newtube.mobile.ui.common.ChannelAvatars.get(context, channelId, name);
             if (url == null) {
                 Glide.with(context.getApplicationContext()).clear(view);
                 view.setImageDrawable(letter);
-                com.newtube.mobile.ui.common.ChannelAvatars.fetch(context, channelId, name,
+                com.newtube.mobile.ui.common.ChannelAvatars.fetch(context, channelId, name, videoId,
                         () -> mVideo == video, found -> {
                     if (mVideo == video && view.getVisibility() == View.VISIBLE) {
                         Glide.with(itemView.getContext()).load(found).circleCrop().placeholder(letter)
@@ -615,21 +633,21 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             }
             String[] collab = collabNames(video.getAuthor());
             if (collab == null) {
-                prefetchAvatar(context, video.channelId, leadName(video.getAuthor()));
+                prefetchAvatar(context, video.channelId, leadName(video.getAuthor()), video.videoId);
             } else {
-                prefetchAvatar(context, video.channelId, collab[0]);
-                prefetchAvatar(context, null, collab[1]);
+                prefetchAvatar(context, video.channelId, collab[0], null);
+                prefetchAvatar(context, null, collab[1], null);
             }
         }
 
-        private static void prefetchAvatar(Context context, @Nullable String channelId, String name) {
+        private static void prefetchAvatar(Context context, @Nullable String channelId, String name, @Nullable String videoId) {
             int size = Math.round(36 * context.getResources().getDisplayMetrics().density);
             Context app = context.getApplicationContext();
             String url = com.newtube.mobile.ui.common.ChannelAvatars.get(context, channelId, name);
             if (url != null) {
                 Glide.with(app).load(url).circleCrop().preload(size, size);
             } else {
-                com.newtube.mobile.ui.common.ChannelAvatars.fetch(context, channelId, name, () -> true,
+                com.newtube.mobile.ui.common.ChannelAvatars.fetch(context, channelId, name, videoId, () -> true,
                         found -> Glide.with(app).load(found).circleCrop().preload(size, size), false);
             }
         }
