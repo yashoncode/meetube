@@ -229,6 +229,7 @@
     <string name="mobile_comments_title">Comentarios</string>
     <string name="mobile_comments_replies_title">Respuestas</string>
     <string name="mobile_comments_none">Aún no hay comentarios</string>
+    <string name="mobile_comments_loading">Cargando los comentarios para ti…</string>
     <string name="mobile_comments_load_error">No se han podido cargar los comentarios.</string>
     <string name="mobile_comments_replies_load_error">No se han podido cargar las respuestas.</string>
     <string name="mobile_comments_sort_top">Destacados</string>

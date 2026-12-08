@@ -651,6 +651,8 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
                 item.unread = false;
                 notifyItemChanged(holder.getBindingAdapterPosition());
                 if (item.videoId != null) {
+                    // The thumbnail grows into the player, as a feed card's does.
+                    com.newtube.mobile.ui.playback.PlayerTransitionBridge.prepare(thumb);
                     PlaybackPresenter.instance(MobileNotificationsActivity.this).openVideo(item.videoId);
                 } else {
                     com.newtube.mobile.ui.channel.MobileChannelPostsActivity.open(MobileNotificationsActivity.this,

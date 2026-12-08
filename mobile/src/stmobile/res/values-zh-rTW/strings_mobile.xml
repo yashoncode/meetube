@@ -123,6 +123,7 @@
     <string name="mobile_comments_title">留言</string>
     <string name="mobile_comments_replies_title">回覆</string>
     <string name="mobile_comments_none">還沒有留言</string>
+    <string name="mobile_comments_loading">正在為你載入留言…</string>
     <string name="mobile_comments_load_error">無法載入留言。</string>
     <string name="mobile_comments_replies_load_error">無法載入回覆。</string>
     <string name="mobile_comments_sort_top">最熱門</string>

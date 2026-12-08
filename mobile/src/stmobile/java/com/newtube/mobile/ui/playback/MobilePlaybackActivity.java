@@ -2,6 +2,7 @@ package com.newtube.mobile.ui.playback;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
+import android.animation.TimeAnimator;
 import android.animation.ValueAnimator;
 import android.app.PictureInPictureParams;
 import android.app.RemoteAction;
@@ -2770,6 +2771,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
 
         PlayerTransitionBridge.LaunchSnapshot launch = PlayerTransitionBridge.take();
+        PlayerTransitionBridge.trace("resume launch=" + (launch != null));
 
         mIsResumed = true;
         applyAmbientSetting(); // MEETUBE(ambient): the Settings switch, read on every resume
@@ -2878,7 +2880,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 // Keep those frames behind the selected video's thumbnail until the new load wins.
                 armStillForReady();
             }
-            startOpenMorph(launch.sourceBounds, launch.frame, 300);
+            startOpenMorph(launch.sourceBounds, launch.frame, 420);
             // A docked card elsewhere on the host (another video was tapped): it goes once the
             // player's first frame is up.
             FrameGate.afterNextFrame(mContainer, HOST_CARD_FOLD_WAIT_MS,
@@ -9393,6 +9395,10 @@ public class MobilePlaybackActivity extends MobileActivity
     private float mMorphTy;
     private float mMorphFraction;
     private ValueAnimator mMorphAnimator;
+    private static final long MORPH_MAX_STEP_MS = 24;
+    /** MEETUBE(open-morph): the tapped card's flight into the player: eases in, then settles long. */
+    private static final android.view.animation.Interpolator OPEN_FLY =
+            new android.view.animation.PathInterpolator(0.3f, 0f, 0.1f, 1f);
     /**
      * NEWTUBE(no-host-minimize): this drag has nothing of ours underneath - a cold share link
      * opened the player as the task root, so no Home/Search/Channel exists yet. Fading the backdrop
@@ -9565,7 +9571,8 @@ public class MobilePlaybackActivity extends MobileActivity
             if (mMeeTune != null && mMeeTune.isShown()) mMeeTune.openFrom(sourceBounds, frame); // MEETUNE: a song card's cover
             applyMorph(1f);
             mContainer.setVisibility(View.VISIBLE);
-            mContainer.postOnAnimation(() -> animateMorph(0f, durationMs, Motion.EMPHASIZED, () -> {
+            PlayerTransitionBridge.trace("posted target=" + mMorphScaleX + "x" + mMorphScaleY);
+            mContainer.postOnAnimation(() -> animateMorph(0f, durationMs, OPEN_FLY, () -> {
                 resetMorph();
                 // The launch thumbnail may now yield to the next actual frame. If a new stream is
                 // still loading, mStillAwaitReady keeps it up until STATE_READY first.
@@ -9800,11 +9807,14 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mMorphAnimator != null) {
             mMorphAnimator.cancel();
         }
-        ValueAnimator animator = ValueAnimator.ofFloat(mMorphFraction, to);
+        // MEETUBE(open-morph): a clock that moves at most one frame's step per frame. The player
+        // builds its page while the box flies, so frames land 25-40 ms apart; a wall clock jumped
+        // across most of the path in two or three of them. This one shows every step, a little
+        // longer when the phone is busy.
+        float from = mMorphFraction;
+        TimeAnimator animator = steadyClock(durationMs, interpolator,
+                f -> applyMorph(from + (to - from) * f));
         mMorphAnimator = animator;
-        animator.setDuration(durationMs);
-        animator.setInterpolator(interpolator);
-        animator.addUpdateListener(a -> applyMorph((float) a.getAnimatedValue()));
         animator.addListener(new AnimatorListenerAdapter() {
             private boolean mCancelled;
 
@@ -9825,6 +9835,77 @@ public class MobilePlaybackActivity extends MobileActivity
         });
         animator.start();
     }
+
+    /**
+     * A clock that moves at most one frame's step per frame, so a busy main thread slows the motion
+     * a little instead of skipping it. {@code frame} gets the eased progress, 0 to 1; the animator
+     * ends itself at 1.
+     */
+    private static TimeAnimator steadyClock(long durationMs, android.view.animation.Interpolator interpolator,
+            androidx.core.util.Consumer<Float> frame) {
+        TimeAnimator clock = new TimeAnimator();
+        long[] elapsed = {0};
+        clock.setTimeListener((a, total, delta) -> {
+            elapsed[0] += Math.min(delta, MORPH_MAX_STEP_MS);
+            float t = Math.min(1f, elapsed[0] / (float) durationMs);
+            frame.accept(interpolator.getInterpolation(t));
+            if (t >= 1f) {
+                a.end();
+            }
+        });
+        return clock;
+    }
+
+    /**
+     * MEETUBE(open-morph): a related card's picture flies up into the video box as its video
+     * starts, the in-player twin of the card-to-player morph. Drawn on the window's overlay, so
+     * the list and the box underneath keep working. The box's still is the same picture, shown at
+     * the tap: it stays hidden while the card flies (two copies read as ghosting) and the card
+     * lands on it exactly, so no crossfade is needed.
+     */
+    private void flyIntoPlayer(@Nullable ImageView thumbnail) {
+        Bitmap picture = mTappedStill;
+        if (picture == null || thumbnail == null || !thumbnail.isShown() || mVideoArea == null
+                || !mVideoArea.isShown() || mMorphFraction != 0f || mVideoArea.getWidth() <= 0) {
+            return;
+        }
+        int[] at = new int[2];
+        thumbnail.getLocationInWindow(at);
+        Rect from = new Rect(at[0], at[1], at[0] + thumbnail.getWidth(), at[1] + thumbnail.getHeight());
+        mVideoArea.getLocationInWindow(at);
+        Rect to = new Rect(at[0], at[1], at[0] + mVideoArea.getWidth(), at[1] + mVideoArea.getHeight());
+        float radius = 12 * getResources().getDisplayMetrics().density;
+        androidx.core.graphics.drawable.RoundedBitmapDrawable ghost =
+                androidx.core.graphics.drawable.RoundedBitmapDrawableFactory.create(getResources(), picture);
+        ghost.setBounds(from);
+        ghost.setCornerRadius(radius);
+        View decor = getWindow().getDecorView();
+        decor.getOverlay().add(ghost);
+        TimeAnimator fly = steadyClock(RELATED_FLY_MS, OPEN_FLY, f -> {
+            ghost.setBounds(Math.round(from.left + (to.left - from.left) * f),
+                    Math.round(from.top + (to.top - from.top) * f),
+                    Math.round(from.right + (to.right - from.right) * f),
+                    Math.round(from.bottom + (to.bottom - from.bottom) * f));
+            ghost.setCornerRadius(radius * (1f - f));
+            if (mVideoStill != null) {
+                mVideoStill.setAlpha(0f); // every frame: the load path resets it when it shows the still
+            }
+            thumbnail.setAlpha(0f); // the card it left is empty: one picture on screen, not three
+        });
+        fly.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                if (mVideoStill != null) {
+                    mVideoStill.setAlpha(1f);
+                }
+                thumbnail.setAlpha(1f);
+                decor.getOverlay().remove(ghost);
+            }
+        });
+        fly.start();
+    }
+
+    private static final long RELATED_FLY_MS = 380;
 
     private boolean canStartDismissDrag() {
         return !mScrubbing && mPlayer != null && mMorphAnimator == null
@@ -12438,13 +12519,58 @@ public class MobilePlaybackActivity extends MobileActivity
         mTeaserComment = null;
         if (mCommentTeaser != null) {
             mCommentTeaser.animate().cancel();
-            mCommentTeaser.setVisibility(View.GONE);
+            if (!isDestroyed()) {
+                showTeaserText(R.string.mobile_comments_loading);
+            } else {
+                stopTeaserPulse();
+            }
         }
+    }
+
+    /**
+     * MEETUBE(watch-look): the card's line while there is no comment to show. The teaser stays up
+     * at its fixed two lines, so the card keeps one height from loading to the last comment.
+     */
+    private void showTeaserText(int textRes) {
+        mTeaserComment = null;
+        CommentsAdapter.loadAvatar(mCommentTeaserAvatar, null, 0);
+        mCommentTeaserAvatar.setVisibility(View.GONE);
+        mCommentTeaserText.setText(textRes);
+        mCommentTeaserText.setGravity(android.view.Gravity.CENTER);
+        mCommentTeaserText.setTextColor(androidx.core.content.ContextCompat.getColor(this,
+                R.color.mobile_color_on_surface_secondary));
+        mCommentTeaser.setAlpha(1f);
+        mCommentTeaser.setTranslationY(0f);
+        mCommentTeaser.setVisibility(View.VISIBLE);
+        stopTeaserPulse();
+        if (textRes == R.string.mobile_comments_loading) {
+            // A slow breath while the first page loads, so the line reads as waiting, not stuck.
+            mTeaserPulse = android.animation.ObjectAnimator.ofFloat(mCommentTeaserText, View.ALPHA, 1f, 0.4f);
+            mTeaserPulse.setDuration(900);
+            mTeaserPulse.setInterpolator(Motion.STANDARD);
+            mTeaserPulse.setRepeatMode(ValueAnimator.REVERSE);
+            mTeaserPulse.setRepeatCount(ValueAnimator.INFINITE);
+            mTeaserPulse.start();
+        }
+    }
+
+    @Nullable private android.animation.ObjectAnimator mTeaserPulse;
+
+    private void stopTeaserPulse() {
+        if (mTeaserPulse != null) {
+            mTeaserPulse.cancel();
+            mTeaserPulse = null;
+        }
+        mCommentTeaserText.setAlpha(1f);
     }
 
     /** MEETUBE(watch-look): the next top comment on the compact page's card, faded across. */
     private void showNextTopComment() {
-        if (mCommentTeaser == null || mTopComments.isEmpty()) {
+        if (mCommentTeaser == null) {
+            return;
+        }
+        if (mTopComments.isEmpty()) {
+            showTeaserText(R.string.mobile_comments_none);
             return;
         }
         Utils.postDelayed(mNextTopComment, TOP_COMMENT_MS);
@@ -12454,6 +12580,11 @@ public class MobilePlaybackActivity extends MobileActivity
         CommentItem comment = mTopComments.get(mTopCommentIndex++ % mTopComments.size());
         Runnable bind = () -> {
             mTeaserComment = comment;
+            stopTeaserPulse();
+            mCommentTeaserAvatar.setVisibility(View.VISIBLE);
+            mCommentTeaserText.setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
+            mCommentTeaserText.setTextColor(androidx.core.content.ContextCompat.getColor(
+                    MobilePlaybackActivity.this, R.color.mobile_color_on_surface));
             CommentsAdapter.loadAvatar(mCommentTeaserAvatar, comment.getAuthorPhoto(),
                     mCommentTeaserAvatar.getLayoutParams().width);
             mCommentTeaserText.setText(comment.getMessage());
@@ -12495,6 +12626,13 @@ public class MobilePlaybackActivity extends MobileActivity
                 }
             }
             showNextTopComment();
+        }
+
+        @Override
+        public void onTopCommentsFailed() {
+            if (mCommentTeaser != null && mTopComments.isEmpty()) {
+                showTeaserText(R.string.mobile_comments_load_error);
+            }
         }
 
         @Override
@@ -13906,6 +14044,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
     private void onRelatedClicked(Video video, @Nullable ImageView thumbnail) {
         seedTappedStill(video, thumbnail);
+        flyIntoPlayer(thumbnail);
         if (video != null && video.videoId != null && video.hasVideo() && !video.isLocal()) {
             // NEWTUBE(open-phases): an in-player switch is a tap like a Home card's: start its
             // NetPath window here (the open line then keeps this t0), so a related hop shows up as

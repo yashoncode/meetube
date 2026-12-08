@@ -135,6 +135,7 @@
     <string name="mobile_comments_title">Comentários</string>
     <string name="mobile_comments_replies_title">Respostas</string>
     <string name="mobile_comments_none">Nenhum comentário ainda</string>
+    <string name="mobile_comments_loading">Carregando os comentários para você…</string>
     <string name="mobile_comments_load_error">Não foi possível carregar os comentários.</string>
     <string name="mobile_comments_replies_load_error">Não foi possível carregar as respostas.</string>
     <string name="mobile_comments_sort_top">Mais relevantes</string>

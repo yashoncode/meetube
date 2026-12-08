@@ -102,6 +102,10 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         default void onTopComments(List<CommentItem> comments) {
         }
 
+        /** MEETUBE(watch-look): the top comments' first page failed (the watch page's card says so). */
+        default void onTopCommentsFailed() {
+        }
+
         /** The person posted or deleted a comment: the video's count as it stands now. */
         default void onCommentsCountChanged(String count) {
         }
@@ -939,6 +943,9 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         feed.loading = false;
         feed.request = null;
         feed.failure = LoadFailure.classify(mActivity, error);
+        if (feed == mTop) {
+            mHost.onTopCommentsFailed();
+        }
         if (feed == pendingSortFeed()) {
             abandonSortSwitch();
             return;

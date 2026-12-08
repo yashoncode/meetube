@@ -161,6 +161,7 @@
     <string name="mobile_comments_title">Bình luận</string>
     <string name="mobile_comments_replies_title">Phản hồi</string>
     <string name="mobile_comments_none">Chưa có bình luận nào</string>
+    <string name="mobile_comments_loading">Đang tải bình luận cho bạn…</string>
     <string name="mobile_comments_load_error">Không thể tải bình luận.</string>
     <string name="mobile_comments_replies_load_error">Không thể tải phản hồi.</string>
     <string name="mobile_comments_sort_top">Hàng đầu</string>

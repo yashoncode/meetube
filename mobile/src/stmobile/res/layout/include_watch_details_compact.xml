@@ -421,9 +421,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:visibility="gone"
-            tools:visibility="visible">
+            android:orientation="horizontal">
 
             <ImageView
                 android:id="@+id/mobile_watch_comment_avatar"
@@ -439,7 +437,8 @@
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
-                android:maxLines="2"
+                android:lines="2"
+                android:text="@string/mobile_comments_loading"
                 android:textColor="@color/mobile_color_on_surface"
                 android:textSize="13sp"
                 tools:text="A top comment, two lines at most, and the next one fades in after it." />

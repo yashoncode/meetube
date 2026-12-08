@@ -40,6 +40,7 @@ public final class PlayerTransitionBridge {
         clear();
         if (source == null || source.getWidth() <= 0 || source.getHeight() <= 0
                 || !source.isShown() || source.getWindowToken() == null) {
+            trace("skip not-shown");
             return;
         }
 
@@ -51,6 +52,7 @@ public final class PlayerTransitionBridge {
         if (!source.getGlobalVisibleRect(visible) || !visible.equals(bounds)) {
             // A clipped card would expand across the toolbar/nav area that clipped it. A plain
             // fade is cleaner for this uncommon edge case than morphing mismatched geometry.
+            trace("skip clipped bounds=" + bounds + " visible=" + visible);
             return;
         }
 
@@ -60,6 +62,7 @@ public final class PlayerTransitionBridge {
                     source.getWidth(), source.getHeight(), Bitmap.Config.ARGB_8888);
             source.draw(new Canvas(frame));
             sPending = new LaunchSnapshot(bounds, frame, SystemClock.uptimeMillis());
+            trace("prepared bounds=" + bounds);
         } catch (RuntimeException ignored) {
             // Layout changed between the bounds check and draw; fall back to the normal open.
         } finally {
@@ -92,6 +95,13 @@ public final class PlayerTransitionBridge {
             if (views[i] != null && views[i].getVisibility() != saved[i]) {
                 views[i].setVisibility(saved[i]);
             }
+        }
+    }
+
+    static void trace(String step) {
+        if (com.liskovsoft.smartyoutubetv2.tv.BuildConfig.DEBUG) {
+            com.liskovsoft.smartyoutubetv2.common.misc.NetPath.log("open-morph " + step + " @"
+                    + SystemClock.uptimeMillis());
         }
     }
 

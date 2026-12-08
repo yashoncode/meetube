@@ -91,6 +91,7 @@
     <string name="mobile_comments_title">Comentarii</string>
     <string name="mobile_comments_replies_title">Răspunsuri</string>
     <string name="mobile_comments_none">Niciun comentariu</string>
+    <string name="mobile_comments_loading">Se încarcă comentariile pentru tine…</string>
     <string name="mobile_comments_load_error">Nu s-au putut încărca comentariile.</string>
     <string name="mobile_comments_replies_load_error">Nu s-au putut încărca răspunsurile.</string>
     <string name="mobile_comments_sort_top">Populare</string>
