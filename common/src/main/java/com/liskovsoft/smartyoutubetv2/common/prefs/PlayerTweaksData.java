@@ -536,7 +536,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         persistData();
     }
 
-    /** MEETUBE(issue #35): HDR video, off by default. */
+    /** MEETUBE(issue #35): HDR video; on by default since #479 (shown only on an HDR screen). */
     public boolean isHdrEnabled() {
         return mIsHdrEnabled;
     }
@@ -786,7 +786,9 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsAudioTimeStretchingEnabled = Helpers.parseBoolean(split, 59, true);
         mIsQueueRespectsPlaybackMode = Helpers.parseBoolean(split, 60, false);
         mIsReturnYouTubeDislikeEnabled = Helpers.parseBoolean(split, 61, false);
-        mIsHdrEnabled = Helpers.parseBoolean(split, 62, false);
+        // MEETUBE(issue #479): on by default, like YouTube on an HDR screen. Moved from 62, where every
+        // install already stored the old default (off), so it comes on once for all; off stays off.
+        mIsHdrEnabled = Helpers.parseBoolean(split, 63, true);
 
         updateDefaultValues();
     }
@@ -815,7 +817,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 mIsOculusQuestFixEnabled, null, mIsExtraLongSpeedListEnabled, mIsQuickSkipVideosEnabled, mIsNetworkErrorFixingDisabled, mIsCommentsPlacedLeft,
                 null, mIsAudioFocusEnabled, mIsDontResizeVideoToFitDialogEnabled, mIsSuggestionsHorizontallyScrolled,
                 mIsQuickSkipShortsAltEnabled, mIsQuickSkipVideosAltEnabled, mIsAudioTimeStretchingEnabled, mIsQueueRespectsPlaybackMode,
-                mIsReturnYouTubeDislikeEnabled, mIsHdrEnabled
+                mIsReturnYouTubeDislikeEnabled, null, mIsHdrEnabled
                 ));
     }
 
