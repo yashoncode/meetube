@@ -257,7 +257,10 @@ public class CommentsPanelLayout extends FrameLayout implements NestedScrollingP
     private void moveSheet(float y) {
         mSheet.setTranslationY(y);
         if (mCallback != null) {
-            float range = sheetRange();
+            // Gone against the sheet's own height, not the travel's: the sheet is off the screen
+            // at ~60% of the travel, so a short grown with it was still small there and then
+            // jumped to full size when the sheet's (unseen) rest of the way ended.
+            float range = mSheet.getHeight() > 0 ? Math.min(sheetRange(), mSheet.getHeight()) : sheetRange();
             mCallback.onPanelMoved(range > 0 ? Math.min(1f, Math.max(0f, y / range)) : 1f);
         }
     }

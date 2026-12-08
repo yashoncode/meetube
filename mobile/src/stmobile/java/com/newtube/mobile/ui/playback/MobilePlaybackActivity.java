@@ -880,10 +880,19 @@ public class MobilePlaybackActivity extends MobileActivity
     private void fadeWindowOut(Runnable done) {
         android.animation.ValueAnimator fade = android.animation.ValueAnimator.ofFloat(1f, 0f);
         fade.setDuration(240);
+        // The short blurs away as it fades (Android 12+; the video is a TextureView, so it blurs too).
+        View content = findViewById(android.R.id.content);
+        float blur = 28 * getResources().getDisplayMetrics().density;
         fade.addUpdateListener(a -> {
+            float alpha = (float) a.getAnimatedValue();
             WindowManager.LayoutParams lp = getWindow().getAttributes();
-            lp.alpha = (float) a.getAnimatedValue();
+            lp.alpha = alpha;
             getWindow().setAttributes(lp);
+            float r = blur * (1f - alpha);
+            if (android.os.Build.VERSION.SDK_INT >= 31 && content != null && r >= 0.5f) {
+                content.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(
+                        r, r, android.graphics.Shader.TileMode.CLAMP));
+            }
         });
         fade.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override
@@ -1509,6 +1518,11 @@ public class MobilePlaybackActivity extends MobileActivity
                 mShortsCommentsGone = 1f;
                 View shown = mPlayerView != null ? mPlayerView.getContentFrame() : null;
                 mShortsFullPicture = shown != null ? shown.getHeight() : 0; // what the sheet shrinks from
+                mShortsFullCenter = 0f;
+                if (shown != null && shown.getHeight() > 0) { // and where: the full box starts under the status bar
+                    shown.getLocationInWindow(mShortsBoxAt);
+                    mShortsFullCenter = mShortsBoxAt[1] + shown.getHeight() * shown.getScaleY() / 2f;
+                }
                 applyShortsLayout();
                 onCommentsEntryClicked();
             }
@@ -8191,6 +8205,7 @@ public class MobilePlaybackActivity extends MobileActivity
     private final int[] mShortsBoxAt = new int[2];
     /** MEETUBE(shorts): the short's picture height full screen, as its comments opened. */
     private int mShortsFullPicture;
+    private float mShortsFullCenter;
 
     /**
      * MEETUBE(shorts): the short above its comments grows and shrinks with the sheet a frame at a
@@ -8226,7 +8241,52 @@ public class MobilePlaybackActivity extends MobileActivity
         mVideoArea.setPivotY(0f);
         mVideoArea.setScaleX(scale);
         mVideoArea.setScaleY(scale);
-        mVideoArea.setTranslationY(-top * gone);
+        // Lifted so that, with the sheet gone, the picture's centre is where the full-screen short
+        // shows it (a little under the window's centre: its box starts under the status bar);
+        // anywhere else it dropped into place as the comments closed (recorded, vivo).
+        float center = mShortsFullCenter > 0f ? mShortsFullCenter : window / 2f;
+        mVideoArea.setTranslationY(gone * (center - top - full * height / 2f));
+        // Instagram's reel above its comments: a card with round corners and a gap above and below,
+        // both gone again as the sheet goes (on screen the corners stay SHORTS_CARD_RADIUS_DP).
+        float density = getResources().getDisplayMetrics().density;
+        float inset = frame != null && frame.getHeight() > 0
+                ? 1f - 2 * SHORTS_CARD_GAP_DP * density * (1f - gone) / frame.getHeight() : 1f;
+        shapeShortsCard(SHORTS_CARD_RADIUS_DP * density * (1f - gone) / (scale * inset), inset);
+    }
+
+    private static final float SHORTS_CARD_RADIUS_DP = 16f;
+    private static final float SHORTS_CARD_GAP_DP = 8f;
+    private float mShortsCardRadius;
+    private final android.view.ViewOutlineProvider mShortsCardOutline = new android.view.ViewOutlineProvider() {
+        @Override
+        public void getOutline(View view, android.graphics.Outline outline) {
+            outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), mShortsCardRadius);
+        }
+    };
+
+    /**
+     * MEETUBE(shorts): the short's picture (its fitted frame) clipped to round corners (0 = square)
+     * and shrunk to {@code inset} of its box about its centre.
+     */
+    private void shapeShortsCard(float radius, float inset) {
+        View frame = mPlayerView != null ? mPlayerView.getContentFrame() : null;
+        if (frame == null) {
+            return;
+        }
+        frame.setPivotX(frame.getWidth() / 2f);
+        frame.setPivotY(frame.getHeight() / 2f);
+        frame.setScaleX(inset);
+        frame.setScaleY(inset);
+        mShortsCardRadius = radius;
+        if (radius < 0.5f) {
+            frame.setClipToOutline(false);
+            return;
+        }
+        if (frame.getOutlineProvider() != mShortsCardOutline) {
+            frame.setOutlineProvider(mShortsCardOutline);
+        }
+        frame.setClipToOutline(true);
+        frame.invalidateOutline();
     }
 
     /** MEETUBE(shorts): a short's comments are gone - the short takes the full screen again. */
@@ -8242,11 +8302,33 @@ public class MobilePlaybackActivity extends MobileActivity
         mShorts.setCommentsOpen(false);
         applyShortsLayout();
         if (mVideoArea != null) {
-            OneShotPreDrawListener.add(mVideoArea, this::resetShortsBox);
+            mVideoArea.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+                private int mSkipped;
+
+                @Override
+                public boolean onPreDraw() {
+                    // The full layout's first pass leaves the picture at its box's top, centred a
+                    // pass later: drawn, that frame flashed the short ~160 px high (recorded,
+                    // vivo). Skip it - the card is already drawn where the picture lands.
+                    View frame = mPlayerView != null ? mPlayerView.getContentFrame() : null;
+                    View parent = frame != null ? (View) frame.getParent() : null;
+                    if (parent != null && mSkipped < 2
+                            && Math.abs(frame.getTop() - (parent.getHeight() - frame.getHeight()) / 2) > 1) {
+                        mSkipped++;
+                        return false;
+                    }
+                    if (mVideoArea.getViewTreeObserver().isAlive()) {
+                        mVideoArea.getViewTreeObserver().removeOnPreDrawListener(this);
+                    }
+                    resetShortsBox();
+                    return true;
+                }
+            });
         }
     }
 
     private void resetShortsBox() {
+        shapeShortsCard(0f, 1f);
         if (mVideoArea != null) {
             mVideoArea.setScaleX(1f);
             mVideoArea.setScaleY(1f);
