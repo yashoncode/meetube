@@ -99,6 +99,13 @@ public class FeedSwapWarmupTest {
     }
 
     @Test
+    public void skeletonHoldUsesItsOwnCap() {
+        Clock clock = new Clock();
+        new FeedSwapWarmup(new Loads(), clock).begin(cards("a"), FeedSwapWarmup.SKELETON_MAX_WAIT_MS, new Result());
+        assertEquals(FeedSwapWarmup.SKELETON_MAX_WAIT_MS, clock.delayMs);
+    }
+
+    @Test
     public void swapsOnceEveryPictureIsReady() {
         Loads loads = new Loads();
         Clock clock = new Clock();

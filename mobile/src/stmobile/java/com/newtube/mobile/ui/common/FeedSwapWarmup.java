@@ -39,6 +39,12 @@ import java.util.List;
 public final class FeedSwapWarmup {
     /** Longest the stale snapshot is kept on screen after the fresh page is in hand. */
     public static final long MAX_WAIT_MS = 350;
+    /**
+     * The cap behind a loading skeleton (a cold start): nothing stale is on screen, it already
+     * reads as loading, so finished cards are worth a longer wait. Fresh pictures from the network
+     * took 711-786 ms there (vivo), and at 350 ms card 2 rose as a grey box for ~0.8 s.
+     */
+    public static final long SKELETON_MAX_WAIT_MS = 900;
     /** A portrait phone shows ~2.5 full-width cards; a landscape/tablet grid a few more. */
     static final int MAX_CARDS = 6;
 
@@ -82,12 +88,15 @@ public final class FeedSwapWarmup {
         return new FeedSwapWarmup(new Loader() {
             @Override
             public Object load(Video video, Runnable onDone) {
+                long t0 = android.os.SystemClock.uptimeMillis();
                 return VideoCardAdapter.VideoViewHolder.thumbnailRequest(glide, context, video)
                         .priority(Priority.IMMEDIATE)
                         .listener(new RequestListener<Drawable>() {
                             @Override
                             public boolean onLoadFailed(@Nullable GlideException e, Object model,
                                     Target<Drawable> target, boolean isFirstResource) {
+                                SkeletonReveal.trace("warm thumb failed " + video.videoId + " in "
+                                        + (android.os.SystemClock.uptimeMillis() - t0) + "ms");
                                 onDone.run();
                                 return false;
                             }
@@ -95,6 +104,8 @@ public final class FeedSwapWarmup {
                             @Override
                             public boolean onResourceReady(Drawable resource, Object model, Target<Drawable> target,
                                     DataSource dataSource, boolean isFirstResource) {
+                                SkeletonReveal.trace("warm thumb " + video.videoId + " in "
+                                        + (android.os.SystemClock.uptimeMillis() - t0) + "ms from " + dataSource);
                                 onDone.run();
                                 return false;
                             }
@@ -165,6 +176,11 @@ public final class FeedSwapWarmup {
      * (so assign the instance BEFORE calling this). Memory-cache hits can also end synchronously.
      */
     public void begin(List<Video> cards, OnReady onReady) {
+        begin(cards, MAX_WAIT_MS, onReady);
+    }
+
+    /** {@link #begin(List, OnReady)} with its own cap. */
+    public void begin(List<Video> cards, long maxWaitMs, OnReady onReady) {
         mOnReady = onReady;
         mTotal = cards != null ? cards.size() : 0;
         mDone = 0;
@@ -176,7 +192,7 @@ public final class FeedSwapWarmup {
         mTimeout = mTimer.schedule(() -> {
             mTimeout = null;
             finish(true);
-        }, MAX_WAIT_MS);
+        }, maxWaitMs);
 
         for (Video video : new ArrayList<>(cards)) {
             final boolean[] reported = {false};

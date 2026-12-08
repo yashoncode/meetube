@@ -707,6 +707,8 @@ public class MobileBrowseActivity extends MobileActivity
      * once when nothing replaces it (an error, an empty section).
      */
     private void setSkeletonVisible(boolean visible) {
+        com.newtube.mobile.ui.common.SkeletonReveal.trace("skeleton " + (visible ? "show" : "hide") + " shows=" + mSkeletonShows
+                + " videos=" + mCurrentVideos.size() + " children=" + mContentGrid.getChildCount());
         if (visible) {
             mSkeletonShows++;
             mFeedSkeleton.removeCallbacks(mSkeletonLeaveDeadline);
@@ -747,7 +749,9 @@ public class MobileBrowseActivity extends MobileActivity
         // an avatar edge, then the pop). They stay invisible until the fade starts.
         mContentGrid.animate().cancel();
         mContentGrid.setAlpha(0f);
+        com.newtube.mobile.ui.common.SkeletonReveal.trace("grid hidden, holding reveal");
         holdReveal(shows, () -> {
+            com.newtube.mobile.ui.common.SkeletonReveal.trace("hold over, grid shown children=" + mContentGrid.getChildCount());
             showGridUnderSkeleton();
             SkeletonReveal.fadeOverCards(mFeedSkeleton, mContentGrid, () -> shows == mSkeletonShows, () -> {
                 mFeedSkeleton.setVisibility(View.GONE);
@@ -801,15 +805,26 @@ public class MobileBrowseActivity extends MobileActivity
         boolean titles = com.liskovsoft.smartyoutubetv2.common.prefs.DeArrowData.instance(this).isReplaceTitlesEnabled();
         int[] waits = {titles ? 2 : 1};
         Runnable one = () -> {
+            com.newtube.mobile.ui.common.SkeletonReveal.trace("hold step, waits left " + (waits[0] - 1));
             if (--waits[0] == 0) {
                 go.run();
             }
         };
         mRevealOnSync = titles ? one : null;
-        mFeedSkeleton.postDelayed(go, com.newtube.mobile.ui.common.FeedSwapWarmup.MAX_WAIT_MS + 100);
+        mFeedSkeleton.postDelayed(() -> {
+            if (!gone[0]) {
+                com.newtube.mobile.ui.common.SkeletonReveal.trace("hold timed out");
+            }
+            go.run();
+        }, com.newtube.mobile.ui.common.FeedSwapWarmup.SKELETON_MAX_WAIT_MS + 100);
         com.newtube.mobile.ui.common.FeedSwapWarmup.create(this).begin(
                 com.newtube.mobile.ui.common.FeedSwapWarmup.firstScreen(new ArrayList<>(mCurrentVideos), 3),
-                (warmed, total, timedOut) -> one.run());
+                com.newtube.mobile.ui.common.FeedSwapWarmup.SKELETON_MAX_WAIT_MS,
+                (warmed, total, timedOut) -> {
+                    com.newtube.mobile.ui.common.SkeletonReveal.trace("warm " + warmed + "/" + total
+                            + (timedOut ? " TIMED OUT" : ""));
+                    one.run();
+                });
     }
 
     /** Counts skeleton shows, so a reveal waiting for its cards yields to a newer load. */
@@ -817,12 +832,13 @@ public class MobileBrowseActivity extends MobileActivity
     /** The show whose fade-out is under way (setSkeletonVisible(false) starts one per show). */
     private int mSkeletonLeaving = -1;
     /**
-     * Issue #56: a leave waits up to 400 ms for the cards, then fades; this is well past both.
+     * Issue #56: a leave waits up to ~1 s for the cards' pictures (holdReveal) and 400 ms more for
+     * their layout, then pops them in (~0.5-0.9 s on a busy cold start); this is well past all three.
      * On the reporter's phone (Galaxy A03 Core, Android 13 Go) the skeleton still sat over the
      * loaded cards, and every later "hide" took the leave for under way and did nothing - so
      * however that fade was lost, a leave now ends here at the latest, cut instead of faded.
      */
-    private static final long SKELETON_LEAVE_MAX_MS = 1_500;
+    private static final long SKELETON_LEAVE_MAX_MS = 3_000;
     private final Runnable mSkeletonLeaveDeadline = () -> {
         if (mSkeletonLeaving != mSkeletonShows || mFeedSkeleton.getVisibility() != View.VISIBLE) {
             return; // gone already, or a newer load put it back (its own leave ends it)
@@ -3304,6 +3320,7 @@ public class MobileBrowseActivity extends MobileActivity
         // MEETUBE(issue #401): before the cached list goes in; a section fresh within its TTL never
         // reaches submitGrid, and Hyped's numbers stayed on Home's cards.
         mAdapter.setRanked(sectionId == MediaGroup.TYPE_TRENDING);
+        com.newtube.mobile.ui.common.SkeletonReveal.trace("cached section shown, grid alpha 1 children=" + mContentGrid.getChildCount());
         mContentGrid.animate().cancel();
         mContentGrid.setAlpha(1f);
         if (switched) {
@@ -5971,6 +5988,7 @@ public class MobileBrowseActivity extends MobileActivity
         mGridHiddenForSkeleton = true;
         FrameGate.afterNextFrame(mFeedSkeleton, 50, () -> {
             if (mGridHiddenForSkeleton && mFeedSkeleton.getVisibility() == View.VISIBLE) {
+                com.newtube.mobile.ui.common.SkeletonReveal.trace("reload skeleton drawn, grid hidden");
                 mContentGrid.animate().cancel();
                 mContentGrid.setAlpha(0f);
             }
