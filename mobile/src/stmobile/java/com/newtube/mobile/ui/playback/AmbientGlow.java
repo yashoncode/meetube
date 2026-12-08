@@ -108,9 +108,13 @@ public final class AmbientGlow implements Runnable {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ON, on).apply();
     }
 
-    /** MEETUBE(issue #446): Shorts have their own switch; until it is set, they follow {@link #isOn}. */
+    /**
+     * MEETUBE(issue #446): Shorts have their own switch; until it is set, they follow {@link #isOn},
+     * except on a low-end phone, where they start off (the glow costs frames on every swipe).
+     */
     public static boolean isOnShorts(Context context) {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SHORTS, isOn(context));
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SHORTS,
+                !com.newtube.mobile.ui.common.NavLens.lowEnd(context) && isOn(context));
     }
 
     public static void setOnShorts(Context context, boolean on) {
@@ -136,6 +140,35 @@ public final class AmbientGlow implements Runnable {
         mDrawable = new GlowDrawable(pageColor, host.getResources().getDisplayMetrics().density);
         mSideGlow = new GlowDrawable(pageColor, host.getResources().getDisplayMetrics().density);
         host.setBackground(mDrawable);
+        // the fill paints around the video (videoHole): a moved or resized video re-cuts it
+        video.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> mFill.invalidateSelf());
+    }
+
+    /**
+     * Where the playing video covers the fill host, in the host's coordinates, shrunk top and bottom
+     * by its rounded corners (the fill shows in them). False when it covers nothing for sure: hidden,
+     * fading, transformed (a pinch, the close morph) or not inside the host.
+     */
+    private boolean videoHole(@NonNull Rect hole) {
+        View host = mFillHost;
+        if (host == null || !mVideo.isShown() || mVideo.getAlpha() < 1f || mVideo.getWidth() == 0) {
+            return false;
+        }
+        int x = 0;
+        int y = 0;
+        View v = mVideo;
+        while (v != host) {
+            if (!v.getMatrix().isIdentity() || v.getAlpha() < 1f || !(v.getParent() instanceof View)) {
+                return false;
+            }
+            View parent = (View) v.getParent();
+            x += v.getLeft() - parent.getScrollX();
+            y += v.getTop() - parent.getScrollY();
+            v = parent;
+        }
+        int corner = Math.round(24 * host.getResources().getDisplayMetrics().density);
+        hole.set(x, y + corner, x + mVideo.getWidth(), y + mVideo.getHeight() - corner);
+        return hole.intersect(mFill.getBounds()) && !hole.isEmpty();
     }
 
     /**
@@ -369,8 +402,9 @@ public final class AmbientGlow implements Runnable {
     }
 
     /** The fill: the frame stretched over the whole video box, dimmed, under the picture. */
-    private static final class FillDrawable extends Drawable {
+    private final class FillDrawable extends Drawable {
         private final Paint mFrame = new Paint(Paint.FILTER_BITMAP_FLAG);
+        private final Rect mHole = new Rect();
         @Nullable private Bitmap mCurrent;
         @Nullable private Bitmap mPrevious;
         private float mMix = 1f;
@@ -403,12 +437,39 @@ public final class AmbientGlow implements Runnable {
         public void draw(@NonNull Canvas canvas) {
             // Its own box only: the video area does not clip its children's parent (clipChildren
             // off), so a whole-canvas fill blacked out the comments beside a landscape video.
+            Rect box = getBounds();
+            if (!videoHole(mHole)) {
+                paint(canvas, box.left, box.top, box.right, box.bottom);
+                return;
+            }
+            // MEETUBE(shorts swipe): only the bands the video leaves are painted; under the video
+            // plain black. The whole-box fill was two or three full-screen passes a frame, the
+            // bulk of a Shorts swipe's GPU time on a 120 Hz phone.
             int save = canvas.save();
-            canvas.clipRect(getBounds());
+            canvas.clipRect(mHole);
             canvas.drawColor(Color.BLACK);
+            canvas.restoreToCount(save);
+            paint(canvas, box.left, box.top, box.right, mHole.top);
+            paint(canvas, box.left, mHole.bottom, box.right, box.bottom);
+            paint(canvas, box.left, mHole.top, mHole.left, mHole.bottom);
+            paint(canvas, mHole.right, mHole.top, box.right, mHole.bottom);
+        }
+
+        /** The frame across the whole box, shown only inside this band. */
+        private void paint(Canvas canvas, int left, int top, int right, int bottom) {
+            if (left >= right || top >= bottom) {
+                return;
+            }
+            int save = canvas.save();
+            canvas.clipRect(left, top, right, bottom);
+            boolean mixing = mPrevious != null && mMix < 1f;
+            if (mCurrent == null || (mMix < 1f && !mixing)) {
+                canvas.drawColor(Color.BLACK);
+            }
             if (mCurrent != null) {
-                if (mPrevious != null && mMix < 1f) {
-                    mFrame.setAlpha(Math.round(255 * (1f - mMix)));
+                if (mixing) {
+                    // the new frame fades in over the old one (opaque), so no black pass under both
+                    mFrame.setAlpha(255);
                     canvas.drawBitmap(mPrevious, null, getBounds(), mFrame);
                 }
                 mFrame.setAlpha(Math.round(255 * mMix));

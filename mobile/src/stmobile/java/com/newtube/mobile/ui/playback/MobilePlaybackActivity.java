@@ -1444,6 +1444,9 @@ public class MobilePlaybackActivity extends MobileActivity
                 }
                 mShortsOpening = false;
                 applyShortsLayout();
+                if (!on && mRelatedStale) {
+                    renderRelatedList(); // held while Shorts played
+                }
                 if (on) {
                     hideControls();
                     // MEETUBE(issue #173): once, tell that a long press hides the buttons.
@@ -13986,10 +13989,21 @@ public class MobilePlaybackActivity extends MobileActivity
         mRelatedRenderGate.renderWhenReady(this::renderRelatedList);
     }
 
+    /** Up next changed while a short played (renderRelatedList holds it): build it on leaving Shorts. */
+    private boolean mRelatedStale;
+
     private void renderRelatedList() {
         if (isFinishing() || isDestroyed()) {
             return;
         }
+        if (mShorts != null && mShorts.isActive()) {
+            // MEETUBE(shorts swipe): nobody sees Up next under a short; building it (chips, a history
+            // look-up per video, card binds) took ~30 ms of the main thread on each paged-to short.
+            // It is built when Shorts are left.
+            mRelatedStale = true;
+            return;
+        }
+        mRelatedStale = false;
         Video current = getVideo();
         String currentId = current != null ? current.videoId : null;
         bindQueueCard(current, currentId, findQueueGroupId(current));

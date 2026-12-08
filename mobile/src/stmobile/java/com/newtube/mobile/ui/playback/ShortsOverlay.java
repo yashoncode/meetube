@@ -1055,8 +1055,46 @@ final class ShortsOverlay {
             String format = (num.indexOf(group) >= 0 ? "%,." : "%.") + decimals + "f";
             CharSequence before = text.subSequence(0, m.start());
             CharSequence after = text.subSequence(m.end(), text.length());
+            // MEETUBE(shorts swipe): a wrap_content line (the views line) held at its final width
+            // while it counts, or every frame's setText laid out the whole screen (~9 ms) right
+            // as the paged-to short slides in. A little spare for a wider digit on the way.
+            boolean hold = mView.getLayoutParams() != null
+                    && mView.getLayoutParams().width == android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
+            if (hold) {
+                mView.setWidth((int) Math.ceil(android.text.Layout.getDesiredWidth(text, mView.getPaint())
+                        + mView.getPaint().measureText("00"))
+                        + mView.getCompoundPaddingLeft() + mView.getCompoundPaddingRight());
+            }
+            // ...and a shrink-to-fit label (like, comments) sized once, for its final text: auto-size
+            // searched for a size on every frame's text, half the count's main-thread time.
+            int[] fit = null;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O
+                    && mView.getAutoSizeTextType() == TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM
+                    && mView.getAutoSizeStepGranularity() > 0) { // not preset sizes
+                fit = new int[] {mView.getAutoSizeMinTextSize(), mView.getAutoSizeMaxTextSize(),
+                        mView.getAutoSizeStepGranularity()};
+                mView.setText(text); // auto-sized for the final count
+                float size = mView.getTextSize();
+                mView.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
+                mView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
+            }
+            int[] sizing = fit;
             mRun = ValueAnimator.ofFloat(0f, 1f).setDuration(DURATION_MS);
             mRun.setInterpolator(new DecelerateInterpolator(2f));
+            mRun.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(android.animation.Animator animation) {
+                    // cancelled too: back to wrap_content and to shrink-to-fit
+                    if (hold) {
+                        mView.setMinWidth(0);
+                        mView.setMaxWidth(Integer.MAX_VALUE);
+                    }
+                    if (sizing != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                        mView.setAutoSizeTextTypeUniformWithConfiguration(sizing[0], sizing[1], sizing[2],
+                                android.util.TypedValue.COMPLEX_UNIT_PX);
+                    }
+                }
+            });
             mRun.addUpdateListener(a -> {
                 if (a.getAnimatedFraction() >= 1f) {
                     mView.setText(text); // exactly the source's text at the end

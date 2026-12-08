@@ -50,10 +50,13 @@ public final class ShortsSeen {
         }
     }
 
+    @Nullable private static String sNewest;
+
     public static synchronized void add(@Nullable String videoId) {
-        if (videoId == null) {
-            return;
+        if (videoId == null || videoId.equals(sNewest)) {
+            return; // each short binds more than once (metadata, dislikes): one save is enough
         }
+        sNewest = videoId;
         sSeen.remove(videoId); // re-inserted as the newest
         sSeen.put(videoId, System.currentTimeMillis());
         Iterator<String> oldest = sSeen.keySet().iterator();

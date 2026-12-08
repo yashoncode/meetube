@@ -471,6 +471,27 @@ public class PinchZoomLayout extends FrameLayout {
             mGlowTop = e.top;
             mGlowBottom = e.bottom;
         }
+        boolean fadeBottom = mFadeBottom && com.newtube.mobile.ui.browse.NavTabs.shortsNav(getContext());
+        if (!sharpEnds && e.left <= left && e.right >= right) {
+            // MEETUBE(shorts swipe): a full-width picture with square ends erases at most a strip at
+            // its foot. The whole short in an offscreen layer every frame (even with nothing to
+            // erase) was a full-screen pass of GPU time on each frame of a swipe; now only the
+            // strip, if any, goes through a layer.
+            int strip = fadeBottom ? Math.max(top, e.bottom - fadeY) : bottom;
+            int plain = canvas.save();
+            canvas.clipRect(left, top, right, strip);
+            boolean more = super.drawChild(canvas, child, drawingTime);
+            canvas.restoreToCount(plain);
+            if (strip < bottom) {
+                int layer = canvas.saveLayer(left, strip, right, bottom, null);
+                super.drawChild(canvas, child, drawingTime);
+                mFadePaint.setShader(mFadeBottomShader);
+                canvas.drawRect(e.left, e.bottom - fadeY, e.right, e.bottom, mFadePaint);
+                mFadePaint.setShader(null);
+                canvas.restoreToCount(layer);
+            }
+            return more;
+        }
         int save = canvas.saveLayer(left, top, right, bottom, null);
         boolean more = super.drawChild(canvas, child, drawingTime);
         if (sharpEnds) {
