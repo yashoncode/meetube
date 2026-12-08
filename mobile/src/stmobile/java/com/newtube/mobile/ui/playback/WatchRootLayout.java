@@ -8,7 +8,7 @@ import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.view.NestedScrollingParent2;
+import androidx.core.view.NestedScrollingParent3;
 import androidx.core.view.ViewCompat;
 
 /**
@@ -24,7 +24,7 @@ import androidx.core.view.ViewCompat;
  * <p>MEETUBE(issue #36): it also sees the page's scrolls first, so a {@link PageScroll} can take
  * them to shrink or grow the video box before the page moves.</p>
  */
-public class WatchRootLayout extends LinearLayout implements NestedScrollingParent2 {
+public class WatchRootLayout extends LinearLayout implements NestedScrollingParent3 {
 
     /**
      * Claims a whole touch before any child sees it (the seek bar's band, half of it over the page
@@ -81,6 +81,16 @@ public class WatchRootLayout extends LinearLayout implements NestedScrollingPare
     @Override
     public void onNestedScroll(@NonNull View target, int dxConsumed, int dyConsumed,
             int dxUnconsumed, int dyUnconsumed, int type) {
+    }
+
+    /**
+     * MEETUBE(watch bounce): takes none of what the page could not scroll, so the page bounces off its
+     * end. As a NestedScrollingParent2 this was never asked, and androidx counts a Parent2 as having
+     * taken all of it: the page never overscrolled.
+     */
+    @Override
+    public void onNestedScroll(@NonNull View target, int dxConsumed, int dyConsumed,
+            int dxUnconsumed, int dyUnconsumed, int type, @NonNull int[] consumed) {
     }
 
     @Override

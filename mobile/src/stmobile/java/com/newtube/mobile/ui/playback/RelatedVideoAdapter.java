@@ -142,6 +142,7 @@ public class RelatedVideoAdapter extends ListAdapter<Video, RelatedVideoAdapter.
         private final ProgressBar mWatchProgress;
         private final TextView mTitle;
         private final TextView mSubtitle;
+        private final ImageView mAvatar; // cards only
         private Video mVideo;
 
         @SuppressLint("ClickableViewAccessibility") // observes only; the row's click still runs
@@ -151,11 +152,21 @@ public class RelatedVideoAdapter extends ListAdapter<Video, RelatedVideoAdapter.
 
             mThumbnail = itemView.findViewById(R.id.related_thumbnail);
             mBadge = itemView.findViewById(R.id.related_badge);
-            // MEETUBE(glass): the duration pill frosts the thumbnail, as on the Home cards.
-            com.newtube.mobile.ui.common.GlassDrawable.apply(mBadge, itemView.findViewById(R.id.related_thumbnail_glass), 0);
+            // MEETUBE(up next scroll): the duration pill keeps its plain dark chip (bg_video_badge), no frost.
+            // A frosted pill is a blur layer, and under the playing video HWUI re-rendered every visible one
+            // on every frame: GPU 11 ms a frame while scrolling vs 2-9 ms without, on a 120 Hz phone.
             mWatchProgress = itemView.findViewById(R.id.related_watch_progress);
             mTitle = itemView.findViewById(R.id.related_title);
             mSubtitle = itemView.findViewById(R.id.related_subtitle);
+            mAvatar = itemView.findViewById(R.id.related_avatar);
+            if (mAvatar != null) {
+                mAvatar.setOnClickListener(v -> {
+                    if (mVideo != null && com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter.canOpenChannel(mVideo)) {
+                        com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.chooseChannelPresenter(
+                                v.getContext(), mVideo);
+                    }
+                });
+            }
 
             itemView.setOnClickListener(v -> {
                 if (mVideo != null && clickListener != null) {
@@ -231,6 +242,37 @@ public class RelatedVideoAdapter extends ListAdapter<Video, RelatedVideoAdapter.
             bindBadge(video, isCurrent);
             bindProgress(video);
             bindThumbnail(context, video);
+            bindAvatar(context, video);
+        }
+
+        /** As the feeds' cards (VideoCardAdapter.loadAvatar): the cached picture, else a letter until found. */
+        private void bindAvatar(Context context, Video video) {
+            if (mAvatar == null) {
+                return;
+            }
+            boolean show = video.videoId != null && !video.isMix() && video.getAuthor() != null;
+            mAvatar.setVisibility(show ? View.VISIBLE : View.GONE);
+            if (!show) {
+                return;
+            }
+            String name = com.newtube.mobile.ui.browse.VideoCardAdapter.VideoViewHolder.leadName(video.getAuthor());
+            mAvatar.setContentDescription(video.getAuthor());
+            android.graphics.drawable.Drawable letter = com.newtube.mobile.ui.common.ChannelAvatars.placeholder(name);
+            String url = com.newtube.mobile.ui.common.ChannelAvatars.get(context, video.channelId, name);
+            if (url != null) {
+                Glide.with(context).load(url).circleCrop().placeholder(letter).error(letter)
+                        .transition(com.newtube.mobile.ui.common.ChannelAvatars.FADE).into(mAvatar);
+                return;
+            }
+            Glide.with(context.getApplicationContext()).clear(mAvatar);
+            mAvatar.setImageDrawable(letter);
+            com.newtube.mobile.ui.common.ChannelAvatars.fetch(context, video.channelId, name,
+                    () -> mVideo == video, found -> {
+                if (mVideo == video) {
+                    Glide.with(itemView.getContext()).load(found).circleCrop().placeholder(letter)
+                            .transition(com.newtube.mobile.ui.common.ChannelAvatars.FADE).into(mAvatar);
+                }
+            }, false);
         }
 
         private void bindBadge(Video video, boolean isCurrent) {
@@ -310,6 +352,9 @@ public class RelatedVideoAdapter extends ListAdapter<Video, RelatedVideoAdapter.
         void unbind() {
             mVideo = null;
             Glide.with(itemView.getContext().getApplicationContext()).clear(mThumbnail);
+            if (mAvatar != null) {
+                Glide.with(itemView.getContext().getApplicationContext()).clear(mAvatar);
+            }
         }
     }
 }

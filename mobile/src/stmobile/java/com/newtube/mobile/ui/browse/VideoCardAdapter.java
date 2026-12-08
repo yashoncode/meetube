@@ -665,7 +665,7 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
         }
 
         /** "KSI and 2 more" is KSI's avatar: no channel is named the whole byline. */
-        static String leadName(String author) {
+        public static String leadName(String author) {
             int at = author.indexOf(" and ");
             return at > 0 && author.endsWith(" more") ? author.substring(0, at) : author;
         }

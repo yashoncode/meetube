@@ -1226,7 +1226,8 @@ public class MobilePlaybackActivity extends MobileActivity
         mWatchRoot = findViewById(R.id.mobile_watch_root);
         mWatchRoot.addOnLayoutChangeListener(mWatchRootLayoutListener);
         mWatchScroll = findViewById(R.id.mobile_watch_scroll);
-        mWatchFab = findViewById(R.id.mobile_watch_fullscreen_fab);
+        com.newtube.mobile.ui.common.BounceOverscroll.bottom(mWatchScroll); // the end of Up next bounces and buzzes
+        mWatchFab =findViewById(R.id.mobile_watch_fullscreen_fab);
         if (mWatchFab != null) {
             // MEETUBE(fullscreen): an opaque outline makes the renderer skip the shadow's centre under
             // the button, and the see-through disc showed that hole as a lighter octagon; just under

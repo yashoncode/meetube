@@ -501,7 +501,9 @@ class YouTubeOverlay(context: Context, private val attrs: AttributeSet?) :
                 clear(R.id.seek_pill, ConstraintSet.END)
                 connect(R.id.seek_pill, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, (24 * resources.displayMetrics.density).toInt())
             }
-            secondsView.start()
+            // MEETUBE: only when shown - from init (and with the seek pill, always) its endless arrow
+            // loop ran hidden all the time, waking the main thread every frame
+            if (secondsView.visibility == View.VISIBLE) secondsView.start()
             applyTo(rootLayout)
         }
     }

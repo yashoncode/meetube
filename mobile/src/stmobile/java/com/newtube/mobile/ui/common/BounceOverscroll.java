@@ -24,8 +24,8 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  * <p>The same pass also turns off every view's scroll bars (the thin bar at the side of a list).</p>
  *
  * <p>Installed per window ({@link #install}): every RecyclerView laid out in it gets it, as
- * FocusRing finds its clickables. ponytail: RecyclerViews only - ScrollViews keep the system's
- * stretch; give them a wrapper if they should bounce too.</p>
+ * FocusRing finds its clickables. RecyclerViews only: a NestedScrollView that should bounce too
+ * asks for it ({@link #bottom}).</p>
  */
 public final class BounceOverscroll extends RecyclerView.EdgeEffectFactory {
     /** Share of the finger's travel the list follows at first; less the further it has gone. */
@@ -53,11 +53,11 @@ public final class BounceOverscroll extends RecyclerView.EdgeEffectFactory {
      * MEETUBE(edge haptics): {@code list} ticks as a drag pulls it past its start or end, and clicks
      * at the farthest pull, while {@code when} says so (settings pages).
      */
-    public static void edgeHaptics(@NonNull RecyclerView list, @NonNull java.util.function.BooleanSupplier when) {
+    public static void edgeHaptics(@NonNull View list, @NonNull java.util.function.BooleanSupplier when) {
         list.setTag(R.id.bounce_edge_haptics, when);
     }
 
-    private static boolean hapticsOn(RecyclerView list) {
+    private static boolean hapticsOn(View list) {
         Object when = list.getTag(R.id.bounce_edge_haptics);
         return when instanceof java.util.function.BooleanSupplier && ((java.util.function.BooleanSupplier) when).getAsBoolean();
     }
@@ -78,6 +78,16 @@ public final class BounceOverscroll extends RecyclerView.EdgeEffectFactory {
         }
     }
 
+    /**
+     * MEETUBE(watch bounce): {@code scroll} bounces off its end like the lists, with the edge haptics.
+     * The end only: a pull down at the top of the watch page is the swipe to the mini player.
+     */
+    @android.annotation.SuppressLint("RestrictedApi") // its edge effects are public fields for this
+    public static void bottom(@NonNull androidx.core.widget.NestedScrollView scroll) {
+        scroll.mEdgeGlowBottom = new Bounce(scroll, DIRECTION_BOTTOM);
+        edgeHaptics(scroll, () -> true);
+    }
+
     @NonNull
     @Override
     protected EdgeEffect createEdgeEffect(@NonNull RecyclerView list, int direction) {
@@ -86,7 +96,7 @@ public final class BounceOverscroll extends RecyclerView.EdgeEffectFactory {
 
     /** One edge of one list: the list's translation (and stretch) along its axis is the effect. */
     private static final class Bounce extends EdgeEffect {
-        private final RecyclerView mList;
+        private final View mList;
         private final boolean mVertical;
         /** 1 at the start edge (the list moves toward the end), -1 at the end edge. */
         private final float mSign;
@@ -95,7 +105,7 @@ public final class BounceOverscroll extends RecyclerView.EdgeEffectFactory {
         private float mBase;
         private float mOffset;
 
-        Bounce(RecyclerView list, int direction) {
+        Bounce(View list, int direction) {
             super(list.getContext());
             mList = list;
             mVertical = direction == DIRECTION_TOP || direction == DIRECTION_BOTTOM;

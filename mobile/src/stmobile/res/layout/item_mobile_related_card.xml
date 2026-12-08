@@ -78,27 +78,52 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <TextView
-        android:id="@+id/related_title"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:ellipsize="end"
-        android:fontFamily="?attr/appFontMedium"
-        android:maxLines="2"
-        android:textColor="@color/mobile_color_on_surface"
-        android:textSize="15sp"
-        tools:text="A related video title that can wrap onto two lines" />
+        android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/related_subtitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textColor="@color/mobile_color_on_surface_secondary"
-        android:textSize="13sp"
-        tools:text="Channel name • 1.2M views • 2 days ago" />
+        <!-- MEETUBE(card avatars): the channel beside the title, like the feeds' cards; a tap opens it. -->
+        <ImageView
+            android:id="@+id/related_avatar"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="12dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/related_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:ellipsize="end"
+                android:fontFamily="?attr/appFontMedium"
+                android:maxLines="2"
+                android:textColor="@color/mobile_color_on_surface"
+                android:textSize="15sp"
+                tools:text="A related video title that can wrap onto two lines" />
+
+            <TextView
+                android:id="@+id/related_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/mobile_color_on_surface_secondary"
+                android:textSize="13sp"
+                tools:text="Channel name • 1.2M views • 2 days ago" />
+
+        </LinearLayout>
+
+    </LinearLayout>
 
 </LinearLayout>
