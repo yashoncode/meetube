@@ -327,6 +327,8 @@
     <string name="mobile_settings_resume_live_summary">Continuar uma transmissão ao vivo de onde você parou, e não no ponto ao vivo</string>
     <string name="mobile_settings_watch_page">Abaixo do vídeo</string>
     <string name="mobile_settings_ambient">Modo ambiente</string>
+    <string name="mobile_settings_ambient_shorts">Modo ambiente nos Shorts</string>
+    <string name="mobile_settings_ambient_shorts_summary">As cores do short brilham nas faixas ao redor dele e nas laterais</string>
     <string name="mobile_settings_ambient_summary">As cores do vídeo brilham embaixo do player e preenchem as faixas pretas na tela cheia vertical</string>
     <string name="mobile_settings_hide_related">Ocultar Próximos</string>
     <string name="mobile_settings_hide_related_summary">Tira os vídeos relacionados abaixo do player</string>

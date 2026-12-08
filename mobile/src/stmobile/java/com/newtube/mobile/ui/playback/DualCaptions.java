@@ -262,17 +262,16 @@ public final class DualCaptions implements Player.Listener {
     }
 
     /**
-     * The second line's language: a machine translation picked in the captions menu ("English*")
-     * asks for that language (YouTube refuses those links, so the original shows above it);
-     * otherwise the one set in Settings.
+     * The second line's language: the one set in Settings, "" for none. MEETUBE(issue #445): a
+     * machine translation picked in the captions menu ("English*") no longer adds one by itself -
+     * the line only goes under cues that show, so it always repeated YouTube's own translation
+     * above it, and it showed with Settings off. Nor does it when the picked one is already in that language.
      */
     private String targetLanguage() {
+        String language = language(mContext);
         MediaSubtitle track = selectedTrack();
         String url = track != null ? track.getBaseUrl() : null;
-        if (url != null && url.contains("&tlang=") && track.getLanguageCode() != null) {
-            return track.getLanguageCode();
-        }
-        return language(mContext);
+        return url != null && url.contains("&tlang=") && language.equals(track.getLanguageCode()) ? "" : language;
     }
 
     /** The selected track's original captions (any machine translation stripped) as json3. */

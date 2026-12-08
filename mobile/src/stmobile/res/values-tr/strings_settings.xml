@@ -381,6 +381,8 @@
     <string name="mobile_settings_resume_live_summary">Canlı yayını o anki yayın yerine bıraktığınız noktadan açar</string>
     <string name="mobile_settings_watch_page">Videonun altında</string>
     <string name="mobile_settings_ambient">Ambiyans modu</string>
+    <string name="mobile_settings_ambient_shorts">Shorts\'ta ambiyans modu</string>
+    <string name="mobile_settings_ambient_shorts_summary">Kısa videonun renkleri etrafındaki şeritlere ve kenarlarına yansır</string>
     <string name="mobile_settings_ambient_summary">Videonun renkleri oynatıcının altına yansır ve dikey tam ekrandaki siyah şeritleri doldurur</string>
     <string name="mobile_settings_hide_related">Sıradaki videoları gizle</string>
     <string name="mobile_settings_hide_related_summary">Oynatıcının altındaki ilgili videoları gizler</string>

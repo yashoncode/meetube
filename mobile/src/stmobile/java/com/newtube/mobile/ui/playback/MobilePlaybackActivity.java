@@ -815,6 +815,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 }
             }, 3000);
             slideShort(true, null);
+            com.newtube.mobile.ui.browse.MobileBrowseActivity.shortsOpening(); // the page beneath blurs away
         }
         sShortsSlideIn = 0;
         sShortsNavLit = 0;
@@ -866,6 +867,30 @@ public class MobilePlaybackActivity extends MobileActivity
             }
         });
         mVideoArea.postOnAnimation(slide::start);
+    }
+
+    /**
+     * MEETUBE(issue #440): the whole window fades, the video's surface too, as the window's own
+     * alpha, which the system composes: nothing here redraws for it. A slide drawn by the app
+     * shared the render thread with the tab opening beneath and stuttered; a window animation was
+     * skipped on some phones (vivo, Android 16). Fading, the bar over the short melts into the
+     * tab's identical one, so it holds still.
+     */
+    private void fadeWindowOut(Runnable done) {
+        android.animation.ValueAnimator fade = android.animation.ValueAnimator.ofFloat(1f, 0f);
+        fade.setDuration(240);
+        fade.addUpdateListener(a -> {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.alpha = (float) a.getAnimatedValue();
+            getWindow().setAttributes(lp);
+        });
+        fade.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                done.run();
+            }
+        });
+        fade.start();
     }
 
     private void setBackdropAlpha(int alpha) {
@@ -1415,6 +1440,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 mPlayerView.controller(on ? null : mYouTubeOverlay);
                 if (on) {
                     setupShortsNav(); // Browse's tabs as they are now
+                    com.newtube.mobile.ui.browse.MobileBrowseActivity.shortsOpening(); // a short from a card too
                 }
                 mShortsOpening = false;
                 applyShortsLayout();
@@ -1429,6 +1455,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 } else if (mShortsClean) {
                     mShortsClean = false; // the next visit to Shorts starts with its buttons
                     mShorts.setClean(false);
+                    mVideoArea.setEdgeFadeBottom(true);
                 }
                 if (!on && mShortsMuted) {
                     toggleShortsMute(); // a long video after the shorts plays with its sound
@@ -1685,6 +1712,7 @@ public class MobilePlaybackActivity extends MobileActivity
                     } else {
                         mShortsClean = !mShortsClean;
                         mShorts.setClean(mShortsClean);
+                        mVideoArea.setEdgeFadeBottom(!mShortsClean); // issue #447: full screen, no fade
                         showZoomHint(getString(mShortsClean ? R.string.mobile_shorts_clean_on
                                 : R.string.mobile_shorts_clean_off), 2_000);
                     }
@@ -3335,8 +3363,8 @@ public class MobilePlaybackActivity extends MobileActivity
                 return; // already on its way down
             }
             mShortsSlidingOut = true;
-            // the tab opens beneath, then the short slides down off it
-            com.newtube.mobile.ui.browse.MobileBrowseActivity.shortsClosing(() -> slideShort(false, () -> {
+            // the tab opens beneath and pops in as the short fades off it (issue #440)
+            com.newtube.mobile.ui.browse.MobileBrowseActivity.shortsClosing(() -> fadeWindowOut(() -> {
                 if (mPresenter != null) {
                     mPresenter.onFinish();
                 }
@@ -6342,7 +6370,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // MEETUBE(ambient): the video's colours around it - on unless turned off here or in Settings.
         // Long press: how fast the glow follows the picture (issue #367).
         addMenuRow(content, sheet, R.drawable.ic_player_brightness_high, R.string.mobile_settings_ambient,
-                stateLabel(AmbientGlow.isOn(this)), false, this::toggleAmbient).setOnLongClickListener(v -> {
+                stateLabel(AmbientGlow.isOn(this, isShortsMode())), false, this::toggleAmbient).setOnLongClickListener(v -> {
                     Haptics.longPress(v);
                     if (mSheetHandingOff != sheet) {
                         showGlowSpeedSheet(false);
@@ -6370,7 +6398,7 @@ public class MobilePlaybackActivity extends MobileActivity
      * mode switch says - Settings, or the gear sheet's own row.
      */
     private void applyAmbientSetting() {
-        boolean ambient = AmbientGlow.isOn(this);
+        boolean ambient = AmbientGlow.isOn(this, isShortsMode()); // MEETUBE(issue #446): Shorts have their own
         if (ambient && mAmbient == null && mVideoTexture != null && mWatchContent != null) {
             mAmbient = new AmbientGlow(mWatchContent, mVideoTexture, ambientPageColor());
             mAmbient.setBar(findViewById(android.R.id.content)); // the status bar glows too
@@ -6440,7 +6468,7 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     private void toggleAmbient() {
-        AmbientGlow.setOn(this, !AmbientGlow.isOn(this));
+        AmbientGlow.setOn(this, isShortsMode(), !AmbientGlow.isOn(this, isShortsMode()));
         applyAmbientSetting();
     }
 
@@ -8783,9 +8811,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         applyWatchLayoutForOrientation(layoutOrientation());
         setResizeMode(PlayerData.instance(this).getResizeMode());
-        if (mAmbient != null) {
-            mAmbient.setFill(ambientFillArea()); // the bands around a short glow
-        }
+        applyAmbientSetting(); // the bands around a short glow; Shorts have their own switch (issue #446)
         updateSeekBarLine();
         if (isShortsMode()) {
             // MEETUBE(shorts): the controls a tap showed on the short above its comments (paused, they

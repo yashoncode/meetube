@@ -292,6 +292,8 @@
     <string name="mobile_settings_resume_live_summary">Продолжать трансляцию с того места, где вы остановились, а не с текущего момента эфира</string>
     <string name="mobile_settings_watch_page">Под видео</string>
     <string name="mobile_settings_ambient">Атмосферный режим</string>
+    <string name="mobile_settings_ambient_shorts">Атмосферный режим в Shorts</string>
+    <string name="mobile_settings_ambient_shorts_summary">Цвета шортса подсвечивают полосы вокруг него и его края</string>
     <string name="mobile_settings_ambient_summary">Цвета видео подсвечивают область под плеером и заполняют чёрные полосы в вертикальном полноэкранном режиме</string>
     <string name="mobile_settings_hide_related">Скрыть раздел «Далее»</string>
     <string name="mobile_settings_hide_related_summary">Скрывает похожие видео под плеером</string>

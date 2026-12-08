@@ -51,6 +51,7 @@ public final class AmbientGlow implements Runnable {
 
     private static final String PREFS = "meetube_player";
     private static final String KEY_ON = "ambient_mode";
+    private static final String KEY_SHORTS = "ambient_mode_shorts";
 
     private final View mHost;
     private final TextureView mVideo;
@@ -105,6 +106,28 @@ public final class AmbientGlow implements Runnable {
 
     public static void setOn(Context context, boolean on) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ON, on).apply();
+    }
+
+    /** MEETUBE(issue #446): Shorts have their own switch; until it is set, they follow {@link #isOn}. */
+    public static boolean isOnShorts(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SHORTS, isOn(context));
+    }
+
+    public static void setOnShorts(Context context, boolean on) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_SHORTS, on).apply();
+    }
+
+    /** The switch for what is playing: Shorts' own or the videos' one. */
+    public static boolean isOn(Context context, boolean shorts) {
+        return shorts ? isOnShorts(context) : isOn(context);
+    }
+
+    public static void setOn(Context context, boolean shorts, boolean on) {
+        if (shorts) {
+            setOnShorts(context, on);
+        } else {
+            setOn(context, on);
+        }
     }
 
     AmbientGlow(@NonNull View host, @NonNull TextureView video, int pageColor) {

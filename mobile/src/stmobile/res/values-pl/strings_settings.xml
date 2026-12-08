@@ -335,6 +335,8 @@
     <string name="mobile_settings_resume_live_summary">Wróć do transmisji tam, gdzie skończono, a nie do bieżącego momentu</string>
     <string name="mobile_settings_watch_page">Pod filmem</string>
     <string name="mobile_settings_ambient">Tryb kinowy</string>
+    <string name="mobile_settings_ambient_shorts">Tryb kinowy w Shorts</string>
+    <string name="mobile_settings_ambient_shorts_summary">Kolory shorta świecą w pasach wokół niego i po jego bokach</string>
     <string name="mobile_settings_ambient_summary">Kolory filmu świecą pod odtwarzaczem i wypełniają czarne pasy w pionowym pełnym ekranie</string>
     <string name="mobile_settings_hide_related">Ukryj Następne</string>
     <string name="mobile_settings_hide_related_summary">Pomija podobne filmy pod odtwarzaczem</string>

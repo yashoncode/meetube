@@ -2186,6 +2186,65 @@ public class MobileBrowseActivity extends MobileActivity
     @Nullable
     private static java.lang.ref.WeakReference<MobileBrowseActivity> sUnderShorts;
 
+    /** MEETUBE(shorts veil): a short is opening over this page, which blurs and fades away under it. */
+    public static void shortsOpening() {
+        MobileBrowseActivity browse = sUnderShorts != null ? sUnderShorts.get() : null;
+        if (browse != null && !browse.isFinishing() && !browse.isDestroyed()) {
+            browse.veil(true);
+        }
+    }
+
+    private android.animation.ValueAnimator mVeil;
+    /** 0: the page as it is; 1: blurred, shrunk a touch and faded out under a short. */
+    private float mVeiled;
+
+    /** The page under a short: away, it blurs and fades out; back, it pops in sharp. The bars stay. */
+    private void veil(boolean away) {
+        View page = findViewById(R.id.mobile_blur_target);
+        float to = away ? 1f : 0f;
+        if (mVeil != null) {
+            mVeil.cancel();
+        }
+        if (page == null || mVeiled == to) {
+            return;
+        }
+        page.setVisibility(View.VISIBLE);
+        float blur = 28 * getResources().getDisplayMetrics().density;
+        android.animation.ValueAnimator veil = android.animation.ValueAnimator.ofFloat(mVeiled, to);
+        veil.setDuration(away ? 380 : 340);
+        veil.setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(this,
+                R.interpolator.meetube_emphasized_decelerate));
+        veil.addUpdateListener(a -> {
+            mVeiled = (float) a.getAnimatedValue();
+            float scale = 1f - 0.08f * mVeiled;
+            page.setScaleX(scale);
+            page.setScaleY(scale);
+            page.setAlpha(1f - mVeiled * mVeiled); // sharpens as it fades in
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                float r = blur * mVeiled;
+                page.setRenderEffect(r < 1f ? null
+                        : android.graphics.RenderEffect.createBlurEffect(r, r, android.graphics.Shader.TileMode.CLAMP));
+            }
+        });
+        veil.addListener(new android.animation.AnimatorListenerAdapter() {
+            private boolean mCancelled;
+
+            @Override
+            public void onAnimationCancel(android.animation.Animator animation) {
+                mCancelled = true;
+            }
+
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                if (!mCancelled && mVeiled == 1f) {
+                    page.setVisibility(View.INVISIBLE); // nothing to redraw under the short
+                }
+            }
+        });
+        mVeil = veil;
+        veil.start();
+    }
+
     /**
      * MEETUBE(shorts nav): the Shorts player starts sliding itself away - the tab it goes back to
      * opens beneath now, while it slides (this window keeps drawing under the translucent player).
@@ -2208,6 +2267,7 @@ public class MobileBrowseActivity extends MobileActivity
         Runnable once = () -> {
             if (done[0]) return;
             done[0] = true;
+            browse.veil(false); // the page pops back in as the short leaves
             slide.run();
         };
         android.view.ViewTreeObserver.OnDrawListener drawn = new android.view.ViewTreeObserver.OnDrawListener() {
@@ -4579,6 +4639,9 @@ public class MobileBrowseActivity extends MobileActivity
     @Override
     protected void onResume() {
         super.onResume();
+        if (mVeiled > 0f && (mVeil == null || !mVeil.isRunning() || mVeiled == 1f)) {
+            veil(false); // MEETUBE(shorts veil): back from a short by any other way
+        }
         mPreview.schedule();
         mTopBar.syncMark(this);
         syncMeeTuneHint(); // MEETUNE

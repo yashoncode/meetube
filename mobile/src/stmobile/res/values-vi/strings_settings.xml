@@ -395,6 +395,8 @@
     <string name="mobile_settings_resume_live_summary">Tiếp tục xem luồng trực tiếp tại đoạn bạn rời đi, thay vì nhảy tới điểm mới nhất</string>
     <string name="mobile_settings_watch_page">Bên dưới video</string>
     <string name="mobile_settings_ambient">Chế độ ánh sáng viền</string>
+    <string name="mobile_settings_ambient_shorts">Chế độ ánh sáng viền cho Shorts</string>
+    <string name="mobile_settings_ambient_shorts_summary">Màu sắc của short tỏa sáng ở các dải xung quanh và hai bên</string>
     <string name="mobile_settings_ambient_summary">Màu sắc của video tỏa sáng nhẹ dưới trình phát và lấp đầy các dải đen khi xem dọc toàn màn hình</string>
     <string name="mobile_settings_hide_related">Ẩn mục Tiếp theo</string>
     <string name="mobile_settings_hide_related_summary">Bỏ danh sách video liên quan bên dưới trình phát</string>

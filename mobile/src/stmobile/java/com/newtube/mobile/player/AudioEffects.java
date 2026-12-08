@@ -24,6 +24,12 @@ public final class AudioEffects {
     @Nullable private LoudnessEnhancer mEnhancer;
     private int mSessionId;
     private float mVolume = 1f;
+    /** MEETUNE(crossfade, issue #444): the fade over {@link #mVolume}; the boost fades with it. */
+    private float mFade = 1f;
+    /** The crossfade tail's boost and the volume it was set for (see {@link #fadeTail}). */
+    @Nullable private static androidx.media3.exoplayer.ExoPlayer sTail;
+    @Nullable private static LoudnessEnhancer sTailBoost;
+    private static float sTailVolume = 1f;
 
     AudioEffects(Context context, Consumer<Float> setPlayerVolume) {
         mContext = context.getApplicationContext();
@@ -58,12 +64,25 @@ public final class AudioEffects {
 
     void setVolume(float volume) {
         mVolume = volume;
+        applyBoost();
+    }
+
+    /**
+     * MEETUNE(crossfade, issue #444): the player's own volume goes in BEFORE the boost's limiter, so
+     * at 200% a song faded to a third still came out as loud: the fade has to take the boost down too.
+     */
+    void setFade(float fade) {
+        mFade = fade;
+        applyBoost();
+    }
+
+    private void applyBoost() {
         if (mEnhancer != null) {
             try {
                 // MEETUBE(issue #272): +10 dB per doubling (200% = +10 dB), what the ear hears as twice as loud;
                 // the amplitude's +6 dB was hardly heard once the effect's limiter met loud music.
-                mEnhancer.setTargetGain(boostMb(volume));
-                mEnhancer.setEnabled(volume > 1f);
+                mEnhancer.setTargetGain(boostMb(mVolume * mFade));
+                mEnhancer.setEnabled(mVolume > 1f);
             } catch (RuntimeException e) {
                 Log.w(TAG, "Can't apply volume boost: " + e);
             }
@@ -106,9 +125,16 @@ public final class AudioEffects {
         }
         Equalizer eq = equalizer;
         LoudnessEnhancer boost = enhancer;
+        sTail = tail;
+        sTailBoost = enhancer;
+        sTailVolume = current.mVolume;
         tail.addAnalyticsListener(new androidx.media3.exoplayer.analytics.AnalyticsListener() {
             @Override
             public void onPlayerReleased(@androidx.annotation.NonNull EventTime eventTime) {
+                if (sTail == tail) {
+                    sTail = null;
+                    sTailBoost = null;
+                }
                 releaseEqualizer(eq);
                 if (boost != null) {
                     try {
@@ -119,6 +145,27 @@ public final class AudioEffects {
                 }
             }
         });
+    }
+
+    /**
+     * MEETUNE(crossfade, issue #444): the outgoing song at {@code fade} of {@code base} (its volume
+     * before any fade), its boost faded with it as the main player's ({@link #setFade}).
+     */
+    public static void fadeTail(androidx.media3.exoplayer.ExoPlayer tail, float base, float fade) {
+        float volume = tail == sTail ? sTailVolume : 1f;
+        if (volume <= 0f) {
+            tail.setVolume(0f);
+            return;
+        }
+        tail.setVolume(base * Math.min(1f, volume * fade) / Math.min(1f, volume));
+        LoudnessEnhancer boost = tail == sTail ? sTailBoost : null;
+        if (boost != null) {
+            try {
+                boost.setTargetGain(boostMb(volume * fade));
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Can't fade tail volume boost: " + e);
+            }
+        }
     }
 
     /** The volume row also updates media3's base volume, including values below 100%. */

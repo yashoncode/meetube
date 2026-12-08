@@ -93,6 +93,7 @@ public class PinchZoomLayout extends FrameLayout {
     private View mFadePicture;
     private int mFadePx;
     private final Paint mFadePaint = new Paint();
+    private boolean mFadeBottom = true;
     /** Where the fades were last laid out: the picture's box clipped to the child's. */
     private final Rect mFadeEdges = new Rect();
     private final Rect mFadeAt = new Rect();
@@ -385,6 +386,14 @@ public class PinchZoomLayout extends FrameLayout {
      * mode on). With "Sharp top and bottom" on, the whole picture is sharp with rounded corners.
      * Null switches it off. Only that child fades; the overlays above it stay sharp.
      */
+    /** MEETUBE(issue #447): off while a long press has hidden the short's buttons (full screen). */
+    public void setEdgeFadeBottom(boolean fade) {
+        if (fade != mFadeBottom) {
+            mFadeBottom = fade;
+            invalidate();
+        }
+    }
+
     public void setEdgeFade(@Nullable View child, @Nullable View picture, int px) {
         if (child != mFadeChild || picture != mFadePicture || px != mFadePx) {
             mFadeChild = child;
@@ -442,7 +451,7 @@ public class PinchZoomLayout extends FrameLayout {
         // unless "Sharp top and bottom" is on, then the whole picture is a rounded card.
         boolean sharpEnds = AmbientGlow.isShortsSharpEnds(getContext());
         int[] glowLeft = AmbientGlow.sEdgeLeft, glowRight = AmbientGlow.sEdgeRight;
-        if (AmbientGlow.isOn(getContext()) && glowLeft != null && glowRight != null) {
+        if (AmbientGlow.isOnShorts(getContext()) && glowLeft != null && glowRight != null) {
             // The glow takes the video's own colours: each side those down its edge.
             int glowTop = sharpEnds ? 0 : e.top, glowBottom = sharpEnds ? getHeight() : e.bottom;
             for (int side = 0; side < 2; side++) {
@@ -468,9 +477,13 @@ public class PinchZoomLayout extends FrameLayout {
             canvas.clipRect(left, top, right, bottom);
             canvas.drawPath(mFadeOutside, mFadePaint); // rounded corners
         } else {
-            mFadePaint.setShader(mFadeBottomShader); // the top stays a hard edge
-            canvas.drawRect(e.left, e.bottom - fadeY, e.right, e.bottom, mFadePaint);
-            mFadePaint.setShader(null);
+            // The top stays a hard edge. MEETUBE(issue #447): full screen the bottom is hard too:
+            // buttons held away, or no tab bar under the short (turned off, or a low-end phone).
+            if (mFadeBottom && com.newtube.mobile.ui.browse.NavTabs.shortsNav(getContext())) {
+                mFadePaint.setShader(mFadeBottomShader);
+                canvas.drawRect(e.left, e.bottom - fadeY, e.right, e.bottom, mFadePaint);
+                mFadePaint.setShader(null);
+            }
             if (e.left > left) canvas.drawRect(left, e.top, e.left, e.bottom, mFadePaint);
             if (e.right < right) canvas.drawRect(e.right, e.top, right, e.bottom, mFadePaint);
         }

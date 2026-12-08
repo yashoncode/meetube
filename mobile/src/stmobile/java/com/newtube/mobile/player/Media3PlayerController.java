@@ -1643,7 +1643,7 @@ public class Media3PlayerController implements Player.Listener {
         if (mPlayer != null && volume >= 0 && !Float.isInfinite(volume)) {
             mUserVolume = volume;
             // MEETUBE(issue #177): media3 stays at <= 1; the session effect supplies the boost.
-            mPlayer.setVolume(Math.min(volume, 1f) * mLoudnessGain * mFadeGain);
+            mPlayer.setVolume(playerVolume());
             if (mAudioEffects != null) {
                 mAudioEffects.setVolume(volume);
             }
@@ -1668,8 +1668,20 @@ public class Media3PlayerController implements Player.Listener {
     private void applyFadeGain(float gain) {
         mFadeGain = Math.max(0f, Math.min(1f, gain));
         if (mPlayer != null) {
-            mPlayer.setVolume(Math.min(mUserVolume, 1f) * mLoudnessGain * mFadeGain);
+            mPlayer.setVolume(playerVolume());
         }
+        if (mAudioEffects != null) {
+            mAudioEffects.setFade(mFadeGain);
+        }
+    }
+
+    /**
+     * media3's volume: the user's (at most 100%, the session effect boosts past it) times loudness.
+     * MEETUNE(crossfade, issue #444): a fade comes off the boost first ({@link AudioEffects#setFade}),
+     * then this - at 200% the first half of a fade only takes the boost down.
+     */
+    private float playerVolume() {
+        return Math.min(mUserVolume * mFadeGain, 1f) * mLoudnessGain;
     }
 
     /** MEETUNE(crossfade): the player itself, for the position and speed a crossfade follows. */
@@ -1702,7 +1714,7 @@ public class Media3PlayerController implements Player.Listener {
         }
         if (gain != mLoudnessGain) {
             mLoudnessGain = gain;
-            mPlayer.setVolume(Math.min(mUserVolume, 1f) * mLoudnessGain * mFadeGain);
+            mPlayer.setVolume(playerVolume());
             NetPath.log("loudness video=" + getVideoId() + " format=" + (audio != null ? audio.id : "track") + " db=" + db
                     + " gain=" + gain);
         }

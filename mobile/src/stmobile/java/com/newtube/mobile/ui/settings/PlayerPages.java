@@ -246,6 +246,11 @@ final class PlayerPages {
                 speed -> com.newtube.mobile.ui.playback.AmbientGlow.setSpeed(context, speed));
         rows.add(speedRow);
         ambient.longPress(speedRow);
+        // MEETUBE(issue #446): Shorts' own switch, following the one above until set.
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_ambient_shorts),
+                context.getString(R.string.mobile_settings_ambient_shorts_summary),
+                () -> com.newtube.mobile.ui.playback.AmbientGlow.isOnShorts(context),
+                on -> com.newtube.mobile.ui.playback.AmbientGlow.setOnShorts(context, on)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_sharp_ends),
                 context.getString(R.string.mobile_settings_shorts_sharp_ends_summary),
                 () -> com.newtube.mobile.ui.playback.AmbientGlow.isShortsSharpEnds(context),

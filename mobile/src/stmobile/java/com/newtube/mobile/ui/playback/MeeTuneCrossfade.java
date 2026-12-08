@@ -365,7 +365,7 @@ final class MeeTuneCrossfade {
                     // The outgoing song holds for the blend's first half, then fades out smoothly by its end.
                     float p = Math.min(1f, (now - mFadeStartAt) / (float) Math.max(1, mFadeEndAt - mFadeStartAt));
                     float fall = Math.max(0f, (p - 0.5f) / 0.5f);
-                    mTail.setVolume(mTailBase * (float) Math.cos(Math.PI / 2 * fall));
+                    com.newtube.mobile.player.AudioEffects.fadeTail(mTail, mTailBase, (float) Math.cos(Math.PI / 2 * fall));
                     if (now >= mFadeEndAt || mTail.getPlaybackState() == Player.STATE_ENDED) {
                         releaseTail();
                     }

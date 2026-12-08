@@ -448,6 +448,8 @@
     <string name="mobile_settings_sheet_mist_desc">A soft misty veil, the page behind blurred</string>
     <string name="mobile_settings_shorts_sharp_ends">Sharp top and bottom on Shorts</string>
     <string name="mobile_settings_shorts_sharp_ends_summary">The top and bottom of a short get sharp rounded edges like its sides, instead of fading into the glow</string>
+    <string name="mobile_settings_ambient_shorts">Ambient mode on Shorts</string>
+    <string name="mobile_settings_ambient_shorts_summary">The short\'s colours glow in the bands around it and down its sides</string>
     <string name="mobile_settings_ambient_summary">The video\'s colours glow under the player and fill the black bands in vertical fullscreen</string>
     <string name="mobile_settings_hide_related">Hide Up next</string>
     <string name="mobile_settings_hide_related_summary">Leaves out the related videos under the player</string>

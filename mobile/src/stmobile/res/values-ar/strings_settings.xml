@@ -270,6 +270,8 @@
     <string name="mobile_settings_resume_live_summary">متابعة البث المباشر من حيث توقّفت، بدلًا من اللحظة الحالية للبث</string>
     <string name="mobile_settings_watch_page">أسفل الفيديو</string>
     <string name="mobile_settings_ambient">الإضاءة السينمائية</string>
+    <string name="mobile_settings_ambient_shorts">الإضاءة السينمائية في Shorts</string>
+    <string name="mobile_settings_ambient_shorts_summary">تتوهّج ألوان المقطع القصير في الأشرطة حوله وعلى جانبيه</string>
     <string name="mobile_settings_ambient_summary">تتوهّج ألوان الفيديو أسفل المشغّل وتملأ الأشرطة السوداء في وضع ملء الشاشة العمودي</string>
     <string name="mobile_settings_hide_related">إخفاء «التالي»</string>
     <string name="mobile_settings_hide_related_summary">إخفاء الفيديوهات ذات الصلة أسفل المشغّل</string>
