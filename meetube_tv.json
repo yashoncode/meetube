@@ -1,8 +1,20 @@
 {
   "package": {
-    "downloadUrl": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.5/MeeTubeTV_1.1.5_universal.apk",
-    "downloadUrlList_armeabi-v7a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.5/MeeTubeTV_1.1.5_armeabi-v7a.apk"],
-    "downloadUrlList_arm64-v8a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.5/MeeTubeTV_1.1.5_arm64-v8a.apk"]
+    "downloadUrl": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.7/MeeTubeTV_1.1.7_universal.apk",
+    "downloadUrlList_armeabi-v7a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.7/MeeTubeTV_1.1.7_armeabi-v7a.apk"],
+    "downloadUrlList_arm64-v8a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.7/MeeTubeTV_1.1.7_arm64-v8a.apk"]
+  },
+  "1.1.7": {
+    "versionCode": 10107,
+    "changelog": [
+      "An equalizer and spatial sound in the player.",
+      "Shorts: the next short starts in well under a second, and the Shorts page fills in at once.",
+      "Smoother scrolling on Home and every grid.",
+      "Pick the loading spinner in Settings, Main UI.",
+      "Switches to turn off the glow effects and the search suggestions.",
+      "Live streams stall and drop out less, and a short hiccup no longer reloads the video.",
+      "New language: Belarusian."
+    ]
   },
   "1.1.5": {
     "versionCode": 10105,
