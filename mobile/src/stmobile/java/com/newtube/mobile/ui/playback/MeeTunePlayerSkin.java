@@ -1784,7 +1784,8 @@ public final class MeeTunePlayerSkin {
             mArtLeaving = true;
             mPendingArt = null;
             mDir = dir; // showArt reads it until the cover is in
-            swing(mArt, -dir, 240, artDist(), 24f, () -> {
+            Float gone = SWUNG.get(mArt); // a swiped cover is already on its way out: no second wait
+            swing(mArt, -dir, gone != null && Math.abs(gone) >= 0.99f ? 16 : 240, artDist(), 24f, () -> {
                 mArtLeaving = false;
                 android.graphics.drawable.Drawable art = mPendingArt;
                 mPendingArt = null;
@@ -3467,6 +3468,8 @@ public final class MeeTunePlayerSkin {
     /** Where a touch that began on the cover went down (raw px), or null. */
     @Nullable private float[] mSwipeDown;
     @Nullable private android.view.VelocityTracker mSwipeVelocity;
+    /** The cover is following the finger (a sideways drag that began on it at rest). */
+    private boolean mCoverDragging;
 
     /**
      * MEETUBE(issue #413): a swipe across the cover changes the song. Sideways drags reach the page:
@@ -3484,11 +3487,22 @@ public final class MeeTunePlayerSkin {
                 mSwipeVelocity.addMovement(event);
                 break;
             case android.view.MotionEvent.ACTION_MOVE:
-                if (mSwipeDown != null && mSwipeVelocity != null) mSwipeVelocity.addMovement(event);
+                if (mSwipeDown == null || mSwipeVelocity == null) break;
+                mSwipeVelocity.addMovement(event);
+                float dx = event.getRawX() - mSwipeDown[0];
+                if (!mCoverDragging && Math.abs(dx) > android.view.ViewConfiguration.get(mRoot.getContext()).getScaledTouchSlop()
+                        && Math.abs(dx) > Math.abs(event.getRawY() - mSwipeDown[1]) * 1.5f
+                        && !mArtLeaving && SWINGS.get(mArt) == null) {
+                    mCoverDragging = true; // not while a song change swings it: that swing owns it
+                }
+                // The cover rides the finger the way a song change swings it: turning, shrinking and
+                // fading as it goes, so letting go just carries on the same motion.
+                if (mCoverDragging) place(mArt, Math.max(-1f, Math.min(1f, dx / artDist())), artDist(), 24f);
                 break;
             case android.view.MotionEvent.ACTION_POINTER_DOWN:
             case android.view.MotionEvent.ACTION_CANCEL:
                 mSwipeDown = null; // a pinch, or the container took the drag down to minimize
+                settleCover(0);
                 break;
             case android.view.MotionEvent.ACTION_UP:
                 float[] down = mSwipeDown;
@@ -3498,12 +3512,34 @@ public final class MeeTunePlayerSkin {
                 mSwipeVelocity.computeCurrentVelocity(1000);
                 int swipe = coverSwipe(event.getRawX() - down[0], event.getRawY() - down[1],
                         mSwipeVelocity.getXVelocity(), mArt.getWidth(), mRoot.getResources().getDisplayMetrics().density);
+                settleCover(swipe);
                 if (swipe == 0) break;
                 Haptics.nav(mRoot, 22, 255); // a firm buzz the song changed (the platform click went unfelt)
                 if (swipe < 0) playNext();
                 else playPrevious();
                 break;
         }
+    }
+
+    /**
+     * A dragged cover let go: back to rest on its spring (no swipe), or on out to the side it was
+     * pulled to; the song change then carries it from there. A song that never changes (no next
+     * one) brings it back.
+     */
+    private void settleCover(int swipe) {
+        if (!mCoverDragging) return;
+        mCoverDragging = false;
+        if (swipe == 0) {
+            swing(mArt, 0f, 320, artDist(), 24f, null);
+            return;
+        }
+        String id = mVideoId;
+        swing(mArt, swipe, 200, artDist(), 24f, null);
+        mRoot.postDelayed(() -> {
+            if (java.util.Objects.equals(id, mVideoId) && !mArtLeaving && SWINGS.get(mArt) == null) {
+                swing(mArt, 0f, 440, artDist(), 24f, null);
+            }
+        }, 1500);
     }
 
     /**
