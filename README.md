@@ -3,7 +3,8 @@
 <h1 align="center">MeeTube</h1>
 
 <p align="center">
-<a href="https://github.com/yashoncode/meetube/releases/latest"><img src="https://img.shields.io/github/v/release/yashoncode/meetube?style=for-the-badge&label=Release&color=0e75b6" alt="Release"></a>
+<a href="https://github.com/yashoncode/meetube/releases/latest"><img src="https://raw.githubusercontent.com/yashoncode/meetube/badges/release.svg" alt="Release"></a>
+<a href="https://meetubeapps.vercel.app/"><img src="https://raw.githubusercontent.com/yashoncode/meetube/badges/downloads.svg" alt="Downloads"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-e8743b?style=for-the-badge" alt="License: GPLv3"></a>
 <a href="#support-meetube"><img src="https://img.shields.io/badge/Support-MeeTube-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000000" alt="Support MeeTube"></a>
 </p>
