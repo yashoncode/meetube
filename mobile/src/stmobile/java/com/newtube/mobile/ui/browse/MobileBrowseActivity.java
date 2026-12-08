@@ -4974,6 +4974,12 @@ public class MobileBrowseActivity extends MobileActivity
         setIntent(intent);
         handleOpenDownloads(intent);
         int tab = intent.getIntExtra(EXTRA_NAV_TAB, 0);
+        // Back from Search on the tab already open: not a re-tap, the feed stays where it was
+        // (a re-tap glides it to the top).
+        boolean onItsPage = tab == YOU_ITEM_ID ? mYouShowing : !mYouShowing && tab == toMenuItemId(mCurrentSectionId);
+        if (tab != 0 && tab == mBottomNav.getSelectedItemId() && onItsPage) {
+            return;
+        }
         if (tab != 0 && mBottomNav.getMenu().findItem(tab) != null) {
             mBottomNav.setSelectedItemId(tab);
         }

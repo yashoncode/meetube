@@ -2,9 +2,12 @@ package com.newtube.mobile.player;
 
 import android.content.Context;
 import android.graphics.Matrix;
+import android.graphics.SurfaceTexture;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.Surface;
 import android.view.TextureView;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -78,12 +81,69 @@ public final class HomePreviewPlayer {
     private int mVideoW;
     private int mVideoH;
     private int mMaxHeight = 480;
+    /**
+     * The texture the video draws into, kept across the view leaving the window (see keepSurface).
+     * With setVideoTextureView, a preview scrolled off its card destroyed the texture, and ExoPlayer
+     * held the UI thread until the decoder let go of it: ~46 ms, a visible hitch mid-scroll.
+     */
+    @Nullable private SurfaceTexture mTexture;
+    @Nullable private Surface mSurface;
 
     public HomePreviewPlayer(@NonNull Context context, @NonNull TextureView view, @NonNull Callback callback) {
         mContext = context.getApplicationContext();
         mView = view;
         mCallback = callback;
         mView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> applyTransform());
+        keepSurface();
+    }
+
+    /** One texture for the view's whole life: off the window it is kept, back on it is handed back. */
+    private void keepSurface() {
+        mView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
+            @Override
+            public void onSurfaceTextureAvailable(@NonNull SurfaceTexture texture, int width, int height) {
+                useTexture(texture);
+            }
+
+            @Override
+            public void onSurfaceTextureSizeChanged(@NonNull SurfaceTexture texture, int width, int height) {
+            }
+
+            @Override
+            public boolean onSurfaceTextureDestroyed(@NonNull SurfaceTexture texture) {
+                return texture != mTexture; // ours stays alive for the next attach; release() frees it
+            }
+
+            @Override
+            public void onSurfaceTextureUpdated(@NonNull SurfaceTexture texture) {
+            }
+        });
+        mView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(@NonNull View v) {
+                if (mTexture != null && mView.getSurfaceTexture() == null) {
+                    mView.setSurfaceTexture(mTexture); // before its first draw: no new texture, no surface swap
+                }
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(@NonNull View v) {
+            }
+        });
+    }
+
+    private void useTexture(SurfaceTexture texture) {
+        if (texture == mTexture) {
+            return;
+        }
+        if (mSurface != null) {
+            mSurface.release();
+        }
+        mTexture = texture;
+        mSurface = new Surface(texture);
+        if (mPlayer != null) {
+            mPlayer.setVideoSurface(mSurface);
+        }
     }
 
     @Nullable
@@ -223,6 +283,14 @@ public final class HomePreviewPlayer {
             mPlayer = null;
             mSelector = null;
         }
+        if (mSurface != null) {
+            mSurface.release();
+            mSurface = null;
+        }
+        if (mTexture != null && mView.getSurfaceTexture() != mTexture) {
+            mTexture.release(); // off the window: no view will free it
+        }
+        mTexture = null; // on the window: the view frees it when it leaves
     }
 
     /** The top quality, as a 16:9 video's height: 480 (the default) to 2160; the next play uses it. */
@@ -256,7 +324,12 @@ public final class HomePreviewPlayer {
                     .setLoadControl(new DefaultLoadControl.Builder()
                             .setBufferDurationsMs(5000, 15000, 1000, 1500).build())
                     .build();
-            mPlayer.setVideoTextureView(mView);
+            if (mView.getSurfaceTexture() != null) {
+                useTexture(mView.getSurfaceTexture());
+            }
+            if (mSurface != null) {
+                mPlayer.setVideoSurface(mSurface);
+            }
             mPlayer.addListener(new Player.Listener() {
                 @Override
                 public void onRenderedFirstFrame() {
