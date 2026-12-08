@@ -209,7 +209,7 @@ public final class SettingsPages {
         for (SettingsRow row : rows) { // the top list stays minimal: names only, what is inside shows on the page
             row.summary = null;
         }
-        rows.add(SettingsRow.custom(context.getString(R.string.meetune_link_meetune), (parent, page) -> {
+        if (!com.newtube.mobile.ui.meetune.MeeTune.off(context)) rows.add(SettingsRow.custom(context.getString(R.string.meetune_link_meetune), (parent, page) -> {
             Context c = parent.getContext();
             while (!(c instanceof android.app.Activity) && c instanceof android.content.ContextWrapper) {
                 c = ((android.content.ContextWrapper) c).getBaseContext();

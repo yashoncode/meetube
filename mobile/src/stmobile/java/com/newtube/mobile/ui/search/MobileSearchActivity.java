@@ -396,6 +396,8 @@ public class MobileSearchActivity extends MobileActivity
             | SearchOptions.FEATURE_LIVE | SearchOptions.UPLOAD_DATE_TODAY | SearchOptions.UPLOAD_DATE_THIS_WEEK
             | SearchOptions.UPLOAD_DATE_THIS_MONTH | SearchOptions.UPLOAD_DATE_THIS_YEAR;
     private android.widget.LinearLayout mChips;
+    /** {@link #CHIPS}, less Shorts when Settings > Advanced turned Shorts off. */
+    private int[][] mChipSet = CHIPS;
     private com.newtube.mobile.ui.common.GlassChipTrack mChipTrack;
 
     private boolean segmentChips() {
@@ -433,13 +435,20 @@ public class MobileSearchActivity extends MobileActivity
                 android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[] {page | 0xD9000000, page | 0x66000000, page}));
         com.newtube.mobile.ui.common.Glass.blur(frost, results);
+        if (ShortsFilter.off(this)) {
+            java.util.List<int[]> kept = new java.util.ArrayList<>();
+            for (int[] entry : CHIPS) {
+                if (entry[1] != SearchOptions.TYPE_SHORTS) kept.add(entry);
+            }
+            mChipSet = kept.toArray(new int[0][]);
+        }
         java.util.List<CharSequence> labels = new java.util.ArrayList<>();
-        for (int[] entry : CHIPS) {
+        for (int[] entry : mChipSet) {
             labels.add(getString(entry[0]));
         }
         mChipTrack.setChips(labels);
-        mChipTrack.setOnPicked(index -> pickChip(CHIPS[index][1]));
-        for (int[] entry : CHIPS) {
+        mChipTrack.setOnPicked(index -> pickChip(mChipSet[index][1]));
+        for (int[] entry : mChipSet) {
             TextView chip = (TextView) getLayoutInflater().inflate(R.layout.mobile_search_chip, mChips, false);
             chip.setText(entry[0]);
             // MEETUBE(glass): frosted results under each chip, as the Home feed strip's pills.
@@ -454,8 +463,8 @@ public class MobileSearchActivity extends MobileActivity
     private void syncChips() {
         int picked = mPresenter.getSearchOptions() & CHIP_FLAGS;
         int pickedIndex = -1;
-        for (int i = 0; i < CHIPS.length; i++) {
-            if (CHIPS[i][1] == picked) {
+        for (int i = 0; i < mChipSet.length; i++) {
+            if (mChipSet[i][1] == picked) {
                 pickedIndex = i;
             }
         }
@@ -466,10 +475,10 @@ public class MobileSearchActivity extends MobileActivity
             pills.setVisibility(segment ? View.GONE : View.VISIBLE);
             mChipTrack.setVisibility(segment ? View.VISIBLE : View.GONE);
         }
-        for (int i = 0; i < CHIPS.length; i++) {
+        for (int i = 0; i < mChipSet.length; i++) {
             // The picked chip is a solid light pill (FeedStrip's), the rest are glass.
             TextView chip = (TextView) mChips.getChildAt(i);
-            boolean selected = CHIPS[i][1] == picked;
+            boolean selected = mChipSet[i][1] == picked;
             if (selected) {
                 android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
                 bg.setCornerRadius(18 * getResources().getDisplayMetrics().density);
@@ -796,6 +805,9 @@ public class MobileSearchActivity extends MobileActivity
         List<Video> added = new ArrayList<>();
         int blockAt = -1;
         for (Video video : videos) {
+            if (ShortsFilter.off(this) && ShortsFilter.isShort(video)) {
+                continue; // MEETUBE(shorts off)
+            }
             if (video.isShorts && video.hasVideo()) {
                 video.markShorts();
                 if (mSearchShorts.putIfAbsent(video.videoId, video) == null) {

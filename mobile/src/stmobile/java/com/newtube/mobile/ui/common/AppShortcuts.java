@@ -17,7 +17,6 @@ import androidx.core.graphics.drawable.IconCompat;
 
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
-import java.util.Arrays;
 import java.util.concurrent.Executors;
 
 /**
@@ -52,12 +51,17 @@ public final class AppShortcuts {
         Context app = context.getApplicationContext();
         Executors.newSingleThreadExecutor().execute(() -> {
             try {
-                ShortcutManagerCompat.setDynamicShortcuts(app, Arrays.asList(
-                        build(app, SHORTS, R.string.header_shorts, glyph(app, R.drawable.ic_nav_shorts_fill), 0),
-                        build(app, SEARCH, R.string.title_search, glyph(app, R.drawable.ic_mobile_search), 1),
-                        build(app, SUBSCRIPTIONS, R.string.header_subscriptions,
-                                glyph(app, R.drawable.ic_nav_subscriptions_fill), 2),
-                        meetune(app)));
+                java.util.List<ShortcutInfoCompat> list = new java.util.ArrayList<>();
+                if (!ShortsFilter.off(app)) { // MEETUBE: Settings > Advanced can turn Shorts and MeeTune off
+                    list.add(build(app, SHORTS, R.string.header_shorts, glyph(app, R.drawable.ic_nav_shorts_fill), 0));
+                }
+                list.add(build(app, SEARCH, R.string.title_search, glyph(app, R.drawable.ic_mobile_search), 1));
+                list.add(build(app, SUBSCRIPTIONS, R.string.header_subscriptions,
+                        glyph(app, R.drawable.ic_nav_subscriptions_fill), 2));
+                if (!com.newtube.mobile.ui.meetune.MeeTune.off(app)) {
+                    list.add(meetune(app));
+                }
+                ShortcutManagerCompat.setDynamicShortcuts(app, list);
             } catch (RuntimeException ignored) { // a rate limit or a vendor quirk: the menu is optional
             }
         });

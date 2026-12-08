@@ -996,6 +996,17 @@ final class PlayerPages {
                 context.getString(R.string.mobile_settings_shake_report_summary),
                 () -> com.newtube.mobile.ui.common.ShakeReport.isOn(context),
                 on -> com.newtube.mobile.ui.common.ShakeReport.setOn(context, on)));
+
+        // MEETUBE(parts off): MeeTune and Shorts can each go away entirely.
+        rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_parts)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.meetune_name),
+                context.getString(R.string.mobile_settings_meetune_on_summary),
+                () -> !com.newtube.mobile.ui.meetune.MeeTune.off(context),
+                on -> com.newtube.mobile.ui.meetune.MeeTune.setOff(context, !on)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.header_shorts),
+                context.getString(R.string.mobile_settings_shorts_on_summary),
+                () -> !com.newtube.mobile.ui.common.ShortsFilter.off(context),
+                on -> com.newtube.mobile.ui.common.ShortsFilter.setOff(context, !on)));
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_advanced), rows);
     }
 }

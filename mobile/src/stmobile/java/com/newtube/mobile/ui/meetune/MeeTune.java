@@ -59,7 +59,7 @@ public final class MeeTune {
      * else opens MeeTune. False for any other link.
      */
     public static boolean openLink(Context context, @Nullable Intent intent) {
-        if (intent == null) return false;
+        if (intent == null || off(context)) return false; // off: the link plays in MeeTube
         android.net.Uri uri = intent.getData();
         if (uri == null && intent.getStringExtra(Intent.EXTRA_TEXT) != null) {
             java.util.regex.Matcher m = MUSIC_LINK.matcher(intent.getStringExtra(Intent.EXTRA_TEXT));
@@ -189,6 +189,7 @@ public final class MeeTune {
 
     /** MeeTune's home screen icon (issue #378): straight on top of Home, without the blur from MeeTube. */
     public static void openFromShortcut(Activity home) {
+        if (off(home)) return;
         sHome = null;
         prefetch(home);
         pausePlaying(false);
@@ -198,6 +199,7 @@ public final class MeeTune {
 
     /** MeeTube to MeeTune: MeeTube blurs and dims away, MeeTune comes in out of the blur. */
     public static void open(Activity from) {
+        if (off(from)) return;
         sHome = null; // a new Home each time MeeTune opens, never the last one again
         closeHomeHint(from); // switched once: the "tap the icon" hint has done its job
         prefetch(from); // Home loads while MeeTube blurs away
@@ -1425,7 +1427,17 @@ public final class MeeTune {
      * shows until its X closes it or the user first switches that way ({@link #open} / {@link #leave}).
      */
     public static boolean homeHint(Context context) {
-        return !prefs(context).getBoolean("home_hint_closed", false);
+        return !off(context) && !prefs(context).getBoolean("home_hint_closed", false);
+    }
+
+    /** MEETUBE(meetune off): Settings > Advanced - MeeTube shows no way into MeeTune at all. */
+    public static boolean off(Context context) {
+        return prefs(context).getBoolean("off", false);
+    }
+
+    public static void setOff(Context context, boolean off) {
+        prefs(context).edit().putBoolean("off", off).apply();
+        com.newtube.mobile.ui.common.AppShortcuts.publish(context); // the app icon's menu loses or gets it back
     }
 
     public static void closeHomeHint(Context context) {

@@ -50,7 +50,8 @@ public final class NavTabs {
 
     /** The section id in {@code slot}, or {@link #NONE}. */
     public static int get(Context context, int slot) {
-        return prefs(context).getInt(KEYS[slot], DEFAULTS[slot]);
+        int id = prefs(context).getInt(KEYS[slot], DEFAULTS[slot]);
+        return id == MediaGroup.TYPE_SHORTS && com.newtube.mobile.ui.common.ShortsFilter.off(context) ? NONE : id;
     }
 
     public static void set(Context context, int slot, int sectionId) {

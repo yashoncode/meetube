@@ -26,6 +26,19 @@ public final class ShortsFilter {
     private ShortsFilter() {
     }
 
+    /**
+     * MEETUBE(shorts off): Settings > Advanced - no Shorts anywhere, as in NewTube: no Shorts tab,
+     * Home shelf, search block, Shorts chip or channel Shorts tab, and every list drops them.
+     */
+    public static boolean off(android.content.Context context) {
+        return context.getSharedPreferences("meetube_shorts", android.content.Context.MODE_PRIVATE).getBoolean("off", false);
+    }
+
+    public static void setOff(android.content.Context context, boolean off) {
+        context.getSharedPreferences("meetube_shorts", android.content.Context.MODE_PRIVATE).edit().putBoolean("off", off).apply();
+        AppShortcuts.publish(context); // the app icon's menu loses or gets back its Shorts
+    }
+
     public static boolean isShort(Video video) {
         return video != null && (video.isShorts || isShortsTile(video));
     }

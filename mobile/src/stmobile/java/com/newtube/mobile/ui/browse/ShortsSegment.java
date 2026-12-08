@@ -46,7 +46,7 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     /** Shown or not, with History's Music chip or without; a new page starts on All. */
     void show(boolean shown, boolean reset, boolean music) {
-        if (reset) {
+        if (reset || indexOf(mFilter) < 0) {
             mFilter = ALL;
         }
         if (music != mMusic) {
@@ -75,14 +75,39 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     /** MEETUBE(issue #309): Settings > Chips style, as on Home and Search (it was always the segment, YouTube mode's tabs). */
     @Override
     public int getItemViewType(int position) {
-        return Glass.chipStyle(mContext) * 2 + (mMusic ? 1 : 0);
+        return Glass.chipStyle(mContext) * 2 + (mMusic ? 1 : 0) + (shortsOff() ? 1000 : 0);
+    }
+
+    private boolean shortsOff() {
+        return mContext != null && com.newtube.mobile.ui.common.ShortsFilter.off(mContext);
+    }
+
+    /** The chips' filters, in order: with Shorts off (Settings > Advanced) Videos and Shorts go, All is the same. */
+    private int[] filters() {
+        boolean shorts = !shortsOff();
+        if (mMusic) {
+            return shorts ? new int[] {ALL, VIDEOS, SHORTS, MUSIC} : new int[] {ALL, MUSIC};
+        }
+        return shorts ? new int[] {ALL, VIDEOS, SHORTS} : new int[] {ALL};
+    }
+
+    private int indexOf(int filter) {
+        int[] filters = filters();
+        for (int i = 0; i < filters.length; i++) {
+            if (filters[i] == filter) return i;
+        }
+        return -1;
     }
 
     private int[] labels() {
-        return mMusic ? new int[] {R.string.mobile_playlist_filter_all, R.string.mobile_playlist_filter_videos,
-                R.string.mobile_playlist_filter_shorts, R.string.header_music}
-                : new int[] {R.string.mobile_playlist_filter_all, R.string.mobile_playlist_filter_videos,
-                R.string.mobile_playlist_filter_shorts};
+        int[] names = {R.string.mobile_playlist_filter_all, R.string.mobile_playlist_filter_videos,
+                R.string.mobile_playlist_filter_shorts, R.string.header_music};
+        int[] filters = filters();
+        int[] labels = new int[filters.length];
+        for (int i = 0; i < filters.length; i++) {
+            labels[i] = names[filters[i]];
+        }
+        return labels;
     }
 
     private android.content.Context mContext;
@@ -101,7 +126,7 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         frame.setPadding(Math.round(12 * dp), Math.round(4 * dp), Math.round(12 * dp), Math.round(8 * dp));
         int[] labels = labels();
-        if (viewType / 2 == Glass.CHIPS_PILLS) {
+        if (viewType % 1000 / 2 == Glass.CHIPS_PILLS) {
             LinearLayout row = new LinearLayout(parent.getContext());
             for (int i = 0; i < labels.length; i++) {
                 TextView chip = (TextView) LayoutInflater.from(parent.getContext())
@@ -109,11 +134,11 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 chip.setText(labels[i]);
                 GlassDrawable.applyPage(chip, null, 0);
                 chip.setTag(chip.getBackground());
-                int index = i;
+                int filter = filters()[i];
                 chip.setOnClickListener(v -> {
-                    mFilter = index;
+                    mFilter = filter;
                     notifyItemChanged(0);
-                    mPicked.onPicked(index);
+                    mPicked.onPicked(filter);
                 });
                 row.addView(chip);
             }
@@ -128,9 +153,10 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             chips.add(parent.getContext().getString(label));
         }
         track.setChips(chips);
+        int[] filters = filters();
         track.setOnPicked(index -> {
-            mFilter = index;
-            mPicked.onPicked(index);
+            mFilter = filters[index];
+            mPicked.onPicked(mFilter);
         });
         frame.addView(track, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.round(44 * dp)));
         return new RecyclerView.ViewHolder(frame) {
@@ -141,7 +167,7 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         android.view.View child = ((ViewGroup) holder.itemView).getChildAt(0);
         if (child instanceof GlassChipTrack) {
-            ((GlassChipTrack) child).setSelected(mFilter);
+            ((GlassChipTrack) child).setSelected(indexOf(mFilter));
             return;
         }
         ViewGroup row = (ViewGroup) child;
@@ -149,7 +175,8 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         for (int i = 0; i < row.getChildCount(); i++) {
             // The picked chip is the solid pill (as Search's), the rest glass.
             TextView chip = (TextView) row.getChildAt(i);
-            if (i == mFilter) {
+            boolean picked = i == indexOf(mFilter);
+            if (picked) {
                 android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
                 bg.setCornerRadius(18 * context.getResources().getDisplayMetrics().density);
                 bg.setColor(GlassDrawable.pickedPill(context));
@@ -157,7 +184,7 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             } else {
                 chip.setBackground((android.graphics.drawable.Drawable) chip.getTag());
             }
-            chip.setTextColor(i == mFilter ? GlassDrawable.pickedInk(context) : GlassDrawable.pageInk(context));
+            chip.setTextColor(picked ? GlassDrawable.pickedInk(context) : GlassDrawable.pageInk(context));
         }
     }
 }

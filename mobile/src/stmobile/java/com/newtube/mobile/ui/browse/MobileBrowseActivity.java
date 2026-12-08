@@ -3569,7 +3569,9 @@ public class MobileBrowseActivity extends MobileActivity
         }
         boolean switched = mSegmentSectionId != mCurrentSectionId;
         mSegmentSectionId = mCurrentSectionId;
-        mSegment.show(isSegmentSection(), switched, mCurrentSectionId == MediaGroup.TYPE_HISTORY);
+        boolean history = mCurrentSectionId == MediaGroup.TYPE_HISTORY;
+        // MEETUBE(shorts off): All | Videos | Shorts is one chip then: no pill (History keeps All | Music)
+        mSegment.show(isSegmentSection() && (history || !ShortsFilter.off(this)), switched, history);
     }
 
     /** The cards the pill lets through. */
@@ -4298,6 +4300,8 @@ public class MobileBrowseActivity extends MobileActivity
     /** MEETUBE(issue #378): an entry of the app icon's menu (AppShortcuts), opened from Home. */
     private void openShortcut(@Nullable String target) {
         if (target == null) return;
+        if (target.startsWith(com.newtube.mobile.ui.common.AppShortcuts.MEETUNE)
+                && com.newtube.mobile.ui.meetune.MeeTune.off(this)) return; // off: the app just opens
         switch (target) {
             case com.newtube.mobile.ui.common.AppShortcuts.MEETUNE:
                 com.newtube.mobile.ui.meetune.MeeTune.openFromShortcut(this);
@@ -4315,7 +4319,8 @@ public class MobileBrowseActivity extends MobileActivity
             case com.newtube.mobile.ui.common.AppShortcuts.HOME:
             case com.newtube.mobile.ui.common.AppShortcuts.SHORTS:
             case com.newtube.mobile.ui.common.AppShortcuts.SUBSCRIPTIONS:
-                int section = com.newtube.mobile.ui.common.AppShortcuts.SHORTS.equals(target) ? MediaGroup.TYPE_SHORTS
+                int section = com.newtube.mobile.ui.common.AppShortcuts.SHORTS.equals(target)
+                        && !ShortsFilter.off(this) ? MediaGroup.TYPE_SHORTS
                         : com.newtube.mobile.ui.common.AppShortcuts.HOME.equals(target) ? MediaGroup.TYPE_HOME
                         : MediaGroup.TYPE_SUBSCRIPTIONS;
                 mBottomNav.post(() -> { // after onResume's tab rebuild
@@ -5745,7 +5750,8 @@ public class MobileBrowseActivity extends MobileActivity
      */
     private List<Video> withShortsShelf(List<Video> videos) {
         if (videos != null && isDownloadsSectionShowing()) {
-            return withDownloadedShortsShelf(videos);
+            // Shorts off: a downloaded short stays a plain card, played in the normal player
+            return ShortsFilter.off(this) ? videos : withDownloadedShortsShelf(videos);
         }
         if (videos == null || !isHomeChip(mCurrentSectionId) || !HomeLayout.isShortsShelf(this)) {
             return videos;
@@ -5849,8 +5855,8 @@ public class MobileBrowseActivity extends MobileActivity
                 // MEETUBE(shorts): Shorts still stay out of every feed but their own tab, and
                 // History: it lists what you watched, Shorts included. And a Home shelf (issue #43).
                 // And Subscriptions and pinned channels, behind their All | Videos | Shorts pill.
-                && (!ShortsFilter.isShort(video) || video.belongsToShorts() || video.belongsToHistory()
-                    || video.shortsShelf != null || isSegmentSection())
+                && (!ShortsFilter.isShort(video) || (!ShortsFilter.off(this) && (video.belongsToShorts()
+                    || video.belongsToHistory() || video.shortsShelf != null || isSegmentSection())))
                 && (!video.isChannel() || video.isPlaylistAsChannel())
                 && !isSearchQueryTile(video);
     }

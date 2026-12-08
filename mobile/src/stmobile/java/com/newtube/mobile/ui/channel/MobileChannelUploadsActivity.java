@@ -1214,7 +1214,7 @@ public class MobileChannelUploadsActivity extends MobileActivity
                 markPlaylistShorts(group.getVideos());
             }
             // NEWTUBE(shorts): Shorts are dropped, except on a playlist page, where the pills sort them out.
-            List<Video> shown = mHeaderAdapter.hasHeader() && group.getVideos() != null
+            List<Video> shown = mHeaderAdapter.hasHeader() && group.getVideos() != null && !ShortsFilter.off(this)
                     ? new ArrayList<>(group.getVideos()) : ShortsFilter.withoutShorts(group.getVideos());
             if (group.getAction() != VideoGroup.ACTION_REMOVE && group.getAction() != VideoGroup.ACTION_SYNC) {
                 mLastGroup = group;

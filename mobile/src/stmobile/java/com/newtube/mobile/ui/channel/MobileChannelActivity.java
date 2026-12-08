@@ -1475,8 +1475,8 @@ public class MobileChannelActivity extends MobileActivity
             Section section = mSections.get(id);
             boolean isNewSection = section == null;
             Section owner = section != null ? section : id == SORTED_GROUP_ID ? mSections.get(mSortTargetId) : null;
-            boolean shortsTab = owner != null ? owner.shorts
-                    : ShortsFilter.isShortsSection(group.getTitle(), getString(R.string.header_shorts), group.getVideos());
+            boolean shortsTab = !ShortsFilter.off(this) && (owner != null ? owner.shorts
+                    : ShortsFilter.isShortsSection(group.getTitle(), getString(R.string.header_shorts), group.getVideos()));
             List<Video> shown = shortsTab ? shortsOf(group.getVideos())
                     : ShortsFilter.withoutShorts(group.getVideos()); // NEWTUBE(shorts)
            

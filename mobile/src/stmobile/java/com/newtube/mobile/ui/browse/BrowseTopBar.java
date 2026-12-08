@@ -31,7 +31,7 @@ final class BrowseTopBar {
         activity.findViewById(R.id.mobile_brand_glass).setOnClickListener(v -> {
             if (mBack.getVisibility() == View.VISIBLE) {
                 onBack.run();
-            } else {
+            } else if (!com.newtube.mobile.ui.meetune.MeeTune.off(activity)) { // off in Settings > Advanced
                 com.newtube.mobile.ui.common.Motion.nudge(v);
                 com.newtube.mobile.ui.meetune.MeeTune.open(activity);
             }

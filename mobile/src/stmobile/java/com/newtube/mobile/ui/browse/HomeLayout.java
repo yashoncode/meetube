@@ -61,7 +61,8 @@ public final class HomeLayout {
 
     /** MEETUBE(issue #43): Settings > Shorts on Home - Home's Shorts rows as a sideways shelf (default) or left out. */
     public static boolean isShortsShelf(Context context) {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SHORTS_SHELF, true);
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SHORTS_SHELF, true)
+                && !com.newtube.mobile.ui.common.ShortsFilter.off(context);
     }
 
     public static void setShortsShelf(Context context, boolean shelf) {

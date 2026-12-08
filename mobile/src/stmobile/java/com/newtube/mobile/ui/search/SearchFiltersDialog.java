@@ -75,7 +75,15 @@ final class SearchFiltersDialog {
         int[] chosen = new int[ROWS.length]; // each row's chosen flag
 
         for (int r = 0; r < ROWS.length; r++) {
-            int[][] row = ROWS[r];
+            int[][] all = ROWS[r];
+            if (r == 0 && com.newtube.mobile.ui.common.ShortsFilter.off(activity)) { // MEETUBE(shorts off)
+                java.util.List<int[]> kept = new java.util.ArrayList<>();
+                for (int[] entry : all) {
+                    if (entry.length < 2 || entry[1] != SearchOptions.TYPE_SHORTS) kept.add(entry);
+                }
+                all = kept.toArray(new int[0][]);
+            }
+            int[][] row = all;
             int index = r;
             View rowView = inflater.inflate(R.layout.mobile_search_filter_row, rows, false);
             ((TextView) rowView.findViewById(R.id.mobile_search_filter_label)).setText(row[0][0]);

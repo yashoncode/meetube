@@ -224,6 +224,7 @@ final class BarEditor extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         int chosenSlot = slot;
         SettingsRow.Choice<Integer> choice = SettingsRow.choice(c.getString(R.string.mobile_settings_bar_tab));
         for (int sectionId : NavTabs.CHOICES) {
+            if (sectionId == MediaGroup.TYPE_SHORTS && com.newtube.mobile.ui.common.ShortsFilter.off(c)) continue;
             choice.option(c.getString(sectionTitle(sectionId)), sectionId);
         }
         choice.option(c.getString(R.string.mobile_settings_tabs_none), NavTabs.NONE);

@@ -13783,7 +13783,8 @@ public class MobilePlaybackActivity extends MobileActivity
             if (WatchLook.isShown(this, "mobile_watch_music")) { // #400
                 mWatchMusic.setVisibility(View.VISIBLE);
             }
-            showMeeTuneButton(!meeTuneSong()); // #417: not for one already playing there
+            showMeeTuneButton(!meeTuneSong() // #417: not for one already playing there
+                    && !com.newtube.mobile.ui.meetune.MeeTune.off(this)); // nor with MeeTune off (Settings > Advanced)
         });
     }
 
