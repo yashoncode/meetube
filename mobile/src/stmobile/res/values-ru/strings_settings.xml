@@ -733,4 +733,6 @@
     <string name="mobile_settings_shorts_nav_summary">Панель навигации остаётся под шортсом. Если выключено, Shorts занимают весь экран, а панель скрывается</string>
     <string name="mobile_settings_shake_report">Встряхнуть, чтобы сообщить об ошибке</string>
     <string name="mobile_settings_shake_report_summary">Встряхните телефон на любом экране, чтобы отправить диагностический журнал</string>
+    <string name="mobile_settings_format_info">Кодек и битрейт</string>
+    <string name="mobile_settings_format_info_summary">Показывает кодек (H.264, VP9, AV1) и битрейт каждого качества в меню «Качество» плеера</string>
 </resources>

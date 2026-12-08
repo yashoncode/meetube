@@ -720,4 +720,6 @@
     <string name="mobile_settings_shorts_nav_summary">Gezinme çubuğu shortun altında kalır. Kapalıyken Shorts tüm ekranı kaplar ve çubuk kayarak gizlenir</string>
     <string name="mobile_settings_shake_report">Hata bildirmek için salla</string>
     <string name="mobile_settings_shake_report_summary">Tanılama günlüğünü göndermek için telefonu herhangi bir ekranda salla</string>
+    <string name="mobile_settings_format_info">Kodek ve bit hızı</string>
+    <string name="mobile_settings_format_info_summary">Oynatıcının Kalite menüsünde her kalitenin kodeğini (H.264, VP9, AV1) ve bit hızını gösterir</string>
 </resources>

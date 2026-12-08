@@ -793,4 +793,6 @@
     <string name="mobile_settings_gemini_key_clear">Usuń</string>
     <string name="mobile_settings_shake_report">Potrząśnij, aby zgłosić błąd</string>
     <string name="mobile_settings_shake_report_summary">Potrząśnij telefonem na dowolnym ekranie, aby wysłać dziennik diagnostyczny</string>
+    <string name="mobile_settings_format_info">Kodek i bitrate</string>
+    <string name="mobile_settings_format_info_summary">Pokazuje kodek (H.264, VP9, AV1) i bitrate każdej jakości w menu Jakość odtwarzacza</string>
 </resources>

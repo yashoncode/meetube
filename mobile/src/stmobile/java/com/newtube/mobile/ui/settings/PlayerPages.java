@@ -52,7 +52,7 @@ import java.util.Locale;
  * TV-only knobs (remote keys, seek confirmation, pixel ratio, chipset fixes...) are left out with
  * their stored values untouched.
  */
-final class PlayerPages {
+public final class PlayerPages {
     /** SponsorBlock's highlight is a point, not a segment: nothing to skip or paint on the phone. */
     private static final String SEGMENT_HIGHLIGHT = "poi_highlight";
 
@@ -338,6 +338,21 @@ final class PlayerPages {
     // Video quality (+ audio)
     // ---------------------------------------------------------------------------------------------
 
+    private static final String KEY_FORMAT_INFO = "quality_format_info";
+
+    /** MEETUBE(issue #455): the Quality menu shows each rung's codec and bitrate. Off by default. */
+    @SuppressWarnings("deprecation")
+    public static boolean showFormatInfo(Context context) {
+        return android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .getBoolean(KEY_FORMAT_INFO, false);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void setShowFormatInfo(Context context, boolean show) {
+        android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .edit().putBoolean(KEY_FORMAT_INFO, show).apply();
+    }
+
     static SettingsPages.Page quality(Context context) {
         List<SettingsRow> rows = new ArrayList<>();
         PlayerTweaksData tweaks = PlayerTweaksData.instance(context);
@@ -350,6 +365,9 @@ final class PlayerPages {
                 context.getString(R.string.mobile_settings_force_quality_summary),
                 () -> com.newtube.mobile.player.Media3TrackAdapter.isForceQuality(context),
                 force -> com.newtube.mobile.player.Media3TrackAdapter.setForceQuality(context, force)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_format_info),
+                context.getString(R.string.mobile_settings_format_info_summary),
+                () -> showFormatInfo(context), show -> setShowFormatInfo(context, show)));
         // MEETUBE(issue #35): only where the screen can show it.
         if (com.newtube.mobile.player.Media3PlayerController.isHdrDisplay(context)) {
             rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_hdr),

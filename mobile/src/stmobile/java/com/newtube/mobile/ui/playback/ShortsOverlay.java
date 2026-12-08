@@ -317,7 +317,10 @@ final class ShortsOverlay {
 
     /** MEETUBE(shorts peek): decode the next short's first frame into the peek, ahead of the swipe. */
     void preparePeek(@NonNull MediaItemFormatInfo formatInfo, @NonNull Media3PlayerController controller) {
-        if (mActive) {
+        // MEETUBE(issue #459): not on low-end phones. A second decoder next to the main player's
+        // left old chips (vivo 1816, Android 8.1) unable to open the next short: black. The swipe
+        // shows the thumbnail instead.
+        if (mActive && !com.newtube.mobile.ui.common.NavLens.lowEnd(mOverlay.getContext())) {
             uncover();
             mPeekPlayer.prepare(formatInfo, controller);
         }

@@ -844,4 +844,6 @@
     <string name="mobile_settings_parts">Parts of the app</string>
     <string name="mobile_settings_meetune_on_summary">Off, MeeTube shows no way into MeeTune: not the top bar switch, not Open in MeeTune in the player, not its shortcut, and music.youtube.com links play here</string>
     <string name="mobile_settings_shorts_on_summary">Off, no Shorts anywhere: no Shorts tab, Home shelf, Shorts chips or channel Shorts tab, and no Shorts in any list</string>
+    <string name="mobile_settings_format_info">Codec and bitrate</string>
+    <string name="mobile_settings_format_info_summary">Shows each quality\'s codec (H.264, VP9, AV1) and bitrate in the player\'s Quality menu</string>
 </resources>

@@ -458,4 +458,6 @@
     <string name="mobile_settings_shorts_nav_summary">يبقى شريط التنقل أسفل المقطع القصير. عند إيقافه، تملأ Shorts الشاشة بالكامل وينزلق الشريط بعيدًا</string>
     <string name="mobile_settings_shake_report">هز الهاتف للإبلاغ عن خطأ</string>
     <string name="mobile_settings_shake_report_summary">هز الهاتف في أي شاشة لإرسال سجل التشخيص</string>
+    <string name="mobile_settings_format_info">الترميز ومعدل البت</string>
+    <string name="mobile_settings_format_info_summary">يعرض ترميز كل جودة (H.264 وVP9 وAV1) ومعدل البت في قائمة الجودة في المشغل</string>
 </resources>

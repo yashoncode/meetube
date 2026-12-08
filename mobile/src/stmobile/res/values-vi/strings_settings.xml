@@ -742,4 +742,6 @@
     <string name="mobile_settings_shorts_nav_summary">Giữ thanh điều hướng bên dưới short. Khi tắt, Shorts sẽ lấp đầy màn hình và thanh sẽ trượt ẩn đi</string>
     <string name="mobile_settings_shake_report">Lắc để báo lỗi</string>
     <string name="mobile_settings_shake_report_summary">Lắc điện thoại ở bất kỳ màn hình nào để gửi nhật ký chẩn đoán</string>
+    <string name="mobile_settings_format_info">Codec và bitrate</string>
+    <string name="mobile_settings_format_info_summary">Hiển thị codec (H.264, VP9, AV1) và bitrate của từng chất lượng trong menu Chất lượng của trình phát</string>
 </resources>

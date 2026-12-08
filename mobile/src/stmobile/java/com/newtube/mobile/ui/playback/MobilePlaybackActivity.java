@@ -11665,7 +11665,7 @@ public class MobilePlaybackActivity extends MobileActivity
     private void addRungRow(LinearLayout list, android.app.Dialog dialog, String openedForId,
             java.util.Map.Entry<String, FormatItem> rung, String selectedRung, boolean beyondDecoder) {
         FormatItem item = rung.getValue();
-        addQualityRow(list, rung.getKey(), rung.getKey().equals(selectedRung), () -> {
+        addQualityRow(list, withFormatInfo(rung.getKey(), item), rung.getKey().equals(selectedRung), () -> {
             dialog.dismiss();
             Video now = getVideo();
             if (!TextUtils.equals(openedForId, now != null ? now.videoId : null)) {
@@ -11679,6 +11679,40 @@ public class MobilePlaybackActivity extends MobileActivity
             playerData.setTempVideoFormat(null);
             playerData.setVideoVideoFormat(openedForId, item);
         });
+    }
+
+    /**
+     * MEETUBE(issue #455): "1080p60  VP9 · 4.2 Mbps" with Settings > Video quality > Codec and bitrate
+     * on, the info smaller and faint (the theme's text colour, so both themes); else the rung alone.
+     */
+    private CharSequence withFormatInfo(String label, FormatItem item) {
+        com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack track = item.getTrack();
+        if (track == null || track.format == null
+                || !com.newtube.mobile.ui.settings.PlayerPages.showFormatInfo(this)) {
+            return label;
+        }
+        List<String> parts = new ArrayList<>();
+        String codec = com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil
+                .codecNameShort(track.format.codecs);
+        if (!TextUtils.isEmpty(codec)) {
+            parts.add(codec.toUpperCase(java.util.Locale.ROOT).replace("AVC", "H.264"));
+        }
+        int bitrate = track.format.bitrate;
+        if (bitrate > 0) {
+            parts.add(bitrate >= 1_000_000
+                    ? String.format(java.util.Locale.getDefault(), "%.1f Mbps", bitrate / 1_000_000f)
+                    : (bitrate / 1000) + " kbps");
+        }
+        if (parts.isEmpty()) {
+            return label;
+        }
+        android.text.SpannableStringBuilder text = new android.text.SpannableStringBuilder(label).append("   ");
+        int start = text.length();
+        text.append(TextUtils.join(" · ", parts));
+        int faint = androidx.core.graphics.ColorUtils.setAlphaComponent(getColor(R.color.mobile_color_on_surface), 0x99);
+        text.setSpan(new android.text.style.ForegroundColorSpan(faint), start, text.length(), 0);
+        text.setSpan(new android.text.style.RelativeSizeSpan(0.85f), start, text.length(), 0);
+        return text;
     }
 
     /** Whether rung {@code a} sits above {@code b} in the sheet: a bigger class, or the same at 60 fps against 30. */

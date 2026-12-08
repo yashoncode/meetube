@@ -629,4 +629,6 @@
     <string name="mobile_settings_shorts_nav_summary">Mantém a barra de navegação abaixo do short. Desativada, os Shorts ocupam a tela inteira e a barra se esconde</string>
     <string name="mobile_settings_shake_report">Agitar para relatar um erro</string>
     <string name="mobile_settings_shake_report_summary">Agite o celular em qualquer tela para enviar o registro de diagnóstico</string>
+    <string name="mobile_settings_format_info">Codec e taxa de bits</string>
+    <string name="mobile_settings_format_info_summary">Mostra o codec (H.264, VP9, AV1) e a taxa de bits de cada qualidade no menu Qualidade do player</string>
 </resources>
