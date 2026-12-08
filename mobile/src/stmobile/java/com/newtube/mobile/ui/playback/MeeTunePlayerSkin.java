@@ -349,23 +349,10 @@ public final class MeeTunePlayerSkin {
                         return seekFromCover(e.getRawX(), e.getRawY());
                     }
 
-                    // MEETUBE(issue #413): a swipe across the cover changes the song, a long press shows
-                    // its info. Sideways drags reach the page: the music look's container only takes down.
-                    @Override
-                    public boolean onFling(@Nullable android.view.MotionEvent down, @androidx.annotation.NonNull android.view.MotionEvent up,
-                                           float vx, float vy) {
-                        if (down == null || !onCover(down.getRawX(), down.getRawY())) return false;
-                        float dx = up.getRawX() - down.getRawX();
-                        if (Math.abs(dx) < mArt.getWidth() * 0.2f || Math.abs(vx) < 2 * Math.abs(vy)) return false;
-                        Haptics.nav(mRoot, 22, 255); // a firm buzz the song changed (the platform click went unfelt)
-                        if (dx < 0) playNext();
-                        else playPrevious();
-                        return true;
-                    }
-
                     @Override
                     public void onLongPress(@androidx.annotation.NonNull android.view.MotionEvent e) {
                         if (!onCover(e.getRawX(), e.getRawY()) || mVideo == null) return;
+                        mSwipeDown = null; // the info sheet took this touch: its release is no swipe
                         Context host = mRoot.getContext();
                         while (host instanceof android.content.ContextWrapper && !(host instanceof android.app.Activity)) {
                             host = ((android.content.ContextWrapper) host).getBaseContext();
@@ -380,6 +367,7 @@ public final class MeeTunePlayerSkin {
                 });
         mRoot.setOnTouchListener((v, event) -> {
             taps.onTouchEvent(event);
+            swipeCover(event);
             return false; // the page still takes the touch itself
         });
         bounce(mPlay, () -> {
@@ -3462,12 +3450,75 @@ public final class MeeTunePlayerSkin {
         mControls.next();
     }
 
-    /** (rawX, rawY) on the cover, on the main page (not lyrics or the queue). */
+    /**
+     * (rawX, rawY) on the cover, on the main page (not lyrics or the queue). Where the cover rests,
+     * not where a song change's swing has it: the swing moves it aside for most of a second, and a
+     * quick second swipe used to land beside it and do nothing.
+     */
     private boolean onCover(float rawX, float rawY) {
         if (mMode != NORMAL || mArt.getVisibility() != View.VISIBLE) return false;
         int[] at = new int[2];
-        mArt.getLocationOnScreen(at);
-        return rawX >= at[0] && rawX <= at[0] + mArt.getWidth() && rawY >= at[1] && rawY <= at[1] + mArt.getHeight();
+        ((View) mArt.getParent()).getLocationOnScreen(at);
+        float left = at[0] + mArt.getLeft();
+        float top = at[1] + mArt.getTop();
+        return rawX >= left && rawX <= left + mArt.getWidth() && rawY >= top && rawY <= top + mArt.getHeight();
+    }
+
+    /** Where a touch that began on the cover went down (raw px), or null. */
+    @Nullable private float[] mSwipeDown;
+    @Nullable private android.view.VelocityTracker mSwipeVelocity;
+
+    /**
+     * MEETUBE(issue #413): a swipe across the cover changes the song. Sideways drags reach the page:
+     * the music look's container only takes down. Judged on the release, not only a fling's: a slow
+     * drag let go also counts, and the direction is the whole drag's, not the last few ms, where a
+     * thumb's arc turns downward and a fling's speed rule threw the swipe away.
+     */
+    private void swipeCover(android.view.MotionEvent event) {
+        switch (event.getActionMasked()) {
+            case android.view.MotionEvent.ACTION_DOWN:
+                mSwipeDown = onCover(event.getRawX(), event.getRawY())
+                        ? new float[] {event.getRawX(), event.getRawY()} : null;
+                if (mSwipeVelocity != null) mSwipeVelocity.clear();
+                else mSwipeVelocity = android.view.VelocityTracker.obtain();
+                mSwipeVelocity.addMovement(event);
+                break;
+            case android.view.MotionEvent.ACTION_MOVE:
+                if (mSwipeDown != null && mSwipeVelocity != null) mSwipeVelocity.addMovement(event);
+                break;
+            case android.view.MotionEvent.ACTION_POINTER_DOWN:
+            case android.view.MotionEvent.ACTION_CANCEL:
+                mSwipeDown = null; // a pinch, or the container took the drag down to minimize
+                break;
+            case android.view.MotionEvent.ACTION_UP:
+                float[] down = mSwipeDown;
+                mSwipeDown = null;
+                if (down == null || mSwipeVelocity == null) break;
+                mSwipeVelocity.addMovement(event);
+                mSwipeVelocity.computeCurrentVelocity(1000);
+                int swipe = coverSwipe(event.getRawX() - down[0], event.getRawY() - down[1],
+                        mSwipeVelocity.getXVelocity(), mArt.getWidth(), mRoot.getResources().getDisplayMetrics().density);
+                if (swipe == 0) break;
+                Haptics.nav(mRoot, 22, 255); // a firm buzz the song changed (the platform click went unfelt)
+                if (swipe < 0) playNext();
+                else playPrevious();
+                break;
+        }
+    }
+
+    /**
+     * A cover swipe's verdict: -1 for the next song (leftward), 1 for the previous, 0 for none. A drag
+     * of a fifth of the cover counts at any speed; a shorter one only as a quick flick its own way.
+     * A drag flung back toward its start was changed mind.
+     */
+    static int coverSwipe(float dx, float dy, float vx, float width, float density) {
+        float ax = Math.abs(dx);
+        if (ax < Math.abs(dy) * 1.5f) return 0; // the same rule as the container's for a sideways drag
+        boolean quick = Math.abs(vx) >= 600 * density;
+        boolean along = Math.signum(vx) == Math.signum(dx);
+        if (quick && !along) return 0;
+        if (ax < width * 0.2f && !(quick && ax >= 32 * density)) return 0;
+        return dx < 0 ? -1 : 1;
     }
 
     /** A double tap at (rawX, rawY): on the cover's left third back, right third forward. */
