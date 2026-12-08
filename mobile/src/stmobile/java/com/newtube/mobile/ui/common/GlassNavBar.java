@@ -46,6 +46,9 @@ public final class GlassNavBar {
     private boolean mDragLens;
     private int mDragOver;
     private float mDragFromX = Float.NaN;
+    /** The page a switch opens once its lens lands; null when none waits. */
+    @Nullable
+    private Runnable mSwap;
 
     public GlassNavBar(Activity activity, GlassView bar, BottomNavigationView nav, @Nullable NavLens lens,
             Listener listener) {
@@ -67,9 +70,7 @@ public final class GlassNavBar {
             if (!mSuppress) {
                 Haptics.nav(nav, Float.isNaN(mDragFromX) ? 40 : 30, 255);
                 int itemId = item.getItemId();
-                if (playLens(itemId)) {
-                    nav.postOnAnimation(() -> mListener.onChosen(itemId));
-                } else {
+                if (!playLens(itemId, () -> mListener.onChosen(itemId))) {
                     if (bar.getScaleX() == 1f && !YouTubeMode.isOn(activity)) {
                         Motion.nudge(bar);
                     }
@@ -119,7 +120,12 @@ public final class GlassNavBar {
         });
     }
 
-    private boolean playLens(int toItemId) {
+    /**
+     * The lens glides to the tab and {@code swap} opens its page as the lens lands, as on MeeTube's
+     * bar: posted to the next frame, the page was built under the gliding lens and it jumped.
+     */
+    private boolean playLens(int toItemId, Runnable swap) {
+        mSwap = null; // a newer switch's page replaces one still waiting
         View from = mNav.findViewById(mNav.getSelectedItemId());
         View to = mNav.findViewById(toItemId);
         if (!NavLens.enabled(mActivity) || YouTubeMode.isOn(mActivity)
@@ -130,11 +136,24 @@ public final class GlassNavBar {
         float fromX = dragged ? mDragFromX : NavLens.centreInBar(from, mBar);
         NavLens.jiggle(mBar, NavLens.centreInBar(to, mBar) > fromX ? 1 : -1);
         if (mLens == null || !NavLens.supported(mActivity)) {
+            mNav.postOnAnimation(swap);
             return true;
         }
         hidePill();
-        mLens.play(mBar, fromX, to, dragged, () -> mNav.setItemBackground(mPill));
+        mSwap = swap;
+        mLens.play(mBar, fromX, to, dragged, () -> {
+            runSwap();
+            mNav.setItemBackground(mPill);
+        });
         return true;
+    }
+
+    private void runSwap() {
+        Runnable swap = mSwap;
+        mSwap = null;
+        if (swap != null) {
+            swap.run();
+        }
     }
 
     private void hidePill() {
@@ -174,6 +193,7 @@ public final class GlassNavBar {
             popBar(true);
             mDragLens = mLens != null && NavLens.enabled(mActivity) && NavLens.supported(mActivity);
             if (mDragLens) {
+                runSwap(); // a drag takes the lens over before it landed: its page opens now
                 hidePill();
             }
         }

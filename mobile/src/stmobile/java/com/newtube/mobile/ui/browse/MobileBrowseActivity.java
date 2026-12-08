@@ -2826,6 +2826,18 @@ public class MobileBrowseActivity extends MobileActivity
      * and playlists have their own group. Long-press on a section opens its management menu.
      */
     private void rebuildYouRows() {
+        List<BrowseSection> navSections = selectNavSections();
+        List<String> libraryOrder = NavTabs.libraryOrder(this);
+        // MEETUBE(nav smooth): the tiles are kept while nothing they show changed. Rebuilt on every
+        // visit, their ~15 inflates and icon decodes took ~21 ms of the frame the tab's lens lands on.
+        String rowsKey = youRowsKey(navSections, libraryOrder);
+        if (rowsKey.equals(mYouRowsKey) && mYouRows.getChildCount() > 0) {
+            if (mYouUpdateRow != null) {
+                bindYouUpdateRow(mYouUpdateRow); // its progress moved on while the page was away
+            }
+            return;
+        }
+        mYouRowsKey = rowsKey;
         mYouRows.removeAllViews();
         mYouUpdateRow = null;
 
@@ -2833,8 +2845,6 @@ public class MobileBrowseActivity extends MobileActivity
             addYouUpdateRow();
         }
 
-        List<BrowseSection> navSections = selectNavSections();
-        List<String> libraryOrder = NavTabs.libraryOrder(this);
         Map<String, BrowseSection> personal = new HashMap<>();
         List<BrowseSection> pinned = new ArrayList<>();
         List<BrowseSection> savedPlaylists = new ArrayList<>();
@@ -2916,6 +2926,32 @@ public class MobileBrowseActivity extends MobileActivity
                 com.newtube.mobile.ui.settings.SettingsPages.ABOUT)));
         mYouRows.addView(about, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    /** The last built You rows' inputs; null until the first build. */
+    @Nullable
+    private String mYouRowsKey;
+
+    /** Everything rebuildYouRows reads, so an unchanged page is not rebuilt. */
+    private String youRowsKey(List<BrowseSection> navSections, List<String> libraryOrder) {
+        StringBuilder key = new StringBuilder()
+                .append(AppUpdates.instance(this).hasUpdate()).append(libraryOrder)
+                .append(NavTabs.showLibraryPlaylist(this, "WL")).append(NavTabs.showLibraryPlaylist(this, "LL"))
+                .append(com.newtube.mobile.ui.common.Accent.index(this))
+                .append(com.newtube.mobile.ui.common.ThemeMode.isLight(this));
+        for (BrowseSection section : navSections) {
+            key.append(',').append(section.getId());
+        }
+        for (BrowseSection section : mSections) {
+            key.append('|').append(section.getId()).append(section.isEnabled()).append(section.getTitle())
+                    .append(section.getResId()).append(section.getIconUrl())
+                    .append(System.identityHashCode(section.getData()));
+            Video channel = pinnedChannel(section);
+            if (channel != null) {
+                key.append(com.newtube.mobile.ui.common.ChannelAvatars.get(this, channel.channelId, channel.getAuthor()));
+            }
+        }
+        return key.toString();
     }
 
     /**
