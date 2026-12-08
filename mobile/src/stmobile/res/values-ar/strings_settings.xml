@@ -365,6 +365,8 @@
     <string name="mobile_settings_multi_profiles_summary">يحتفظ كل حساب بإعداداته الخاصة، بدءًا من الإعدادات الافتراضية</string>
     <string name="mobile_settings_legacy_feeds">الخلاصات القديمة</string>
     <string name="mobile_settings_legacy_feeds_summary">تحميل الاشتراكات والقنوات وقوائم التشغيل بالطريقة التي يستخدمها تطبيق YouTube للتلفزيون. جرّبها إذا ظهرت فارغة</string>
+    <string name="mobile_settings_channel_tabs">تبويبات القناة كما في YouTube</string>
+    <string name="mobile_settings_channel_tabs_summary">تعرض صفحات القنوات تبويبات YouTube: الفيديوهات، Shorts، البث المباشر، قوائم التشغيل. عند إيقافها تظهر رفوف تطبيق التلفزيون</string>
     <string name="mobile_settings_version">الإصدار</string>
     <string name="mobile_settings_update_notify_summary">إعلامك عند توفّر إصدار جديد</string>
     <string name="mobile_settings_customize_look">المظهر</string>

@@ -763,6 +763,9 @@ public class MobileMainApplication extends MainApplication {
         // keeps its own live-first sort; deeper pages arrive via normal scroll pagination.
         // TV never calls this -> TV keeps the combined-window sort unchanged.
         com.liskovsoft.youtubeapi.browse.v2.BrowseServiceGates.setSkipContinuationPreCombine(true);
+        // Issue #470: channels open with YouTube's tabs when Settings > Feeds asks for them.
+        com.liskovsoft.youtubeapi.browse.v2.BrowseServiceGates.setYouTubeChannelTabs(
+                com.newtube.mobile.ui.settings.PlayerPages.youTubeChannelTabs(this));
 
         // SEARCH HISTORY (mobile-only): a typed query the suggest endpoint has nothing for used to
         // list the user's WHOLE search history as its suggestions; now only the past searches that

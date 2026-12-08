@@ -344,6 +344,22 @@ public final class PlayerPages {
     // Video quality (+ audio)
     // ---------------------------------------------------------------------------------------------
 
+    private static final String KEY_CHANNEL_TABS = "youtube_channel_tabs";
+
+    /** MEETUBE(issue #470): channel pages show YouTube's tabs, not the TV app's shelves. Off by default. */
+    @SuppressWarnings("deprecation")
+    public static boolean youTubeChannelTabs(Context context) {
+        return android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .getBoolean(KEY_CHANNEL_TABS, false);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void setYouTubeChannelTabs(Context context, boolean on) {
+        android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .edit().putBoolean(KEY_CHANNEL_TABS, on).apply();
+        com.liskovsoft.youtubeapi.browse.v2.BrowseServiceGates.setYouTubeChannelTabs(on);
+    }
+
     private static final String KEY_BACKGROUND_PLAY = "background_play";
 
     /** MEETUBE(issue #469): leaving the app (or swiping it away) keeps the sound going. On by default. */
@@ -1040,6 +1056,9 @@ public final class PlayerPages {
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_legacy_feeds),
                 context.getString(R.string.mobile_settings_legacy_feeds_summary),
                 serviceData::isLegacyUIEnabled, serviceData::setLegacyUIEnabled));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_channel_tabs),
+                context.getString(R.string.mobile_settings_channel_tabs_summary),
+                () -> youTubeChannelTabs(context), on -> setYouTubeChannelTabs(context, on)));
 
         // MEETUBE(ask): the key Ask about this video sends to Gemini.
         rows.add(SettingsRow.action(0, context.getString(R.string.mobile_settings_gemini_key),

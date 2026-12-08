@@ -399,6 +399,8 @@
     <string name="mobile_settings_multi_profiles_summary">У каждого аккаунта будут свои настройки, начиная со значений по умолчанию</string>
     <string name="mobile_settings_legacy_feeds">Старый формат лент</string>
     <string name="mobile_settings_legacy_feeds_summary">Загружает подписки, каналы и плейлисты так же, как приложение YouTube для ТВ. Попробуйте, если они отображаются пустыми</string>
+    <string name="mobile_settings_channel_tabs">Вкладки канала как в YouTube</string>
+    <string name="mobile_settings_channel_tabs_summary">Страницы каналов показывают вкладки YouTube: Видео, Shorts, Трансляции, Плейлисты. Если выключено, показываются полки приложения для ТВ</string>
 
     <!-- About -->
     <string name="mobile_settings_version">Версия</string>

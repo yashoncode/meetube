@@ -464,6 +464,14 @@ public final class MeeTuneSpotify {
                 }
                 return empty();
             }
+
+            // Issue #461: a renderer killed for memory took the whole app with it. No token this time.
+            @Override
+            @androidx.annotation.RequiresApi(26)
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                answered.countDown();
+                return true;
+            }
         });
         web.loadUrl(PLAYER);
         return web;

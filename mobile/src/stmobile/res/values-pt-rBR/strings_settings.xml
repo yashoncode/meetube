@@ -430,6 +430,8 @@
     <string name="mobile_settings_multi_profiles_summary">Cada conta mantém as suas, começando pelos padrões</string>
     <string name="mobile_settings_legacy_feeds">Feeds antigos</string>
     <string name="mobile_settings_legacy_feeds_summary">Carrega Inscrições, canais e playlists do jeito que o app de TV do YouTube faz. Tente se eles voltarem vazios</string>
+    <string name="mobile_settings_channel_tabs">Abas de canal do YouTube</string>
+    <string name="mobile_settings_channel_tabs_summary">Os canais mostram as abas do YouTube: Vídeos, Shorts, Ao vivo, Playlists. Desligado, mostram as prateleiras do app de TV</string>
 
     <string name="mobile_settings_version">Versão</string>
     <string name="mobile_settings_update_notify_summary">Avisa quando uma nova versão sai, mesmo com o app fechado</string>

@@ -112,7 +112,7 @@ public final class SkeletonReveal {
         // fades in over its grey block, which leaves under it (BLOCK_SHARE of the card's rise).
         // Left on top, the grey veiled the rising picture (a washed-out, muddy frame).
         // Any other skeleton (a RecyclerView peek, whose children get recycled) still fades whole.
-        View[] blocks = skeleton instanceof ShimmerLinearLayout && count > 0
+        View[] blocks = skeleton instanceof ShimmerLinearLayout && count > 0 && canSinkUnderGrid(skeleton)
                 ? blocksOf((ViewGroup) skeleton) : new View[0];
         int[] owner = ownersOf(blocks, cards);
         boolean whole = skeleton != null && blocks.length == 0;
@@ -193,6 +193,26 @@ public final class SkeletonReveal {
 
     /** Share of a card's rise its skeleton block (under the card) takes to fade out: ~200 ms. */
     private static final float BLOCK_SHARE = 0.55f;
+
+    /**
+     * Whether the skeleton can drop behind the grid for the block handoff: no shown sibling paints a
+     * background that would then cover it. Search's results sit in an opaque GlassSource, which hid the
+     * whole skeleton in one frame (a black flash before the cards rose); it fades whole there instead.
+     * ponytail: siblings only, a sibling's own children with backgrounds would still cover it.
+     */
+    private static boolean canSinkUnderGrid(View skeleton) {
+        if (!(skeleton.getParent() instanceof ViewGroup)) {
+            return false;
+        }
+        ViewGroup parent = (ViewGroup) skeleton.getParent();
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            View sibling = parent.getChildAt(i);
+            if (sibling != skeleton && sibling.getVisibility() == View.VISIBLE && sibling.getBackground() != null) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     private static View[] blocksOf(ViewGroup skeleton) {
         View[] blocks = new View[skeleton.getChildCount()];

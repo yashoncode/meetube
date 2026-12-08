@@ -505,6 +505,8 @@
     <string name="mobile_settings_multi_profiles_summary">Mỗi tài khoản giữ bộ cài đặt riêng, bắt đầu từ mặc định</string>
     <string name="mobile_settings_legacy_feeds">Bảng tin kiểu cũ</string>
     <string name="mobile_settings_legacy_feeds_summary">Tải Kênh đăng ký, kênh và danh sách phát theo cách ứng dụng YouTube TV thực hiện. Hãy thử bật nếu các mục này bị trống</string>
+    <string name="mobile_settings_channel_tabs">Thẻ kênh như YouTube</string>
+    <string name="mobile_settings_channel_tabs_summary">Trang kênh hiện các thẻ của YouTube: Video, Shorts, Trực tiếp, Danh sách phát. Khi tắt, trang hiện các kệ của ứng dụng TV</string>
 
     <!-- About -->
     <string name="mobile_settings_version">Phiên bản</string>
