@@ -127,6 +127,21 @@ public final class DownloadRegistry {
         return null;
     }
 
+    /**
+     * {@link #findDone} whose file is still there. One whose file went (deleted outside the app) leaves
+     * the list, so it can be downloaded again: it said "Already downloaded" until the app's data was
+     * cleared (issue #468).
+     */
+    @Nullable
+    public DownloadItem findKept(String videoId, int kind) {
+        DownloadItem item = findDone(videoId, kind);
+        if (item != null && item.outputUri != null && !new DownloadStorage(mContext).exists(item.outputUri)) {
+            DownloadMenu.delete(mContext, item);
+            return null;
+        }
+        return item;
+    }
+
     /** The queued/running/paused download of this video, if any - video file or audio track alike. */
     @Nullable
     public synchronized DownloadItem findActive(String videoId) {

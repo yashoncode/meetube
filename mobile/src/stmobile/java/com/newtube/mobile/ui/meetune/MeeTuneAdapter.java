@@ -505,8 +505,15 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         });
         view.findViewById(R.id.meetune_shuffle).setOnClickListener(v -> {
             Motion.pop(v);
-            if (!row.siblings.isEmpty()) {
-                mHost.open(row.siblings.get((int) (Math.random() * row.siblings.size())), row.siblings);
+            // The whole list in a new order (issue #468): a random first song alone played on in the page's
+            // order, and one near the end left a song or two before the radio took over.
+            List<MusicApi.Item> mixed = new java.util.ArrayList<>(row.siblings);
+            java.util.Collections.shuffle(mixed);
+            for (MusicApi.Item song : mixed) {
+                if (song.playable()) {
+                    mHost.open(song, mixed);
+                    break;
+                }
             }
         });
         view.findViewById(R.id.meetune_page_more).setOnClickListener(v -> {

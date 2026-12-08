@@ -939,7 +939,22 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             if (video.belongsToShorts() && video.videoId != null) {
                 return "https://i.ytimg.com/vi/" + video.videoId + "/oardefault.jpg";
             }
-            return ClickbaitRemover.updateThumbnail(video, MainUIData.instance(context).getThumbQuality());
+            return sharp(context, ClickbaitRemover.updateThumbnail(video, MainUIData.instance(context).getThumbQuality()));
+        }
+
+        /** A feed rendition on i.ytimg.com: the video's folder, then hqdefault, sddefault, mqdefault or hq720. */
+        private static final java.util.regex.Pattern FEED_THUMB = java.util.regex.Pattern.compile(
+                "^(https://i\\.ytimg\\.com/vi/[^/]+)/(?:hqdefault|sddefault|mqdefault|hq720)\\.jpg(?:\\?.*)?$");
+
+        /**
+         * Issue #452: the TV feed hands 480-640 px renditions; stretched about 2x on a full-width card they
+         * looked blurry next to the YouTube app's. A wide card asks for hq720 whole (1280x720, the app's
+         * own); a video without one 404s and the bind's error fallback loads the feed's URL instead.
+         */
+        static String sharp(Context context, String url) {
+            if (url == null || thumbWidth(context) <= 640) return url;
+            java.util.regex.Matcher m = FEED_THUMB.matcher(url);
+            return m.matches() ? m.group(1) + "/hq720.jpg" : url;
         }
 
         /**

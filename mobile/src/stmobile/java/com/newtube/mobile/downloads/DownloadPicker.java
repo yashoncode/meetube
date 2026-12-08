@@ -124,7 +124,14 @@ public final class DownloadPicker {
                 : AutoDownload.pick(options, quality);
         if (preset == null && quality == AUDIO_LOW) preset = AutoDownload.pick(options, AutoDownload.AUDIO);
         if (preset != null) {
-            DownloadItem existing = DownloadRegistry.instance(context).findDone(video.videoId, preset.kind);
+            DownloadRegistry registry = DownloadRegistry.instance(context);
+            DownloadItem existing = registry.findKept(video.videoId, preset.kind);
+            if (song && existing != null && !existing.song) {
+                // MeeTube's own sound download of it: MeeTune's Downloads lists it now, where the
+                // "Already downloaded" note sends you (it was on MeeTube's page only, issue #468).
+                existing.song = true;
+                registry.notifyChanged();
+            }
             start(context, video, title, author, thumb, preset, existing != null && (preset.isAudioOnly()
                     || (existing.qualityLabel != null && existing.qualityLabel.equals(preset.qualityLabel))), song);
             return;
@@ -151,7 +158,7 @@ public final class DownloadPicker {
             String size = DownloadOptions.formatBytes(bytes);
             String description = size.isEmpty() ? format : format + MetaSeparator.DOT + size;
 
-            DownloadItem existing = clip ? null : registry.findDone(video.videoId, option.kind);
+            DownloadItem existing = clip ? null : registry.findKept(video.videoId, option.kind);
             boolean alreadyHere = existing != null && (option.isAudioOnly()
                     || (existing.qualityLabel != null && existing.qualityLabel.equals(option.qualityLabel)));
             if (alreadyHere) {

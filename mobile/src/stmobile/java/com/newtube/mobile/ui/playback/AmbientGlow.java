@@ -43,8 +43,10 @@ public final class AmbientGlow implements Runnable {
     private static final int FRAME_H = 27;
     private static final int BLUR_RADIUS = 3;
     /** Glow speed (issue #367): Instant, Fast, Normal (default, every 2 s), Slow. */
-    private static final long[] INTERVALS_MS = {250, 500, 2000, 4000};
-    private static final long[] FADES_MS = {150, 400, 1200, 2000};
+    // Instant keeps up with a fast colour change (issue #452): at 0.25 s plus a 150 ms fade it showed a
+    // frame or two behind. Its fade ends before the next copy, so each step lands whole.
+    private static final long[] INTERVALS_MS = {100, 500, 2000, 4000};
+    private static final long[] FADES_MS = {80, 400, 1200, 2000};
     private static long INTERVAL_MS = INTERVALS_MS[2];
     private static long FADE_MS = FADES_MS[2];
     private static final int GLOW_ALPHA = 210; // ~0.8: YouTube's glow reads strong right under the video

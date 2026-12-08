@@ -435,7 +435,7 @@
     <string name="mobile_settings_watch_page">Under the video</string>
     <string name="mobile_settings_ambient">Ambient mode</string>
     <string name="mobile_settings_ambient_speed">Glow speed</string>
-    <string name="mobile_settings_ambient_instant">Instant, every 0.25 s</string>
+    <string name="mobile_settings_ambient_instant">Instant, every 0.1 s</string>
     <string name="mobile_settings_ambient_fast">Fast, every 0.5 s</string>
     <string name="mobile_settings_ambient_normal">Normal, every 2 s (default)</string>
     <string name="mobile_settings_ambient_slow">Slow, every 4 s, saves the most battery</string>

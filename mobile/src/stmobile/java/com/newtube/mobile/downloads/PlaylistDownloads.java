@@ -70,7 +70,7 @@ public final class PlaylistDownloads {
                 if (emitter.isDisposed()) {
                     return;
                 }
-                if (!VideoDownloads.canDownload(video) || !seen.add(video.videoId) || alreadyHere(registry, video.videoId)) {
+                if (!VideoDownloads.canDownload(video) || !seen.add(video.videoId) || alreadyHere(registry, video.videoId, song)) {
                     continue;
                 }
                 try {
@@ -99,7 +99,7 @@ public final class PlaylistDownloads {
                         thumb = "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg";
                     }
                     synchronized (registry) {
-                        if (!alreadyHere(registry, video.videoId)) {
+                        if (!alreadyHere(registry, video.videoId, song)) {
                             DownloadItem item = DownloadItem.create(video.videoId,
                                     title != null ? title : video.videoId, author, thumb, option);
                             item.song = song;
@@ -118,9 +118,14 @@ public final class PlaylistDownloads {
                 .subscribe(result -> callback.onQueued(result[0], result[1]), error -> callback.onQueued(0, videos.size()));
     }
 
-    private static boolean alreadyHere(DownloadRegistry registry, String videoId) {
-        return registry.findActive(videoId) != null
-                || registry.findDone(videoId, DownloadOption.KIND_VIDEO) != null
-                || registry.findDone(videoId, DownloadOption.KIND_AUDIO) != null;
+    private static boolean alreadyHere(DownloadRegistry registry, String videoId, boolean song) {
+        DownloadItem audio = registry.findKept(videoId, DownloadOption.KIND_AUDIO);
+        if (song && audio != null && !audio.song) { // MeeTube's sound download: on MeeTune's Downloads now (#468)
+            audio.song = true;
+            registry.notifyChanged();
+        }
+        // A song only needs its sound: a downloaded video of it is no MeeTune download.
+        return registry.findActive(videoId) != null || audio != null
+                || (!song && registry.findKept(videoId, DownloadOption.KIND_VIDEO) != null);
     }
 }
