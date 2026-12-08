@@ -1446,6 +1446,7 @@ public class MobileBrowseActivity extends MobileActivity
         mChipBarRow = new ChipBar(mChipRow, chipExpand);
         mChipBarTrack = new ChipBar(mChipTrack, chipExpand);
         mChipBar = chipBarForStyle();
+        chipExpand.setOnClickListener(v -> mChipBar.show()); // the bar in use, row or track
         mChipTrack.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (b - t != ob - ot) {
                 refreshTopPadding();

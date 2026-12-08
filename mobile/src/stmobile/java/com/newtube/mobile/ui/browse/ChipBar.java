@@ -26,7 +26,9 @@ public final class ChipBar {
         mRow = row;
         mArrow = arrow;
         mSlopPx = Math.round(24 * row.getResources().getDisplayMetrics().density);
-        mArrow.setOnClickListener(v -> show());
+        // No click listener here: the row's bar and the track's share one arrow, and the second one built
+        // took its tap, so with the row style the arrow asked the idle track and nothing came back.
+        // MobileBrowseActivity sends the tap to the bar in use.
     }
 
     /** On for Home and its topics (not over the You panel); off hides both, without animation. */
