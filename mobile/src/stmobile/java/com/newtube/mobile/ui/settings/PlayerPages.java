@@ -178,6 +178,9 @@ public final class PlayerPages {
                 tweaks::isAudioTimeStretchingEnabled, tweaks::setAudioTimeStretchingEnabled));
 
         rows.add(sleepTimer(context, playerData));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_background_play),
+                context.getString(R.string.mobile_settings_background_play_summary),
+                () -> backgroundPlay(context), on -> setBackgroundPlay(context, on)));
         // MEETUBE(background): OEM battery managers kill an optimized app's screen-off audio.
         rows.add(SettingsRow.action(0, context.getString(R.string.mobile_settings_screen_off),
                 () -> context.getString(com.newtube.mobile.ui.playback.BackgroundPlay.isExempt(context)
@@ -191,6 +194,9 @@ public final class PlayerPages {
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_audio_focus),
                 context.getString(R.string.mobile_settings_audio_focus_summary),
                 tweaks::isAudioFocusEnabled, tweaks::setAudioFocusEnabled));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_seek_keep_playing),
+                context.getString(R.string.mobile_settings_seek_keep_playing_summary),
+                () -> keepPlayingWhileSeeking(context), on -> setKeepPlayingWhileSeeking(context, on)));
 
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_resume)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_resume_short),
@@ -337,6 +343,36 @@ public final class PlayerPages {
     // ---------------------------------------------------------------------------------------------
     // Video quality (+ audio)
     // ---------------------------------------------------------------------------------------------
+
+    private static final String KEY_BACKGROUND_PLAY = "background_play";
+
+    /** MEETUBE(issue #469): leaving the app (or swiping it away) keeps the sound going. On by default. */
+    @SuppressWarnings("deprecation")
+    public static boolean backgroundPlay(Context context) {
+        return android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .getBoolean(KEY_BACKGROUND_PLAY, true);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void setBackgroundPlay(Context context, boolean on) {
+        android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .edit().putBoolean(KEY_BACKGROUND_PLAY, on).apply();
+    }
+
+    private static final String KEY_SEEK_KEEP_PLAYING = "seek_keep_playing";
+
+    /** MEETUBE(issue #439): dragging the seek bar keeps the video playing; it jumps on release. Off by default. */
+    @SuppressWarnings("deprecation")
+    public static boolean keepPlayingWhileSeeking(Context context) {
+        return android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .getBoolean(KEY_SEEK_KEEP_PLAYING, false);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void setKeepPlayingWhileSeeking(Context context, boolean on) {
+        android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .edit().putBoolean(KEY_SEEK_KEEP_PLAYING, on).apply();
+    }
 
     private static final String KEY_FORMAT_INFO = "quality_format_info";
 

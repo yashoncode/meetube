@@ -574,7 +574,10 @@ public class MobilePlaybackService extends Service {
      */
     @Override
     public void onTaskRemoved(Intent rootIntent) {
-        if (mPlayer == null || !mPlayer.getPlayWhenReady()
+        // Background play off (issue #469): a video stops with the app too; MeeTune's songs play on.
+        boolean playOn = com.newtube.mobile.ui.settings.PlayerPages.backgroundPlay(this)
+                || com.newtube.mobile.ui.meetune.MeeTune.isMusic(mPresenter != null ? mPresenter.getVideo() : null);
+        if (mPlayer == null || !mPlayer.getPlayWhenReady() || !playOn
                 || mPlayer.getPlaybackState() == Player.STATE_ENDED) {
             mDemoteHandler.removeCallbacks(mDemote);
             releaseInternal(true);

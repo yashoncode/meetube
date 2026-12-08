@@ -1851,8 +1851,11 @@ public class MobilePlaybackActivity extends MobileActivity
                 // NEXT/PREVIOUS_SYNC (see the seek-burst watchdog doc).
                 endUserSeekBurst();
                 cancelAutoHide();
-                // MEETUBE(seek preview): YouTube pauses while the preview shows; no sound runs under it
-                mPlayAfterScrub = mPlayer != null && mPlayer.getPlayWhenReady();
+                // MEETUBE(seek preview): YouTube pauses while the preview shows; no sound runs under it.
+                // Keep playing while seeking (issue #439, off by default): the video plays on where it was,
+                // the storyboard alone previews the drag, and letting go seeks once.
+                boolean keepPlaying = com.newtube.mobile.ui.settings.PlayerPages.keepPlayingWhileSeeking(MobilePlaybackActivity.this);
+                mPlayAfterScrub = !keepPlaying && mPlayer != null && mPlayer.getPlayWhenReady();
                 if (mPlayAfterScrub) {
                     mPlayer.setPlayWhenReady(false);
                 }
@@ -1863,9 +1866,11 @@ public class MobilePlaybackActivity extends MobileActivity
                     if (mSeekFilmstrip != null) {
                         mSeekFilmstrip.setLive(false); // the storyboard until the first frame lands
                     }
-                    mPlayer.setSeekParameters(SeekParameters.CLOSEST_SYNC); // keyframes: decoded at once
                     mTimeBar.removeCallbacks(mScrubSeeker);
-                    mTimeBar.post(mScrubSeeker);
+                    if (!keepPlaying) {
+                        mPlayer.setSeekParameters(SeekParameters.CLOSEST_SYNC); // keyframes: decoded at once
+                        mTimeBar.post(mScrubSeeker);
+                    }
                 }
                 updateScrubLabel(position);
                 setScrubChrome(true);
@@ -3001,6 +3006,11 @@ public class MobilePlaybackActivity extends MobileActivity
                 // MEETUNE(video song): docked in MeeTune's pill, which plays the picture.
                 // ponytail: MeeTune then going Home keeps the video track on; drop it there if data matters.
                 && !(com.newtube.mobile.ui.meetune.MeeTune.isVideoSong(getVideo()) && MiniPlayerBridge.isActive())) {
+            if (!com.newtube.mobile.ui.settings.PlayerPages.backgroundPlay(this)
+                    && !com.newtube.mobile.ui.meetune.MeeTune.isMusic(getVideo()) && mExoPlayerController != null) {
+                // Background play off (issue #469): leaving pauses the video; it waits paused for you.
+                mExoPlayerController.setPlayWhenReady(false);
+            }
             setBackgroundAudioMode(true);
         }
 

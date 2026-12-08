@@ -795,4 +795,8 @@
     <string name="mobile_settings_shake_report_summary">Potrząśnij telefonem na dowolnym ekranie, aby wysłać dziennik diagnostyczny</string>
     <string name="mobile_settings_format_info">Kodek i bitrate</string>
     <string name="mobile_settings_format_info_summary">Pokazuje kodek (H.264, VP9, AV1) i bitrate każdej jakości w menu Jakość odtwarzacza</string>
+    <string name="mobile_settings_seek_keep_playing">Odtwarzaj podczas przewijania</string>
+    <string name="mobile_settings_seek_keep_playing_summary">Przeciąganie paska postępu nie wstrzymuje filmu. Przeskakuje w nowe miejsce po puszczeniu</string>
+    <string name="mobile_settings_background_play">Odtwarzanie w tle</string>
+    <string name="mobile_settings_background_play_summary">Dźwięk gra dalej, gdy wyjdziesz z MeeTube lub go zamkniesz. Wyłączone: film się zatrzymuje (utwory MeeTune grają dalej)</string>
 </resources>

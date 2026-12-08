@@ -744,4 +744,8 @@
     <string name="mobile_settings_shake_report_summary">Lắc điện thoại ở bất kỳ màn hình nào để gửi nhật ký chẩn đoán</string>
     <string name="mobile_settings_format_info">Codec và bitrate</string>
     <string name="mobile_settings_format_info_summary">Hiển thị codec (H.264, VP9, AV1) và bitrate của từng chất lượng trong menu Chất lượng của trình phát</string>
+    <string name="mobile_settings_seek_keep_playing">Tiếp tục phát khi tua</string>
+    <string name="mobile_settings_seek_keep_playing_summary">Kéo thanh tua không tạm dừng video. Video nhảy đến vị trí mới khi bạn thả tay</string>
+    <string name="mobile_settings_background_play">Phát trong nền</string>
+    <string name="mobile_settings_background_play_summary">Âm thanh tiếp tục phát khi bạn rời MeeTube hoặc vuốt đóng ứng dụng. Khi tắt, video sẽ tạm dừng (bài hát MeeTune vẫn phát)</string>
 </resources>
