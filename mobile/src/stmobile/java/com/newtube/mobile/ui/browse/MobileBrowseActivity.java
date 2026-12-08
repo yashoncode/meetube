@@ -3919,7 +3919,24 @@ public class MobileBrowseActivity extends MobileActivity
         return title.equals(hypedShown());
     }
 
+    /** A pill was picked: its cards rise in one by one, as after the skeleton (a tab switch frosts in). */
+    private boolean mPopNextCards;
+
+    /** Pops the picked pill's cards once laid out; false = not asked, nothing to pop, or the skeleton's leave pops them. */
+    private boolean popPickedCards() {
+        boolean asked = mPopNextCards;
+        mPopNextCards = false;
+        // mCurrentVideos, not the adapter: a channel pill's first page diffs off the main thread
+        // (against the emptied list), so the adapter still counts 0 here; the reveal waits for the cards.
+        if (!asked || mCurrentVideos.isEmpty() || mFeedSkeleton.getVisibility() == View.VISIBLE) {
+            return false;
+        }
+        SkeletonReveal.fadeOverCards(null, mContentGrid, () -> !isDestroyed(), () -> { });
+        return true;
+    }
+
     private void onStripPicked(FeedStrip.Item item) {
+        mPopNextCards = true;
         if (item.id >= HYPED_CHIP_ID) { // MEETUBE(hyped): a chart category, from what is already here
             List<String> titles = new ArrayList<>(mHypedGroups.keySet());
             int index = (int) (item.id - HYPED_CHIP_ID);
@@ -3935,6 +3952,7 @@ public class MobileBrowseActivity extends MobileActivity
             mAdapter.submitList(null);
             submitGrid();
             mContentGrid.scrollToPosition(0);
+            popPickedCards();
         } else if (item.id >= HOME_CHIP_ID) { // MEETUBE(issue #79): a personal chip
             mStrip.select(item.id);
             loadHomeChip((Video) item.data);
@@ -4170,7 +4188,7 @@ public class MobileBrowseActivity extends MobileActivity
         mAwaitingFreshContent = false;
         cancelFeedSwap();
         mAdapter.submitList(new ArrayList<>());
-        showReloadSkeleton();
+        showReloadSkeleton(true); // its own load: the presenter is not loading anything
         mContentSwipe.setRefreshing(false);
     }
 
@@ -4201,6 +4219,7 @@ public class MobileBrowseActivity extends MobileActivity
         List<Video> videos = group != null ? VideoGroup.from(group).getVideos() : null;
         appendNew(videos);
         submitGrid();
+        popPickedCards(); // the pill's first page, when no skeleton was up to pop it
         setSkeletonVisible(false); // an empty channel feed stays an empty grid: the strip keeps "All" in reach
     }
 
@@ -5648,7 +5667,7 @@ public class MobileBrowseActivity extends MobileActivity
         } else {
             mLayoutManager.scrollToPositionWithOffset(0, 0);
         }
-        if (mAdapter.getItemCount() > 0) {
+        if (!popPickedCards() && mAdapter.getItemCount() > 0) {
             Motion.frostIn(mContentGrid); // MEETUBE(frost): the new tab clears out of frosted glass
         }
         restoreItemAnimatorAfterLayout();
@@ -5976,7 +5995,11 @@ public class MobileBrowseActivity extends MobileActivity
      * takes the pull indicator's place until the fresh cards arrive.
      */
     private void showReloadSkeleton() {
-        if (!mProgressShowing || !mCurrentVideos.isEmpty() || isDownloadsSectionShowing()
+        showReloadSkeleton(mProgressShowing);
+    }
+
+    private void showReloadSkeleton(boolean loading) {
+        if (!loading || !mCurrentVideos.isEmpty() || isDownloadsSectionShowing()
                 || mErrorContainer.getVisibility() == View.VISIBLE) {
             return;
         }

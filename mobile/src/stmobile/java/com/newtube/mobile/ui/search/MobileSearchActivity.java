@@ -1156,6 +1156,9 @@ public class MobileSearchActivity extends MobileActivity
         }
 
         runOnUiThread(() -> {
+            if (mFrostOut != null) {
+                mFrostOut.end(); // results came before the old ones finished leaving: they go now
+            }
             int incoming = group.getVideos() != null ? group.getVideos().size() : 0;
             List<Video> shown = withShortsBlock(group.getVideos()); // MEETUBE(shorts)
             int shortsHidden = incoming - (shown != null ? shown.size() : 0);
@@ -1278,6 +1281,7 @@ public class MobileSearchActivity extends MobileActivity
             return;
         }
         if (mSkeleton.getVisibility() != View.VISIBLE) {
+            mGrid.setAlpha(1f); // no reveal to bring back a grid left at 0 by frostOutResults
             return;
         }
         mSkeleton.animate().cancel();
@@ -1286,14 +1290,69 @@ public class MobileSearchActivity extends MobileActivity
             return;
         }
         int shows = mSkeletonShows;
+        if (mRevealedShow == shows) {
+            return; // results come in several pages; a later one restarted the rise mid-way (a blink)
+        }
+        mRevealedShow = shows;
         SkeletonReveal.fadeOverCards(mSkeleton, mGrid, () -> shows == mSkeletonShows, () -> {
             mSkeleton.setVisibility(View.GONE);
             mSkeleton.setAlpha(1f);
         });
     }
 
+    @androidx.annotation.Nullable
+    private android.animation.ValueAnimator mFrostOut;
+
+    /**
+     * The results a pill or a new query replaces blur and fade out (Android 12+; a cut before), the
+     * skeleton fading in over them; emptied at once, they vanished under it in one frame. The grid is
+     * left at alpha 0 for the next results' reveal, which brings it back.
+     */
+    private void frostOutResults() {
+        if (mFrostOut != null) {
+            mFrostOut.end();
+        }
+        if (android.os.Build.VERSION.SDK_INT < 31 || mGrid.getChildCount() == 0 || !mGrid.isShown()) {
+            mAdapter.submitList(new ArrayList<>());
+            return;
+        }
+        float radius = 12 * getResources().getDisplayMetrics().density;
+        android.animation.ValueAnimator out = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        out.setDuration(200);
+        out.setInterpolator(com.newtube.mobile.ui.common.Motion.STANDARD);
+        out.addUpdateListener(a -> {
+            float f = (float) a.getAnimatedValue();
+            float r = f * radius;
+            mGrid.setAlpha(1f - f);
+            mGrid.setRenderEffect(r < 0.5f ? null : android.graphics.RenderEffect.createBlurEffect(
+                    r, r, android.graphics.Shader.TileMode.DECAL));
+            if (mSkeleton.getVisibility() == View.VISIBLE) {
+                mSkeleton.setAlpha(f);
+            }
+        });
+        out.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                if (mFrostOut != animation) {
+                    return;
+                }
+                mFrostOut = null;
+                mGrid.setAlpha(0f);
+                mGrid.setRenderEffect(null);
+                if (mSkeleton.getVisibility() == View.VISIBLE) {
+                    mSkeleton.setAlpha(1f);
+                }
+                mAdapter.submitList(new ArrayList<>());
+            }
+        });
+        mFrostOut = out;
+        out.start();
+    }
+
     /** Counts skeleton shows, so a reveal waiting for its results yields to a newer search. */
     private int mSkeletonShows;
+    /** The skeleton show whose cards already started rising, so it reveals once. */
+    private int mRevealedShow = -1;
 
     @Override
     public void clearSearch() {
@@ -1304,9 +1363,12 @@ public class MobileSearchActivity extends MobileActivity
             mResultGroups.clear();
             mTopUp.clear();
             mGenerations.next();
-            mAdapter.submitList(new ArrayList<>());
+            frostOutResults();
             if (mLoading) {
                 setSkeletonVisible(true); // the load began over the previous results
+                if (mFrostOut != null) {
+                    mSkeleton.setAlpha(0f); // it fades in as they blur away
+                }
             }
             NetPath.log("search-results sid=" + mSubmitSequence + " cleared");
         });
