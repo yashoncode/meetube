@@ -13634,7 +13634,9 @@ public class MobilePlaybackActivity extends MobileActivity
 
             @Override
             public void seek(long positionMs) {
-                seekFromList(positionMs, null);
+                // MEETUBE(issue #495): the line's own start. The player-wide tolerance landed on a
+                // keyframe up to 5 s early, so a tap showed the line's time and then jumped back.
+                seekFromList(positionMs, SeekParameters.EXACT);
             }
 
             @Override
@@ -13671,11 +13673,13 @@ public class MobilePlaybackActivity extends MobileActivity
             if (!prepareSidePanel(mTranscriptPanel)) {
                 return mTranscriptPanel.isOpen();
             }
-            mSidePanelBindings.put(mTranscriptPanel, TranscriptSheet.bindPanel(mTranscriptPanel, track, transcriptPlayback(), noLyrics));
+            mSidePanelBindings.put(mTranscriptPanel, TranscriptSheet.bindPanel(mTranscriptPanel, track,
+                    mCaptionInfo.getSubtitles(), transcriptPlayback(), noLyrics));
             mTranscriptPanel.open();
             return true;
         }
-        mTranscriptSheet = TranscriptSheet.create(this, track, isLandscape() ? null : mVideoArea, transcriptPlayback(), noLyrics);
+        mTranscriptSheet = TranscriptSheet.create(this, track, mCaptionInfo.getSubtitles(),
+                isLandscape() ? null : mVideoArea, transcriptPlayback(), noLyrics);
         showPlayerSheet(mTranscriptSheet);
         return true;
     }

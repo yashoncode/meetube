@@ -76,6 +76,8 @@
     <string name="mobile_transcript_copied">已复制转写文稿</string>
     <string name="mobile_transcript_line_copied">已复制该行</string>
     <string name="mobile_transcript_replay">播放这一行</string>
+    <string name="mobile_transcript_resync">重新同步</string>
+    <string name="mobile_transcript_language">转写文稿语言</string>
     <string name="mobile_transcript_word_failed">无法翻译</string>
     <string name="mobile_description_details">视频详情</string>
     <string name="mobile_description_date">日期</string>

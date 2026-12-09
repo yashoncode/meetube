@@ -100,6 +100,8 @@
     <string name="mobile_transcript_copied">Skopiowano transkrypcję</string>
     <string name="mobile_transcript_line_copied">Skopiowano wiersz</string>
     <string name="mobile_transcript_replay">Odtwórz ten wiersz</string>
+    <string name="mobile_transcript_resync">Synchronizuj</string>
+    <string name="mobile_transcript_language">Język transkrypcji</string>
     <string name="mobile_transcript_word_failed">Nie udało się przetłumaczyć</string>
     <string name="mobile_description_details">Szczegóły filmu</string>
     <string name="mobile_description_date">Data</string>

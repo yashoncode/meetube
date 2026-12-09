@@ -76,6 +76,8 @@
     <string name="mobile_transcript_copied">Transcriere copiată</string>
     <string name="mobile_transcript_line_copied">Rând copiat</string>
     <string name="mobile_transcript_replay">Redă acest rând</string>
+    <string name="mobile_transcript_resync">Resincronizează</string>
+    <string name="mobile_transcript_language">Limba transcrierii</string>
     <string name="mobile_transcript_word_failed">Nu s-a putut traduce</string>
     <string name="mobile_description_details">Detaliile videoclipului</string>
     <string name="mobile_description_date">Data</string>

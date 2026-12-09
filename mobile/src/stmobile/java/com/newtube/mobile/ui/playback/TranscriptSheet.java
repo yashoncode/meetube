@@ -3,16 +3,17 @@ package com.newtube.mobile.ui.playback;
 import android.app.Activity;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.PopupWindow;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -41,12 +42,14 @@ import okhttp3.Request;
  * MEETUBE(transcript): the video's transcript under it, like YouTube's panel. YouTube's own
  * get_transcript refuses this app (LyricsSources), but its panel is the caption track, and the
  * player already holds those links: one is fetched as json3 (an event per caption) here. The
- * uploader's captions win over the automatic ones. The line being said lights up and stays in view
- * until the person scrolls; a tap plays from a line; the search field keeps the matching lines.
+ * uploader's captions win over the automatic ones, and the language line under the title picks
+ * another track. The line being said lights up and stays in view until the person scrolls, then
+ * Re-sync brings it back; a tap plays from a line; the search field keeps the matching lines.
  */
 final class TranscriptSheet {
-    /** After the person scrolls, leave the list where they put it this long. */
-    private static final long HANDS_OFF_MS = 4_000;
+    /** MEETUBE(issue #495): the track picked in the language menu ("ja", "en/asr"), for this app run. */
+    @Nullable
+    private static String sChosen;
     /** Fast enough for the word being said to light on time. */
     private static final long TICK_MS = 100;
     private static final long REPLAY_TICK_MS = 40;
@@ -100,6 +103,12 @@ final class TranscriptSheet {
         if (tracks == null) {
             return null;
         }
+        List<MediaSubtitle> choices = choices(tracks);
+        for (MediaSubtitle track : choices) {
+            if (key(track).equals(sChosen)) {
+                return track; // the language picked in the menu, while the video has it
+            }
+        }
         // The phone's language first, then English: a dubbed video lists the uploader's tracks A to Z,
         // so the first one was often Arabic.
         String own = java.util.Locale.getDefault().getLanguage();
@@ -107,12 +116,7 @@ final class TranscriptSheet {
         MediaSubtitle mine = null;
         MediaSubtitle english = null;
         MediaSubtitle first = null;
-        for (MediaSubtitle track : tracks) {
-            String url = track != null ? track.getBaseUrl() : null;
-            // ~150 machine translations ride along (tlang); the dub's timing variant is a copy.
-            if (url == null || url.contains("tlang=") || url.contains("variant=timing-optimized")) {
-                continue;
-            }
+        for (MediaSubtitle track : choices) {
             String code = track.getLanguageCode() != null ? track.getLanguageCode() : "";
             boolean asr = "asr".equals(track.getType());
             if (code.startsWith(own) && (mine == null || (!asr && "asr".equals(mine.getType())))) {
@@ -131,6 +135,31 @@ final class TranscriptSheet {
         return mine != null ? mine : english != null ? english : first != null ? first : auto;
     }
 
+    /** The tracks a transcript can be made from, in the player's order. */
+    private static List<MediaSubtitle> choices(@Nullable List<MediaSubtitle> tracks) {
+        List<MediaSubtitle> choices = new ArrayList<>();
+        if (tracks != null) {
+            for (MediaSubtitle track : tracks) {
+                String url = track != null ? track.getBaseUrl() : null;
+                // ~150 machine translations ride along (tlang); the dub's timing variant is a copy.
+                if (url != null && !url.contains("tlang=") && !url.contains("variant=timing-optimized")) {
+                    choices.add(track);
+                }
+            }
+        }
+        return choices;
+    }
+
+    private static String key(MediaSubtitle track) {
+        return track.getLanguageCode() + ("asr".equals(track.getType()) ? "/asr" : "");
+    }
+
+    /** The track's name without the auto marker (TranslatedCaptionTrack.TRANSLATE_MARKER). */
+    private static String name(MediaSubtitle track) {
+        return TextUtils.isEmpty(track.getName()) ? String.valueOf(track.getLanguageCode())
+                : track.getName().replace("*", "").trim();
+    }
+
     /** MEETUBE(ask): the whole transcript as "[m:ss] words" lines, for AskSheet. Off the main thread. */
     static String timedText(@NonNull MediaSubtitle track) throws Exception {
         String url = track.getBaseUrl().replaceAll("([?&])fmt=[^&]*", "$1fmt=json3");
@@ -142,7 +171,8 @@ final class TranscriptSheet {
     }
 
     /** {@code noLyrics}: opened by the Lyrics panel in its place, so the header says the song has none. */
-    static BottomSheetDialog create(@NonNull Activity activity, @NonNull MediaSubtitle track, @Nullable View video,
+    static BottomSheetDialog create(@NonNull Activity activity, @NonNull MediaSubtitle track,
+                                    @Nullable List<MediaSubtitle> tracks, @Nullable View video,
                                     @NonNull Playback playback, boolean noLyrics) {
         BottomSheetDialog dialog = Haptics.watch(new BottomSheetDialog(activity));
         View content = LayoutInflater.from(activity).inflate(R.layout.sheet_mobile_transcript, null);
@@ -159,13 +189,13 @@ final class TranscriptSheet {
         } else {
             dialog.setCanceledOnTouchOutside(false); // fullscreen: a tap on the video keeps it too
         }
-        bind(content, dialog::dismiss, dialog::isShowing, track, playback, noLyrics);
+        bind(content, dialog::dismiss, dialog::isShowing, track, tracks, playback, noLyrics);
         return dialog;
     }
 
     // MEETUBE(transcript-panel): a fresh body resets the search, list and their listeners.
     static Runnable bindPanel(@NonNull CommentsPanelLayout panel, @NonNull MediaSubtitle track,
-                              @NonNull Playback playback, boolean noLyrics) {
+                              @Nullable List<MediaSubtitle> tracks, @NonNull Playback playback, boolean noLyrics) {
         ViewGroup sheet = (ViewGroup) panel.getSheet();
         View body = sheet.findViewById(R.id.transcript_sheet_body);
         int index = sheet.indexOfChild(body);
@@ -173,16 +203,18 @@ final class TranscriptSheet {
         sheet.removeView(body);
         View fresh = LayoutInflater.from(panel.getContext()).inflate(R.layout.mobile_transcript_body, sheet, false);
         sheet.addView(fresh, index, params);
-        return bind(panel, panel::close, panel::isOpen, track, playback, noLyrics);
+        return bind(panel, panel::close, panel::isOpen, track, tracks, playback, noLyrics);
     }
 
     private static Runnable bind(View content, Runnable dismiss, BooleanSupplier showing, MediaSubtitle track,
-                                 Playback playback, boolean noLyrics) {
+                                 @Nullable List<MediaSubtitle> tracks, Playback playback, boolean noLyrics) {
         boolean[] bound = {true};
         BooleanSupplier active = () -> bound[0] && showing.getAsBoolean();
         Runnable[] stopFollowing = {null};
+        PopupWindow[] menu = {null};
         View close = content.findViewById(R.id.transcript_sheet_close);
         EditText search = content.findViewById(R.id.transcript_sheet_search);
+        TextView language = content.findViewById(R.id.transcript_sheet_language);
         close.setOnClickListener(v -> dismiss.run());
         Runnable release = LyricsSheet.releaseOnDetach(content.findViewById(R.id.transcript_sheet_body), () -> {
             if (!bound[0]) {
@@ -193,6 +225,10 @@ final class TranscriptSheet {
                 stopFollowing[0].run();
             }
             close.setOnClickListener(null);
+            language.setOnClickListener(null);
+            if (menu[0] != null) {
+                menu[0].dismiss();
+            }
             if (search.hasFocus()) {
                 search.clearFocus();
                 android.view.inputmethod.InputMethodManager ime = (android.view.inputmethod.InputMethodManager)
@@ -202,44 +238,119 @@ final class TranscriptSheet {
                 }
             }
         });
-        TextView language = content.findViewById(R.id.transcript_sheet_language);
-        language.setMaxLines(1);
-        language.setText(null);
-        language.setVisibility(View.GONE);
-        // Without the auto marker (TranslatedCaptionTrack.TRANSLATE_MARKER).
-        String name = TextUtils.isEmpty(track.getName()) ? "" : track.getName().replace("*", "").trim();
-        if (noLyrics) {
-            String none = content.getContext().getString(R.string.mobile_lyrics_none);
-            name = name.isEmpty() ? none : none + " · " + name;
-            language.setMaxLines(2);
-        }
-        String second = DualCaptions.language(content.getContext());
-        if (!name.isEmpty() && !second.isEmpty()) {
-            name = name + " \u2192 " + new Locale(second).getDisplayLanguage(); // "English → Arabic"
-        }
-        if (!name.isEmpty()) {
-            language.setText(name);
-            language.setVisibility(View.VISIBLE);
-        }
-
+        List<MediaSubtitle> choices = choices(tracks);
+        boolean pickable = choices.size() > 1;
+        MediaSubtitle[] shown = {track};
+        int[] loads = {0};
         Handler main = new Handler(Looper.getMainLooper());
-        String url = track.getBaseUrl().replaceAll("([?&])fmt=[^&]*", "$1fmt=json3");
-        String json3 = url.contains("fmt=json3") ? url : url + "&fmt=json3";
-        Lyrics.POOL.execute(() -> {
-            List<Line> lines = null;
-            try {
-                lines = parse(Lyrics.body(new Request.Builder().url(json3).build()));
-            } catch (Exception e) {
-                android.util.Log.w("Transcript", "fetch failed: " + e);
-            }
-            List<Line> answer = lines;
-            main.post(() -> {
-                if (bound[0]) { // MEETUBE(transcript-panel): ignore the previous binding's answer
-                    stopFollowing[0] = show(content, answer, playback, active);
+        Runnable load = () -> {
+            int ticket = ++loads[0];
+            label(language, shown[0], noLyrics, pickable);
+            String url = shown[0].getBaseUrl().replaceAll("([?&])fmt=[^&]*", "$1fmt=json3");
+            String json3 = url.contains("fmt=json3") ? url : url + "&fmt=json3";
+            Lyrics.POOL.execute(() -> {
+                List<Line> lines = null;
+                try {
+                    lines = parse(Lyrics.body(new Request.Builder().url(json3).build()));
+                } catch (Exception e) {
+                    android.util.Log.w("Transcript", "fetch failed: " + e);
                 }
+                List<Line> answer = lines;
+                main.post(() -> {
+                    // MEETUBE(transcript-panel): ignore the previous binding's answer, and the previous track's
+                    if (bound[0] && ticket == loads[0]) {
+                        stopFollowing[0] = show(content, answer, playback, active);
+                    }
+                });
             });
+        };
+        // MEETUBE(issue #495): the language line opens the video's other tracks; one picked reloads the list.
+        language.setOnClickListener(!pickable ? null : v -> {
+            if (menu[0] != null) {
+                return;
+            }
+            menu[0] = trackMenu(language, choices, shown[0], picked -> {
+                if (picked == shown[0] || !bound[0]) {
+                    return;
+                }
+                shown[0] = picked;
+                sChosen = key(picked);
+                if (stopFollowing[0] != null) {
+                    stopFollowing[0].run();
+                    stopFollowing[0] = null;
+                }
+                search.setText(null);
+                content.findViewById(R.id.transcript_sheet_list).setVisibility(View.GONE);
+                content.findViewById(R.id.transcript_sheet_empty).setVisibility(View.GONE);
+                content.findViewById(R.id.transcript_sheet_copy).setVisibility(View.GONE);
+                content.findViewById(R.id.transcript_sheet_loading).setVisibility(View.VISIBLE);
+                load.run();
+            });
+            menu[0].setOnDismissListener(() -> menu[0] = null);
         });
+        language.setClickable(pickable);
+        load.run();
         return release;
+    }
+
+    /** Which captions these are ("English (auto-generated)"), with a chevron when there are others. */
+    private static void label(TextView language, MediaSubtitle track, boolean noLyrics, boolean pickable) {
+        android.content.Context context = language.getContext();
+        String name = TextUtils.isEmpty(track.getName()) && !pickable ? "" : name(track);
+        language.setMaxLines(noLyrics ? 2 : 1);
+        if (noLyrics) {
+            String none = context.getString(R.string.mobile_lyrics_none);
+            name = name.isEmpty() ? none : none + " \u00b7 " + name;
+        }
+        String second = DualCaptions.language(context);
+        if (!name.isEmpty() && !second.isEmpty() && !String.valueOf(track.getLanguageCode()).startsWith(second)) {
+            name = name + " \u2192 " + new Locale(second).getDisplayLanguage(); // "English -> Arabic"
+        }
+        language.setText(name);
+        language.setVisibility(name.isEmpty() ? View.GONE : View.VISIBLE);
+        android.graphics.drawable.Drawable more = null;
+        if (pickable) {
+            more = ContextCompat.getDrawable(context, R.drawable.ic_watch_expand).mutate();
+            int size = Math.round(language.getTextSize() * 1.4f);
+            more.setBounds(0, 0, size, size);
+            more.setTint(language.getCurrentTextColor());
+        }
+        language.setCompoundDrawablesRelative(null, null, more, null);
+        language.setContentDescription(pickable ? context.getString(R.string.mobile_transcript_language) + ": " + name : null);
+    }
+
+    /** MEETUBE(issue #495): the video's caption tracks under the language line, the shown one checked. */
+    private static PopupWindow trackMenu(TextView anchor, List<MediaSubtitle> choices, MediaSubtitle shown,
+                                         java.util.function.Consumer<MediaSubtitle> picked) {
+        android.content.Context context = anchor.getContext();
+        float density = context.getResources().getDisplayMetrics().density;
+        LinearLayout rows = new LinearLayout(context);
+        rows.setOrientation(LinearLayout.VERTICAL);
+        rows.setPadding(0, Math.round(6 * density), 0, Math.round(6 * density));
+        ScrollView scroll = new ScrollView(context);
+        scroll.setBackgroundResource(R.drawable.bg_comments_menu);
+        scroll.setClipToOutline(true); // the rows' ripples inside the rounded corners
+        scroll.addView(rows);
+        int width = Math.round(240 * density);
+        PopupWindow menu = new PopupWindow(scroll, width, ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        for (MediaSubtitle track : choices) {
+            View row = LayoutInflater.from(context).inflate(R.layout.mobile_transcript_track_row, rows, false);
+            row.findViewById(R.id.transcript_track_check).setVisibility(track == shown ? View.VISIBLE : View.INVISIBLE);
+            ((TextView) row.findViewById(R.id.transcript_track_name)).setText(name(track));
+            row.setOnClickListener(v -> {
+                menu.dismiss();
+                picked.accept(track);
+            });
+            rows.addView(row);
+        }
+        scroll.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.UNSPECIFIED);
+        menu.setHeight(Math.min(scroll.getMeasuredHeight(), context.getResources().getDisplayMetrics().heightPixels / 2));
+        menu.setOutsideTouchable(true);
+        menu.setElevation(8 * density);
+        Haptics.watch(menu);
+        menu.showAsDropDown(anchor);
+        return menu;
     }
 
     private static Runnable show(View content, @Nullable List<Line> lines,
@@ -283,11 +394,20 @@ final class TranscriptSheet {
             replay[1] = -1;
             list.removeCallbacks(replayWatch);
         };
+        // MEETUBE(issue #495): a drag leaves the list where the reader put it, until Re-sync or a line's tap.
+        boolean[] following = {true};
+        TextView resync = content.findViewById(R.id.transcript_sheet_resync);
+        Runnable followAgain = () -> {
+            following[0] = true;
+            resync.setVisibility(View.GONE);
+        };
         Adapter adapter = new Adapter(lines, !language.isEmpty(), line -> {
             stopReplay.run();
+            followAgain.run();
             playback.seek(line.startMs);
         }, line -> {
             stopReplay.run();
+            followAgain.run();
             replay[0] = line.startMs;
             replay[1] = line.endMs;
             armed[0] = false;
@@ -334,13 +454,16 @@ final class TranscriptSheet {
         };
         search.addTextChangedListener(watcher);
 
-        long[] touchedAt = {-HANDS_OFF_MS};
-        list.setOnTouchListener((v, event) -> {
-            if (event.getActionMasked() != MotionEvent.ACTION_CANCEL) {
-                touchedAt[0] = SystemClock.uptimeMillis();
+        RecyclerView.OnScrollListener hands = new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView view, int state) {
+                if (state == RecyclerView.SCROLL_STATE_DRAGGING) {
+                    following[0] = false;
+                    resync.setVisibility(View.VISIBLE);
+                }
             }
-            return false;
-        });
+        };
+        list.addOnScrollListener(hands);
         Runnable follow = new Runnable() {
             @Override
             public void run() {
@@ -355,8 +478,7 @@ final class TranscriptSheet {
                         adapter.paint((Adapter.Holder) holder);
                     }
                 }
-                if (said >= 0 && SystemClock.uptimeMillis() - touchedAt[0] > HANDS_OFF_MS
-                        && TextUtils.isEmpty(search.getText())) {
+                if (said >= 0 && following[0] && TextUtils.isEmpty(search.getText())) {
                     LinearSmoothScroller scroller = new LinearSmoothScroller(list.getContext()) {
                         @Override
                         protected int getVerticalSnapPreference() {
@@ -390,13 +512,20 @@ final class TranscriptSheet {
             }
         };
         list.post(follow);
+        resync.setOnClickListener(v -> {
+            followAgain.run();
+            list.removeCallbacks(follow);
+            list.post(follow); // to the line being said now, not on the next tick
+        });
         return () -> {
             alive[0] = false;
             stopReplay.run();
             copy.setOnClickListener(null);
             list.removeCallbacks(follow);
             list.stopScroll();
-            list.setOnTouchListener(null);
+            list.removeOnScrollListener(hands);
+            resync.setOnClickListener(null);
+            resync.setVisibility(View.GONE);
             search.removeTextChangedListener(watcher);
         };
     }

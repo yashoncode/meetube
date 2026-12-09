@@ -79,6 +79,22 @@
             android:scrollbars="none"
             android:visibility="gone" />
 
+        <!-- MEETUBE(issue #495): scrolled by hand, the list stays put; this brings back the line being said. -->
+        <TextView
+            android:id="@+id/transcript_sheet_resync"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_comments_menu"
+            android:elevation="6dp"
+            android:gravity="center"
+            android:paddingHorizontal="18dp"
+            android:text="@string/mobile_transcript_resync"
+            android:textColor="@color/mobile_color_on_surface"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
     </FrameLayout>
 
 </LinearLayout>
