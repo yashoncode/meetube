@@ -897,6 +897,13 @@
             android:screenOrientation="unspecified"
             android:theme="@style/Theme.NewTube" />
 
+        <!-- MEETUBE(recap, #487): YouTube's Recap, full screen like a story. -->
+        <activity
+            android:name="com.newtube.mobile.ui.signin.MobileRecapActivity"
+            android:exported="false"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"
+            android:theme="@style/Theme.NewTube.Dialog" />
+
         <activity
             android:name="com.newtube.mobile.ui.signin.MobileWebSignInActivity"
             android:exported="false"

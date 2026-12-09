@@ -2592,6 +2592,8 @@ public class MobileBrowseActivity extends MobileActivity
         findViewById(R.id.mobile_you_account_sub).setOnClickListener(this::popText);
         findViewById(R.id.mobile_you_accounts).setOnClickListener(v -> AccountsSheet.show(this, this::updateAccountRow));
         findViewById(R.id.mobile_you_settings).setOnClickListener(v -> openSettings());
+        findViewById(R.id.mobile_you_recap).setOnClickListener(v -> // MEETUBE(recap, #487)
+                com.newtube.mobile.ui.signin.MobileRecapActivity.open(this, v));
         findViewById(R.id.mobile_you_actions).setBackground(new com.newtube.mobile.ui.common.AccentCard(this,
                 com.newtube.mobile.ui.common.AccentCard.YOU_GLASS));
         com.newtube.mobile.ui.common.Glass.blur(findViewById(R.id.mobile_you_avatar_glass), findViewById(R.id.mobile_you_glow_source));
@@ -4976,6 +4978,8 @@ public class MobileBrowseActivity extends MobileActivity
             boolean showEmail = email != null && !email.equals(name) && !isYouEmailHidden(this);
             mYouAccountSub.setText(showEmail ? email : null);
             mYouAccountSub.setVisibility(showEmail ? View.VISIBLE : View.GONE);
+            findViewById(R.id.mobile_you_recap).setVisibility( // MEETUBE(recap, #487): December, signed in
+                    com.newtube.mobile.ui.signin.MobileRecapActivity.isAvailable(this) ? View.VISIBLE : View.GONE);
 
             String avatarUrl = account.getAvatarImageUrl();
             if (avatarUrl != null && !avatarUrl.isEmpty()) {
@@ -4990,6 +4994,7 @@ public class MobileBrowseActivity extends MobileActivity
         } else {
             mYouAccountText.setText(R.string.dialog_add_account);
             mYouAccountSub.setVisibility(View.GONE);
+            findViewById(R.id.mobile_you_recap).setVisibility(View.GONE);
             mYouAvatar.setImageResource(R.drawable.ic_you_avatar);
         }
     }
