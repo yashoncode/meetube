@@ -1817,10 +1817,42 @@ public class Media3PlayerController implements Player.Listener {
             }, 750);
         }
 
+        // MEETUNE(resume after interruption): another app took the sound for good (a reel, a voice
+        // note); a song plays on once that app goes quiet, like other music apps.
+        mMainHandler.removeCallbacks(mQuietCheck);
+        if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS
+                && MeeTune.isMusic(getVideo())) {
+            mInterruptedAt = System.currentTimeMillis();
+            mQuietChecks = 0;
+            mMainHandler.postDelayed(mQuietCheck, 1_000);
+        }
+
         if (mPlayer != null) {
             dispatchStateChange(playWhenReady, mPlayer.getPlaybackState());
         }
     }
+
+    private long mInterruptedAt;
+    private int mQuietChecks;
+    /** Every second: two quiet seconds (no other app playing, no call) and the song plays on; gives up after 30 min. */
+    private final Runnable mQuietCheck = new Runnable() {
+        @Override
+        public void run() {
+            if (mPlayer == null || mPlayer.getPlayWhenReady() || !MeeTune.isMusic(getVideo())
+                    || System.currentTimeMillis() - mInterruptedAt > 30 * 60_000) {
+                return;
+            }
+            android.media.AudioManager audio = (android.media.AudioManager) mContext.getSystemService(Context.AUDIO_SERVICE);
+            boolean quiet = audio != null && !audio.isMusicActive() && audio.getMode() == android.media.AudioManager.MODE_NORMAL;
+            mQuietChecks = quiet ? mQuietChecks + 1 : 0;
+            if (mQuietChecks >= 2) {
+                NetPath.log("resume after interruption");
+                mPlayer.setPlayWhenReady(true);
+                return;
+            }
+            mMainHandler.postDelayed(this, 1_000);
+        }
+    };
 
     /** The first app frame above the player that asked for a pause, or "-" (the player itself: focus, noisy, end). */
     private static String pauseCaller() {

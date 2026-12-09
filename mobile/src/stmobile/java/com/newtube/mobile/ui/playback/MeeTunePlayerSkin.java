@@ -1987,9 +1987,16 @@ public final class MeeTunePlayerSkin {
             text.setLineSpacing(0, 1.25f);
             mLyricLines.addView(text);
         } else {
-            for (String words : mLyrics.lines) {
-                TextView line = lyricLine(words, 30, 0x59FFFFFF);
+            for (int i = 0; i < mLyrics.lines.size(); i++) {
+                TextView line = lyricLine(mLyrics.lines.get(i), 30, 0x59FFFFFF);
                 line.setPadding(0, 0, 0, Math.round(20 * density));
+                long at = Math.max(0, mLyrics.times[i] - mLyricsOffset);
+                line.setOnClickListener(v -> { // like Spotify: a tapped line plays from there
+                    mControls.seek(at);
+                    if (!mControls.playing()) mControls.playPause();
+                    mTouchedAt = -HANDS_OFF_MS; // the tapped line is the sung one now: no reading-ahead wait
+                    followLyrics(at);
+                });
                 mLyricLines.addView(line);
             }
         }
