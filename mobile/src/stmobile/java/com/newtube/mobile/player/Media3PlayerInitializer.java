@@ -364,6 +364,37 @@ public class Media3PlayerInitializer {
                 && "1".equals(DebugMediaShaper.prop("debug.arc.next_media_preload"));
     }
 
+    /**
+     * MEETUBE(issue #431): MediaTek's VP9 decoders (c2.mtk.vp9.decoder, Redmi 13x) jumble frames
+     * after a resolution change on the same decoder: the picture jumps back and forth in time until
+     * the quality changes again or the app restarts. Keeping the decoder happens on every quality
+     * switch and, with keepCodecsAcrossOpens, on every new video. Marked not adaptive, media3
+     * makes a fresh decoder whenever the size changes (its own workaround for such decoders);
+     * a same-size switch still keeps it.
+     */
+    static final androidx.media3.exoplayer.mediacodec.MediaCodecSelector MEDIATEK_VP9_NOT_ADAPTIVE =
+            (mimeType, secure, tunneling) -> {
+                java.util.List<androidx.media3.exoplayer.mediacodec.MediaCodecInfo> infos =
+                        androidx.media3.exoplayer.mediacodec.MediaCodecSelector.DEFAULT
+                                .getDecoderInfos(mimeType, secure, tunneling);
+                if (!androidx.media3.common.MimeTypes.VIDEO_VP9.equals(mimeType)) {
+                    return infos;
+                }
+                java.util.List<androidx.media3.exoplayer.mediacodec.MediaCodecInfo> out =
+                        new java.util.ArrayList<>(infos.size());
+                for (androidx.media3.exoplayer.mediacodec.MediaCodecInfo info : infos) {
+                    String name = info.name.toLowerCase(java.util.Locale.ROOT);
+                    boolean mediatek = name.startsWith("c2.mtk.") || name.startsWith("omx.mtk.");
+                    out.add(mediatek && info.adaptive
+                            ? androidx.media3.exoplayer.mediacodec.MediaCodecInfo.newInstance(info.name,
+                                    info.mimeType, info.codecMimeType, info.capabilities,
+                                    info.hardwareAccelerated, info.softwareOnly, info.vendor,
+                                    /* forceDisableAdaptive= */ true, /* forceSecure= */ info.secure)
+                            : info);
+                }
+                return out;
+            };
+
     /** The debug-only offline fixture opts in explicitly without altering any global property. */
     ExoPlayer createPlayer(DefaultTrackSelector trackSelector, BandwidthMeter bandwidthMeter,
             boolean enablePreloading) {
@@ -375,7 +406,8 @@ public class Media3PlayerInitializer {
                 opusPrerollSkipEnabled(), mBassSwap)
                 // A blacklisted/failed primary decoder falls back to another instead of erroring
                 // (replaces the legacy BlacklistMediaCodecSelector's job for the common cases).
-                .setEnableDecoderFallback(true);
+                .setEnableDecoderFallback(true)
+                .setMediaCodecSelector(MEDIATEK_VP9_NOT_ADAPTIVE);
 
         // Media3 1.10.1 leaves both parts of deadline-based playback scheduling disabled. The
         // renderer flag supplies video deadlines on async decoders (the default on API 31+);

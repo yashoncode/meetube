@@ -6215,7 +6215,7 @@ public class MobilePlaybackActivity extends MobileActivity
      * flipped the player straight back into fullscreen (API 35 Pixel Tablet emulator).
      */
     private boolean areOrientationRequestsIgnored() {
-        if (Build.VERSION.SDK_INT >= 24 && isInMultiWindowMode()) {
+        if (Build.VERSION.SDK_INT >= 24 && isInMultiWindowMode() && !isFreeformWindow()) {
             return true;
         }
         if (com.newtube.mobile.ui.common.FocusRing.isTv(this)) {
@@ -6223,6 +6223,18 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         return getApplicationContext().getResources().getConfiguration()
                 .smallestScreenWidthDp >= 600;
+    }
+
+    /**
+     * MEETUBE(issue #357): a floating (freeform) window, like HyperOS's Floating Window. It is
+     * multi-window, but unlike split screen it turns sideways when the app asks for landscape
+     * (HyperOS: isLandcapeFreeform), so fullscreen is a real landscape window there, not the
+     * video letterboxed in a tall one. The windowing mode is hidden API: read it from the
+     * configuration's text (AOSP prints mWindowingMode=freeform).
+     */
+    private boolean isFreeformWindow() {
+        return Build.VERSION.SDK_INT >= 24 && isInMultiWindowMode()
+                && getResources().getConfiguration().toString().contains("mWindowingMode=freeform");
     }
 
     /**
@@ -6235,7 +6247,7 @@ public class MobilePlaybackActivity extends MobileActivity
      * simply stays, as before.
      */
     private void armOrientationHandBack(int target) {
-        if (isAutoRotateOn()) {
+        if (isAutoRotateOn() && !isFreeformWindow()) { // a floating window keeps its shape until the button
             mOrientationHandBack.arm(target);
         } else {
             mOrientationHandBack.disarm();
