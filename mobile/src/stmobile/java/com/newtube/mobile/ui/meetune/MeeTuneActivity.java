@@ -554,6 +554,14 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             }
             render(page);
         };
+        if (!pushed && tab == HOME && mOffline) { // MEETUBE(issue #301): offline, Home is the songs on this phone
+            MeeTune.run(this, () -> {
+                List<MusicApi.Shelf> saved = MeeTune.downloads(this);
+                if (!saved.isEmpty() && saved.get(0).title == null) saved.get(0).title = getString(R.string.header_downloads);
+                return MeeTuneAdapter.rows(saved, true, false);
+            }, done);
+            return;
+        }
         if (!pushed && tab == HOME) { // usually loaded before MeeTune opened: no spinner at all
             boolean[] landed = {false};
             MeeTune.home(this, force, rows -> {
@@ -1645,22 +1653,38 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
                 R.id.meetune_meetube_hint_close, () -> MeeTune.leave(this), () -> MeeTune.closeMeeTubeHint(this));
     }
 
+    private boolean mOffline;
+    private com.newtube.mobile.ui.common.OfflineWatch mOfflineWatch;
+
+    /** MEETUBE(issue #301): with no connection the brand pill grows a red Offline label, as MeeTube's. */
+    private void syncOffline() {
+        boolean offline = com.newtube.mobile.ui.common.OfflineWatch.offline(this);
+        if (offline == mOffline) return;
+        mOffline = offline;
+        android.transition.TransitionManager.beginDelayedTransition((ViewGroup) findViewById(R.id.meetune_brand).getParent());
+        showBrand();
+        // Home switches between YouTube Music and the songs on this phone: now if shown, else on its next visit.
+        mTabs[HOME].rows = null;
+        if (current() == mTabs[HOME]) show(mTabs[HOME], true);
+    }
+
     /** Home's brand pill: the heart and "MeeTune", or the heart alone on a round glass (Customization). */
     private void showBrand() {
         boolean name = MeeTune.brandName(this);
         TextView label = findViewById(R.id.meetune_brand_name);
         com.newtube.mobile.ui.common.BrandLabel.fit(label, MeeTune.brandLabel(this), "meetune");
         label.setVisibility(name ? View.VISIBLE : View.GONE);
+        findViewById(R.id.meetune_offline_badge).setVisibility(mOffline ? View.VISIBLE : View.GONE);
         android.widget.LinearLayout row = (android.widget.LinearLayout) label.getParent();
         View heart = row.getChildAt(0);
         ViewGroup.MarginLayoutParams heartLp = (ViewGroup.MarginLayoutParams) heart.getLayoutParams();
         heartLp.setMarginEnd(name ? MeeTuneAdapter.dp(this, 8) : 0);
         heart.setLayoutParams(heartLp); // a start/end margin only re-resolves on setLayoutParams: the old 8dp stayed, heart off-centre
         // YouTube mode: no pill, the heart flush with the page's 16dp edge, as MeeTube's logo.
-        boolean pill = name || mYouTubeBar;
+        boolean pill = name || mYouTubeBar || mOffline; // offline, the heart alone grows into a pill
         row.setGravity(pill ? android.view.Gravity.CENTER_VERTICAL : android.view.Gravity.CENTER);
         row.setPaddingRelative(pill && !mYouTubeBar ? MeeTuneAdapter.dp(this, 14) : 0, 0,
-                name ? MeeTuneAdapter.dp(this, 16) : 0, 0);
+                mOffline ? MeeTuneAdapter.dp(this, 10) : name ? MeeTuneAdapter.dp(this, 16) : 0, 0);
         row.getLayoutParams().width = pill ? ViewGroup.LayoutParams.WRAP_CONTENT : ViewGroup.LayoutParams.MATCH_PARENT;
         View brand = findViewById(R.id.meetune_brand);
         brand.getLayoutParams().width = pill ? ViewGroup.LayoutParams.WRAP_CONTENT : MeeTuneAdapter.dp(this, 44);
@@ -1988,6 +2012,8 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     protected void onResume() {
         super.onResume();
         MiniPlayerBridge.registerMiniHost(this);
+        if (mOfflineWatch == null) mOfflineWatch = new com.newtube.mobile.ui.common.OfflineWatch(this, this::syncOffline);
+        mOfflineWatch.start();
         placeMiniCard();
         syncMini();
         mNavBar.syncLabels(); // MeeTube's Settings > Tabs may have changed while away
@@ -2021,6 +2047,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     @Override
     protected void onPause() {
         if (mMiniPlayer != null) mMiniPlayer.onHostPause();
+        if (mOfflineWatch != null) mOfflineWatch.stop();
         super.onPause();
     }
 

@@ -764,4 +764,5 @@
         <item quantity="one">ÇEVRİMDIŞI: kaydedilmiş %d Smart Offline videonuz</item>
         <item quantity="other">ÇEVRİMDIŞI: kaydedilmiş %d Smart Offline videonuz</item>
     </plurals>
+    <string name="mobile_offline_mode">Çevrimdışı</string>
 </resources>

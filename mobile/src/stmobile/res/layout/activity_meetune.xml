@@ -238,6 +238,21 @@
                     android:textColor="@color/mobile_color_on_surface"
                     android:textSize="15sp" />
 
+                <!-- MEETUBE(issue #301): the red Offline label the pill grows with no connection. -->
+                <TextView
+                    android:id="@+id/meetune_offline_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_mobile_offline_badge"
+                    android:fontFamily="?attr/appFontMedium"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="2dp"
+                    android:text="@string/mobile_offline_mode"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
             </LinearLayout>
 
         </com.newtube.mobile.ui.common.GlassView>

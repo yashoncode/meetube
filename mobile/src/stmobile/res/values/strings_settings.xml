@@ -910,4 +910,5 @@
     <string name="mobile_settings_seek_preview_quality_same">Same as video</string>
     <string name="mobile_settings_background_play">Background play</string>
     <string name="mobile_settings_background_play_summary">The sound keeps playing when you leave MeeTube or swipe it away. Off, the video pauses instead (MeeTune songs still play)</string>
+    <string name="mobile_offline_mode">Offline</string>
 </resources>

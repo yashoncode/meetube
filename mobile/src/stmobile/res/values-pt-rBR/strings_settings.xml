@@ -673,4 +673,5 @@
         <item quantity="one">OFFLINE: seu %d vídeo salvo do Smart Offline</item>
         <item quantity="other">OFFLINE: seus %d vídeos salvos do Smart Offline</item>
     </plurals>
+    <string name="mobile_offline_mode">Offline</string>
 </resources>

@@ -969,6 +969,11 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             // NEWTUBE(ux): entries saved without an image (local history, link opens) get the
             // i.ytimg.com fallback here, so the preloader and the bind ask for the same URL.
             com.newtube.mobile.ui.common.LocalThumbnails.fill(video);
+            // A download's own saved image: it shows offline, where the Shorts URL below can't load.
+            String saved = video.getCardImageUrl();
+            if (saved != null && saved.startsWith("file:")) {
+                return saved;
+            }
             // MEETUBE(shorts): the feed's own Shorts images are tiny. oardefault is the portrait
             // thumbnail the creator picked; oar1/2/3 are frames from the video (the fallback).
             if (video.belongsToShorts() && video.videoId != null) {

@@ -839,4 +839,5 @@
         <item quantity="many">OFFLINE: %d zapisanych filmów Smart Offline</item>
         <item quantity="other">OFFLINE: %d zapisanych filmów Smart Offline</item>
     </plurals>
+    <string name="mobile_offline_mode">Offline</string>
 </resources>

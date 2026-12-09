@@ -2156,31 +2156,16 @@ public class MobileBrowseActivity extends MobileActivity
             mBottomNav.postDelayed(mLaunchShortsLater, navGoneIn);
             return;
         }
+        if (!hasValidatedNetwork()) {
+            launchSavedShorts();
+            return;
+        }
         // Three pages of nothing new: play what there is rather than spin forever (the YT client's
         // last pass of its freshness filter does the same).
         boolean anyShort = mShortsLaunchPages >= 3;
         for (Video video : mCurrentVideos) {
             if (isFreshShort(video) || (anyShort && video.belongsToShorts() && video.hasVideo())) {
-                mShortsLaunchPending = false;
-                mShortsLaunchPages = 0;
-                // The player covers the tab now (its window is translucent, so this one keeps
-                // drawing): a spinner left turning here redrew this window ~100 times a second
-                // under every short, GPU time taken from the player's own swipes.
-                View loading = findViewById(R.id.mobile_shorts_loading);
-                if (loading != null) {
-                    loading.setVisibility(View.GONE);
-                }
-                // MEETUBE(shorts slide): the player slides the short up itself, the nav bar held still.
-                com.newtube.mobile.ui.playback.MobilePlaybackActivity.sShortsSlideIn = android.os.SystemClock.uptimeMillis();
-                // The player's bar lights what this one does (Shorts, or Home under a card's short),
-                // and this one rests in place under it.
-                if (mNavHider != null && NavTabs.shortsNav(this)) {
-                    mNavHider.show();
-                }
-                com.newtube.mobile.ui.playback.MobilePlaybackActivity.sShortsNavLit =
-                        mCurrentSectionId == MediaGroup.TYPE_SHORTS ? shortsNavItemId() : mBottomNav.getSelectedItemId();
-                onVideoClicked(video);
-                overridePendingTransition(0, R.anim.mobile_stay);
+                launchShort(video);
                 return;
             }
         }
@@ -2188,6 +2173,57 @@ public class MobileBrowseActivity extends MobileActivity
             mShortsLaunchPages++;
             mPresenter.onScrollEnd(mCurrentVideos.get(mCurrentVideos.size() - 1)); // all seen: next page
         }
+    }
+
+    /**
+     * MEETUBE(issue #301): offline, the Shorts feed never comes, so the tab plays the downloaded
+     * Shorts (the unseen first); with none it says so and goes back to the last tab.
+     */
+    private void launchSavedShorts() {
+        DownloadsBridge bridge = DownloadsBridge.instance(this);
+        List<Video> saved = new ArrayList<>();
+        Video first = null;
+        for (Video card : bridge.listSectionVideos()) {
+            if (!card.isLocal() || !bridge.isShort(card)) continue;
+            saved.add(card);
+            if (first == null || (com.newtube.mobile.ui.common.ShortsSeen.contains(first.videoId)
+                    && !com.newtube.mobile.ui.common.ShortsSeen.contains(card.videoId))) {
+                first = card;
+            }
+        }
+        if (first == null) {
+            mShortsLaunchPending = false;
+            mShortsLaunchPages = 0;
+            com.newtube.mobile.ui.common.MobileSnackbar.show(this, getString(R.string.mobile_watch_offline));
+            mLeaveShortsTab.run();
+            return;
+        }
+        mCurrentVideos.clear();
+        mCurrentVideos.addAll(saved); // queueDownloads queues them all from here
+        launchShort(first);
+    }
+
+    private void launchShort(Video video) {
+        mShortsLaunchPending = false;
+        mShortsLaunchPages = 0;
+        // The player covers the tab now (its window is translucent, so this one keeps
+        // drawing): a spinner left turning here redrew this window ~100 times a second
+        // under every short, GPU time taken from the player's own swipes.
+        View loading = findViewById(R.id.mobile_shorts_loading);
+        if (loading != null) {
+            loading.setVisibility(View.GONE);
+        }
+        // MEETUBE(shorts slide): the player slides the short up itself, the nav bar held still.
+        com.newtube.mobile.ui.playback.MobilePlaybackActivity.sShortsSlideIn = android.os.SystemClock.uptimeMillis();
+        // The player's bar lights what this one does (Shorts, or Home under a card's short),
+        // and this one rests in place under it.
+        if (mNavHider != null && NavTabs.shortsNav(this)) {
+            mNavHider.show();
+        }
+        com.newtube.mobile.ui.playback.MobilePlaybackActivity.sShortsNavLit =
+                mCurrentSectionId == MediaGroup.TYPE_SHORTS ? shortsNavItemId() : mBottomNav.getSelectedItemId();
+        onVideoClicked(video);
+        overridePendingTransition(0, R.anim.mobile_stay);
     }
 
     private final Runnable mLeaveShortsTab = () -> {
@@ -4769,6 +4805,8 @@ public class MobileBrowseActivity extends MobileActivity
         mPreview.schedule();
         mTopBar.syncMark(this);
         com.newtube.mobile.downloads.SmartOffline.onAppVisible(this); // MEETUBE(issue #301)
+        if (mOfflineWatch == null) mOfflineWatch = new com.newtube.mobile.ui.common.OfflineWatch(this, this::syncOffline);
+        mOfflineWatch.start();
         com.newtube.mobile.downloads.DownloadRegistry.saveMissingSponsorBlock(this); // MEETUBE(issue #366)
         syncMeeTuneHint(); // MEETUNE
         openShortcut(com.newtube.mobile.ui.common.AppShortcuts.take()); // MEETUBE(issue #378)
@@ -5004,6 +5042,7 @@ public class MobileBrowseActivity extends MobileActivity
     @Override
     protected void onPause() {
         super.onPause();
+        if (mOfflineWatch != null) mOfflineWatch.stop();
         mPreview.stop();
         mBottomNav.removeCallbacks(mLeaveShortsTab);
 
@@ -6187,16 +6226,62 @@ public class MobileBrowseActivity extends MobileActivity
      * plays them on from their files in that order (queueDownloads). Back online, the real feed
      * replaces them. False when Smart Offline is off or has nothing saved.
      */
+    private boolean mShowingSavedBatch;
+    private boolean mOffline;
+    private com.newtube.mobile.ui.common.OfflineWatch mOfflineWatch;
+
+    /**
+     * MEETUBE(issue #301): Wi-Fi and data off switch Home to the saved batch at once, not when a
+     * load fails, and the logo pill grows a red Offline label; back online, Home reloads.
+     */
+    private void syncOffline() {
+        boolean offline = !hasValidatedNetwork();
+        View badge = findViewById(R.id.mobile_offline_badge);
+        if (badge != null && (badge.getVisibility() == View.VISIBLE) != offline) {
+            android.transition.TransitionManager.beginDelayedTransition(findViewById(R.id.mobile_top_glass));
+            badge.setVisibility(offline ? View.VISIBLE : View.GONE);
+        }
+        if (offline == mOffline) return;
+        mOffline = offline;
+        if (offline) {
+            if (mCurrentSectionId == MediaGroup.TYPE_HOME) showSavedBatch();
+            maybeLaunchShorts(); // a Shorts tab waiting on its feed plays the downloaded ones
+        } else if (mShowingSavedBatch && mPresenter != null) {
+            mShowingSavedBatch = false;
+            mPresenter.refresh(false);
+        }
+    }
+
     private boolean showSavedBatch() {
         List<Video> saved = com.newtube.mobile.downloads.SmartOffline.enabled(this)
                 ? com.newtube.mobile.downloads.SmartOffline.savedCards(this) : java.util.Collections.emptyList();
         if (saved.isEmpty()) {
             return false;
         }
+        // Shorts as one row of tall tiles at the first one's place, as Subscriptions shows them;
+        // a tile is the download's own card, so it plays from its file.
+        DownloadsBridge bridge = DownloadsBridge.instance(this);
+        List<Video> shown = new ArrayList<>();
+        List<Video> tiles = new ArrayList<>();
+        int shelfAt = -1;
+        for (Video card : saved) {
+            if (bridge.isShort(card)) {
+                card.isShorts = true;
+                card.markShorts();
+                if (shelfAt < 0) shelfAt = shown.size();
+                tiles.add(card);
+            } else {
+                shown.add(card);
+            }
+        }
+        if (!tiles.isEmpty()) {
+            shown.add(shelfAt, shortsRow("offline:", tiles.get(0), tiles));
+        }
         mCurrentVideos.clear();
         mCurrentVideos.addAll(saved);
         mAwaitingFreshContent = true;
-        mAdapter.submitList(segmented(mCurrentVideos));
+        mShowingSavedBatch = true;
+        mAdapter.submitList(shown);
         hideError();
         com.newtube.mobile.ui.common.MobileSnackbar.show(this,
                 getResources().getQuantityString(R.plurals.mobile_offline_saved_batch, saved.size(), saved.size()));

@@ -779,4 +779,5 @@
         <item quantity="many">ОФЛАЙН: %d сохранённых видео Smart Offline</item>
         <item quantity="other">ОФЛАЙН: %d сохранённых видео Smart Offline</item>
     </plurals>
+    <string name="mobile_offline_mode">Офлайн</string>
 </resources>

@@ -506,4 +506,5 @@
         <item quantity="many">دون اتصال: %d فيديو محفوظ من Smart Offline</item>
         <item quantity="other">دون اتصال: %d فيديو محفوظ من Smart Offline</item>
     </plurals>
+    <string name="mobile_offline_mode">غير متصل</string>
 </resources>

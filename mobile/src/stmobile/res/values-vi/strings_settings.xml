@@ -785,4 +785,5 @@
     <plurals name="mobile_offline_saved_batch">
         <item quantity="other">NGOẠI TUYẾN: %d video Smart Offline đã lưu của bạn</item>
     </plurals>
+    <string name="mobile_offline_mode">Ngoại tuyến</string>
 </resources>
