@@ -114,7 +114,7 @@ public final class MobileDownloadService extends Service {
      * when {@code stopped} turns true the running item stops at its next chunk, keeps its part files
      * and goes back in the queue, and a resume check picks it up where it stopped.
      */
-    static void startOrDrain(Context context, BooleanSupplier stopped) {
+    public static void startOrDrain(Context context, BooleanSupplier stopped) {
         DownloadRegistry registry = DownloadRegistry.instance(context);
         if (registry.nextQueued() == null) {
             return;

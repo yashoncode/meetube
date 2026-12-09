@@ -748,4 +748,35 @@
     <string name="mobile_settings_seek_preview_quality_same">Как у видео</string>
     <string name="mobile_settings_background_play">Фоновое воспроизведение</string>
     <string name="mobile_settings_background_play_summary">Звук продолжает играть, когда вы выходите из MeeTube или закрываете его. Если выключено, видео ставится на паузу (песни MeeTune играют дальше)</string>
+    <string name="mobile_settings_smart_offline">Smart Offline</string>
+    <string name="mobile_settings_on">Вкл.</string>
+    <string name="mobile_settings_smart_offline_summary">Сохраняет по Wi-Fi пакет видео из Главной, Shorts, подписок или плейлистов, чтобы смотреть без сети. Следующий пакет придёт, только когда вы посмотрите или удалите все видео этого.</string>
+    <string name="mobile_settings_smart_batch">Этот пакет</string>
+    <string name="mobile_settings_smart_none">Пакета пока нет</string>
+    <string name="mobile_settings_smart_left">Осталось посмотреть %1$d из %2$d, около %3$s. Нажмите для нового пакета</string>
+    <string name="mobile_settings_smart_limited">Остановлено на лимите хранилища. Увеличьте его или удалите просмотренные видео, чтобы сохранить больше</string>
+    <string name="mobile_settings_smart_new">Получить новый пакет?</string>
+    <string name="mobile_settings_smart_new_message">Непросмотренные видео останутся в Загрузках. Новый пакет будет выбран из ваших лент сейчас.</string>
+    <string name="mobile_settings_smart_new_ok">Новый пакет</string>
+    <string name="mobile_settings_smart_new_done">Получаем новый пакет</string>
+    <string name="mobile_settings_smart_what">Что сохранять</string>
+    <string name="mobile_settings_smart_home">Главная</string>
+    <string name="mobile_settings_smart_shorts">Shorts</string>
+    <string name="mobile_settings_smart_size">Размер пакета</string>
+    <string name="mobile_settings_smart_custom">Свой</string>
+    <string name="mobile_settings_smart_subscriptions">Подписки</string>
+    <string name="mobile_settings_smart_video_quality">Качество видео, не выше</string>
+    <string name="mobile_settings_smart_shorts_quality">Качество Shorts, не выше</string>
+    <string name="mobile_settings_smart_storage">Хранилище и сеть</string>
+    <string name="mobile_settings_smart_limit">Лимит хранилища</string>
+    <string name="mobile_settings_smart_no_limit">Без лимита</string>
+    <string name="mobile_settings_smart_mobile_data">Мобильный интернет</string>
+    <string name="mobile_settings_smart_mobile_data_summary">Выкл., ждёт Wi-Fi</string>
+    <string name="mobile_settings_smart_note">Сохранение видео никогда не считается просмотром. Видео считается просмотренным, когда вы досмотрите его, Short — когда вы его включите. Видео без качества не выше заданного пропускается. Непросмотренные видео никогда не удаляются ради места.</string>
+    <plurals name="mobile_offline_saved_batch">
+        <item quantity="one">ОФЛАЙН: %d сохранённое видео Smart Offline</item>
+        <item quantity="few">ОФЛАЙН: %d сохранённых видео Smart Offline</item>
+        <item quantity="many">ОФЛАЙН: %d сохранённых видео Smart Offline</item>
+        <item quantity="other">ОФЛАЙН: %d сохранённых видео Smart Offline</item>
+    </plurals>
 </resources>

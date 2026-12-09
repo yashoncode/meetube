@@ -505,4 +505,14 @@
     <string name="meetune_library_podcasts">Podcasts</string>
     <string name="meetune_liked_summary">Every song you liked</string>
     <string name="meetune_liked_named">A playlist, not your likes</string>
+    <string name="meetune_offline_summary">Keeps Liked music and the playlists and albums you pick downloaded on Wi-Fi, to play without a connection. Only YouTube Music songs are saved.</string>
+    <string name="meetune_offline_sources">Playlists and albums</string>
+    <string name="meetune_offline_sync">Sync now</string>
+    <string name="meetune_offline_none">Not synced yet</string>
+    <string name="meetune_offline_syncing">Syncing your offline music</string>
+    <plurals name="meetune_offline_kept">
+        <item quantity="one">%1$d song kept, %2$s</item>
+        <item quantity="other">%1$d songs kept, %2$s</item>
+    </plurals>
+    <string name="meetune_offline_note">Syncs when you turn it on, change what to keep or tap Sync now, never by itself. Songs use the download quality above and their own storage limit. Nothing is deleted to make room.</string>
 </resources>

@@ -757,4 +757,32 @@
     <string name="mobile_settings_seek_preview_quality_same">Giống video</string>
     <string name="mobile_settings_background_play">Phát trong nền</string>
     <string name="mobile_settings_background_play_summary">Âm thanh tiếp tục phát khi bạn rời MeeTube hoặc vuốt đóng ứng dụng. Khi tắt, video sẽ tạm dừng (bài hát MeeTune vẫn phát)</string>
+    <string name="mobile_settings_smart_offline">Smart Offline</string>
+    <string name="mobile_settings_on">Bật</string>
+    <string name="mobile_settings_smart_offline_summary">Lưu một đợt video từ Trang chủ, Shorts, kênh đăng ký hoặc danh sách phát qua Wi-Fi để xem khi không có mạng. Đợt tiếp theo chỉ đến khi bạn đã xem hoặc xóa mọi video của đợt này.</string>
+    <string name="mobile_settings_smart_batch">Đợt này</string>
+    <string name="mobile_settings_smart_none">Chưa có đợt nào</string>
+    <string name="mobile_settings_smart_left">Còn %1$d trên %2$d để xem, khoảng %3$s. Nhấn để lấy đợt mới</string>
+    <string name="mobile_settings_smart_limited">Đã dừng ở giới hạn bộ nhớ. Tăng giới hạn hoặc xóa video đã xem để lưu thêm</string>
+    <string name="mobile_settings_smart_new">Lấy đợt mới?</string>
+    <string name="mobile_settings_smart_new_message">Những video bạn chưa xem vẫn ở trong Tải xuống. Một đợt mới sẽ được chọn từ nguồn cấp của bạn ngay bây giờ.</string>
+    <string name="mobile_settings_smart_new_ok">Đợt mới</string>
+    <string name="mobile_settings_smart_new_done">Đang lấy đợt mới</string>
+    <string name="mobile_settings_smart_what">Lưu gì</string>
+    <string name="mobile_settings_smart_home">Trang chủ</string>
+    <string name="mobile_settings_smart_shorts">Shorts</string>
+    <string name="mobile_settings_smart_size">Kích thước đợt</string>
+    <string name="mobile_settings_smart_custom">Tùy chỉnh</string>
+    <string name="mobile_settings_smart_subscriptions">Kênh đăng ký</string>
+    <string name="mobile_settings_smart_video_quality">Chất lượng video, tối đa</string>
+    <string name="mobile_settings_smart_shorts_quality">Chất lượng Shorts, tối đa</string>
+    <string name="mobile_settings_smart_storage">Bộ nhớ và mạng</string>
+    <string name="mobile_settings_smart_limit">Giới hạn bộ nhớ</string>
+    <string name="mobile_settings_smart_no_limit">Không giới hạn</string>
+    <string name="mobile_settings_smart_mobile_data">Dùng dữ liệu di động</string>
+    <string name="mobile_settings_smart_mobile_data_summary">Tắt, chờ Wi-Fi</string>
+    <string name="mobile_settings_smart_note">Lưu video không bao giờ được tính là lượt xem. Video được tính là đã xem khi bạn xem hết, Short khi bạn phát nó. Video không có bản nào bằng hoặc thấp hơn chất lượng đã chọn sẽ bị bỏ qua. Video chưa xem không bao giờ bị xóa để lấy chỗ.</string>
+    <plurals name="mobile_offline_saved_batch">
+        <item quantity="other">NGOẠI TUYẾN: %d video Smart Offline đã lưu của bạn</item>
+    </plurals>
 </resources>

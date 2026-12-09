@@ -25,4 +25,14 @@
     <string name="meetune_library_podcasts">Podcastler</string>
     <string name="meetune_liked_summary">Beğendiğin tüm şarkılar</string>
     <string name="meetune_liked_named">Bir çalma listesi, beğenilerin değil</string>
+    <string name="meetune_offline_summary">Beğenilen müzikleri ve seçtiğiniz oynatma listeleri ile albümleri Wi-Fi ile indirilmiş tutar, bağlantısız çalmak için. Yalnızca YouTube Music şarkıları kaydedilir.</string>
+    <string name="meetune_offline_sources">Oynatma listeleri ve albümler</string>
+    <string name="meetune_offline_sync">Şimdi eşitle</string>
+    <string name="meetune_offline_none">Henüz eşitlenmedi</string>
+    <string name="meetune_offline_syncing">Çevrimdışı müzik eşitleniyor</string>
+    <string name="meetune_offline_note">Açtığınızda, neyin tutulacağını değiştirdiğinizde veya Şimdi eşitle\'ye dokunduğunuzda eşitler, asla kendiliğinden değil. Şarkılar yukarıdaki indirme kalitesini ve kendi depolama sınırını kullanır. Yer açmak için hiçbir şey silinmez.</string>
+    <plurals name="meetune_offline_kept">
+        <item quantity="one">%1$d şarkı tutuluyor, %2$s</item>
+        <item quantity="other">%1$d şarkı tutuluyor, %2$s</item>
+    </plurals>
 </resources>

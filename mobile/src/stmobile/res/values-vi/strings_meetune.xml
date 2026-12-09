@@ -397,4 +397,13 @@
     <string name="meetune_library_podcasts">Podcast</string>
     <string name="meetune_liked_summary">Mọi bài hát bạn đã thích</string>
     <string name="meetune_liked_named">Một danh sách phát, không phải bài đã thích</string>
+    <string name="meetune_offline_summary">Giữ Bài hát đã thích và các danh sách phát, album bạn chọn luôn được tải qua Wi-Fi để nghe khi không có mạng. Chỉ lưu bài hát YouTube Music.</string>
+    <string name="meetune_offline_sources">Danh sách phát và album</string>
+    <string name="meetune_offline_sync">Đồng bộ ngay</string>
+    <string name="meetune_offline_none">Chưa đồng bộ</string>
+    <string name="meetune_offline_syncing">Đang đồng bộ nhạc ngoại tuyến</string>
+    <string name="meetune_offline_note">Đồng bộ khi bạn bật, đổi những gì cần giữ hoặc nhấn Đồng bộ ngay, không bao giờ tự chạy. Bài hát dùng chất lượng tải xuống ở trên và giới hạn bộ nhớ riêng. Không có gì bị xóa để lấy chỗ.</string>
+    <plurals name="meetune_offline_kept">
+        <item quantity="other">Đã giữ %1$d bài hát, %2$s</item>
+    </plurals>
 </resources>

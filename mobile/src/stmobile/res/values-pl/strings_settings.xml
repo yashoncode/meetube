@@ -808,4 +808,35 @@
     <string name="mobile_settings_seek_preview_quality_same">Taka jak film</string>
     <string name="mobile_settings_background_play">Odtwarzanie w tle</string>
     <string name="mobile_settings_background_play_summary">Dźwięk gra dalej, gdy wyjdziesz z MeeTube lub go zamkniesz. Wyłączone: film się zatrzymuje (utwory MeeTune grają dalej)</string>
+    <string name="mobile_settings_smart_offline">Smart Offline</string>
+    <string name="mobile_settings_on">Wł.</string>
+    <string name="mobile_settings_smart_offline_summary">Zapisuje przez Wi-Fi paczkę filmów z Głównej, Shorts, subskrypcji lub playlist do oglądania bez połączenia. Następna paczka przychodzi dopiero, gdy obejrzysz lub usuniesz wszystkie filmy z tej.</string>
+    <string name="mobile_settings_smart_batch">Ta paczka</string>
+    <string name="mobile_settings_smart_none">Jeszcze brak paczki</string>
+    <string name="mobile_settings_smart_left">Zostało %1$d z %2$d do obejrzenia, około %3$s. Dotknij, aby pobrać nową paczkę</string>
+    <string name="mobile_settings_smart_limited">Zatrzymano na limicie miejsca. Zwiększ go lub usuń obejrzane filmy, aby zapisać więcej</string>
+    <string name="mobile_settings_smart_new">Pobrać nową paczkę?</string>
+    <string name="mobile_settings_smart_new_message">Nieobejrzane filmy zostają w Pobranych. Nowa paczka zostanie teraz wybrana z Twoich kanałów.</string>
+    <string name="mobile_settings_smart_new_ok">Nowa paczka</string>
+    <string name="mobile_settings_smart_new_done">Pobieranie nowej paczki</string>
+    <string name="mobile_settings_smart_what">Co zapisywać</string>
+    <string name="mobile_settings_smart_home">Główna</string>
+    <string name="mobile_settings_smart_shorts">Shorts</string>
+    <string name="mobile_settings_smart_size">Rozmiar paczki</string>
+    <string name="mobile_settings_smart_custom">Własny</string>
+    <string name="mobile_settings_smart_subscriptions">Subskrypcje</string>
+    <string name="mobile_settings_smart_video_quality">Jakość filmów, najwyżej</string>
+    <string name="mobile_settings_smart_shorts_quality">Jakość Shorts, najwyżej</string>
+    <string name="mobile_settings_smart_storage">Miejsce i sieć</string>
+    <string name="mobile_settings_smart_limit">Limit miejsca</string>
+    <string name="mobile_settings_smart_no_limit">Bez limitu</string>
+    <string name="mobile_settings_smart_mobile_data">Używaj danych komórkowych</string>
+    <string name="mobile_settings_smart_mobile_data_summary">Wył., czeka na Wi-Fi</string>
+    <string name="mobile_settings_smart_note">Zapisanie filmu nigdy nie liczy się jako wyświetlenie. Film liczy się jako obejrzany, gdy obejrzysz go do końca, Short, gdy go odtworzysz. Film bez jakości równej lub niższej od ustawionej jest pomijany. Nieobejrzane filmy nigdy nie są usuwane, by zrobić miejsce.</string>
+    <plurals name="mobile_offline_saved_batch">
+        <item quantity="one">OFFLINE: %d zapisany film Smart Offline</item>
+        <item quantity="few">OFFLINE: %d zapisane filmy Smart Offline</item>
+        <item quantity="many">OFFLINE: %d zapisanych filmów Smart Offline</item>
+        <item quantity="other">OFFLINE: %d zapisanych filmów Smart Offline</item>
+    </plurals>
 </resources>

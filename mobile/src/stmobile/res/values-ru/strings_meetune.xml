@@ -197,4 +197,16 @@
     <string name="meetune_library_podcasts">Подкасты</string>
     <string name="meetune_liked_summary">Все песни, которые вы лайкнули</string>
     <string name="meetune_liked_named">Плейлист, а не ваши лайки</string>
+    <string name="meetune_offline_summary">Держит скачанными понравившиеся треки и выбранные плейлисты и альбомы по Wi-Fi, чтобы слушать без сети. Сохраняются только треки YouTube Music.</string>
+    <string name="meetune_offline_sources">Плейлисты и альбомы</string>
+    <string name="meetune_offline_sync">Синхронизировать</string>
+    <string name="meetune_offline_none">Ещё не синхронизировано</string>
+    <string name="meetune_offline_syncing">Синхронизация офлайн-музыки</string>
+    <string name="meetune_offline_note">Синхронизирует, когда вы включаете функцию, меняете выбор или нажимаете «Синхронизировать», но никогда сама. Треки скачиваются в качестве выше и со своим лимитом хранилища. Ничего не удаляется ради места.</string>
+    <plurals name="meetune_offline_kept">
+        <item quantity="one">%1$d трек сохранён, %2$s</item>
+        <item quantity="few">%1$d трека сохранено, %2$s</item>
+        <item quantity="many">%1$d треков сохранено, %2$s</item>
+        <item quantity="other">%1$d трека сохранено, %2$s</item>
+    </plurals>
 </resources>

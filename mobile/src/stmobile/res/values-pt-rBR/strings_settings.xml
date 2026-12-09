@@ -644,4 +644,33 @@
     <string name="mobile_settings_seek_preview_quality_same">Igual ao vídeo</string>
     <string name="mobile_settings_background_play">Reprodução em segundo plano</string>
     <string name="mobile_settings_background_play_summary">O som continua quando você sai do MeeTube ou o fecha. Desativado, o vídeo pausa (as músicas do MeeTune continuam tocando)</string>
+    <string name="mobile_settings_smart_offline">Smart Offline</string>
+    <string name="mobile_settings_on">Ativado</string>
+    <string name="mobile_settings_smart_offline_summary">Salva no Wi-Fi um lote do seu Início, Shorts, inscrições ou playlists para assistir sem conexão. O próximo lote só vem depois que você assistir ou apagar todos os vídeos deste.</string>
+    <string name="mobile_settings_smart_batch">Este lote</string>
+    <string name="mobile_settings_smart_none">Nenhum lote ainda</string>
+    <string name="mobile_settings_smart_left">Faltam %1$d de %2$d para assistir, cerca de %3$s. Toque para um lote novo</string>
+    <string name="mobile_settings_smart_limited">Parou no limite de armazenamento. Aumente-o ou apague vídeos assistidos para salvar mais</string>
+    <string name="mobile_settings_smart_new">Pegar um lote novo?</string>
+    <string name="mobile_settings_smart_new_message">Os vídeos que você não assistiu ficam em Downloads. Um lote novo é escolhido dos seus feeds agora.</string>
+    <string name="mobile_settings_smart_new_ok">Lote novo</string>
+    <string name="mobile_settings_smart_new_done">Pegando um lote novo</string>
+    <string name="mobile_settings_smart_what">O que salvar</string>
+    <string name="mobile_settings_smart_home">Início</string>
+    <string name="mobile_settings_smart_shorts">Shorts</string>
+    <string name="mobile_settings_smart_size">Tamanho do lote</string>
+    <string name="mobile_settings_smart_custom">Personalizado</string>
+    <string name="mobile_settings_smart_subscriptions">Inscrições</string>
+    <string name="mobile_settings_smart_video_quality">Qualidade de vídeo, no máximo</string>
+    <string name="mobile_settings_smart_shorts_quality">Qualidade de Shorts, no máximo</string>
+    <string name="mobile_settings_smart_storage">Armazenamento e rede</string>
+    <string name="mobile_settings_smart_limit">Limite de armazenamento</string>
+    <string name="mobile_settings_smart_no_limit">Sem limite</string>
+    <string name="mobile_settings_smart_mobile_data">Usar dados móveis</string>
+    <string name="mobile_settings_smart_mobile_data_summary">Desativado, espera o Wi-Fi</string>
+    <string name="mobile_settings_smart_note">Salvar um vídeo nunca conta como visualização. Um vídeo conta como assistido quando você o assiste até o fim, um Short quando você o reproduz. Um vídeo sem nada igual ou abaixo da qualidade escolhida é pulado. Vídeos não assistidos nunca são apagados para liberar espaço.</string>
+    <plurals name="mobile_offline_saved_batch">
+        <item quantity="one">OFFLINE: seu %d vídeo salvo do Smart Offline</item>
+        <item quantity="other">OFFLINE: seus %d vídeos salvos do Smart Offline</item>
+    </plurals>
 </resources>

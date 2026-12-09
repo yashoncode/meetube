@@ -281,6 +281,17 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
         super.onResume();
         // A sheet or another page may have changed a value; same rows, so they rebind in place.
         rebuild();
+        if (SettingsPages.SMART_OFFLINE.equals(mPageId)) { // MEETUBE(issue #301): the batch line follows the queue
+            com.newtube.mobile.downloads.DownloadRegistry.instance(requireContext()).addListener(mDownloadsChanged);
+        }
+    }
+
+    private final com.newtube.mobile.downloads.DownloadRegistry.Listener mDownloadsChanged = this::rebuild;
+
+    @Override
+    public void onPause() {
+        com.newtube.mobile.downloads.DownloadRegistry.instance(requireContext()).removeListener(mDownloadsChanged);
+        super.onPause();
     }
 
     @Override

@@ -429,4 +429,33 @@
     <string name="mobile_settings_seek_preview_quality_same">Igual que el video</string>
     <string name="mobile_settings_background_play">Reproducción en segundo plano</string>
     <string name="mobile_settings_background_play_summary">El sonido sigue cuando sales de MeeTube o lo cierras. Desactivado, el video se pausa (las canciones de MeeTune siguen sonando)</string>
+    <string name="mobile_settings_smart_offline">Smart Offline</string>
+    <string name="mobile_settings_on">Activado</string>
+    <string name="mobile_settings_smart_offline_summary">Guarda en Wi-Fi un lote de tu Inicio, Shorts, suscripciones o listas para verlo sin conexión. El siguiente lote llega solo cuando hayas visto o borrado todos los vídeos de este.</string>
+    <string name="mobile_settings_smart_batch">Este lote</string>
+    <string name="mobile_settings_smart_none">Aún no hay lote</string>
+    <string name="mobile_settings_smart_left">Quedan %1$d de %2$d por ver, unos %3$s. Toca para un lote nuevo</string>
+    <string name="mobile_settings_smart_limited">Se detuvo en el límite de almacenamiento. Súbelo o borra vídeos vistos para guardar más</string>
+    <string name="mobile_settings_smart_new">¿Obtener un lote nuevo?</string>
+    <string name="mobile_settings_smart_new_message">Los vídeos que no has visto se quedan en Descargas. Ahora se elige un lote nuevo de tus feeds.</string>
+    <string name="mobile_settings_smart_new_ok">Lote nuevo</string>
+    <string name="mobile_settings_smart_new_done">Obteniendo un lote nuevo</string>
+    <string name="mobile_settings_smart_what">Qué guardar</string>
+    <string name="mobile_settings_smart_home">Inicio</string>
+    <string name="mobile_settings_smart_shorts">Shorts</string>
+    <string name="mobile_settings_smart_size">Tamaño del lote</string>
+    <string name="mobile_settings_smart_custom">Personalizado</string>
+    <string name="mobile_settings_smart_subscriptions">Suscripciones</string>
+    <string name="mobile_settings_smart_video_quality">Calidad de vídeo, como máximo</string>
+    <string name="mobile_settings_smart_shorts_quality">Calidad de Shorts, como máximo</string>
+    <string name="mobile_settings_smart_storage">Almacenamiento y red</string>
+    <string name="mobile_settings_smart_limit">Límite de almacenamiento</string>
+    <string name="mobile_settings_smart_no_limit">Sin límite</string>
+    <string name="mobile_settings_smart_mobile_data">Usar datos móviles</string>
+    <string name="mobile_settings_smart_mobile_data_summary">Desactivado, espera al Wi-Fi</string>
+    <string name="mobile_settings_smart_note">Guardar un vídeo nunca cuenta como visualización. Un vídeo cuenta como visto cuando lo reproduces entero, un Short cuando lo reproduces. Se omite un vídeo sin nada igual o por debajo de la calidad elegida. Los vídeos sin ver nunca se borran para hacer espacio.</string>
+    <plurals name="mobile_offline_saved_batch">
+        <item quantity="one">SIN CONEXIÓN: tu %d vídeo guardado de Smart Offline</item>
+        <item quantity="other">SIN CONEXIÓN: tus %d vídeos guardados de Smart Offline</item>
+    </plurals>
 </resources>

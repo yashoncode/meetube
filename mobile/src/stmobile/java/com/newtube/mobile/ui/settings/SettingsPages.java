@@ -56,6 +56,7 @@ public final class SettingsPages {
     public static final String SPONSORBLOCK = "sponsorblock";
     public static final String DEARROW = "dearrow";
     public static final String DOWNLOADS = "downloads";
+    public static final String SMART_OFFLINE = "smart_offline"; // MEETUBE(issue #301)
     public static final String NOTIFICATIONS = "notifications";
     public static final String DISCORD = "discord"; // MEETUBE(discord)
     public static final String BACKUP = "backup";
@@ -130,6 +131,8 @@ public final class SettingsPages {
                 return PlayerPages.deArrow(context);
             case DOWNLOADS:
                 return DownloadPages.downloads(context);
+            case SMART_OFFLINE:
+                return DownloadPages.smartOffline(context);
             case NOTIFICATIONS:
                 return NotificationPages.notifications(context);
             case DISCORD:

@@ -473,4 +473,37 @@
     <string name="mobile_settings_seek_preview_quality_same">نفس جودة الفيديو</string>
     <string name="mobile_settings_background_play">التشغيل في الخلفية</string>
     <string name="mobile_settings_background_play_summary">يستمر الصوت عند مغادرة MeeTube أو إغلاقه. عند الإيقاف يتوقف الفيديو مؤقتًا (تستمر أغاني MeeTune)</string>
+    <string name="mobile_settings_smart_offline">Smart Offline</string>
+    <string name="mobile_settings_on">تشغيل</string>
+    <string name="mobile_settings_smart_offline_summary">يحفظ عبر Wi-Fi دفعة من الرئيسية أو Shorts أو الاشتراكات أو قوائم التشغيل لمشاهدتها دون اتصال. لا تأتي الدفعة التالية إلا بعد أن تشاهد كل فيديوهات هذه الدفعة أو تحذفها.</string>
+    <string name="mobile_settings_smart_batch">هذه الدفعة</string>
+    <string name="mobile_settings_smart_none">لا توجد دفعة بعد</string>
+    <string name="mobile_settings_smart_left">بقي %1$d من %2$d للمشاهدة، حوالي %3$s. انقر لدفعة جديدة</string>
+    <string name="mobile_settings_smart_limited">توقف عند حد التخزين. ارفعه أو احذف الفيديوهات التي شاهدتها لحفظ المزيد</string>
+    <string name="mobile_settings_smart_new">الحصول على دفعة جديدة؟</string>
+    <string name="mobile_settings_smart_new_message">تبقى الفيديوهات التي لم تشاهدها في التنزيلات. تُختار الآن دفعة جديدة من خلاصاتك.</string>
+    <string name="mobile_settings_smart_new_ok">دفعة جديدة</string>
+    <string name="mobile_settings_smart_new_done">جارٍ الحصول على دفعة جديدة</string>
+    <string name="mobile_settings_smart_what">ما الذي يُحفظ</string>
+    <string name="mobile_settings_smart_home">الرئيسية</string>
+    <string name="mobile_settings_smart_shorts">Shorts</string>
+    <string name="mobile_settings_smart_size">حجم الدفعة</string>
+    <string name="mobile_settings_smart_custom">مخصص</string>
+    <string name="mobile_settings_smart_subscriptions">الاشتراكات</string>
+    <string name="mobile_settings_smart_video_quality">جودة الفيديو، بحد أقصى</string>
+    <string name="mobile_settings_smart_shorts_quality">جودة Shorts، بحد أقصى</string>
+    <string name="mobile_settings_smart_storage">التخزين والشبكة</string>
+    <string name="mobile_settings_smart_limit">حد التخزين</string>
+    <string name="mobile_settings_smart_no_limit">بلا حد</string>
+    <string name="mobile_settings_smart_mobile_data">استخدام بيانات الجوال</string>
+    <string name="mobile_settings_smart_mobile_data_summary">متوقف، تنتظر Wi-Fi</string>
+    <string name="mobile_settings_smart_note">حفظ الفيديو لا يُحسب مشاهدةً أبدًا. يُحسب الفيديو مشاهدًا عندما تشغله حتى النهاية، وShort عندما تشغله. يُتخطى الفيديو الذي لا يتوفر بجودة مساوية أو أقل من المختارة. لا تُحذف الفيديوهات غير المشاهدة أبدًا لتوفير مساحة.</string>
+    <plurals name="mobile_offline_saved_batch">
+        <item quantity="zero">دون اتصال: %d فيديو محفوظ من Smart Offline</item>
+        <item quantity="one">دون اتصال: فيديو %d محفوظ من Smart Offline</item>
+        <item quantity="two">دون اتصال: %d فيديو محفوظ من Smart Offline</item>
+        <item quantity="few">دون اتصال: %d فيديوهات محفوظة من Smart Offline</item>
+        <item quantity="many">دون اتصال: %d فيديو محفوظ من Smart Offline</item>
+        <item quantity="other">دون اتصال: %d فيديو محفوظ من Smart Offline</item>
+    </plurals>
 </resources>

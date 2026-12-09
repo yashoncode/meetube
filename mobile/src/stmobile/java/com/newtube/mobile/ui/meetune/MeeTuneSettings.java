@@ -95,7 +95,23 @@ final class MeeTuneSettings {
     static View page(Activity activity, int which, Host host) {
         MeeTuneSettings page = new MeeTuneSettings(activity, which, host);
         page.build();
+        if (which == DOWNLOADS) page.watchOfflineStatus();
         return page.mRoot;
+    }
+
+    /** Smart Offline's sync runs in the background: show its result once it lands. */
+    private void watchOfflineStatus() {
+        android.content.SharedPreferences.OnSharedPreferenceChangeListener listener = (prefs, key) -> {
+            if ("offline_status".equals(key)) mRoot.post(this::rebuild);
+        };
+        mRoot.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) {
+                MeeTune.prefs(mActivity).registerOnSharedPreferenceChangeListener(listener);
+            }
+            @Override public void onViewDetachedFromWindow(View v) {
+                MeeTune.prefs(mActivity).unregisterOnSharedPreferenceChangeListener(listener);
+            }
+        });
     }
 
     static String title(Context context, int which) {
@@ -401,6 +417,101 @@ final class MeeTuneSettings {
                 getString(R.string.meetune_download_lyrics_summary), MeeTune.downloadLyrics(mActivity), false,
                 v -> MeeTune.setDownloadLyrics(mActivity, !MeeTune.downloadLyrics(mActivity)));
         note(R.string.meetune_downloads_note);
+        smartOffline();
+    }
+
+    /** MEETUNE(issue #301): Liked Music and picked playlists and albums, kept downloaded. */
+    private void smartOffline() {
+        header(R.string.mobile_settings_smart_offline);
+        LinearLayout card = card();
+        tip(card, R.drawable.ic_nav_downloads_outline, getString(R.string.mobile_settings_smart_offline),
+                getString(R.string.meetune_offline_summary), MeeTuneOffline.enabled(mActivity), false,
+                v -> MeeTuneOffline.setEnabled(mActivity, !MeeTuneOffline.enabled(mActivity)));
+        card.addView(divider());
+        row(card, R.drawable.ic_meetune_history, getString(R.string.meetune_liked), null,
+                MeeTuneOffline.liked(mActivity), false, v -> MeeTuneOffline.setLiked(mActivity, !MeeTuneOffline.liked(mActivity)));
+        card.addView(divider());
+        java.util.Map<String, String> sources = MeeTuneOffline.sources(mActivity);
+        row(card, R.drawable.ic_settings_backup, getString(R.string.meetune_offline_sources),
+                sources.isEmpty() ? getString(R.string.mobile_settings_auto_none) : android.text.TextUtils.join(", ", sources.values()),
+                null, true, v -> pickOfflineSources());
+        card.addView(divider());
+        int[] limits = MeeTuneOffline.LIMITS_GB;
+        String[] limitLabels = new String[limits.length];
+        int limit = 0;
+        for (int i = 0; i < limits.length; i++) {
+            limitLabels[i] = limits[i] == 0 ? getString(R.string.mobile_settings_smart_no_limit) : limits[i] + " GB";
+            if (limits[i] == MeeTuneOffline.limitGb(mActivity)) limit = i;
+        }
+        int current = limit;
+        row(card, R.drawable.ic_settings_quality, getString(R.string.mobile_settings_smart_limit), limitLabels[limit], null, true,
+                v -> choose(getString(R.string.mobile_settings_smart_limit), limitLabels, null, current, picked -> {
+                    MeeTuneOffline.setLimitGb(mActivity, limits[picked]);
+                    rebuild();
+                }));
+        card.addView(divider());
+        tip(card, R.drawable.ic_settings_quality, getString(R.string.mobile_settings_smart_mobile_data),
+                getString(R.string.mobile_settings_smart_mobile_data_summary), MeeTuneOffline.mobileData(mActivity), false,
+                v -> MeeTuneOffline.setMobileData(mActivity, !MeeTuneOffline.mobileData(mActivity)));
+        card.addView(divider());
+        long[] status = MeeTuneOffline.status(mActivity);
+        String kept = status == null ? getString(R.string.meetune_offline_none)
+                : mActivity.getResources().getQuantityString(R.plurals.meetune_offline_kept, (int) status[0], (int) status[0],
+                android.text.format.Formatter.formatShortFileSize(mActivity, status[1]))
+                + (status[2] == 1 ? "\n" + getString(R.string.mobile_settings_smart_limited) : "");
+        row(card, R.drawable.ic_watch_download, getString(R.string.meetune_offline_sync), kept, null, false, v -> {
+            MeeTuneOffline.sync(mActivity);
+            MobileSnackbar.show(mActivity, R.string.meetune_offline_syncing);
+        });
+        note(R.string.meetune_offline_note);
+    }
+
+    /** The account's library playlists and albums, and the phone's playlists, as a list to tick. */
+    private void pickOfflineSources() {
+        android.content.Context app = mActivity.getApplicationContext();
+        new Thread(() -> {
+            java.util.Map<String, String> offered = new java.util.LinkedHashMap<>();
+            java.util.List<MusicApi.Shelf> shelves = new java.util.ArrayList<>();
+            try {
+                if (MusicApi.signedIn(app)) shelves.addAll(MusicApi.browse(app, "FEmusic_library_landing", null));
+            } catch (Exception e) {
+                android.util.Log.w("MeeTune", "offline sources: " + e);
+            }
+            shelves.add(MeeTuneLibrary.shelf(app));
+            for (MusicApi.Shelf shelf : shelves) {
+                for (MusicApi.Item item : shelf.items) {
+                    String id = item.browseId;
+                    if (id != null && item.title != null && !"VLLM".equals(id)
+                            && (id.startsWith("VL") || id.startsWith("MPRE") || MeeTuneLibrary.isPlaylist(id))) {
+                        offered.put(id, item.title);
+                    }
+                }
+            }
+            mActivity.runOnUiThread(() -> {
+                if (mActivity.isFinishing()) return;
+                if (offered.isEmpty()) {
+                    MobileSnackbar.show(mActivity, R.string.mobile_settings_auto_sign_in);
+                    return;
+                }
+                java.util.Map<String, String> picked = new java.util.LinkedHashMap<>(MeeTuneOffline.sources(mActivity));
+                java.util.List<String> ids = new java.util.ArrayList<>(offered.keySet());
+                CharSequence[] titles = offered.values().toArray(new CharSequence[0]);
+                boolean[] checked = new boolean[ids.size()];
+                for (int i = 0; i < ids.size(); i++) checked[i] = picked.containsKey(ids.get(i));
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(mActivity, R.style.MobileAlertDialog_GlassCheck)
+                        .setTitle(R.string.meetune_offline_sources)
+                        .setMultiChoiceItems(titles, checked, (dialog, which, on) -> {
+                            if (on) picked.put(ids.get(which), titles[which].toString());
+                            else picked.remove(ids.get(which));
+                        })
+                        .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                            MeeTuneOffline.setSources(mActivity, picked);
+                            rebuild();
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+            });
+        }, "MeeTuneOffline").start();
     }
 
     /** Android Auto's own settings; where it's only the system stub (not set up), its Play Store page. */

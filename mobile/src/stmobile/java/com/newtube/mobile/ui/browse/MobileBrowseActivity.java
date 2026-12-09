@@ -4768,6 +4768,7 @@ public class MobileBrowseActivity extends MobileActivity
         }
         mPreview.schedule();
         mTopBar.syncMark(this);
+        com.newtube.mobile.downloads.SmartOffline.onAppVisible(this); // MEETUBE(issue #301)
         syncMeeTuneHint(); // MEETUNE
         openShortcut(com.newtube.mobile.ui.common.AppShortcuts.take()); // MEETUBE(issue #378)
         // MEETUBE(nav style): Settings > Customization's style, size and spacing.
@@ -6128,6 +6129,13 @@ public class MobileBrowseActivity extends MobileActivity
             setSkeletonVisible(false);
             mContentSwipe.setRefreshing(false);
 
+            // MEETUBE(issue #301): offline, Home is Smart Offline's saved batch, even over stale cards
+            // whose videos can't play without a connection.
+            if (!hasSignInAction && mCurrentSectionId == MediaGroup.TYPE_HOME && !hasValidatedNetwork()
+                    && showSavedBatch()) {
+                return;
+            }
+
             // A failed refresh over a FeedCache repaint: stale content beats a full-screen
             // error. Keep the grid; pull-to-refresh is the retry. Sign-in gating still takes
             // the full-screen path - stale rows from another signed-in state would mislead.
@@ -6171,6 +6179,27 @@ public class MobileBrowseActivity extends MobileActivity
 
             mErrorAction.setTag(actionData);
         });
+    }
+
+    /**
+     * MEETUBE(issue #301): Smart Offline's unwatched saved videos as the feed, in batch order; a tap
+     * plays them on from their files in that order (queueDownloads). Back online, the real feed
+     * replaces them. False when Smart Offline is off or has nothing saved.
+     */
+    private boolean showSavedBatch() {
+        List<Video> saved = com.newtube.mobile.downloads.SmartOffline.enabled(this)
+                ? com.newtube.mobile.downloads.SmartOffline.savedCards(this) : java.util.Collections.emptyList();
+        if (saved.isEmpty()) {
+            return false;
+        }
+        mCurrentVideos.clear();
+        mCurrentVideos.addAll(saved);
+        mAwaitingFreshContent = true;
+        mAdapter.submitList(segmented(mCurrentVideos));
+        hideError();
+        com.newtube.mobile.ui.common.MobileSnackbar.show(this,
+                getResources().getQuantityString(R.plurals.mobile_offline_saved_batch, saved.size(), saved.size()));
+        return true;
     }
 
     /** Title of the section the user is currently viewing, for a section-aware empty message. */

@@ -138,7 +138,7 @@ public final class DownloadOptions {
 
     /** MEETUNE: a song's Low download, sound only: the original track's smallest AAC (48 kbps where YouTube has it). */
     @Nullable
-    static DownloadOption lowAudio(@Nullable List<MediaFormat> formats) {
+    public static DownloadOption lowAudio(@Nullable List<MediaFormat> formats) {
         MediaFormat best = null;
         long bestRank = -1;
         for (int i = 0; formats != null && i < formats.size(); i++) {

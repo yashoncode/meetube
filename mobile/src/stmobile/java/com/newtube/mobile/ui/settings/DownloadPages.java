@@ -9,6 +9,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.newtube.mobile.downloads.AutoDownload;
 import com.newtube.mobile.downloads.DownloadFolder;
+import com.newtube.mobile.downloads.SmartOffline;
 import com.newtube.mobile.ui.common.MobileSnackbar;
 
 import java.util.ArrayList;
@@ -52,10 +53,12 @@ final class DownloadPages {
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_auto_download)));
         rows.add(SettingsRow.action(0, context.getString(R.string.mobile_settings_auto_channels),
                 () -> count(context, AutoDownload.CHANNEL),
-                page -> pick(page, AutoDownload.CHANNEL)));
+                page -> pick(page, true, AutoDownload.sources(context, AutoDownload.CHANNEL),
+                        picked -> AutoDownload.setSources(context, AutoDownload.CHANNEL, picked))));
         rows.add(SettingsRow.action(0, context.getString(R.string.mobile_settings_auto_playlists),
                 () -> count(context, AutoDownload.PLAYLIST),
-                page -> pick(page, AutoDownload.PLAYLIST)));
+                page -> pick(page, false, AutoDownload.sources(context, AutoDownload.PLAYLIST),
+                        picked -> AutoDownload.setSources(context, AutoDownload.PLAYLIST, picked))));
         rows.add(quality(context, context.getString(R.string.mobile_settings_auto_quality), false,
                 AutoDownload.autoQuality(context), q -> AutoDownload.setAutoQuality(context, q)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_auto_wifi),
@@ -67,7 +70,121 @@ final class DownloadPages {
         }));
         rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_auto_note)));
 
+        rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_smart_offline)));
+        rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_smart_offline),
+                () -> context.getString(SmartOffline.enabled(context) ? R.string.mobile_settings_on : R.string.mobile_settings_off),
+                SettingsPages.SMART_OFFLINE));
+
         return new SettingsPages.Page(context.getString(R.string.header_downloads), rows);
+    }
+
+    /** MEETUBE(issue #301): Smart Offline, a batch of Home and Shorts saved to watch without a connection. */
+    static SettingsPages.Page smartOffline(Context context) {
+        List<SettingsRow> rows = new ArrayList<>();
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_smart_offline),
+                context.getString(R.string.mobile_settings_smart_offline_summary),
+                () -> SmartOffline.enabled(context), on -> SmartOffline.setEnabled(context, on)));
+        rows.add(SettingsRow.action(0, context.getString(R.string.mobile_settings_smart_batch),
+                () -> batchStatus(context), page -> new MaterialAlertDialogBuilder(page.requireActivity())
+                        .setTitle(R.string.mobile_settings_smart_new)
+                        .setMessage(R.string.mobile_settings_smart_new_message)
+                        .setPositiveButton(R.string.mobile_settings_smart_new_ok, (d, w) -> {
+                            SmartOffline.fill(context, true);
+                            MobileSnackbar.show(context, R.string.mobile_settings_smart_new_done);
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()));
+
+        rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_smart_what)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_smart_home), null,
+                () -> SmartOffline.home(context), on -> SmartOffline.setHome(context, on)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_smart_shorts), null,
+                () -> SmartOffline.shorts(context), on -> SmartOffline.setShorts(context, on)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_smart_subscriptions), null,
+                () -> SmartOffline.subscriptions(context), on -> SmartOffline.setSubscriptions(context, on)));
+        rows.add(SettingsRow.action(0, context.getString(R.string.mobile_settings_auto_playlists),
+                () -> SmartOffline.playlists(context).isEmpty() ? context.getString(R.string.mobile_settings_auto_none)
+                        : android.text.TextUtils.join(", ", SmartOffline.playlists(context).values()),
+                page -> pick(page, false, SmartOffline.playlists(context), picked -> SmartOffline.setPlaylists(context, picked))));
+        rows.add(SettingsRow.action(0, context.getString(R.string.mobile_settings_smart_size),
+                () -> String.valueOf(SmartOffline.size(context)), DownloadPages::pickSize));
+        rows.add(maxQuality(context, context.getString(R.string.mobile_settings_smart_video_quality),
+                SmartOffline.videoQuality(context), q -> SmartOffline.setVideoQuality(context, q)));
+        rows.add(maxQuality(context, context.getString(R.string.mobile_settings_smart_shorts_quality),
+                SmartOffline.shortsQuality(context), q -> SmartOffline.setShortsQuality(context, q)));
+
+        rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_smart_storage)));
+        SettingsRow.Choice<Integer> limit = SettingsRow.choice(context.getString(R.string.mobile_settings_smart_limit));
+        for (int gb : SmartOffline.LIMITS_GB) {
+            limit.option(gb == 0 ? context.getString(R.string.mobile_settings_smart_no_limit) : gb + " GB", gb);
+        }
+        rows.add(limit.bind(() -> SmartOffline.limitGb(context), gb -> SmartOffline.setLimitGb(context, gb)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_smart_mobile_data),
+                context.getString(R.string.mobile_settings_smart_mobile_data_summary),
+                () -> SmartOffline.mobileData(context), on -> SmartOffline.setMobileData(context, on)));
+        rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_smart_note)));
+        return new SettingsPages.Page(context.getString(R.string.mobile_settings_smart_offline), rows);
+    }
+
+    /** 50, 100, 200, 500, or a number typed in. */
+    private static void pickSize(SettingsPageFragment page) {
+        Context context = page.requireContext();
+        int[] sizes = SmartOffline.SIZES;
+        CharSequence[] labels = new CharSequence[sizes.length + 1];
+        int checked = sizes.length;
+        for (int i = 0; i < sizes.length; i++) {
+            labels[i] = String.valueOf(sizes[i]);
+            if (sizes[i] == SmartOffline.size(context)) checked = i;
+        }
+        labels[sizes.length] = context.getString(R.string.mobile_settings_smart_custom);
+        page.showDialog(new MaterialAlertDialogBuilder(page.requireActivity())
+                .setTitle(R.string.mobile_settings_smart_size)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    if (which < sizes.length) {
+                        SmartOffline.setSize(context, sizes[which]);
+                        page.rebuild();
+                        return;
+                    }
+                    android.widget.EditText input = new android.widget.EditText(page.requireActivity());
+                    input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+                    input.setText(String.valueOf(SmartOffline.size(context)));
+                    page.showDialog(new MaterialAlertDialogBuilder(page.requireActivity())
+                            .setTitle(R.string.mobile_settings_smart_custom)
+                            .setView(input)
+                            .setPositiveButton(android.R.string.ok, (d, w) -> {
+                                try {
+                                    int n = Integer.parseInt(input.getText().toString().trim());
+                                    SmartOffline.setSize(context, Math.max(1, Math.min(n, 2000)));
+                                    page.rebuild();
+                                } catch (NumberFormatException ignored) { // empty: keep the size
+                                }
+                            })
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show());
+                })
+                .show());
+    }
+
+    /** "12 of 50 left, 3.4 GB", and why the batch is short when the storage limit stopped it. */
+    private static CharSequence batchStatus(Context context) {
+        long[] status = SmartOffline.status(context);
+        if (status == null) {
+            return context.getString(R.string.mobile_settings_smart_none);
+        }
+        int[] progress = SmartOffline.progress(context);
+        String text = context.getString(R.string.mobile_settings_smart_left, progress[0], progress[1],
+                android.text.format.Formatter.formatShortFileSize(context, status[1]));
+        return status[2] == 1 ? text + "\n" + context.getString(R.string.mobile_settings_smart_limited) : text;
+    }
+
+    /** A hard maximum: a video with nothing at or under it is skipped. */
+    private static SettingsRow maxQuality(Context context, String title, int current, SettingsRow.Pick<Integer> set) {
+        SettingsRow.Choice<Integer> choice = SettingsRow.choice(title);
+        for (int height : AutoDownload.HEIGHTS) {
+            choice.option(height + "p", height);
+        }
+        return choice.bind(() -> current, set);
     }
 
     private static SettingsRow quality(Context context, String title, boolean ask, int current,
@@ -93,9 +210,9 @@ final class DownloadPages {
     }
 
     /** The subscribed channels, or Watch later and the account's playlists, as a list to tick. */
-    private static void pick(SettingsPageFragment page, String kind) {
+    private static void pick(SettingsPageFragment page, boolean channels, Map<String, String> current,
+                             java.util.function.Consumer<Map<String, String>> save) {
         Context context = page.requireContext();
-        boolean channels = AutoDownload.CHANNEL.equals(kind);
         Observable<MediaGroup> fetch = channels
                 ? YouTubeServiceManager.instance().getContentService().getSubscribedChannelsByNameObserve()
                 : YouTubeServiceManager.instance().getContentService().getPlaylistsObserve();
@@ -119,7 +236,7 @@ final class DownloadPages {
                 MobileSnackbar.show(context, R.string.mobile_settings_auto_sign_in);
                 return;
             }
-            Map<String, String> picked = new LinkedHashMap<>(AutoDownload.sources(context, kind));
+            Map<String, String> picked = new LinkedHashMap<>(current);
             List<String> ids = new ArrayList<>(offered.keySet());
             CharSequence[] titles = offered.values().toArray(new CharSequence[0]);
             boolean[] checked = new boolean[ids.size()];
@@ -136,7 +253,7 @@ final class DownloadPages {
                         }
                     })
                     .setPositiveButton(android.R.string.ok, (dialog, which) -> {
-                        AutoDownload.setSources(context, kind, picked);
+                        save.accept(picked);
                         page.rebuild();
                     })
                     .setNegativeButton(android.R.string.cancel, null)

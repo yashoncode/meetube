@@ -485,4 +485,16 @@
     <string name="meetune_library_podcasts">Podcasty</string>
     <string name="meetune_liked_summary">Wszystkie polubione utwory</string>
     <string name="meetune_liked_named">Playlista, nie Twoje polubienia</string>
+    <string name="meetune_offline_summary">Trzyma pobrane Polubione utwory oraz wybrane playlisty i albumy przez Wi-Fi, do słuchania bez połączenia. Zapisywane są tylko utwory z YouTube Music.</string>
+    <string name="meetune_offline_sources">Playlisty i albumy</string>
+    <string name="meetune_offline_sync">Synchronizuj teraz</string>
+    <string name="meetune_offline_none">Jeszcze nie zsynchronizowano</string>
+    <string name="meetune_offline_syncing">Synchronizowanie muzyki offline</string>
+    <string name="meetune_offline_note">Synchronizuje, gdy to włączysz, zmienisz, co zachować, lub dotkniesz Synchronizuj teraz, nigdy sama. Utwory mają jakość pobierania powyżej i własny limit miejsca. Nic nie jest usuwane, by zrobić miejsce.</string>
+    <plurals name="meetune_offline_kept">
+        <item quantity="one">%1$d utwór zachowany, %2$s</item>
+        <item quantity="few">%1$d utwory zachowane, %2$s</item>
+        <item quantity="many">%1$d utworów zachowanych, %2$s</item>
+        <item quantity="other">%1$d utworów zachowanych, %2$s</item>
+    </plurals>
 </resources>

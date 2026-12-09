@@ -735,4 +735,33 @@
     <string name="mobile_settings_seek_preview_quality_same">Videoyla aynı</string>
     <string name="mobile_settings_background_play">Arka planda oynatma</string>
     <string name="mobile_settings_background_play_summary">MeeTube\'dan çıktığınızda veya kapattığınızda ses çalmaya devam eder. Kapalıyken video duraklar (MeeTune şarkıları çalmaya devam eder)</string>
+    <string name="mobile_settings_smart_offline">Smart Offline</string>
+    <string name="mobile_settings_on">Açık</string>
+    <string name="mobile_settings_smart_offline_summary">Ana sayfa, Shorts, abonelikler veya oynatma listelerinden bir grubu bağlantısız izlemek için Wi-Fi ile kaydeder. Sonraki grup, ancak bu gruptaki her videoyu izlediğinizde veya sildiğinizde gelir.</string>
+    <string name="mobile_settings_smart_batch">Bu grup</string>
+    <string name="mobile_settings_smart_none">Henüz grup yok</string>
+    <string name="mobile_settings_smart_left">%2$d videodan %1$d tanesi izlenecek, yaklaşık %3$s. Yeni grup için dokunun</string>
+    <string name="mobile_settings_smart_limited">Depolama sınırında durdu. Daha fazlasını kaydetmek için sınırı artırın veya izlenen videoları silin</string>
+    <string name="mobile_settings_smart_new">Yeni grup alınsın mı?</string>
+    <string name="mobile_settings_smart_new_message">İzlemediğiniz videolar İndirilenler’de kalır. Akışlarınızdan şimdi yeni bir grup seçilir.</string>
+    <string name="mobile_settings_smart_new_ok">Yeni grup</string>
+    <string name="mobile_settings_smart_new_done">Yeni grup alınıyor</string>
+    <string name="mobile_settings_smart_what">Neler kaydedilsin</string>
+    <string name="mobile_settings_smart_home">Ana sayfa</string>
+    <string name="mobile_settings_smart_shorts">Shorts</string>
+    <string name="mobile_settings_smart_size">Grup boyutu</string>
+    <string name="mobile_settings_smart_custom">Özel</string>
+    <string name="mobile_settings_smart_subscriptions">Abonelikler</string>
+    <string name="mobile_settings_smart_video_quality">Video kalitesi, en fazla</string>
+    <string name="mobile_settings_smart_shorts_quality">Shorts kalitesi, en fazla</string>
+    <string name="mobile_settings_smart_storage">Depolama ve ağ</string>
+    <string name="mobile_settings_smart_limit">Depolama sınırı</string>
+    <string name="mobile_settings_smart_no_limit">Sınır yok</string>
+    <string name="mobile_settings_smart_mobile_data">Mobil veri kullan</string>
+    <string name="mobile_settings_smart_mobile_data_summary">Kapalı, Wi-Fi beklenir</string>
+    <string name="mobile_settings_smart_note">Bir videoyu kaydetmek asla görüntüleme sayılmaz. Bir video sonuna kadar oynatıldığında, bir Short ise oynatıldığında izlenmiş sayılır. Seçilen kalitede veya altında hiçbir sürümü olmayan video atlanır. İzlenmemiş videolar yer açmak için asla silinmez.</string>
+    <plurals name="mobile_offline_saved_batch">
+        <item quantity="one">ÇEVRİMDIŞI: kaydedilmiş %d Smart Offline videonuz</item>
+        <item quantity="other">ÇEVRİMDIŞI: kaydedilmiş %d Smart Offline videonuz</item>
+    </plurals>
 </resources>

@@ -114,7 +114,11 @@ public final class ChannelAvatars {
                 if (!url.isEmpty()) {
                     put(app, channelId, name, url);
                     for (Object[] entry : list) {
-                        ((Callback) entry[1]).onAvatar(url);
+                        try {
+                            ((Callback) entry[1]).onAvatar(url);
+                        } catch (IllegalArgumentException e) { // its screen closed meanwhile: Glide refuses a destroyed activity
+                            android.util.Log.d("ChannelAvatars", "screen gone: " + e.getMessage());
+                        }
                     }
                 } else {
                     sMissing.add(query); // YouTube answered and has no such channel: not again this run
