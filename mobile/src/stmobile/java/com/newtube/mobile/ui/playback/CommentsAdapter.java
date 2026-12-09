@@ -86,7 +86,8 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         private static long sNextId = 1;
 
         final long id = sNextId++;
-        final CommentItem item;
+        /** MEETUBE(issue #483): swapped for the edited text after an edit ({@link #edited}). */
+        CommentItem item;
         final boolean isReply;
         boolean liked;
         @Nullable
@@ -133,6 +134,15 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         private boolean hasCountedReplies() {
             String count = item.getReplyCount();
             return !TextUtils.isEmpty(count) && !"0".equals(count.trim());
+        }
+
+        /** MEETUBE(issue #483): the person edited it: its text from now on, the rest as it was. */
+        void edited(CommentItem now) {
+            item = now;
+            mText = null;
+            translation = null;
+            translated = false;
+            foreign = null;
         }
 
         /** NEWTUBE(theme): the styled text carries the link colour; build it again on next bind. */

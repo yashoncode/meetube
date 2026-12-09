@@ -1080,6 +1080,10 @@ public final class PlayerPages {
                 context.getString(R.string.mobile_settings_shorts_on_summary),
                 () -> !com.newtube.mobile.ui.common.ShortsFilter.off(context),
                 on -> com.newtube.mobile.ui.common.ShortsFilter.setOff(context, !on)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_music_videos), // issue #482
+                context.getString(R.string.mobile_settings_music_videos_on_summary),
+                () -> !com.newtube.mobile.PhoneOnlyPrefs.hidesMusic(context),
+                on -> com.newtube.mobile.PhoneOnlyPrefs.setHidesMusic(context, !on)));
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_advanced), rows);
     }
 }

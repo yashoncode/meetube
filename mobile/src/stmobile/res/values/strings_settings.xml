@@ -803,6 +803,10 @@
     <string name="mobile_settings_fixed_nav">Fixed Nav Bar</string>
     <string name="mobile_settings_fixed_nav_summary">The bottom bar stays on screen while you scroll</string>
     <string name="mobile_settings_youtube_mode">OG Mode</string>
+    <string name="mobile_settings_corners">Corners</string>
+    <string name="mobile_settings_corners_summary">How round video cards and Shorts are, from square to very round</string>
+    <string name="mobile_settings_video_corners">Video cards</string>
+    <string name="mobile_settings_short_corners">Shorts</string>
     <string name="mobile_settings_youtube_mode_summary">Square video cards everywhere and the bottom bar docked to the bottom edge, frosted glass, like YouTube</string>
     <string name="settings_what_this_does">What this does</string>
     <string name="mobile_settings_force_quality">Force quality</string>
@@ -849,6 +853,8 @@
     <string name="mobile_settings_shake_report_summary">Shake the phone on any screen to send the diagnostic log</string>
     <string name="mobile_settings_parts">Parts of the app</string>
     <string name="mobile_settings_meetune_on_summary">Off, MeeTube shows no way into MeeTune: not the top bar switch, not Open in MeeTune in the player, not its shortcut, and music.youtube.com links play here</string>
+    <string name="mobile_settings_music_videos">Music videos</string>
+    <string name="mobile_settings_music_videos_on_summary">Off, no music videos on Home or in search, and no Music chip</string>
     <string name="mobile_settings_shorts_on_summary">Off, no Shorts anywhere: no Shorts tab, Home shelf, Shorts chips or channel Shorts tab, and no Shorts in any list</string>
     <string name="mobile_settings_format_info">Codec and bitrate</string>
     <string name="mobile_settings_format_info_summary">Shows each quality\'s codec (H.264, VP9, AV1) and bitrate in the player\'s Quality menu</string>

@@ -3851,6 +3851,9 @@ public class MobileBrowseActivity extends MobileActivity
             }
             long selected = mCurrentSectionId;
             for (int chip : HOME_CHIPS) {
+                if (chip == MediaGroup.TYPE_MUSIC && com.newtube.mobile.PhoneOnlyPrefs.hidesMusic(this)) {
+                    continue; // MEETUBE(issue #482)
+                }
                 BrowseSection section = findKnownSection(chip);
                 if (chip == MediaGroup.TYPE_HOME || section != null) {
                     chips.add(new FeedStrip.Item(chip, chip == MediaGroup.TYPE_HOME
@@ -5951,7 +5954,9 @@ public class MobileBrowseActivity extends MobileActivity
                 && (!ShortsFilter.isShort(video) || (!ShortsFilter.off(this) && (video.belongsToShorts()
                     || video.belongsToHistory() || video.shortsShelf != null || isSegmentSection())))
                 && (!video.isChannel() || video.isPlaylistAsChannel())
-                && !isSearchQueryTile(video);
+                && !isSearchQueryTile(video)
+                // MEETUBE(issue #482): Settings > Advanced > Music videos off: none on Home
+                && !(video.isMusic && isHomeChip(mCurrentSectionId) && com.newtube.mobile.PhoneOnlyPrefs.hidesMusic(this));
     }
 
     /**

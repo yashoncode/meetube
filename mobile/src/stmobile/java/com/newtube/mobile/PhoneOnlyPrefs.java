@@ -131,6 +131,17 @@ public final class PhoneOnlyPrefs implements AppPrefs.ProfileChangeListener {
     private static final String HIDE_HISTORY_SHORTS = "hide_history_shorts";
 
     /** Settings > History and privacy > Hide Shorts: the Shorts you watched stay out of History. Off by default. */
+    /** MEETUBE(issue #482): no music videos on Home or in search, and no Music chip. */
+    public static boolean hidesMusic(Context context) {
+        return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean("hide_music", false);
+    }
+
+    public static void setHidesMusic(Context context, boolean hide) {
+        context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putBoolean("hide_music", hide).apply();
+    }
+
     public static boolean hidesHistoryShorts(Context context) {
         return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .getBoolean(HIDE_HISTORY_SHORTS, false);

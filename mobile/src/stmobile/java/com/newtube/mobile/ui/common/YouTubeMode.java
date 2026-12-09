@@ -34,6 +34,23 @@ public final class YouTubeMode {
                 .edit().putBoolean("on", on).apply();
     }
 
+    /** MEETUBE(issue #477): Customization > Video / Shorts corners, in dp; -1 keeps the theme's own. */
+    public static int corner(Context context, boolean shorts) {
+        return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getInt(shorts ? "short_corner" : "video_corner", -1);
+    }
+
+    public static void setCorner(Context context, boolean shorts, int dp) {
+        context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putInt(shorts ? "short_corner" : "video_corner", dp).apply();
+    }
+
+    /** The picked corner in pixels, or {@code fallback} (the layout's own) when none is picked. */
+    public static float cornerPx(Context context, boolean shorts, float fallback) {
+        int dp = corner(context, shorts);
+        return dp < 0 ? fallback : dp * context.getResources().getDisplayMetrics().density;
+    }
+
     static void applyTo(Context context, Resources.Theme theme) {
         if (isOn(context)) {
             theme.applyStyle(R.style.ThemeOverlay_MeeTube_YouTubeMode, true);

@@ -248,6 +248,9 @@
     <string name="mobile_comments_delete_message">It will be removed for everyone.</string>
     <string name="mobile_comments_delete_cancel">Cancel</string>
     <string name="mobile_comments_deleted">Comment deleted</string>
+    <string name="mobile_comments_edit">Edit</string>
+    <string name="mobile_comments_edited">Comment edited</string>
+    <string name="mobile_comments_edit_failed">Couldn\'t edit the comment</string>
     <string name="mobile_comments_delete_failed">Couldn\'t delete the comment</string>
     <plurals name="mobile_comments_replies">
         <item quantity="one">%1$d reply</item>
@@ -375,7 +378,7 @@
     <string name="mobile_signin_step1_title">Tap \u201cContinue with Google\u201d</string>
     <string name="mobile_signin_step1_caption">Google\'s sign-in page opens right here.</string>
     <string name="mobile_signin_step2_title">Choose your account and allow access</string>
-    <string name="mobile_signin_step2_caption">The page may mention a TV or another device \u2014 that\'s normal: MeeTube signs in the same way a TV does, so your password never touches the app.</string>
+    <string name="mobile_signin_step2_caption">The page may mention a TV, that\'s normal. This one sign-in also covers live chat, posts and comments.</string>
     <string name="mobile_signin_step3_title">Come back to MeeTube</string>
     <string name="mobile_signin_step3_caption">Sign-in finishes by itself \u2014 nothing else to do.</string>
     <string name="mobile_signin_code_label">Google will show this code \u2014 check it matches:</string>

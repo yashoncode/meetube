@@ -151,6 +151,13 @@ public class RelatedVideoAdapter extends ListAdapter<Video, RelatedVideoAdapter.
             super(itemView);
 
             mThumbnail = itemView.findViewById(R.id.related_thumbnail);
+            // MEETUBE(issue #477): Customization's Video corners, when picked (the card clips the glass).
+            if (itemView.findViewById(R.id.related_thumbnail_glass).getParent()
+                    instanceof com.google.android.material.card.MaterialCardView) {
+                com.google.android.material.card.MaterialCardView card = (com.google.android.material.card.MaterialCardView)
+                        itemView.findViewById(R.id.related_thumbnail_glass).getParent();
+                card.setRadius(com.newtube.mobile.ui.common.YouTubeMode.cornerPx(itemView.getContext(), false, card.getRadius()));
+            }
             mBadge = itemView.findViewById(R.id.related_badge);
             // MEETUBE(up next scroll): the duration pill keeps its plain dark chip (bg_video_badge), no frost.
             // A frosted pill is a blur layer, and under the playing video HWUI re-rendered every visible one

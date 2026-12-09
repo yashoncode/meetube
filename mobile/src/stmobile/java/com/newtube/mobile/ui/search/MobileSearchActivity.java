@@ -808,6 +808,9 @@ public class MobileSearchActivity extends MobileActivity
             if (ShortsFilter.off(this) && ShortsFilter.isShort(video)) {
                 continue; // MEETUBE(shorts off)
             }
+            if (video.isMusic && com.newtube.mobile.PhoneOnlyPrefs.hidesMusic(this)) {
+                continue; // MEETUBE(issue #482): Music videos off
+            }
             if (video.isShorts && video.hasVideo()) {
                 video.markShorts();
                 if (mSearchShorts.putIfAbsent(video.videoId, video) == null) {

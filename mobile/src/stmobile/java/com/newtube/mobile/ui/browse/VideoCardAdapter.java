@@ -355,6 +355,13 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
                 @Nullable OnVideoLongClickListener longClickListener) {
             super(itemView);
             itemView.setClipToOutline(true); // the rounded background (the XML attribute is API 31+)
+            // MEETUBE(issue #477): Customization's Shorts corners, when picked.
+            if (com.newtube.mobile.ui.common.YouTubeMode.corner(itemView.getContext(), true) >= 0
+                    && itemView.getBackground() instanceof android.graphics.drawable.GradientDrawable) {
+                android.graphics.drawable.GradientDrawable block =
+                        (android.graphics.drawable.GradientDrawable) itemView.getBackground().mutate();
+                block.setCornerRadius(com.newtube.mobile.ui.common.YouTubeMode.cornerPx(itemView.getContext(), true, 0));
+            }
             mThumbnail = itemView.findViewById(R.id.shorts_tile_thumbnail);
             mViews = itemView.findViewById(R.id.shorts_tile_views);
             itemView.setOnClickListener(v -> {
@@ -484,6 +491,7 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
     public static class VideoViewHolder extends RecyclerView.ViewHolder {
         private final ImageView mThumbnail;
         private final View mThumbnailFrame;
+        private final float mCardRadius; // the layout's own corner, until one is picked in Customization (#477)
         private final TextView mBadge;
         @Nullable private final TextView mRank;
         @Nullable private final TextView mDownloadProgress;
@@ -510,6 +518,7 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
 
             mThumbnail = itemView.findViewById(R.id.video_thumbnail);
             mThumbnailFrame = itemView.findViewById(R.id.video_thumbnail_frame);
+            mCardRadius = ((com.google.android.material.card.MaterialCardView) mThumbnailFrame).getRadius();
             mBadge = itemView.findViewById(R.id.video_badge);
             mRank = itemView.findViewById(R.id.video_rank);
             mDownloadProgress = itemView.findViewById(R.id.video_download_progress);
@@ -775,6 +784,14 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             androidx.constraintlayout.widget.ConstraintLayout.LayoutParams lp =
                     (androidx.constraintlayout.widget.ConstraintLayout.LayoutParams) mThumbnailFrame.getLayoutParams();
             String ratio = video.belongsToShorts() ? "9:16" : "16:9";
+            // MEETUBE(issue #477): Customization's Video / Shorts corners. Both cards clip: the frame
+            // and the outer card (the click container) round it alike.
+            float radius = com.newtube.mobile.ui.common.YouTubeMode.cornerPx(itemView.getContext(),
+                    video.belongsToShorts(), mCardRadius);
+            ((com.google.android.material.card.MaterialCardView) mThumbnailFrame).setRadius(radius);
+            if (itemView instanceof com.google.android.material.card.MaterialCardView) {
+                ((com.google.android.material.card.MaterialCardView) itemView).setRadius(radius);
+            }
             // MEETUBE(mix stack): a Mix or playlist shows two cards behind it; the thumbnail drops below them.
             View back = itemView.findViewById(R.id.video_stack_back);
             boolean stack = back != null && !video.belongsToShorts() && (video.isMix() || video.isPlaylistCard());

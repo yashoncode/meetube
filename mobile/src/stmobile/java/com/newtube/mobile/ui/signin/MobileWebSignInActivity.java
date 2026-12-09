@@ -36,6 +36,11 @@ public class MobileWebSignInActivity extends MobileActivity {
             + "&continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26app%3Dm%26next%3D%252F";
     /** Intent extra: add an account next to the signed-in ones instead of starting over. */
     public static final String EXTRA_ADD = "add_account";
+    /**
+     * Intent extra, MEETUBE(one sign-in): a page to open once signed in on the web, in the same
+     * session (the TV sign-in's approval page); the page stays open, the TV screen closes it.
+     */
+    public static final String EXTRA_THEN_URL = "then_url";
     private static final int MAX_SLOTS = 10;
     private static final String TAG = "WebSignIn";
 
@@ -50,6 +55,9 @@ public class MobileWebSignInActivity extends MobileActivity {
     private boolean mFinishingSignIn;
     private volatile boolean mClosed;
     private int mAttempt;
+    @Nullable private String mThenUrl;
+    /** Signed in on the web already: only {@link #mThenUrl} is left to show. */
+    private boolean mWebDone;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -69,6 +77,8 @@ public class MobileWebSignInActivity extends MobileActivity {
                 else finish();
             }
         });
+        mThenUrl = getIntent().getStringExtra(EXTRA_THEN_URL);
+        mWebDone = mThenUrl != null && WebSignInState.isSignedIn(this);
         startSignIn();
     }
 
@@ -90,7 +100,7 @@ public class MobileWebSignInActivity extends MobileActivity {
         mCheckAgain = false;
         mFinishingSignIn = false;
         destroyWebView();
-        boolean add = isAdding();
+        boolean add = isAdding() || mWebDone; // keep the session the next page needs
         if (!add) WebSignInState.clear(this);
         showStatus(R.string.mobile_web_signin_loading, false);
         mWorker.execute(() -> {
@@ -137,7 +147,7 @@ public class MobileWebSignInActivity extends MobileActivity {
             // A WebView method: main thread only (the library is loaded by now, so it is cheap).
             CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
             mStatus.setVisibility(View.GONE);
-            web.loadUrl(isAdding() ? ADD_URL : SIGN_IN_URL);
+            web.loadUrl(mWebDone ? mThenUrl : isAdding() ? ADD_URL : SIGN_IN_URL);
         } catch (Exception e) {
             showFailure();
         }
@@ -145,7 +155,7 @@ public class MobileWebSignInActivity extends MobileActivity {
 
     private void checkSignIn(int attempt, String url) {
         String host = url != null ? Uri.parse(url).getHost() : null;
-        if (!active(attempt) || mFinishingSignIn || host == null
+        if (!active(attempt) || mFinishingSignIn || mWebDone || host == null
                 || !(host.equals("youtube.com") || host.endsWith(".youtube.com"))) return;
         if (mChecking) {
             mCheckAgain = true;
@@ -190,7 +200,14 @@ public class MobileWebSignInActivity extends MobileActivity {
                     if (active(attempt)) {
                         WebSignInState.signedIn(this, slot[0], found.name, found.photo);
                         setResult(RESULT_OK);
-                        finish();
+                        if (mThenUrl != null && mWeb != null) {
+                            mWebDone = true;
+                            mFinishingSignIn = false;
+                            mStatus.setVisibility(View.GONE);
+                            mWeb.loadUrl(mThenUrl);
+                        } else {
+                            finish();
+                        }
                     }
                 });
             } catch (Exception e) {

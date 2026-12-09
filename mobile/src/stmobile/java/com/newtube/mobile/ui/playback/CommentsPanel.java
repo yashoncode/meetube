@@ -268,6 +268,9 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
     /** The thread the open composer replies to; null = a new comment on the video. */
     @Nullable
     private CommentsAdapter.Entry mComposeParent;
+    /** MEETUBE(issue #483): the own comment the open composer edits, or null when it posts. */
+    @Nullable
+    private CommentsAdapter.Entry mComposeEdit;
     @Nullable
     private String mComposePrefill;
     /** Who the open composer writes as, and whether it is the DEBUG UI check (never sent). */
@@ -1954,6 +1957,12 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
     }
 
     private void compose(@Nullable CommentsAdapter.Entry parent, @Nullable String prefill) {
+        compose(parent, prefill, null);
+    }
+
+    /** {@code edit}: MEETUBE(issue #483), the person's own comment, its text to change. */
+    private void compose(@Nullable CommentsAdapter.Entry parent, @Nullable String prefill,
+                         @Nullable CommentsAdapter.Entry edit) {
         if (mReleased || mService == null || mVideoId == null || mComposer != null || mPostRequest != null
                 || !mLayout.isOpen() || parent != null && parent.item.getId() == null) {
             return;
@@ -1970,6 +1979,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         dismissSortMenu(false);
         dismissCommentMenu();
         mComposeParent = parent;
+        mComposeEdit = edit;
         mComposePrefill = prefill;
         mComposeAccountKey = mAccountKey;
         mComposeUiTest = mUiTest;
@@ -1988,7 +1998,8 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
 
     /** The open composer's target: one account, and the video or one thread answered with one mention. */
     private String draftKey() {
-        return mComposeAccountKey + "|" + (mComposeParent != null ? mComposeParent.item.getId() : "")
+        return mComposeAccountKey + "|" + (mComposeEdit != null ? "edit:" + mComposeEdit.item.getId() + "|" : "")
+                + (mComposeParent != null ? mComposeParent.item.getId() : "")
                 + "|" + (mComposePrefill != null ? mComposePrefill : "");
     }
 
@@ -2019,6 +2030,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
             return;
         }
         CommentsAdapter.Entry parent = mComposeParent;
+        CommentsAdapter.Entry edit = mComposeEdit;
         String prefill = mComposePrefill;
         String key = draftKey();
         String videoId = mVideoId;
@@ -2040,7 +2052,9 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         composer.setSending(true);
         // A post's comments are written to its "post:" key (YouTubeCommentsService routes it).
         String target = mReadOnly && mTop != null ? mTop.firstKey : videoId;
-        Observable<CommentItem> post = parent == null
+        Observable<CommentItem> post = edit != null
+                ? mService.updateCommentObserve(videoId, edit.item.getId(), text)
+                : parent == null
                 ? mService.createCommentObserve(target, text)
                 : mService.createReplyObserve(target, parent.item.getId(), text);
         mPostRequest = post.subscribe(
@@ -2052,7 +2066,11 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
                     composer.finish();
                     // Also when the composer was closed mid-post (fullscreen, a theme change).
                     mDrafts.remove(key);
-                    onPosted(parent, item, accountKey);
+                    if (edit != null) {
+                        onEdited(edit, item, text);
+                    } else {
+                        onPosted(parent, item, accountKey);
+                    }
                 },
                 error -> {
                     mPostRequest = null;
@@ -2061,7 +2079,11 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
                     }
                     composer.setSending(false);
                     composer.dismiss(); // the text stays as the draft (onClosed)
-                    onPostFailed(error, parent, prefill, generation);
+                    if (edit != null) {
+                        onEditFailed(error, edit, prefill, generation);
+                    } else {
+                        onPostFailed(error, parent, prefill, generation);
+                    }
                 });
     }
 
@@ -2186,6 +2208,86 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         });
     }
 
+    private void onEditFailed(Throwable error, CommentsAdapter.Entry edit, @Nullable String prefill, int generation) {
+        String reason = youTubeReason(error);
+        CharSequence text = LoadFailure.classify(mActivity, error) == LoadFailure.NO_CONNECTION
+                ? mActivity.getString(R.string.mobile_empty_no_connection)
+                : reason != null ? mActivity.getString(R.string.mobile_comments_edit_failed) + ": " + reason
+                : mActivity.getString(R.string.mobile_comments_edit_failed);
+        MobileSnackbar.show(mActivity, text, mActivity.getString(R.string.mobile_comments_try_again), () -> {
+            if (generation == mGeneration) {
+                compose(null, prefill, edit); // the draft is still there
+            }
+        });
+    }
+
+    /**
+     * MEETUBE(issue #483): every entry showing the edited comment reads its new text. YouTube's
+     * answer gives the text with its links and "(edited)"; the rest (replies, likes) stays as it
+     * was, since the answer's comment carries no replies.
+     */
+    private void onEdited(CommentsAdapter.Entry edited, CommentItem answer, String text) {
+        String id = edited.item.getId();
+        if (id == null) {
+            return;
+        }
+        List<List<CommentsAdapter.Entry>> lists = new ArrayList<>();
+        lists.add(mPostedTop);
+        lists.addAll(mPostedReplies.values());
+        for (Feed feed : new Feed[] {mTop, mNewest, mTimed, mThread}) {
+            if (feed != null) {
+                lists.add(feed.entries);
+            }
+        }
+        java.util.Set<CommentsAdapter.Entry> entries = new java.util.HashSet<>();
+        entries.add(edited);
+        if (mThreadParent != null) {
+            entries.add(mThreadParent);
+        }
+        for (List<CommentsAdapter.Entry> list : lists) {
+            entries.addAll(list);
+        }
+        for (CommentsAdapter.Entry entry : entries) {
+            if (id.equals(entry.item.getId())) {
+                entry.edited(new EditedComment(entry.item, answer, text));
+            }
+        }
+        mListAdapter.notifyComment(id);
+        mRepliesAdapter.notifyComment(id);
+        MobileSnackbar.show(mActivity, R.string.mobile_comments_edited);
+    }
+
+    /** A comment as it read before, with the edited text (YouTube's version of it when it sent one). */
+    private static final class EditedComment implements CommentItem {
+        private final CommentItem mBefore;
+        @Nullable private final CommentItem mAnswer;
+        private final String mText;
+
+        EditedComment(CommentItem before, CommentItem answer, String text) {
+            mBefore = before instanceof EditedComment ? ((EditedComment) before).mBefore : before;
+            mAnswer = answer.getMessage() != null ? answer : null;
+            mText = text;
+        }
+
+        @Nullable @Override public String getId() { return mBefore.getId(); }
+        @Nullable @Override public String getMessage() { return mAnswer != null ? mAnswer.getMessage() : mText; }
+        @Nullable @Override public List<Span> getMessageSpans() { return mAnswer != null ? mAnswer.getMessageSpans() : null; }
+        @Nullable @Override public String getAuthorName() { return mBefore.getAuthorName(); }
+        @Nullable @Override public String getAuthorPhoto() { return mBefore.getAuthorPhoto(); }
+        @Nullable @Override public String getPublishedDate() {
+            String date = mAnswer != null ? mAnswer.getPublishedDate() : null;
+            return date != null ? date : mBefore.getPublishedDate();
+        }
+        @Nullable @Override public String getNestedCommentsKey() { return mBefore.getNestedCommentsKey(); }
+        @Override public boolean isLiked() { return mBefore.isLiked(); }
+        @Nullable @Override public String getLikeCount() { return mBefore.getLikeCount(); }
+        @Nullable @Override public String getReplyCount() { return mBefore.getReplyCount(); }
+        @Override public boolean isEmpty() { return mBefore.isEmpty(); }
+        @Nullable @Override public String getPinnedLabel() { return mBefore.getPinnedLabel(); }
+        @Nullable @Override public String getImageUrl() { return mBefore.getImageUrl(); }
+        @Override public float getImageAspectRatio() { return mBefore.getImageAspectRatio(); }
+    }
+
     /** YouTube's own words for a refusal ("ErrorResponse: …"), never an exception's. */
     @Nullable
     private static String youTubeReason(Throwable error) {
@@ -2239,7 +2341,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         return removed;
     }
 
-    /** The ⋮ of the person's own comment: Delete, growing from under the button. */
+    /** The ⋮ of the person's own comment: Edit and Delete, growing from under the button. */
     @Override
     public void onMoreClicked(CommentsAdapter.Entry entry, View anchor) {
         if (mCommentMenu != null || mReleased || mPageTransition || !isOwnComment(entry)) {
@@ -2251,6 +2353,13 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         content.findViewById(R.id.comment_menu_delete).setOnClickListener(v -> {
             dismissCommentMenu();
             onDeleteClicked(entry);
+        });
+        // MEETUBE(issue #483): a video's comments only; a post's are written through the web sign-in.
+        View editRow = content.findViewById(R.id.comment_menu_edit);
+        editRow.setVisibility(mReadOnly || entry.item.getId() == null ? View.GONE : View.VISIBLE);
+        editRow.setOnClickListener(v -> {
+            dismissCommentMenu();
+            compose(null, entry.item.getMessage(), entry);
         });
         content.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         frostMenu(content);

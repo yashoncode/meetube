@@ -104,9 +104,11 @@ public class MobileSignInActivity extends MobileActivity implements SignInView {
         mBackButton.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         mCodeCard.setOnClickListener(v -> copyCodeToClipboard());
         mWaitingCodeView.setOnClickListener(v -> copyCodeToClipboard());
+        // MEETUBE(one sign-in): the button signs in on the web and approves this code in the same
+        // page; the yt.be link stays the TV-only route, in a browser tab.
         mUrlView.setOnClickListener(v -> openSignInUrl());
-        mOpenButton.setOnClickListener(v -> openSignInUrl());
-        mReopenButton.setOnClickListener(v -> openSignInUrl());
+        mOpenButton.setOnClickListener(v -> openInApp());
+        mReopenButton.setOnClickListener(v -> openInApp());
         mRetryButton.setOnClickListener(v -> restartSignIn());
 
         mSignInPresenter = YTSignInPresenter.instance(this);
@@ -304,6 +306,24 @@ public class MobileSignInActivity extends MobileActivity implements SignInView {
         if (clipboard != null) {
             clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.mobile_signin_title), mUserCode));
             MessageHelpers.showMessage(this, R.string.mobile_signin_code_copied);
+        }
+    }
+
+    /**
+     * MEETUBE(one sign-in): Google's sign-in in MeeTube's own page ({@link MobileWebSignInActivity}),
+     * which then opens this code's approval page signed in. One Google sign-in gives both the TV
+     * sign-in (videos, history, subscriptions) and the web one (live chat, posts, comments). The
+     * poll's success relaunches this screen CLEAR_TOP, which closes that page.
+     */
+    private void openInApp() {
+        String url = !TextUtils.isEmpty(mFullSignInUrl) ? mFullSignInUrl : mSignInUrl;
+        if (TextUtils.isEmpty(url)) {
+            return;
+        }
+        startActivity(new Intent(this, MobileWebSignInActivity.class)
+                .putExtra(MobileWebSignInActivity.EXTRA_THEN_URL, url));
+        if (mState == State.READY) {
+            applyState(State.WAITING);
         }
     }
 

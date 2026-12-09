@@ -231,6 +231,8 @@ final class AppPages {
                 .bind(() -> com.newtube.mobile.ui.common.AccentCard.style(context),
                         style -> com.newtube.mobile.ui.common.AccentCard.setStyle(context, style)));
 
+        rows.add(cornersRow(context));
+
         rows.add(widgetGlass(context));
 
         // MEETUBE(launch): the animation played as the app opens.
@@ -438,6 +440,55 @@ final class AppPages {
                     lensRefractionShown.accept(NavStyle.lensRefraction(context));
                     lensFrostShown.accept(NavStyle.lensFrost(context));
                 });
+            }
+            return root;
+        });
+    }
+
+    /** MEETUBE(issue #477): how round video cards and Shorts are, each its own slider. */
+    private static SettingsRow cornersRow(Context context) {
+        String title = context.getString(R.string.mobile_settings_corners);
+        return SettingsRow.custom(title, (parent, page) -> {
+            Context ui = parent.getContext();
+            android.widget.LinearLayout root = Tiles.column(ui);
+            android.widget.TextView summary = Tiles.heading(root, title);
+            summary.setText(R.string.mobile_settings_corners_summary);
+            summary.setVisibility(android.view.View.VISIBLE);
+            // Before one is picked, the slider shows the theme's card corner (20 dp, 0 in OG Mode).
+            android.util.TypedValue themed = new android.util.TypedValue();
+            ui.getTheme().resolveAttribute(R.attr.meetubeCardCorner, themed, true);
+            int themeDp = Math.round(themed.getDimension(ui.getResources().getDisplayMetrics())
+                    / ui.getResources().getDisplayMetrics().density);
+            // A video card and a Short side by side, their corners following the sliders.
+            float dp = ui.getResources().getDisplayMetrics().density;
+            android.widget.LinearLayout preview = new android.widget.LinearLayout(ui);
+            preview.setGravity(android.view.Gravity.CENTER);
+            com.google.android.material.card.MaterialCardView[] cards = new com.google.android.material.card.MaterialCardView[2];
+            for (int i = 0; i < 2; i++) {
+                com.google.android.material.card.MaterialCardView card = new com.google.android.material.card.MaterialCardView(ui);
+                card.setCardBackgroundColor(ContextCompat.getColor(ui, R.color.mobile_color_placeholder));
+                card.setCardElevation(0);
+                card.setStrokeWidth(0);
+                android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                        Math.round((i == 0 ? 171 : 68) * dp), Math.round((i == 0 ? 96 : 120) * dp));
+                if (i > 0) lp.setMarginStart(Math.round(16 * dp));
+                preview.addView(card, lp);
+                cards[i] = card;
+            }
+            android.widget.LinearLayout.LayoutParams previewParams = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            previewParams.topMargin = Math.round(12 * dp);
+            root.addView(preview, previewParams);
+            for (boolean shorts : new boolean[] {false, true}) {
+                com.google.android.material.card.MaterialCardView card = cards[shorts ? 1 : 0];
+                int picked = com.newtube.mobile.ui.common.YouTubeMode.corner(context, shorts);
+                card.setRadius((picked < 0 ? themeDp : picked) * dp);
+                navSlider(root, context.getString(shorts ? R.string.mobile_settings_short_corners
+                                : R.string.mobile_settings_video_corners), 0, 32, picked < 0 ? themeDp : picked, "%d dp",
+                        value -> {
+                            com.newtube.mobile.ui.common.YouTubeMode.setCorner(context, shorts, value);
+                            card.setRadius(value * dp);
+                        });
             }
             return root;
         });
