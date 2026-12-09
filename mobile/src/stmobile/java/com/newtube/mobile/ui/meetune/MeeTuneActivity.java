@@ -32,7 +32,6 @@ import com.newtube.mobile.ui.common.Haptics;
 import com.newtube.mobile.ui.common.MobileActivity;
 import com.newtube.mobile.ui.playback.MiniPlayerBridge;
 import com.newtube.mobile.ui.playback.MobileMiniPlayerController;
-import com.newtube.mobile.ui.signin.MobileWebSignInActivity;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -108,13 +107,6 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     private MobileMiniPlayerController mMiniPlayer;
     private MeeTuneMiniPill mPill;
 
-    private final ActivityResultLauncher<Intent> mSignIn = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == RESULT_OK) MeeTune.setNoAccount(this, false); // signed in: speaks as it
-                showAvatar();
-                for (Page page : mTabs) page.rows = null;
-                show(current(), true);
-            });
 
     @Override
     protected void onCreate(@Nullable Bundle state) {
@@ -1556,27 +1548,43 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
                 MeeTune.signedIn(this) ? com.newtube.mobile.ui.signin.WebSignInState.accountPhoto(this) : null);
     }
 
-    /** The avatar's popup: the web accounts (a tap switches), Add account (or Sign in), then Settings. */
+    /**
+     * The avatar's popup: MeeTube's accounts, the same list as its Accounts sheet (a tap switches
+     * MeeTube and MeeTune together, OneAccount), Add account (or Sign in), then Settings.
+     */
     private void showAccountMenu() {
         android.widget.LinearLayout content = new android.widget.LinearLayout(this);
         android.widget.PopupWindow popup = glassPopup(content, 280);
         int pad = MeeTuneAdapter.dp(this, 6);
         // A tap on the ticked account takes the tick off: MeeTune then runs without an account.
         int selected = MeeTune.signedIn(this) ? com.newtube.mobile.ui.signin.WebSignInState.selectedSlot(this) : -1;
-        for (com.newtube.mobile.ui.signin.WebSignInState.Account account
-                : com.newtube.mobile.ui.signin.WebSignInState.accounts(this)) {
+        for (com.liskovsoft.mediaserviceinterfaces.oauth.Account account : com.newtube.mobile.ui.signin.OneAccount.accounts()) {
+            com.newtube.mobile.ui.signin.WebSignInState.Account web =
+                    com.newtube.mobile.ui.signin.OneAccount.webFor(this, account);
             View row = getLayoutInflater().inflate(R.layout.item_mobile_account_row, content, false);
-            ((TextView) row.findViewById(R.id.mobile_account_row_name)).setText(account.name);
-            row.findViewById(R.id.mobile_account_row_email).setVisibility(View.GONE);
-            row.findViewById(R.id.mobile_account_row_check)
-                    .setVisibility(account.slot == selected ? View.VISIBLE : View.INVISIBLE);
+            ((TextView) row.findViewById(R.id.mobile_account_row_name)).setText(
+                    account.getName() != null ? account.getName() : account.getEmail());
+            TextView again = row.findViewById(R.id.mobile_account_row_email);
+            again.setText(R.string.mobile_accounts_sign_in_again); // signed in before one sign-in
+            again.setTextColor(com.google.android.material.color.MaterialColors.getColor(
+                    again, androidx.appcompat.R.attr.colorPrimary));
+            again.setVisibility(web == null ? View.VISIBLE : View.GONE);
+            boolean ticked = account.isSelected() && web != null && web.slot == selected;
+            row.findViewById(R.id.mobile_account_row_check).setVisibility(ticked ? View.VISIBLE : View.INVISIBLE);
             com.newtube.mobile.ui.signin.WebSignInSheet.loadAvatar(this,
-                    row.findViewById(R.id.mobile_account_row_avatar), account.photo);
+                    row.findViewById(R.id.mobile_account_row_avatar), account.getAvatarImageUrl());
             row.setOnClickListener(v -> {
                 popup.dismiss();
-                boolean off = account.slot == selected;
-                MeeTune.setNoAccount(this, off);
-                if (!off) com.newtube.mobile.ui.signin.WebSignInState.select(this, account.slot);
+                if (web == null) { // signed in before one sign-in: sign in first
+                    com.newtube.mobile.ui.signin.OneAccount.signInFirst(this, account);
+                    return;
+                }
+                MeeTune.setNoAccount(this, ticked);
+                if (!ticked) {
+                    com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter
+                            .instance(this).selectAccount(account);
+                    com.newtube.mobile.ui.signin.OneAccount.follow(this, account);
+                }
                 showAvatar();
                 for (Page page : mTabs) page.rows = null; // the music is the new account's
                 show(current(), true);
@@ -1587,8 +1595,8 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         accountMenuRow(content, R.drawable.ic_mobile_add,
                 getString(signedIn ? R.string.meetune_add_account : R.string.meetune_sign_in), () -> {
                     popup.dismiss();
-                    mSignIn.launch(signedIn ? com.newtube.mobile.ui.signin.WebSignInSheet.addAccountIntent(this)
-                            : new Intent(this, MobileWebSignInActivity.class));
+                    MeeTune.setNoAccount(this, false); // the account added speaks; onResume reloads
+                    com.liskovsoft.smartyoutubetv2.common.app.presenters.YTSignInPresenter.instance(this).start();
                 });
         View line = new View(this);
         line.setBackgroundColor(getColor(R.color.mobile_color_on_surface_secondary));

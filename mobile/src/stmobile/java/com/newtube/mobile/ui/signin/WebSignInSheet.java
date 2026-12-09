@@ -49,6 +49,14 @@ public final class WebSignInSheet {
                 .show());
     }
 
+    /** MEETUBE(one sign-in): the web sign-in ends with the last account, no question asked. */
+    public static void signOutQuietly(Activity activity) {
+        Completable.fromAction(() -> {
+            WebSignInState.clearCookies();
+            WebSignInState.clear(activity);
+        }).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).subscribe(() -> { }, error -> { });
+    }
+
     /**
      * The web account picker, the one place web accounts are chosen (live chat, Accounts,
      * Settings): a frosted sheet of avatar rows (tap = the account that speaks), then Add and Sign
@@ -60,44 +68,8 @@ public final class WebSignInSheet {
 
     /** The same picker with a line under the title saying what the account is used for (0 = none). */
     public static void pickAccount(Activity activity, Runnable onChanged, Runnable add, int note) {
-        if (activity.isFinishing() || activity.isDestroyed()) return;
-        BottomSheetDialog sheet = Haptics.watch(new BottomSheetDialog(activity));
-        View content = LayoutInflater.from(sheet.getContext()).inflate(R.layout.sheet_mobile_web_accounts, null);
-        ((TextView) content.findViewById(R.id.web_accounts_title)).setText(R.string.mobile_web_signin_choose);
-        if (note != 0) {
-            TextView noteView = content.findViewById(R.id.web_accounts_note);
-            noteView.setText(note);
-            noteView.setVisibility(View.VISIBLE);
-        }
-        LinearLayout list = content.findViewById(R.id.web_accounts_list);
-        LinearLayout actions = content.findViewById(R.id.web_accounts_actions);
-        int selected = WebSignInState.selectedSlot(activity);
-        for (WebSignInState.Account account : WebSignInState.accounts(activity)) {
-            View row = LayoutInflater.from(sheet.getContext()).inflate(R.layout.item_mobile_account_row, list, false);
-            ((TextView) row.findViewById(R.id.mobile_account_row_name)).setText(account.name);
-            row.findViewById(R.id.mobile_account_row_email).setVisibility(View.GONE);
-            row.findViewById(R.id.mobile_account_row_check)
-                    .setVisibility(account.slot == selected ? View.VISIBLE : View.INVISIBLE);
-            ImageView avatar = row.findViewById(R.id.mobile_account_row_avatar);
-            loadAvatar(activity, avatar, account.photo);
-            if (account.photo == null) fetchAvatar(activity, avatar, account);
-            row.setOnClickListener(v -> {
-                sheet.dismiss();
-                WebSignInState.select(activity, account.slot);
-                onChanged.run();
-            });
-            list.addView(row);
-        }
-        addAction(sheet, actions, R.drawable.ic_mobile_add, R.string.mobile_web_signin_add, () -> {
-            sheet.dismiss();
-            add.run();
-        });
-        addAction(sheet, actions, R.drawable.ic_mobile_logout, R.string.mobile_accounts_sign_out, () -> {
-            sheet.dismiss();
-            manage(activity, onChanged);
-        });
-        sheet.setContentView(content);
-        sheet.show();
+        // MEETUBE(one sign-in): the one account list, the You page's, wherever an account is picked.
+        com.newtube.mobile.ui.browse.AccountsSheet.show(activity, onChanged);
     }
 
     /** The avatar, round; the person glyph (tinted like the sheet's icons) until there is one. */
@@ -109,31 +81,6 @@ public final class WebSignInSheet {
             view.setImageResource(R.drawable.ic_mobile_account);
             view.setColorFilter(ContextCompat.getColor(activity, R.color.mobile_color_on_surface));
         }
-    }
-
-    /** Accounts saved before avatars were: look the photo up once, then it is kept. */
-    private static void fetchAvatar(Activity activity, ImageView view, WebSignInState.Account account) {
-        Context app = activity.getApplicationContext();
-        Single.fromCallable(() -> {
-                    WebSession.WebAccount web = WebSession.account(account.slot);
-                    String photo = web != null && account.name.equals(web.name) && web.photo != null ? web.photo : "";
-                    if (!photo.isEmpty()) WebSignInState.save(app, account.slot, account.name, photo);
-                    return photo;
-                })
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(photo -> {
-                    if (!photo.isEmpty() && !activity.isDestroyed()) loadAvatar(activity, view, photo);
-                }, error -> { });
-    }
-
-    private static void addAction(BottomSheetDialog sheet, LinearLayout parent, int icon, int label, Runnable onClick) {
-        View row = LayoutInflater.from(sheet.getContext()).inflate(R.layout.item_mobile_you_row, parent, false);
-        ((ImageView) row.findViewById(R.id.mobile_you_row_icon)).setImageResource(icon);
-        row.findViewById(R.id.mobile_you_row_glass).setWillNotDraw(true); // the You page's bubble, not the sheet's
-        ((TextView) row.findViewById(R.id.mobile_you_row_label)).setText(label);
-        row.setOnClickListener(v -> onClick.run());
-        parent.addView(row);
     }
 
     /** Intent for the add-account page (keeps the accounts already signed in). */

@@ -144,6 +144,10 @@ public class MobileSignInActivity extends MobileActivity implements SignInView {
         if (mState == State.SUCCESS) {
             scheduleFinish();
         }
+        // Back from the auto-opened Google page: the code and Continue with Google are the fallback.
+        if (mState == State.LOADING && mUserCode != null) {
+            applyState(State.WAITING);
+        }
     }
 
     @Override
@@ -210,8 +214,14 @@ public class MobileSignInActivity extends MobileActivity implements SignInView {
             mWaitingCodeView.setText(userCode);
             mUrlView.setText(signInUrl);
 
-            // Never auto-open the browser: this screen's job is to explain what's about to
-            // happen first (user feedback); "Continue with Google" launches the approval page.
+            // MEETUBE(one sign-in): straight to Google's page, once, the spinner kept until then so the
+            // code never flashes; this screen stays under it as the fallback (shown in onResume).
+            if (!mAutoOpened) {
+                mAutoOpened = true;
+                openInApp();
+                overridePendingTransition(0, 0);
+                return;
+            }
             applyState(State.READY);
         });
     }
@@ -225,6 +235,7 @@ public class MobileSignInActivity extends MobileActivity implements SignInView {
 
             MobileSignInKeepaliveService.stop(this);
             applyState(State.SUCCESS);
+            OneAccount.follow(this); // the web sign-in speaks as the account just added
 
             // Pop the Custom Tab sitting above us in this task and bring the checkmark forward.
             // In the YouTube-app interception path this start is silently blocked (other task is
@@ -315,13 +326,17 @@ public class MobileSignInActivity extends MobileActivity implements SignInView {
      * sign-in (videos, history, subscriptions) and the web one (live chat, posts, comments). The
      * poll's success relaunches this screen CLEAR_TOP, which closes that page.
      */
+    private boolean mAutoOpened;
+
     private void openInApp() {
         String url = !TextUtils.isEmpty(mFullSignInUrl) ? mFullSignInUrl : mSignInUrl;
         if (TextUtils.isEmpty(url)) {
             return;
         }
         startActivity(new Intent(this, MobileWebSignInActivity.class)
-                .putExtra(MobileWebSignInActivity.EXTRA_THEN_URL, url));
+                .putExtra(MobileWebSignInActivity.EXTRA_THEN_URL, url)
+                .putExtra(MobileWebSignInActivity.EXTRA_ADD, !OneAccount.sWebJustSignedIn));
+        OneAccount.sWebJustSignedIn = false;
         if (mState == State.READY) {
             applyState(State.WAITING);
         }

@@ -3124,6 +3124,7 @@ public class MobileBrowseActivity extends MobileActivity
     private static final long UPDATE_CHECK_DELAY_MS = 3_000;
     private final Runnable mAnnounceUpdateInstalled = this::announceUpdateInstalled;
     private final Runnable mPromptUpdate = this::maybePromptUpdate;
+    private final Runnable mAskSignInAgain = () -> com.newtube.mobile.ui.signin.OneAccount.askToSignInAgainOnce(this);
     /** The You list's update row while it is built, so progress updates it in place. */
     @Nullable private View mYouUpdateRow;
 
@@ -4791,6 +4792,8 @@ public class MobileBrowseActivity extends MobileActivity
         // Home has painted.
         mBottomNav.removeCallbacks(mPromptUpdate);
         mBottomNav.postDelayed(mPromptUpdate, UPDATED_NOTICE_DELAY_MS);
+        mBottomNav.removeCallbacks(mAskSignInAgain);
+        mBottomNav.postDelayed(mAskSignInAgain, 2_500);
 
         if (mPresenter != null) {
             mPresenter.onViewResumed();

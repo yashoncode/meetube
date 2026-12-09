@@ -398,9 +398,13 @@
     <string name="mobile_accounts_title">Accounts</string>
     <string name="mobile_accounts_signed_out">Use without account</string>
     <string name="mobile_accounts_sign_out">Sign out</string>
-    <string name="mobile_accounts_tab_main">Main accounts</string>
-    <string name="mobile_accounts_tab_web">Web accounts</string>
     <string name="mobile_accounts_add">Add account</string>
+    <string name="mobile_accounts_sign_in_again">Sign in again to use it everywhere</string>
+    <string name="mobile_accounts_sign_in_first">Sign in to %1$s first</string>
+    <string name="mobile_accounts_sign_in_again_title">Sign in again</string>
+    <string name="mobile_accounts_sign_in_again_why">For a better experience, MeeTube now has one sign-in instead of two. Sign in again once, and comments, live chat and MeeTune use your account too.</string>
+    <string name="mobile_accounts_sign_in_again_button">Sign in</string>
+    <string name="mobile_accounts_close_in">Close (%1$d)</string>
     <string name="mobile_accounts_sign_out_title">Sign out?</string>
     <string name="mobile_accounts_sign_out_confirm">%1$s will be removed from this device. You can sign in again anytime.</string>
 

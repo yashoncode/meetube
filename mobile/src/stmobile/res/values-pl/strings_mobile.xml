@@ -286,8 +286,6 @@
     <string name="mobile_accounts_title">Konta</string>
     <string name="mobile_accounts_signed_out">Używaj bez konta</string>
     <string name="mobile_accounts_sign_out">Wyloguj się</string>
-    <string name="mobile_accounts_tab_main">Konta główne</string>
-    <string name="mobile_accounts_tab_web">Konta internetowe</string>
     <string name="mobile_accounts_add">Dodaj konto</string>
     <string name="mobile_accounts_sign_out_title">Wylogować się?</string>
     <string name="mobile_accounts_sign_out_confirm">Konto %1$s zostanie usunięte z tego urządzenia. Możesz zalogować się ponownie w dowolnej chwili.</string>

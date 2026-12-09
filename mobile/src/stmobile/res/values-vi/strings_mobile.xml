@@ -343,8 +343,6 @@
     <string name="mobile_accounts_title">Tài khoản</string>
     <string name="mobile_accounts_signed_out">Dùng không cần tài khoản</string>
     <string name="mobile_accounts_sign_out">Đăng xuất</string>
-    <string name="mobile_accounts_tab_main">Tài khoản chính</string>
-    <string name="mobile_accounts_tab_web">Tài khoản web</string>
     <string name="mobile_accounts_add">Thêm tài khoản</string>
     <string name="mobile_accounts_sign_out_title">Đăng xuất?</string>
     <string name="mobile_accounts_sign_out_confirm">%1$s sẽ bị gỡ khỏi thiết bị này. Bạn có thể đăng nhập lại bất cứ lúc nào.</string>

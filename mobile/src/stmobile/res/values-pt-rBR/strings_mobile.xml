@@ -285,8 +285,6 @@
     <string name="mobile_accounts_title">Contas</string>
     <string name="mobile_accounts_signed_out">Usar sem conta</string>
     <string name="mobile_accounts_sign_out">Sair</string>
-    <string name="mobile_accounts_tab_main">Contas principais</string>
-    <string name="mobile_accounts_tab_web">Contas web</string>
     <string name="mobile_accounts_add">Adicionar conta</string>
     <string name="mobile_accounts_sign_out_title">Sair?</string>
     <string name="mobile_accounts_sign_out_confirm">%1$s será removida deste aparelho. Você pode entrar de novo quando quiser.</string>

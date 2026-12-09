@@ -56,7 +56,7 @@ public class MobileWebSignInActivity extends MobileActivity {
     private volatile boolean mClosed;
     private int mAttempt;
     @Nullable private String mThenUrl;
-    /** Signed in on the web already: only {@link #mThenUrl} is left to show. */
+    /** Signed in on the web: only {@link #mThenUrl} is left to show. */
     private boolean mWebDone;
 
     @Override
@@ -78,7 +78,9 @@ public class MobileWebSignInActivity extends MobileActivity {
             }
         });
         mThenUrl = getIntent().getStringExtra(EXTRA_THEN_URL);
-        mWebDone = mThenUrl != null && WebSignInState.isSignedIn(this);
+        // Signed in on the web a moment ago (OneAccount): straight to the approval page.
+        mWebDone = mThenUrl != null && !getIntent().getBooleanExtra(EXTRA_ADD, false)
+                && WebSignInState.isSignedIn(this);
         startSignIn();
     }
 
@@ -206,6 +208,9 @@ public class MobileWebSignInActivity extends MobileActivity {
                             mStatus.setVisibility(View.GONE);
                             mWeb.loadUrl(mThenUrl);
                         } else {
+                            // MEETUBE(one sign-in): signed in on the web from live chat, comments or
+                            // MeeTune: the same account is signed in for videos too, when it isn't yet.
+                            OneAccount.finishEverywhere(this, found.name);
                             finish();
                         }
                     }
@@ -213,7 +218,19 @@ public class MobileWebSignInActivity extends MobileActivity {
             } catch (Exception e) {
                 // WebSession messages carry no credentials.
                 android.util.Log.w(TAG, "sign-in failed: " + e);
-                runOnUiThread(() -> { if (active(attempt)) showFailure(); });
+                runOnUiThread(() -> {
+                    if (!active(attempt)) return;
+                    if (mThenUrl != null && mWeb != null) {
+                        // MEETUBE(one sign-in): where YouTube refuses the web account (#399, some
+                        // countries), the sign-in for videos still goes through, in the same session.
+                        mWebDone = true;
+                        mFinishingSignIn = false;
+                        mStatus.setVisibility(View.GONE);
+                        mWeb.loadUrl(mThenUrl);
+                    } else {
+                        showFailure();
+                    }
+                });
             }
         });
     }
