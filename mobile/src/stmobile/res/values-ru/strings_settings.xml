@@ -743,6 +743,9 @@
     <string name="mobile_settings_format_info_summary">Показывает кодек (H.264, VP9, AV1) и битрейт каждого качества в меню «Качество» плеера</string>
     <string name="mobile_settings_seek_keep_playing">Не останавливать при перемотке</string>
     <string name="mobile_settings_seek_keep_playing_summary">Видео не ставится на паузу, пока вы тянете полосу прокрутки, и переходит на новое место, когда вы её отпускаете</string>
+    <string name="mobile_settings_seek_preview_quality">Качество превью при перемотке</string>
+    <string name="mobile_settings_seek_preview_quality_default">По умолчанию</string>
+    <string name="mobile_settings_seek_preview_quality_same">Как у видео</string>
     <string name="mobile_settings_background_play">Фоновое воспроизведение</string>
     <string name="mobile_settings_background_play_summary">Звук продолжает играть, когда вы выходите из MeeTube или закрываете его. Если выключено, видео ставится на паузу (песни MeeTune играют дальше)</string>
 </resources>

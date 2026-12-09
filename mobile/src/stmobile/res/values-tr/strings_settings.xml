@@ -730,6 +730,9 @@
     <string name="mobile_settings_format_info_summary">Oynatıcının Kalite menüsünde her kalitenin kodeğini (H.264, VP9, AV1) ve bit hızını gösterir</string>
     <string name="mobile_settings_seek_keep_playing">Ararken oynatmaya devam et</string>
     <string name="mobile_settings_seek_keep_playing_summary">İlerleme çubuğunu sürüklemek videoyu duraklatmaz. Bıraktığınızda yeni noktaya atlar</string>
+    <string name="mobile_settings_seek_preview_quality">Sarma önizleme kalitesi</string>
+    <string name="mobile_settings_seek_preview_quality_default">Varsayılan</string>
+    <string name="mobile_settings_seek_preview_quality_same">Videoyla aynı</string>
     <string name="mobile_settings_background_play">Arka planda oynatma</string>
     <string name="mobile_settings_background_play_summary">MeeTube\'dan çıktığınızda veya kapattığınızda ses çalmaya devam eder. Kapalıyken video duraklar (MeeTune şarkıları çalmaya devam eder)</string>
 </resources>

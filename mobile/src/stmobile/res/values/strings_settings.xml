@@ -876,6 +876,9 @@
     <string name="mobile_settings_format_info_summary">Shows each quality\'s codec (H.264, VP9, AV1) and bitrate in the player\'s Quality menu</string>
     <string name="mobile_settings_seek_keep_playing">Keep playing while seeking</string>
     <string name="mobile_settings_seek_keep_playing_summary">Dragging the seek bar doesn\'t pause the video. It jumps to the new spot when you let go</string>
+    <string name="mobile_settings_seek_preview_quality">Seek preview quality</string>
+    <string name="mobile_settings_seek_preview_quality_default">Default</string>
+    <string name="mobile_settings_seek_preview_quality_same">Same as video</string>
     <string name="mobile_settings_background_play">Background play</string>
     <string name="mobile_settings_background_play_summary">The sound keeps playing when you leave MeeTube or swipe it away. Off, the video pauses instead (MeeTune songs still play)</string>
 </resources>

@@ -1431,6 +1431,13 @@ public class Media3PlayerController implements Player.Listener {
         }
     }
 
+    /** MEETUBE(issue #491): the seek bar drag loads at most this height; 0 puts the video's own pick back. */
+    public void holdVideoQuality(int height) {
+        if (mTrackAdapter != null) {
+            mTrackAdapter.holdVideoQuality(height);
+        }
+    }
+
     public void setVideoTrackDisabled(boolean disabled) {
         if (disabled && mNextPreloader != null) {
             mNextPreloader.cancel("background-audio");

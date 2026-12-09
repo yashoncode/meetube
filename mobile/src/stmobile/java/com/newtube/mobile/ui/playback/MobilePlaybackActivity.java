@@ -1884,6 +1884,7 @@ public class MobilePlaybackActivity extends MobileActivity
                     mTimeBar.removeCallbacks(mScrubSeeker);
                     if (!keepPlaying) {
                         mPlayer.setSeekParameters(SeekParameters.CLOSEST_SYNC); // keyframes: decoded at once
+                        applyScrubQuality();
                         mTimeBar.post(mScrubSeeker);
                     }
                 }
@@ -1903,6 +1904,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 mTimeBar.removeCallbacks(mScrubSeeker);
                 if (mPlayer != null) {
                     mPlayer.setSeekParameters(MOBILE_SEEK_PARAMETERS);
+                    restoreScrubQuality();
                     if (canceled && mScrubSeekAt >= 0) {
                         mPlayer.seekTo(mScrubFrom); // the preview moved the playhead: put it back
                     }
@@ -7317,6 +7319,9 @@ public class MobilePlaybackActivity extends MobileActivity
 
         @Override
         public void onRenderedFirstFrame() {
+            if (mScrubbing && mScrubSeekAt >= 0) {
+                mScrubFrameShown = true; // issue #491: the drag's seek landed on screen
+            }
             // NEWTUBE(still-lift): the controller's AnalyticsListener saw this event first, so
             // OpenFirstFrame already knows whether it was this open's; the texture may have it.
             if (mHdrSwapPending) {
@@ -11136,24 +11141,51 @@ public class MobilePlaybackActivity extends MobileActivity
     private long mScrubFrom;
     private long mScrubTarget;
     private long mScrubSeekAt = -1;
+    /**
+     * MEETUBE(issue #491): the last seek's frame is drawn. The paused player draws it long before
+     * READY (that waits for seconds of video and audio), so waiting for READY kept the blurry
+     * storyboard up for a whole drag on mobile data.
+     */
+    private boolean mScrubFrameShown;
     private final Runnable mScrubSeeker = new Runnable() {
         @Override
         public void run() {
             if (!mScrubbing || mPlayer == null || mTimeBar == null) {
                 return;
             }
-            if (mPlayer.getPlaybackState() == Player.STATE_READY) {
+            if (mScrubFrameShown || mPlayer.getPlaybackState() == Player.STATE_READY) {
                 if (mScrubSeekAt >= 0 && mSeekFilmstrip != null) {
                     mSeekFilmstrip.setLive(true); // a real frame is up: the storyboard steps aside
                 }
                 if (mScrubTarget != mScrubSeekAt) {
                     mScrubSeekAt = mScrubTarget;
+                    mScrubFrameShown = false;
                     mPlayer.seekTo(mScrubTarget);
                 }
             }
             mTimeBar.postDelayed(this, 60);
         }
     };
+
+    /**
+     * MEETUBE(issue #491): the drag's frames load at the Seek preview quality (720p by default):
+     * the best stream up to it, so a keyframe comes in fast and sharp whatever is playing.
+     * Not on HDR: an SDR stream would swap the HDR surface back and forth.
+     */
+    private void applyScrubQuality() {
+        int height = com.newtube.mobile.ui.settings.PlayerPages.seekPreviewQuality(this);
+        androidx.media3.common.Format format = mPlayer.getVideoFormat();
+        if (height > 0 && mExoPlayerController != null && !mHdrOutput
+                && (format == null || !androidx.media3.common.ColorInfo.isTransferHdr(format.colorInfo))) {
+            mExoPlayerController.holdVideoQuality(height);
+        }
+    }
+
+    private void restoreScrubQuality() {
+        if (mExoPlayerController != null) {
+            mExoPlayerController.holdVideoQuality(0);
+        }
+    }
 
     /**
      * MEETUBE(most replayed, hype): the new video's graph over the seek bar and its hype points card.

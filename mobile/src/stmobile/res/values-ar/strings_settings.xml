@@ -468,6 +468,9 @@
     <string name="mobile_settings_format_info_summary">يعرض ترميز كل جودة (H.264 وVP9 وAV1) ومعدل البت في قائمة الجودة في المشغل</string>
     <string name="mobile_settings_seek_keep_playing">مواصلة التشغيل أثناء التقديم</string>
     <string name="mobile_settings_seek_keep_playing_summary">سحب شريط التقدم لا يوقف الفيديو مؤقتًا. ينتقل إلى الموضع الجديد عند رفع إصبعك</string>
+    <string name="mobile_settings_seek_preview_quality">جودة معاينة التقديم</string>
+    <string name="mobile_settings_seek_preview_quality_default">افتراضي</string>
+    <string name="mobile_settings_seek_preview_quality_same">نفس جودة الفيديو</string>
     <string name="mobile_settings_background_play">التشغيل في الخلفية</string>
     <string name="mobile_settings_background_play_summary">يستمر الصوت عند مغادرة MeeTube أو إغلاقه. عند الإيقاف يتوقف الفيديو مؤقتًا (تستمر أغاني MeeTune)</string>
 </resources>

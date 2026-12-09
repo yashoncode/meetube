@@ -197,6 +197,14 @@ public final class PlayerPages {
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_seek_keep_playing),
                 context.getString(R.string.mobile_settings_seek_keep_playing_summary),
                 () -> keepPlayingWhileSeeking(context), on -> setKeepPlayingWhileSeeking(context, on)));
+        // MEETUBE(issue #491): the quality the seek bar drag loads its frames at; 720p by default.
+        rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_seek_preview_quality))
+                .option("360p", 360)
+                .option("480p", 480)
+                .option("720p", context.getString(R.string.mobile_settings_seek_preview_quality_default), 720)
+                .option("1080p", 1080)
+                .option(context.getString(R.string.mobile_settings_seek_preview_quality_same), 0)
+                .bind(() -> seekPreviewQuality(context), height -> setSeekPreviewQuality(context, height)));
 
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_resume)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_resume_short),
@@ -388,6 +396,21 @@ public final class PlayerPages {
     private static void setKeepPlayingWhileSeeking(Context context, boolean on) {
         android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
                 .edit().putBoolean(KEY_SEEK_KEEP_PLAYING, on).apply();
+    }
+
+    private static final String KEY_SEEK_PREVIEW_QUALITY = "seek_preview_quality";
+
+    /** MEETUBE(issue #491): the drag's frames load at this height (0 = the video's own quality). 720p by default. */
+    @SuppressWarnings("deprecation")
+    public static int seekPreviewQuality(Context context) {
+        return android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .getInt(KEY_SEEK_PREVIEW_QUALITY, 720);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void setSeekPreviewQuality(Context context, int height) {
+        android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .edit().putInt(KEY_SEEK_PREVIEW_QUALITY, height).apply();
     }
 
     private static final String KEY_FORMAT_INFO = "quality_format_info";

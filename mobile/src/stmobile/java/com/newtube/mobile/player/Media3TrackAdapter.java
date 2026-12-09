@@ -104,6 +104,7 @@ public class Media3TrackAdapter {
 
     /** New source opened: stale (group-bound) overrides can't apply to the next video. */
     void onSourceChanged() {
+        holdVideoQuality(0); // a drag's cap never carries into the next video
         mTracks = Tracks.EMPTY;
         mTrackSelector.setParameters(mTrackSelector.buildUponParameters()
                 .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
@@ -131,9 +132,35 @@ public class Media3TrackAdapter {
                 .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, disabled));
     }
 
+    /** MEETUBE(issue #491): the parameters before a seek bar drag capped the video; null when none is held. */
+    private DefaultTrackSelector.Parameters mHeldParameters;
+
+    /**
+     * MEETUBE(issue #491): during a seek bar drag the video loads the best stream up to
+     * {@code height}; 0 puts the parameters from before the drag back. Re-resolving targets waits
+     * meanwhile, or the cap's own track change would undo it at once.
+     */
+    void holdVideoQuality(int height) {
+        if (height > 0 && mHeldParameters == null) {
+            mHeldParameters = mTrackSelector.getParameters();
+            int side = VideoRung.ceilingSide(height);
+            mTrackSelector.setParameters(mHeldParameters.buildUpon()
+                    .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                    .setMaxVideoSize(side, side)
+                    .setForceHighestSupportedBitrate(true));
+        } else if (height <= 0 && mHeldParameters != null) {
+            DefaultTrackSelector.Parameters held = mHeldParameters;
+            mHeldParameters = null;
+            mTrackSelector.setParameters(held);
+        }
+    }
+
     /** Fresh tracks from the player: re-resolve every explicit target against the new groups. */
     void onTracksChanged(Tracks tracks) {
         mTracks = tracks;
+        if (mHeldParameters != null) {
+            return; // a drag's cap; the targets apply again when it lets go
+        }
 
         for (FormatItem target : mTargets) {
             if (target != null) {

@@ -424,6 +424,9 @@
     <string name="mobile_settings_format_info_summary">Muestra el códec (H.264, VP9, AV1) y la tasa de bits de cada calidad en el menú Calidad del reproductor</string>
     <string name="mobile_settings_seek_keep_playing">Seguir reproduciendo al buscar</string>
     <string name="mobile_settings_seek_keep_playing_summary">Arrastrar la barra de progreso no pausa el video. Salta al nuevo punto al soltarla</string>
+    <string name="mobile_settings_seek_preview_quality">Calidad de la vista previa al buscar</string>
+    <string name="mobile_settings_seek_preview_quality_default">Predeterminada</string>
+    <string name="mobile_settings_seek_preview_quality_same">Igual que el video</string>
     <string name="mobile_settings_background_play">Reproducción en segundo plano</string>
     <string name="mobile_settings_background_play_summary">El sonido sigue cuando sales de MeeTube o lo cierras. Desactivado, el video se pausa (las canciones de MeeTune siguen sonando)</string>
 </resources>
