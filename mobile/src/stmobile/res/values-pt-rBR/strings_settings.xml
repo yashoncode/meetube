@@ -293,6 +293,8 @@
     <string name="mobile_settings_mini_type_disabled_desc">Arrastar o player para baixo fecha o vídeo em vez de reduzi-lo</string>
     <string name="mobile_settings_auto_pip">Picture-in-picture</string>
     <string name="mobile_settings_auto_pip_summary">Sair do app com um vídeo tocando faz ele encolher em uma janela pequena. Desligado, só o som continua tocando</string>
+    <string name="mobile_settings_shorts_pip">Shorts em PiP e segundo plano</string>
+    <string name="mobile_settings_shorts_pip_summary">Shorts podem encolher em uma janela pequena e continuar em Só áudio se você ligou isso em um vídeo. Desligado, um Short sempre mostra a imagem e pausa quando você sai</string>
     <string name="mobile_settings_video_ends">Quando um vídeo termina</string>
     <string name="mobile_settings_video_ends_next">Tocar o próximo vídeo</string>
     <string name="mobile_settings_video_ends_repeat">Repetir o vídeo</string>

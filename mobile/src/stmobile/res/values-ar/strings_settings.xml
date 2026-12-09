@@ -236,6 +236,8 @@
     <string name="mobile_settings_screen_off_off">قد يوقف وضع توفير البطارية الصوت. انقر للسماح لـ MeeTube بالعمل في الخلفية</string>
     <string name="mobile_settings_auto_pip">نافذة ضمن النافذة</string>
     <string name="mobile_settings_auto_pip_summary">عند مغادرة التطبيق أثناء تشغيل فيديو، يظهر الفيديو في نافذة صغيرة. عند الإيقاف، يستمر الصوت فقط</string>
+    <string name="mobile_settings_shorts_pip">Shorts في نافذة صغيرة وفي الخلفية</string>
+    <string name="mobile_settings_shorts_pip_summary">يمكن أن تظهر Shorts في نافذة صغيرة وأن تعمل بالصوت فقط إذا شغّلته لفيديو. عند الإيقاف، تعرض Shorts صورتها دائمًا وتتوقف مؤقتًا عند مغادرة التطبيق</string>
     <string name="mobile_settings_video_ends">عند انتهاء الفيديو</string>
     <string name="mobile_settings_video_ends_next">تشغيل الفيديو التالي</string>
     <string name="mobile_settings_video_ends_repeat">تكرار الفيديو</string>

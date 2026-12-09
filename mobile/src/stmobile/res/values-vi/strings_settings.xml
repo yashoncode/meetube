@@ -361,6 +361,8 @@
     <string name="mobile_settings_mini_type_disabled_desc">Vuốt trình phát xuống sẽ đóng luôn video thay vì thu nhỏ</string>
     <string name="mobile_settings_auto_pip">Hình trong hình (PiP)</string>
     <string name="mobile_settings_auto_pip_summary">Thu nhỏ video thành cửa sổ nổi khi thoát ứng dụng. Khi tắt, chỉ giữ lại âm thanh phát nền</string>
+    <string name="mobile_settings_shorts_pip">Shorts trong PiP và nền</string>
+    <string name="mobile_settings_shorts_pip_summary">Shorts có thể thu nhỏ thành cửa sổ nổi và chỉ phát âm thanh nếu bạn đã bật chế độ đó cho video. Khi tắt, Shorts luôn hiện hình và tạm dừng khi bạn thoát</string>
     <string name="mobile_settings_video_ends">Khi video kết thúc</string>
     <string name="mobile_settings_video_ends_next">Phát video tiếp theo</string>
     <string name="mobile_settings_video_ends_repeat">Phát lại video này</string>

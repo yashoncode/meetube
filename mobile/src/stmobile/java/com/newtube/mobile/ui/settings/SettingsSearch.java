@@ -106,6 +106,7 @@ final class SettingsSearch {
             {R.string.mobile_settings_quality_shorts, R.string.mobile_settings_search_kw_quality},
             {R.string.mobile_settings_screen_off, R.string.mobile_settings_search_kw_background},
             {R.string.mobile_settings_auto_pip, R.string.mobile_settings_search_kw_background},
+            {R.string.mobile_settings_shorts_pip, R.string.mobile_settings_search_kw_background},
             {R.string.mobile_settings_loudness, R.string.mobile_settings_search_kw_loudness},
             {R.string.mobile_settings_stable_volume, R.string.mobile_settings_search_kw_stable_volume},
             {R.string.mobile_settings_equalizer, R.string.mobile_settings_search_kw_equalizer},

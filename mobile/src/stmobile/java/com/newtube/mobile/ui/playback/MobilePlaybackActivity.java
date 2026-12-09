@@ -669,6 +669,8 @@ public class MobilePlaybackActivity extends MobileActivity
     static final String EXTRA_AUDIO_TOGGLE = "toggle";
     /** MEETUBE(shorts): onStop paused the short (no background play); onStart plays it again. */
     private boolean mShortPausedByLeave;
+    /** MEETUBE(issue #438): the headphones were on when Shorts took over; the next long video gets them back. */
+    private boolean mAudioOnlyBeforeShorts;
     /** The PiP headphones closed the window: its exit is not a dismiss, the audio plays on. */
     private boolean mPipToAudio;
     private ImageButton mAudioButton;
@@ -1475,6 +1477,15 @@ public class MobilePlaybackActivity extends MobileActivity
                     toggleShortsMute(); // a long video after the shorts plays with its sound
                     mShorts.showMuted(false);
                 }
+                // MEETUBE(issue #438): Shorts off PiP and background - a short always shows its picture.
+                if (on && mAudioOnly && noShortsPip()) {
+                    mAudioOnlyBeforeShorts = true;
+                    setAudioOnly(false, false);
+                } else if (!on && mAudioOnlyBeforeShorts) {
+                    mAudioOnlyBeforeShorts = false;
+                    setAudioOnly(true, false);
+                }
+                updatePipActions(); // PiP's auto-enter follows the switch
             }
 
             @Override
@@ -3239,6 +3250,10 @@ public class MobilePlaybackActivity extends MobileActivity
             logPip("leave-skip reason=audio-mode");
             return;
         }
+        if (noShortsPip()) { // onStop pauses the short instead
+            logPip("leave-skip reason=shorts-off");
+            return;
+        }
         logPip("leave-enter");
         enterPipMode();
     }
@@ -4564,7 +4579,14 @@ public class MobilePlaybackActivity extends MobileActivity
                 && mExoPlayerController != null
                 && mExoPlayerController.getPlayWhenReady()
                 && !mAudioOnly // MEETUBE(audio-only): Home keeps the sound going, no PiP window
+                && !noShortsPip()
                 && MiniPip.isAutoEnabled(this); // MEETUBE(issue #103)
+    }
+
+    /** MEETUBE(issue #438): a short is up and Settings > Player turned Shorts' PiP and background off. */
+    private boolean noShortsPip() {
+        return mShorts != null && mShorts.isActive()
+                && !com.newtube.mobile.ui.settings.PlayerPages.shortsPipBackground(this);
     }
 
     /**
@@ -6407,7 +6429,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 stateLabel(isAutoplayOn()), false, this::toggleAutoplay);
         addMenuRow(content, sheet, R.drawable.ic_player_sleep_timer, R.string.mobile_player_sleep_timer,
                 sleepTimerLabel(), true, this::showSleepTimerSheet);
-        if (Helpers.isPictureInPictureSupported(this)) {
+        if (Helpers.isPictureInPictureSupported(this) && !noShortsPip()) {
             addMenuRow(content, sheet, R.drawable.ic_player_pip, R.string.mobile_player_pip,
                     null, false, this::enterPipFromMenu);
         }

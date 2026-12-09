@@ -191,6 +191,9 @@ public final class PlayerPages {
                 context.getString(R.string.mobile_settings_auto_pip_summary),
                 () -> com.newtube.mobile.ui.playback.MiniPip.isAutoEnabled(context),
                 on -> com.newtube.mobile.ui.playback.MiniPip.setAutoEnabled(context, on)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_pip),
+                context.getString(R.string.mobile_settings_shorts_pip_summary),
+                () -> shortsPipBackground(context), on -> setShortsPipBackground(context, on)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_audio_focus),
                 context.getString(R.string.mobile_settings_audio_focus_summary),
                 tweaks::isAudioFocusEnabled, tweaks::setAudioFocusEnabled));
@@ -381,6 +384,21 @@ public final class PlayerPages {
     private static void setBackgroundPlay(Context context, boolean on) {
         android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
                 .edit().putBoolean(KEY_BACKGROUND_PLAY, on).apply();
+    }
+
+    private static final String KEY_SHORTS_PIP = "shorts_pip_background";
+
+    /** MEETUBE(issue #438): Shorts may float in PiP and keep the headphones' sound-only. On by default. */
+    @SuppressWarnings("deprecation")
+    public static boolean shortsPipBackground(Context context) {
+        return android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .getBoolean(KEY_SHORTS_PIP, true);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void setShortsPipBackground(Context context, boolean on) {
+        android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .edit().putBoolean(KEY_SHORTS_PIP, on).apply();
     }
 
     private static final String KEY_SEEK_KEEP_PLAYING = "seek_keep_playing";

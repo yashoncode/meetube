@@ -347,6 +347,8 @@
     <string name="mobile_settings_mini_type_disabled_desc">Oynatıcıyı aşağı kaydırmak videoyu küçültmek yerine kapatır</string>
     <string name="mobile_settings_auto_pip">Pencere içinde pencere</string>
     <string name="mobile_settings_auto_pip_summary">Video oynarken uygulamadan çıkarsanız video küçük bir pencerede devam eder. Bu seçenek kapalıysa yalnızca ses çalar.</string>
+    <string name="mobile_settings_shorts_pip">Shorts için PiP ve arka plan</string>
+    <string name="mobile_settings_shorts_pip_summary">Bir videoda yalnızca ses açtıysanız Shorts küçük bir pencereye küçülebilir ve yalnızca ses olarak çalabilir. Kapalıysa Shorts her zaman görüntüsünü gösterir ve uygulamadan çıkınca durur</string>
     <string name="mobile_settings_video_ends">Video bittiğinde</string>
     <string name="mobile_settings_video_ends_next">Sonraki videoyu oynat</string>
     <string name="mobile_settings_video_ends_repeat">Videoyu tekrarla</string>

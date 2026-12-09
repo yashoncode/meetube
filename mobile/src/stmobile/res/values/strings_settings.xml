@@ -445,6 +445,8 @@
     <string name="mobile_settings_mini_type_disabled_desc">Swiping the player down closes the video instead of shrinking it</string>
     <string name="mobile_settings_auto_pip">Picture-in-picture</string>
     <string name="mobile_settings_auto_pip_summary">Leaving the app with a video playing shrinks it into a small window. Off, only the sound keeps playing</string>
+    <string name="mobile_settings_shorts_pip">Shorts in PiP and background</string>
+    <string name="mobile_settings_shorts_pip_summary">Shorts can shrink into a small window and stay Audio only when you turned it on for a video. Off, a short always shows its picture and pauses when you leave</string>
     <string name="mobile_settings_video_ends">When a video ends</string>
     <string name="mobile_settings_video_ends_next">Play the next video</string>
     <string name="mobile_settings_video_ends_repeat">Repeat the video</string>

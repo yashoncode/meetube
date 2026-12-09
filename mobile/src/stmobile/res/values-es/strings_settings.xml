@@ -218,6 +218,8 @@
     <string name="mobile_settings_sleep_timer_summary">Pausa %1$s después de abrir un vídeo</string>
     <string name="mobile_settings_auto_pip">Imagen en imagen</string>
     <string name="mobile_settings_auto_pip_summary">Al salir de la app con un video en curso, se reduce a una ventana pequeña. Desactivado, solo sigue el sonido</string>
+    <string name="mobile_settings_shorts_pip">Shorts en PiP y segundo plano</string>
+    <string name="mobile_settings_shorts_pip_summary">Los Shorts pueden reducirse a una ventana pequeña y seguir en Solo audio si lo activaste en un video. Desactivado, un Short siempre muestra su imagen y se pausa al salir</string>
     <string name="mobile_settings_audio_focus">Pausar con otros sonidos</string>
     <string name="mobile_settings_audio_focus_summary">Pausa con las llamadas y el audio de otras apps. Se aplica al próximo vídeo que abras</string>
     <string name="mobile_settings_resume">Continuar</string>
