@@ -46,9 +46,9 @@ public final class MobileSnackbar {
      * MEETUBE(issue #426): a confirmation (liked, saved, with its Undo or not) is read at a glance;
      * it was 2.75 s, 4 s with a button. The
      * Snackbar's clock starts once it has slid in (~250 ms) and it slides out after (~250 ms), so
-     * 500 here is about a second on screen.
+     * 2500 here is about three seconds on screen (a second was too quick to read, so 3 s app wide).
      */
-    private static final int PLAIN_DURATION_MS = 500;
+    private static final int PLAIN_DURATION_MS = 2_500;
     /**
      * A notice the person didn't just cause with a tap (an update finished downloading, the app was
      * updated): they may be looking elsewhere, so it stays longer (Material: up to 10 s).
