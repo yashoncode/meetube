@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # starts the Badges workflow
 
 jobs:
   build:
@@ -95,3 +96,5 @@ jobs:
             cat changes.md
           } > notes.md
           gh release create "$TAG" dist/* --title "MeeTube $NAME" --notes-file notes.md --target "$GITHUB_SHA"
+          # A release made with this token never fires release: published elsewhere, so start Badges ourselves.
+          gh workflow run badges.yml --ref main || echo "::warning::could not start the Badges workflow"
