@@ -216,6 +216,18 @@ final class AppPages {
                             font -> com.newtube.mobile.ui.common.AppFont.set(context, font))
                     .needsRestart());
         }
+        // MEETUBE(emoji, #486): an emoji font file under every font (AppFont; Android 12+).
+        if (com.newtube.mobile.ui.common.AppFont.isEmojiSupported()) {
+            String emojiName = com.newtube.mobile.ui.common.AppFont.emojiName(context);
+            rows.add(SettingsRow.<String>choice(context.getString(R.string.mobile_settings_emoji))
+                    .option(context.getString(R.string.mobile_theme_system), com.newtube.mobile.ui.common.AppFont.SYSTEM)
+                    .option(context.getString(R.string.mobile_settings_emoji_file),
+                            emojiName != null ? emojiName : context.getString(R.string.mobile_settings_emoji_file_hint),
+                            com.newtube.mobile.ui.common.AppFont.EMOJI_FILE)
+                    .bind(() -> com.newtube.mobile.ui.common.AppFont.currentEmoji(context),
+                            emoji -> com.newtube.mobile.ui.common.AppFont.setEmoji(context, emoji))
+                    .needsRestart());
+        }
 
         rows.add(Tiles.slider(interfaceSize(context, mainUIData), mainUIData));
 

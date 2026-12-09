@@ -5,7 +5,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
 import android.database.Cursor;
+import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.graphics.fonts.Font;
+import android.graphics.fonts.FontFamily;
+import android.graphics.text.PositionedGlyphs;
+import android.graphics.text.TextRunShaper;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -14,6 +19,7 @@ import android.util.Log;
 import android.util.TypedValue;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 import androidx.core.content.res.ResourcesCompat;
 
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -37,6 +43,11 @@ import java.util.Map;
  * {@link #CUSTOM} is a TTF/OTF the user picks ({@link Picker}), copied to the files dir. A file
  * can't be a font resource, so it goes into Typeface's family map as {@value #FAMILY} and the
  * theme names that family as a string, the way the base theme names sans-serif.
+ *
+ * <p>Emoji (issue #486, Android 12+): an emoji font file the user picks, iPhone's for one. Each of
+ * the text font's three families is rebuilt as that font, then the emoji file, then Android's own
+ * fallbacks, registered as {@value #EMOJI_FAMILY}, and ThemeOverlay.MeeTube.Font.Emoji names them.
+ * Text keeps its font because a family's first font wins every character it has.
  */
 public final class AppFont {
     public static final String SYSTEM = "system";
@@ -49,8 +60,15 @@ public final class AppFont {
     private static final String PREFS = "meetube_font";
     private static final String FAMILY = "meetube-custom";
     private static final long MAX_BYTES = 30L * 1024 * 1024; // CJK fonts run 15-20 MB
+    /** iPhone emoji files made for Android run 20-50 MB. */
+    private static final long MAX_EMOJI_BYTES = 80L * 1024 * 1024;
+    public static final String EMOJI_FILE = "file";
+    private static final String EMOJI_FAMILY = "meetube-emoji";
+    private static final String EXTRA_EMOJI = "emoji";
     @Nullable private static Typeface sCustom;
     private static boolean sRegistered;
+    private static boolean sEmojiTried;
+    private static boolean sEmojiRegistered;
 
     private AppFont() {
     }
@@ -88,6 +106,113 @@ public final class AppFont {
         return new File(context.getApplicationContext().getFilesDir(), "custom_font");
     }
 
+    public static boolean isEmojiSupported() {
+        return Build.VERSION.SDK_INT >= 31; // TextRunShaper, which finds the text font's own file
+    }
+
+    /** {@link #SYSTEM} or {@link #EMOJI_FILE}. */
+    public static String currentEmoji(Context context) {
+        String emoji = context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString("emoji", SYSTEM);
+        return EMOJI_FILE.equals(emoji) && emojiFile(context).exists() ? EMOJI_FILE : SYSTEM;
+    }
+
+    /** {@link #EMOJI_FILE} opens the file picker, which sets it once the file draws an emoji. */
+    public static void setEmoji(Context context, String emoji) {
+        if (EMOJI_FILE.equals(emoji)) {
+            context.startActivity(new Intent(context, Picker.class).putExtra(EXTRA_EMOJI, true)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return;
+        }
+        context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString("emoji", emoji).apply();
+    }
+
+    @Nullable
+    public static String emojiName(Context context) {
+        return emojiFile(context).exists() ? context.getApplicationContext()
+                .getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("emoji_name", null) : null;
+    }
+
+    private static File emojiFile(Context context) {
+        return new File(context.getApplicationContext().getFilesDir(), "custom_emoji");
+    }
+
+    /** True when {@code file} is a font that draws 😀 itself. */
+    @RequiresApi(31)
+    static boolean drawsEmoji(File file) {
+        try {
+            Typeface emoji = new Typeface.CustomFallbackBuilder(
+                    new FontFamily.Builder(new Font.Builder(file).build()).build()).build();
+            Font drawn = fontOf(emoji, "\uD83D\uDE00");
+            return drawn != null && drawn.getFile() != null
+                    && drawn.getFile().getAbsolutePath().equals(file.getAbsolutePath());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** The font Android draws {@code text}'s first character with in {@code typeface}. */
+    @Nullable
+    @RequiresApi(31)
+    private static Font fontOf(Typeface typeface, String text) {
+        Paint paint = new Paint();
+        paint.setTypeface(typeface);
+        PositionedGlyphs glyphs = TextRunShaper.shapeTextRun(text, 0, text.length(), 0, text.length(),
+                0f, 0f, false, paint);
+        return glyphs.glyphCount() > 0 ? glyphs.getFont(0) : null;
+    }
+
+    /** {@code text}'s own font, then the emoji file, then Android's fallbacks. */
+    @RequiresApi(31)
+    private static Typeface withEmoji(Typeface text, FontFamily emoji) {
+        Font upright = fontOf(text, "a");
+        Font bold = fontOf(Typeface.create(text, Typeface.BOLD), "a");
+        if (upright == null) {
+            throw new IllegalStateException("no font for text");
+        }
+        FontFamily.Builder family = new FontFamily.Builder(upright);
+        if (bold != null && bold.getStyle().getWeight() != upright.getStyle().getWeight()) {
+            family.addFont(bold); // a font with a real bold keeps it; one without gets synthetic bold
+        }
+        return new Typeface.CustomFallbackBuilder(family.build()).addCustomFallback(emoji)
+                .setSystemFallback("sans-serif").setStyle(upright.getStyle()).build();
+    }
+
+    /** Registers the three families with the emoji file once per process; false when that can't be done. */
+    @RequiresApi(31)
+    private static boolean registerEmoji(Context context, Resources.Theme theme) {
+        if (sEmojiTried) {
+            return sEmojiRegistered;
+        }
+        sEmojiTried = true;
+        try {
+            FontFamily emoji = new FontFamily.Builder(new Font.Builder(emojiFile(context)).build()).build();
+            Typeface regular = withEmoji(resolve(context, theme, R.attr.appFontRegular, "sans-serif"), emoji);
+            Typeface medium = withEmoji(resolve(context, theme, R.attr.appFontMedium, "sans-serif-medium"), emoji);
+            Typeface black = withEmoji(resolve(context, theme, R.attr.appFontBlack, "sans-serif-black"), emoji);
+            Map<String, Typeface> map = fontMap();
+            map.put(EMOJI_FAMILY, regular);
+            map.put(EMOJI_FAMILY + "-medium", medium);
+            map.put(EMOJI_FAMILY + "-black", black);
+            sEmojiRegistered = true;
+        } catch (Exception e) {
+            Log.w(TAG, "emoji font not registered", e);
+        }
+        return sEmojiRegistered;
+    }
+
+    /**
+     * ponytail: hidden API (unsupported list, allowed today); if an Android release blocks it, themed
+     * text keeps the system font and only text set in code takes the file.
+     */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Typeface> fontMap() throws ReflectiveOperationException {
+        Field field = Typeface.class.getDeclaredField("sSystemFontMap");
+        field.setAccessible(true);
+        return (Map<String, Typeface>) field.get(null);
+    }
+
     /** The font in {@code file}, or null. #419: Typeface.Builder is Android 8+, createFromFile does it before. */
     @Nullable
     static Typeface load(File file) {
@@ -111,12 +236,7 @@ public final class AppFont {
             return false;
         }
         try {
-            // ponytail: hidden API (unsupported list, allowed today); if an Android release blocks
-            // it, themed text keeps the system font and only text set in code takes the file.
-            Field field = Typeface.class.getDeclaredField("sSystemFontMap");
-            field.setAccessible(true);
-            @SuppressWarnings("unchecked")
-            Map<String, Typeface> map = (Map<String, Typeface>) field.get(null);
+            Map<String, Typeface> map = fontMap();
             map.put(FAMILY, sCustom);
             map.put(FAMILY + "-black", Typeface.create(sCustom, Typeface.BOLD));
             sRegistered = true;
@@ -138,6 +258,9 @@ public final class AppFont {
         if (overlay != 0) {
             theme.applyStyle(overlay, true);
         }
+        if (isEmojiSupported() && EMOJI_FILE.equals(currentEmoji(context)) && registerEmoji(context, theme)) {
+            theme.applyStyle(R.style.ThemeOverlay_MeeTube_Font_Emoji, true);
+        }
     }
 
     public static Typeface regular(Context context) {
@@ -153,9 +276,13 @@ public final class AppFont {
     }
 
     private static Typeface resolve(Context context, int attr, String system) {
+        return resolve(context, context.getTheme(), attr, system);
+    }
+
+    private static Typeface resolve(Context context, Resources.Theme theme, int attr, String system) {
         TypedValue value = new TypedValue();
         // A font resource resolves to its file path with a resource id; a family name to a bare string.
-        if (isSupported() && context.getTheme().resolveAttribute(attr, value, true)) {
+        if (isSupported() && theme.resolveAttribute(attr, value, true)) {
             if (value.resourceId != 0) {
                 try {
                     Typeface font = ResourcesCompat.getFont(context, value.resourceId);
@@ -198,15 +325,18 @@ public final class AppFont {
         protected void onActivityResult(int requestCode, int resultCode, Intent data) {
             super.onActivityResult(requestCode, resultCode, data);
             Uri uri = resultCode == RESULT_OK && data != null ? data.getData() : null;
+            boolean emoji = getIntent().getBooleanExtra(EXTRA_EMOJI, false);
             if (uri != null) {
-                if (copy(uri)) {
-                    getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("font", CUSTOM)
-                            .putString("custom_name", name(uri)).apply();
+                if (emoji ? copyEmoji(uri) : copy(uri)) {
+                    getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                            .putString(emoji ? "emoji" : "font", emoji ? EMOJI_FILE : CUSTOM)
+                            .putString(emoji ? "emoji_name" : "custom_name", name(uri)).apply();
                     Context app = getApplicationContext();
                     MobileSnackbar.show(this, getString(R.string.mobile_settings_restart_needed),
                             getString(R.string.mobile_settings_restart), () -> Utils.restartTheApp(app));
                 } else {
-                    MobileSnackbar.show(this, R.string.mobile_settings_font_file_failed);
+                    MobileSnackbar.show(this, emoji ? R.string.mobile_settings_emoji_file_failed
+                            : R.string.mobile_settings_font_file_failed);
                 }
             }
             finish();
@@ -215,22 +345,35 @@ public final class AppFont {
         /** The pick replaces the current file only when it reads as a font; a bad pick keeps the old. */
         private boolean copy(Uri uri) {
             File tmp = new File(getFilesDir(), "custom_font.tmp");
+            boolean ok = copyTo(uri, tmp, MAX_BYTES) && load(tmp) != null && tmp.renameTo(file(this));
+            //noinspection ResultOfMethodCallIgnored
+            tmp.delete();
+            return ok;
+        }
+
+        /** The same for an emoji font: kept only when it draws an emoji itself. */
+        private boolean copyEmoji(Uri uri) {
+            File tmp = new File(getFilesDir(), "custom_emoji.tmp");
+            boolean ok = isEmojiSupported() && copyTo(uri, tmp, MAX_EMOJI_BYTES) && drawsEmoji(tmp)
+                    && tmp.renameTo(emojiFile(this));
+            //noinspection ResultOfMethodCallIgnored
+            tmp.delete();
+            return ok;
+        }
+
+        private boolean copyTo(Uri uri, File tmp, long max) {
             long total = 0;
             try (InputStream in = getContentResolver().openInputStream(uri);
                  OutputStream out = new FileOutputStream(tmp)) {
                 byte[] buf = new byte[64 * 1024];
                 int n;
-                while (in != null && (n = in.read(buf)) > 0 && (total += n) <= MAX_BYTES) {
+                while (in != null && (n = in.read(buf)) > 0 && (total += n) <= max) {
                     out.write(buf, 0, n);
                 }
             } catch (Exception e) {
                 total = -1;
             }
-            boolean ok = total > 0 && total <= MAX_BYTES && load(tmp) != null
-                    && tmp.renameTo(file(this));
-            //noinspection ResultOfMethodCallIgnored
-            tmp.delete();
-            return ok;
+            return total > 0 && total <= max;
         }
 
         @Nullable

@@ -819,6 +819,15 @@
         <item name="appFontMedium">meetube-custom</item>
         <item name="appFontBlack">meetube-custom-black</item>
     </style>
+    <!-- MEETUBE(emoji, #486): applied after the font's overlay. AppFont registers these three as that
+         font with the user's emoji file behind it. Padding stays whatever the font chose. -->
+    <style name="ThemeOverlay.MeeTube.Font.Emoji" parent="">
+        <item name="android:fontFamily">meetube-emoji</item>
+        <item name="fontFamily">meetube-emoji</item>
+        <item name="appFontRegular">meetube-emoji</item>
+        <item name="appFontMedium">meetube-emoji-medium</item>
+        <item name="appFontBlack">meetube-emoji-black</item>
+    </style>
     <!-- MEETUBE(android auto, issue #253): the car's own theme, read only by the car host (the phone
          theme's accent is near black there): MeeTune red for the seekbar and highlights. -->
     <style name="Theme.MeeTube.Car" parent="">

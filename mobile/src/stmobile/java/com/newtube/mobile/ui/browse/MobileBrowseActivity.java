@@ -2804,6 +2804,14 @@ public class MobileBrowseActivity extends MobileActivity
         mContentSwipe.setImportantForAccessibility(a11y);
         mFeedSkeleton.setImportantForAccessibility(a11y);
         mErrorContainer.setImportantForAccessibility(a11y);
+        // The same for a remote (#473): its focus walked into the covered feed, and the ring framed
+        // a card nobody could see.
+        int focus = mYouShowing ? ViewGroup.FOCUS_BLOCK_DESCENDANTS : ViewGroup.FOCUS_AFTER_DESCENDANTS;
+        mContentSwipe.setDescendantFocusability(focus);
+        ((ViewGroup) mErrorContainer).setDescendantFocusability(focus);
+        if (mYouShowing && mContentSwipe.hasFocus()) {
+            mContentSwipe.clearFocus();
+        }
 
         boolean subScreen = mSectionFromYou && !mYouShowing
                 && mBottomNav.getMenu().findItem(toMenuItemId(mCurrentSectionId)) == null;

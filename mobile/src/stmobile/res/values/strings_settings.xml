@@ -319,6 +319,10 @@
     <string name="mobile_settings_font">Font</string>
     <string name="mobile_settings_font_file">Your font file</string>
     <string name="mobile_settings_font_file_hint">Pick a TTF or OTF file</string>
+    <string name="mobile_settings_emoji">Emoji</string>
+    <string name="mobile_settings_emoji_file">Your emoji font</string>
+    <string name="mobile_settings_emoji_file_hint">Pick a TTF emoji font, like an iPhone one</string>
+    <string name="mobile_settings_emoji_file_failed">Couldn’t use that file for emoji (a TTF emoji font, 80 MB at most)</string>
     <string name="mobile_settings_font_file_failed">Couldn’t use that file as a font (TTF or OTF, 30 MB at most)</string>
     <string name="mobile_loader_neon">Neon ring</string>
     <string name="mobile_loader_frosted">Frosted glass</string>
