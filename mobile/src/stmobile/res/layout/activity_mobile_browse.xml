@@ -233,7 +233,8 @@
                         <TextView
                             android:id="@+id/mobile_you_recap"
                             android:layout_width="wrap_content"
-                            android:layout_height="28dp"
+                            android:layout_height="wrap_content"
+                            android:minHeight="28dp"
                             android:layout_marginStart="10dp"
                             android:background="@drawable/mobile_recap_pill"
                             android:fontFamily="?attr/appFontMedium"

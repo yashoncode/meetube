@@ -306,6 +306,7 @@
     <string name="mobile_recap_hey">Hey %1$s,</string>
     <string name="mobile_recap_hey_nameless">Hey there,</string>
     <string name="mobile_recap_for">here\'s your Recap for</string>
+    <string name="mobile_recap_hidden">Recap hidden. Tap your name 3 times to bring it back.</string>
     <string name="mobile_recap_failed">Couldn\'t open your Recap. Check your connection and try again.</string>
     <string name="mobile_settings_history_hide_shorts">Hide Shorts</string>
     <string name="mobile_settings_history_hide_shorts_summary">Shorts you watched stay out of History and the You page</string>

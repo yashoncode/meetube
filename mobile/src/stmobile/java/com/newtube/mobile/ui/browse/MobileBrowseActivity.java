@@ -2621,6 +2621,8 @@ public class MobileBrowseActivity extends MobileActivity
     // uses; back from such a section returns to the panel (mSectionFromYou).
     // ---------------------------------------------------------------------------------
 
+    private RecapPill mRecapPill;
+
     private void setupYouPanel() {
         // Account row: the one always-visible sign-in entry point (the other is the signed-out
         // Subscriptions/Playlists "Sign in" button). AccountsSheet routes: no stored accounts
@@ -2632,7 +2634,12 @@ public class MobileBrowseActivity extends MobileActivity
         accountRow.setClickable(false);
         accountRow.setBackground(null);
         findViewById(R.id.mobile_you_avatar_glass).setOnClickListener(v -> AccountsSheet.show(this, this::updateAccountRow));
-        findViewById(R.id.mobile_you_account_text).setOnClickListener(this::popText);
+        // MEETUBE(recap): three quick taps on the name bring back a Recap thrown away.
+        mRecapPill = RecapPill.attach(findViewById(R.id.mobile_you_recap));
+        findViewById(R.id.mobile_you_account_text).setOnClickListener(v -> {
+            popText(v);
+            mRecapPill.onNameTapped(com.newtube.mobile.ui.signin.MobileRecapActivity.isAvailable(this));
+        });
         findViewById(R.id.mobile_you_account_sub).setOnClickListener(this::popText);
         findViewById(R.id.mobile_you_accounts).setOnClickListener(v -> AccountsSheet.show(this, this::updateAccountRow));
         findViewById(R.id.mobile_you_settings).setOnClickListener(v -> openSettings());
@@ -5141,7 +5148,8 @@ public class MobileBrowseActivity extends MobileActivity
             mYouAccountSub.setText(showEmail ? email : null);
             mYouAccountSub.setVisibility(showEmail ? View.VISIBLE : View.GONE);
             findViewById(R.id.mobile_you_recap).setVisibility( // MEETUBE(recap, #487): December, signed in
-                    com.newtube.mobile.ui.signin.MobileRecapActivity.isAvailable(this) ? View.VISIBLE : View.GONE);
+                    com.newtube.mobile.ui.signin.MobileRecapActivity.isAvailable(this) && !RecapPill.isHidden(this)
+                            ? View.VISIBLE : View.GONE);
 
             String avatarUrl = account.getAvatarImageUrl();
             if (avatarUrl != null && !avatarUrl.isEmpty()) {
