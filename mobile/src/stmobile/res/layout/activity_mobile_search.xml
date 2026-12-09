@@ -32,6 +32,12 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
+    <!-- MEETUBE(issue #471): the background effect, behind the see-through results (onResume). -->
+    <com.newtube.mobile.ui.common.HomeEffect
+        android:id="@+id/mobile_search_effect"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">

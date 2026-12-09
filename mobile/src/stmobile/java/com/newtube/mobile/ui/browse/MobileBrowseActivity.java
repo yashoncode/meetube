@@ -2876,6 +2876,50 @@ public class MobileBrowseActivity extends MobileActivity
         mTopBar.show(subScreen, mYouShowing ? getString(R.string.mobile_nav_you) : getCurrentSectionTitle());
         updateChipRow();
         syncMeeTuneHint();
+        syncHomeEffect();
+    }
+
+    /**
+     * MEETUBE(issue #471): the background effect runs behind every feed and the You page, or on
+     * Home (and its chips) only when Settings says so; never in Shorts. Under You it shows through
+     * the panel, whose opaque page would hide it, and the feed it covers isn't drawn meanwhile.
+     */
+    private void syncHomeEffect() {
+        boolean home = !mYouShowing && isHomeChip(mCurrentSectionId);
+        boolean shown = com.newtube.mobile.ui.common.HomeEffect.homeOnly(this) ? home
+                : mYouShowing || mCurrentSectionId != MediaGroup.TYPE_SHORTS;
+        ((com.newtube.mobile.ui.common.HomeEffect) findViewById(R.id.mobile_home_effect)).setHome(shown);
+        boolean throughYou = shown && mYouShowing && com.newtube.mobile.ui.common.HomeEffect.running(this);
+        mYouPanel.setBackgroundColor(throughYou ? 0
+                : androidx.core.content.ContextCompat.getColor(this, R.color.mobile_color_background));
+        ((com.newtube.mobile.ui.common.GlassSource) findViewById(R.id.mobile_you_glow_source)).setSeeThrough(throughYou);
+        ((com.newtube.mobile.ui.common.PanelLayout) mYouPanel.getParent()).setPanel(throughYou ? mYouPanel : null);
+        syncEffectsHint();
+    }
+
+    /**
+     * MEETUBE(issue #471): once, after the update, a frosted card under the logo: background
+     * effects are in Settings. It waits for the MeeTune card, which sits in the same place.
+     */
+    private void syncEffectsHint() {
+        View hint = findViewById(R.id.mobile_effects_hint);
+        View brand = findViewById(R.id.mobile_brand_glass);
+        if (hint == null) return;
+        boolean show = brand != null && com.newtube.mobile.ui.common.HomeEffect.hintDue(this)
+                && !com.newtube.mobile.ui.meetune.MeeTune.homeHint(this)
+                && !mYouShowing && mCurrentSectionId == MediaGroup.TYPE_HOME
+                && findViewById(R.id.mobile_title_back).getVisibility() != View.VISIBLE;
+        if (!show) {
+            hint.setVisibility(View.GONE);
+            return;
+        }
+        com.newtube.mobile.ui.common.HomeEffect.hintShown(this);
+        com.newtube.mobile.ui.meetune.MeeTune.showSwitchHint(this, hint, brand, findViewById(R.id.mobile_blur_target),
+                R.id.mobile_effects_hint_close, () -> {
+                    com.newtube.mobile.ui.common.HomeEffect.closeHint(this);
+                    startActivity(com.newtube.mobile.ui.settings.MobileSettingsActivity.intent(this,
+                            com.newtube.mobile.ui.settings.SettingsPages.CUSTOMIZE_EFFECTS));
+                }, () -> com.newtube.mobile.ui.common.HomeEffect.closeHint(this));
     }
 
     /**
@@ -3355,6 +3399,7 @@ public class MobileBrowseActivity extends MobileActivity
         showNav();
         updateStrip();
         syncMeeTuneHint();
+        syncHomeEffect();
         applyVideoLayout();
         paintCachedSnapshot(sectionId, switched);
         syncNavHighlight(sectionId);
@@ -4885,6 +4930,7 @@ public class MobileBrowseActivity extends MobileActivity
         mOfflineWatch.start();
         com.newtube.mobile.downloads.DownloadRegistry.saveMissingSponsorBlock(this); // MEETUBE(issue #366)
         syncMeeTuneHint(); // MEETUNE
+        syncHomeEffect();
         openShortcut(com.newtube.mobile.ui.common.AppShortcuts.take()); // MEETUBE(issue #378)
         // MEETUBE(nav style): Settings > Customization's style, size and spacing.
         mNavPill = null;
@@ -5545,6 +5591,7 @@ public class MobileBrowseActivity extends MobileActivity
             mCurrentSectionId = section.getId();
             updateStrip();
             syncMeeTuneHint();
+            syncHomeEffect();
             applyVideoLayout();
             paintCachedSnapshot(section.getId(), switched);
 

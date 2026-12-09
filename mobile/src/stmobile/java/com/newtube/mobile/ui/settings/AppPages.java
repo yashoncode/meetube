@@ -917,6 +917,15 @@ final class AppPages {
                         style -> com.newtube.mobile.ui.common.SheetGlass.setStyle(context, style)),
                 72, Tiles.SHEET_GLASS, Tiles.SHEET_AMOLED, Tiles.SHEET_MIST));
 
+        rows.add(SettingsRow.divider());
+        // MEETUBE(issue #471): snow, sakura or stars behind Home's cards, MeeTube's and MeeTune's.
+        rows.add(Tiles.homeEffect(context));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_home_effect_home_only),
+                context.getString(R.string.mobile_settings_home_effect_home_only_summary),
+                () -> com.newtube.mobile.ui.common.HomeEffect.homeOnly(context),
+                on -> com.newtube.mobile.ui.common.HomeEffect.setHomeOnly(context, on)));
+        rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_home_effect_note)));
+
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_customize_effects), rows);
     }
 

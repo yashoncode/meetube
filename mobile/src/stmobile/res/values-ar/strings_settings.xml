@@ -511,4 +511,17 @@
     <string name="mobile_offline_mode">غير متصل</string>
     <string name="mobile_history_search_hint">ابحث في السجل</string>
     <string name="mobile_history_search_empty">لا شيء في سجلك يطابق “%1$s”</string>
+    <string name="mobile_settings_home_effect">تأثير الخلفية</string>
+    <string name="mobile_settings_home_effect_off_desc">تبقى الصفحات ساكنة</string>
+    <string name="mobile_settings_home_effect_snow">ثلج</string>
+    <string name="mobile_settings_home_effect_snow_desc">رقاقات ناعمة تتساقط خلف البطاقات</string>
+    <string name="mobile_settings_home_effect_sakura">ساكورا</string>
+    <string name="mobile_settings_home_effect_sakura_desc">بتلات أزهار الكرز تتساقط خلف البطاقات</string>
+    <string name="mobile_settings_home_effect_stars">نجوم</string>
+    <string name="mobile_settings_home_effect_stars_desc">سماء هادئة مليئة بنجوم تتلألأ</string>
+    <string name="mobile_settings_home_effect_note">يظهر خلف خلاصاتك وصفحة «أنت» ونتائج البحث في MeeTube وMeeTune، أو في الصفحة الرئيسية فقط. يستهلك قليلًا من البطارية الإضافية، وقد يصبح التمرير أقل سلاسة قليلًا على الهواتف الأقدم. يتوقف عند تفعيل توفير البطارية أو إيقاف رسوم الهاتف المتحركة، ويستريح توهج الأغلفة في MeeTune خلال ذلك.</string>
+    <string name="mobile_settings_home_effect_glow_rest">متوقف مؤقتًا أثناء تشغيل تأثير الخلفية، لتبقى الحركة سلسة</string>
+    <string name="mobile_settings_home_effect_home_only">في الصفحة الرئيسية فقط</string>
+    <string name="mobile_settings_home_effect_home_only_summary">إظهاره في الصفحة الرئيسية في MeeTube وMeeTune فقط، لا في الصفحات الأخرى</string>
+    <string name="mobile_effects_hint">جرّب تأثيرات الخلفية</string>
 </resources>

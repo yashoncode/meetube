@@ -100,6 +100,7 @@ final class SettingsSearch {
             {R.string.mobile_settings_home_chips, R.string.mobile_settings_search_kw_home_chips},
             {R.string.mobile_settings_haptics, R.string.mobile_settings_search_kw_haptics},
             {R.string.mobile_settings_refresh_sound, R.string.mobile_settings_search_kw_refresh_sound},
+            {R.string.mobile_settings_home_effect, R.string.mobile_settings_search_kw_home_effect},
             {R.string.mobile_settings_short_ends, R.string.mobile_settings_search_kw_short_ends},
             {R.string.mobile_settings_quality_wifi, R.string.mobile_settings_search_kw_quality},
             {R.string.mobile_settings_quality_mobile, R.string.mobile_settings_search_kw_quality},

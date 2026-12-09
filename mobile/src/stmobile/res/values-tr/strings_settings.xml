@@ -769,4 +769,17 @@
     <string name="mobile_offline_mode">Çevrimdışı</string>
     <string name="mobile_history_search_hint">Geçmişte ara</string>
     <string name="mobile_history_search_empty">Geçmişinde “%1$s” ile eşleşen bir şey yok</string>
+    <string name="mobile_settings_home_effect">Arka plan efekti</string>
+    <string name="mobile_settings_home_effect_off_desc">Sayfalar hareketsiz kalır</string>
+    <string name="mobile_settings_home_effect_snow">Kar</string>
+    <string name="mobile_settings_home_effect_snow_desc">Yumuşak kar taneleri kartların arkasından süzülür</string>
+    <string name="mobile_settings_home_effect_sakura">Sakura</string>
+    <string name="mobile_settings_home_effect_sakura_desc">Kiraz çiçeği yaprakları kartların arkasından savrulur</string>
+    <string name="mobile_settings_home_effect_stars">Yıldızlar</string>
+    <string name="mobile_settings_home_effect_stars_desc">Parıldayan sakin bir yıldızlı gökyüzü</string>
+    <string name="mobile_settings_home_effect_note">MeeTube ve MeeTune\'da akışlarınızın, Siz sayfasının ve arama sonuçlarının arkasında ya da yalnızca Ana Sayfada görünür. Biraz daha fazla pil kullanır ve eski telefonlarda kaydırma biraz daha az akıcı olabilir. Pil tasarrufunda veya telefonun animasyonları kapalıyken durur, bu sırada MeeTune kapak parıltısı dinlenir.</string>
+    <string name="mobile_settings_home_effect_glow_rest">Bir arka plan efekti açıkken kaydırma akıcı kalsın diye duraklatılır</string>
+    <string name="mobile_settings_home_effect_home_only">Yalnızca Ana Sayfada</string>
+    <string name="mobile_settings_home_effect_home_only_summary">Yalnızca MeeTube ve MeeTune Ana Sayfasında göster, diğer sayfalarda değil</string>
+    <string name="mobile_effects_hint">Arka plan efektlerini deneyin</string>
 </resources>

@@ -790,4 +790,17 @@
     <string name="mobile_offline_mode">Ngoại tuyến</string>
     <string name="mobile_history_search_hint">Tìm trong lịch sử</string>
     <string name="mobile_history_search_empty">Không có gì trong lịch sử khớp với “%1$s”</string>
+    <string name="mobile_settings_home_effect">Hiệu ứng nền</string>
+    <string name="mobile_settings_home_effect_off_desc">Các trang đứng yên</string>
+    <string name="mobile_settings_home_effect_snow">Tuyết</string>
+    <string name="mobile_settings_home_effect_snow_desc">Bông tuyết nhẹ rơi phía sau các thẻ</string>
+    <string name="mobile_settings_home_effect_sakura">Hoa anh đào</string>
+    <string name="mobile_settings_home_effect_sakura_desc">Cánh hoa anh đào rơi phía sau các thẻ</string>
+    <string name="mobile_settings_home_effect_stars">Sao</string>
+    <string name="mobile_settings_home_effect_stars_desc">Bầu trời sao lặng lẽ lấp lánh</string>
+    <string name="mobile_settings_home_effect_note">Hiện phía sau các nguồn cấp, trang Bạn và kết quả tìm kiếm trong MeeTube và MeeTune, hoặc chỉ trên Trang chủ. Hiệu ứng tốn thêm một chút pin và trên điện thoại cũ, cuộn có thể kém mượt hơn một chút. Dừng khi bật Tiết kiệm pin hoặc tắt hiệu ứng chuyển động của điện thoại, và vầng sáng ảnh bìa của MeeTune tạm nghỉ trong lúc đó.</string>
+    <string name="mobile_settings_home_effect_glow_rest">Tạm nghỉ khi bật hiệu ứng nền, để cuộn luôn mượt</string>
+    <string name="mobile_settings_home_effect_home_only">Chỉ trên Trang chủ</string>
+    <string name="mobile_settings_home_effect_home_only_summary">Chỉ hiện trên Trang chủ của MeeTube và MeeTune, không hiện ở các trang khác</string>
+    <string name="mobile_effects_hint">Thử hiệu ứng nền</string>
 </resources>

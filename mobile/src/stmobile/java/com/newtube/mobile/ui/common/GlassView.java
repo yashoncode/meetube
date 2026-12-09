@@ -562,7 +562,7 @@ public class GlassView extends FrameLayout {
         recording.translate(-mRecordedX, -mRecordedY + mReachTop);
         // The source's own (opaque) background first: its node holds only the children, and text
         // on a bare background would blur to near-transparent and let the sharp page show through.
-        android.graphics.drawable.Drawable ground = mSource.getBackground();
+        android.graphics.drawable.Drawable ground = mSource.ground();
         if (ground != null) {
             ground.draw(recording);
         }
@@ -636,7 +636,7 @@ public class GlassView extends FrameLayout {
         }
         canvas.save();
         canvas.translate(-mRecordedX, -mRecordedY);
-        android.graphics.drawable.Drawable ground = mSource.getBackground();
+        android.graphics.drawable.Drawable ground = mSource.ground();
         if (ground != null) {
             ground.draw(canvas);
         }

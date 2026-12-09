@@ -45,6 +45,7 @@
     <string name="mobile_settings_search_kw_home_chips">thẻ chủ đề danh mục bộ lọc trang chủ ẩn hiện</string>
     <string name="mobile_settings_search_kw_haptics">rung phản hồi xúc giác chạm tắt rung</string>
     <string name="mobile_settings_search_kw_refresh_sound">âm thanh làm mới tiếng tách kéo vuốt tắt tiếng</string>
+    <string name="mobile_settings_search_kw_home_effect">nền hình nền hoạt ảnh động hạt mùa đông giáng sinh hoa anh đào sakura vũ trụ thiên hà tuyết sao</string>
     <string name="mobile_settings_search_kw_short_ends">shorts lặp lại tự cuộn chuyển tiếp vuốt</string>
     <string name="mobile_settings_search_kw_stable_volume">âm lượng ổn định nén dải động drc to nhỏ</string>
     <string name="mobile_settings_search_kw_equalizer">equalizer eq bộ chỉnh âm bass treble tần số âm thanh</string>

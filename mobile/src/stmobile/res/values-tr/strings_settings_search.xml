@@ -45,6 +45,7 @@
     <string name="mobile_settings_search_kw_home_chips">konu kategori filtre düğme ana sayfa gizle göster</string>
     <string name="mobile_settings_search_kw_haptics">titreşim titre dokunsal geri bildirim dokun kapat</string>
     <string name="mobile_settings_search_kw_refresh_sound">yenile ses çek kaydır sessiz kapat</string>
+    <string name="mobile_settings_search_kw_home_effect">arka plan animasyon animasyonlu parçacık duvar kağıdı kış yılbaşı noel kiraz çiçek uzay galaksi kar yıldız</string>
     <string name="mobile_settings_search_kw_short_ends">shorts kısa tekrar döngü otomatik kaydır sonraki</string>
     <string name="mobile_settings_search_kw_stable_volume">sabit ses düzeyi drc sıkıştırma dinamik aralık yüksek düşük</string>
     <string name="mobile_settings_search_kw_equalizer">ekolayzır ekolayzer eq bas tiz frekans bant hazır ayar özel ses</string>

@@ -294,7 +294,7 @@ public final class GlassDrawable extends Drawable {
             recording.translate(-mRecordedX, -mRecordedY);
             // MEETUBE(issue #250): the source's own ground first, as GlassView does: text on a bare
             // background blurs to near-transparent and the sharp page showed through the pill.
-            Drawable ground = mSource.getBackground();
+            Drawable ground = mSource.ground();
             if (ground != null) {
                 ground.draw(recording);
             }

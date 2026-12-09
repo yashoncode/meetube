@@ -15,6 +15,12 @@
         android:layout_height="match_parent"
         android:background="@color/mobile_color_background">
 
+        <!-- MEETUBE(issue #471): MeeTube's Home effect, on MeeTune's Home (the glass never frosts it). -->
+        <com.newtube.mobile.ui.common.HomeEffect
+            android:id="@+id/meetune_home_effect"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
         <!-- An album, playlist or artist page's cover, blurred and fading into the page behind its
              head; it follows the head up as the list scrolls. -->
         <com.newtube.mobile.ui.common.GlassSource

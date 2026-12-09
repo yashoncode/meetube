@@ -487,6 +487,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         mTitleSpace.setVisibility(search || library ? View.GONE : View.VISIBLE);
         mTitle.setText(pushed ? (page.title != null ? page.title : "") : getString(tabTitle(page.tab)));
         boolean home = !pushed && page.tab == HOME;
+        syncHomeEffect(!pushed, home);
         mSettings.setVisibility(home || search ? View.VISIBLE : View.GONE); // the avatar beside the search bar too
         mSort.setVisibility(View.GONE); // until a list that sorts has loaded
         if (!search) closeSuggestions();
@@ -974,6 +975,18 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             page.scroll = null;
             if (current() == page) render(page);
         });
+    }
+
+    /**
+     * MEETUBE(issue #471): MeeTube's Home effect on Home. The cover backdrop's frame stays empty
+     * there but paints the page colour over the top of the screen, so it steps aside meanwhile.
+     */
+    /** MEETUBE(issue #471): on every tab's own page (not an album's, with its cover), or Home only if picked so. */
+    private void syncHomeEffect(boolean root, boolean home) {
+        boolean shown = com.newtube.mobile.ui.common.HomeEffect.homeOnly(this) ? home : root;
+        ((com.newtube.mobile.ui.common.HomeEffect) findViewById(R.id.meetune_home_effect)).setHome(shown);
+        findViewById(R.id.meetune_cover_source).setVisibility(
+                shown && com.newtube.mobile.ui.common.HomeEffect.running(this) ? View.INVISIBLE : View.VISIBLE);
     }
 
     private void showBackdrop(@Nullable String art) {
@@ -2017,6 +2030,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         placeMiniCard();
         syncMini();
         mNavBar.syncLabels(); // MeeTube's Settings > Tabs may have changed while away
+        syncHomeEffect(mStack.isEmpty(), mStack.isEmpty() && mTab == HOME); // a new pick in Settings lands here
         // MEETUBE(nav style): the mini player and the circles the bar folds into wear the bar's style.
         for (int id : new int[] {R.id.meetune_mini, R.id.meetune_mini_tab, R.id.meetune_mini_search}) {
             com.newtube.mobile.ui.common.NavStyle.applyGlass(findViewById(id));

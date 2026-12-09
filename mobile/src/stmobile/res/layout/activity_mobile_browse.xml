@@ -20,7 +20,13 @@
         android:layout_height="match_parent"
         android:background="@color/mobile_color_background">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <!-- MEETUBE(issue #471): snow, sakura or stars behind Home's cards (the glass never frosts it). -->
+    <com.newtube.mobile.ui.common.HomeEffect
+        android:id="@+id/mobile_home_effect"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <com.newtube.mobile.ui.common.PanelLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
     <!--
@@ -396,7 +402,7 @@
 
         </FrameLayout>
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </com.newtube.mobile.ui.common.PanelLayout>
 
     </com.newtube.mobile.ui.common.GlassSource>
 
@@ -914,6 +920,60 @@
 
             <ImageView
                 android:id="@+id/mobile_meetune_hint_close"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@android:string/cancel"
+                android:padding="11dp"
+                android:src="@drawable/ic_sheet_close" />
+
+        </LinearLayout>
+
+    </com.newtube.mobile.ui.common.GlassView>
+
+    <!-- MEETUBE(issue #471): once, after the update: background effects are in Settings. Tap opens
+         Customize > Effects, the X closes it (MobileBrowseActivity.syncEffectsHint). Placed in code. -->
+    <com.newtube.mobile.ui.common.GlassView
+        android:id="@+id/mobile_effects_hint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:clickable="true"
+        android:elevation="8dp"
+        android:focusable="true"
+        android:visibility="gone"
+        app:glassCornerRadius="22dp"
+        app:glassTint="@color/meetube_glass_tint"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="44dp"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="4dp">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_effects_sparkle"
+                android:tint="@color/mobile_color_on_surface" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:maxLines="1"
+                android:text="@string/mobile_effects_hint"
+                android:textColor="@color/mobile_color_on_surface"
+                android:textSize="15sp" />
+
+            <ImageView
+                android:id="@+id/mobile_effects_hint_close"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:layout_marginStart="4dp"

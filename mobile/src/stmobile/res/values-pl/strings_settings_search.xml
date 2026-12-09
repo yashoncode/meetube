@@ -47,6 +47,7 @@
     <string name="mobile_settings_search_kw_home_chips">tematy kategorie filtry strona główna ukryj pokaż</string>
     <string name="mobile_settings_search_kw_haptics">haptyka wibracje wibruj dotyk informacja zwrotna wyłącz</string>
     <string name="mobile_settings_search_kw_refresh_sound">odświeżanie dźwięk pyknięcie przeciągnij szum wycisz</string>
+    <string name="mobile_settings_search_kw_home_effect">tło animacja animowane cząsteczki tapeta zima święta wiśnia kwiat kosmos galaktyka śnieg gwiazdy</string>
     <string name="mobile_settings_search_kw_short_ends">shorts pętla powtarzaj autoprzewijanie następny przesuń</string>
     <string name="mobile_settings_search_kw_stable_volume">stabilna głośność drc kompresja zakres dynamiczny dźwięk głośno cicho</string>
     <string name="mobile_settings_search_kw_equalizer">korektor equalizer eq dźwięk bas soprany częstotliwości pasma ustawienia własne</string>

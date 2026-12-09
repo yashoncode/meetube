@@ -999,12 +999,22 @@ final class MeeTuneSettings {
         // MEETUNE(issue #378): MeeTune's own icon on the home screen.
         tip(card, 0, getString(R.string.meetune_home_shortcut),
                 getString(R.string.meetune_home_shortcut_summary), null, true, v -> MeeTune.pinShortcut(mActivity));
+        // MEETUBE(issue #471): MeeTube's Home effect, the same row and setting as in its Customization.
+        card.addView(Tiles.homeEffectPicker(card));
+        row(card, 0, getString(R.string.mobile_settings_home_effect_home_only),
+                getString(R.string.mobile_settings_home_effect_home_only_summary),
+                com.newtube.mobile.ui.common.HomeEffect.homeOnly(mActivity), false,
+                v -> com.newtube.mobile.ui.common.HomeEffect.setHomeOnly(mActivity,
+                        !com.newtube.mobile.ui.common.HomeEffect.homeOnly(mActivity)));
     }
 
     /** The glows (MeeTube's same switches for search and typing) and High performance mode. */
     private void customizeEffects() {
         LinearLayout card = card();
-        pictured(Tiles.MT_COVER_GLOW, row(card, 0, getString(R.string.meetune_cover_glow), getString(R.string.meetune_cover_glow_summary),
+        // MEETUBE(issue #471): it rests while a Home effect runs (CoverGlow), and says so.
+        pictured(Tiles.MT_COVER_GLOW, row(card, 0, getString(R.string.meetune_cover_glow),
+                getString(com.newtube.mobile.ui.common.HomeEffect.running(mActivity)
+                        ? R.string.mobile_settings_home_effect_glow_rest : R.string.meetune_cover_glow_summary),
                 MeeTune.coverGlow(mActivity), false, v -> MeeTune.setCoverGlow(mActivity, !MeeTune.coverGlow(mActivity))),
                 () -> MeeTune.coverGlow(mActivity));
         pictured(Tiles.SEARCH_GLOW, row(card, 0, getString(R.string.mobile_settings_search_glow), getString(R.string.mobile_settings_search_glow_summary),

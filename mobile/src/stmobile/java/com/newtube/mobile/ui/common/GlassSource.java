@@ -5,6 +5,7 @@ import android.graphics.Canvas;
 import android.graphics.RenderNode;
 import android.os.Build;
 import android.util.AttributeSet;
+import android.view.View;
 import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
@@ -43,16 +44,68 @@ public class GlassSource extends FrameLayout {
         super(context, attrs);
     }
 
+    /**
+     * MEETUBE(issue #471): Home's snow, drawn to the window under the page but never into the node
+     * the glass frosts, so a frame of it leaves the glass's blurred layer as it was.
+     */
+    @Nullable
+    private View mEffect;
+    @Nullable
+    private Canvas mRecording;
+
+    /** The background kept for the glass while the source itself shows through ({@link #setSeeThrough}). */
+    @Nullable
+    private android.graphics.drawable.Drawable mGround;
+
+    /** What a glass over this source frosts first: its opaque background, kept while it is see-through. */
+    @Nullable
+    public android.graphics.drawable.Drawable ground() {
+        return mGround != null ? mGround : getBackground();
+    }
+
+    /**
+     * MEETUBE(issue #471): paint no background, so a background effect drawn behind this source
+     * shows through it, while the glass over it still frosts the opaque one (or it would show the
+     * sharp page through).
+     */
+    public void setSeeThrough(boolean on) {
+        if (on == (mGround != null)) return;
+        if (on) {
+            mGround = getBackground();
+            setBackground(null);
+        } else {
+            android.graphics.drawable.Drawable ground = mGround;
+            mGround = null;
+            setBackground(ground);
+        }
+    }
+
+    @Override
+    public void onViewAdded(View child) {
+        super.onViewAdded(child);
+        if (child instanceof HomeEffect) mEffect = child;
+    }
+
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
         if (node != null && sampling && !BatterySaver.lite() && canvas.isHardwareAccelerated()) {
+            if (mEffect != null && mEffect.getVisibility() == VISIBLE) {
+                super.drawChild(canvas, mEffect, getDrawingTime());
+            }
             node.setPosition(0, 0, getWidth(), getHeight());
             Canvas recording = node.beginRecording();
+            mRecording = recording;
             super.dispatchDraw(recording);
+            mRecording = null;
             node.endRecording();
             canvas.drawRenderNode(node);
         } else {
             super.dispatchDraw(canvas);
         }
+    }
+
+    @Override
+    protected boolean drawChild(@NonNull Canvas canvas, View child, long drawingTime) {
+        return (child != mEffect || canvas != mRecording) && super.drawChild(canvas, child, drawingTime);
     }
 }

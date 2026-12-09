@@ -953,6 +953,11 @@ public class MobileSearchActivity extends MobileActivity
     @Override
     protected void onResume() {
         super.onResume();
+        // MEETUBE(issue #471): the background effect behind the results, unless it's on Home only.
+        boolean effect = !com.newtube.mobile.ui.common.HomeEffect.homeOnly(this)
+                && com.newtube.mobile.ui.common.HomeEffect.running(this);
+        ((com.newtube.mobile.ui.common.GlassSource) findViewById(R.id.mobile_search_chips_source)).setSeeThrough(effect);
+        ((com.newtube.mobile.ui.common.HomeEffect) findViewById(R.id.mobile_search_effect)).setHome(effect);
 
         if (mPresenter != null) {
             mPresenter.onViewResumed();

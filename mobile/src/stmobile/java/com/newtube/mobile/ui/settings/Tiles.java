@@ -36,6 +36,7 @@ import com.google.android.material.slider.Slider;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.newtube.mobile.ui.common.Haptics;
+import com.newtube.mobile.ui.common.HomeEffect;
 import com.newtube.mobile.ui.common.Motion;
 
 import java.util.Locale;
@@ -137,6 +138,11 @@ public final class Tiles {
     public static final int MT_LYRICS_HINT = 71;
     /** MeeTune's Glacier cover as a card: a rounded cover glowing over the page, the song's lines under it. */
     public static final int MT_COVER_CARD = 72;
+    /** MEETUBE(issue #471): Home effect, Off then each effect in HomeEffect's order. */
+    static final int FX_HOME_OFF = 73;
+    static final int FX_HOME_SNOW = 74;
+    static final int FX_HOME_SAKURA = 75;
+    static final int FX_HOME_STARS = 76;
     // MeeTube's own pictures MeeTune's same switches show.
     public static final int SEARCH_GLOW = FX_SEARCH;
     public static final int TYPING_GLOW = FX_TYPING;
@@ -259,6 +265,37 @@ public final class Tiles {
         icon.setLayoutParams(iconParams);
         icon.setVisibility(View.VISIBLE);
         return drawable;
+    }
+
+    /** MEETUBE(issue #471): Home effect, a tile each; MeeTune's Settings show the same row. */
+    static SettingsRow homeEffect(Context context) {
+        SettingsRow row = of(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_home_effect))
+                .option(context.getString(R.string.mobile_menu_off),
+                        context.getString(R.string.mobile_settings_home_effect_off_desc), HomeEffect.OFF)
+                .option(context.getString(R.string.mobile_settings_home_effect_snow),
+                        context.getString(R.string.mobile_settings_home_effect_snow_desc), HomeEffect.SNOW)
+                .option(context.getString(R.string.mobile_settings_home_effect_sakura),
+                        context.getString(R.string.mobile_settings_home_effect_sakura_desc), HomeEffect.SAKURA)
+                .option(context.getString(R.string.mobile_settings_home_effect_stars),
+                        context.getString(R.string.mobile_settings_home_effect_stars_desc), HomeEffect.STARS)
+                .bind(() -> HomeEffect.get(context), effect -> HomeEffect.set(context, effect)),
+                72, FX_HOME_OFF, FX_HOME_SNOW, FX_HOME_SAKURA, FX_HOME_STARS);
+        SettingsRow.Custom tiles = row.custom;
+        // A live sample under the tiles, over two pretend cards: it follows the pick as it changes.
+        row.custom = (parent, page) -> {
+            LinearLayout root = (LinearLayout) tiles.create(parent, page);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    dp(parent.getContext(), 150));
+            params.topMargin = dp(parent.getContext(), 14);
+            root.addView(HomeEffect.preview(parent.getContext()), params);
+            return root;
+        };
+        return row;
+    }
+
+    /** The Home effect row as a view, for MeeTune's own Settings screen. */
+    public static View homeEffectPicker(ViewGroup parent) {
+        return homeEffect(parent.getContext()).custom.create(parent, row -> { });
     }
 
     /** {@code choice} (a bound choice row) as tiles {@code heightDp} tall, a picture per option. */
@@ -952,6 +989,39 @@ public final class Tiles {
                     pill(canvas, cx - h * 0.1f, sheet.top + h * 0.05f, cx + h * 0.1f, sheet.top + h * 0.08f, mLine);
                     block(canvas, sheet.left + pad, sheet.top + h * 0.16f, sheet.right - pad, sheet.top + h * 0.24f, mLine);
                     block(canvas, sheet.left + pad, sheet.top + h * 0.32f, sheet.right - pad * 3, sheet.top + h * 0.40f, mLine);
+                    canvas.restore();
+                    break;
+                }
+                case FX_HOME_OFF:
+                case FX_HOME_SNOW:
+                case FX_HOME_SAKURA:
+                case FX_HOME_STARS: {
+                    // Home: its logo and two cards, the effect falling behind them (Off: the cards alone).
+                    float corner = h * 0.14f;
+                    float pw = Math.min(w, h * 1.5f);
+                    RectF page = new RectF(cx - pw / 2, b.top, cx + pw / 2, b.bottom);
+                    mPath.reset();
+                    mPath.addRoundRect(page, corner, corner, Path.Direction.CW);
+                    canvas.save();
+                    canvas.clipPath(mPath);
+                    mPaint.setStyle(Paint.Style.FILL);
+                    mPaint.setColor(mScreen);
+                    canvas.drawRect(page, mPaint);
+                    if (mKind != FX_HOME_OFF) {
+                        HomeEffect.drawStill(canvas, mPaint, mKind - FX_HOME_OFF, mScreen == 0xFFFFFFFF,
+                                page.left, page.top, page.width(), page.height(), h * 0.02f);
+                    }
+                    float pad = pw * 0.1f;
+                    float gap = pw * 0.06f;
+                    float card = (pw - pad * 2 - gap) / 2;
+                    block(canvas, page.left + pad, page.top + h * 0.1f, page.left + pad + pw * 0.22f, page.top + h * 0.15f, ACCENT);
+                    for (int i = 0; i < 2; i++) {
+                        float l = page.left + pad + i * (card + gap);
+                        float top = page.top + h * 0.26f;
+                        float bottom = top + card * 0.5625f;
+                        block(canvas, l, top, l + card, bottom, mBlock);
+                        block(canvas, l, bottom + h * 0.06f, l + card * 0.8f, bottom + h * 0.11f, mLine);
+                    }
                     canvas.restore();
                     break;
                 }
