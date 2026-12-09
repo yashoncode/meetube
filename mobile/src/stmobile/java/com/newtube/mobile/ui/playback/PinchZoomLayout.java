@@ -99,7 +99,6 @@ public class PinchZoomLayout extends FrameLayout {
     private final Rect mFadeAt = new Rect();
     private final RectF mFadePictureAt = new RectF();
     private LinearGradient mFadeBottomShader;
-    private final android.graphics.Path mFadeOutside = new android.graphics.Path();
     private final Paint mGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final android.graphics.Shader[] mGlowShader = new android.graphics.Shader[2];
     private final int[][] mGlowColors = new int[2][];
@@ -440,10 +439,6 @@ public class PinchZoomLayout extends FrameLayout {
             mFadeEdges.set(mFadeAt);
             Rect e = mFadeEdges;
             mFadeBottomShader = fade(0, e.bottom, 0, e.bottom - fadeY);
-            mFadeOutside.reset();
-            // Square corners: a rounded, blurred corner read as artificial at both ends.
-            mFadeOutside.addRect(new RectF(e), android.graphics.Path.Direction.CW);
-            mFadeOutside.setFillType(android.graphics.Path.FillType.INVERSE_WINDING);
             mGlowPaint.setMaskFilter(new android.graphics.BlurMaskFilter(mFadePx, android.graphics.BlurMaskFilter.Blur.OUTER));
         }
         Rect e = mFadeEdges;
@@ -471,8 +466,17 @@ public class PinchZoomLayout extends FrameLayout {
             mGlowTop = e.top;
             mGlowBottom = e.bottom;
         }
+        if (sharpEnds) {
+            // MEETUBE(issue #437): a clip, not an offscreen layer erased outside the picture: on an
+            // Android 13 phone that layer left the whole short black. Square corners, as before.
+            int clip = canvas.save();
+            if (!e.isEmpty()) canvas.clipRect(e);
+            boolean more = super.drawChild(canvas, child, drawingTime);
+            canvas.restoreToCount(clip);
+            return more;
+        }
         boolean fadeBottom = mFadeBottom && com.newtube.mobile.ui.browse.NavTabs.shortsNav(getContext());
-        if (!sharpEnds && e.left <= left && e.right >= right) {
+        if (e.left <= left && e.right >= right) {
             // MEETUBE(shorts swipe): a full-width picture with square ends erases at most a strip at
             // its foot. The whole short in an offscreen layer every frame (even with nothing to
             // erase) was a full-screen pass of GPU time on each frame of a swipe; now only the
@@ -494,20 +498,15 @@ public class PinchZoomLayout extends FrameLayout {
         }
         int save = canvas.saveLayer(left, top, right, bottom, null);
         boolean more = super.drawChild(canvas, child, drawingTime);
-        if (sharpEnds) {
-            canvas.clipRect(left, top, right, bottom);
-            canvas.drawPath(mFadeOutside, mFadePaint); // rounded corners
-        } else {
-            // The top stays a hard edge. MEETUBE(issue #447): full screen the bottom is hard too:
-            // buttons held away, or no tab bar under the short (turned off, or a low-end phone).
-            if (mFadeBottom && com.newtube.mobile.ui.browse.NavTabs.shortsNav(getContext())) {
-                mFadePaint.setShader(mFadeBottomShader);
-                canvas.drawRect(e.left, e.bottom - fadeY, e.right, e.bottom, mFadePaint);
-                mFadePaint.setShader(null);
-            }
-            if (e.left > left) canvas.drawRect(left, e.top, e.left, e.bottom, mFadePaint);
-            if (e.right < right) canvas.drawRect(e.right, e.top, right, e.bottom, mFadePaint);
+        // The top stays a hard edge. MEETUBE(issue #447): full screen the bottom is hard too:
+        // buttons held away, or no tab bar under the short (turned off, or a low-end phone).
+        if (fadeBottom) {
+            mFadePaint.setShader(mFadeBottomShader);
+            canvas.drawRect(e.left, e.bottom - fadeY, e.right, e.bottom, mFadePaint);
+            mFadePaint.setShader(null);
         }
+        if (e.left > left) canvas.drawRect(left, e.top, e.left, e.bottom, mFadePaint);
+        if (e.right < right) canvas.drawRect(e.right, e.top, right, e.bottom, mFadePaint);
         canvas.restoreToCount(save);
         return more;
     }
