@@ -10,6 +10,7 @@ Every MeeTube release, newest first.<br>
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**3.7.5** Saffron](#375-saffron) | 2026-12-09 | Offline |
 | [**3.7.2** Snow](#372-snow) | 2026-12-07 | Frosty |
 | [**3.7.0** Fuego](#370-fuego) | 2026-12-03 | Sleek |
 | [**3.6.8** Siuu](#368-siuu) | 2026-12-01 | Your buttons |
@@ -57,6 +58,88 @@ Every MeeTube release, newest first.<br>
 | [**1.5.0**](#150) | 2026-10-07 | Shorts |
 | [**1.0.0**](#100) | 2026-10-07 | Floating Glass |
 
+
+## 3.7.5 Saffron
+
+> **Offline**<br>
+> 📅 2026-12-09 · closes #301, #357, #366, #431, #437, #438, #439, #440, #441, #444, #445, #446, #447, #448, #452, #455, #459, #461, #468, #469, #470, #471, #473, #474, #475, #476, #477, #478, #479, #480, #482, #483, #484, #485, #486, #487, #488, #489, #491 and #495
+
+### ✨ Highlights
+
+- **Offline mode by itself:** when Wi-Fi and data go off, a red Offline label grows in the logo pill, Home shows your saved videos with Shorts in their own row, the Shorts tab plays your downloaded Shorts and MeeTune Home shows your downloaded songs. It switches back when you're online again (#301).
+- **Smart Offline:** in Settings > Downloads, off by default. It keeps a batch of videos and Shorts from Home, Shorts, Subscriptions or playlists you pick downloaded on Wi-Fi, with a batch size, quality cap and storage limit. MeeTune has its own that keeps Liked music and the playlists and albums you pick (#301).
+- **SponsorBlock offline:** downloads save their SponsorBlock times, so skips and the seek bar colors still work in airplane mode (#366).
+- **Your YouTube Recap:** in December the You page has a Recap 2026 pill beside your name that grows into a full screen story of your year with a Share button on every card. Drop the pill on the little dustbin or throw it off a side to hide it for the year, tap your name 3 times to bring it back (#487).
+- **Background effect:** Customize > Effects can drift snow, sakura or stars behind your feeds, the You page and search results, in MeeTube and MeeTune, with a live preview and an Only on Home switch (#471).
+- **Sharp seek preview:** dragging the seek bar shows the real video frame instead of the blurry storyboard, at the quality you pick, 720p by default (#491).
+- **Edit your comments and one step sign-in:** Edit sits next to Delete in a comment's ⋮ menu (#483), and Continue with Google signs you in for everything at once, with one account list across MeeTube, MeeTune, live chat and comments.
+
+### 🎵 MeeTune
+
+- Tap a lyrics line and the song jumps there, and a song paused by another app plays on once that app goes quiet.
+- The big cover follows your finger when you swipe it and changes songs much more reliably.
+- Glacier styles show the cover as a rounded card with a glow, and lyrics get a font choice and Fade, Grow, Glow and Focus animations (#441).
+- After a downloaded song, only your downloaded songs play next (#484).
+- Shuffle on a playlist or album plays the whole list in a random order.
+- Songs saved as audio in MeeTube show up in MeeTune's Downloads, and a deleted download can be downloaded again (#468).
+- The ⋮ menu scrolls smoothly (#488).
+
+### New
+
+- Shorts menu has Not interested and Don't recommend this channel, and the next short slides up after either one (#496).
+- History has a search box that finds anything in your watch history by title or channel.
+- Shorts in PiP and background switch in Settings > Player (#438).
+- Keep playing while seeking, and Background play can be turned off (#439, #469).
+- Settings > Storage has Auto clear cache at 50, 100, 250 or 500 MB, downloads stay (#474).
+- Emoji has its own font row, so an iPhone emoji font works while your text keeps its font. Android 12 and up (#486).
+- YouTube channel tabs switch opens channels with Videos, Shorts, Live and Playlists (#470).
+- Music videos switch hides music videos on Home and in search (#482).
+- Corners sliders in Customization set how round video cards and Shorts are (#477).
+- Codec and bitrate switch shows each quality's codec and bitrate (#455).
+- Advanced settings can turn off MeeTune or Shorts entirely.
+- Pull the logo on Home and it stretches like rubber, and a Bar stretch switch does the same for the tab bar (#489).
+- Up next cards show the channel's picture beside the title.
+- Shorts get their own Ambient switch (#446).
+
+### Changed
+
+- HDR is on by default on phones whose screen can show it (#479).
+- Small message pills stay about 3 seconds instead of 1.
+- Tapping a video flies its picture smoothly into the player.
+- Opening a short's comments shrinks the short into a rounded card, like Instagram.
+- Tabs, Home, Shorts and Up next scroll and switch smoother.
+- Search results no longer blink and old results blur out when you change the pills.
+- The Search settings bar folds into a round search button as you scroll (#476).
+- Backup and restore can hold MeeTube's settings, MeeTune's settings and playlists, or both (#475).
+- The OG app icons have more room around the logo (#478).
+- The Sign in again card is frosted like the other cards.
+- The You page has a Support MeeTube pill in your accent colour.
+
+### Fixed
+
+- Shorts no longer go black with Sharp top and bottom on Shorts turned on (#437), or on older phones after the first one (#459).
+- Transcript lines play from the exact line, the language opens a captions picker, and scrolling yourself stops it following until Re-sync (#495).
+- Fullscreen in a floating window turns sideways instead of leaving black bars (#357).
+- The picture stops jumping after a quality switch on MediaTek phones (#431).
+- No more loud pop in earphones at the start of a video on Xiaomi phones (#485).
+- MeeTube no longer closes by itself when the phone is low on memory (#461).
+- Blurry channel avatars load, including Arabic names (#480).
+- Closing a short fades out smoothly (#440), and Shorts look right without a tab bar (#447).
+- Themed icon shows the logo properly (#448), two subtitle lines can show at once (#445), and crossfade no longer jumps at 200% volume (#444).
+- Home cards load sharper thumbnails and Instant glow updates every 0.1 s (#452).
+- No more black dip or flashing cards when Home opens after a cold start.
+- Going back to Home from Search keeps the feed where it was.
+- The arrow next to the MeeTube pill brings Home's chips back again.
+- Settings files can't be left half written and a bad proxy no longer crashes the app.
+- On a TV box the white square on Home is gone (#473).
+
+### 🧪 Beta builds
+
+Want the new stuff before it ships? I post beta builds between releases on Telegram, join [t.me/meetubebeta](https://t.me/meetubebeta) to try them first and tell me what breaks.
+
+### Thanks
+
+Thank you first to my Community members for bugs and feature suggestions and all for using MeeTube and for every report and idea, they keep this going. This release thanks github reporters @MAKAKAIglitch, @Libmc, @TeChosenOne, @SneednFeed88, @ra-rear, @dhanunjay333i-cyber, @harshXigll, @anes-dz-25, @bBusterScruggs, @Walidba00, @Stil74, @abdullahnaim420, @alemyared92-gif, @anzirofx-design, @riosukisan, @Dooraa121, @W4RRIORx07, @chauhanpavan441-pixel, @Venko1970, @ywsf05, @LorianL98, @ayoubtamelghaghit-cpu, @iraynasty, @dissmeudie-eng, @its-ryuzz and @Rayet63 for reporting. If MeeTube makes your day a bit better, you can [buy me a coffee](https://buymeacoffee.com/yashwynth), every bit of support helps me keep the updates coming. Come say hi at [t.me/meetubecommunity](https://t.me/meetubecommunity).
 
 ## 3.7.2 Snow
 
