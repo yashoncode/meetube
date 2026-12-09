@@ -840,4 +840,6 @@
         <item quantity="other">OFFLINE: %d zapisanych filmów Smart Offline</item>
     </plurals>
     <string name="mobile_offline_mode">Offline</string>
+    <string name="mobile_history_search_hint">Szukaj w historii</string>
+    <string name="mobile_history_search_empty">Nic w historii nie pasuje do „%1$s”</string>
 </resources>

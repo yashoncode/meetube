@@ -674,4 +674,6 @@
         <item quantity="other">OFFLINE: seus %d vídeos salvos do Smart Offline</item>
     </plurals>
     <string name="mobile_offline_mode">Offline</string>
+    <string name="mobile_history_search_hint">Pesquisar no histórico</string>
+    <string name="mobile_history_search_empty">Nada no seu histórico corresponde a “%1$s”</string>
 </resources>

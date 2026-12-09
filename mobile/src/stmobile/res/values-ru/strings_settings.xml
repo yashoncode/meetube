@@ -780,4 +780,6 @@
         <item quantity="other">ОФЛАЙН: %d сохранённых видео Smart Offline</item>
     </plurals>
     <string name="mobile_offline_mode">Офлайн</string>
+    <string name="mobile_history_search_hint">Поиск по истории</string>
+    <string name="mobile_history_search_empty">В истории нет ничего по запросу «%1$s»</string>
 </resources>

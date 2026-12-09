@@ -507,4 +507,6 @@
         <item quantity="other">دون اتصال: %d فيديو محفوظ من Smart Offline</item>
     </plurals>
     <string name="mobile_offline_mode">غير متصل</string>
+    <string name="mobile_history_search_hint">ابحث في السجل</string>
+    <string name="mobile_history_search_empty">لا شيء في سجلك يطابق “%1$s”</string>
 </resources>

@@ -459,4 +459,6 @@
         <item quantity="other">SIN CONEXIÓN: tus %d vídeos guardados de Smart Offline</item>
     </plurals>
     <string name="mobile_offline_mode">Sin conexión</string>
+    <string name="mobile_history_search_hint">Buscar en el historial</string>
+    <string name="mobile_history_search_empty">Nada en tu historial coincide con “%1$s”</string>
 </resources>

@@ -765,4 +765,6 @@
         <item quantity="other">ÇEVRİMDIŞI: kaydedilmiş %d Smart Offline videonuz</item>
     </plurals>
     <string name="mobile_offline_mode">Çevrimdışı</string>
+    <string name="mobile_history_search_hint">Geçmişte ara</string>
+    <string name="mobile_history_search_empty">Geçmişinde “%1$s” ile eşleşen bir şey yok</string>
 </resources>

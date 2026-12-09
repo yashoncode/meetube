@@ -272,6 +272,9 @@ public class MobileBrowseActivity extends MobileActivity
     /** That channel's last page, for the next one. */
     @Nullable private MediaGroup mSubsChannelPage;
     @Nullable private io.reactivex.rxjava3.disposables.Disposable mSubsAction;
+    /** History searched (YouTube's own History search): its pages load here, not through the presenter. */
+    @Nullable private String mHistoryQuery;
+    @Nullable private MediaGroup mHistoryPage;
     /** MEETUBE(you page): the You page's History row, fetched each time the page opens. */
     @Nullable private io.reactivex.rxjava3.disposables.Disposable mYouHistoryAction;
     private VideoCardAdapter mYouHistoryAdapter;
@@ -674,6 +677,10 @@ public class MobileBrowseActivity extends MobileActivity
         }
         if (mSubsChannel != null) {
             loadSubsChannel(mSubsChannel);
+            return;
+        }
+        if (mHistoryQuery != null) {
+            searchHistory(mHistoryQuery);
             return;
         }
         if (mPresenter != null) {
@@ -1496,6 +1503,7 @@ public class MobileBrowseActivity extends MobileActivity
             submitGrid();
             mContentGrid.scrollToPosition(0);
         });
+        mSegment.setOnSearch(this::searchHistory);
         mFeedAdapter = new androidx.recyclerview.widget.ConcatAdapter(mStrip, mSegment, mAdapter);
         mRowsFeedAdapter = new androidx.recyclerview.widget.ConcatAdapter(mStrip, mRows);
         mContentGrid.setAdapter(mFeedAdapter);
@@ -3410,6 +3418,11 @@ public class MobileBrowseActivity extends MobileActivity
             // one frame with the animator parked, pinned to the top, and fades in.
             parkItemAnimator();
             mSectionSwapPending = true;
+            // The diff runs off the main thread: the old tab's cards drew one more frame under the
+            // new tab's title (You -> History blinked Home). Hidden until the commit fades them in.
+            if (!mCurrentVideos.isEmpty()) {
+                mContentGrid.setAlpha(0f);
+            }
             mAdapter.submitList(segmented(mCurrentVideos), this::onSectionSwapCommitted);
         } else if (mSectionSwapPending) {
             // A re-paint landing before the switch's own commit supersedes it: it finishes the switch.
@@ -4265,6 +4278,10 @@ public class MobileBrowseActivity extends MobileActivity
         mSubsChannel = target;
         mSubsChannelPage = null;
         mHomeChip = null;
+        emptyFeedForOwnLoad();
+    }
+
+    private void emptyFeedForOwnLoad() {
         hideError();
         mCurrentVideos.clear();
         mAwaitingFreshContent = false;
@@ -4310,6 +4327,65 @@ public class MobileBrowseActivity extends MobileActivity
         mSubsChannel = null;
         mSubsChannelPage = null;
         mHomeChip = null;
+        mHistoryQuery = null;
+        mHistoryPage = null;
+    }
+
+    /** History's search box: a query lists YouTube's matches, null brings the whole History back. */
+    private void searchHistory(@Nullable String query) {
+        if (mCurrentSectionId != MediaGroup.TYPE_HISTORY) {
+            return;
+        }
+        if (query == null) {
+            clearSubsChannel();
+            paintCachedSnapshot(MediaGroup.TYPE_HISTORY, true);
+            if (mPresenter != null) {
+                mPresenter.onSectionFocused(MediaGroup.TYPE_HISTORY);
+            }
+            return;
+        }
+        com.liskovsoft.sharedutils.rx.RxHelper.disposeActions(mSubsAction);
+        mHistoryQuery = query;
+        mHistoryPage = null;
+        emptyFeedForOwnLoad();
+        mSubsAction = com.liskovsoft.sharedutils.rx.RxHelper.execute(
+                io.reactivex.rxjava3.core.Observable.fromCallable(() -> {
+                    MediaGroup group = com.liskovsoft.youtubeapi.service.YouTubeServiceManager.instance()
+                            .getContentService().getHistory(query);
+                    return group != null ? group : new com.liskovsoft.youtubeapi.service.data.YouTubeMediaGroup(MediaGroup.TYPE_HISTORY);
+                }).subscribeOn(io.reactivex.rxjava3.schedulers.Schedulers.io()),
+                group -> runOnUiThread(() -> onHistoryPage(query, group)),
+                error -> runOnUiThread(() -> onHistoryPage(query, null)));
+    }
+
+    private void loadHistoryPage() {
+        MediaGroup page = mHistoryPage;
+        String query = mHistoryQuery;
+        if (page == null || query == null || page.getNextPageKey() == null
+                || com.liskovsoft.sharedutils.rx.RxHelper.isAnyActionRunning(mSubsAction)) {
+            return;
+        }
+        mHistoryPage = null; // one request per page
+        mSubsAction = com.liskovsoft.sharedutils.rx.RxHelper.execute(
+                com.liskovsoft.youtubeapi.service.YouTubeServiceManager.instance().getContentService().continueGroupObserve(page),
+                group -> runOnUiThread(() -> onHistoryPage(query, group)),
+                error -> android.util.Log.w("MobileBrowse", "History search page: " + error));
+    }
+
+    private void onHistoryPage(String query, @Nullable MediaGroup group) {
+        if (!query.equals(mHistoryQuery) || isDestroyed()) {
+            return;
+        }
+        boolean first = mCurrentVideos.isEmpty();
+        mHistoryPage = group;
+        List<Video> videos = group != null ? VideoGroup.from(group).getVideos() : null;
+        appendNew(videos);
+        submitGrid();
+        popPickedCards();
+        setSkeletonVisible(false);
+        if (first && mCurrentVideos.isEmpty()) {
+            com.newtube.mobile.ui.common.MobileSnackbar.show(this, getString(R.string.mobile_history_search_empty, query));
+        }
     }
 
     private void maybeTriggerPagination() {
@@ -4324,10 +4400,10 @@ public class MobileBrowseActivity extends MobileActivity
             return;
         }
 
-        if (mSubsChannel != null) {
+        if (mSubsChannel != null || mHistoryQuery != null) {
             // MEETUBE(feed-strip): one channel's feed pages itself, not through the presenter.
             if (lastVisible >= itemCount - SCROLL_END_THRESHOLD_ITEMS) {
-                loadSubsChannelPage();
+                if (mHistoryQuery != null) loadHistoryPage(); else loadSubsChannelPage();
             }
             return;
         }
@@ -4368,7 +4444,7 @@ public class MobileBrowseActivity extends MobileActivity
     private final Runnable mRunwayCheck = () -> {
         mRunwayCheckPosted = false;
         if (isDestroyed() || mPresenter == null || mYouShowing || isDownloadsSectionShowing()
-                || mSubsChannel != null) {
+                || mSubsChannel != null || mHistoryQuery != null) {
             return;
         }
         // Before the new list is laid out this is the old layout's last card (or NO_POSITION = -1
@@ -5337,6 +5413,10 @@ public class MobileBrowseActivity extends MobileActivity
         }
         // A grid section opened from a You-panel row: back returns to the panel (its natural
         // parent surface), like YouTube's You-tab sub-screens.
+        if (mHistoryQuery != null && !mYouShowing && mSegment != null && mSegment.clearQuery()) {
+            searchHistory(null); // a History search: Back shows the whole History first
+            return;
+        }
         if (mSectionFromYou && !mYouShowing) {
             showYouPanel();
             return;
@@ -5507,7 +5587,7 @@ public class MobileBrowseActivity extends MobileActivity
             if (group.getAction() == VideoGroup.ACTION_REMOVE) {
                 dropFromYouHistory(group.getVideos()); // issue #355: the You page's row too, not only the grid
             }
-            if (mSubsChannel != null && group.getAction() != VideoGroup.ACTION_SYNC
+            if ((mSubsChannel != null || mHistoryQuery != null) && group.getAction() != VideoGroup.ACTION_SYNC
                     && group.getAction() != VideoGroup.ACTION_REMOVE_AUTHOR) {
                 return; // MEETUBE(feed-strip): the all-channels feed; "All" brings it back
             }
@@ -5718,6 +5798,7 @@ public class MobileBrowseActivity extends MobileActivity
     private void commitFeedSwap() {
         if (!mCurrentVideos.isEmpty()) {
             mFeedSwapPinTop = isGridAtTopAndIdle();
+            mFeedSwapOldTop = topIds(mAdapter.getCurrentList());
             parkItemAnimator();
         }
         submitGrid();
@@ -5759,6 +5840,9 @@ public class MobileBrowseActivity extends MobileActivity
         } else {
             mLayoutManager.scrollToPositionWithOffset(0, 0);
         }
+        if (mAdapter.getItemCount() == 0 || mPopNextCards) {
+            mContentGrid.setAlpha(1f); // no frost below: back from the switch's hiding
+        }
         if (!popPickedCards() && mAdapter.getItemCount() > 0) {
             Motion.frostIn(mContentGrid); // MEETUBE(frost): the new tab clears out of frosted glass
         }
@@ -5794,7 +5878,9 @@ public class MobileBrowseActivity extends MobileActivity
         if (cards < 12 && cards < loaded && loaded != mSegmentPagedAt && loaded < 400
                 && mPresenter != null) {
             mSegmentPagedAt = loaded;
-            if (mSubsChannel != null) {
+            if (mHistoryQuery != null) {
+                loadHistoryPage();
+            } else if (mSubsChannel != null) {
                 // One channel from the strip pages itself (as maybeTriggerPagination): the presenter
                 // would page all of Subscriptions behind it, and the channel's Shorts stayed blank.
                 loadSubsChannelPage();
@@ -5828,10 +5914,27 @@ public class MobileBrowseActivity extends MobileActivity
         if (pin) {
             // DiffUtil keeps the viewport anchored on a surviving card; pin the fresh top instead.
             mLayoutManager.scrollToPositionWithOffset(0, 0);
-            Motion.frostIn(mContentGrid); // MEETUBE(frost): the fresh feed replaces the remembered one out of blur
+            // MEETUBE(frost): the fresh feed replaces the remembered one out of blur - only when the
+            // top changed: History's fresh page is mostly the remembered one, and the page blinked.
+            if (!topIds(mAdapter.getCurrentList()).equals(mFeedSwapOldTop)) {
+                Motion.frostIn(mContentGrid);
+            }
         }
         restoreItemAnimatorAfterLayout();
     }
+
+    /** The cards a swap would have to replace on screen: the first few. */
+    private static List<String> topIds(List<Video> list) {
+        List<String> ids = new ArrayList<>();
+        for (int i = 0; i < Math.min(4, list.size()); i++) {
+            Video video = list.get(i);
+            ids.add(video.shortsShelf != null && !video.shortsShelf.isEmpty()
+                    ? "shelf:" + video.shortsShelf.get(0).videoId : String.valueOf(video.videoId));
+        }
+        return ids;
+    }
+
+    private List<String> mFeedSwapOldTop = java.util.Collections.emptyList();
 
     private void restoreItemAnimatorAfterLayout() {
         // Item animations are decided when the update is LAID OUT (the next frame), so the animator
@@ -5854,6 +5957,9 @@ public class MobileBrowseActivity extends MobileActivity
 
     private void restoreItemAnimator() {
         mContentGrid.removeCallbacks(mRestoreItemAnimator);
+        if (mSectionSwapPending && mContentGrid.getAlpha() == 0f) {
+            mContentGrid.setAlpha(1f); // a switch whose commit never came: not left hidden
+        }
         if (mParkedItemAnimator != null) {
             mContentGrid.setItemAnimator(mParkedItemAnimator);
             mParkedItemAnimator = null;

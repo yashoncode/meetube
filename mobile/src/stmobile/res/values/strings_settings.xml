@@ -911,4 +911,6 @@
     <string name="mobile_settings_background_play">Background play</string>
     <string name="mobile_settings_background_play_summary">The sound keeps playing when you leave MeeTube or swipe it away. Off, the video pauses instead (MeeTune songs still play)</string>
     <string name="mobile_offline_mode">Offline</string>
+    <string name="mobile_history_search_hint">Search history</string>
+    <string name="mobile_history_search_empty">Nothing in your history matches “%1$s”</string>
 </resources>

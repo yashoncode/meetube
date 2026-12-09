@@ -786,4 +786,6 @@
         <item quantity="other">NGOẠI TUYẾN: %d video Smart Offline đã lưu của bạn</item>
     </plurals>
     <string name="mobile_offline_mode">Ngoại tuyến</string>
+    <string name="mobile_history_search_hint">Tìm trong lịch sử</string>
+    <string name="mobile_history_search_empty">Không có gì trong lịch sử khớp với “%1$s”</string>
 </resources>
