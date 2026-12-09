@@ -578,14 +578,14 @@ public final class SheetGlass {
 
         @Override
         public void draw(@NonNull Canvas canvas) {
+            mTarget.getLocationOnScreen(mLoc);
+            mDrawnX = mLoc[0]; // issue #488: also for AMOLED, or the pre-draw check saw a move every frame and redrew nonstop
+            mDrawnY = mLoc[1];
             if (mShader == null) { // AMOLED: the solid colour alone, in the sheet's shape
                 fillRect();
                 canvas.drawRoundRect(mRect, mCorner, mCorner, mTint);
                 return;
             }
-            mTarget.getLocationOnScreen(mLoc);
-            mDrawnX = mLoc[0];
-            mDrawnY = mLoc[1];
             mMatrix.setScale(mScaleX, mScaleY);
             mMatrix.postTranslate(mOrigin[0] - mLoc[0], mOrigin[1] - mLoc[1]);
             mShader.setLocalMatrix(mMatrix);

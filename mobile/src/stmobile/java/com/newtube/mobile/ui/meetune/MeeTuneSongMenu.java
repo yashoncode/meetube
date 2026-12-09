@@ -544,9 +544,8 @@ public final class MeeTuneSongMenu {
         content.setPadding(0, pad, 0, pad);
         android.widget.ScrollView scroll = new android.widget.ScrollView(a);
         scroll.setVerticalScrollBarEnabled(false);
-        // More above or below: the items fade out at that edge instead of being cut by it.
-        scroll.setVerticalFadingEdgeEnabled(true);
-        scroll.setFadingEdgeLength(MeeTuneAdapter.dp(a, 40));
+        // No fading edges (issue #488): the fade is an offscreen layer redrawn every scroll frame, half
+        // the menu's slow frames on a mid-range phone.
         scroll.addView(content);
         // The glass (its rim is an overlay) on a frame around the list: on the ScrollView itself the rim
         // scrolled with the items, and a tall menu showed its rounded edge cutting through them.

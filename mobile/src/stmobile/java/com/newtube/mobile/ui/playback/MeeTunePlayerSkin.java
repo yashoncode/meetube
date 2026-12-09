@@ -190,6 +190,15 @@ public final class MeeTunePlayerSkin {
     private final Runnable mTick = new Runnable() {
         @Override
         public void run() {
+            // Issue #488: under a menu or sheet the player rests; each tick redrew it (glass and all)
+            // and the menu's scrolling hitched once a second. Split screen still shows it unfocused.
+            android.content.Context c = mRoot.getContext();
+            if (!mRoot.hasWindowFocus() && !(Build.VERSION.SDK_INT >= 24 && c instanceof android.app.Activity
+                    && ((android.app.Activity) c).isInMultiWindowMode())) {
+                mPulse.setRunning(false);
+                mRoot.postDelayed(this, TICK_MS);
+                return;
+            }
             update();
             sweep(MeeTune.videoSongLoading());
             boolean moving = mVideoSong || (mCanvasClip != null && mCanvasLevel > 0f);
@@ -220,6 +229,9 @@ public final class MeeTunePlayerSkin {
         mArt = mRoot.findViewById(R.id.meetune_player_art);
         mFormat = mRoot.findViewById(R.id.meetune_player_format);
         mTitle = mRoot.findViewById(R.id.meetune_player_title);
+        // Issue #488: the title's marquee redrew the whole player every frame under the menus, so their
+        // scrolling stuttered: it rests while a menu or sheet has the focus, and runs on after.
+        mTitle.getViewTreeObserver().addOnWindowFocusChangeListener(focus -> mTitle.setSelected(focus && !mFlying));
         mArtist = mRoot.findViewById(R.id.meetune_player_artist);
         mLike = mRoot.findViewById(R.id.meetune_player_like);
         mSeek = mRoot.findViewById(R.id.meetune_player_seek);
@@ -4108,6 +4120,12 @@ public final class MeeTunePlayerSkin {
         private final Paint mHalo = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint mFill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final float mDensity;
+        @Override
+        public void onWindowFocusChanged(boolean hasFocus) {
+            super.onWindowFocusChanged(hasFocus);
+            invalidate(); // the menu closed: the wave flows on
+        }
+
         public GlowSeek(Context context, AttributeSet attrs) {
             super(context, attrs);
             mDensity = getResources().getDisplayMetrics().density;
@@ -4249,7 +4267,7 @@ public final class MeeTunePlayerSkin {
                 long now = android.os.SystemClock.uptimeMillis();
                 if (mPhaseAt != 0) mPhase = (mPhase + (now - mPhaseAt) * WAVE_SPEED) % (float) (2 * Math.PI);
                 mPhaseAt = now;
-                postInvalidateOnAnimation();
+                if (hasWindowFocus()) postInvalidateOnAnimation(); // under a menu the wave holds (issue #488)
             } else {
                 mPhaseAt = 0;
             }
