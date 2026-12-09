@@ -41,7 +41,7 @@ import java.util.Collections;
  * downloads, everything else) and a button that empties the cache. Downloads are never touched
  * here; they are deleted one by one on the Downloads screen.
  */
-final class StoragePage {
+public final class StoragePage {
 
     private StoragePage() {
     }
@@ -50,6 +50,13 @@ final class StoragePage {
         String title = context.getString(R.string.mobile_settings_storage);
         java.util.List<SettingsRow> rows = new java.util.ArrayList<>();
         rows.add(SettingsRow.custom(title, (parent, page) -> card(parent.getContext())));
+        // MEETUBE(issue #474): the cache clears itself when MeeTube opens past the size picked here.
+        android.content.SharedPreferences prefs = prefs(context);
+        rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_storage_auto_clear))
+                .option(context, R.string.mobile_settings_storage_auto_clear_off, 0)
+                .option("50 MB", 50).option("100 MB", 100).option("250 MB", 250).option("500 MB", 500) // the video cache stops at 512 MB itself
+                .bind(() -> prefs.getInt(AUTO_CLEAR_MB, 0), mb -> prefs.edit().putInt(AUTO_CLEAR_MB, mb).apply()));
+        rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_storage_auto_clear_note)));
         // MEETUBE(stats): the greeting's time-spent stats, deleted on their own.
         rows.add(SettingsRow.header(context.getString(R.string.mobile_stats_storage_header)));
         rows.add(SettingsRow.action(R.drawable.ic_settings_storage, context.getString(R.string.mobile_stats_delete),
@@ -64,6 +71,22 @@ final class StoragePage {
                         })));
         rows.add(SettingsRow.note(context.getString(R.string.mobile_stats_private)));
         return new SettingsPages.Page(title, rows);
+    }
+
+    private static final String AUTO_CLEAR_MB = "auto_clear_mb";
+
+    private static android.content.SharedPreferences prefs(Context context) {
+        return context.getApplicationContext().getSharedPreferences("storage", Context.MODE_PRIVATE);
+    }
+
+    /** MEETUBE(issue #474): at app start, before anything plays: the cache over the picked size is cleared. */
+    public static void autoClear(Context context) {
+        Context app = context.getApplicationContext();
+        int mb = prefs(app).getInt(AUTO_CLEAR_MB, 0);
+        if (mb <= 0) return;
+        new Thread(() -> {
+            if (clearable(app) > mb * 1024L * 1024L) clear(app);
+        }, "StorageAutoClear").start();
     }
 
     /** Sizes, in bytes: app, cache, downloads, data. */

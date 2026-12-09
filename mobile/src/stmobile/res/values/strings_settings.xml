@@ -103,6 +103,9 @@
     <string name="mobile_settings_storage_clear_empty">Squeaky clean ✨</string>
     <string name="mobile_settings_storage_clear_empty_note">No cache left to clear. We checked under the couch cushions too. Go watch something and come back.</string>
     <string name="mobile_settings_storage_cleared">Freed %1$s</string>
+    <string name="mobile_settings_storage_auto_clear">Auto clear cache</string>
+    <string name="mobile_settings_storage_auto_clear_off">Off</string>
+    <string name="mobile_settings_storage_auto_clear_note">When MeeTube opens and the cache is bigger than this, it is cleared. Downloads stay.</string>
     <string name="mobile_settings_advanced_summary">Streaming, network and fixes</string>
     <string name="mobile_settings_about">About</string>
     <string name="mobile_settings_coffee">Buy me a coffee</string>
