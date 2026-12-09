@@ -104,8 +104,8 @@ YouTube's one-tap chips for Videos, Shorts, Live and Recently uploaded, plus the
 <td width="25%"><img src=".github/assets/meetube/screens/you.jpg" alt="The You page with Downloads"></td>
 <td colspan="2">
 
-### Downloads in 4K, smart and automatic
-Save videos up to **4K** in any folder you pick, fast over several connections at once, with subtitles if you want them. Tick just the videos you want from a playlist. **Smart downloads** remember your quality, so one tap saves. Turn on **auto download** and new uploads from the channels and playlists you choose download on their own.
+### Downloads in 4K, smart, automatic and offline
+Save videos up to **4K** in any folder you pick, fast over several connections at once, with subtitles if you want them. Tick just the videos you want from a playlist. **Smart downloads** remember your quality, so one tap saves. Turn on **auto download** and new uploads from the channels and playlists you choose download on their own. **Smart Offline** keeps a fresh batch from Home, Shorts, Subscriptions or your playlists saved on Wi-Fi, and when the network drops MeeTube goes **offline by itself**: Home shows your saved videos, Shorts plays your downloaded Shorts, and SponsorBlock still skips.
 
 </td>
 </tr>
@@ -121,14 +121,15 @@ Save videos up to **4K** in any folder you pick, fast over several connections a
 | 📱 **Shorts done right** | A clean full-screen player with glass like, comment, save and share buttons you can hide and reorder, the nav bar right under the video, and an ambient glow in the short's own colours. |
 | ✨ **Ask about any video** | Tap the sparkle next to Share and Gemini answers with your own key, citing times you can tap to jump to. Long videos get answered from the part you're watching. |
 | 💬 **Captions that teach** | Dual captions show a second language under the first, frosted glass captions are a style of their own, and the transcript translates a word on tap, replays a line and lights up the spoken word. |
-| 🕒 **Timed comments** | Comments with timestamps pop up as the video reaches their moment, with a Timed filter next to Top and Newest. |
+| 🕒 **Timed comments** | Comments with timestamps pop up as the video reaches their moment, with a Timed filter next to Top and Newest. Edit your own comments from their ⋮ menu. |
+| 🎁 **Your YouTube Recap** | Every December a Recap pill beside your name on You opens a full screen story of your year, with a Share button on every card. |
 | 🔔 **Notifications** | Your YouTube inbox with All, Comments and Mentions, plus a history of the new uploads you missed. |
 | 🧩 **Widgets and shortcuts** | Glass home screen widgets for MeeTune, Quick actions and Now playing, and MeeTune, Shorts, Search and Subscriptions in the app icon's menu. |
 | 📐 **Tablets too** | Comments and live chat open on the right with Up next under the video. |
-| 🎨 **Make it yours** | Theme, light or dark, app icon and its background, three nav bar styles with a lens you size and zoom, Glass, AMOLED or Mist sheets, launch animations, ambient glow speed, Home layout, tabs and player buttons you drag into order on a picture of the real player. |
+| 🎨 **Make it yours** | Theme, light or dark, app icon and its background, three nav bar styles with a lens you size and zoom, Glass, AMOLED or Mist sheets, launch animations, ambient glow speed, snow, sakura or stars drifting behind your feeds, rounder or sharper cards, your own emoji font, Home layout, tabs and player buttons you drag into order on a picture of the real player. |
 | 🌏 **Speaks your language** | English, Español, Polski, Português (Brasil), Română, Русский, Türkçe, Tiếng Việt, 简体中文, 繁體中文 and العربية. [Help translate](TRANSLATING.md). |
 | 🐞 **Report from the app** | Send log (or a shake of the phone) opens a form that fills in the GitHub issue for you, with your phone details and the log file ready to attach or send anywhere. |
-| 🔐 **Your account** | Sign in with a code, or use it without an account. Cast to your TV. |
+| 🔐 **Your account** | Continue with Google signs you in for videos, MeeTune, comments and live chat in one go, or use it without an account. Cast to your TV. |
 
 ## Download
 
