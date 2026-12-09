@@ -78,14 +78,16 @@ public final class OneAccount {
         prefs.edit().putBoolean("sign_in_again_asked", true).apply(); // only once, shown or not
         if (selected == null || webFor(activity, selected) != null) return;
         Account account = selected;
-        androidx.appcompat.app.AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(
+        // Watched before it shows, so it frosts like every other card dialog.
+        androidx.appcompat.app.AlertDialog dialog = com.newtube.mobile.ui.common.Haptics.watch(new com.google.android.material.dialog.MaterialAlertDialogBuilder(
                 activity, com.liskovsoft.smartyoutubetv2.tv.R.style.MobileAlertDialog)
                 .setTitle(com.liskovsoft.smartyoutubetv2.tv.R.string.mobile_accounts_sign_in_again_title)
                 .setMessage(com.liskovsoft.smartyoutubetv2.tv.R.string.mobile_accounts_sign_in_again_why)
                 .setPositiveButton(com.liskovsoft.smartyoutubetv2.tv.R.string.mobile_accounts_sign_in_again_button,
                         (d, w) -> signInFirst(activity, account))
                 .setNegativeButton(" ", null)
-                .show();
+                .create());
+        dialog.show();
         android.widget.Button close = dialog.getButton(android.content.DialogInterface.BUTTON_NEGATIVE);
         Runnable[] tick = new Runnable[1];
         int[] left = {5};
