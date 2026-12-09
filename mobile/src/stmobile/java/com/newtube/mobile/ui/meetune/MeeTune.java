@@ -93,8 +93,11 @@ public final class MeeTune {
         com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SuggestionsController.sMusicNext = (playing, usual) -> {
             if (!isMusic(playing)) return usual; // a MeeTube video: nothing changes
             Context app = MeeTune.sApp;
-            if (app != null && !com.liskovsoft.smartyoutubetv2.common.utils.LoadFailure.hasValidatedNetwork(app)) {
-                return offlineNext(app, playing, usual); // #353: offline, only what the phone holds
+            if (app != null) {
+                boolean offline = !com.liskovsoft.smartyoutubetv2.common.utils.LoadFailure.hasValidatedNetwork(app);
+                // #484: a downloaded song goes on with downloaded songs only; the listener's own queue still comes first
+                boolean downloads = !offline && (usual == null || !usual.fromQueue) && downloaded(app, playing.videoId);
+                if (offline || downloads) return offlineNext(app, playing, usual, downloads); // #353: offline, only what the phone holds
             }
             Video next = usual;
             if (usual == null || !usual.fromQueue) { // the listener's own queue first, then the radio
@@ -113,23 +116,24 @@ public final class MeeTune {
     /**
      * Offline: the queue's next song if the phone holds it, else the radio's next it holds, else
      * the next of Library's downloaded or cached songs. Null: nothing left to play offline.
+     * {@code downloadsOnly} (#484): downloaded songs only, no cached ones.
      */
     @Nullable
-    private static Video offlineNext(Context app, Video playing, @Nullable Video usual) {
+    private static Video offlineNext(Context app, Video playing, @Nullable Video usual, boolean downloadsOnly) {
         if (usual != null && usual.fromQueue) {
             offline(app, usual);
             if (usual.isLocal()) return usual;
         }
         for (Video v : upNext(playing)) {
             offline(app, v);
-            if (v.isLocal()) {
+            if (v.isLocal() && (!downloadsOnly || downloaded(app, v.videoId))) {
                 RADIO_NEXT.add(v.videoId);
                 return v;
             }
         }
         List<MusicApi.Item> held = new java.util.ArrayList<>();
         List<MusicApi.Shelf> shelves = new java.util.ArrayList<>(downloads(app));
-        shelves.addAll(MeeTuneSongCache.songs(app));
+        if (!downloadsOnly) shelves.addAll(MeeTuneSongCache.songs(app));
         for (MusicApi.Shelf shelf : shelves) {
             for (MusicApi.Item item : shelf.items) if (!shelf.header && item.videoId != null) held.add(item);
         }
@@ -772,6 +776,10 @@ public final class MeeTune {
         com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist playlist =
                 com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist.instance();
         if (next) playlist.next(video); else playlist.add(video);
+    }
+
+    private static boolean downloaded(Context context, @Nullable String videoId) {
+        return videoId != null && com.newtube.mobile.downloads.DownloadsBridge.instance(context).localSongUri(videoId) != null;
     }
 
     /** A song downloaded on this phone plays from its file: offline too, and with no data used. */
