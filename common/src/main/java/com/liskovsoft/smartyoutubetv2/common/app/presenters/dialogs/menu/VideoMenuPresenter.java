@@ -657,6 +657,27 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                 );
     }
 
+    /**
+     * MEETUBE(issue #496): the Shorts player's "Not interested" / "Don't recommend channel" rows:
+     * true when the video carries YouTube's feedback data (signed in) and the row is on in the
+     * menu settings, the card menu's own test.
+     */
+    public boolean canSendFeedback(Video video, boolean channel) {
+        MediaItem item = video != null ? video.mediaItem : null;
+        if (item == null || (item.getFeedbackEndpoint() == null && (channel ? item.getFeedbackToken2() : item.getFeedbackToken()) == null)) {
+            return false;
+        }
+        return MainUIData.instance(getContext()).isMenuItemEnabled(channel
+                ? MainUIData.MENU_ITEM_NOT_RECOMMEND_CHANNEL : MainUIData.MENU_ITEM_NOT_INTERESTED);
+    }
+
+    /** MEETUBE(issue #496): the card menu's feedback without the menu; the callback gets ACTION_REMOVE once YouTube took it. */
+    public void sendFeedback(Video video, boolean channel, VideoMenuCallback callback) {
+        mVideo = video;
+        mCallback = callback;
+        sendFeedbackPhone(channel);
+    }
+
     /** Upstream's order: the panel lists "Not interested" first, "Don't recommend channel" second. */
     private static String pickPanelToken(List<String> tokens, boolean channel) {
         if (tokens == null || tokens.size() != 2) {

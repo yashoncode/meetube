@@ -6451,6 +6451,9 @@ public class MobilePlaybackActivity extends MobileActivity
             // MEETUBE(issue #134): Settings > Playback > When a short ends, here too.
             addMenuRow(content, sheet, R.drawable.ic_player_autoplay, R.string.mobile_shorts_autoscroll,
                     stateLabel(!PlayerTweaksData.instance(this).isLoopShortsEnabled()), false, this::toggleShortsAutoscroll);
+            // MEETUBE(issue #496): the feeds' Not interested / Don't recommend channel, for the playing Short.
+            addShortFeedbackRow(content, sheet, false, R.drawable.ic_menu_block, R.string.not_interested);
+            addShortFeedbackRow(content, sheet, true, R.drawable.ic_menu_remove, R.string.not_recommend_channel);
         }
         addMenuRow(content, sheet, R.drawable.ic_mobile_settings, R.string.mobile_menu_more,
                 null, true, this::openPlayerMoreMenu);
@@ -6526,6 +6529,21 @@ public class MobilePlaybackActivity extends MobileActivity
         Video regular = item.copy();
         regular.setGroup(null);
         mPresenter.openVideo(regular);
+    }
+
+    /** MEETUBE(issue #496): once YouTube took the feedback, the next Short slides up, as a removed feed card leaves. */
+    private void addShortFeedbackRow(LinearLayout content, BottomSheetDialog sheet, boolean channel, int icon, int label) {
+        com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter menu =
+                com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter.instance(this);
+        Video item = getVideo();
+        if (!menu.canSendFeedback(item, channel)) {
+            return;
+        }
+        addMenuRow(content, sheet, icon, label, null, false, () -> menu.sendFeedback(item, channel, (video, action) -> runOnUiThread(() -> {
+            if (mShorts != null && mShorts.isActive() && video == getVideo()) {
+                mShorts.pageNext();
+            }
+        })));
     }
 
     private void toggleShortsAutoscroll() {
