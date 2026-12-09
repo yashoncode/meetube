@@ -319,6 +319,8 @@
     <string name="mobile_settings_font">Font</string>
     <string name="mobile_settings_font_file">Your font file</string>
     <string name="mobile_settings_font_file_hint">Pick a TTF or OTF file</string>
+    <string name="mobile_settings_bar_stretch">Bar stretch</string>
+    <string name="mobile_settings_bar_stretch_summary">Pull the tab bar past its ends, or up and down, and it stretches like rubber. MeeTube and MeeTune</string>
     <string name="mobile_settings_emoji">Emoji</string>
     <string name="mobile_settings_emoji_file">Your emoji font</string>
     <string name="mobile_settings_emoji_file_hint">Pick a TTF emoji font, like an iPhone one</string>

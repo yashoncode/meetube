@@ -42,6 +42,8 @@ public final class GlassNavBar {
     @Nullable
     private Drawable mPill;
     private float mDownX = Float.NaN;
+    @Nullable private Stretch mStretch;
+    private boolean mStretching;
     private boolean mDragging;
     private boolean mDragLens;
     private int mDragOver;
@@ -169,7 +171,15 @@ public final class GlassNavBar {
         if (action == MotionEvent.ACTION_DOWN) {
             mDragging = false;
             mDownX = mNav.isShown() && isOn(mNav, event) && !YouTubeMode.isOn(mActivity) ? event.getRawX() : Float.NaN;
+            // MEETUBE(stretch, #489): Bar stretch on, a pull past the ends or up and down stretches it.
+            mStretching = !Float.isNaN(mDownX) && Stretch.barOn(mActivity)
+                    && (mStretch != null || (mStretch = Stretch.create(mBar, mLens)) != null);
+            if (mStretching) mStretch.onBarTouch(event);
             return false;
+        }
+        if (mStretching) {
+            mStretch.onBarTouch(event);
+            mStretching = action != MotionEvent.ACTION_UP && action != MotionEvent.ACTION_CANCEL;
         }
         if (Float.isNaN(mDownX)) {
             return false;

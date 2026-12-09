@@ -199,6 +199,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             back();
         });
         View brand = findViewById(R.id.meetune_brand);
+        com.newtube.mobile.ui.common.Stretch.attach(brand); // MEETUBE(stretch, #489): pulled, it stretches
         brand.setOnClickListener(v -> { // Home's brand pill: back to MeeTube
             Haptics.click(v);
             com.newtube.mobile.ui.common.Motion.nudge(v);

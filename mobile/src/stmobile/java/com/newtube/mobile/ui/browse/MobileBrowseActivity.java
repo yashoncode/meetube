@@ -525,6 +525,7 @@ public class MobileBrowseActivity extends MobileActivity
         com.newtube.mobile.ui.common.Glass.blur(findViewById(R.id.mobile_nav_glass),
                 findViewById(R.id.mobile_blur_target));
         mSearchFab = findViewById(R.id.mobile_search_fab);
+        com.newtube.mobile.ui.common.Stretch.attach(findViewById(R.id.mobile_brand_glass)); // MEETUBE(stretch, #489)
         com.newtube.mobile.ui.common.Glass.blur(mSearchFab, findViewById(R.id.mobile_blur_target));
         mSearchFab.setOnClickListener(v -> SearchPresenter.instance(this).startSearch(null));
         // The pill floats above the system bar (content is already inset), so the bar must not
@@ -1845,6 +1846,8 @@ public class MobileBrowseActivity extends MobileActivity
     // tick and a pop per tab it crosses) and the tab it is let go on opens, the lens gliding on from there.
     private float mNavDownX = Float.NaN;
     private boolean mNavDragging;
+    @Nullable private com.newtube.mobile.ui.common.Stretch mNavStretch;
+    private boolean mNavStretching;
     private boolean mNavDragLens;
     private int mNavDragOver;
     /** Where a dragged lens was let go (bar coordinates) while its switch plays; NaN otherwise. */
@@ -1866,7 +1869,16 @@ public class MobileBrowseActivity extends MobileActivity
             // MEETUBE(youtube mode): the docked bar is tapped, never dragged across, as on YouTube.
             mNavDownX = mBottomNav != null && mBottomNav.isShown() && isOn(mBottomNav, event)
                     && !com.newtube.mobile.ui.common.YouTubeMode.isOn(this) ? event.getRawX() : Float.NaN;
+            // MEETUBE(stretch, #489): Bar stretch on, a pull past the ends or up and down stretches it.
+            mNavStretching = !Float.isNaN(mNavDownX) && com.newtube.mobile.ui.common.Stretch.barOn(this)
+                    && (mNavStretch != null || (mNavStretch = com.newtube.mobile.ui.common.Stretch.create(
+                            findViewById(R.id.mobile_nav_glass), findViewById(R.id.mobile_nav_lens))) != null);
+            if (mNavStretching) mNavStretch.onBarTouch(event);
             return false;
+        }
+        if (mNavStretching) {
+            mNavStretch.onBarTouch(event);
+            mNavStretching = action != android.view.MotionEvent.ACTION_UP && action != android.view.MotionEvent.ACTION_CANCEL;
         }
         if (Float.isNaN(mNavDownX)) {
             return false;

@@ -796,6 +796,14 @@ final class AppPages {
                 () -> com.newtube.mobile.ui.common.NavLens.enabled(context),
                 on -> com.newtube.mobile.ui.common.NavLens.setEnabled(context, on)), Tiles.FX_MOTION).enabledWhen(notOg));
 
+        // MEETUBE(stretch, #489): pulled past its ends or up and down, the bar stretches (Android 10+).
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_bar_stretch),
+                    context.getString(R.string.mobile_settings_bar_stretch_summary),
+                    () -> com.newtube.mobile.ui.common.Stretch.barOn(context),
+                    on -> com.newtube.mobile.ui.common.Stretch.setBarOn(context, on)).enabledWhen(notOg));
+        }
+
         // MEETUBE(nav bloom, issue #47): a glow behind the lit tab, with or without Liquid glass.
         // The plain glow is grey on a light page: named for what it shows there.
         boolean light = com.newtube.mobile.ui.common.ThemeMode.isLight(context);
