@@ -177,7 +177,10 @@ public class SponsorBlockController extends BasePlayerController {
         if (!Helpers.equals(mVideoId, item.videoId) || mCachedSegmentsAction == null) {
             // NOTE: SponsorBlock (when happened java.net.SocketTimeoutException) could block whole application with Schedulers.io()
             // Because Schedulers.io() reuses blocked threads in RxJava 2: https://github.com/ReactiveX/RxJava/issues/6542
-            mCachedSegmentsAction = mMediaItemService.getSponsorSegmentsObserve(item.videoId, getSponsorBlockData().getEnabledCategories())
+            // MEETUBE(issue #366): a downloaded video uses the segments saved with it, no request.
+            List<SponsorSegment> saved = SponsorBlockOffline.load(getContext(), item.videoId, getSponsorBlockData().getEnabledCategories());
+            mCachedSegmentsAction = saved != null ? Observable.just(saved)
+                    : mMediaItemService.getSponsorSegmentsObserve(item.videoId, getSponsorBlockData().getEnabledCategories())
                     .cache();
             mVideoId = item.videoId;
         }

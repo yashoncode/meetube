@@ -4769,6 +4769,7 @@ public class MobileBrowseActivity extends MobileActivity
         mPreview.schedule();
         mTopBar.syncMark(this);
         com.newtube.mobile.downloads.SmartOffline.onAppVisible(this); // MEETUBE(issue #301)
+        com.newtube.mobile.downloads.DownloadRegistry.saveMissingSponsorBlock(this); // MEETUBE(issue #366)
         syncMeeTuneHint(); // MEETUNE
         openShortcut(com.newtube.mobile.ui.common.AppShortcuts.take()); // MEETUBE(issue #378)
         // MEETUBE(nav style): Settings > Customization's style, size and spacing.

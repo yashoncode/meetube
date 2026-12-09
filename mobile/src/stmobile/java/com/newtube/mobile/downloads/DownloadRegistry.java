@@ -7,6 +7,9 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SponsorBlockOffline;
+import com.liskovsoft.smartyoutubetv2.common.utils.LoadFailure;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -90,6 +93,22 @@ public final class DownloadRegistry {
         //noinspection ResultOfMethodCallIgnored
         dir.mkdirs();
         return dir;
+    }
+
+    private static boolean sSponsorBlockChecked;
+
+    /** Issue #366: downloads from before SponsorBlock skips were saved with them get theirs, once a run. */
+    public static void saveMissingSponsorBlock(Context context) {
+        Context app = context.getApplicationContext();
+        if (sSponsorBlockChecked || !LoadFailure.hasValidatedNetwork(app)) return;
+        sSponsorBlockChecked = true;
+        new Thread(() -> {
+            for (DownloadItem item : instance(app).items()) {
+                if (item.isDone() && !item.isAudioOnly() && !SponsorBlockOffline.has(app, item.videoId)) {
+                    SponsorBlockOffline.save(app, item.videoId);
+                }
+            }
+        }, "SponsorBlockBackfill").start();
     }
 
     public synchronized List<DownloadItem> items() {

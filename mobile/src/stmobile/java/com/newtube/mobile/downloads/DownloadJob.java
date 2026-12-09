@@ -13,6 +13,7 @@ import androidx.annotation.Nullable;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SponsorBlockOffline;
 import com.liskovsoft.smartyoutubetv2.common.misc.NetPath;
 import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
@@ -103,6 +104,9 @@ public final class DownloadJob {
         long fetchedMs = startMs;
         // Off the critical path: the card can show the thumbnail a moment later, the bytes can't wait.
         Future<?> thumbnail = ParallelFetch.POOL.submit(this::fetchThumbnail);
+        if (!mItem.isAudioOnly()) { // issue #366: its SponsorBlock skips, for playing it offline
+            ParallelFetch.POOL.submit(() -> SponsorBlockOffline.save(mContext, mItem.videoId));
+        }
         try {
             fetchParts(videoPart, audioPart);
             if (mItem.cancelRequested) {
