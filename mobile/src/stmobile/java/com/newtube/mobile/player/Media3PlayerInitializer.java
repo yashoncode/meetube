@@ -625,6 +625,10 @@ public class Media3PlayerInitializer {
     }
 
     private void setupAudio(ExoPlayer player) {
+        int session = AudioEffects.sharedSessionId(mContext); // MEETUBE(issue #485)
+        if (session > 0) {
+            player.setAudioSessionId(session);
+        }
         if (PlayerTweaksData.instance(mContext).isAudioFocusEnabled()) {
             try {
                 player.setAudioAttributes(

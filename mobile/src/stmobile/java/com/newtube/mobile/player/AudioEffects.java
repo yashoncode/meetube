@@ -30,6 +30,8 @@ public final class AudioEffects {
     @Nullable private static androidx.media3.exoplayer.ExoPlayer sTail;
     @Nullable private static LoudnessEnhancer sTailBoost;
     private static float sTailVolume = 1f;
+    /** MEETUBE(issue #485): the audio session every main player of this process plays on. */
+    private static int sSharedSessionId;
 
     AudioEffects(Context context, Consumer<Float> setPlayerVolume) {
         mContext = context.getApplicationContext();
@@ -315,13 +317,35 @@ public final class AudioEffects {
      * Dolby switch shapes MeeTube too, like it does Spotify and YT Music. Without it they never attach.
      */
     private void announce(String action, int sessionId) {
-        if (sessionId <= 0) {
-            return;
+        if (sessionId <= 0 || sessionId == sSharedSessionId) {
+            return; // the shared session is announced once and stays open (sharedSessionId)
         }
+        send(mContext, action, sessionId);
+    }
+
+    /**
+     * MEETUBE(issue #485): one session for every main player, opened to the phone's sound engine once.
+     * The open broadcast is delivered late, so a fresh session per player had Xiaomi's headphone
+     * effects (and Dolby) join after the sound started: a loud pop at the start of every video opened
+     * by hand, never on autoplay (same player, same session). On this session they are already there.
+     */
+    static int sharedSessionId(Context context) {
+        if (sSharedSessionId <= 0) {
+            AudioManager manager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+            int id = manager != null ? manager.generateAudioSessionId() : 0;
+            if (id > 0) {
+                send(context.getApplicationContext(), AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION, id);
+                sSharedSessionId = id;
+            }
+        }
+        return sSharedSessionId;
+    }
+
+    private static void send(Context context, String action, int sessionId) {
         try {
-            mContext.sendBroadcast(new Intent(action)
+            context.sendBroadcast(new Intent(action)
                     .putExtra(AudioEffect.EXTRA_AUDIO_SESSION, sessionId)
-                    .putExtra(AudioEffect.EXTRA_PACKAGE_NAME, mContext.getPackageName())
+                    .putExtra(AudioEffect.EXTRA_PACKAGE_NAME, context.getPackageName())
                     .putExtra(AudioEffect.EXTRA_CONTENT_TYPE, AudioEffect.CONTENT_TYPE_MUSIC));
         } catch (RuntimeException e) {
             Log.w(TAG, "Can't announce audio session: " + e);
