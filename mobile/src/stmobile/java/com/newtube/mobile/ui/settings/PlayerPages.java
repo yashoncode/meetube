@@ -502,6 +502,14 @@ public final class PlayerPages {
                 context.getString(R.string.mobile_settings_force_quality_summary),
                 () -> com.newtube.mobile.player.Media3TrackAdapter.isForceQuality(context),
                 force -> com.newtube.mobile.player.Media3TrackAdapter.setForceQuality(context, force)));
+        // MEETUBE(issue #501): for playing and for downloads.
+        SettingsRow.Choice<Integer> codec = SettingsRow.choice(context.getString(R.string.mobile_settings_codec));
+        codec.option(context.getString(R.string.mobile_settings_codec_auto), context.getString(R.string.mobile_settings_codec_auto_desc), com.newtube.mobile.player.VideoCodec.AUTO);
+        codec.option("AV1", context.getString(R.string.mobile_settings_codec_av1_desc), com.newtube.mobile.player.VideoCodec.AV1);
+        codec.option("VP9", context.getString(R.string.mobile_settings_codec_vp9_desc), com.newtube.mobile.player.VideoCodec.VP9);
+        codec.option("H.264", context.getString(R.string.mobile_settings_codec_h264_desc), com.newtube.mobile.player.VideoCodec.H264);
+        rows.add(codec.bind(() -> com.newtube.mobile.player.VideoCodec.get(context),
+                value -> com.newtube.mobile.player.VideoCodec.set(context, value)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_format_info),
                 context.getString(R.string.mobile_settings_format_info_summary),
                 () -> showFormatInfo(context), show -> setShowFormatInfo(context, show)));

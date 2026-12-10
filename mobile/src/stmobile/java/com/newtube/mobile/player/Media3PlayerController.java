@@ -1213,6 +1213,7 @@ public class Media3PlayerController implements Player.Listener {
         mTrackSelector = trackSelector;
         mTrackAdapter = new Media3TrackAdapter(trackSelector);
         Media3TrackAdapter.loadForceQuality(mContext);
+        VideoCodec.get(mContext); // issue #501: loads the preference the selection reads
         mTrackAdapter.setPreferOriginalAudio(true); // NEWTUBE(mobile): match the legacy default
         applyPersistedFormats();
     }

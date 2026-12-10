@@ -101,7 +101,8 @@ public final class DownloadPicker {
             return;
         }
 
-        List<DownloadOption> options = DownloadOptions.build(info.getAdaptiveFormats(), info.getUrlFormats());
+        List<DownloadOption> options = DownloadOptions.build(info.getAdaptiveFormats(), info.getUrlFormats(),
+                com.newtube.mobile.player.VideoCodec.forDownloads(context));
         sSubtitles = info.getSubtitles();
         sDescription = info.getDescription();
         if (options.isEmpty()) {

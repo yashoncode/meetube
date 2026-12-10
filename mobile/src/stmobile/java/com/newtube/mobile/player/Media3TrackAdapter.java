@@ -360,7 +360,9 @@ public class Media3TrackAdapter {
             // Soft preference; media3 falls back to whatever the stream actually has.
             MediaTrack track = item.getTrack();
             String codec = track != null && track.format != null ? track.format.codecs : null;
-            builder.setPreferredVideoMimeTypes(mimeTypesForCodec(codec));
+            // MEETUBE(issue #501): the Preferred codec setting over the preset's own.
+            String preferred = VideoCodec.mime(VideoCodec.sCodec);
+            builder.setPreferredVideoMimeTypes(preferred != null ? new String[]{preferred} : mimeTypesForCodec(codec));
             // Fixed on the best track under the ceiling, no adapting (and so no viewport cap either).
             builder.setForceHighestSupportedBitrate(sForceQuality);
             TrackSelectionOverride hdr = hdrOverride(ceiling);

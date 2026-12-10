@@ -280,7 +280,8 @@ public final class SmartOffline {
                 try {
                     MediaItemFormatInfo info = YouTubeMediaItemService.instance().getFormatInfo(videoId);
                     if (info == null || info.isUnplayable()) continue;
-                    DownloadOption option = atMost(DownloadOptions.build(info.getAdaptiveFormats(), info.getUrlFormats()),
+                    DownloadOption option = atMost(DownloadOptions.build(info.getAdaptiveFormats(), info.getUrlFormats(),
+                            com.newtube.mobile.player.VideoCodec.forDownloads(context)),
                             isShort ? shortsQuality(context) : videoQuality(context));
                     if (option == null) continue; // nothing at or under the maximum: skipped
                     long optionBytes = Math.max(0, option.totalBytes);

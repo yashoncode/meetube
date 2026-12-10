@@ -56,6 +56,29 @@ public class DownloadOptionsTest {
     }
 
     @Test
+    public void preferredCodecSwapsRungsWhereItExists() {
+        FakeMediaFormat opus = FakeMediaFormat.opus("251", 140_000, 6_000_000);
+        FakeMediaFormat av1 = new FakeMediaFormat("399", "video/mp4; codecs=\"av01.0.08M.08\"", 1080, 1_900_000, 90_000_000);
+        FakeMediaFormat av1Hdr = new FakeMediaFormat("699", "video/mp4; codecs=\"av01.0.08M.10.0.110.09\"", 720, 1_000_000, 50_000_000);
+        FakeMediaFormat vp9 = FakeMediaFormat.vp9("248", 1080, 2_000_000, 100_000_000);
+        List<MediaFormat> adaptive = Arrays.asList(
+                FakeMediaFormat.video("137", 1080, 2_500_000, 120_000_000),
+                FakeMediaFormat.video("136", 720, 1_200_000, 60_000_000),
+                av1, av1Hdr, vp9, opus, AAC);
+
+        List<DownloadOption> av1Options = DownloadOptions.build(adaptive, null, com.newtube.mobile.player.VideoCodec.AV1);
+        assertSame(av1, av1Options.get(0).video);
+        assertSame(AAC, av1Options.get(0).audio);
+        assertEquals("136", av1Options.get(1).video.getITag()); // HDR AV1 skipped: H.264 stays
+
+        List<DownloadOption> vp9Options = DownloadOptions.build(adaptive, null, com.newtube.mobile.player.VideoCodec.VP9);
+        assertSame(vp9, vp9Options.get(0).video);
+        assertSame(opus, vp9Options.get(0).audio);
+        assertTrue(vp9Options.get(0).isWebm());
+        assertFalse(vp9Options.get(1).isWebm());
+    }
+
+    @Test
     public void hdrVp9IsNotOffered() {
         List<MediaFormat> adaptive = Arrays.asList(
                 FakeMediaFormat.video("137", 1080, 2_500_000, 120_000_000),

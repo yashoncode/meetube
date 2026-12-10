@@ -101,7 +101,8 @@ public final class AutoDownloadWorker extends Worker {
                     continue;
                 }
                 DownloadOption option = AutoDownload.pick(
-                        DownloadOptions.build(info.getAdaptiveFormats(), info.getUrlFormats()), quality);
+                        DownloadOptions.build(info.getAdaptiveFormats(), info.getUrlFormats(),
+                                com.newtube.mobile.player.VideoCodec.forDownloads(context)), quality);
                 if (option == null) {
                     continue;
                 }

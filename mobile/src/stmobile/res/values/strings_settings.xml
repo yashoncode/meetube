@@ -902,6 +902,12 @@
     <string name="mobile_settings_youtube_mode_summary">Square video cards everywhere and the bottom bar docked to the bottom edge, frosted glass, like YouTube</string>
     <string name="settings_what_this_does">What this does</string>
     <string name="mobile_settings_force_quality">Force quality</string>
+    <string name="mobile_settings_codec">Preferred codec</string>
+    <string name="mobile_settings_codec_auto">Auto</string>
+    <string name="mobile_settings_codec_auto_desc">The best one for each quality</string>
+    <string name="mobile_settings_codec_av1_desc">Smallest files and least data. A video without it, or a phone that can\'t play it, uses another</string>
+    <string name="mobile_settings_codec_vp9_desc">Small files, plays on almost every phone</string>
+    <string name="mobile_settings_codec_h264_desc">Easiest on older phones and the battery, but bigger</string>
     <string name="mobile_settings_force_quality_summary">Plays the quality above, or the highest the video has below it, and never drops lower</string>
     <string name="mobile_settings_notify_channels_master">Channel notifications</string>
     <string name="mobile_settings_notify_channels_master_summary">Off: no channel notifies you. Every channel keeps its own bell setting for when it is back on</string>

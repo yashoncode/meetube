@@ -78,6 +78,35 @@ public final class DownloadOptions {
     }
 
     /**
+     * MEETUBE(issue #501): {@link #build(List, List)} with Settings' Preferred codec. VP9 swaps
+     * each rung for its VP9 + Opus WebM, AV1 for its SDR AV1 + AAC MP4 (the caller only asks for
+     * AV1 where the platform muxer takes it, Android 14+). A height without that codec keeps
+     * what it had.
+     */
+    public static List<DownloadOption> build(@Nullable List<MediaFormat> adaptiveFormats,
+                                             @Nullable List<MediaFormat> urlFormats, int codec) {
+        List<DownloadOption> result = build(adaptiveFormats, urlFormats);
+        boolean av1 = codec == com.newtube.mobile.player.VideoCodec.AV1;
+        if (!av1 && codec != com.newtube.mobile.player.VideoCodec.VP9) {
+            return result;
+        }
+        MediaFormat audio = pickAudio(adaptiveFormats, null, null, !av1);
+        if (audio == null) {
+            return result;
+        }
+        Map<Integer, MediaFormat> rungs = pickVideoRungs(adaptiveFormats, av1 ? "av1" : "vp9");
+        for (int i = 0; i < result.size(); i++) {
+            DownloadOption option = result.get(i);
+            MediaFormat video = option.kind == DownloadOption.KIND_VIDEO ? rungs.get(option.height) : null;
+            if (video != null) {
+                result.set(i, new DownloadOption(DownloadOption.KIND_VIDEO, labelOf(video, option.height),
+                        option.height, video, audio, sumLengths(video, audio)));
+            }
+        }
+        return result;
+    }
+
+    /**
      * Best AAC track of the original language. Every language variant of a dubbed video shares
      * the same itag (140), so the variant is recognized the way YouTube tags its URL:
      * {@code xtags=acont=original:lang=en} (surfaced by {@link MediaFormat#getLanguage()} as
@@ -162,6 +191,11 @@ public final class DownloadOptions {
 
     /** {@code vp9}: SDR VP9 (WebM) tracks instead of H.264. */
     static Map<Integer, MediaFormat> pickVideoRungs(@Nullable List<MediaFormat> formats, boolean vp9) {
+        return pickVideoRungs(formats, vp9 ? "vp9" : "avc");
+    }
+
+    /** {@code codec}: "avc", "vp9" or "av1", SDR only. */
+    static Map<Integer, MediaFormat> pickVideoRungs(@Nullable List<MediaFormat> formats, String codec) {
         TreeMap<Integer, MediaFormat> byHeight = new TreeMap<>(Collections.reverseOrder());
 
         if (formats == null) {
@@ -169,7 +203,8 @@ public final class DownloadOptions {
         }
 
         for (MediaFormat format : formats) {
-            if (!(vp9 ? isVp9Video(format) : isAvcVideo(format)) || format.getHeight() <= 0 || format.isOtf()) {
+            boolean match = "vp9".equals(codec) ? isVp9Video(format) : "av1".equals(codec) ? isAv1Video(format) : isAvcVideo(format);
+            if (!match || format.getHeight() <= 0 || format.isOtf()) {
                 continue;
             }
 
@@ -213,6 +248,12 @@ public final class DownloadOptions {
     static boolean isVp9Video(MediaFormat format) {
         return format.getUrl() != null && mimeStartsWith(format, "video/webm")
                 && mimeContains(format, "vp9");
+    }
+
+    /** 8-bit AV1 ({@code av01.0.08M.08}); the HDR tracks are 10-bit ({@code ...M.10...}). */
+    static boolean isAv1Video(MediaFormat format) {
+        return format.getUrl() != null && mimeStartsWith(format, "video/mp4")
+                && mimeContains(format, "av01") && mimeContains(format, "m.08");
     }
 
     static boolean isOpusAudio(MediaFormat format) {
