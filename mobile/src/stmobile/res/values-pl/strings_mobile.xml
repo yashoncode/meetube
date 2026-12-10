@@ -458,6 +458,10 @@
     <string name="mobile_download_folder_failed">Nie można użyć tego folderu</string>
     <string name="mobile_download_cancel">Anuluj pobieranie</string>
     <string name="mobile_download_delete">Usuń pobrany plik</string>
+    <string name="mobile_download_delete_all">Usuń wszystkie pobrane</string>
+    <string name="mobile_download_delete_all_title">Usunąć wszystkie pobrane (%1$d)?</string>
+    <string name="mobile_download_delete_all_body">Pliki wideo zostaną usunięte z tego urządzenia. Tego nie można cofnąć.</string>
+    <string name="mobile_download_delete_all_button">Usuń wszystko</string>
     <string name="mobile_download_file_missing">Pobranego pliku nie ma już na tym urządzeniu</string>
     <string name="mobile_download_pill_downloaded">Pobrano</string>
     <string name="mobile_downloads_empty">Tu pojawią się pobrane filmy.\nUżyj opcji Pobierz w menu filmu lub na stronie filmu.</string>

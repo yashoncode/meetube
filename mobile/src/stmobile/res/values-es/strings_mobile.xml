@@ -466,6 +466,10 @@
     <string name="mobile_download_retry">Reintentar la descarga</string>
     <string name="mobile_download_cancel">Cancelar la descarga</string>
     <string name="mobile_download_delete">Eliminar la descarga</string>
+    <string name="mobile_download_delete_all">Eliminar todas las descargas</string>
+    <string name="mobile_download_delete_all_title">¿Eliminar todas las descargas (%1$d)?</string>
+    <string name="mobile_download_delete_all_body">Los archivos de vídeo se eliminarán de este dispositivo. No se puede deshacer.</string>
+    <string name="mobile_download_delete_all_button">Eliminar todo</string>
     <string name="mobile_download_file_missing">El archivo descargado ya no está en este dispositivo</string>
     <string name="mobile_download_pill_downloaded">Descargado</string>
     <string name="mobile_downloads_empty">Los vídeos que descargues aparecerán aquí.\nUsa Descargar en el menú de un vídeo o en la página de reproducción.</string>

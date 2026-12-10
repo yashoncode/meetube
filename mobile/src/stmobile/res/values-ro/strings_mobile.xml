@@ -354,6 +354,10 @@
     <string name="mobile_download_retry">Reîncearcă descărcarea</string>
     <string name="mobile_download_cancel">Anulează descărcarea</string>
     <string name="mobile_download_delete">Șterge descărcarea</string>
+    <string name="mobile_download_delete_all">Șterge toate descărcările</string>
+    <string name="mobile_download_delete_all_title">Ștergi toate descărcările (%1$d)?</string>
+    <string name="mobile_download_delete_all_body">Fișierele video vor fi șterse de pe acest dispozitiv. Acțiunea nu poate fi anulată.</string>
+    <string name="mobile_download_delete_all_button">Șterge tot</string>
     <string name="mobile_download_file_missing">Fișierul descărcat nu se mai află pe acest dispozitiv</string>
     <string name="mobile_download_pill_downloaded">Descărcat</string>
     <string name="mobile_downloads_empty">Videoclipurile pe care le descarci apar aici.\nFolosește opțiunea „Descărcare” din meniul unui videoclip sau de pe pagina de vizionare.</string>

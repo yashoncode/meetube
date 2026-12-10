@@ -573,6 +573,10 @@
     <string name="mobile_download_folder_failed">Không thể sử dụng thư mục đó</string>
     <string name="mobile_download_cancel">Hủy tải xuống</string>
     <string name="mobile_download_delete">Xóa tệp tải xuống</string>
+    <string name="mobile_download_delete_all">Xóa tất cả bản tải xuống</string>
+    <string name="mobile_download_delete_all_title">Xóa tất cả bản tải xuống (%1$d)?</string>
+    <string name="mobile_download_delete_all_body">Các tệp video sẽ bị xóa khỏi thiết bị này. Không thể hoàn tác.</string>
+    <string name="mobile_download_delete_all_button">Xóa tất cả</string>
     <string name="mobile_download_file_missing">Tệp đã tải không còn trên thiết bị này nữa</string>
     <string name="mobile_download_pill_downloaded">Đã tải</string>
     <string name="mobile_downloads_empty">Video bạn tải xuống sẽ xuất hiện tại đây.\nChọn Tải xuống trong menu của video hoặc ngay trên trang xem.</string>

@@ -638,6 +638,10 @@
     <string name="mobile_download_folder_failed">Couldn\'t use that folder</string>
     <string name="mobile_download_cancel">Cancel download</string>
     <string name="mobile_download_delete">Delete download</string>
+    <string name="mobile_download_delete_all">Delete all downloads</string>
+    <string name="mobile_download_delete_all_title">Delete all downloads (%1$d)?</string>
+    <string name="mobile_download_delete_all_body">The video files are deleted from this device. This can\'t be undone.</string>
+    <string name="mobile_download_delete_all_button">Delete all</string>
     <string name="mobile_download_file_missing">The downloaded file is no longer on this device</string>
     <string name="mobile_download_pill_downloaded">Downloaded</string>
     <string name="mobile_downloads_empty">Videos you download appear here.\nUse Download in a video\'s menu or on the watch page.</string>

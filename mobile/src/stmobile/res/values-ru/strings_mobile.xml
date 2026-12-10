@@ -358,6 +358,10 @@
     <string name="mobile_download_retry">Повторить загрузку</string>
     <string name="mobile_download_cancel">Отменить загрузку</string>
     <string name="mobile_download_delete">Удалить загрузку</string>
+    <string name="mobile_download_delete_all">Удалить все загрузки</string>
+    <string name="mobile_download_delete_all_title">Удалить все загрузки (%1$d)?</string>
+    <string name="mobile_download_delete_all_body">Видеофайлы будут удалены с этого устройства. Это нельзя отменить.</string>
+    <string name="mobile_download_delete_all_button">Удалить все</string>
     <string name="mobile_download_file_missing">Загруженного файла больше нет на этом устройстве</string>
     <string name="mobile_download_pill_downloaded">Загружено</string>
     <string name="mobile_downloads_empty">Скачанные видео появятся здесь. Выберите «Скачать» в меню видео или на странице просмотра.</string>

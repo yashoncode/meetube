@@ -8,11 +8,15 @@ import android.provider.DocumentsContract;
 
 import androidx.annotation.Nullable;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The context menu of a download: what the long-press on a Downloads card and the watch page's
@@ -72,6 +76,13 @@ public final class DownloadMenu {
                         delete(context, item);
                     }));
         }
+        if (deletable(context).size() > 1) { // MEETUBE: free the space in one go, not one by one
+            dialog.appendSingleButton(UiOptionItem.from(context.getString(R.string.mobile_download_delete_all),
+                    optionItem -> {
+                        dialog.closeDialog();
+                        confirmDeleteAll(context);
+                    }));
+        }
 
         String subtitle = DownloadProgressText.of(context, item);
         dialog.showDialog(item.title + "\n" + subtitle);
@@ -111,6 +122,28 @@ public final class DownloadMenu {
             com.newtube.mobile.ui.common.MobileSnackbar.show(context,
                     context.getString(R.string.mobile_download_saved_in, path.isEmpty() ? "/" : path), null, null);
         }
+    }
+
+    /** What Delete all removes: every download not running, but MeeTune's songs (not on this page). */
+    private static List<DownloadItem> deletable(Context context) {
+        List<DownloadItem> items = new ArrayList<>();
+        for (DownloadItem item : DownloadRegistry.instance(context).items()) {
+            if (!item.song && !item.isActive()) items.add(item);
+        }
+        return items;
+    }
+
+    private static void confirmDeleteAll(Context context) {
+        List<DownloadItem> items = deletable(context);
+        Context app = context.getApplicationContext();
+        new MaterialAlertDialogBuilder(context, R.style.MobileAlertDialog)
+                .setTitle(context.getString(R.string.mobile_download_delete_all_title, items.size()))
+                .setMessage(R.string.mobile_download_delete_all_body)
+                .setPositiveButton(R.string.mobile_download_delete_all_button, (d, which) -> new Thread(() -> {
+                    for (DownloadItem item : items) delete(app, item);
+                }, "DeleteAllDownloads").start())
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     public static void delete(Context context, DownloadItem item) {

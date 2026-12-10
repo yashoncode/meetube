@@ -440,6 +440,10 @@
     <string name="mobile_download_folder_failed">تعذّر استخدام هذا المجلد</string>
     <string name="mobile_download_cancel">إلغاء التنزيل</string>
     <string name="mobile_download_delete">حذف التنزيل</string>
+    <string name="mobile_download_delete_all">حذف كل التنزيلات</string>
+    <string name="mobile_download_delete_all_title">حذف كل التنزيلات (%1$d)؟</string>
+    <string name="mobile_download_delete_all_body">ستُحذف ملفات الفيديو من هذا الجهاز. لا يمكن التراجع عن ذلك.</string>
+    <string name="mobile_download_delete_all_button">حذف الكل</string>
     <string name="mobile_download_file_missing">لم يعُد الملف المنزّل موجودًا على هذا الجهاز</string>
     <string name="mobile_download_pill_downloaded">تم التنزيل</string>
     <string name="mobile_downloads_empty">تظهر هنا الفيديوهات التي تنزّلها.\nاستخدم خيار التنزيل في قائمة الفيديو أو في صفحة المشاهدة.</string>

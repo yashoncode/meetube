@@ -351,6 +351,10 @@
     <string name="mobile_download_retry">重试下载</string>
     <string name="mobile_download_cancel">取消下载</string>
     <string name="mobile_download_delete">删除下载</string>
+    <string name="mobile_download_delete_all">删除所有下载</string>
+    <string name="mobile_download_delete_all_title">删除所有下载（%1$d）？</string>
+    <string name="mobile_download_delete_all_body">视频文件将从此设备中删除，且无法撤销。</string>
+    <string name="mobile_download_delete_all_button">全部删除</string>
     <string name="mobile_download_file_missing">下载的文件已不在此设备上</string>
     <string name="mobile_download_pill_downloaded">已下载</string>
     <string name="mobile_downloads_empty">你下载的视频会显示在这里。 在视频的菜单或观看页面中使用“下载”。</string>

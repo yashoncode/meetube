@@ -457,6 +457,10 @@
     <string name="mobile_download_folder_failed">Não foi possível usar essa pasta</string>
     <string name="mobile_download_cancel">Cancelar download</string>
     <string name="mobile_download_delete">Excluir download</string>
+    <string name="mobile_download_delete_all">Excluir todos os downloads</string>
+    <string name="mobile_download_delete_all_title">Excluir todos os downloads (%1$d)?</string>
+    <string name="mobile_download_delete_all_body">Os arquivos de vídeo serão excluídos deste dispositivo. Não é possível desfazer.</string>
+    <string name="mobile_download_delete_all_button">Excluir tudo</string>
     <string name="mobile_download_file_missing">O arquivo baixado não está mais neste aparelho</string>
     <string name="mobile_download_pill_downloaded">Baixado</string>
     <string name="mobile_downloads_empty">Os vídeos que você baixar aparecem aqui.\nUse Baixar no menu de um vídeo ou na página do vídeo.</string>
