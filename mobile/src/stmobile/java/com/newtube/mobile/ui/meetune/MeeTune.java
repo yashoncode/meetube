@@ -1760,6 +1760,19 @@ public final class MeeTune {
         prefs(context).edit().putBoolean("mini_like", on).apply();
     }
 
+    /** What a scroll down folds the bar into: the open tab's circle and Search's, or one of them. */
+    static final int FOLD_BOTH = 0;
+    static final int FOLD_TAB = 1;
+    static final int FOLD_SEARCH = 2;
+
+    static int foldCircles(Context context) {
+        return prefs(context).getInt("fold_circles", FOLD_BOTH);
+    }
+
+    static void setFoldCircles(Context context, int circles) {
+        prefs(context).edit().putInt("fold_circles", circles).apply();
+    }
+
     public static boolean coverGlow(Context context) {
         return prefs(context).getBoolean("cover_glow", true);
     }

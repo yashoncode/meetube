@@ -648,7 +648,8 @@ final class MeeTuneMiniPill {
         if (mKaraoke.getVisibility() != View.VISIBLE) return true;
         // The folded pill sits between two 56dp circles with 8dp gaps. Its cover,
         // margins and play control use another 108dp; the artist can yield its space.
-        int available = mNavGlass.getWidth() - 2 * 64 * mDp - MeeTuneAdapter.dp(mActivity, 108);
+        int circles = MeeTune.foldCircles(mActivity) == MeeTune.FOLD_BOTH ? 2 : 1;
+        int available = mNavGlass.getWidth() - circles * 64 * mDp - MeeTuneAdapter.dp(mActivity, 108);
         return mKaraoke.contentWidth() + MeeTuneAdapter.dp(mActivity, 4) <= available;
     }
 
@@ -664,8 +665,12 @@ final class MeeTuneMiniPill {
         int navBottom = parent.getHeight() - mNavGlass.getBottom();
         int rowBottom = navBottom + (mNavGlass.getHeight() - size) / 2;
         int openBottom = navBottom + mNavGlass.getHeight() + gap;
-        int pillMarginLeft = Math.round(left + (size + gap) * f);
-        int pillMarginRight = Math.round(right + (size + gap) * f);
+        // Settings can keep one circle only: the pill runs on to that side's edge.
+        int circles = MeeTune.foldCircles(mActivity);
+        boolean tab = circles != MeeTune.FOLD_SEARCH;
+        boolean search = circles != MeeTune.FOLD_TAB;
+        int pillMarginLeft = Math.round(left + (tab ? size + gap : 0) * f);
+        int pillMarginRight = Math.round(right + (search ? size + gap : 0) * f);
         margins(mPill, pillMarginLeft, pillMarginRight, Math.round(openBottom + (rowBottom - openBottom) * f));
         // Where the music player's cover and name land as it minimizes: this pill's, open bar or folded.
         int[] at = new int[2];
@@ -683,7 +688,7 @@ final class MeeTuneMiniPill {
         int navWidth = mNavGlass.getWidth();
         int navHeight = mNavGlass.getHeight();
         float open = 1f - f;
-        int circleWidth = Math.round(size + (navWidth / 2f - size) * open);
+        int circleWidth = Math.round(size + (navWidth / (tab && search ? 2f : 1f) - size) * open);
         int circleHeight = Math.round(size + (navHeight - size) * open);
         int circleBottom = navBottom + (navHeight - circleHeight) / 2;
         size(mTab, circleWidth, circleHeight);
@@ -696,7 +701,7 @@ final class MeeTuneMiniPill {
         float icon = Math.max(0f, Math.min(1f, (f - 0.35f) / 0.5f));
         for (View dot : new View[] {mTab, mSearch}) {
             dot.setAlpha(swap);
-            dot.setVisibility(f > 0f ? View.VISIBLE : View.GONE);
+            dot.setVisibility(f > 0f && (dot == mTab ? tab : search) ? View.VISIBLE : View.GONE);
         }
         mTabIcon.setAlpha(icon);
         mSearchIcon.setAlpha(icon);

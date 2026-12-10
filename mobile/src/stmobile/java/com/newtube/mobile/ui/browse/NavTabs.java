@@ -33,6 +33,7 @@ public final class NavTabs {
     private static final String KEY_SEARCH_ON_TOP = "search_on_top";
     private static final String KEY_SEARCH_POSITION = "search_position";
     private static final String KEY_SEARCH_FAB_LEFT = "search_fab_left";
+    private static final String KEY_SCROLL_CIRCLES = "scroll_circles";
     private static final String KEY_TOP_BAR_PINNED = "top_bar_pinned";
     private static final String KEY_SHORTS_NAV = "shorts_nav";
     private static final String KEY_LIBRARY_ORDER = "library_order";
@@ -168,6 +169,19 @@ public final class NavTabs {
         prefs(context).edit().putBoolean(KEY_SEARCH_FAB_LEFT, left).apply();
     }
 
+    /** MEETUBE(issue #511): what the bar shrinks into on a scroll down: Search's bubble, the open tab's and Search's, or the tab's. */
+    public static final int CIRCLES_SEARCH = 0;
+    public static final int CIRCLES_BOTH = 1;
+    public static final int CIRCLES_TAB = 2;
+
+    public static int scrollCircles(Context context) {
+        return prefs(context).getInt(KEY_SCROLL_CIRCLES, CIRCLES_SEARCH);
+    }
+
+    public static void setScrollCircles(Context context, int circles) {
+        prefs(context).edit().putInt(KEY_SCROLL_CIRCLES, circles).apply();
+    }
+
     /** MEETUBE(issue #181): the top pills stay while a feed scrolls; off (default) they slide away like the bottom bar. */
     public static boolean topBarAlwaysShown(Context context) {
         return prefs(context).getBoolean(KEY_TOP_BAR_PINNED, false);
@@ -204,7 +218,7 @@ public final class NavTabs {
 
     /** MEETUBE(nav reset): tab names shown, the Search bubble on the right. */
     public static void resetNavLook(Context context) {
-        prefs(context).edit().remove(KEY_LABELS).remove(KEY_SEARCH_FAB_LEFT).apply();
+        prefs(context).edit().remove(KEY_LABELS).remove(KEY_SEARCH_FAB_LEFT).remove(KEY_SCROLL_CIRCLES).apply();
     }
 
     private static SharedPreferences prefs(Context context) {

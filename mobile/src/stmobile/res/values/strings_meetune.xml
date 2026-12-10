@@ -209,6 +209,10 @@
     <string name="meetune_button_comments">Comments button</string>
     <string name="meetune_button_summary">In the player\'s bottom row</string>
     <string name="meetune_best_part_pill">Best part button</string>
+    <string name="meetune_fold">When the bar hides</string>
+    <string name="meetune_fold_both">Home and Search</string>
+    <string name="meetune_fold_tab">Home only</string>
+    <string name="meetune_fold_search">Search only</string>
     <string name="meetune_mini_like">Like on the mini player</string>
     <string name="meetune_mini_like_summary">The heart beside pause on the song bar. Off leaves only play and pause</string>
     <string name="meetune_player_style">Player style</string>

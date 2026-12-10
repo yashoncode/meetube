@@ -206,14 +206,10 @@ public class MobileBrowseActivity extends MobileActivity
     private boolean mTopBarPinned;
     // MEETUBE(search fab): Search floated out of the slid-away bar; out = shown in its corner.
     private View mSearchFab;
-    private boolean mSearchFabOut;
+    @Nullable
+    private NavFold mNavFold; // MEETUBE(issue #511): the bar folding into Home's and Search's bubbles
     private boolean mNavHeld;
     private float mNavY; // how far NavHider has the bar slid down
-    @Nullable
-    private android.animation.ValueAnimator mSearchMorphAnim;
-    /** Where the morphing bubble is this frame: a layout pass mid-morph puts it back here, not in its corner. */
-    private final android.graphics.Rect mSearchMorphRect = new android.graphics.Rect();
-    private boolean mSearchMorphPinned;
 
     // MEETUBE(home-rows): Home drawn as SmartTube's shelves (HomeLayout), mirroring mAdapter's list.
     private HomeRowsAdapter mRows;
@@ -496,6 +492,9 @@ public class MobileBrowseActivity extends MobileActivity
             float strength = Math.min(1f, y / youFadeIn);
             youFade.setAlpha(strength);
             youGlow.setBandCover(strength);
+            if (mNavHider != null && v.getVisibility() == View.VISIBLE) { // MEETUBE(issue #511): as the feeds' bar
+                mNavHider.onScroll(y - oy, y <= 0);
+            }
         });
         mYouRows = findViewById(R.id.mobile_you_rows);
         mYouAccountText = findViewById(R.id.mobile_you_account_text);
@@ -530,7 +529,7 @@ public class MobileBrowseActivity extends MobileActivity
         mSearchFab = findViewById(R.id.mobile_search_fab);
         com.newtube.mobile.ui.common.Stretch.attach(findViewById(R.id.mobile_brand_glass)); // MEETUBE(stretch, #489)
         com.newtube.mobile.ui.common.Glass.blur(mSearchFab, findViewById(R.id.mobile_blur_target));
-        mSearchFab.setOnClickListener(v -> SearchPresenter.instance(this).startSearch(null));
+        com.newtube.mobile.ui.common.Glass.blur(findViewById(R.id.mobile_tab_fab), findViewById(R.id.mobile_blur_target));
         // The pill floats above the system bar (content is already inset), so the bar must not
         // pad itself by that inset too - Material does, whatever paddingBottomSystemWindowInsets says.
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(mBottomNav, (v, insets) -> insets);
@@ -540,13 +539,6 @@ public class MobileBrowseActivity extends MobileActivity
                 for (int id : new int[] {R.id.mobile_content_grid, R.id.mobile_error_container, R.id.mobile_you_content}) {
                     com.newtube.mobile.ui.common.YouTubeMode.padBottom(findViewById(id), height);
                 }
-            });
-            // The Search bubble the hidden bar leaves behind sits above the gesture area too.
-            int fabMargin = ((android.view.ViewGroup.MarginLayoutParams) mSearchFab.getLayoutParams()).bottomMargin;
-            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(mSearchFab, (v, insets) -> {
-                com.newtube.mobile.ui.common.YouTubeMode.marginBottom(v, fabMargin + insets.getInsets(
-                        androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom);
-                return insets;
             });
         }
         // The top pills are glass over the page: the page's lists start under their row, padded by
@@ -1129,6 +1121,7 @@ public class MobileBrowseActivity extends MobileActivity
         }
         liftBottom(findViewById(R.id.mobile_nav_glass), px, true);
         liftBottom(findViewById(R.id.mobile_search_fab), px, true);
+        liftBottom(findViewById(R.id.mobile_tab_fab), px, true); // MEETUBE(issue #511): level with Search's
         for (int id : new int[] {R.id.mobile_content_grid, R.id.mobile_error_container, R.id.mobile_you_content}) {
             liftBottom(findViewById(id), px, false);
         }
@@ -1598,7 +1591,9 @@ public class MobileBrowseActivity extends MobileActivity
                 mNavY = navY;
                 followNav();
             });
-            mNavHider.setMorph(mSearchMorph); // MEETUBE(search fab)
+            mNavFold = new NavFold(mNavHider, findViewById(R.id.mobile_nav_glass), mBottomNav, mSearchFab,
+                    findViewById(R.id.mobile_tab_fab), () -> SearchPresenter.instance(this).startSearch(null),
+                    this::showNav, () -> mNavHeld, this::followNav);
             mContentGrid.addOnScrollListener(mNavHider);
             mTopHider = new com.newtube.mobile.ui.common.NavHider(findViewById(R.id.mobile_top_glass), true);
         }
@@ -2420,163 +2415,12 @@ public class MobileBrowseActivity extends MobileActivity
     /** MEETUBE(shorts, issue #107): the Shorts tab slides the nav bar down; leaving it slides it back. */
     private void holdNav(boolean held) {
         mNavHeld = held;
-        if (held && mSearchFabOut) { // Shorts has no Search: the bubble just goes, the bar stays down
-            mSearchFabOut = false;
-            cancelSearchMorph();
-            mSearchFab.animate().alpha(0f).setDuration(Motion.FADE_OUT_MS)
-                    .withEndAction(() -> mSearchFab.setVisibility(View.INVISIBLE)).start();
-            followNav();
+        if (held && mNavFold != null) {
+            mNavFold.drop(); // Shorts has no Search: the bubbles just go, the bar stays down
         }
         if (mNavHider != null) {
             mNavHider.hold(held);
         }
-    }
-
-    /**
-     * MEETUBE(search fab): NavHider's Morph. A scroll down shrinks the bar into a Search bubble at its
-     * end on the side Settings picked; a scroll up stretches the bubble back out into the bar. Only
-     * with Search in the bottom bar and not on Shorts; otherwise the usual slide.
-     */
-    private final com.newtube.mobile.ui.common.NavHider.Morph mSearchMorph = new com.newtube.mobile.ui.common.NavHider.Morph() {
-        @Override
-        public boolean hide(float travel) {
-            if (mSearchFab == null || mNavHeld || mBottomNav.getMenu().findItem(SEARCH_ITEM_ID) == null) {
-                return false;
-            }
-            mSearchFabOut = true;
-            morphSearch(true, travel);
-            return true;
-        }
-
-        @Override
-        public boolean show() {
-            if (!mSearchFabOut) {
-                return false;
-            }
-            mSearchFabOut = false;
-            morphSearch(false, 0f);
-            return true;
-        }
-    };
-
-    /**
-     * One glass changing shape between the bar and the Search bubble (its corners always round, so
-     * it stays a capsule), on a spring that bulges a touch past the bubble and settles. The tabs dissolve as it
-     * shrinks and come back as it reaches the bar's size; the Search icon the other way round. A
-     * morph cut short turns round from the shape it had reached.
-     */
-    private void morphSearch(boolean toButton, float travel) {
-        View fab = mSearchFab;
-        com.newtube.mobile.ui.common.GlassView bar = findViewById(R.id.mobile_nav_glass);
-        View icon = ((ViewGroup) fab).getChildAt(0);
-        boolean shown = fab.getVisibility() == View.VISIBLE;
-        // How much of the tabs shows now (a morph cut short turns round from there).
-        float tabsFrom = bar.getAlpha() * mBottomNav.getAlpha();
-        cancelSearchMorph();
-        fab.animate().cancel();
-        android.graphics.Rect button = searchButtonRect();
-        android.graphics.Rect whole = new android.graphics.Rect(bar.getLeft(), bar.getTop(), bar.getRight(), bar.getBottom());
-        android.graphics.Rect from = shown ? new android.graphics.Rect(fab.getLeft(), fab.getTop(), fab.getRight(), fab.getBottom())
-                : toButton ? whole : button;
-        android.graphics.Rect to = toButton ? button : whole;
-        float iconFrom = shown ? icon.getAlpha() : 0f;
-        // MEETUBE(search fab): the bubble is the only glass while it morphs; the bar lends just its
-        // tabs (its own glass and shadow off), so no second outline ever shows. The bar's glass comes
-        // back only when the bubble has landed exactly on it.
-        fab.setAlpha(1f);
-        bar.setGlassShown(false);
-        bar.setAlpha(1f);
-        mBottomNav.setAlpha(tabsFrom);
-        icon.setAlpha(iconFrom);
-        fab.setVisibility(View.VISIBLE);
-        bar.setTranslationY(0f);
-        bar.setTranslationZ(1f); // the tabs fade over the glass, not under it
-
-        // MEETUBE(search fab): back to the bar without passing it: a bulge over the whole bar's width
-        // landed ~30px out past its end, doubling the edge as the bar faded in under it.
-        Motion.Spring spring = toButton ? new Motion.Spring(0f, 1f, 0f, 300f, 0.68f, 0.002f)
-                : new Motion.Spring(0f, 1f, 0f, 340f, 1f, 0.002f);
-        android.animation.ValueAnimator morph = android.animation.ValueAnimator.ofFloat(0f, 1f);
-        morph.setDuration(Math.max(1, spring.durationMs));
-        morph.setInterpolator(spring);
-        if (!mSearchMorphPinned) {
-            mSearchMorphPinned = true;
-            // A layout pass anywhere (a list row, the mini card) lays the bubble out in its corner
-            // again: for a frame a stray circle showed there mid-morph. Put it back where the morph has it.
-            fab.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> {
-                android.graphics.Rect at = mSearchMorphRect;
-                if (mSearchMorphAnim != null && (l != at.left || tp != at.top || r != at.right || b != at.bottom)) {
-                    v.layout(at.left, at.top, at.right, at.bottom);
-                }
-            });
-        }
-        morph.addUpdateListener(a -> {
-            float t = (float) a.getAnimatedValue();
-            mSearchMorphRect.set(lerp(from.left, to.left, t), lerp(from.top, to.top, t),
-                    lerp(from.right, to.right, t), lerp(from.bottom, to.bottom, t));
-            fab.layout(mSearchMorphRect.left, mSearchMorphRect.top, mSearchMorphRect.right, mSearchMorphRect.bottom);
-            float f = a.getAnimatedFraction();
-            if (toButton) {
-                mBottomNav.setAlpha(tabsFrom * (1f - clamp01(f / 0.15f))); // gone before the glass shrinks off them
-                icon.setAlpha(iconFrom + (1f - iconFrom) * clamp01((f - 0.25f) / 0.4f));
-            } else {
-                mBottomNav.setAlpha(tabsFrom + (1f - tabsFrom) * clamp01((t - 0.75f) / 0.25f)); // once the glass is under them
-                icon.setAlpha(iconFrom * (1f - clamp01(f / 0.2f)));
-            }
-        });
-        morph.addListener(new android.animation.AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(android.animation.Animator animation) {
-                if (mSearchMorphAnim != animation) {
-                    return; // turned round: the new morph owns the views
-                }
-                mSearchMorphAnim = null;
-                bar.setTranslationZ(0f);
-                bar.setGlassShown(true);
-                mBottomNav.setAlpha(1f);
-                if (toButton) {
-                    bar.setAlpha(0f);
-                    bar.setTranslationY(travel); // out of the way of taps, as NavHider's slide leaves it
-                } else {
-                    bar.setAlpha(1f);
-                    fab.setVisibility(View.INVISIBLE);
-                    fab.requestLayout(); // back to its own corner for next time
-                }
-            }
-        });
-        mSearchMorphAnim = morph;
-        morph.start();
-        followNav();
-    }
-
-    private void cancelSearchMorph() {
-        android.animation.ValueAnimator morph = mSearchMorphAnim;
-        mSearchMorphAnim = null;
-        if (morph != null) {
-            morph.cancel();
-            // Whoever cut it short owns the bar next: give it back whole (its glass and tabs).
-            ((com.newtube.mobile.ui.common.GlassView) findViewById(R.id.mobile_nav_glass)).setGlassShown(true);
-            mBottomNav.setAlpha(1f);
-        }
-    }
-
-    /** Where the bubble rests: its corner, by its layout params (its bounds move while it morphs). */
-    private android.graphics.Rect searchButtonRect() {
-        View fab = mSearchFab;
-        View root = (View) fab.getParent();
-        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) fab.getLayoutParams();
-        int size = params.width;
-        int bottom = root.getHeight() - params.bottomMargin;
-        int left = NavTabs.searchFabLeft(this) ? params.leftMargin : root.getWidth() - params.rightMargin - size;
-        return new android.graphics.Rect(left, bottom - size, left + size, bottom);
-    }
-
-    private static int lerp(int from, int to, float t) {
-        return Math.round(from + (to - from) * t);
-    }
-
-    private static float clamp01(float value) {
-        return Math.max(0f, Math.min(1f, value));
     }
 
     /**
@@ -2587,16 +2431,7 @@ public class MobileBrowseActivity extends MobileActivity
         if (mMiniSwipe == null || (mMiniPip != null && mMiniPip.isPinned())) {
             return;
         }
-        float lift = 0f;
-        View mini = mMiniPlayerBar;
-        if (mSearchFabOut && mSearchFab != null && mini != null) {
-            android.graphics.Rect button = searchButtonRect();
-            float left = mini.getLeft() + mini.getTranslationX();
-            if (left < button.right && left + mini.getWidth() > button.left) {
-                lift = button.height() + ((ViewGroup.MarginLayoutParams) mSearchFab.getLayoutParams()).bottomMargin;
-            }
-        }
-        mMiniSwipe.setHomeY(mNavY - lift);
+        mMiniSwipe.setHomeY(mNavY - (mNavFold != null ? mNavFold.lift(mMiniPlayerBar) : 0f));
     }
 
     /** A long way down, jump most of it first: the glide covers the last few rows only. */
@@ -4942,7 +4777,6 @@ public class MobileBrowseActivity extends MobileActivity
         // MEETUBE(nav style): Settings > Customization's style, size and spacing.
         mNavPill = null;
         com.newtube.mobile.ui.common.NavStyle.apply(findViewById(R.id.mobile_nav_glass), mBottomNav);
-        com.newtube.mobile.ui.common.NavStyle.applyBubble((com.newtube.mobile.ui.common.GlassView) mSearchFab);
         mBottomNav.setLabelVisibilityMode(NavTabs.showLabels(this) // MEETUBE(nav labels)
                 ? BottomNavigationView.LABEL_VISIBILITY_LABELED : BottomNavigationView.LABEL_VISIBILITY_UNLABELED);
         // MEETUBE(search place): Search in the top bar or the bottom one, as Settings > Tabs says.
@@ -4962,19 +4796,9 @@ public class MobileBrowseActivity extends MobileActivity
         if (searchOnTop == (mBottomNav.getMenu().findItem(SEARCH_ITEM_ID) != null)) {
             rebuildNavigation();
         }
-        // MEETUBE(search fab): its corner, as Settings > Customization says.
-        androidx.constraintlayout.widget.ConstraintLayout.LayoutParams fabParams =
-                (androidx.constraintlayout.widget.ConstraintLayout.LayoutParams) mSearchFab.getLayoutParams();
-        boolean fabLeft = NavTabs.searchFabLeft(this);
-        if (fabLeft != (fabParams.startToStart == androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.PARENT_ID)) {
-            fabParams.startToStart = fabLeft ? androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.PARENT_ID
-                    : androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.UNSET;
-            fabParams.endToEnd = fabLeft ? androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.UNSET
-                    : androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.PARENT_ID;
-            mSearchFab.setLayoutParams(fabParams);
-        }
-        if (searchOnTop && mSearchFabOut) {
-            showNav(); // Search went up top: the bubble opens back into the bar
+        // MEETUBE(search fab): the bubbles' size and corners, as Settings > Customization says.
+        if (mNavFold != null && mNavFold.applySettings()) {
+            showNav(); // Search went up top, or Settings changed the bubbles: they open back into the bar
         }
         if (mMiniPip != null) {
             mMiniPip.onResume();

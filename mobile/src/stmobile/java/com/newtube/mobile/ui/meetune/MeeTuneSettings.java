@@ -996,6 +996,13 @@ final class MeeTuneSettings {
         pictured(Tiles.MT_MINI_LIKE, row(card, 0, getString(R.string.meetune_mini_like), getString(R.string.meetune_mini_like_summary),
                 MeeTune.miniLike(mActivity), false, v -> MeeTune.setMiniLike(mActivity, !MeeTune.miniLike(mActivity))),
                 () -> MeeTune.miniLike(mActivity));
+        // What a scroll down folds the bar into: both circles (as before), or the tab's or Search's alone.
+        String[] folds = {getString(R.string.meetune_fold_both), getString(R.string.meetune_fold_tab),
+                getString(R.string.meetune_fold_search)};
+        int fold = MeeTune.foldCircles(mActivity);
+        row(card, 0, getString(R.string.meetune_fold), folds[fold], null, true,
+                v -> choose(getString(R.string.meetune_fold), folds, null, fold,
+                        picked -> MeeTune.setFoldCircles(mActivity, picked)));
         // MEETUNE(issue #378): MeeTune's own icon on the home screen.
         tip(card, 0, getString(R.string.meetune_home_shortcut),
                 getString(R.string.meetune_home_shortcut_summary), null, true, v -> MeeTune.pinShortcut(mActivity));

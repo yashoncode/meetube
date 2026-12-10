@@ -822,6 +822,32 @@
 
     </com.newtube.mobile.ui.common.GlassView>
 
+    <!-- MEETUBE(issue #511): the open tab's bubble, in the corner Search's doesn't take, when
+         Settings > Customization folds the bar into the tab too. Its icon is set in code; a tap opens the bar. -->
+    <com.newtube.mobile.ui.common.GlassView
+        android:id="@+id/mobile_tab_fab"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="16dp"
+        android:clickable="true"
+        android:elevation="6dp"
+        android:focusable="true"
+        android:visibility="invisible"
+        app:glassCornerRadius="999dp"
+        app:glassTint="@color/meetube_glass_tint"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:tint="@color/mobile_color_on_surface" />
+
+    </com.newtube.mobile.ui.common.GlassView>
+
     <!-- MEETUBE(nav lens, issue #46): the liquid glass lens a tab switch glides across the bar;
          sized and placed in code (NavLens.play), there only while it moves. -->
     <com.newtube.mobile.ui.common.NavLens

@@ -833,6 +833,17 @@ final class AppPages {
                 context.getString(R.string.mobile_settings_shorts_nav_summary),
                 () -> NavTabs.shortsNav(context), on -> NavTabs.setShortsNav(context, on)), Tiles.FX_MOTION));
 
+        // MEETUBE(issue #511): what a scroll down folds the bar into: Search, the open tab and Search, or the tab.
+        rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_scroll_circles))
+                .option(context.getString(R.string.mobile_settings_scroll_circles_search),
+                        context.getString(R.string.mobile_settings_scroll_circles_search_desc), NavTabs.CIRCLES_SEARCH)
+                .option(context.getString(R.string.mobile_settings_scroll_circles_both),
+                        context.getString(R.string.mobile_settings_scroll_circles_both_desc), NavTabs.CIRCLES_BOTH)
+                .option(context.getString(R.string.mobile_settings_scroll_circles_tab),
+                        context.getString(R.string.mobile_settings_scroll_circles_tab_desc), NavTabs.CIRCLES_TAB)
+                .bind(() -> NavTabs.scrollCircles(context), circles -> NavTabs.setScrollCircles(context, circles))
+                .enabledWhen(notOg));
+
         // MEETUBE(search fab): the corner Search floats to while a scroll has the bar slid away.
         rows.add(Tiles.of(SettingsRow.<Boolean>choice(context.getString(R.string.mobile_settings_search_fab))
                 .option(context.getString(R.string.mobile_settings_search_fab_right), false)

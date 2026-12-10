@@ -255,9 +255,20 @@ public class MobileSearchActivity extends MobileActivity
             });
         }
         com.newtube.mobile.ui.common.NavHider navHider = new com.newtube.mobile.ui.common.NavHider(pill);
+        // MEETUBE(issue #511): it folds into Home's and Search's bubbles, as Browse's.
+        View searchFab = findViewById(R.id.mobile_search_fab);
+        View tabFab = findViewById(R.id.mobile_tab_fab);
+        com.newtube.mobile.ui.common.Glass.blur(searchFab, findViewById(R.id.mobile_search_glass_source));
+        com.newtube.mobile.ui.common.Glass.blur(tabFab, findViewById(R.id.mobile_search_glass_source));
+        com.google.android.material.bottomnavigation.BottomNavigationView tabs =
+                (com.google.android.material.bottomnavigation.BottomNavigationView) bar;
+        mNavFold = new com.newtube.mobile.ui.browse.NavFold(navHider,
+                (com.newtube.mobile.ui.common.GlassView) pill, tabs, searchFab, tabFab,
+                () -> tabs.setSelectedItemId(com.newtube.mobile.ui.browse.MobileBrowseActivity.SEARCH_ITEM_ID),
+                navHider::show, () -> pill.getVisibility() != View.VISIBLE, () -> { });
         navHider.setOnSlide(navY -> { // MEETUBE(issue #125): the mini card rides the nav bar, as on Home
             if (mMiniPlayer != null) { // made after this pill on Search
-                mMiniPlayer.followNav(navY);
+                mMiniPlayer.followNav(navY - mNavFold.lift(findViewById(R.id.mobile_mini_player)));
             }
         });
         mGrid.addOnScrollListener(navHider);
@@ -269,9 +280,14 @@ public class MobileSearchActivity extends MobileActivity
         if (mNavPill != null) {
             mNavPill.setVisibility(mSearchInput.hasFocus() ? View.GONE : View.VISIBLE);
         }
+        if (mNavFold != null && mSearchInput.hasFocus()) {
+            mNavFold.drop(); // typing: the bubbles go with the bar
+        }
     }
 
     private View mNavPill;
+    @Nullable
+    private com.newtube.mobile.ui.browse.NavFold mNavFold; // MEETUBE(issue #511)
     /** MEETUBE(youtube mode): the docked tab bar, there only when Search came from Browse. */
     private boolean mNavDocked;
 
@@ -319,6 +335,8 @@ public class MobileSearchActivity extends MobileActivity
             return; // MEETUBE(youtube mode): the docked bar pads for it itself
         }
         liftBottom(findViewById(R.id.mobile_nav_glass), px, true);
+        liftBottom(findViewById(R.id.mobile_search_fab), px, true); // MEETUBE(issue #511): the bubbles with it
+        liftBottom(findViewById(R.id.mobile_tab_fab), px, true);
         liftBottom(findViewById(R.id.mobile_mini_player), px, true);
         liftBottom(mGrid, px, false);
     }

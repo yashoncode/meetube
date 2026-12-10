@@ -1018,9 +1018,18 @@ public class MobileChannelActivity extends MobileActivity
             });
         }
         com.newtube.mobile.ui.common.NavHider navHider = new com.newtube.mobile.ui.common.NavHider(pill);
+        // MEETUBE(issue #511): it folds into Home's and Search's bubbles, as Browse's.
+        View searchFab = findViewById(R.id.mobile_search_fab);
+        View tabFab = findViewById(R.id.mobile_tab_fab);
+        Glass.blur(searchFab, findViewById(R.id.mobile_channel_glass_source));
+        Glass.blur(tabFab, findViewById(R.id.mobile_channel_glass_source));
+        com.newtube.mobile.ui.browse.NavFold fold = new com.newtube.mobile.ui.browse.NavFold(navHider,
+                (com.newtube.mobile.ui.common.GlassView) pill, bar, searchFab, tabFab,
+                () -> bar.setSelectedItemId(com.newtube.mobile.ui.browse.MobileBrowseActivity.SEARCH_ITEM_ID),
+                navHider::show, () -> false, () -> { });
         navHider.setOnSlide(navY -> { // MEETUBE(issue #125): the mini card rides the nav bar, as on Home
             if (mMiniPlayer != null) { // null-safe, as Search's (whose pill comes first)
-                mMiniPlayer.followNav(navY);
+                mMiniPlayer.followNav(navY - fold.lift(findViewById(R.id.mobile_mini_player)));
             }
         });
         mGrid.addOnScrollListener(navHider);

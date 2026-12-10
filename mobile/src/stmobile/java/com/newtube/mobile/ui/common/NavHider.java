@@ -48,11 +48,16 @@ public final class NavHider extends RecyclerView.OnScrollListener {
 
     @Override
     public void onScrolled(@NonNull RecyclerView list, int dx, int dy) {
+        onScroll(dy, !list.canScrollVertically(-1));
+    }
+
+    /** MEETUBE(issue #511): a page that isn't a RecyclerView (You's ScrollView) hides the bar too. */
+    public void onScroll(int dy, boolean atTop) {
         if (isFixed(mBar.getContext(), mTop)) { // MEETUBE(fixed bars): stays put while the list scrolls
             show();
             return;
         }
-        if (!list.canScrollVertically(-1)) {
+        if (atTop) {
             show();
             return;
         }

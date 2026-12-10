@@ -314,6 +314,8 @@
 
     </com.newtube.mobile.ui.common.GlassView>
 
+    <include layout="@layout/mobile_nav_fold_bubbles" />
+
     <!-- Minimizing a video opened from these results keeps playback alive in this overlay. -->
     <include layout="@layout/mobile_mini_player_overlay" />
 
