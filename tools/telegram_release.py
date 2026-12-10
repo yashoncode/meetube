@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Announce a published release in the MeeTube Telegram group t.me/meetubecom.
 
-release.yml runs this right after `gh release create`: the version, its download links, then the
-Highlights' titles from its CHANGELOG.md entry and a thank you to the community, in one message.
-The bot is the beta one (@Meetubebetabot); its token is the TELEGRAM_BOT_TOKEN repo secret.
-To see what would be posted:
+Run by hand once the GitHub release is out: the version, the Highlights' titles from its
+CHANGELOG.md entry, download links and a thank you to the community, in one message.
+The bot is the beta one (@Meetubebetabot), token in the user env var TELEGRAM_BOT_TOKEN.
 
-    python tools/telegram_release.py --tag v3.7.5 --name "3.7.5 Saffron" --notes changes.md --dry-run
+    python tools/telegram_release.py v3.7.5 --dry-run   # print it, post nothing
+    python tools/telegram_release.py v3.7.5
 """
 import argparse
 import html
@@ -78,14 +78,17 @@ def send(token, text):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tag", required=True)
-    ap.add_argument("--name", required=True, help='versionName, e.g. "3.7.5 Saffron"')
-    ap.add_argument("--notes", required=True, help="this version's CHANGELOG.md section")
-    ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", "yashoncode/meetube"))
+    ap.add_argument("tag", help="published release tag, e.g. v3.7.5")
+    ap.add_argument("--repo", default="yashoncode/meetube")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    text = message(args.tag, args.name, args.repo, open(args.notes, encoding="utf-8").read())
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    log = open(os.path.join(root, "CHANGELOG.md"), encoding="utf-8").read()
+    m = re.search(rf"^## ({re.escape(args.tag.lstrip('v'))}\b[^\n]*)$(.*?)(?=^## |\Z)", log, re.M | re.S)
+    if not m:
+        sys.exit(f"No CHANGELOG.md entry for {args.tag}")
+    text = message(args.tag, m.group(1).strip(), args.repo, m.group(2))
     if args.dry_run:
         sys.stdout.reconfigure(encoding="utf-8")  # emoji on a Windows console
         print(text)
