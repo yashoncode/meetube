@@ -9879,7 +9879,10 @@ public class MobilePlaybackActivity extends MobileActivity
             restoreVideoAreaOutline();
             return;
         }
-        mMorphCornerLocalPx = scale > 0f ? MORPH_CORNER_DP * density * f / scale : 0f;
+        // MEETUBE(issue #528): never rounder than a Default card set flatter (square lands square).
+        float cornerDp = MiniSize.type(this) == MiniSize.DEFAULT
+                ? Math.min(MORPH_CORNER_DP, MiniSize.cornerDp(this)) : MORPH_CORNER_DP;
+        mMorphCornerLocalPx = scale > 0f ? cornerDp * density * f / scale : 0f;
         if (mVideoArea.getOutlineProvider() != mMorphOutline) {
             mVideoAreaOutline = mVideoArea.getOutlineProvider();
             mVideoArea.setOutlineProvider(mMorphOutline);

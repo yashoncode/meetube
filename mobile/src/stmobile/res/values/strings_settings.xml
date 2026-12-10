@@ -451,6 +451,16 @@
     <string name="mobile_settings_mini_type_minimal2">Minimal 2</string>
     <string name="mobile_settings_mini_type_disabled">Disabled</string>
     <string name="mobile_settings_mini_type_disabled_desc">Swiping the player down closes the video instead of shrinking it</string>
+    <!-- MEETUBE(issue #528): the Default mini player's look -->
+    <string name="mobile_settings_mini_look">Mini player look</string>
+    <string name="mobile_settings_mini_look_summary">The floating card while a video plays in the corner</string>
+    <string name="mobile_settings_mini_corners">Corners</string>
+    <string name="mobile_settings_mini_corners_square">Square</string>
+    <string name="mobile_settings_mini_size">Size</string>
+    <string name="mobile_settings_mini_shadow">Shadow</string>
+    <string name="mobile_settings_mini_shadow_summary">A soft shadow lifts the card off the page</string>
+    <string name="mobile_settings_mini_reset">Reset mini player look</string>
+    <string name="mobile_settings_mini_reset_summary">Rounded corners, the shadow and the usual size</string>
     <string name="mobile_settings_auto_pip">Picture-in-picture</string>
     <string name="mobile_settings_auto_pip_summary">Leaving the app with a video playing shrinks it into a small window</string>
     <string name="mobile_settings_shorts_pip">Picture-in-picture</string>

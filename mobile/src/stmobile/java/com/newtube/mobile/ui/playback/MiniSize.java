@@ -39,6 +39,9 @@ public final class MiniSize {
     private static final String PREFS = "mini_pip";
     private static final String KEY = "size_percent";
     private static final String KEY_TYPE = "type";
+    private static final String KEY_CORNER = "corner_dp";
+    private static final String KEY_SHADOW = "shadow";
+    public static final int CORNER_DEFAULT = 18;
     private static final int MIN_PERCENT = 60;
     private static final int MAX_PERCENT = 500;
 
@@ -51,6 +54,46 @@ public final class MiniSize {
 
     public static void setType(Context context, int type) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_TYPE, type).apply();
+    }
+
+    /** MEETUBE(issue #528): how round the Default card is, 0 for square corners. */
+    public static int cornerDp(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_CORNER, CORNER_DEFAULT);
+    }
+
+    public static void setCornerDp(Context context, int dp) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_CORNER, dp).apply();
+    }
+
+    /** MEETUBE(issue #528): the Default card's drop shadow. */
+    public static boolean shadow(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SHADOW, true);
+    }
+
+    public static void setShadow(Context context, boolean on) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_SHADOW, on).apply();
+    }
+
+    /** The biggest size the Default card can take on this screen, in percent. */
+    public static int maxPercent(Context context) {
+        float fit = (context.getResources().getDisplayMetrics().widthPixels - 16 * dp(context)) * 100f / baseWidth(context);
+        return Math.max(MIN_PERCENT, Math.min(MAX_PERCENT, (int) fit));
+    }
+
+    public static int minPercent() {
+        return MIN_PERCENT;
+    }
+
+    /** The Default card's width as a part of the screen's, for a settings preview. */
+    public static float widthFraction(Context context, int percent) {
+        float screen = context.getResources().getDisplayMetrics().widthPixels;
+        return Math.min(baseWidth(context) * percent / 100f, screen - 16 * dp(context)) / screen;
+    }
+
+    /** Back to the card older versions had: 18 dp corners, a shadow, the usual size. */
+    public static void resetLook(Context context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .remove(KEY_CORNER).remove(KEY_SHADOW).remove(KEY).apply();
     }
 
     static boolean isBar(Context context) {
@@ -148,8 +191,9 @@ public final class MiniSize {
             card.setLayoutParams(params);
             boolean frosted = type(activity) == MINIMAL2;
             card.setCardBackgroundColor(frosted ? Color.TRANSPARENT : Color.BLACK);
-            card.setCardElevation(frosted ? 0 : 8 * dp); // a shadow shows through a see-through card
-            card.setRadius(frosted ? height(activity) / 2f : 18 * dp);
+            // a shadow shows through a see-through card; the Default card's can be turned off (#528)
+            card.setCardElevation(frosted || (!bar && !shadow(activity)) ? 0 : 8 * dp);
+            card.setRadius(frosted ? height(activity) / 2f : (bar ? CORNER_DEFAULT : cornerDp(activity)) * dp);
             card.setStrokeWidth(bar ? Math.round(dp) : 0);
             card.setPreventCornerOverlap(bar); // MEETUBE(issue #233): the picture reaches the rounded edge
             frost((ViewGroup) card.getChildAt(0), frosted, activity);

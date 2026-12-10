@@ -457,6 +457,106 @@ final class AppPages {
         });
     }
 
+    /**
+     * MEETUBE(issue #528): the Default mini player's look: a page of the feed with the card in its
+     * corner, drawn at the screen's proportions, following the Corners and Size sliders as they move.
+     */
+    private static SettingsRow miniLookRow(Context context) {
+        String title = context.getString(R.string.mobile_settings_mini_look);
+        return SettingsRow.custom(title, (parent, page) -> {
+            Context ui = parent.getContext();
+            float dp = ui.getResources().getDisplayMetrics().density;
+            android.widget.LinearLayout root = Tiles.column(ui);
+            android.widget.TextView summary = Tiles.heading(root, title);
+            summary.setText(R.string.mobile_settings_mini_look_summary);
+            summary.setVisibility(android.view.View.VISIBLE);
+
+            android.widget.FrameLayout screen = new android.widget.FrameLayout(ui);
+            android.graphics.drawable.GradientDrawable screenBg = new android.graphics.drawable.GradientDrawable();
+            screenBg.setColor(ContextCompat.getColor(ui, R.color.mobile_color_background));
+            screenBg.setStroke(Math.round(dp), ContextCompat.getColor(ui, R.color.mobile_color_divider));
+            screenBg.setCornerRadius(18 * dp);
+            screen.setBackground(screenBg);
+            screen.setClipToOutline(true);
+            // The feed under the card: a thumbnail and its title lines, in the theme's placeholder grey.
+            int placeholder = ContextCompat.getColor(ui, R.color.mobile_color_placeholder);
+            int[][] blocks = {{12, 12, 12, 104}, {12, 126, 120, 10}, {12, 142, 180, 8}};
+            for (int[] b : blocks) {
+                android.view.View block = new android.view.View(ui);
+                android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable();
+                shape.setColor(placeholder);
+                shape.setCornerRadius((b == blocks[0] ? 10 : 4) * dp);
+                block.setBackground(shape);
+                android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                        b == blocks[0] ? android.view.ViewGroup.LayoutParams.MATCH_PARENT : Math.round(b[2] * dp),
+                        Math.round(b[3] * dp));
+                lp.setMargins(Math.round(b[0] * dp), Math.round(b[1] * dp), Math.round(12 * dp), 0);
+                screen.addView(block, lp);
+            }
+            // The card: a video's dark frame with the red progress line, as on the real one.
+            com.google.android.material.card.MaterialCardView card = new com.google.android.material.card.MaterialCardView(ui);
+            card.setCardBackgroundColor(android.graphics.Color.BLACK);
+            card.setStrokeWidth(0);
+            card.setPreventCornerOverlap(false);
+            android.view.View frame = new android.view.View(ui);
+            frame.setBackground(new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[] {0xFF44506E, 0xFF1B1D26}));
+            card.addView(frame, new android.widget.FrameLayout.LayoutParams(-1, -1));
+            android.view.View progress = new android.view.View(ui);
+            progress.setBackgroundColor(0xFFFF0000);
+            card.addView(progress, new android.widget.FrameLayout.LayoutParams(-1, Math.max(1, Math.round(2 * dp)),
+                    android.view.Gravity.BOTTOM));
+            android.widget.FrameLayout.LayoutParams cardParams = new android.widget.FrameLayout.LayoutParams(0, 0,
+                    android.view.Gravity.BOTTOM | android.view.Gravity.END);
+            screen.addView(card, cardParams);
+
+            int[] look = {com.newtube.mobile.ui.playback.MiniSize.cornerDp(context),
+                    com.newtube.mobile.ui.playback.MiniSize.percent(context)};
+            float screenWidth = ui.getResources().getDisplayMetrics().widthPixels;
+            Runnable place = () -> {
+                int w = screen.getWidth();
+                if (w <= 0) {
+                    return;
+                }
+                float scale = w / screenWidth; // the preview is the phone's screen, a little smaller
+                int cw = Math.round(w * com.newtube.mobile.ui.playback.MiniSize.widthFraction(context, look[1]));
+                cardParams.width = cw;
+                cardParams.height = Math.round(cw * 9f / 16f);
+                int margin = Math.round(8 * dp * scale);
+                cardParams.setMargins(margin, margin, margin, margin);
+                card.setLayoutParams(cardParams);
+                card.setRadius(look[0] * dp * scale);
+                card.setCardElevation(com.newtube.mobile.ui.playback.MiniSize.shadow(context) ? 8 * dp * scale : 0);
+            };
+            screen.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (r - l != or - ol) {
+                    v.post(place);
+                }
+            });
+            android.widget.LinearLayout.LayoutParams screenParams = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, Math.round(230 * dp));
+            screenParams.topMargin = Math.round(14 * dp);
+            root.addView(screen, screenParams);
+
+            String square = context.getString(R.string.mobile_settings_mini_corners_square);
+            navSlider(root, context.getString(R.string.mobile_settings_mini_corners), 0, 32, look[0],
+                    v -> v == 0 ? square : v + " dp", value -> {
+                        look[0] = value;
+                        com.newtube.mobile.ui.playback.MiniSize.setCornerDp(context, value);
+                        place.run();
+                    });
+            int min = com.newtube.mobile.ui.playback.MiniSize.minPercent();
+            int max = com.newtube.mobile.ui.playback.MiniSize.maxPercent(context);
+            navSlider(root, context.getString(R.string.mobile_settings_mini_size), min, max,
+                    Math.max(min, Math.min(max, look[1])), "%d%%", value -> {
+                        look[1] = value;
+                        com.newtube.mobile.ui.playback.MiniSize.setPercent(context, value);
+                        place.run();
+                    });
+            return root;
+        });
+    }
+
     /** MEETUBE(issue #477): how round video cards and Shorts are, each its own slider. */
     private static SettingsRow cornersRow(Context context) {
         String title = context.getString(R.string.mobile_settings_corners);
@@ -512,6 +612,11 @@ final class AppPages {
      */
     private static IntConsumer navSlider(android.widget.LinearLayout root, String label, int min, int max, int value,
             String format, IntConsumer onChange) {
+        return navSlider(root, label, min, max, value, v -> String.format(Locale.US, format, v), onChange);
+    }
+
+    private static IntConsumer navSlider(android.widget.LinearLayout root, String label, int min, int max, int value,
+            java.util.function.IntFunction<String> format, IntConsumer onChange) {
         Context ui = root.getContext();
         float dp = ui.getResources().getDisplayMetrics().density;
         android.widget.TextView name = new android.widget.TextView(ui);
@@ -525,7 +630,7 @@ final class AppPages {
         slider.setMax(max - min);
         slider.setProgress(value - min);
         slider.setContentDescription(label);
-        Runnable show = () -> name.setText(label + "  ·  " + String.format(Locale.US, format, slider.getProgress() + min));
+        Runnable show = () -> name.setText(label + "  ·  " + format.apply(slider.getProgress() + min));
         show.run();
         slider.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
             @Override
@@ -703,6 +808,21 @@ final class AppPages {
                 .bind(() -> com.newtube.mobile.ui.playback.MiniSize.type(context),
                         v -> com.newtube.mobile.ui.playback.MiniSize.setType(context, v)),
                 72, Tiles.MINI_DEFAULT, Tiles.MINI_MINIMAL, Tiles.MINI_MINIMAL2, Tiles.MINI_OFF));
+
+        // MEETUBE(issue #528): the Default card's corners, size and shadow; the other types are
+        // bars with a fixed shape, so these show only for Default.
+        if (com.newtube.mobile.ui.playback.MiniSize.type(context) == com.newtube.mobile.ui.playback.MiniSize.DEFAULT) {
+            rows.add(miniLookRow(context));
+            rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_mini_shadow),
+                    context.getString(R.string.mobile_settings_mini_shadow_summary),
+                    () -> com.newtube.mobile.ui.playback.MiniSize.shadow(context),
+                    on -> com.newtube.mobile.ui.playback.MiniSize.setShadow(context, on)));
+            rows.add(SettingsRow.action(context.getString(R.string.mobile_settings_mini_reset),
+                    context.getString(R.string.mobile_settings_mini_reset_summary), page -> {
+                        com.newtube.mobile.ui.playback.MiniSize.resetLook(context);
+                        page.rebuild();
+                    }));
+        }
 
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_customize_player), rows);
     }
