@@ -3759,6 +3759,18 @@ public class MobilePlaybackActivity extends MobileActivity
         finishAndRemoveTask();
     }
 
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        // MEETUBE(issue #461): Android 13 (Samsung) expands the PiP back to full screen without an
+        // onResume, so the dismiss flag stayed set. The next onStop (the swipe into the mini player)
+        // then ran the PiP-dismiss finishAndRemoveTask, and with the player back in Browse's task
+        // that closed the whole app. Focus in full screen means the user is looking at it: an expand.
+        if (hasFocus && !mIsInPip) {
+            mPipDismissPending = false;
+        }
+    }
+
     /**
      * The player is the one mobile screen where landscape means TRUE immersive fullscreen, so the
      * {@code MobileActivity} override (always-standard bars) is re-specialized by orientation.
