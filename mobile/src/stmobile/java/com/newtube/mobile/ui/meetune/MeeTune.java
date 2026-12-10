@@ -559,6 +559,9 @@ public final class MeeTune {
      * Plays {@code item} with {@code then} queued after it (a page's songs: Downloads, Cached, Phone music).
      * The queue is built before the open: songs queued after it went in ahead of the opened one, which then
      * joined at the end, so nothing came next (and offline the radio has nothing either).
+     * A non-null {@code then}, even empty, is a tap on a MeeTune page: the queue is that page's songs now and
+     * the radio starts from {@code item} (#518: a song already in the old queue went on with that queue).
+     * Shuffle on: {@code then} in a new order.
      */
     static void play(Context context, MusicApi.Item item, long positionMs, @Nullable List<MusicApi.Item> then) {
         if (item.videoId == null) return;
@@ -570,13 +573,16 @@ public final class MeeTune {
         sVideoId = item.videoId;
         SONGS.add(item.videoId);
         video.pendingPosMs = positionMs;
-        if (then != null && !then.isEmpty()) {
+        if (then != null) {
             com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist playlist =
                     com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist.instance();
             playlist.clear();
             playlist.setCurrent(video);
-            for (MusicApi.Item song : then) queue(context, song, false);
+            List<MusicApi.Item> songs = new ArrayList<>(then);
+            if (shuffle(context)) java.util.Collections.shuffle(songs);
+            for (MusicApi.Item song : songs) queue(context, song, false);
             video.fromQueue = true; // already the queue's current: the open doesn't add it again
+            sFreshRadio = item.videoId;
         }
         PlaybackPresenter.instance(context).openVideo(video);
     }
@@ -920,6 +926,19 @@ public final class MeeTune {
     private static void shuffleAfter(String id) {
         int at = sBatch.indexOf(id);
         if (at >= 0 && at + 2 < sBatch.size()) java.util.Collections.shuffle(sBatch.subList(at + 1, sBatch.size()));
+    }
+
+    /**
+     * Shuffle (#518): the listener's queue after the playing song (an album's or playlist's songs, Add
+     * to queue) in a new order too; the queue plays before the radio, so shuffling the radio alone
+     * left an album in order. ponytail: turning Shuffle off keeps the new order, as the radio's does.
+     */
+    private static void shuffleQueue() {
+        com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist playlist =
+                com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist.instance();
+        Video current = playlist.getCurrent();
+        List<Video> after = current != null && isMusic(current) ? playlist.getAllAfterCurrent() : null;
+        if (after != null && after.size() > 1) java.util.Collections.shuffle(after);
     }
 
     /** Not in the last queue, or among its last three: time to ask for the songs after it. */
@@ -1359,6 +1378,7 @@ public final class MeeTune {
     public static void setShuffle(Context context, boolean on) {
         prefs(context).edit().putInt("play_mode", on ? PLAY_MODES[1] : PLAY_MODES[0]).apply();
         if (on && sVideoId != null) shuffleAfter(sVideoId);
+        if (on) shuffleQueue();
     }
 
     /** The next mode in {@link #PLAY_MODES}, saved; MeeTube's own Autoplay setting stays as it is. */
@@ -1370,6 +1390,7 @@ public final class MeeTune {
         }
         prefs(context).edit().putInt("play_mode", next).apply();
         if (next == PLAY_MODES[1] && sVideoId != null) shuffleAfter(sVideoId);
+        if (next == PLAY_MODES[1]) shuffleQueue();
         return next;
     }
 
