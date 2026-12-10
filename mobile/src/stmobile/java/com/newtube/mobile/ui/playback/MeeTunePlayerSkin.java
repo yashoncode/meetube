@@ -3118,6 +3118,8 @@ public final class MeeTunePlayerSkin {
         // The name big and bold, the artist bold and fainter under it.
         mTitle.setTextSize(30);
         mTitle.setTypeface(mTitle.getTypeface(), android.graphics.Typeface.BOLD);
+        // Its marquee's fade grown with it: MeeTune's 20dp, made for 22sp, sliced the big letters at the edges.
+        mTitle.setFadingEdgeLength(Math.round(36 * dp));
         mArtist.setTextSize(19);
         mArtist.setTypeface(mArtist.getTypeface(), android.graphics.Typeface.BOLD);
         mArtist.setTextColor(0x99FFFFFF);
