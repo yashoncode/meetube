@@ -86,7 +86,8 @@ def reddit(tag, name, repo, notes):
         "Already have MeeTube? It updates from inside the app.",
         "",
         "**Thanks for using MeeTube!** Bugs, ideas or questions? Post them here. "
-        "Want new stuff first? Betas are at [t.me/meetubebeta](https://t.me/meetubebeta).",
+        # Reddit removes any post linking t.me ("Banned Domain"), even as plain text
+        "Want new stuff first? Betas are in @meetubebeta on Telegram.",
     ]
     return f"🚀 MeeTube {name} is out", "\n".join(body)
 
