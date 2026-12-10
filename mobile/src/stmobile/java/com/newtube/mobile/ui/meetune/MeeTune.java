@@ -139,18 +139,25 @@ public final class MeeTune {
         }
         int at = -1;
         for (int i = 0; i < held.size(); i++) if (held.get(i).videoId.equals(playing.videoId)) at = i;
+        Video again = null; // every song held was played already: round again in order, not silence (#526)
         for (int i = 1; i <= held.size(); i++) {
             MusicApi.Item item = held.get((at + i) % held.size());
-            if (item.videoId.equals(playing.videoId) || wasPlayed(item.videoId)) continue;
+            if (item.videoId.equals(playing.videoId)) continue;
+            boolean played = wasPlayed(item.videoId);
+            if (played && again != null) continue;
             ITEMS.put(item.videoId, item);
             Video v = video(item);
             offline(app, v);
-            if (v.isLocal()) {
-                RADIO_NEXT.add(v.videoId);
-                return v;
+            if (!v.isLocal()) continue;
+            if (played) {
+                again = v;
+                continue;
             }
+            RADIO_NEXT.add(v.videoId);
+            return v;
         }
-        return null;
+        if (again != null) RADIO_NEXT.add(again.videoId);
+        return again;
     }
     /** Square art of the songs MeeTune showed, by video id; the player's cover. */
     private static final Map<String, String> ART = new HashMap<>();

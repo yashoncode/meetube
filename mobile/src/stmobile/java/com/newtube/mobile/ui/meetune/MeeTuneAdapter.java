@@ -155,6 +155,7 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         List<Row> rows = new ArrayList<>();
         List<MusicApi.Item> pageSongs = new ArrayList<>();
         for (MusicApi.Shelf shelf : shelves) {
+            if (shelf.header) continue; // the page's own head is no track: Play opened it and did nothing (#526)
             for (MusicApi.Item item : shelf.items) {
                 if (item.kind == MusicApi.SONG) pageSongs.add(item);
             }

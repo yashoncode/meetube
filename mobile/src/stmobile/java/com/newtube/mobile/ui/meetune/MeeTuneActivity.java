@@ -645,7 +645,8 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         boolean account = MusicApi.signedIn(this);
         if (!account && !MeeTune.noAccount(this)) android.util.Log.w("MeeTune", "library: no YouTube web session, account playlists left out");
         try {
-            if (account) shelves = MusicApi.browse(this, "FEmusic_library_landing", null);
+            // Offline the account's library can't come: the phone's cards show now, not after a 20 s timeout (#526).
+            if (account && !mOffline) shelves = MusicApi.browse(this, "FEmusic_library_landing", null);
         } catch (Exception e) { // a weak spot: the cards on this phone still show, Cached songs among them
             android.util.Log.w("MeeTune", "library landing failed: " + e);
             shelves = new ArrayList<>();
@@ -1676,9 +1677,12 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         mOffline = offline;
         android.transition.TransitionManager.beginDelayedTransition((ViewGroup) findViewById(R.id.meetune_brand).getParent());
         showBrand();
-        // Home switches between YouTube Music and the songs on this phone: now if shown, else on its next visit.
-        mTabs[HOME].rows = null;
-        if (current() == mTabs[HOME]) show(mTabs[HOME], true);
+        // Home switches between YouTube Music and the songs on this phone, and Library gains or loses the
+        // account's playlists: now if shown, else on its next visit.
+        for (Page tab : new Page[] {mTabs[HOME], mTabs[LIBRARY]}) {
+            tab.rows = null;
+            if (current() == tab) show(tab, true);
+        }
     }
 
     /** Home's brand pill: the heart and "MeeTune", or the heart alone on a round glass (Customization). */
