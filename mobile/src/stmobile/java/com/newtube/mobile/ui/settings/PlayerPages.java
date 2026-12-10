@@ -538,6 +538,20 @@ public final class PlayerPages {
                 () -> AudioPreferences.decodesDolby() && AudioPreferences.isDolbyEnabled(context),
                 enabled -> AudioPreferences.setDolbyEnabled(context, enabled))
                 .enabledWhen(AudioPreferences::decodesDolby)); // greyed out: this phone has no Dolby decoder
+        // Spatial sound on videos, the same sound MeeTune's songs get, with its own pick.
+        rows.add(SettingsRow.<Integer>choice(context.getString(R.string.meetune_spatial))
+                .option(context.getString(R.string.mobile_menu_off),
+                        context.getString(R.string.mobile_settings_spatial_off_desc), com.newtube.mobile.ui.meetune.MeeTuneSpatial.OFF)
+                .option(context.getString(R.string.meetune_spatial_light),
+                        context.getString(R.string.meetune_spatial_light_summary), com.newtube.mobile.ui.meetune.MeeTuneSpatial.LIGHT)
+                .option(context.getString(R.string.meetune_spatial_strong),
+                        context.getString(R.string.meetune_spatial_strong_summary), com.newtube.mobile.ui.meetune.MeeTuneSpatial.STRONG)
+                .option(context.getString(R.string.meetune_spatial_cinema),
+                        context.getString(R.string.meetune_spatial_cinema_summary), com.newtube.mobile.ui.meetune.MeeTuneSpatial.CINEMA)
+                .option(context.getString(R.string.meetune_spatial_wide),
+                        context.getString(R.string.meetune_spatial_wide_summary), com.newtube.mobile.ui.meetune.MeeTuneSpatial.WIDE)
+                .bind(() -> AudioPreferences.getSpatialLevel(context),
+                        level -> AudioPreferences.setSpatialLevel(context, level)));
         // MEETUBE(issue #256): which track a dubbed video starts on; a pick in the player still wins.
         rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_audio_language))
                 .option(context.getString(R.string.mobile_settings_audio_language_original),

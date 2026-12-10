@@ -27,6 +27,16 @@ public final class AudioPreferences {
         prefs(context).edit().putBoolean("stable_volume", enabled).apply();
     }
 
+    /** Spatial sound on videos, a MeeTuneSpatial level: Wide by default, as on MeeTune songs. */
+    public static int getSpatialLevel(Context context) {
+        return prefs(context).getInt("spatial", com.newtube.mobile.ui.meetune.MeeTuneSpatial.WIDE);
+    }
+
+    public static void setSpatialLevel(Context context, int level) {
+        prefs(context).edit().putInt("spatial", level).apply();
+        com.newtube.mobile.ui.meetune.MeeTuneSpatial.setVideoLevel(level);
+    }
+
     /** MEETUBE(issue #256): a dubbed video starts on its original track (the default). */
     public static final int LANGUAGE_ORIGINAL = 0;
     /** ... on a dub in the app's language (MeeTube's Language setting, else Android's list). */

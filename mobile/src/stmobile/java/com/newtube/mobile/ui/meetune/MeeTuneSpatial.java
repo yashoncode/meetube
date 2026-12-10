@@ -17,7 +17,8 @@ import java.nio.ByteBuffer;
  * head model (MIT KEMAR, {@link MeeTuneHrtf}) plays it as two speakers in front of you rather than
  * inside your head, and a few early reflections that differ per ear give it a room. Cinema adds a
  * deeper bass. Loudness is kept level with the dry sound and peaks are softly held, and changes glide
- * in over ~50 ms so switching never clicks. Off, or a MeeTube video: an untouched copy.
+ * in over ~50 ms so switching never clicks. Off: an untouched copy. MeeTube videos get the same
+ * sound from their own setting (Settings > Audio preferences), Wide by default too.
  *
  * <p>Wide (the default) is Auris's simpler, brighter trick instead of the head model: the stereo
  * difference times 2.5 and a dulled 15 ms crossfeed from the other ear, at 0.82 to make room.
@@ -27,11 +28,11 @@ import java.nio.ByteBuffer;
  * ears and follows the head, so the head model is skipped. Decided when a song's audio starts.
  */
 public final class MeeTuneSpatial {
-    static final int OFF = 0;
-    static final int LIGHT = 1;
-    static final int STRONG = 2;
-    static final int CINEMA = 3;
-    static final int WIDE = 4;
+    public static final int OFF = 0;
+    public static final int LIGHT = 1;
+    public static final int STRONG = 2;
+    public static final int CINEMA = 3;
+    public static final int WIDE = 4;
     private static final float[] AMOUNTS = {0f, 0.5f, 1f, 1.3f, 0f};
     private static final float[] BASS = {0f, 0f, 0f, 1f, 0f};
 
@@ -40,6 +41,10 @@ public final class MeeTuneSpatial {
     private static volatile float sBass;
     private static volatile boolean sWide;
     private static volatile boolean sHeadTracking;
+    /** The same three for MeeTube videos, from MeeTube's own Spatial sound setting. */
+    private static volatile float sVideoAmount;
+    private static volatile float sVideoBass;
+    private static volatile boolean sVideoWide;
     private static Context sContext;
 
     private MeeTuneSpatial() {
@@ -52,6 +57,7 @@ public final class MeeTuneSpatial {
             sBass = BASS[level];
             sWide = level == WIDE;
             sHeadTracking = headTracking(context);
+            setVideoLevel(com.newtube.mobile.player.AudioPreferences.getSpatialLevel(context));
         }
         sContext = context.getApplicationContext();
         return new Processor();
@@ -71,6 +77,14 @@ public final class MeeTuneSpatial {
         sBass = BASS[level];
         sWide = level == WIDE;
         setAmount(AMOUNTS[level]);
+    }
+
+    /** MeeTube videos' level (AudioPreferences keeps it). */
+    public static void setVideoLevel(int level) {
+        if (level < OFF || level > WIDE) level = WIDE;
+        sVideoBass = BASS[level];
+        sVideoWide = level == WIDE;
+        sVideoAmount = AMOUNTS[level];
     }
 
     static void setWide(boolean on) {
@@ -241,9 +255,9 @@ public final class MeeTuneSpatial {
             int frameBytes = mFloat ? 8 : 4;
             ByteBuffer output = replaceOutputBuffer(mSurround ? size / frameBytes * frameBytes * 3 : size);
             boolean music = MeeTuneEq.isPlaying();
-            float goal = music ? Math.max(0f, sAmount) : 0f;
-            float bassGoal = music ? sBass : 0f;
-            float wideGoal = music && sWide ? 1f : 0f;
+            float goal = Math.max(0f, music ? sAmount : sVideoAmount);
+            float bassGoal = music ? sBass : sVideoBass;
+            float wideGoal = (music ? sWide : sVideoWide) ? 1f : 0f;
             if (goal == 0f && mWet < 1e-4f && bassGoal == 0f && mBassWet < 1e-4f
                     && wideGoal == 0f && mWideWet < 1e-4f) {
                 mWet = 0f;

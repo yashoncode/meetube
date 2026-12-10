@@ -21,6 +21,7 @@ public class MeeTuneSpatialTest {
         MeeTuneSpatial.setBass(0f);
         MeeTuneSpatial.setWide(false);
         MeeTuneEq.setPlaying(false);
+        MeeTuneSpatial.setVideoLevel(MeeTuneSpatial.OFF);
     }
 
     @Test
@@ -134,14 +135,23 @@ public class MeeTuneSpatialTest {
     }
 
     @Test
-    public void aMeeTubeVideoKeepsItsSound() throws Exception {
+    public void aMeeTubeVideoFollowsItsOwnSetting() throws Exception {
         MeeTuneEq.setPlaying(false);
-        MeeTuneSpatial.setAmount(1f);
+        MeeTuneSpatial.setAmount(1f); // MeeTune's pick is not the video's
+        MeeTuneSpatial.setVideoLevel(MeeTuneSpatial.OFF);
         float[] in = loudStereo();
         float[] out = run(in);
         for (int i = 0; i < in.length; i++) {
             assertEquals(in[i], out[i], 0f);
         }
+        MeeTuneSpatial.setVideoLevel(MeeTuneSpatial.WIDE);
+        out = run(in);
+        boolean changed = false;
+        for (int i = 0; i < in.length; i++) {
+            assertTrue(Math.abs(out[i]) < 1f);
+            changed |= out[i] != in[i];
+        }
+        assertTrue(changed);
     }
 
     /** Full-scale, different in each ear: a 440 Hz left and a 3 kHz right. */
