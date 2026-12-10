@@ -293,6 +293,8 @@
     <string name="meetune_crossfade_note">The end of a song fades into the next one. Songs from Autoplay, a queue or Repeat; not when playback stops after the song</string>
     <string name="meetune_loudness">Loudness normalization</string>
     <string name="meetune_loudness_summary">Levels every song to the same loudness. Off leaves an album\'s quiet and loud songs as recorded. Starts with the next song</string>
+    <string name="meetune_start_over">Start songs from the beginning</string>
+    <string name="meetune_start_over_summary">A song you play again starts over instead of going on from where you left it</string>
     <string name="meetune_smooth_switch">Smooth song changes</string>
     <string name="meetune_word_lyrics">Word-by-word lyrics</string>
     <string name="meetune_word_lyrics_summary">Lights each word as it is sung, where the lyrics have word timing. Off, the whole line lights at once. In MeeTube’s lyrics too</string>

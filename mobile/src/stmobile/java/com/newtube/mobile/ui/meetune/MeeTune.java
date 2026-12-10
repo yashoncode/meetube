@@ -84,6 +84,8 @@ public final class MeeTune {
 
     static { // a song never lands in MeeTube's (YouTube's) History, only in MeeTune's own
         com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController.sOwnHistory = MeeTune::isMusic;
+        com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController.sStartOver =
+                video -> MeeTune.sApp != null && isMusic(video) && startOver(MeeTune.sApp); // issue #497
         com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController.sOwnVolume =
                 (context, video) -> isMusic(video) ? volume(context) : null; // issue #272
         // Automix analyzes the next song's opening before the blend: fetch it a minute ahead, not 20 s.
@@ -1625,6 +1627,15 @@ public final class MeeTune {
 
     static void setAutomix(Context context, boolean on) {
         prefs(context).edit().putBoolean("automix", on).apply();
+    }
+
+    /** Issue #497: a song played again starts from the beginning, not where it was left (off by default). */
+    public static boolean startOver(Context context) {
+        return prefs(context).getBoolean("start_over", false);
+    }
+
+    static void setStartOver(Context context, boolean on) {
+        prefs(context).edit().putBoolean("start_over", on).apply();
     }
 
     /** Changing song by hand eases the old one out and the new one in (on by default). */
