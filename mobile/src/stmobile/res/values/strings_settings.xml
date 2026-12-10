@@ -498,6 +498,11 @@
     <string name="mobile_settings_ambient_fast">Fast, every 0.5 s</string>
     <string name="mobile_settings_ambient_normal">Normal, every 2 s (default)</string>
     <string name="mobile_settings_ambient_slow">Slow, every 4 s, saves the most battery</string>
+    <string name="mobile_settings_ambient_color">Glow colour</string>
+    <string name="mobile_settings_ambient_color_video">From the video (default)</string>
+    <string name="mobile_settings_ambient_color_video_desc">The glow takes the colours of what is playing</string>
+    <string name="mobile_settings_ambient_color_accent">Accent colour</string>
+    <string name="mobile_settings_ambient_color_accent_desc">A soft glow in your accent colour that stays the same through the whole video</string>
     <string name="mobile_settings_sheet_style">Sheet style</string>
     <string name="mobile_settings_sheet_glass">Glass (default)</string>
     <string name="mobile_settings_sheet_glass_desc">Frosted glass over the page</string>

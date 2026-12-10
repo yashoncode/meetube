@@ -80,6 +80,10 @@ public final class AmbientGlow implements Runnable {
     @Nullable
     private Bitmap mLastFrame;
     private final Handler mMain = new Handler(Looper.getMainLooper());
+    private final int mPageColor;
+    /** The steady accent frame ({@link #isAccentGlow}), or null for the video's own. */
+    @Nullable
+    private Bitmap mAccentFrame;
 
     /** Until the user sets it: on in the dark theme, off in the light one (a glow on a white page). */
     public static boolean isOn(Context context) {
@@ -104,6 +108,15 @@ public final class AmbientGlow implements Runnable {
 
     public static void setSpeed(Context context, int speed) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("ambient_speed", speed).apply();
+    }
+
+    /** MEETUBE(issue #516): the glow in the accent colour, steady, instead of the video's colours. Off by default. */
+    public static boolean isAccentGlow(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("ambient_accent", false);
+    }
+
+    public static void setAccentGlow(Context context, boolean on) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("ambient_accent", on).apply();
     }
 
     public static void setOn(Context context, boolean on) {
@@ -139,6 +152,7 @@ public final class AmbientGlow implements Runnable {
     AmbientGlow(@NonNull View host, @NonNull TextureView video, int pageColor) {
         mHost = host;
         mVideo = video;
+        mPageColor = pageColor;
         mDrawable = new GlowDrawable(pageColor, host.getResources().getDisplayMetrics().density);
         mSideGlow = new GlowDrawable(pageColor, host.getResources().getDisplayMetrics().density);
         host.setBackground(mDrawable);
@@ -195,6 +209,15 @@ public final class AmbientGlow implements Runnable {
         int speed = speed(mHost.getContext()); // a speed picked mid-video applies from the next frame
         INTERVAL_MS = INTERVALS_MS[speed];
         FADE_MS = FADES_MS[speed];
+        Context context = mHost.getContext();
+        if (isAccentGlow(context)) {
+            // A third of the way to the page colour: soft, not a neon band (Pearl is near white).
+            int accent = com.newtube.mobile.ui.common.Accent.START[com.newtube.mobile.ui.common.Accent.index(context)];
+            mAccentFrame = Bitmap.createBitmap(FRAME_W, FRAME_H, Bitmap.Config.ARGB_8888);
+            mAccentFrame.eraseColor(androidx.core.graphics.ColorUtils.blendARGB(accent, mPageColor, 0.35f));
+        } else {
+            mAccentFrame = null;
+        }
         if (!mRunning) {
             mRunning = true;
             mHost.post(this);
@@ -247,7 +270,9 @@ public final class AmbientGlow implements Runnable {
         boolean fill = mFillHost != null && mFillHost.isShown();
         boolean side = mSideHost != null && mSideHost.isShown();
         if (mHost.isShown() || fill || side) {
-            if (mSurface != null) {
+            if (mAccentFrame != null) {
+                show(mAccentFrame.copy(Bitmap.Config.ARGB_8888, false)); // the same frame again is skipped
+            } else if (mSurface != null) {
                 copySurface(mSurface);
             } else if (mVideo.isAvailable()) {
                 copyTexture();

@@ -271,6 +271,14 @@ public final class PlayerPages {
                 speed -> com.newtube.mobile.ui.playback.AmbientGlow.setSpeed(context, speed));
         rows.add(speedRow);
         ambient.longPress(speedRow);
+        // MEETUBE(issue #516): one steady colour instead of the video's.
+        rows.add(SettingsRow.<Boolean>choice(context.getString(R.string.mobile_settings_ambient_color))
+                .option(context.getString(R.string.mobile_settings_ambient_color_video),
+                        context.getString(R.string.mobile_settings_ambient_color_video_desc), false)
+                .option(context.getString(R.string.mobile_settings_ambient_color_accent),
+                        context.getString(R.string.mobile_settings_ambient_color_accent_desc), true)
+                .bind(() -> com.newtube.mobile.ui.playback.AmbientGlow.isAccentGlow(context),
+                        on -> com.newtube.mobile.ui.playback.AmbientGlow.setAccentGlow(context, on)));
         // MEETUBE(issue #446): Shorts' own switch, following the one above until set.
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_ambient_shorts),
                 context.getString(R.string.mobile_settings_ambient_shorts_summary),
