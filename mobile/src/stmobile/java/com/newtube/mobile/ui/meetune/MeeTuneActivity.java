@@ -45,7 +45,7 @@ import java.util.List;
  * here as the usual mini card.
  */
 public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.MiniHost, MeeTuneAdapter.Host {
-    private static final int HOME = 0;
+    static final int HOME = 0;
     private static final int EXPLORE = 1;
     private static final int LIBRARY = 2;
     private static final int SEARCH = 3;

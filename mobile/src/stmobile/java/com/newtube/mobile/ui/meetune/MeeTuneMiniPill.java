@@ -183,10 +183,13 @@ final class MeeTuneMiniPill {
             player.setPlayWhenReady(!player.getPlayWhenReady());
             refresh(); // the icon morphs and the glow blooms (fill)
         });
-        mTab.setOnClickListener(v -> {
+        mTab.setOnClickListener(v -> { // the bar opens back on Home, as a tap on its Home tab
             Haptics.click(v);
             Motion.pop(v);
             fold(false);
+            if (mNav.getMenu().findItem(MeeTuneActivity.HOME) != null) {
+                mNav.setSelectedItemId(MeeTuneActivity.HOME);
+            }
         });
         mSearch.setOnClickListener(v -> {
             Haptics.click(v);
@@ -629,7 +632,7 @@ final class MeeTuneMiniPill {
         mFoldTo = to;
         mScrolled = 0;
         if (fold) {
-            MenuItem open = mNav.getMenu().findItem(mNav.getSelectedItemId());
+            MenuItem open = mNav.getMenu().findItem(MeeTuneActivity.HOME); // Home whatever tab is open
             ((ImageView) mActivity.findViewById(R.id.meetune_mini_tab_icon))
                     .setImageDrawable(open != null ? open.getIcon() : null);
             mTab.setContentDescription(open != null ? open.getTitle() : null);

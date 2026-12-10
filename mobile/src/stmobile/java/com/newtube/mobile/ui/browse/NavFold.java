@@ -12,6 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.newtube.mobile.ui.common.GlassView;
 import com.newtube.mobile.ui.common.Motion;
 import com.newtube.mobile.ui.common.NavHider;
@@ -56,9 +57,13 @@ public final class NavFold implements NavHider.Morph {
         mHeld = held;
         mOnChange = onChange;
         searchFab.setOnClickListener(v -> onSearch.run());
-        tabFab.setOnClickListener(v -> { // as MeeTune's tab circle: the bar opens back
+        tabFab.setOnClickListener(v -> { // the bar opens back on Home, as a tap on its Home tab
             Motion.pop(v);
             onTab.run();
+            int home = MediaGroup.TYPE_HOME + MobileBrowseActivity.ITEM_ID_OFFSET;
+            if (tabs.getMenu().findItem(home) != null) {
+                tabs.setSelectedItemId(home);
+            }
         });
         for (View fab : new View[] {searchFab, tabFab}) {
             // A layout pass anywhere (a list row, the mini card) lays a bubble out in its corner
