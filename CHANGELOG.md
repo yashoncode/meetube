@@ -10,6 +10,7 @@ Every MeeTube release, newest first.<br>
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**3.7.8** HotCake](#378-hotcake) | 2026-12-10 | Smooth |
 | [**3.7.5** Saffron](#375-saffron) | 2026-12-09 | Offline |
 | [**3.7.2** Snow](#372-snow) | 2026-12-07 | Frosty |
 | [**3.7.0** Fuego](#370-fuego) | 2026-12-03 | Sleek |
@@ -58,6 +59,67 @@ Every MeeTube release, newest first.<br>
 | [**1.5.0**](#150) | 2026-10-07 | Shorts |
 | [**1.0.0**](#100) | 2026-10-07 | Floating Glass |
 
+
+## 3.7.8 HotCake
+
+> **Smooth**<br>
+> 📅 2026-12-10 · closes #461, #497, #499, #500, #501, #505, #506, #507, #508, #514, #516, #518, #526, #528 and #531
+
+### ✨ Highlights
+
+- **Smoother Shorts:** fast swiping through Shorts drops about half as many frames.
+- **Preferred codec:** Settings > Player > Quality lets you pick Auto, AV1, VP9 or H.264 for playing and for downloads. AV1 downloads need Android 14, older phones get VP9 (#501).
+- **Mini player look:** Settings > Customization > Player has a preview with sliders for corners and size, a shadow switch and a reset, so the mini player can have square corners (#528).
+- **Spatial sound for videos:** videos get spatial sound too, Wide by default. Change it in Settings > Player > Audio.
+- **Shorts PiP without background play:** Picture-in-picture and Background play are set for videos and Shorts separately, and locking the screen pauses the small window when background play is off (#499).
+- **Bar that folds:** the bar can fold into Home, Search or both while you scroll, on every page that has it and in MeeTune too. Pick it in Settings under When the bar hides (#511).
+- **Glow in your colour:** Ambient mode's glow can stay in your accent colour, take the cover's colours or any colour you pick (#516).
+- **Channel icons in notifications:** new video notifications and the notifications page show the channel's icon (#531).
+
+### 🎵 MeeTune
+
+- MeeTune's Home opens much faster and stays the same when you switch back and forth.
+- Songs can start from the beginning instead of where you left them, in MeeTune settings > Playback (#497).
+- Shuffle shuffles the album or playlist you're playing, and tapping a song on a page plays that page from there (#518).
+- MeeTune works in countries without YouTube Music, and signed out it keeps one visitor id.
+- Offline MeeTune works again: Play on Downloads plays, Library opens at once and autoplay goes round your downloads (#526).
+- A collab song gets its own lyrics, not a solo song's with the same name (#506).
+- The mini player no longer cuts off the play button (#516).
+- The account menu stops jumping on Search, and the sort and page menus open smoothly.
+- The song title in the Glacier styles no longer gets cut off while it scrolls.
+
+### New
+
+- Downloads have a Delete all in a download's menu.
+- Tapping the Home circle opens Home, in MeeTune too (#511).
+
+### Changed
+
+- The seek bar preview is sharp, it uses YouTube's bigger thumbnails (#500).
+- Settings rows that come and go fade and the rows below slide over.
+- With 3-button navigation the buttons sit on a strip in the page colour, not on top of the videos.
+- Opening a video is smooth again: the snow, sakura or stars on Home stop while the player is in front.
+
+### Fixed
+
+- Home isn't empty when watch history is off, it shows Music, Gaming, News and Sports.
+- Videos play with YouTube's newest player, and live streams without a start time no longer end the moment they open.
+- Opening a video back from PiP and swiping it down to the mini player no longer closes the app on Android 13 (#461).
+- Sign in shows the code again after you back out of Google's page, and goes through when YouTube says there was an issue (#514).
+- The accent glow no longer crashes the player (#516).
+- Collab videos show both channels' icons instead of two blurry circles (#508).
+- The tab bubble no longer gets stuck between Home and Shorts (#507).
+- Short music videos in Liked videos and Watch later aren't sorted into Shorts (#505).
+- Tapping a music video on Home plays it instead of opening the channel.
+- The ripple on a card's 3 dots is no longer cut off.
+
+### 🧪 Beta builds
+
+Want the new stuff before it ships? I post beta builds between releases on Telegram, join [t.me/meetubebeta](https://t.me/meetubebeta) to try them first and tell me what breaks.
+
+### Thanks
+
+Thank you first to my Community members for bugs and feature suggestions and all for using MeeTube and for every report and idea, they keep this going. This release thanks github reporters @riosukisan, @ayoubtamelghaghit-cpu, @ra-rear, @dhanunjay333i-cyber, @Miladamir, @hiadrian677-a11y, @maddcutecollapsez-bit, @Walidba00, @yashmakhija230, @SachinDezinr, @sauravdahalbro-ui, @ngvannin2205-sys and @48-dll for reporting. If MeeTube makes your day a bit better, you can [buy me a coffee](https://buymeacoffee.com/yashwynth), every bit of support helps me keep the updates coming. Come say hi at [t.me/meetubecom](https://t.me/meetubecom).
 
 ## 3.7.5 Saffron
 
