@@ -6493,6 +6493,7 @@ public class MobilePlaybackActivity extends MobileActivity
         if (ambient && mAmbient == null && mVideoTexture != null && mWatchContent != null) {
             mAmbient = new AmbientGlow(mWatchContent, mVideoTexture, ambientPageColor());
             mAmbient.setBar(findViewById(android.R.id.content)); // the status bar glows too
+            mAmbient.setVideoId(() -> getVideo() != null ? getVideo().videoId : null); // the cover glow (#516)
             mAmbient.setSurface(mHdrOutput && !mHdrSwapPending ? mHdrSurface : null);
         } else if (!ambient && mAmbient != null) {
             mAmbient.stop();

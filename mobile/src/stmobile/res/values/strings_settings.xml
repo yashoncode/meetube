@@ -501,6 +501,10 @@
     <string name="mobile_settings_ambient_color">Glow colour</string>
     <string name="mobile_settings_ambient_color_video">From the video (default)</string>
     <string name="mobile_settings_ambient_color_video_desc">The glow takes the colours of what is playing</string>
+    <string name="mobile_settings_ambient_color_cover">From the cover</string>
+    <string name="mobile_settings_ambient_color_cover_desc">The colours of the video\'s thumbnail, steady through the whole video</string>
+    <string name="mobile_settings_ambient_color_custom">Custom colour</string>
+    <string name="mobile_settings_ambient_color_custom_desc">Any colour you pick, steady through the whole video</string>
     <string name="mobile_settings_ambient_color_accent">Accent colour</string>
     <string name="mobile_settings_ambient_color_accent_desc">A soft glow in your accent colour that stays the same through the whole video</string>
     <string name="mobile_settings_sheet_style">Sheet style</string>

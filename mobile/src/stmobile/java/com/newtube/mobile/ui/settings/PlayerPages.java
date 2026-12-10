@@ -1,5 +1,6 @@
 package com.newtube.mobile.ui.settings;
 
+import com.newtube.mobile.ui.playback.AmbientGlow;
 import android.content.Context;
 import android.content.Intent;
 import android.provider.Settings;
@@ -271,14 +272,23 @@ public final class PlayerPages {
                 speed -> com.newtube.mobile.ui.playback.AmbientGlow.setSpeed(context, speed));
         rows.add(speedRow);
         ambient.longPress(speedRow);
-        // MEETUBE(issue #516): one steady colour instead of the video's.
-        rows.add(SettingsRow.<Boolean>choice(context.getString(R.string.mobile_settings_ambient_color))
+        // MEETUBE(issue #516): the video's colours, its cover's, or one steady colour.
+        rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_ambient_color))
                 .option(context.getString(R.string.mobile_settings_ambient_color_video),
-                        context.getString(R.string.mobile_settings_ambient_color_video_desc), false)
+                        context.getString(R.string.mobile_settings_ambient_color_video_desc), AmbientGlow.COLOR_VIDEO)
+                .option(context.getString(R.string.mobile_settings_ambient_color_cover),
+                        context.getString(R.string.mobile_settings_ambient_color_cover_desc), AmbientGlow.COLOR_COVER)
                 .option(context.getString(R.string.mobile_settings_ambient_color_accent),
-                        context.getString(R.string.mobile_settings_ambient_color_accent_desc), true)
-                .bind(() -> com.newtube.mobile.ui.playback.AmbientGlow.isAccentGlow(context),
-                        on -> com.newtube.mobile.ui.playback.AmbientGlow.setAccentGlow(context, on)));
+                        context.getString(R.string.mobile_settings_ambient_color_accent_desc), AmbientGlow.COLOR_ACCENT)
+                .option(context.getString(R.string.mobile_settings_ambient_color_custom),
+                        context.getString(R.string.mobile_settings_ambient_color_custom_desc), AmbientGlow.COLOR_CUSTOM)
+                .bind(() -> AmbientGlow.colorMode(context), mode -> {
+                    AmbientGlow.setColorMode(context, mode);
+                    if (mode == AmbientGlow.COLOR_CUSTOM) { // custom: pick the colour now, again on each pick
+                        ColorPickerSheet.show(context, AmbientGlow.customColor(context),
+                                color -> AmbientGlow.setCustomColor(context, color));
+                    }
+                }));
         // MEETUBE(issue #446): Shorts' own switch, following the one above until set.
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_ambient_shorts),
                 context.getString(R.string.mobile_settings_ambient_shorts_summary),

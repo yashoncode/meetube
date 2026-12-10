@@ -81,9 +81,15 @@ public final class AmbientGlow implements Runnable {
     private Bitmap mLastFrame;
     private final Handler mMain = new Handler(Looper.getMainLooper());
     private final int mPageColor;
-    /** The steady accent frame ({@link #isAccentGlow}), or null for the video's own. */
+    /** The steady frame (cover, accent or custom colour, {@link #colorMode}), or null for the video's own. */
     @Nullable
-    private Bitmap mAccentFrame;
+    private Bitmap mStaticFrame;
+    /** Cover mode: the playing video's id, and the id whose cover {@link #mStaticFrame} holds. */
+    @Nullable
+    private java.util.function.Supplier<String> mVideoId;
+    @Nullable
+    private String mCoverId;
+    private boolean mCoverLoading;
 
     /** Until the user sets it: on in the dark theme, off in the light one (a glow on a white page). */
     public static boolean isOn(Context context) {
@@ -110,13 +116,30 @@ public final class AmbientGlow implements Runnable {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("ambient_speed", speed).apply();
     }
 
-    /** MEETUBE(issue #516): the glow in the accent colour, steady, instead of the video's colours. Off by default. */
-    public static boolean isAccentGlow(Context context) {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("ambient_accent", false);
+    /** MEETUBE(issue #516): where the glow's colour comes from. */
+    public static final int COLOR_VIDEO = 0;
+    public static final int COLOR_COVER = 1;
+    public static final int COLOR_ACCENT = 2;
+    public static final int COLOR_CUSTOM = 3;
+
+    public static int colorMode(Context context) {
+        android.content.SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        // "ambient_accent" was a staging-only switch before the modes
+        return prefs.getInt("ambient_color", prefs.getBoolean("ambient_accent", false) ? COLOR_ACCENT : COLOR_VIDEO);
     }
 
-    public static void setAccentGlow(Context context, boolean on) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("ambient_accent", on).apply();
+    public static void setColorMode(Context context, int mode) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("ambient_color", mode).apply();
+    }
+
+    /** The custom glow colour; the accent until one is picked. */
+    public static int customColor(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("ambient_custom",
+                com.newtube.mobile.ui.common.Accent.START[com.newtube.mobile.ui.common.Accent.index(context)]);
+    }
+
+    public static void setCustomColor(Context context, int color) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("ambient_custom", color).apply();
     }
 
     public static void setOn(Context context, boolean on) {
@@ -210,14 +233,17 @@ public final class AmbientGlow implements Runnable {
         INTERVAL_MS = INTERVALS_MS[speed];
         FADE_MS = FADES_MS[speed];
         Context context = mHost.getContext();
-        if (isAccentGlow(context)) {
+        int mode = colorMode(context);
+        if (mode == COLOR_ACCENT || mode == COLOR_CUSTOM) {
             // A third of the way to the page colour: soft, not a neon band (Pearl is near white).
-            int accent = com.newtube.mobile.ui.common.Accent.START[com.newtube.mobile.ui.common.Accent.index(context)];
-            mAccentFrame = Bitmap.createBitmap(FRAME_W, FRAME_H, Bitmap.Config.ARGB_8888);
-            mAccentFrame.eraseColor(androidx.core.graphics.ColorUtils.blendARGB(accent, mPageColor, 0.35f));
-        } else {
-            mAccentFrame = null;
+            int color = mode == COLOR_CUSTOM ? customColor(context)
+                    : com.newtube.mobile.ui.common.Accent.START[com.newtube.mobile.ui.common.Accent.index(context)];
+            mStaticFrame = Bitmap.createBitmap(FRAME_W, FRAME_H, Bitmap.Config.ARGB_8888);
+            mStaticFrame.eraseColor(androidx.core.graphics.ColorUtils.blendARGB(color | 0xFF000000, mPageColor, 0.35f));
+        } else if (mode != COLOR_COVER || mCoverId == null) {
+            mStaticFrame = null; // the cover's frame stays when switching back to cover for the same video
         }
+        mCoverId = mode == COLOR_COVER ? mCoverId : null;
         if (!mRunning) {
             mRunning = true;
             mHost.post(this);
@@ -270,8 +296,13 @@ public final class AmbientGlow implements Runnable {
         boolean fill = mFillHost != null && mFillHost.isShown();
         boolean side = mSideHost != null && mSideHost.isShown();
         if (mHost.isShown() || fill || side) {
-            if (mAccentFrame != null) {
-                show(mAccentFrame.copy(Bitmap.Config.ARGB_8888, false)); // the same frame again is skipped
+            String id = mVideoId != null && colorMode(mHost.getContext()) == COLOR_COVER ? mVideoId.get() : null;
+            if (id != null && !id.equals(mCoverId)) {
+                loadCover(id); // the glow holds until the new cover is in
+            } else if (mStaticFrame != null) {
+                show(mStaticFrame.copy(Bitmap.Config.ARGB_8888, true)); // mutable: blur() writes into it; the same frame again is skipped
+            } else if (id != null && mCoverLoading) {
+                // the cover is still loading (no cover at all: the video's own colours below)
             } else if (mSurface != null) {
                 copySurface(mSurface);
             } else if (mVideo.isAvailable()) {
@@ -279,6 +310,41 @@ public final class AmbientGlow implements Runnable {
             }
         }
         mHost.postDelayed(this, INTERVAL_MS);
+    }
+
+    /** Cover mode reads the playing video's id from here; without it the glow follows the video. */
+    void setVideoId(@Nullable java.util.function.Supplier<String> videoId) {
+        mVideoId = videoId;
+    }
+
+    /** The video's 16:9 cover, shrunk to a frame, as the steady glow until another video plays. */
+    private void loadCover(String id) {
+        mCoverId = id;
+        mStaticFrame = null;
+        mCoverLoading = true;
+        com.bumptech.glide.Glide.with(mHost.getContext().getApplicationContext()).asBitmap()
+                .load("https://i.ytimg.com/vi/" + id + "/mqdefault.jpg")
+                .override(FRAME_W, FRAME_H)
+                .into(new com.bumptech.glide.request.target.CustomTarget<Bitmap>() {
+                    @Override
+                    public void onResourceReady(@NonNull Bitmap cover, @Nullable com.bumptech.glide.request.transition.Transition<? super Bitmap> t) {
+                        if (!id.equals(mCoverId)) return; // another video since
+                        mCoverLoading = false;
+                        Bitmap frame = Bitmap.createBitmap(FRAME_W, FRAME_H, Bitmap.Config.ARGB_8888);
+                        new Canvas(frame).drawBitmap(cover, null, new Rect(0, 0, FRAME_W, FRAME_H),
+                                new Paint(Paint.FILTER_BITMAP_FLAG));
+                        mStaticFrame = frame;
+                    }
+
+                    @Override
+                    public void onLoadFailed(@Nullable android.graphics.drawable.Drawable error) {
+                        if (id.equals(mCoverId)) mCoverLoading = false;
+                    }
+
+                    @Override
+                    public void onLoadCleared(@Nullable android.graphics.drawable.Drawable placeholder) {
+                    }
+                });
     }
 
     /**
