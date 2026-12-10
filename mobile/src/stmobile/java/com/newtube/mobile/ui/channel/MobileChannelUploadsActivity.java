@@ -588,8 +588,13 @@ public class MobileChannelUploadsActivity extends MobileActivity
      * but YouTube serves a Short's thumbnail as a vertical-crop sddefault with this sqp, which a
      * regular video's never carries. Up to 3 minutes, as a Short can run. Checked on a real
      * Liked videos list: every Short had it, no long video did.
+     *
+     * <p>Issue #505: the whole sqp, as MediaServiceCore's YouTubeHelper.isShorts checks it. It ends in
+     * the frame width (field 31: 718 here, a 720-wide portrait frame; 1278 for a 16:9 video), and
+     * the cut-down prefix this used matched every 640x480 sddefault, so a liked music video under
+     * 3 minutes turned into a Short.
      */
-    private static final String SHORTS_THUMB = "sddefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB";
+    private static final String SHORTS_THUMB = "sddefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AHOBYAC";
     private static final long SHORTS_MAX_MS = 180_000;
 
     private static void markPlaylistShorts(@Nullable List<Video> videos) {
