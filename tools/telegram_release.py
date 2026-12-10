@@ -85,8 +85,8 @@ def reddit(tag, name, repo, notes):
         "",
         "Already have MeeTube? It updates from inside the app.",
         "",
-        "**Welcome to r/MeeTube!** Post your bugs, ideas and setups here, every report helps "
-        "shape the next release. Want new stuff first? Betas are at [t.me/meetubebeta](https://t.me/meetubebeta).",
+        "**Thanks for using MeeTube!** Bugs, ideas or questions? Post them here. "
+        "Want new stuff first? Betas are at [t.me/meetubebeta](https://t.me/meetubebeta).",
     ]
     return f"🚀 MeeTube {name} is out", "\n".join(body)
 
