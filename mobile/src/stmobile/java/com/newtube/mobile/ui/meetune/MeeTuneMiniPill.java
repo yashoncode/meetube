@@ -720,7 +720,9 @@ final class MeeTuneMiniPill {
                     : android.graphics.RenderEffect.createBlurEffect(blur, blur, android.graphics.Shader.TileMode.DECAL));
         }
         android.view.ViewGroup.MarginLayoutParams next = (android.view.ViewGroup.MarginLayoutParams) mNext.getLayoutParams();
-        int room = -Math.round(44 * mDp * f);
+        // Its real width: mDp is a dp rounded to whole pixels (3 on a 2.5 or 2.75 screen), and 44 of
+        // those pulled pause past the pill's padding, its ring against the rounded end (#516).
+        int room = -Math.round(MeeTuneAdapter.dp(mActivity, 44) * f);
         if (next.getMarginStart() != room) {
             next.setMarginStart(room);
             mNext.setLayoutParams(next);
