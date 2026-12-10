@@ -7,6 +7,7 @@ The bot is the beta one (@Meetubebetabot), token in the user env var TELEGRAM_BO
 
     python tools/telegram_release.py v3.7.5 --dry-run   # print it, post nothing
     python tools/telegram_release.py v3.7.5
+    python tools/telegram_release.py v3.7.5 --reddit    # print the r/MeeTube post to paste
 """
 import argparse
 import html
@@ -67,6 +68,29 @@ def build(tag, name, repo, titles, more):
     return "\n".join(lines)
 
 
+def reddit(tag, name, repo, notes):
+    """Title and Markdown body to paste into r/MeeTube (Reddit's API is closed to us)."""
+    titles, more = summary(notes)
+    page = f"https://github.com/{repo}/releases/tag/{tag}"
+    apk = f"https://github.com/{repo}/releases/download/{tag}/MeeTube_{tag.lstrip('v')}"
+    body = ["**What's new**", ""] + [f"- {t}" for t in titles[:MAX_TITLES]]
+    if more + max(0, len(titles) - MAX_TITLES):
+        body.append(f"- and {more + max(0, len(titles) - MAX_TITLES)} more fixes and changes, "
+                    f"[full changelog]({page})")
+    body += [
+        "",
+        f"**Download:** [arm64-v8a]({apk}_arm64-v8a.apk) (most phones) · "
+        f"[armeabi-v7a]({apk}_armeabi-v7a.apk) (older phones) · "
+        f"[universal]({apk}_universal.apk) (not sure)",
+        "",
+        "Already have MeeTube? It updates from inside the app.",
+        "",
+        "🙏 **Thank you, MeeTube Community!** Your bug reports, ideas and testing shaped this "
+        "release. Keep them coming here, and grab the betas early at [t.me/meetubebeta](https://t.me/meetubebeta).",
+    ]
+    return f"🚀 MeeTube {name} is out", "\n".join(body)
+
+
 def send(token, text):
     data = urllib.parse.urlencode({"chat_id": CHAT, "text": text, "parse_mode": "HTML",
                                    "link_preview_options": '{"is_disabled":true}'}).encode()
@@ -81,6 +105,7 @@ def main():
     ap.add_argument("tag", help="published release tag, e.g. v3.7.5")
     ap.add_argument("--repo", default="yashoncode/meetube")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--reddit", action="store_true", help="print the r/MeeTube post to paste")
     args = ap.parse_args()
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -88,6 +113,11 @@ def main():
     m = re.search(rf"^## ({re.escape(args.tag.lstrip('v'))}\b[^\n]*)$(.*?)(?=^## |\Z)", log, re.M | re.S)
     if not m:
         sys.exit(f"No CHANGELOG.md entry for {args.tag}")
+    if args.reddit:
+        sys.stdout.reconfigure(encoding="utf-8")
+        title, body = reddit(args.tag, m.group(1).strip(), args.repo, m.group(2))
+        print(f"TITLE: {title}\n\nBODY:\n{body}")
+        return
     text = message(args.tag, m.group(1).strip(), args.repo, m.group(2))
     if args.dry_run:
         sys.stdout.reconfigure(encoding="utf-8")  # emoji on a Windows console
