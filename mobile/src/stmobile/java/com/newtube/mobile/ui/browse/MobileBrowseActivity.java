@@ -1833,6 +1833,18 @@ public class MobileBrowseActivity extends MobileActivity
         return true;
     }
 
+    /** Issue #507: no lens left gliding or dragged across a leave and return; the lit pill back. */
+    private void finishNavLens() {
+        com.newtube.mobile.ui.common.NavLens lens = findViewById(R.id.mobile_nav_lens);
+        if (lens != null) {
+            lens.finish();
+        }
+        mNavLensGliding = false;
+        if (mNavPill != null && mBottomNav != null && mBottomNav.getItemBackground() == null) {
+            mBottomNav.setItemBackground(mNavPill);
+        }
+    }
+
     /** The page a tab switch opens once its lens lands; null when none waits. */
     @Nullable
     private Runnable mNavSwap;
@@ -4762,6 +4774,7 @@ public class MobileBrowseActivity extends MobileActivity
     @Override
     protected void onResume() {
         super.onResume();
+        finishNavLens();
         if (mVeiled > 0f && (mVeil == null || !mVeil.isRunning() || mVeiled == 1f)) {
             veil(false); // MEETUBE(shorts veil): back from a short by any other way
         }
@@ -5074,6 +5087,7 @@ public class MobileBrowseActivity extends MobileActivity
     @Override
     protected void onStop() {
         super.onStop();
+        finishNavLens();
         if (mMiniPip != null) {
             mMiniPip.onStop();
         }

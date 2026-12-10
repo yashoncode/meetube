@@ -337,6 +337,19 @@ public final class NavLens extends View {
         animator.start();
     }
 
+    /**
+     * Issue #507: lands a glide (or lets go of a drag) at once, its settle callback included: the
+     * screen is leaving or back, and a lens caught mid-glide by Shorts opening stayed between tabs.
+     */
+    public void finish() {
+        mDragging = false;
+        animate().cancel();
+        if (mAnimator != null) {
+            mAnimator.end(); // its end listener hides it and runs onSettled
+        }
+        setVisibility(GONE);
+    }
+
     private void stop() {
         animate().cancel();
         if (mAnimator != null) {
