@@ -1282,7 +1282,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
                 mAdapter.setTail(display(page));
             });
         }
-        popup.showAsDropDown(mSort, 0, MeeTuneAdapter.dp(this, 8), android.view.Gravity.END);
+        MeeTuneSongMenu.place(this, popup, mSort, false);
     }
 
     @Override
@@ -1342,7 +1342,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
                 popup.dismiss();
                 cancelDownloads(pageSongIds());
             });
-            popup.showAsDropDown(anchor, 0, MeeTuneAdapter.dp(this, 8), android.view.Gravity.END);
+            MeeTuneSongMenu.place(this, popup, anchor, false);
             return;
         }
         if (!songs.isEmpty()) { // every song ticked; untick the ones to leave out
@@ -1352,7 +1352,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             });
         }
         if (page.browseId != null && page.browseId.startsWith("meetune:")) { // History, Cached: nothing to share
-            popup.showAsDropDown(anchor, 0, MeeTuneAdapter.dp(this, 8), android.view.Gravity.END);
+            MeeTuneSongMenu.place(this, popup, anchor, false);
             return;
         }
         popupRow(content, getString(R.string.mobile_watch_share), false, () -> {
@@ -1379,7 +1379,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
                         android.widget.Toast.LENGTH_SHORT).show();
             });
         }
-        popup.showAsDropDown(anchor, 0, MeeTuneAdapter.dp(this, 8), android.view.Gravity.END);
+        MeeTuneSongMenu.place(this, popup, anchor, false);
     }
 
     /** Tick-to-pick on a page's songs: a playlist's (Download) or Downloads' (Pause, Cancel). By video id. */
@@ -1632,7 +1632,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             popup.dismiss();
             push(settingsPage(MeeTuneSettings.SETTINGS));
         });
-        popup.showAsDropDown(mSettings, 0, MeeTuneAdapter.dp(this, 8), android.view.Gravity.END);
+        // Keyboard down first (Search): the menu took its focus and it slid away under the opening menu.
+        hideKeyboard();
+        MeeTuneSongMenu.place(this, popup, mSettings, false);
     }
 
     private void accountMenuRow(ViewGroup parent, int icon, String label, Runnable onClick) {
