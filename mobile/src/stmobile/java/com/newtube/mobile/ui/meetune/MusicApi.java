@@ -574,29 +574,71 @@ final class MusicApi {
                 .put("hl", locale.getLanguage());
         // YouTube Music answers HTTP 400 to a gl it does not serve: no country (plain "Arabic"), a test
         // locale (XA, XB), or a country without YouTube Music (issue #335: CN; also IR, KP, CU, SY, MO).
-        // youtube.com takes them, so only MeeTune failed. Left out, the IP decides.
+        // youtube.com takes them, so only MeeTune failed. Refused, it asks as the US: left out, the IP
+        // decided, and an IP in one of those countries was refused too.
         String country = locale.getCountry();
         if (country != null && country.matches("[A-Z]{2}") && !country.equals(sRejectedGl)) {
             client.put("gl", country);
+        } else if (sRejectedGl != null) {
+            client.put("gl", "US");
         }
+        // Signed out, the visitor id YouTube Music gave the first answer, so every page is asked as
+        // one visitor, as the real site does, not as a new stranger each time.
+        String visitor = signedIn(context) ? null : visitor(context);
+        if (visitor != null) client.put("visitorData", visitor);
         body.put("context", new JSONObject().put("client", client));
-        try {
-            return signed(context, request(endpoint, body, version));
-        } catch (HttpError e) {
-            if (e.code != 400 || !client.has("gl")) throw e;
-            sRejectedGl = country; // ponytail: one remembered country; a locale switch mid-session costs one 400
-            client.remove("gl");
-            return signed(context, request(endpoint, body, version));
+        // A 400 changes one thing and asks again: first a kept visitor id YouTube no longer takes
+        // (forgotten; the answer brings a new one), then the country.
+        while (true) {
+            try {
+                return keepVisitor(context, visitor, signed(context, request(endpoint, body, version, visitor)));
+            } catch (HttpError e) {
+                if (e.code != 400) throw e;
+                if (visitor != null) {
+                    visitor = sVisitor = null;
+                    MeeTune.prefs(context).edit().remove("visitor").apply();
+                    client.remove("visitorData");
+                } else if (!"US".equals(client.optString("gl"))) {
+                    sRejectedGl = client.optString("gl", ""); // ponytail: one remembered country; a locale switch mid-session costs one 400
+                    client.put("gl", "US");
+                } else {
+                    throw e;
+                }
+            }
         }
     }
 
-    private static Request.Builder request(String endpoint, JSONObject body, String version) {
-        return new Request.Builder()
+    /** The signed-out visitor id, kept across launches (prefs "meetune"). */
+    @Nullable
+    private static String visitor(Context context) {
+        if (sVisitor == null) sVisitor = MeeTune.prefs(context).getString("visitor", null);
+        return sVisitor;
+    }
+
+    /** {@code answer}, after keeping the visitor id it carries when the request went without one. */
+    private static JSONObject keepVisitor(Context context, @Nullable String sent, JSONObject answer) {
+        if (sent == null && !signedIn(context)) {
+            JSONObject response = answer.optJSONObject("responseContext");
+            String fresh = response != null ? response.optString("visitorData", "") : "";
+            if (!fresh.isEmpty()) {
+                sVisitor = fresh;
+                MeeTune.prefs(context).edit().putString("visitor", fresh).apply();
+            }
+        }
+        return answer;
+    }
+
+    private static volatile String sVisitor;
+
+    private static Request.Builder request(String endpoint, JSONObject body, String version, @Nullable String visitor) {
+        Request.Builder request = new Request.Builder()
                 .url(ORIGIN + "/youtubei/v1/" + endpoint + (endpoint.contains("?") ? "&" : "?") + "prettyPrint=false")
                 .post(RequestBody.create(body.toString(), JSON))
                 .header("Origin", ORIGIN).header("X-Origin", ORIGIN).header("Referer", ORIGIN + "/")
                 .header("User-Agent", UA).header("X-Youtube-Client-Name", "67")
                 .header("X-Youtube-Client-Version", version);
+        if (visitor != null) request.header("X-Goog-Visitor-Id", visitor);
+        return request;
     }
 
     /** The country YouTube Music refused this session, so later calls skip it without a 400 first. */
