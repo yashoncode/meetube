@@ -159,6 +159,18 @@ public class MobileWebSignInActivity extends MobileActivity {
         String host = url != null ? Uri.parse(url).getHost() : null;
         if (!active(attempt) || mFinishingSignIn || mWebDone || host == null
                 || !(host.equals("youtube.com") || host.endsWith(".youtube.com"))) return;
+        if ("/oops".equals(Uri.parse(url).getPath())) {
+            // #514: YouTube's "There was an issue while signing you in" page. Google's sign-in went
+            // through, so the code's approval page still signs in for videos; without one, Retry.
+            android.util.Log.w(TAG, "YouTube refused the web sign-in (oops page)");
+            if (mThenUrl != null && mWeb != null) {
+                mWebDone = true;
+                mWeb.loadUrl(mThenUrl);
+            } else {
+                showFailure();
+            }
+            return;
+        }
         if (mChecking) {
             mCheckAgain = true;
             return;

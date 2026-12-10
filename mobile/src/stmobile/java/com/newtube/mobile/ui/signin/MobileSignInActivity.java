@@ -144,9 +144,10 @@ public class MobileSignInActivity extends MobileActivity implements SignInView {
         if (mState == State.SUCCESS) {
             scheduleFinish();
         }
-        // Back from the auto-opened Google page: the code and Continue with Google are the fallback.
+        // Back from the auto-opened Google page: the steps, the code and the address to enter it in
+        // any browser are the fallback (#514: the waiting screen had the code but not where it goes).
         if (mState == State.LOADING && mUserCode != null) {
-            applyState(State.WAITING);
+            applyState(State.READY);
         }
     }
 
