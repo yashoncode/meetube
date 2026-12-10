@@ -100,8 +100,14 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
         mList.setLayoutManager(new LinearLayoutManager(requireContext()));
         mList.addItemDecoration(new SettingsCards(requireContext())); // MEETUBE(settings cards)
         mList.setAdapter(mAdapter);
-        // Rows are rebound in place when a value changes: no cross-fade on every tap.
-        mList.setItemAnimator(null);
+        // Rows are rebound in place when a value changes: no cross-fade on every tap. Rows a pick
+        // adds or removes (Mini player look, issue #528) fade, and the rows below slide over.
+        androidx.recyclerview.widget.DefaultItemAnimator animator = new androidx.recyclerview.widget.DefaultItemAnimator();
+        animator.setSupportsChangeAnimations(false);
+        animator.setRemoveDuration(180);
+        animator.setMoveDuration(320);
+        animator.setAddDuration(240);
+        mList.setItemAnimator(animator);
         com.newtube.mobile.ui.common.BounceOverscroll.edgeHaptics(mList, () -> true); // MEETUBE(edge haptics)
         // The rows go in before the first layout: the list's saved position (coming back from a
         // page opened over this one, or after a recreation) is dropped by a layout with no items.

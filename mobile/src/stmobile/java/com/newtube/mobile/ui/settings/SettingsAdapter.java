@@ -8,6 +8,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.switchmaterial.SwitchMaterial;
@@ -36,10 +37,44 @@ final class SettingsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         if (rows.size() == mRows.size() && sameShape(mRows, rows)) {
             mRows = rows;
             notifyItemRangeChanged(0, rows.size(), PAYLOAD_VALUES);
-        } else {
+        } else if (mRows.isEmpty()) {
             mRows = rows;
-            notifyDataSetChanged();
+            notifyDataSetChanged(); // the page's first rows: no fade in
+        } else {
+            // A pick added or removed rows: only those fade, the rest slide to their new places.
+            List<SettingsRow> old = mRows;
+            mRows = rows;
+            DiffUtil.calculateDiff(new DiffUtil.Callback() {
+                @Override
+                public int getOldListSize() {
+                    return old.size();
+                }
+
+                @Override
+                public int getNewListSize() {
+                    return rows.size();
+                }
+
+                @Override
+                public boolean areItemsTheSame(int o, int n) {
+                    return same(old.get(o), rows.get(n));
+                }
+
+                @Override
+                public boolean areContentsTheSame(int o, int n) {
+                    return false; // values may have changed: rebind every kept row in place
+                }
+
+                @Override
+                public Object getChangePayload(int o, int n) {
+                    return PAYLOAD_VALUES;
+                }
+            }).dispatchUpdatesTo(this);
         }
+    }
+
+    private static boolean same(SettingsRow x, SettingsRow y) {
+        return x.kind == y.kind && String.valueOf(x.title).equals(String.valueOf(y.title));
     }
 
     /** Same kinds and titles in the same places: a value changed, not the page. */
@@ -47,7 +82,7 @@ final class SettingsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         for (int i = 0; i < a.size(); i++) {
             SettingsRow x = a.get(i);
             SettingsRow y = b.get(i);
-            if (x.kind != y.kind || !String.valueOf(x.title).equals(String.valueOf(y.title))) {
+            if (!same(x, y)) {
                 return false;
             }
         }

@@ -26,6 +26,7 @@ final class SettingsCards extends RecyclerView.ItemDecoration {
     private final int mPad;
     private final float mRowCorner;
     private final Rect mBox = new Rect();
+    private final Rect mFade = new Rect();
 
     SettingsCards(Context context) {
         float density = context.getResources().getDisplayMetrics().density;
@@ -41,7 +42,10 @@ final class SettingsCards extends RecyclerView.ItemDecoration {
         if (position < 0 || position >= adapter.getItemCount()) {
             return false;
         }
-        int kind = adapter.getItemViewType(position);
+        return cardedKind(adapter.getItemViewType(position));
+    }
+
+    private static boolean cardedKind(int kind) {
         return kind == SettingsRow.KIND_LINK || kind == SettingsRow.KIND_SWITCH || kind == SettingsRow.KIND_CHOICE
                 || kind == SettingsRow.KIND_CUSTOM_CARDED;
     }
@@ -88,6 +92,9 @@ final class SettingsCards extends RecyclerView.ItemDecoration {
         for (int i = 0; i < parent.getChildCount(); i++) {
             View child = parent.getChildAt(i);
             int position = parent.getChildAdapterPosition(child);
+            if (position == RecyclerView.NO_POSITION) {
+                continue; // a removed row fading out: drawFading
+            }
             if (!carded(adapter, position)) {
                 continue;
             }
@@ -103,5 +110,45 @@ final class SettingsCards extends RecyclerView.ItemDecoration {
                 top = Integer.MIN_VALUE;
             }
         }
+        drawFading(canvas, parent);
+    }
+
+    /**
+     * MEETUBE(issue #528): removed carded rows keep their card while they fade, one card for each
+     * run of them, at their alpha; without it the card vanished at once under the fading text.
+     */
+    private void drawFading(Canvas canvas, RecyclerView parent) {
+        mFade.setEmpty();
+        float alpha = 1f;
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            View child = parent.getChildAt(i);
+            if (parent.getChildAdapterPosition(child) != RecyclerView.NO_POSITION
+                    || !cardedKind(parent.getChildViewHolder(child).getItemViewType())) {
+                continue;
+            }
+            int y = Math.round(child.getTranslationY());
+            if (!mFade.isEmpty() && Math.abs(child.getTop() + y - mFade.bottom) > 1) {
+                drawFade(canvas, alpha);
+                mFade.setEmpty();
+            }
+            if (mFade.isEmpty()) {
+                mFade.set(mMargin, child.getTop() + y, parent.getWidth() - mMargin, child.getBottom() + y);
+                alpha = child.getAlpha();
+            } else {
+                mFade.bottom = child.getBottom() + y;
+                alpha = Math.min(alpha, child.getAlpha());
+            }
+        }
+        if (!mFade.isEmpty()) {
+            drawFade(canvas, alpha);
+        }
+    }
+
+    private void drawFade(Canvas canvas, float alpha) {
+        mFade.inset(0, -mPad); // the card's padding around its rows, as onDraw gives it
+        int save = canvas.saveLayerAlpha(mFade.left, mFade.top, mFade.right, mFade.bottom, Math.round(alpha * 255));
+        mCard.setBounds(mFade);
+        mCard.draw(canvas);
+        canvas.restoreToCount(save);
     }
 }
