@@ -5567,6 +5567,9 @@ public class MobileBrowseActivity extends MobileActivity
             submitFeed(staleSwap);
             checkFeedRunway();
             maybeLaunchShorts();
+            if (mCurrentSectionId == MediaGroup.TYPE_HOME && !mAwaitingFreshContent && !mCurrentVideos.isEmpty()) {
+                com.newtube.mobile.ui.meetune.MeeTune.warmUp(this); // MEETUNE: its Home, behind ours
+            }
 
             if (isDownloadsSectionShowing()) {
                 // Local cards carry their file and registry entry - not something a persisted

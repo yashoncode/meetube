@@ -47,7 +47,7 @@ public final class MeeTune {
      */
     private static final ExecutorService HOME_EXTRAS = Executors.newCachedThreadPool();
     /** How long, from the start of a Home load, its side rows may hold it back; late ones are left out. */
-    private static final long HOME_EXTRAS_WAIT_MS = 4_000;
+    private static final long HOME_EXTRAS_WAIT_MS = 1_500;
     /** Songs MeeTune handed the player as its radio's next: music, even with no playlist in common. */
     private static final java.util.Set<String> RADIO_NEXT = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
 
@@ -71,7 +71,6 @@ public final class MeeTune {
         String videoId = path.startsWith("/watch") ? uri.getQueryParameter("v") : null;
         if (path.startsWith("/playlist") && list != null) openOnReturn("VL" + list);
         else if (path.startsWith("/browse/") || path.startsWith("/channel/")) openOnReturn(uri.getLastPathSegment());
-        sHome = null;
         context.startActivity(new Intent(context, MeeTuneActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         if (videoId != null) {
             MusicApi.Item song = new MusicApi.Item();
@@ -201,7 +200,6 @@ public final class MeeTune {
     /** MeeTune's home screen icon (issue #378): straight on top of Home, without the blur from MeeTube. */
     public static void openFromShortcut(Activity home) {
         if (off(home)) return;
-        sHome = null;
         prefetch(home);
         pausePlaying(false);
         home.startActivity(new Intent(home, MeeTuneActivity.class));
@@ -211,7 +209,6 @@ public final class MeeTune {
     /** MeeTube to MeeTune: MeeTube blurs and dims away, MeeTune comes in out of the blur. */
     public static void open(Activity from) {
         if (off(from)) return;
-        sHome = null; // a new Home each time MeeTune opens, never the last one again
         closeHomeHint(from); // switched once: the "tap the icon" hint has done its job
         prefetch(from); // Home loads while MeeTube blurs away
         pausePlaying(false); // a MeeTube video doesn't play on into MeeTune
@@ -287,11 +284,12 @@ public final class MeeTune {
 
     // ----------------------------------------------------------------------------- Home, ready before it opens
 
-    /** Home younger than this shows as it is; older shows at once too, a fresh one loading behind it. */
-    private static final long HOME_FRESH_MS = 10 * 60_000L;
+    /**
+     * Home, kept while the app runs: switching between MeeTube and MeeTune finds it as it was. Only a pull
+     * to refresh or another account asks YouTube Music for a new one.
+     */
     @Nullable
     private static List<MeeTuneAdapter.Row> sHome;
-    private static long sHomeAt;
     private static String sHomeAccount = "";
     private static boolean sHomeLoading;
     private static final List<Runnable> sHomeWaiting = new ArrayList<>();
@@ -317,15 +315,13 @@ public final class MeeTune {
     }
 
     /**
-     * Starts loading Home unless it's fresh or already on its way: at the tap that opens MeeTune, so it
-     * loads while MeeTube blurs away. Main thread.
+     * Starts loading Home unless this account's is here or already on its way: at the tap that opens
+     * MeeTune, so it loads while MeeTube blurs away. Main thread.
      */
     public static void prefetch(Context context) {
         Context app = context.getApplicationContext();
         String account = account(app);
-        boolean fresh = sHome != null && account.equals(sHomeAccount)
-                && System.currentTimeMillis() - sHomeAt < HOME_FRESH_MS;
-        if (sHomeLoading || fresh) return;
+        if (sHomeLoading || sHome != null && account.equals(sHomeAccount)) return;
         sHomeLoading = true;
         WORKER.execute(() -> {
             List<MeeTuneAdapter.Row> rows = null;
@@ -340,7 +336,6 @@ public final class MeeTune {
                 sHomeLoading = false;
                 if (loaded != null) {
                     sHome = loaded;
-                    sHomeAt = System.currentTimeMillis();
                     sHomeAccount = account;
                     sHomeChips = first[0].chips;
                 }
@@ -397,8 +392,8 @@ public final class MeeTune {
     }
 
     /**
-     * Home's rows for {@code then}: at once when MeeTube already has them for this account (an old
-     * copy refreshes behind it, for next time), else when the load in flight lands (null: it failed).
+     * Home's rows for {@code then}: at once when MeeTube already has them for this account, else when
+     * the load in flight lands (null: it failed).
      * {@code force}: a retry or an account switch, never the copy.
      */
     static void home(Activity owner, boolean force, java.util.function.Consumer<List<MeeTuneAdapter.Row>> then) {
@@ -407,7 +402,6 @@ public final class MeeTune {
             sHome = null;
         } else if (sHome != null && account.equals(sHomeAccount)) {
             then.accept(sHome);
-            prefetch(owner); // nothing while it's fresh
             return;
         }
         prefetch(owner);
@@ -417,8 +411,17 @@ public final class MeeTune {
                 home(owner, true, then); // a load for the account before the switch landed
                 return;
             }
+            prefs(owner).edit().putBoolean("used", true).apply();
             then.accept(sHome);
         });
+    }
+
+    /**
+     * MeeTube's Home has its feed: MeeTune's Home loads behind it, so MeeTune opens on it at once. Never
+     * before MeeTube's own feed, which it would slow, and only for someone who has opened MeeTune.
+     */
+    public static void warmUp(Context context) {
+        if (sHome == null && !off(context) && prefs(context).getBoolean("used", false)) prefetch(context);
     }
 
     /** YouTube Music's Home, then a "Find Your Mood" row from its moods page, both asked at once. */
