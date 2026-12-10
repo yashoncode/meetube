@@ -607,18 +607,42 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
                 loadAvatar(context, video, mAvatar, video.channelId, leadName(video.getAuthor()), video.videoId);
             } else {
                 // The TV tile's channel id is the first collaborator's; the second is known by name.
-                loadAvatar(context, video, mAvatar, video.channelId, collab[0], null);
-                loadAvatar(context, video, mAvatar2, null, collab[1], null);
+                // Issue #508: either one missing, the watch page's Collaborators list has both.
+                boolean byPage = video.videoId != null
+                        && (com.newtube.mobile.ui.common.ChannelAvatars.get(context, video.channelId, collab[0]) == null
+                        || com.newtube.mobile.ui.common.ChannelAvatars.get(context, null, collab[1]) == null);
+                loadAvatar(context, video, mAvatar, video.channelId, collab[0], null, !byPage);
+                loadAvatar(context, video, mAvatar2, null, collab[1], null, !byPage);
+                if (byPage) {
+                    com.newtube.mobile.ui.common.ChannelAvatars.fetchCollab(context, video.videoId, collab,
+                            () -> mVideo == video, (at, found) -> {
+                        ImageView view = at == 0 ? mAvatar : mAvatar2;
+                        if (mVideo == video && view.getVisibility() == View.VISIBLE) {
+                            Glide.with(itemView.getContext()).load(found).circleCrop()
+                                    .placeholder(com.newtube.mobile.ui.common.ChannelAvatars.placeholder(collab[at]))
+                                    .transition(com.newtube.mobile.ui.common.ChannelAvatars.FADE).into(view);
+                        }
+                    });
+                }
             }
         }
 
         private void loadAvatar(Context context, Video video, ImageView view, @Nullable String channelId, String name,
                                 @Nullable String videoId) {
+            loadAvatar(context, video, view, channelId, name, videoId, true);
+        }
+
+        /** {@code lookUp}: false when the caller looks the avatar up itself (a collab's). */
+        private void loadAvatar(Context context, Video video, ImageView view, @Nullable String channelId, String name,
+                                @Nullable String videoId, boolean lookUp) {
             android.graphics.drawable.Drawable letter = com.newtube.mobile.ui.common.ChannelAvatars.placeholder(name);
             String url = com.newtube.mobile.ui.common.ChannelAvatars.get(context, channelId, name);
             if (url == null) {
                 Glide.with(context.getApplicationContext()).clear(view);
                 view.setImageDrawable(letter);
+                if (!lookUp) {
+                    return;
+                }
                 com.newtube.mobile.ui.common.ChannelAvatars.fetch(context, channelId, name, videoId,
                         () -> mVideo == video, found -> {
                     if (mVideo == video && view.getVisibility() == View.VISIBLE) {
@@ -644,8 +668,17 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             if (collab == null) {
                 prefetchAvatar(context, video.channelId, leadName(video.getAuthor()), video.videoId);
             } else {
-                prefetchAvatar(context, video.channelId, collab[0], null);
-                prefetchAvatar(context, null, collab[1], null);
+                int size = Math.round(36 * context.getResources().getDisplayMetrics().density);
+                Context app = context.getApplicationContext();
+                String first = com.newtube.mobile.ui.common.ChannelAvatars.get(context, video.channelId, collab[0]);
+                String second = com.newtube.mobile.ui.common.ChannelAvatars.get(context, null, collab[1]);
+                if (first == null || second == null) { // issue #508: both from the watch page
+                    com.newtube.mobile.ui.common.ChannelAvatars.fetchCollab(context, video.videoId, collab, () -> true,
+                            (at, found) -> Glide.with(app).load(found).circleCrop().preload(size, size));
+                } else {
+                    prefetchAvatar(context, video.channelId, collab[0], null);
+                    prefetchAvatar(context, null, collab[1], null);
+                }
             }
         }
 

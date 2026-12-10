@@ -162,6 +162,168 @@ public final class ChannelAvatars {
         }
     }
 
+    /**
+     * Issue #508: a two-channel collab's avatars, from its watch page: the Collaborators sheet under
+     * the channel bar lists both channels with their avatars (later sheets are related videos').
+     * One lookup for both, kept by each channel's id and name; {@code callback} gets the avatar at
+     * each byline position. A name search often misses one of them. Main thread, like {@link #fetch}.
+     */
+    public static void fetchCollab(Context context, String videoId, String[] names, Wanted wanted,
+                                   java.util.function.BiConsumer<Integer, String> callback) {
+        String key = "\u0001" + videoId; // never a channel name or id
+        if (sMissing.contains(key)) {
+            return;
+        }
+        java.util.List<Object[]> waiting = sPending.get(key);
+        if (waiting != null) {
+            waiting.add(new Object[] {wanted, callback});
+            return;
+        }
+        java.util.List<Object[]> list = new java.util.ArrayList<>();
+        list.add(new Object[] {wanted, callback});
+        sPending.put(key, list);
+        Context app = context.getApplicationContext();
+        sMain.postDelayed(() -> sFetcher.execute(() -> {
+            boolean anyone = false;
+            for (Object[] entry : new java.util.ArrayList<>(list)) {
+                anyone |= ((Wanted) entry[0]).wanted();
+            }
+            java.util.List<String[]> found = anyone ? collaborators(videoId) : null;
+            android.util.Log.d("ChannelAvatars", "collab " + videoId + ": " + (found == null ? "no answer" : found.size() + " found"));
+            sMain.post(() -> {
+                sPending.remove(key);
+                if (found == null) {
+                    return;
+                }
+                if (found.isEmpty()) {
+                    sMissing.add(key);
+                    return;
+                }
+                for (int i = 0; i < names.length; i++) {
+                    String[] channel = null;
+                    for (String[] candidate : found) {
+                        if (candidate[0].trim().equalsIgnoreCase(names[i].trim())) {
+                            channel = candidate;
+                        }
+                    }
+                    if (channel == null && found.size() == names.length) {
+                        channel = found.get(i); // the sheet lists them in byline order
+                    }
+                    if (channel == null) {
+                        continue;
+                    }
+                    put(app, channel[2], channel[0], channel[1]);
+                    put(app, null, names[i], channel[1]);
+                    for (Object[] entry : list) {
+                        try {
+                            ((java.util.function.BiConsumer<Integer, String>) entry[1]).accept(i, channel[1]);
+                        } catch (IllegalArgumentException e) {
+                            android.util.Log.d("ChannelAvatars", "screen gone: " + e.getMessage());
+                        }
+                    }
+                }
+            });
+        }), FETCH_DELAY_MS);
+    }
+
+    /** {name, avatar url, channel id} of each collaborator; empty: none listed; null: no answer. Worker thread. */
+    @Nullable
+    private static java.util.List<String[]> collaborators(String videoId) {
+        try {
+            if (sHttp == null) {
+                sHttp = new OkHttpClient.Builder().callTimeout(10, TimeUnit.SECONDS).build();
+            }
+            org.json.JSONObject body = new org.json.JSONObject()
+                    .put("context", new org.json.JSONObject().put("client", new org.json.JSONObject()
+                            .put("clientName", "MWEB").put("clientVersion", "2.20251015.01.00").put("hl", "en")))
+                    .put("videoId", videoId);
+            Request request = new Request.Builder()
+                    .url("https://www.youtube.com/youtubei/v1/next?prettyPrint=false")
+                    .post(RequestBody.create(body.toString(), MediaType.get("application/json")))
+                    .build();
+            try (Response response = sHttp.newCall(request).execute()) {
+                if (!response.isSuccessful() || response.body() == null) {
+                    return response.code() >= 500 ? null : new java.util.ArrayList<>();
+                }
+                java.util.List<String[]> out = new java.util.ArrayList<>();
+                findCollaborators(new org.json.JSONObject(response.body().string()), false, out);
+                return out;
+            }
+        } catch (Exception e) {
+            android.util.Log.w("ChannelAvatars", "collab " + videoId + ": " + e);
+            return null;
+        }
+    }
+
+    /** True once the channel bar's list was read into {@code out}. */
+    private static boolean findCollaborators(Object node, boolean inBar, java.util.List<String[]> out) {
+        if (node instanceof org.json.JSONObject) {
+            org.json.JSONObject object = (org.json.JSONObject) node;
+            org.json.JSONObject listView = inBar ? object.optJSONObject("listViewModel") : null;
+            org.json.JSONArray items = listView != null ? listView.optJSONArray("listItems") : null;
+            for (int i = 0; items != null && i < items.length(); i++) {
+                org.json.JSONObject item = items.optJSONObject(i);
+                item = item != null ? item.optJSONObject("listItemViewModel") : null;
+                org.json.JSONObject avatar = item != null ? item.optJSONObject("leadingAccessory") : null;
+                avatar = avatar != null ? avatar.optJSONObject("avatarViewModel") : null;
+                org.json.JSONArray sources = avatar != null && avatar.optJSONObject("image") != null
+                        ? avatar.optJSONObject("image").optJSONArray("sources") : null;
+                String url = sources != null && sources.length() > 0 ? sources.optJSONObject(0).optString("url", "") : "";
+                String name = item.optJSONObject("title") != null ? item.optJSONObject("title").optString("content", "") : "";
+                if (!url.startsWith("http") || name.isEmpty()) {
+                    continue;
+                }
+                String id = find(item, "browseId");
+                // The sheet's avatars are 68-88 px: ask for the card's size and more.
+                out.add(new String[] {name, url.replaceFirst("=s\\d+-", "=s176-"), id});
+            }
+            if (!out.isEmpty()) {
+                return true;
+            }
+            java.util.Iterator<String> keys = object.keys();
+            while (keys.hasNext()) {
+                String key = keys.next();
+                if (findCollaborators(object.opt(key), inBar || key.endsWith("hannelBar") || key.endsWith("hannelBarViewModel"), out)) {
+                    return true;
+                }
+            }
+        } else if (node instanceof org.json.JSONArray) {
+            org.json.JSONArray array = (org.json.JSONArray) node;
+            for (int i = 0; i < array.length(); i++) {
+                if (findCollaborators(array.opt(i), inBar, out)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The first string value of {@code key} anywhere under {@code node}, or null. */
+    @Nullable
+    private static String find(Object node, String key) {
+        if (node instanceof org.json.JSONObject) {
+            org.json.JSONObject object = (org.json.JSONObject) node;
+            if (object.opt(key) instanceof String) {
+                return object.optString(key);
+            }
+            java.util.Iterator<String> keys = object.keys();
+            while (keys.hasNext()) {
+                String found = find(object.opt(keys.next()), key);
+                if (found != null) {
+                    return found;
+                }
+            }
+        } else if (node instanceof org.json.JSONArray) {
+            for (int i = 0; i < ((org.json.JSONArray) node).length(); i++) {
+                String found = find(((org.json.JSONArray) node).opt(i), key);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
     @Nullable
     private static String lookup(String query, @Nullable String channelId, @Nullable String name, @Nullable String path) {
         try {
