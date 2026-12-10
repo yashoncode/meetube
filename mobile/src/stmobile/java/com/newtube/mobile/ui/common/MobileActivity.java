@@ -227,12 +227,42 @@ public abstract class MobileActivity extends MotherActivity {
                 if (under) {
                     onDrawUnderNavigationBar(insets.bottom);
                 }
+                // Tappable only with 3-button navigation: gesture mode reports 0 here.
+                boolean buttons = windowInsets.getInsets(WindowInsetsCompat.Type.tappableElement()).bottom > 0;
+                showNavScrim(under && buttons ? insets.bottom : 0);
             } else {
                 view.setPadding(0, 0, 0, 0);
+                showNavScrim(0);
             }
             return windowInsets;
         });
         ViewCompat.requestApplyInsets(content);
+    }
+
+    @Nullable private View mNavScrim;
+
+    /**
+     * MEETUBE(3-button navigation): a page that runs under the bar keeps the system's back, home
+     * and recents buttons on a page-coloured strip instead of straight over the feed. Many OEMs
+     * skip the platform's own contrast scrim, so it is a view, not setNavigationBarContrastEnforced.
+     */
+    private void showNavScrim(int px) {
+        if (mNavScrim == null && px == 0) {
+            return;
+        }
+        android.view.ViewGroup decor = (android.view.ViewGroup) getWindow().getDecorView();
+        decor.post(() -> {
+            if (mNavScrim == null) {
+                mNavScrim = new View(this);
+                decor.addView(mNavScrim, new android.widget.FrameLayout.LayoutParams(
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT, px, android.view.Gravity.BOTTOM));
+            }
+            // A touch of see-through, as the system's own scrim, so the page still reads as running under.
+            mNavScrim.setBackgroundColor(ContextCompat.getColor(this, R.color.mobile_color_background) & 0xF2FFFFFF);
+            mNavScrim.getLayoutParams().height = px;
+            mNavScrim.setVisibility(px > 0 ? View.VISIBLE : View.GONE);
+            mNavScrim.requestLayout();
+        });
     }
 
     /** The bars and cutout the content keeps clear of. */
