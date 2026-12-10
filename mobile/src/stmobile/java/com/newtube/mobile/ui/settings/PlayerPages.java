@@ -178,22 +178,12 @@ public final class PlayerPages {
                 tweaks::isAudioTimeStretchingEnabled, tweaks::setAudioTimeStretchingEnabled));
 
         rows.add(sleepTimer(context, playerData));
-        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_background_play),
-                context.getString(R.string.mobile_settings_background_play_summary),
-                () -> backgroundPlay(context), on -> setBackgroundPlay(context, on)));
         // MEETUBE(background): OEM battery managers kill an optimized app's screen-off audio.
         rows.add(SettingsRow.action(0, context.getString(R.string.mobile_settings_screen_off),
                 () -> context.getString(com.newtube.mobile.ui.playback.BackgroundPlay.isExempt(context)
                         ? R.string.mobile_settings_screen_off_on : R.string.mobile_settings_screen_off_off),
                 page -> com.newtube.mobile.ui.playback.BackgroundPlay.request(page.requireActivity())));
 
-        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_auto_pip),
-                context.getString(R.string.mobile_settings_auto_pip_summary),
-                () -> com.newtube.mobile.ui.playback.MiniPip.isAutoEnabled(context),
-                on -> com.newtube.mobile.ui.playback.MiniPip.setAutoEnabled(context, on)));
-        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_pip),
-                context.getString(R.string.mobile_settings_shorts_pip_summary),
-                () -> shortsPipBackground(context), on -> setShortsPipBackground(context, on)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_audio_focus),
                 context.getString(R.string.mobile_settings_audio_focus_summary),
                 tweaks::isAudioFocusEnabled, tweaks::setAudioFocusEnabled));
@@ -208,6 +198,24 @@ public final class PlayerPages {
                 .option("1080p", 1080)
                 .option(context.getString(R.string.mobile_settings_seek_preview_quality_same), 0)
                 .bind(() -> seekPreviewQuality(context), height -> setSeekPreviewQuality(context, height)));
+
+        // MEETUBE(issue #499): PiP and Background play, for videos and for Shorts each.
+        rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_group_videos)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_auto_pip),
+                context.getString(R.string.mobile_settings_auto_pip_summary),
+                () -> com.newtube.mobile.ui.playback.MiniPip.isAutoEnabled(context),
+                on -> com.newtube.mobile.ui.playback.MiniPip.setAutoEnabled(context, on)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_background_play),
+                context.getString(R.string.mobile_settings_background_play_summary),
+                () -> backgroundPlay(context), on -> setBackgroundPlay(context, on)));
+
+        rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_group_shorts)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_pip),
+                context.getString(R.string.mobile_settings_shorts_pip_summary),
+                () -> shortsPip(context), on -> setShortsPip(context, on)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_background),
+                context.getString(R.string.mobile_settings_shorts_background_summary),
+                () -> shortsBackground(context), on -> setShortsBackground(context, on)));
 
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_resume)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_resume_short),
@@ -386,19 +394,37 @@ public final class PlayerPages {
                 .edit().putBoolean(KEY_BACKGROUND_PLAY, on).apply();
     }
 
+    /** The key from #438's one switch, PiP and background together: its value is Shorts' PiP now. */
     private static final String KEY_SHORTS_PIP = "shorts_pip_background";
+    private static final String KEY_SHORTS_BACKGROUND = "shorts_background";
 
-    /** MEETUBE(issue #438): Shorts may float in PiP and keep the headphones' sound-only. On by default. */
+    /** MEETUBE(issue #438): Shorts may float in PiP. On by default. */
     @SuppressWarnings("deprecation")
-    public static boolean shortsPipBackground(Context context) {
+    public static boolean shortsPip(Context context) {
         return android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
                 .getBoolean(KEY_SHORTS_PIP, true);
     }
 
     @SuppressWarnings("deprecation")
-    private static void setShortsPipBackground(Context context, boolean on) {
+    private static void setShortsPip(Context context, boolean on) {
         android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
                 .edit().putBoolean(KEY_SHORTS_PIP, on).apply();
+    }
+
+    /**
+     * MEETUBE(issue #499): Shorts' own background play: leaving or locking keeps the sound, and the
+     * headphones' Audio only carries into Shorts. Off by default: a short pauses, as it always did.
+     */
+    @SuppressWarnings("deprecation")
+    public static boolean shortsBackground(Context context) {
+        return android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .getBoolean(KEY_SHORTS_BACKGROUND, false);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void setShortsBackground(Context context, boolean on) {
+        android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .edit().putBoolean(KEY_SHORTS_BACKGROUND, on).apply();
     }
 
     private static final String KEY_SEEK_KEEP_PLAYING = "seek_keep_playing";

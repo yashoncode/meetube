@@ -235,9 +235,13 @@
     <string name="mobile_settings_screen_off_on">مسموح: لن يوقف وضع توفير البطارية الصوت</string>
     <string name="mobile_settings_screen_off_off">قد يوقف وضع توفير البطارية الصوت. انقر للسماح لـ MeeTube بالعمل في الخلفية</string>
     <string name="mobile_settings_auto_pip">نافذة ضمن النافذة</string>
-    <string name="mobile_settings_auto_pip_summary">عند مغادرة التطبيق أثناء تشغيل فيديو، يظهر الفيديو في نافذة صغيرة. عند الإيقاف، يستمر الصوت فقط</string>
-    <string name="mobile_settings_shorts_pip">Shorts في نافذة صغيرة وفي الخلفية</string>
-    <string name="mobile_settings_shorts_pip_summary">يمكن أن تظهر Shorts في نافذة صغيرة وأن تعمل بالصوت فقط إذا شغّلته لفيديو. عند الإيقاف، تعرض Shorts صورتها دائمًا وتتوقف مؤقتًا عند مغادرة التطبيق</string>
+    <string name="mobile_settings_auto_pip_summary">عند مغادرة التطبيق أثناء تشغيل فيديو، يصغر في نافذة صغيرة</string>
+    <string name="mobile_settings_shorts_pip">نافذة ضمن النافذة</string>
+    <string name="mobile_settings_shorts_pip_summary">عند مغادرة التطبيق أثناء تشغيل Short، يصغر في نافذة صغيرة</string>
+    <string name="mobile_settings_shorts_background">التشغيل في الخلفية</string>
+    <string name="mobile_settings_shorts_background_summary">يستمر الصوت عند مغادرة MeeTube أو قفل الشاشة، ويبقى وضع الصوت فقط في Shorts. عند الإيقاف، يتوقف Short مؤقتًا ويعود للتشغيل عند رجوعك</string>
+    <string name="mobile_settings_group_videos">الفيديوهات</string>
+    <string name="mobile_settings_group_shorts">Shorts</string>
     <string name="mobile_settings_video_ends">عند انتهاء الفيديو</string>
     <string name="mobile_settings_video_ends_next">تشغيل الفيديو التالي</string>
     <string name="mobile_settings_video_ends_repeat">تكرار الفيديو</string>
@@ -474,7 +478,7 @@
     <string name="mobile_settings_seek_preview_quality_default">افتراضي</string>
     <string name="mobile_settings_seek_preview_quality_same">نفس جودة الفيديو</string>
     <string name="mobile_settings_background_play">التشغيل في الخلفية</string>
-    <string name="mobile_settings_background_play_summary">يستمر الصوت عند مغادرة MeeTube أو إغلاقه. عند الإيقاف يتوقف الفيديو مؤقتًا (تستمر أغاني MeeTune)</string>
+    <string name="mobile_settings_background_play_summary">يستمر الصوت عند مغادرة MeeTube أو قفل الشاشة أو إزالته من التطبيقات الأخيرة. عند الإيقاف، يتوقف الفيديو مؤقتًا (تستمر أغاني MeeTune)</string>
     <string name="mobile_settings_smart_offline">Smart Offline</string>
     <string name="mobile_settings_on">تشغيل</string>
     <string name="mobile_settings_smart_offline_summary">يحفظ عبر Wi-Fi دفعة من الرئيسية أو Shorts أو الاشتراكات أو قوائم التشغيل لمشاهدتها دون اتصال. لا تأتي الدفعة التالية إلا بعد أن تشاهد كل فيديوهات هذه الدفعة أو تحذفها.</string>

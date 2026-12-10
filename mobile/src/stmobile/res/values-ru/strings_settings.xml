@@ -257,9 +257,13 @@
     <string name="mobile_settings_screen_off_on">Разрешено: режим энергосбережения не будет останавливать звук</string>
     <string name="mobile_settings_screen_off_off">Режим энергосбережения может остановить звук. Нажмите, чтобы разрешить MeeTube работать в фоне</string>
     <string name="mobile_settings_auto_pip">Картинка в картинке</string>
-    <string name="mobile_settings_auto_pip_summary">При выходе видео сворачивается в небольшое окно. При выключении функции в фоне остаётся только звук.</string>
-    <string name="mobile_settings_shorts_pip">Shorts в PiP и в фоне</string>
-    <string name="mobile_settings_shorts_pip_summary">Shorts могут сворачиваться в небольшое окно и играть только звук, если он был включён для видео. При выключении Short всегда показывает картинку и ставится на паузу при выходе</string>
+    <string name="mobile_settings_auto_pip_summary">При выходе из приложения во время видео оно сворачивается в небольшое окно</string>
+    <string name="mobile_settings_shorts_pip">Картинка в картинке</string>
+    <string name="mobile_settings_shorts_pip_summary">При выходе из приложения во время Short он сворачивается в небольшое окно</string>
+    <string name="mobile_settings_shorts_background">Фоновое воспроизведение</string>
+    <string name="mobile_settings_shorts_background_summary">Звук продолжает играть, когда вы выходите из MeeTube или блокируете экран, а режим «только звук» остаётся в Shorts. При выключении Short ставится на паузу и продолжает, когда вы вернётесь</string>
+    <string name="mobile_settings_group_videos">Видео</string>
+    <string name="mobile_settings_group_shorts">Shorts</string>
     <string name="mobile_settings_video_ends">Когда видео закончится</string>
     <string name="mobile_settings_video_ends_next">Воспроизвести следующее видео</string>
     <string name="mobile_settings_video_ends_repeat">Повторять видео</string>
@@ -749,7 +753,7 @@
     <string name="mobile_settings_seek_preview_quality_default">По умолчанию</string>
     <string name="mobile_settings_seek_preview_quality_same">Как у видео</string>
     <string name="mobile_settings_background_play">Фоновое воспроизведение</string>
-    <string name="mobile_settings_background_play_summary">Звук продолжает играть, когда вы выходите из MeeTube или закрываете его. Если выключено, видео ставится на паузу (песни MeeTune играют дальше)</string>
+    <string name="mobile_settings_background_play_summary">Звук продолжает играть, когда вы выходите из MeeTube, блокируете экран или убираете приложение из недавних. При выключении видео ставится на паузу (песни MeeTune играют дальше)</string>
     <string name="mobile_settings_smart_offline">Smart Offline</string>
     <string name="mobile_settings_on">Вкл.</string>
     <string name="mobile_settings_smart_offline_summary">Сохраняет по Wi-Fi пакет видео из Главной, Shorts, подписок или плейлистов, чтобы смотреть без сети. Следующий пакет придёт, только когда вы посмотрите или удалите все видео этого.</string>

@@ -1477,8 +1477,8 @@ public class MobilePlaybackActivity extends MobileActivity
                     toggleShortsMute(); // a long video after the shorts plays with its sound
                     mShorts.showMuted(false);
                 }
-                // MEETUBE(issue #438): Shorts off PiP and background - a short always shows its picture.
-                if (on && mAudioOnly && noShortsPip()) {
+                // MEETUBE(issue #438, #499): Shorts' background play off - a short always shows its picture.
+                if (on && mAudioOnly && !com.newtube.mobile.ui.settings.PlayerPages.shortsBackground(MobilePlaybackActivity.this)) {
                     mAudioOnlyBeforeShorts = true;
                     setAudioOnly(false, false);
                 } else if (!on && mAudioOnlyBeforeShorts) {
@@ -3024,9 +3024,13 @@ public class MobilePlaybackActivity extends MobileActivity
         // and decoding - onStop is not delivered while a PiP window stays visible, so reaching here
         // uninhibited means a real background (home without PiP, screen off, another screen on top).
         // Re-enabled at the top of onResume, before the texture reattach.
-        if (mShorts != null && mShorts.isActive() && !mIsInPip && !isFinishing()) {
+        boolean videoPausesOnLeave = !com.newtube.mobile.ui.settings.PlayerPages.backgroundPlay(this)
+                && !com.newtube.mobile.ui.meetune.MeeTune.isMusic(getVideo());
+        if (isShortUp() && !isFinishing() && !com.newtube.mobile.ui.settings.PlayerPages.shortsBackground(this)) {
             // MEETUBE(shorts): no background play for Shorts - leaving pauses, coming back plays.
             // (Home with a short playing opens PiP instead; this is a paused short or the screen off.)
+            // In PiP too (#499): a PiP window only stops when the screen goes off, and the short
+            // played on, locked, so the only way to stop it was to turn Shorts' PiP off as well.
             if (mExoPlayerController != null && mExoPlayerController.getPlayWhenReady()) {
                 mExoPlayerController.setPlayWhenReady(false);
                 mShortPausedByLeave = true;
@@ -3035,12 +3039,15 @@ public class MobilePlaybackActivity extends MobileActivity
                 // MEETUNE(video song): docked in MeeTune's pill, which plays the picture.
                 // ponytail: MeeTune then going Home keeps the video track on; drop it there if data matters.
                 && !(com.newtube.mobile.ui.meetune.MeeTune.isVideoSong(getVideo()) && MiniPlayerBridge.isActive())) {
-            if (!com.newtube.mobile.ui.settings.PlayerPages.backgroundPlay(this)
-                    && !com.newtube.mobile.ui.meetune.MeeTune.isMusic(getVideo()) && mExoPlayerController != null) {
+            if (!isShortUp() && videoPausesOnLeave && mExoPlayerController != null) {
                 // Background play off (issue #469): leaving pauses the video; it waits paused for you.
+                // A short here has its own Background play on (#499), so it plays on.
                 mExoPlayerController.setPlayWhenReady(false);
             }
             setBackgroundAudioMode(true);
+        } else if (mIsInPip && !isShortUp() && videoPausesOnLeave && !isFinishing() && mExoPlayerController != null) {
+            // #499: a PiP window stops only when the screen goes off; Background play off pauses it there too.
+            mExoPlayerController.setPlayWhenReady(false);
         }
 
         // The minimize drag left the video morphed onto the mini-card rect. Reset it once
@@ -3230,7 +3237,7 @@ public class MobilePlaybackActivity extends MobileActivity
             logPip("leave-skip reason=unsupported");
             return;
         }
-        if (!MiniPip.isAutoEnabled(this)) { // MEETUBE(issue #103): onStop carries on as audio
+        if (!autoPip()) { // MEETUBE(issue #103, #499): onStop carries on as audio, or pauses
             logPip("leave-skip reason=off");
             return;
         }
@@ -3248,10 +3255,6 @@ public class MobilePlaybackActivity extends MobileActivity
         // on - then onStop keeps the audio going.
         if (mAudioOnly) {
             logPip("leave-skip reason=audio-mode");
-            return;
-        }
-        if (noShortsPip()) { // onStop pauses the short instead
-            logPip("leave-skip reason=shorts-off");
             return;
         }
         logPip("leave-enter");
@@ -4591,14 +4594,21 @@ public class MobilePlaybackActivity extends MobileActivity
                 && mExoPlayerController != null
                 && mExoPlayerController.getPlayWhenReady()
                 && !mAudioOnly // MEETUBE(audio-only): Home keeps the sound going, no PiP window
-                && !noShortsPip()
-                && MiniPip.isAutoEnabled(this); // MEETUBE(issue #103)
+                && autoPip(); // MEETUBE(issue #103)
     }
 
-    /** MEETUBE(issue #438): a short is up and Settings > Player turned Shorts' PiP and background off. */
+    private boolean isShortUp() {
+        return mShorts != null && mShorts.isActive();
+    }
+
+    /** MEETUBE(issue #499): Settings > Player has PiP for videos and for Shorts, each its own. */
+    private boolean autoPip() {
+        return isShortUp() ? com.newtube.mobile.ui.settings.PlayerPages.shortsPip(this) : MiniPip.isAutoEnabled(this);
+    }
+
+    /** MEETUBE(issue #438): a short is up and Settings > Player turned Shorts' PiP off. */
     private boolean noShortsPip() {
-        return mShorts != null && mShorts.isActive()
-                && !com.newtube.mobile.ui.settings.PlayerPages.shortsPipBackground(this);
+        return isShortUp() && !com.newtube.mobile.ui.settings.PlayerPages.shortsPip(this);
     }
 
     /**

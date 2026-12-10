@@ -360,9 +360,13 @@
     <string name="mobile_settings_mini_type_disabled">Đã tắt</string>
     <string name="mobile_settings_mini_type_disabled_desc">Vuốt trình phát xuống sẽ đóng luôn video thay vì thu nhỏ</string>
     <string name="mobile_settings_auto_pip">Hình trong hình (PiP)</string>
-    <string name="mobile_settings_auto_pip_summary">Thu nhỏ video thành cửa sổ nổi khi thoát ứng dụng. Khi tắt, chỉ giữ lại âm thanh phát nền</string>
-    <string name="mobile_settings_shorts_pip">Shorts trong PiP và nền</string>
-    <string name="mobile_settings_shorts_pip_summary">Shorts có thể thu nhỏ thành cửa sổ nổi và chỉ phát âm thanh nếu bạn đã bật chế độ đó cho video. Khi tắt, Shorts luôn hiện hình và tạm dừng khi bạn thoát</string>
+    <string name="mobile_settings_auto_pip_summary">Khi rời ứng dụng lúc đang phát video, video sẽ thu nhỏ thành cửa sổ nổi</string>
+    <string name="mobile_settings_shorts_pip">Hình trong hình (PiP)</string>
+    <string name="mobile_settings_shorts_pip_summary">Khi rời ứng dụng lúc đang phát Short, Short sẽ thu nhỏ thành cửa sổ nổi</string>
+    <string name="mobile_settings_shorts_background">Phát trong nền</string>
+    <string name="mobile_settings_shorts_background_summary">Âm thanh tiếp tục phát khi bạn rời MeeTube hoặc khóa màn hình, và chế độ chỉ âm thanh vẫn giữ trong Shorts. Khi tắt, Short tạm dừng và phát tiếp khi bạn quay lại</string>
+    <string name="mobile_settings_group_videos">Video</string>
+    <string name="mobile_settings_group_shorts">Shorts</string>
     <string name="mobile_settings_video_ends">Khi video kết thúc</string>
     <string name="mobile_settings_video_ends_next">Phát video tiếp theo</string>
     <string name="mobile_settings_video_ends_repeat">Phát lại video này</string>
@@ -758,7 +762,7 @@
     <string name="mobile_settings_seek_preview_quality_default">Mặc định</string>
     <string name="mobile_settings_seek_preview_quality_same">Giống video</string>
     <string name="mobile_settings_background_play">Phát trong nền</string>
-    <string name="mobile_settings_background_play_summary">Âm thanh tiếp tục phát khi bạn rời MeeTube hoặc vuốt đóng ứng dụng. Khi tắt, video sẽ tạm dừng (bài hát MeeTune vẫn phát)</string>
+    <string name="mobile_settings_background_play_summary">Âm thanh tiếp tục phát khi bạn rời MeeTube, khóa màn hình hoặc vuốt bỏ ứng dụng. Khi tắt, video sẽ tạm dừng (bài hát MeeTune vẫn phát)</string>
     <string name="mobile_settings_smart_offline">Smart Offline</string>
     <string name="mobile_settings_on">Bật</string>
     <string name="mobile_settings_smart_offline_summary">Lưu một đợt video từ Trang chủ, Shorts, kênh đăng ký hoặc danh sách phát qua Wi-Fi để xem khi không có mạng. Đợt tiếp theo chỉ đến khi bạn đã xem hoặc xóa mọi video của đợt này.</string>

@@ -300,9 +300,13 @@
     <string name="mobile_settings_mini_type_disabled">Wyłączony</string>
     <string name="mobile_settings_mini_type_disabled_desc">Przesunięcie odtwarzacza w dół zamyka film zamiast go zmniejszać</string>
     <string name="mobile_settings_auto_pip">Obraz w obrazie</string>
-    <string name="mobile_settings_auto_pip_summary">Po wyjściu z aplikacji odtwarzany film zmniejsza się do małego okna. Wyłączone: odtwarzany jest tylko dźwięk</string>
-    <string name="mobile_settings_shorts_pip">Shorts w PiP i w tle</string>
-    <string name="mobile_settings_shorts_pip_summary">Shorts mogą zmniejszać się do małego okna i grać sam dźwięk, jeśli włączono go dla filmu. Wyłączone: Short zawsze pokazuje obraz i zatrzymuje się po wyjściu</string>
+    <string name="mobile_settings_auto_pip_summary">Wyjście z aplikacji podczas odtwarzania filmu zmniejsza go do małego okna</string>
+    <string name="mobile_settings_shorts_pip">Obraz w obrazie</string>
+    <string name="mobile_settings_shorts_pip_summary">Wyjście z aplikacji podczas odtwarzania Shorta zmniejsza go do małego okna</string>
+    <string name="mobile_settings_shorts_background">Odtwarzanie w tle</string>
+    <string name="mobile_settings_shorts_background_summary">Dźwięk gra dalej po wyjściu z MeeTube lub zablokowaniu ekranu, a sam dźwięk zostaje w Shorts. Wyłączone: Short się zatrzymuje i gra dalej po powrocie</string>
+    <string name="mobile_settings_group_videos">Filmy</string>
+    <string name="mobile_settings_group_shorts">Shorts</string>
     <string name="mobile_settings_video_ends">Gdy film się skończy</string>
     <string name="mobile_settings_video_ends_next">Odtwórz następny film</string>
     <string name="mobile_settings_video_ends_repeat">Powtórz film</string>
@@ -822,7 +826,7 @@
     <string name="mobile_settings_seek_preview_quality_default">Domyślna</string>
     <string name="mobile_settings_seek_preview_quality_same">Taka jak film</string>
     <string name="mobile_settings_background_play">Odtwarzanie w tle</string>
-    <string name="mobile_settings_background_play_summary">Dźwięk gra dalej, gdy wyjdziesz z MeeTube lub go zamkniesz. Wyłączone: film się zatrzymuje (utwory MeeTune grają dalej)</string>
+    <string name="mobile_settings_background_play_summary">Dźwięk gra dalej po wyjściu z MeeTube, zablokowaniu ekranu lub usunięciu z ostatnich aplikacji. Wyłączone: film się zatrzymuje (utwory MeeTune grają dalej)</string>
     <string name="mobile_settings_smart_offline">Smart Offline</string>
     <string name="mobile_settings_on">Wł.</string>
     <string name="mobile_settings_smart_offline_summary">Zapisuje przez Wi-Fi paczkę filmów z Głównej, Shorts, subskrypcji lub playlist do oglądania bez połączenia. Następna paczka przychodzi dopiero, gdy obejrzysz lub usuniesz wszystkie filmy z tej.</string>

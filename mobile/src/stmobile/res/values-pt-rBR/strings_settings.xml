@@ -292,9 +292,13 @@
     <string name="mobile_settings_mini_type_disabled">Desativado</string>
     <string name="mobile_settings_mini_type_disabled_desc">Arrastar o player para baixo fecha o vídeo em vez de reduzi-lo</string>
     <string name="mobile_settings_auto_pip">Picture-in-picture</string>
-    <string name="mobile_settings_auto_pip_summary">Sair do app com um vídeo tocando faz ele encolher em uma janela pequena. Desligado, só o som continua tocando</string>
-    <string name="mobile_settings_shorts_pip">Shorts em PiP e segundo plano</string>
-    <string name="mobile_settings_shorts_pip_summary">Shorts podem encolher em uma janela pequena e continuar em Só áudio se você ligou isso em um vídeo. Desligado, um Short sempre mostra a imagem e pausa quando você sai</string>
+    <string name="mobile_settings_auto_pip_summary">Sair do app com um vídeo tocando o encolhe em uma janela pequena</string>
+    <string name="mobile_settings_shorts_pip">Picture-in-picture</string>
+    <string name="mobile_settings_shorts_pip_summary">Sair do app com um Short tocando o encolhe em uma janela pequena</string>
+    <string name="mobile_settings_shorts_background">Reprodução em segundo plano</string>
+    <string name="mobile_settings_shorts_background_summary">O som continua quando você sai do MeeTube ou bloqueia a tela, e o Só áudio continua nos Shorts. Desligado, o Short pausa e volta a tocar quando você retorna</string>
+    <string name="mobile_settings_group_videos">Vídeos</string>
+    <string name="mobile_settings_group_shorts">Shorts</string>
     <string name="mobile_settings_video_ends">Quando um vídeo termina</string>
     <string name="mobile_settings_video_ends_next">Tocar o próximo vídeo</string>
     <string name="mobile_settings_video_ends_repeat">Repetir o vídeo</string>
@@ -645,7 +649,7 @@
     <string name="mobile_settings_seek_preview_quality_default">Padrão</string>
     <string name="mobile_settings_seek_preview_quality_same">Igual ao vídeo</string>
     <string name="mobile_settings_background_play">Reprodução em segundo plano</string>
-    <string name="mobile_settings_background_play_summary">O som continua quando você sai do MeeTube ou o fecha. Desativado, o vídeo pausa (as músicas do MeeTune continuam tocando)</string>
+    <string name="mobile_settings_background_play_summary">O som continua quando você sai do MeeTube, bloqueia a tela ou o remove dos Recentes. Desligado, o vídeo pausa (as músicas do MeeTune continuam)</string>
     <string name="mobile_settings_smart_offline">Smart Offline</string>
     <string name="mobile_settings_on">Ativado</string>
     <string name="mobile_settings_smart_offline_summary">Salva no Wi-Fi um lote do seu Início, Shorts, inscrições ou playlists para assistir sem conexão. O próximo lote só vem depois que você assistir ou apagar todos os vídeos deste.</string>

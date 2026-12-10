@@ -346,9 +346,13 @@
     <string name="mobile_settings_mini_type_disabled">Devre dışı</string>
     <string name="mobile_settings_mini_type_disabled_desc">Oynatıcıyı aşağı kaydırmak videoyu küçültmek yerine kapatır</string>
     <string name="mobile_settings_auto_pip">Pencere içinde pencere</string>
-    <string name="mobile_settings_auto_pip_summary">Video oynarken uygulamadan çıkarsanız video küçük bir pencerede devam eder. Bu seçenek kapalıysa yalnızca ses çalar.</string>
-    <string name="mobile_settings_shorts_pip">Shorts için PiP ve arka plan</string>
-    <string name="mobile_settings_shorts_pip_summary">Bir videoda yalnızca ses açtıysanız Shorts küçük bir pencereye küçülebilir ve yalnızca ses olarak çalabilir. Kapalıysa Shorts her zaman görüntüsünü gösterir ve uygulamadan çıkınca durur</string>
+    <string name="mobile_settings_auto_pip_summary">Video oynarken uygulamadan çıkınca video küçük bir pencereye küçülür</string>
+    <string name="mobile_settings_shorts_pip">Pencere içinde pencere</string>
+    <string name="mobile_settings_shorts_pip_summary">Short oynarken uygulamadan çıkınca küçük bir pencereye küçülür</string>
+    <string name="mobile_settings_shorts_background">Arka planda oynatma</string>
+    <string name="mobile_settings_shorts_background_summary">MeeTube\'dan çıkınca veya ekranı kilitleyince ses çalmaya devam eder ve yalnızca ses Shorts\'ta da sürer. Kapalıysa Short duraklar ve geri döndüğünüzde devam eder</string>
+    <string name="mobile_settings_group_videos">Videolar</string>
+    <string name="mobile_settings_group_shorts">Shorts</string>
     <string name="mobile_settings_video_ends">Video bittiğinde</string>
     <string name="mobile_settings_video_ends_next">Sonraki videoyu oynat</string>
     <string name="mobile_settings_video_ends_repeat">Videoyu tekrarla</string>
@@ -736,7 +740,7 @@
     <string name="mobile_settings_seek_preview_quality_default">Varsayılan</string>
     <string name="mobile_settings_seek_preview_quality_same">Videoyla aynı</string>
     <string name="mobile_settings_background_play">Arka planda oynatma</string>
-    <string name="mobile_settings_background_play_summary">MeeTube\'dan çıktığınızda veya kapattığınızda ses çalmaya devam eder. Kapalıyken video duraklar (MeeTune şarkıları çalmaya devam eder)</string>
+    <string name="mobile_settings_background_play_summary">MeeTube\'dan çıkınca, ekranı kilitleyince veya son uygulamalardan kaldırınca ses çalmaya devam eder. Kapalıysa video duraklar (MeeTune şarkıları çalmaya devam eder)</string>
     <string name="mobile_settings_smart_offline">Smart Offline</string>
     <string name="mobile_settings_on">Açık</string>
     <string name="mobile_settings_smart_offline_summary">Ana sayfa, Shorts, abonelikler veya oynatma listelerinden bir grubu bağlantısız izlemek için Wi-Fi ile kaydeder. Sonraki grup, ancak bu gruptaki her videoyu izlediğinizde veya sildiğinizde gelir.</string>
