@@ -62,7 +62,7 @@ def build(tag, name, repo, titles, more):
         f'<a href="{apk}_universal.apk">universal</a> (not sure)',
         "Already have MeeTube? It updates from inside the app.",
         "",
-        "🙏 <b>Thank you, MeeTube Community!</b> Your bug reports, ideas and testing shaped this "
+        "<b>Thank you, MeeTube Community!</b> Your bug reports, ideas and testing shaped this "
         "release. Keep them coming here, and grab the betas early at t.me/meetubebeta.",
     ]
     return "\n".join(lines)
@@ -85,7 +85,7 @@ def reddit(tag, name, repo, notes):
         "",
         "Already have MeeTube? It updates from inside the app.",
         "",
-        "🙏 **Thank you, r/MeeTube!** Your bug reports, ideas and testing shaped this "
+        "**Thank you, r/MeeTube!** Your bug reports, ideas and testing shaped this "
         "release. Keep them coming here, and grab the betas early at [t.me/meetubebeta](https://t.me/meetubebeta).",
     ]
     return f"🚀 MeeTube {name} is out", "\n".join(body)
