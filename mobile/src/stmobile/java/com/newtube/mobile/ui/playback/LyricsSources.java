@@ -94,10 +94,12 @@ final class LyricsSources {
 
     /**
      * First step: which recording is this? One search on lrc.red, given up on after
-     * {@link #IDENTIFY_MS}; null when it does not know the song.
+     * {@link #IDENTIFY_MS}; null when it does not know the song. {@code exact}: the video is the
+     * recording (an art track), so one of another length is another recording of that name: PIXY's
+     * solo "LEGACY" (2:14) is not "LEGACY (feat. North West)" (2:48), issue #506.
      */
     @Nullable
-    static Recording identify(String title, String artist, int videoSeconds) {
+    static Recording identify(String title, String artist, int videoSeconds, boolean exact) {
         Future<Recording> answer = Lyrics.POOL.submit(() -> {
             JSONArray hits = new JSONObject(get("https://lrc.red/search.json?q="
                     + enc(title + " " + firstArtist(artist)))).optJSONArray("hits");
@@ -112,6 +114,9 @@ final class LyricsSources {
                 }
                 double duration = hit.optDouble("duration", 0);
                 double off = videoSeconds > 0 ? Math.abs(duration - videoSeconds) : 0;
+                if (exact && off > Lyrics.SAME_LENGTH_S) {
+                    continue;
+                }
                 if (off < bestOff) {
                     bestOff = off;
                     best = new Recording(isrc, (int) Math.round(duration));

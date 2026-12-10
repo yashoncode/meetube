@@ -257,7 +257,13 @@ final class Lyrics {
         String artist = track != null ? track.artist : fallbackArtist.replaceFirst(" - Topic$", "");
         String title = cleanTitle(track != null ? track.title : fallbackTitle, artist);
         int videoSeconds = track != null ? track.seconds : 0;
-        LyricsSources.Recording recording = LyricsSources.identify(title, artist, videoSeconds);
+        boolean exact = track != null && track.audioTrack && videoSeconds > 0;
+        LyricsSources.Recording recording = LyricsSources.identify(title, artist, videoSeconds, exact);
+        if (recording == null && exact) {
+            // Issue #506: a recording lrc.red doesn't know is asked for by its full name, "(feat. ...)"
+            // and all: "LEGACY" alone finds PIXY's solo song, not the collab
+            title = track.title.trim();
+        }
         LyricsSources.Query query = new LyricsSources.Query(title, artist,
                 recording != null ? recording.seconds : videoSeconds, recording != null ? recording.isrc : null);
         boolean timedOk = (track != null && track.audioTrack) || (recording != null && videoSeconds > 0
