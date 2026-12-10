@@ -7955,7 +7955,10 @@ public class MobilePlaybackActivity extends MobileActivity
         if (match) {
             return new android.graphics.drawable.BitmapDrawable(getResources(), tapped);
         }
-        if (mVideoStill.getVisibility() == View.VISIBLE && mVideoStill.getDrawable() != null
+        // MEETUBE(shorts swipe): not in Shorts. The still there is the paged-AWAY short's picture,
+        // the wrong one to seed, and copying it on the CPU was half of the open's main-thread time,
+        // mid-slide (a fast swipe through Shorts dropped frames on every page).
+        if (!isShortsMode() && mVideoStill.getVisibility() == View.VISIBLE && mVideoStill.getDrawable() != null
                 && mVideoStill.getWidth() > 0 && mVideoStill.getHeight() > 0) {
             // A copy, never the drawable itself: when it came from Glide, replacing the request
             // below releases its bitmap for reuse (Codex review of this change).

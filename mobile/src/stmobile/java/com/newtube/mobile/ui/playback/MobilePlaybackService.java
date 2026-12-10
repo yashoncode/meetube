@@ -97,6 +97,20 @@ public class MobilePlaybackService extends Service {
         ServiceCompat.stopForeground(this, 0);
         mIsForeground = false;
     };
+    /**
+     * MEETUBE(shorts swipe): a short's open fires a burst of player events, and each one rebuilt the
+     * lock screen's session (state, metadata with its picture, the widgets: binder calls and a bitmap
+     * parcel), once more when the picture came. ~30 ms of the main thread per swipe, mid-slide. Now
+     * one sync per burst, this long after its first event.
+     */
+    private static final long SYNC_COALESCE_MS = 300;
+    private boolean mSyncPosted;
+    private final Runnable mSyncSession = () -> {
+        mSyncPosted = false;
+        syncSession();
+    };
+    /** What the session's metadata last said: unchanged, it is not sent again. */
+    @Nullable private String mMetadataKey;
     /** MEETUBE(issue #235): the last pause came from a media key and nothing has played since. */
     private boolean mKeyPaused;
     private long mPauseKeyAtMs = -10_000;
@@ -297,6 +311,7 @@ public class MobilePlaybackService extends Service {
         mNotificationPlayer = new QueueForwardingPlayer(player);
 
         mMediaSession = new MediaSessionCompat(getApplicationContext(), getPackageName());
+        mMetadataKey = null;
         mMediaSession.setCallback(new MediaSessionCompat.Callback() {
             /**
              * MEETUBE(issue #235): some Bluetooth headsets keep their own idea of the play state
@@ -398,7 +413,7 @@ public class MobilePlaybackService extends Service {
                 if (events.containsAny(Player.EVENT_PLAYBACK_STATE_CHANGED,
                         Player.EVENT_PLAY_WHEN_READY_CHANGED, Player.EVENT_POSITION_DISCONTINUITY,
                         Player.EVENT_PLAYBACK_PARAMETERS_CHANGED, Player.EVENT_TIMELINE_CHANGED)) {
-                    syncSession();
+                    postSyncSession();
                 }
             }
         };
@@ -591,8 +606,17 @@ public class MobilePlaybackService extends Service {
     public void onDestroy() {
         if (sLive == this) sLive = null;
         mDemoteHandler.removeCallbacks(mDemote);
+        mDemoteHandler.removeCallbacks(mSyncSession);
+        mSyncPosted = false;
         releaseInternal(true);
         super.onDestroy();
+    }
+
+    private void postSyncSession() {
+        if (!mSyncPosted) {
+            mSyncPosted = true;
+            mDemoteHandler.postDelayed(mSyncSession, SYNC_COALESCE_MS);
+        }
     }
 
     /** Push the current player state + metadata into the (lock-screen) media session. */
@@ -624,7 +648,11 @@ public class MobilePlaybackService extends Service {
                 .setState(sessionState, mPlayer.getCurrentPosition(), mPlayer.getPlaybackParameters().speed)
                 .setBufferedPosition(mPlayer.getBufferedPosition())
                 .build());
-        mMediaSession.setMetadata(buildMetadata());
+        String key = metadataKey();
+        if (!key.equals(mMetadataKey)) {
+            mMetadataKey = key;
+            mMediaSession.setMetadata(buildMetadata());
+        }
         syncWidget(sessionState == PlaybackStateCompat.STATE_PLAYING
                 || sessionState == PlaybackStateCompat.STATE_BUFFERING && mPlayer.getPlayWhenReady());
     }
@@ -646,6 +674,13 @@ public class MobilePlaybackService extends Service {
         } else {
             com.newtube.mobile.ui.meetune.MeeTuneWidget.idle(getApplicationContext());
         }
+    }
+
+    private String metadataKey() {
+        Video video = mPresenter != null ? mPresenter.getVideo() : null;
+        return video == null ? "" : video.videoId + '|' + video.getTitleFull() + '|' + video.getAuthor() + '|'
+                + video.getSecondTitleFull() + '|' + video.getCardImageUrl() + '|'
+                + System.identityHashCode(mArtwork.get(artworkUrl(video))) + '|' + (mPlayer != null ? mPlayer.getDuration() : 0);
     }
 
     private MediaMetadataCompat buildMetadata() {
@@ -725,8 +760,7 @@ public class MobilePlaybackService extends Service {
                     // Artwork can arrive after the last player event. Publish it to the lock screen
                     // now, with the same video identity check used by the notification cache.
                     if (mMediaSession != null) {
-                        mMediaSession.setMetadata(buildMetadata());
-                        syncWidget(mPlayer != null && mPlayer.getPlayWhenReady());
+                        postSyncSession();
                     }
                 }
             }

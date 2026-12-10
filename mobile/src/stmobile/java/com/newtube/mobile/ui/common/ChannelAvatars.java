@@ -514,6 +514,7 @@ public final class ChannelAvatars {
         private final float mHue;
         private final long mStart = android.os.SystemClock.uptimeMillis();
         private int mAlpha = 255;
+        private final android.graphics.Path mClip = new android.graphics.Path();
 
         OrbDrawable(@Nullable String name) {
             mHue = Math.abs((name != null ? name.trim() : "").hashCode() % 360);
@@ -537,6 +538,8 @@ public final class ChannelAvatars {
                     0x80FFFFFF, 0x00FFFFFF, android.graphics.Shader.TileMode.CLAMP));
             mRim.setStrokeWidth(Math.max(1f, r * 0.06f));
             mRim.setColor(0x40FFFFFF);
+            mClip.reset();
+            mClip.addCircle(cx, cy, r, android.graphics.Path.Direction.CW);
         }
 
         @Override
@@ -553,9 +556,7 @@ public final class ChannelAvatars {
             mRim.setAlpha(Math.round(0x40 * breath * mAlpha / 255f));
             canvas.drawCircle(b.exactCenterX(), b.exactCenterY(), r, mBlur);
             canvas.save();
-            android.graphics.Path clip = new android.graphics.Path();
-            clip.addCircle(b.exactCenterX(), b.exactCenterY(), r, android.graphics.Path.Direction.CW);
-            canvas.clipPath(clip);
+            canvas.clipPath(mClip); // built once per size: this draws every frame while it breathes
             canvas.drawCircle(b.exactCenterX(), b.exactCenterY(), r, mGlow);
             canvas.restore();
             canvas.drawCircle(b.exactCenterX(), b.exactCenterY(), r, mShine);

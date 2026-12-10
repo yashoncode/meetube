@@ -1000,7 +1000,14 @@ final class ShortsOverlay {
 
     /** A count has digits; the placeholder and "N/A" (counts hidden by the channel) don't. */
     private static boolean isCount(@Nullable CharSequence text) {
-        return text != null && text.toString().matches(".*\\d.*");
+        if (text != null) {
+            for (int i = 0; i < text.length(); i++) {
+                if (Character.isDigit(text.charAt(i))) {
+                    return true; // String.matches compiled a regex on every call, mid-swipe
+                }
+            }
+        }
+        return false;
     }
 
     private interface OnText {
@@ -1098,16 +1105,28 @@ final class ShortsOverlay {
                     }
                 }
             });
+            long[] lastSet = {0};
             mRun.addUpdateListener(a -> {
                 if (a.getAnimatedFraction() >= 1f) {
                     mView.setText(text); // exactly the source's text at the end
                     return;
                 }
+                // MEETUBE(shorts swipe): every new text is measured from scratch (no layout cache hit),
+                // three counts a frame was ~10% of a fast swipe's main thread: ~30 steps a second
+                // read the same and halve it.
+                long now = android.os.SystemClock.uptimeMillis();
+                if (now - lastSet[0] < 30) {
+                    return;
+                }
+                lastSet[0] = now;
                 char[] digits = String.format(Locale.US, format, target * a.getAnimatedFraction()).toCharArray();
                 for (int i = 0; i < digits.length; i++) {
                     digits[i] = digits[i] == ',' ? group : digits[i] == '.' ? point : digits[i];
                 }
-                mView.setText(before + new String(digits) + after);
+                String next = before + new String(digits) + after;
+                if (!TextUtils.equals(next, mView.getText())) {
+                    mView.setText(next);
+                }
             });
             mRun.start();
         }
