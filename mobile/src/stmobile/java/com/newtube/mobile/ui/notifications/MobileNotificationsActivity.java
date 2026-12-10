@@ -280,6 +280,8 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
             item.time = DateUtils.getRelativeTimeSpanString(entry.at, System.currentTimeMillis(),
                     DateUtils.MINUTE_IN_MILLIS).toString();
             item.thumb = "https://i.ytimg.com/vi/" + entry.videoId + "/mqdefault.jpg";
+            // MEETUBE(issue #531): the channel's avatar, kept when its notification was posted
+            item.avatar = com.newtube.mobile.ui.common.ChannelAvatars.get(this, null, entry.channel);
             item.videoId = entry.videoId;
             item.at = entry.at;
             items.add(item);
@@ -641,7 +643,7 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
             ((TextView) view.findViewById(R.id.notif_time)).setText(item.time);
             view.findViewById(R.id.notif_dot).setVisibility(item.unread ? View.VISIBLE : View.INVISIBLE);
             ImageView avatar = view.findViewById(R.id.notif_avatar);
-            avatar.setVisibility(mHistory || item.at > 0 ? View.GONE : View.VISIBLE);
+            avatar.setVisibility((mHistory || item.at > 0) && item.avatar == null ? View.GONE : View.VISIBLE);
             Glide.with(avatar).load(item.avatar).circleCrop().placeholder(R.drawable.bg_notification_avatar).into(avatar);
             ImageView thumb = view.findViewById(R.id.notif_thumb);
             thumb.setVisibility(item.thumb != null ? View.VISIBLE : View.GONE);

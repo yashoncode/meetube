@@ -270,11 +270,16 @@ public class NewUploadsWorker extends Worker {
                 .setContentIntent(tap)
                 .setAutoCancel(true)
                 .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION);
+        // MEETUBE(issue #531): the channel's avatar is the round icon, so a glance tells whose video
+        // it is; the thumbnail stays the expanded picture. No avatar: the thumbnail, as before.
         Bitmap thumb = thumbnail(context, videoId);
+        Bitmap avatar = avatar(context, item, videoId);
+        if (avatar != null || thumb != null) {
+            builder.setLargeIcon(avatar != null ? avatar : thumb);
+        }
         if (thumb != null) {
-            builder.setLargeIcon(thumb)
-                    .setStyle(new NotificationCompat.BigPictureStyle().bigPicture(thumb)
-                            .bigLargeIcon((Bitmap) null).setSummaryText(item.getTitle()));
+            builder.setStyle(new NotificationCompat.BigPictureStyle().bigPicture(thumb)
+                    .bigLargeIcon(avatar).setSummaryText(item.getTitle()));
         }
         NotificationManagerCompat.from(context).notify(TAG, id, builder.build());
     }
@@ -301,6 +306,19 @@ public class NewUploadsWorker extends Worker {
                     .submit(320, 180).get(15, TimeUnit.SECONDS);
         } catch (Exception e) {
             return null; // text only
+        }
+    }
+
+    private static Bitmap avatar(Context context, MediaItem item, String videoId) {
+        String url = com.newtube.mobile.ui.common.ChannelAvatars.getOrFind(context, item.getChannelId(),
+                channelName(item.getAuthor()), videoId);
+        if (url == null) {
+            return null;
+        }
+        try {
+            return Glide.with(context).asBitmap().load(url).circleCrop().submit(192, 192).get(15, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            return null;
         }
     }
 

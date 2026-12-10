@@ -279,6 +279,33 @@ public final class ChannelAvatars {
         }
     }
 
+    /**
+     * MEETUBE(issue #531): the kept avatar, or one looked up now (blocking) and kept; null when none
+     * was found. For background work (the new-upload notifications), never the main thread.
+     */
+    @Nullable
+    public static String getOrFind(Context context, @Nullable String channelId, @Nullable String name,
+                                   @Nullable String videoId) {
+        String url = get(context, channelId, name);
+        if (url != null) {
+            return url;
+        }
+        String id = channelId != null && channelId.startsWith("UC") ? channelId : null;
+        String query = id != null ? id : (name != null ? name.trim() : "");
+        if (query.isEmpty()) {
+            return null;
+        }
+        String found = lookup(query, id, name, null);
+        if ("".equals(found) && id == null && videoId != null) {
+            found = byVideo(videoId);
+        }
+        if (TextUtils.isEmpty(found)) {
+            return null;
+        }
+        put(context, channelId, name, found);
+        return found;
+    }
+
     @Nullable
     public static String get(Context context, @Nullable String channelId, @Nullable String name) {
         String key = idKey(channelId);
