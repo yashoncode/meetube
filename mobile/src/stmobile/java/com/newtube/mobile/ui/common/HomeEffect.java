@@ -63,6 +63,7 @@ public final class HomeEffect extends View {
     private int mEffect = OFF;
     private int mColor;
     private long mLast;
+    private boolean mPaused;
     private float mClock;
     private int mCount;
     private float[] mX = new float[0];
@@ -198,6 +199,18 @@ public final class HomeEffect extends View {
         invalidate();
     }
 
+    /**
+     * Held still while the page is paused: under the opening player it redrew every 30 ms and
+     * re-blurred the glass bar each time, on the render thread the player's open animation needs.
+     */
+    public void setPaused(boolean paused) {
+        if (mPaused == paused) return;
+        mPaused = paused;
+        removeCallbacks(mTick);
+        mLast = 0; // back from a pause: no jump
+        if (!paused) invalidate();
+    }
+
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
@@ -261,7 +274,7 @@ public final class HomeEffect extends View {
 
     private void drawField(Canvas canvas) {
         long now = SystemClock.uptimeMillis();
-        float dt = mLast == 0 ? 0f : Math.min(now - mLast, 70) / 1000f; // back from a pause: no jump
+        float dt = mLast == 0 || mPaused ? 0f : Math.min(now - mLast, 70) / 1000f; // back from a pause: no jump
         mLast = now;
         mClock += dt;
         int w = getWidth();
@@ -318,7 +331,7 @@ public final class HomeEffect extends View {
             }
         }
         removeCallbacks(mTick);
-        postOnAnimationDelayed(mTick, GAP_MS[mEffect]);
+        if (!mPaused) postOnAnimationDelayed(mTick, GAP_MS[mEffect]);
     }
 
     /** A crystal's radius in its sprite, in dp: the closest flakes draw it at about this size. */

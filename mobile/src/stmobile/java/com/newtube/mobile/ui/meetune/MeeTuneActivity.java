@@ -2031,6 +2031,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         syncMini();
         mNavBar.syncLabels(); // MeeTube's Settings > Tabs may have changed while away
         syncHomeEffect(mStack.isEmpty(), mStack.isEmpty() && mTab == HOME); // a new pick in Settings lands here
+        ((com.newtube.mobile.ui.common.HomeEffect) findViewById(R.id.meetune_home_effect)).setPaused(false);
         // MEETUBE(nav style): the mini player and the circles the bar folds into wear the bar's style.
         for (int id : new int[] {R.id.meetune_mini, R.id.meetune_mini_tab, R.id.meetune_mini_search}) {
             com.newtube.mobile.ui.common.NavStyle.applyGlass(findViewById(id));
@@ -2062,6 +2063,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     protected void onPause() {
         if (mMiniPlayer != null) mMiniPlayer.onHostPause();
         if (mOfflineWatch != null) mOfflineWatch.stop();
+        ((com.newtube.mobile.ui.common.HomeEffect) findViewById(R.id.meetune_home_effect)).setPaused(true); // still under the music player
         super.onPause();
     }
 

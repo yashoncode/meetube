@@ -4766,6 +4766,7 @@ public class MobileBrowseActivity extends MobileActivity
             veil(false); // MEETUBE(shorts veil): back from a short by any other way
         }
         mPreview.schedule();
+        ((com.newtube.mobile.ui.common.HomeEffect) findViewById(R.id.mobile_home_effect)).setPaused(false);
         mTopBar.syncMark(this);
         com.newtube.mobile.downloads.SmartOffline.onAppVisible(this); // MEETUBE(issue #301)
         if (mOfflineWatch == null) mOfflineWatch = new com.newtube.mobile.ui.common.OfflineWatch(this, this::syncOffline);
@@ -4998,6 +4999,7 @@ public class MobileBrowseActivity extends MobileActivity
         super.onPause();
         if (mOfflineWatch != null) mOfflineWatch.stop();
         mPreview.stop();
+        ((com.newtube.mobile.ui.common.HomeEffect) findViewById(R.id.mobile_home_effect)).setPaused(true); // the player opens smoothly over a still field
         mBottomNav.removeCallbacks(mLeaveShortsTab);
 
         if (mPresenter != null) {
