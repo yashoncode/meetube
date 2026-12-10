@@ -74,12 +74,15 @@ public final class SeekFilmstrip extends View {
         if (mFetch != null) {
             mFetch.dispose();
         }
-        mFetch = YouTubeMediaItemService.instance().getStoryboardObserve(videoId)
+        // The player's 160x90 storyboard first, then the watch page's 320x180 one (issue #500).
+        mFetch = YouTubeMediaItemService.instance().getPreviewStoryboardObserve(videoId)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(board -> {
                     mBoard = board;
                     mSize = board.getGroupSize();
+                    mSheets.clear();
+                    mLoading.clear();
                     invalidate();
                 }, error -> { /* no filmstrip, the time still shows */ });
     }
