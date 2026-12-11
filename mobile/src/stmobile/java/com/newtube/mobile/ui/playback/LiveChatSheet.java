@@ -4,7 +4,12 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.drawable.ClipDrawable;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.text.TextWatcher;
@@ -17,6 +22,7 @@ import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.RadioButton;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -32,6 +38,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.snackbar.Snackbar;
 import com.liskovsoft.mediaserviceinterfaces.data.ChatItem;
@@ -71,6 +78,8 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
         void unregisterChatObserver(Observer observer);
         /** The panel was closed by the user: stop the live-chat stream the Activity opened for it. */
         void onChatSheetDismissed();
+        /** Top or all messages was picked ({@link #isAllMessages}): start the stream over. */
+        void onChatFilterChanged();
         /** The upright page's video, which the panel stays under; null sideways (a side column). */
         @Nullable View getChatVideoArea();
         /** Sideways, the video steps aside for the column this wide (px); 0 gives it the room back. */
@@ -101,6 +110,25 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
     private String mVideoId;
     private String mDraft = "";
     private Snackbar mFeedback;
+
+    private static final String PREFS = "meetube_app";
+    private static final String KEY_ALL = "live_chat_all";
+    private static final int MAX_GIFT_CARDS = 2;
+    private static final long GIFT_CARD_MS = 4_000;
+    /** The messages from before the chat was opened come in this long: their gifts don't fly by. */
+    private static final long BACKLOG_MS = 3_000;
+    private TextView mFilter;
+    private TextView mViewers;
+    private View mLatest;
+    private ViewGroup mTickers;
+    private ViewGroup mGifts;
+    private View mPin;
+    private String mPinId;
+    private String mHiddenPinId;
+    private long mOpenedAt;
+    private Disposable mViewersAction;
+    /** The list keeps to the newest message, until it is dragged away from it. */
+    private boolean mFollow = true;
 
     private final ActivityResultLauncher<Intent> mWebSignIn = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -176,6 +204,171 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
             }
             mHost.registerChatObserver(mObserver);
         }
+
+        mFilter = view.findViewById(R.id.chat_sheet_filter_name);
+        mViewers = view.findViewById(R.id.chat_sheet_viewers);
+        mTickers = view.findViewById(R.id.chat_sheet_tickers);
+        mGifts = view.findViewById(R.id.chat_sheet_gifts);
+        mPin = view.findViewById(R.id.chat_sheet_pin);
+        mOpenedAt = SystemClock.elapsedRealtime();
+        bindFilter();
+        view.findViewById(R.id.chat_sheet_filter).setOnClickListener(v -> showFilter());
+        mLatest = view.findViewById(R.id.chat_sheet_latest);
+        mLatest.setOnClickListener(v -> follow());
+        mFollow = true;
+        mList.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView list, int state) {
+                if (state != RecyclerView.SCROLL_STATE_SETTLING) {
+                    mFollow = state == RecyclerView.SCROLL_STATE_IDLE && !list.canScrollVertically(1);
+                    mLatest.setVisibility(list.canScrollVertically(1) ? View.VISIBLE : View.GONE);
+                }
+            }
+        });
+        TextView pinText = mPin.findViewById(R.id.chat_message);
+        mPin.setOnClickListener(v -> pinText.setMaxLines(pinText.getMaxLines() == 1 ? 8 : 1));
+        mPin.findViewById(R.id.chat_pin_hide).setOnClickListener(v -> {
+            mHiddenPinId = mPinId;
+            mPin.setVisibility(View.GONE);
+        });
+    }
+
+    private void follow() {
+        mFollow = true;
+        mLatest.setVisibility(View.GONE);
+        mList.stopScroll();
+        mList.scrollToPosition(Math.max(0, mAdapter.getItemCount() - 1));
+    }
+
+    // MEETUBE(live chat): YouTube's chat filter.
+
+    static boolean isAllMessages(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ALL, true);
+    }
+
+    private void bindFilter() {
+        mFilter.setText(isAllMessages(requireContext()) ? R.string.mobile_live_chat_all : R.string.mobile_live_chat_top);
+    }
+
+    private void showFilter() {
+        BottomSheetDialog sheet = Haptics.watch(new BottomSheetDialog(requireContext()));
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        View content = inflater.inflate(R.layout.sheet_mobile_speed, null);
+        ((TextView) content.findViewById(R.id.speed_sheet_title)).setText(R.string.mobile_live_chat_filter);
+        content.findViewById(R.id.speed_sheet_more).setVisibility(View.GONE);
+        ViewGroup list = content.findViewById(R.id.speed_sheet_list);
+        for (boolean all : new boolean[] {false, true}) {
+            View row = inflater.inflate(R.layout.item_mobile_settings_choice, list, false);
+            ((RadioButton) row.findViewById(R.id.settings_choice_radio)).setChecked(all == isAllMessages(requireContext()));
+            ((TextView) row.findViewById(R.id.settings_choice_label))
+                    .setText(all ? R.string.mobile_live_chat_all : R.string.mobile_live_chat_top);
+            TextView description = row.findViewById(R.id.settings_choice_description);
+            description.setText(all ? R.string.mobile_live_chat_all_summary : R.string.mobile_live_chat_top_summary);
+            description.setVisibility(View.VISIBLE);
+            row.setOnClickListener(v -> {
+                sheet.dismiss();
+                pickFilter(all);
+            });
+            list.addView(row);
+        }
+        sheet.setContentView(content);
+        sheet.getBehavior().setSkipCollapsed(true);
+        sheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+        if (mColumn) MobileSheets.keepSystemBarsHidden(sheet.getWindow());
+        sheet.show();
+    }
+
+    private void pickFilter(boolean all) {
+        if (mAdapter == null || all == isAllMessages(requireContext())) return;
+        requireContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ALL, all).apply();
+        bindFilter();
+        mOpenedAt = SystemClock.elapsedRealtime();
+        mAdapter.setItems(null);
+        mEmpty.setVisibility(View.VISIBLE);
+        follow();
+        mHost.onChatFilterChanged();
+    }
+
+    /** The owner's pinned message, above the composer. A tap opens it whole. */
+    private void showPin(ChatItem item) {
+        if (item.getId() != null && item.getId().equals(mHiddenPinId)) return;
+        mPinId = item.getId();
+        TextView text = mPin.findViewById(R.id.chat_message);
+        text.setMaxLines(1);
+        LiveChatAdapter.bindRow(text, item);
+        LiveChatAdapter.loadAvatar(mPin.findViewById(R.id.chat_avatar), item.getAuthorPhoto());
+        mPin.setVisibility(View.VISIBLE);
+    }
+
+    /** A Super Chat in the strip on top, its colour running out over the time it was bought for. */
+    private void addTicker(ChatItem item) {
+        long lengthMs = item.getDurationSec() * 1000L;
+        if (lengthMs <= 0 || item.getId() == null || mTickers.findViewWithTag(item.getId()) != null) return;
+        View chip = getLayoutInflater().inflate(R.layout.item_mobile_chat_ticker, mTickers, false);
+        chip.setTag(item.getId());
+        TextView name = chip.findViewById(R.id.chat_author);
+        name.setText(item.getAuthorName());
+        if (item.getTextColor() != 0) name.setTextColor(item.getTextColor());
+        LiveChatAdapter.loadAvatar(chip.findViewById(R.id.chat_avatar), item.getAuthorPhoto());
+        ClipDrawable left = new ClipDrawable(new ColorDrawable(item.getBodyColor()), Gravity.START, ClipDrawable.HORIZONTAL);
+        chip.findViewById(R.id.chat_ticker_fill).setBackground(new LayerDrawable(
+                new Drawable[] {new ColorDrawable(item.getHeaderColor()), left}));
+        chip.setClipToOutline(true); // to the pill that is its background
+        chip.setOnClickListener(v -> {
+            int row = mAdapter != null ? mAdapter.indexOf(item.getId()) : -1;
+            if (row >= 0) {
+                mFollow = false;
+                mLatest.setVisibility(View.VISIBLE);
+                mList.scrollToPosition(row);
+            }
+        });
+        ViewGroup strip = mTickers;
+        View scroll = (View) strip.getParent();
+        strip.addView(chip, 0);
+        scroll.setVisibility(View.VISIBLE);
+        long end = SystemClock.elapsedRealtime() + lengthMs;
+        new Runnable() {
+            @Override
+            public void run() {
+                if (mTickers != strip) return; // the sheet is gone
+                long remaining = end - SystemClock.elapsedRealtime();
+                if (remaining <= 0) {
+                    strip.removeView(chip);
+                    if (strip.getChildCount() == 0) scroll.setVisibility(View.GONE);
+                    return;
+                }
+                left.setLevel((int) (10_000 * remaining / lengthMs));
+                strip.postDelayed(this, 1000);
+            }
+        }.run();
+    }
+
+    /** A gift also shows as a card over the list for a moment; the same one sent again counts up. */
+    private void floatGift(ChatItem item) {
+        if (SystemClock.elapsedRealtime() - mOpenedAt < BACKLOG_MS) return;
+        String key = item.getAuthorName() + "\n" + item.getMessage();
+        View shown = mGifts.findViewWithTag(key);
+        View card = shown != null ? shown : getLayoutInflater().inflate(R.layout.item_mobile_chat_gift, mGifts, false);
+        TextView count = card.findViewById(R.id.chat_gift_count);
+        ViewGroup cards = mGifts;
+        if (shown == null) {
+            if (cards.getChildCount() >= MAX_GIFT_CARDS) cards.removeViewAt(0);
+            card.setTag(key);
+            ((TextView) card.findViewById(R.id.chat_author)).setText(item.getAuthorName());
+            LiveChatAdapter.loadAvatar(card.findViewById(R.id.chat_avatar), item.getAuthorPhoto());
+            android.widget.ImageView image = card.findViewById(R.id.chat_image);
+            com.bumptech.glide.Glide.with(requireContext()).load(item.getImage()).into(image);
+            cards.addView(card);
+        } else {
+            int times = count.getTag() != null ? (Integer) count.getTag() + 1 : 2;
+            count.setTag(times);
+            count.setText(getString(R.string.mobile_live_chat_gift_count, times));
+            count.setVisibility(View.VISIBLE);
+            cards.removeCallbacks((Runnable) card.getTag(R.id.chat_gift_count));
+        }
+        Runnable hide = () -> cards.removeView(card);
+        card.setTag(R.id.chat_gift_count, hide);
+        cards.postDelayed(hide, GIFT_CARD_MS);
     }
 
     private void installComposer(View root) {
@@ -329,11 +522,25 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
         if (mAdapter == null) {
             return;
         }
+        switch (item.getType()) {
+            case ChatItem.TYPE_PINNED:
+                showPin(item);
+                return;
+            case ChatItem.TYPE_UNPINNED:
+                if (item.getId().equals(mPinId)) mPin.setVisibility(View.GONE);
+                return;
+            case ChatItem.TYPE_TICKER:
+                addTicker(item);
+                return;
+            case ChatItem.TYPE_GIFT:
+                floatGift(item);
+                break;
+        }
         bindComposer();
         int count = mAdapter.addItem(item);
         if (count > 0) {
             mEmpty.setVisibility(View.GONE);
-            mList.scrollToPosition(count - 1);
+            if (mFollow) mList.scrollToPosition(count - 1);
         }
     }
 
@@ -349,10 +556,19 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
         // The player rotates in place (configChanges) and its bars come and go after that: the
         // panel follows every layout of the page, not just the first one after a rotation.
         requireActivity().getWindow().getDecorView().getViewTreeObserver().addOnGlobalLayoutListener(mPageLayout);
+        if (isLiveChat()) {
+            mViewersAction = YouTubeServiceManager.instance().getLiveChatService().viewersObserve(mVideoId)
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .subscribe(viewers -> {
+                        mViewers.setText(viewers);
+                        mViewers.setVisibility(View.VISIBLE);
+                    }, error -> { /* no count */ });
+        }
     }
 
     @Override
     public void onStop() {
+        if (mViewersAction != null) mViewersAction.dispose();
         requireActivity().getWindow().getDecorView().getViewTreeObserver().removeOnGlobalLayoutListener(mPageLayout);
         super.onStop();
     }
@@ -533,6 +749,8 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
         mAccount = null;
         mSendProgress = null;
         mList = null;
+        mTickers = null;
+        mGifts = null;
         mAdapter = null;
         if (mHost != null) {
             mHost.unregisterChatObserver(mObserver);

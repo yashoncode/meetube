@@ -76,4 +76,5 @@
     <color name="widget_glass_top">#CC2C2C34</color>
     <color name="widget_glass_bottom">#FF121216</color>
     <color name="widget_glass_stroke">#59FFFFFF</color>
+    <color name="mobile_chat_member">#2BA640</color>
 </resources>

@@ -132,4 +132,7 @@
     <color name="widget_glass_top">#FFFFFFFF</color>
     <color name="widget_glass_bottom">#DFF4F4F8</color>
     <color name="widget_glass_stroke">#F2FFFFFF</color>
+    <!-- Names in the live chat, YouTube's. -->
+    <color name="mobile_chat_moderator">#5E84F1</color>
+    <color name="mobile_chat_member">#107516</color>
 </resources>

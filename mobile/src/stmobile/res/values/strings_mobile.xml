@@ -263,6 +263,15 @@
     <string name="mobile_live_chat_entry">Live chat</string>
     <string name="mobile_live_chat_title">Live chat</string>
     <string name="mobile_live_chat_empty">Waiting for messages&#8230;</string>
+    <string name="mobile_live_chat_filter">Chat filter</string>
+    <string name="mobile_live_chat_top">Top messages</string>
+    <string name="mobile_live_chat_top_summary">Shows most messages and leaves out likely spam</string>
+    <string name="mobile_live_chat_all">All messages</string>
+    <string name="mobile_live_chat_all_summary">Shows every message, likely spam too</string>
+    <string name="mobile_live_chat_gift">Sent a gift</string>
+    <string name="mobile_live_chat_latest">Jump to the newest message</string>
+    <string name="mobile_live_chat_pin_hide">Hide the pinned message</string>
+    <string name="mobile_live_chat_gift_count" translatable="false">x%1$d</string>
 
     <string name="mobile_sheet_close">Close</string>
 

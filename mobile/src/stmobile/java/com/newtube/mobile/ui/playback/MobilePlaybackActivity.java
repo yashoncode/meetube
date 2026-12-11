@@ -11372,10 +11372,18 @@ public class MobilePlaybackActivity extends MobileActivity
             return;
         }
         runOnUiThread(() -> {
-            if (item.getId() != null && mSentChatIds.contains(item.getId())) return;
-            mChatItems.add(item);
-            while (mChatItems.size() > MAX_CHAT_ITEMS) {
-                mChatItems.remove(0);
+            int type = item.getType();
+            // Pins and the Super Chat strip are not rows: only the open sheet shows them.
+            if (type != ChatItem.TYPE_PINNED && type != ChatItem.TYPE_UNPINNED && type != ChatItem.TYPE_TICKER) {
+                if (item.getId() != null && mSentChatIds.contains(item.getId())) return;
+                // A stream opened again starts with the messages already here.
+                for (ChatItem existing : mChatItems) {
+                    if (item.getId() != null && item.getId().equals(existing.getId())) return;
+                }
+                mChatItems.add(item);
+                while (mChatItems.size() > MAX_CHAT_ITEMS) {
+                    mChatItems.remove(0);
+                }
             }
             if (mChatObserver != null) {
                 mChatObserver.onChatItem(item);
@@ -12930,7 +12938,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         RxHelper.disposeActions(mLiveChatAction);
         LiveChatService chatService = YouTubeServiceManager.instance().getLiveChatService();
-        mLiveChatAction = chatService.openLiveChatObserve(mLiveChatKey)
+        mLiveChatAction = chatService.openLiveChatObserve(mLiveChatKey, LiveChatSheet.isAllMessages(this))
                 .subscribe(
                         this::onChatItemReceived,
                         error -> { /* stream error - panel keeps last messages */ },
@@ -12989,6 +12997,12 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mChatObserver == observer) {
             mChatObserver = null;
         }
+    }
+
+    @Override
+    public void onChatFilterChanged() {
+        mChatItems.clear();
+        startLiveChatStream();
     }
 
     @Override

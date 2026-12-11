@@ -1047,7 +1047,7 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
      * The video creator's handle on their own comment: the handle in 11sp medium on a quiet pill,
      * vertically centred on the meta line (the creator is known from "Pinned by @handle").
      */
-    private static final class CreatorPillSpan extends ReplacementSpan {
+    static final class CreatorPillSpan extends ReplacementSpan {
         private final float mTextSize;
         private final float mPadding;
         private final float mHeight;
@@ -1057,13 +1057,17 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         private final RectF mRect = new RectF();
 
         CreatorPillSpan(Context context, int fill) {
+            this(context, fill, ContextCompat.getColor(context, R.color.mobile_color_on_surface));
+        }
+
+        CreatorPillSpan(Context context, int fill, int textColor) {
             float density = context.getResources().getDisplayMetrics().density;
             mTextSize = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 11,
                     context.getResources().getDisplayMetrics());
             mPadding = 6 * density;
             mHeight = 14 * density;
             mFill = fill;
-            mTextColor = ContextCompat.getColor(context, R.color.mobile_color_on_surface);
+            mTextColor = textColor;
             mTypeface = com.newtube.mobile.ui.common.AppFont.medium(context);
         }
 
