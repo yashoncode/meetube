@@ -82,6 +82,23 @@ public class Media3TrackAdapterVideoTest {
         return found.mediaTrackGroup.getFormat(found.trackIndices.get(0));
     }
 
+    @Test // MEETUBE(issue #535)
+    public void thePreferredCodecComesFirstInTheQualityList() {
+        Tracks three = tracks(video("137", "avc1.640028", 1080, 30, 4_000_000),
+                video("248", "vp09.00.40.08", 1080, 30, 2_600_000), video("399", "av01.0.08M.08", 1080, 30, 1_900_000));
+        try {
+            VideoCodec.sCodec = VideoCodec.AV1;
+            adapter.onTracksChanged(three);
+            assertEquals("399", adapter.getFormats(TrackSelectorManager.RENDERER_INDEX_VIDEO).get(0).getFormatId());
+            VideoCodec.sCodec = VideoCodec.H264;
+            assertEquals("137", adapter.getFormats(TrackSelectorManager.RENDERER_INDEX_VIDEO).get(0).getFormatId());
+            VideoCodec.sCodec = VideoCodec.AUTO;
+            assertEquals("248", adapter.getFormats(TrackSelectorManager.RENDERER_INDEX_VIDEO).get(0).getFormatId());
+        } finally {
+            VideoCodec.sCodec = VideoCodec.AUTO;
+        }
+    }
+
     private static final Format VP9_1080_30 = video("248", "vp09.00.40.08", 1080, 30, 2_600_000);
 
     @Test

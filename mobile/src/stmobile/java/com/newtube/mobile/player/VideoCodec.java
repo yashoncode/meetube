@@ -37,6 +37,17 @@ public final class VideoCodec {
         return codec == AV1 && android.os.Build.VERSION.SDK_INT < 34 ? VP9 : codec;
     }
 
+    /**
+     * MEETUBE(issue #535): the order codecs come in at one rung, the Preferred codec above the rest.
+     * Without it the quality list offered (and a pick pinned) VP9 whatever the setting said.
+     */
+    static int weight(@androidx.annotation.Nullable String codecs) {
+        String preferred = mime(sCodec);
+        return preferred != null && preferred.equals(androidx.media3.common.MimeTypes.getMediaMimeType(codecs))
+                ? Integer.MAX_VALUE
+                : com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack.getCodecWeight(codecs);
+    }
+
     /** media3's mime for a pick; null for Auto. */
     static String mime(int codec) {
         switch (codec) {

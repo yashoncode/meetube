@@ -44,6 +44,13 @@ public final class DownloadOption {
         return mime != null && mime.startsWith("video/webm");
     }
 
+    /** "AV1", "VP9" or "H.264"; null for audio or a codec not known here. */
+    @Nullable public String codecName() {
+        String mime = video != null ? video.getMimeType() : null;
+        return mime == null ? null : mime.contains("av01") ? "AV1" : mime.contains("vp9") || mime.contains("vp09") ? "VP9"
+                : mime.contains("avc") ? "H.264" : null;
+    }
+
     /** A progressive stream: one file that already carries both tracks. */
     public boolean isProgressive() {
         return kind == KIND_VIDEO && audio == null;

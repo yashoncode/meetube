@@ -68,6 +68,7 @@ public class DownloadOptionsTest {
 
         List<DownloadOption> av1Options = DownloadOptions.build(adaptive, null, com.newtube.mobile.player.VideoCodec.AV1);
         assertSame(av1, av1Options.get(0).video);
+        assertEquals("AV1", av1Options.get(0).codecName());
         assertSame(AAC, av1Options.get(0).audio);
         assertEquals("136", av1Options.get(1).video.getITag()); // HDR AV1 skipped: H.264 stays
 

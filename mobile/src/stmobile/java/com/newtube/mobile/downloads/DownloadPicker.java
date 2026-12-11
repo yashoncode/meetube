@@ -153,6 +153,9 @@ public final class DownloadPicker {
                     ? context.getString(R.string.mobile_download_audio_only)
                     : option.qualityLabel;
             String format = option.isAudioOnly() ? "M4A" : option.isWebm() ? "WEBM" : "MP4";
+            if (option.codecName() != null) { // MEETUBE(issue #535): an AV1 file is an MP4 too
+                format += MetaSeparator.DOT + option.codecName();
+            }
             // A part's MP4 fetches only its share; WebM (above 1080p) still downloads whole.
             long bytes = clip && !option.isWebm() ? partBytes(option.totalBytes, lengthMs, clipStartMs, clipEndMs)
                     : option.totalBytes;

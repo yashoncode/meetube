@@ -308,7 +308,7 @@ public class Media3TrackAdapter {
             }
             MediaTrack track1 = item1.getTrack();
             MediaTrack track2 = item2.getTrack();
-            int codec = MediaTrack.getCodecWeight(track2) - MediaTrack.getCodecWeight(track1);
+            int codec = Integer.compare(codecWeight(track2), codecWeight(track1));
             if (codec != 0) {
                 return codec;
             }
@@ -316,6 +316,10 @@ public class Media3TrackAdapter {
             int bitrate2 = track2 != null && track2.format != null ? track2.format.bitrate : -1;
             return bitrate2 - bitrate1;
         });
+    }
+
+    private static int codecWeight(MediaTrack track) {
+        return track != null && track.format != null ? VideoCodec.weight(track.format.codecs) : 0;
     }
 
     // ---------------------------------------------------------------------------------
@@ -733,7 +737,7 @@ public class Media3TrackAdapter {
         if (fpsDiff != 0) {
             return fpsDiff > 0;
         }
-        int codecDiff = MediaTrack.getCodecWeight(candidate.codecs) - MediaTrack.getCodecWeight(best.codecs);
+        int codecDiff = Integer.compare(VideoCodec.weight(candidate.codecs), VideoCodec.weight(best.codecs));
         if (codecDiff != 0) {
             return codecDiff > 0;
         }
