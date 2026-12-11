@@ -30,7 +30,7 @@ import java.util.List;
  * the seek bar. Chapters arrive as the {@code VideoGroup#isChapters()} suggestions group
  * ({@code Video.isChapter} items: {@code title}, {@code startTimeMs}, the start time preformatted
  * in {@code badge}, a frame in {@code cardImageUrl}). A tap hands the chapter to the caller, which
- * seeks, and closes the sheet.
+ * seeks; the list stays open for the next one (issue #538).
  *
  * <p>A plain {@link BottomSheetDialog}, built here and shown by the player (showPlayerSheet keeps
  * it expanded and the fullscreen system bars hidden). The list lives in the player's memory and
@@ -59,7 +59,7 @@ final class ChaptersSheet {
             dialog.getBehavior().setMaxHeight(maxHeightPx);
         }
 
-        bindList(content, chapters, currentIndex, listener, dialog::dismiss);
+        bindList(content, chapters, currentIndex, listener);
         return dialog;
     }
 
@@ -71,7 +71,7 @@ final class ChaptersSheet {
                               @NonNull Listener listener) {
         View sheet = panel.getSheet();
         sheet.findViewById(R.id.chapters_panel_close).setOnClickListener(v -> panel.close());
-        RecyclerView list = bindList(sheet, chapters, currentIndex, listener, panel::close);
+        RecyclerView list = bindList(sheet, chapters, currentIndex, listener);
         return () -> list.setAdapter(null); // its rows' frames go with it
     }
 
@@ -86,14 +86,11 @@ final class ChaptersSheet {
     }
 
     private static RecyclerView bindList(View content, List<Video> chapters, int currentIndex,
-                                         Listener listener, Runnable close) {
+                                         Listener listener) {
         RecyclerView list = content.findViewById(R.id.chapters_sheet_list);
         LinearLayoutManager layoutManager = new LinearLayoutManager(content.getContext());
         list.setLayoutManager(layoutManager);
-        list.setAdapter(new ChapterAdapter(new ArrayList<>(chapters), currentIndex, chapter -> {
-            listener.onChapterClicked(chapter);
-            close.run();
-        }));
+        list.setAdapter(new ChapterAdapter(new ArrayList<>(chapters), currentIndex, listener));
         if (currentIndex > 0) {
             // The playing chapter second from the top: the one before it stays in view for context.
             layoutManager.scrollToPositionWithOffset(currentIndex - 1, 0);
