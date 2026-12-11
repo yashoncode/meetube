@@ -125,6 +125,9 @@ public final class NavBloom extends Drawable {
 
     /** Each frame: re-tints after a rebuild or a new setting, and glides to a newly lit tab. */
     private void track() {
+        if (mPill != null && mBar.getItemBackground() != null) {
+            dropPill(); // re-styled under the drag (onResume): the tabs have a pill again
+        }
         int mode = mode(mBar.getContext());
         if (mode != mTintedMode || mTintDirty) {
             tint(mode);
@@ -174,8 +177,10 @@ public final class NavBloom extends Drawable {
         if (Float.isNaN(x)) {
             mFollowing = false;
             mItemId = View.NO_ID; // the next frame glides it home (or on to the newly picked tab)
+            settlePill();
             return;
         }
+        carryPill(x);
         if (mAnimator != null) {
             mAnimator.cancel();
             mAnimator = null;
@@ -188,6 +193,113 @@ public final class NavBloom extends Drawable {
     }
 
     private boolean mFollowing;
+
+    // MEETUBE(#539): with no lens (its setting off, no Liquid glass, Android 12 and older) a drag popped
+    // the icons and left the lit pill behind. The pill is drawn here instead, under the finger.
+    private static final float PILL_POP = 1.3f; // as much as the tab under the finger pops
+    private static final int[] CHECKED = {android.R.attr.state_checked};
+    /** The items' lit background while it is carried; null while the items have it. */
+    @Nullable private Drawable mPill;
+    private float mPillX;
+    private float mPillScale = 1f;
+    @Nullable private ValueAnimator mPillAnimator;
+    private boolean mPillSettling;
+
+    private void carryPill(float x) {
+        Context context = mBar.getContext();
+        if (NavLens.enabled(context) && NavLens.supported(context)) {
+            return; // the lens is the pill
+        }
+        mPillX = x;
+        if (mPill != null && !mPillSettling) {
+            return; // already under the finger
+        }
+        if (mPill == null) {
+            Drawable lit = mBar.getItemBackground();
+            if (lit == null || lit.getConstantState() == null) {
+                return; // Jelly has no pill: its spotlight is the mark
+            }
+            mPill = lit.getConstantState().newDrawable().mutate();
+            mBar.setItemBackground(null);
+            mPillScale = 1f;
+        }
+        mPillSettling = false;
+        float from = mPillScale;
+        ValueAnimator grow = ValueAnimator.ofFloat(0f, 1f);
+        grow.setDuration(240);
+        grow.setInterpolator(new android.view.animation.OvershootInterpolator(2f));
+        grow.addUpdateListener(a -> {
+            mPillScale = from + (PILL_POP - from) * (float) a.getAnimatedValue();
+            invalidateSelf();
+        });
+        runPill(grow);
+    }
+
+    /** One animation on the carried pill at a time. */
+    private void runPill(ValueAnimator animator) {
+        if (mPillAnimator != null) {
+            mPillAnimator.cancel();
+        }
+        mPillAnimator = animator;
+        animator.start();
+    }
+
+    /** Let go: the pill glides onto the lit tab and goes back to being its background. */
+    private void settlePill() {
+        if (mPill == null) {
+            return;
+        }
+        mBar.post(() -> { // the release picks its tab after this call
+            View tab = mBar.findViewById(mBar.getSelectedItemId());
+            if (mPill == null || mFollowing || tab == null) {
+                return;
+            }
+            mPillSettling = true;
+            float fromX = mPillX;
+            float fromScale = mPillScale;
+            float toX = NavLens.centreInBar(tab, mBar);
+            ValueAnimator settle = ValueAnimator.ofFloat(0f, 1f);
+            settle.setDuration(180);
+            settle.setInterpolator(Motion.STANDARD);
+            settle.addUpdateListener(a -> {
+                float u = (float) a.getAnimatedValue();
+                mPillX = fromX + (toX - fromX) * u;
+                mPillScale = fromScale + (1f - fromScale) * u;
+                invalidateSelf();
+                if (a.getAnimatedFraction() >= 1f) {
+                    dropPill();
+                }
+            });
+            runPill(settle);
+        });
+    }
+
+    /** The pill back to the tabs, wherever the drawn one had got to. */
+    private void dropPill() {
+        if (mPill == null) {
+            return;
+        }
+        Drawable pill = mPill;
+        mPill = null;
+        mPillSettling = false;
+        if (mPillAnimator != null) {
+            mPillAnimator.cancel();
+            mPillAnimator = null;
+        }
+        if (mBar.getItemBackground() == null) { // else NavStyle has already put the style's own
+            mBar.setItemBackground(pill);
+        }
+        invalidateSelf();
+    }
+
+    /** A drag that never got to let go (the screen was left): the pill back to the lit tab. */
+    public static void restorePill(BottomNavigationView bar) {
+        if (bar.getBackground() instanceof NavBloom) {
+            NavBloom bloom = (NavBloom) bar.getBackground();
+            bloom.mFollowing = false;
+            bloom.dropPill();
+        }
+    }
     /** The tab a lens is gliding to: the glow leaves with the lens, not once it lands (headTo). */
     private int mHeadingTo = View.NO_ID;
     private long mHeadingAt;
@@ -346,6 +458,27 @@ public final class NavBloom extends Drawable {
 
     @Override
     public void draw(@NonNull Canvas canvas) {
+        drawGlow(canvas);
+        drawPill(canvas); // over the glow, as the items' own background is
+    }
+
+    private void drawPill(Canvas canvas) {
+        View tab = mPill != null ? mBar.findViewById(mBar.getSelectedItemId()) : null;
+        if (tab == null) {
+            return;
+        }
+        tab.getDrawingRect(mRect);
+        mBar.offsetDescendantRectToMyCoords(tab, mRect);
+        mRect.offset(Math.round(mPillX - mRect.exactCenterX()), 0);
+        mPill.setBounds(mRect);
+        mPill.setState(CHECKED);
+        canvas.save();
+        canvas.scale(mPillScale, mPillScale, mPillX, mRect.exactCenterY());
+        mPill.draw(canvas);
+        canvas.restore();
+    }
+
+    private void drawGlow(Canvas canvas) {
         if (Float.isNaN(mCx) || mode(mBar.getContext()) == MODE_OFF) {
             return;
         }

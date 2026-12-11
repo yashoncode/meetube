@@ -1840,6 +1840,9 @@ public class MobileBrowseActivity extends MobileActivity
             lens.finish();
         }
         mNavLensGliding = false;
+        if (mBottomNav != null) {
+            NavBloom.restorePill(mBottomNav);
+        }
         if (mNavPill != null && mBottomNav != null && mBottomNav.getItemBackground() == null) {
             mBottomNav.setItemBackground(mNavPill);
         }
