@@ -66,6 +66,10 @@ public final class SystemPipBridge {
                         com.liskovsoft.smartyoutubetv2.common.misc.NetPath.log(
                                 "pip in-app end reason=app-left");
                     }
+                    MobilePlaybackActivity player = sActivity.get();
+                    if (player != null && leftApp(sStartedScreens, activity.isChangingConfigurations())) {
+                        player.onScreensLeft();
+                    }
                 }
             }
 
@@ -119,6 +123,11 @@ public final class SystemPipBridge {
      */
     static boolean leftApp(int startedScreensAfterStop, boolean changingConfigurations) {
         return startedScreensAfterStop == 0 && !changingConfigurations;
+    }
+
+    /** None of our screens but (maybe) the player is on screen. */
+    static boolean noScreenStarted() {
+        return sStartedScreens == 0;
     }
 
     /**

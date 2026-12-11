@@ -2562,7 +2562,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 }
             });
         }
-        mPlayer.setPlayWhenReady(true);
+        mPlayer.setPlayWhenReady(!mustStayPaused());
         // MEETUBE(sleep-timer): "End of video" pauses where autoplay would open the next one.
         SleepTimer.attach(mPlayer, this::sleepNow);
         mPlayer.addListener(mSleepEndListener);
@@ -3024,9 +3024,8 @@ public class MobilePlaybackActivity extends MobileActivity
         // and decoding - onStop is not delivered while a PiP window stays visible, so reaching here
         // uninhibited means a real background (home without PiP, screen off, another screen on top).
         // Re-enabled at the top of onResume, before the texture reattach.
-        boolean videoPausesOnLeave = !com.newtube.mobile.ui.settings.PlayerPages.backgroundPlay(this)
-                && !com.newtube.mobile.ui.meetune.MeeTune.isMusic(getVideo());
-        if (isShortUp() && !isFinishing() && !com.newtube.mobile.ui.settings.PlayerPages.shortsBackground(this)) {
+        boolean pausesOnLeave = pausesOnLeave();
+        if (isShortUp() && !isFinishing() && pausesOnLeave) {
             // MEETUBE(shorts): no background play for Shorts - leaving pauses, coming back plays.
             // (Home with a short playing opens PiP instead; this is a paused short or the screen off.)
             // In PiP too (#499): a PiP window only stops when the screen goes off, and the short
@@ -3039,13 +3038,13 @@ public class MobilePlaybackActivity extends MobileActivity
                 // MEETUNE(video song): docked in MeeTune's pill, which plays the picture.
                 // ponytail: MeeTune then going Home keeps the video track on; drop it there if data matters.
                 && !(com.newtube.mobile.ui.meetune.MeeTune.isVideoSong(getVideo()) && MiniPlayerBridge.isActive())) {
-            if (!isShortUp() && videoPausesOnLeave && mExoPlayerController != null) {
+            if (!isShortUp() && pausesOnLeave && mExoPlayerController != null) {
                 // Background play off (issue #469): leaving pauses the video; it waits paused for you.
                 // A short here has its own Background play on (#499), so it plays on.
                 mExoPlayerController.setPlayWhenReady(false);
             }
             setBackgroundAudioMode(true);
-        } else if (mIsInPip && !isShortUp() && videoPausesOnLeave && !isFinishing() && mExoPlayerController != null) {
+        } else if (mIsInPip && !isShortUp() && pausesOnLeave && !isFinishing() && mExoPlayerController != null) {
             // #499: a PiP window stops only when the screen goes off; Background play off pauses it there too.
             mExoPlayerController.setPlayWhenReady(false);
         }
@@ -3065,6 +3064,28 @@ public class MobilePlaybackActivity extends MobileActivity
             closeSidePanelsImmediately();
         }
         Utils.removeCallbacks(mPrefetchComments);
+    }
+
+    /** Settings > Player has Background play off for what plays, a video or a short. MeeTune's songs play on. */
+    private boolean pausesOnLeave() {
+        return isShortUp() ? !com.newtube.mobile.ui.settings.PlayerPages.shortsBackground(this)
+                : !com.newtube.mobile.ui.settings.PlayerPages.backgroundPlay(this)
+                        && !com.newtube.mobile.ui.meetune.MeeTune.isMusic(getVideo());
+    }
+
+    /**
+     * MEETUBE(issue #540): the app was left from another of its screens. A video docked in the mini
+     * player had its onStop long ago, when it was docked, so nothing paused it.
+     */
+    void onScreensLeft() {
+        if (mIsStopped && !isFinishing() && pausesOnLeave() && mExoPlayerController != null) {
+            mExoPlayerController.setPlayWhenReady(false);
+        }
+    }
+
+    /** MEETUBE(issue #540): Background play off and the app left: a video that loads only now waits paused. */
+    private boolean mustStayPaused() {
+        return mIsStopped && SystemPipBridge.noScreenStarted() && pausesOnLeave();
     }
 
     /**
@@ -14991,6 +15012,10 @@ public class MobilePlaybackActivity extends MobileActivity
 
     @Override
     public void setPlayWhenReady(boolean play) {
+        if (play && mustStayPaused()) {
+            mShortPausedByLeave = isShortUp(); // back in the app, a short plays
+            play = false;
+        }
         mExoPlayerController.setPlayWhenReady(play);
     }
 
