@@ -90,6 +90,9 @@ public final class AmbientGlow implements Runnable {
     @Nullable
     private String mCoverId;
     private boolean mCoverLoading;
+    /** The cover glow's fine grain (issue #533); null for every other colour source. */
+    @Nullable
+    private Paint mGrain;
 
     /** Until the user sets it: on in the dark theme, off in the light one (a glow on a white page). */
     public static boolean isOn(Context context) {
@@ -244,6 +247,9 @@ public final class AmbientGlow implements Runnable {
             mStaticFrame = null; // the cover's frame stays when switching back to cover for the same video
         }
         mCoverId = mode == COLOR_COVER ? mCoverId : null;
+        mGrain = mode == COLOR_COVER ? grain() : null;
+        mDrawable.mGrain = mGrain;
+        mSideGlow.mGrain = mGrain;
         if (!mRunning) {
             mRunning = true;
             mHost.post(this);
@@ -317,7 +323,7 @@ public final class AmbientGlow implements Runnable {
         mVideoId = videoId;
     }
 
-    /** The video's 16:9 cover, shrunk to a frame, as the steady glow until another video plays. */
+    /** The colours of the video's cover as the steady glow, until another video plays. */
     private void loadCover(String id) {
         mCoverId = id;
         mStaticFrame = null;
@@ -333,6 +339,7 @@ public final class AmbientGlow implements Runnable {
                         Bitmap frame = Bitmap.createBitmap(FRAME_W, FRAME_H, Bitmap.Config.ARGB_8888);
                         new Canvas(frame).drawBitmap(cover, null, new Rect(0, 0, FRAME_W, FRAME_H),
                                 new Paint(Paint.FILTER_BITMAP_FLAG));
+                        paintColors(frame);
                         mStaticFrame = frame;
                     }
 
@@ -345,6 +352,77 @@ public final class AmbientGlow implements Runnable {
                     public void onLoadCleared(@Nullable android.graphics.drawable.Drawable placeholder) {
                     }
                 });
+    }
+
+    /**
+     * MEETUBE(#533): the cover in {@code frame} replaced by a gradient of its own main colours. The
+     * picture stretched behind the page looked like the video's frames (a thumbnail often is one).
+     */
+    private void paintColors(Bitmap frame) {
+        int[] pixels = new int[FRAME_W * FRAME_H];
+        frame.getPixels(pixels, 0, FRAME_W, 0, 0, FRAME_W, FRAME_H);
+        int[] colors = coverColors(pixels);
+        for (int i = 0; i < colors.length; i++) { // soft: part of the way to the page colour
+            colors[i] = androidx.core.graphics.ColorUtils.blendARGB(colors[i], mPageColor, 0.3f);
+        }
+        Paint paint = new Paint();
+        paint.setShader(new LinearGradient(0, 0, FRAME_W, 0, colors, null, Shader.TileMode.CLAMP));
+        new Canvas(frame).drawPaint(paint);
+    }
+
+    /**
+     * Two or three colours of a cover, the one covering most first: its pixels vote for one of 12
+     * hues, as for MeeTune's accent, and only hues apart from each other are taken. A one-colour
+     * cover gets a deeper shade of it too, a colourless one its own greys.
+     */
+    static int[] coverColors(int[] pixels) {
+        float[] weight = new float[12];
+        float[][] sum = new float[12][3];
+        float[] hsv = new float[3];
+        long light = 0;
+        for (int pixel : pixels) {
+            light += (Color.red(pixel) + Color.green(pixel) + Color.blue(pixel)) / 3;
+            Color.colorToHSV(pixel, hsv);
+            float score = hsv[1] * (0.3f + hsv[2]);
+            if (score < 0.12f) continue; // grey, black or white: no vote
+            int hue = Math.min(11, (int) (hsv[0] / 30f));
+            weight[hue] += score;
+            sum[hue][0] += Color.red(pixel) * score;
+            sum[hue][1] += Color.green(pixel) * score;
+            sum[hue][2] += Color.blue(pixel) * score;
+        }
+        int[] picked = new int[3];
+        int count = 0;
+        boolean[] taken = new boolean[12];
+        while (count < picked.length) {
+            int best = -1;
+            for (int hue = 0; hue < 12; hue++) {
+                if (!taken[hue] && (best < 0 || weight[hue] > weight[best])) best = hue;
+            }
+            if (best < 0 || weight[best] < pixels.length * MeeTunePlayerSkin.MIN_COLOUR_SHARE / 2) break;
+            Color.RGBToHSV(Math.round(sum[best][0] / weight[best]), Math.round(sum[best][1] / weight[best]),
+                    Math.round(sum[best][2] / weight[best]), hsv);
+            hsv[1] = Math.min(hsv[1], 0.8f); // never neon
+            hsv[2] = Math.max(0.55f, Math.min(hsv[2], 0.85f)); // a dark cover still glows, softly
+            picked[count++] = Color.HSVToColor(hsv);
+            for (int near = -1; near <= 1; near++) taken[(best + near + 12) % 12] = true;
+        }
+        if (count == 0) {
+            int grey = Math.max(48, (int) (light / Math.max(1, pixels.length)));
+            return new int[] {Color.rgb(grey, grey, grey), Color.rgb(grey / 2, grey / 2, grey / 2)};
+        }
+        if (count == 1) {
+            return new int[] {picked[0], androidx.core.graphics.ColorUtils.blendARGB(picked[0], Color.BLACK, 0.45f)};
+        }
+        return java.util.Arrays.copyOf(picked, count);
+    }
+
+    private static Paint grain() {
+        Paint paint = new Paint();
+        paint.setShader(new android.graphics.BitmapShader(com.newtube.mobile.ui.common.GlassView.noise(),
+                Shader.TileMode.REPEAT, Shader.TileMode.REPEAT));
+        paint.setAlpha(10); // ~4%, the glass's grain
+        return paint;
     }
 
     /**
@@ -568,6 +646,9 @@ public final class AmbientGlow implements Runnable {
                 mFrame.setAlpha(Math.round(255 * mMix));
                 canvas.drawBitmap(mCurrent, null, getBounds(), mFrame);
             }
+            if (mGrain != null) {
+                canvas.drawRect(getBounds(), mGrain);
+            }
             canvas.restoreToCount(save);
         }
 
@@ -666,6 +747,7 @@ public final class AmbientGlow implements Runnable {
         @Nullable private Bitmap mPrevious;
         private float mMix = 1f;
         private ValueAnimator mFadeIn;
+        @Nullable private Paint mGrain;
 
         GlowDrawable(int pageColor, float density) {
             mPageColor = pageColor;
@@ -715,6 +797,9 @@ public final class AmbientGlow implements Runnable {
             }
             mFrame.setAlpha(Math.round(GLOW_ALPHA * mMix));
             canvas.drawBitmap(mCurrent, null, mFrameRect, mFrame);
+            if (mGrain != null) {
+                canvas.drawRect(mFrameRect, mGrain); // under the fade: it dies out with the glow
+            }
             canvas.drawRect(mFrameRect, mFade);
             canvas.restore();
         }
