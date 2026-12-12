@@ -186,6 +186,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private io.reactivex.rxjava3.observables.ConnectableObservable<List<MediaGroup>> mBootPrefetch;
     private Disposable mBootPrefetchConnection;
     private long mBootPrefetchStartMs;
+    private long mBootPrefetchMaxAgeMs = BOOT_PREFETCH_MAX_AGE_MS;
     private final Runnable mDropBootPrefetch = () -> dropBootPrefetch("unclaimed");
 
     public static void setBootPrefetchEnabled(boolean enabled) {
@@ -1106,6 +1107,16 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
      * within its TTL (then it is repainted from FeedCache without a fetch).
      */
     public void prefetchBootSection() {
+        prefetchBootSection(BOOT_PREFETCH_MAX_AGE_MS);
+    }
+
+    /**
+     * {@link #prefetchBootSection()} that waits {@code maxAgeMs} for Browse to claim it: a share link
+     * opens the player with no Home beneath, and Home is only created when the viewer minimizes -
+     * minutes later, to a skeleton while its first /browse ran (the player starts this once its
+     * video plays).
+     */
+    public void prefetchBootSection(long maxAgeMs) {
         if (!sBootPrefetchEnabled || mBootPrefetch != null || getView() != null
                 || getSidebarService().getBootSectionId() != MediaGroup.TYPE_HOME) {
             return;
@@ -1122,7 +1133,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         mBootPrefetch = groups.replay();
         mBootPrefetchConnection = mBootPrefetch.connect();
         mBootPrefetchStartMs = SystemClock.elapsedRealtime();
-        Utils.postDelayed(mDropBootPrefetch, BOOT_PREFETCH_MAX_AGE_MS);
+        mBootPrefetchMaxAgeMs = maxAgeMs;
+        Utils.postDelayed(mDropBootPrefetch, maxAgeMs);
         NetPath.log("home-prefetch start");
     }
 
@@ -1139,7 +1151,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         Utils.removeCallbacks(mDropBootPrefetch);
 
         long ageMs = SystemClock.elapsedRealtime() - mBootPrefetchStartMs;
-        if (section.getId() != MediaGroup.TYPE_HOME || ageMs > BOOT_PREFETCH_MAX_AGE_MS) {
+        if (section.getId() != MediaGroup.TYPE_HOME || ageMs > mBootPrefetchMaxAgeMs) {
             connection.dispose();
             NetPath.log("home-prefetch dropped reason=" + (section.getId() != MediaGroup.TYPE_HOME ? "other-section" : "stale")
                     + " ageMs=" + ageMs);

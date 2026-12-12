@@ -101,6 +101,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.SubtitleSettingsPresenter;
@@ -7435,6 +7436,26 @@ public class MobilePlaybackActivity extends MobileActivity
             maybeLiftStillAtFrame();
             onVideoShapeKnown();
             MiniPlayerBridge.releaseFreeze(); // back from a short: the card may show the video now
+            if (MiniPlayerBridge.getMiniHost() == null) {
+                Utils.removeCallbacks(mWarmHome);
+                Utils.postDelayed(mWarmHome, WARM_HOME_DELAY_MS);
+            }
+        }
+    };
+
+    /**
+     * MEETUBE(link-home): a share link opens this player as the task root, so no Home exists until the
+     * viewer minimizes - then it was created from scratch, behind a skeleton while its first /browse
+     * ran. Once the video plays, Home's load starts in the background (prefetchBootSection, which
+     * skips it when a Home is already on screen, is not the boot section or is still fresh), and
+     * the Home created at the minimize adopts it. Held for ten minutes; a longer watch loads Home
+     * as before. Delayed so it never competes with the video's own start.
+     */
+    private static final long WARM_HOME_DELAY_MS = 1_500;
+    private static final long WARM_HOME_KEEP_MS = 10 * 60_000;
+    private final Runnable mWarmHome = () -> {
+        if (!isFinishing() && MiniPlayerBridge.getMiniHost() == null) {
+            BrowsePresenter.instance(getApplicationContext()).prefetchBootSection(WARM_HOME_KEEP_MS);
         }
     };
 
