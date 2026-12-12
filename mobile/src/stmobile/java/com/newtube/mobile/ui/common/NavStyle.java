@@ -344,6 +344,12 @@ public final class NavStyle {
         return base;
     }
 
+    /** MEETUBE(issue #543): the mini pill's glass, the bubbles' own, a capsule. */
+    public static void applyPill(GlassView pill) {
+        styleGlass(pill);
+        pill.setShape(999 * pill.getResources().getDisplayMetrics().density, style(pill.getContext()) != JELLY);
+    }
+
     /**
      * The Search bubble a scroll shrinks the bar into: the bar's tint, glass and size, so the morph
      * between them is one piece of glass.

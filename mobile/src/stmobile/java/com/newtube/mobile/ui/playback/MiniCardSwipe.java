@@ -418,6 +418,14 @@ public final class MiniCardSwipe implements View.OnTouchListener {
 
     private void release(float velocityX, float velocityY) {
         float overhang = sideOverhang();
+        // MEETUBE(issue #543): the pill closes dragged or flung down too, as MeeTune's.
+        float down = mCard.getTranslationY() - mHomeY;
+        if (isPill() && down > 0f && mCallback.canSwipe() && (down > mCard.getHeight() / 2f
+                || (velocityY > CLOSE_VELOCITY_DP * mDensity && velocityY > Math.abs(velocityX) * 1.5f))) {
+            Haptics.threshold(mCard, true);
+            mCallback.onSwipedAway(mCard.getTranslationX(), FLY_MIN_MS);
+            return;
+        }
         boolean thrownAway = Math.abs(velocityX) > CLOSE_VELOCITY_DP * mDensity
                 && Math.abs(velocityX) > Math.abs(velocityY) * 1.5f;
         if ((thrownAway || Math.abs(overhang) > mCard.getWidth() / 2f) && mCallback.canSwipe()) {
@@ -468,6 +476,10 @@ public final class MiniCardSwipe implements View.OnTouchListener {
             y = mHomeY;
         } else if (y - top < snap) {
             y = top;
+        }
+        if (isPill()) { // MEETUBE(issue #543): it has the one place, over the bar or between the bubbles
+            x = 0f;
+            y = mHomeY;
         }
         mAtTop = y == top;
         mRestY = y == mHomeY ? Float.NaN : y; // NaN: at home, riding with the nav bar
@@ -545,7 +557,14 @@ public final class MiniCardSwipe implements View.OnTouchListener {
     /** The card fades as it hangs past a side edge, a hint that letting go there closes it. */
     private float alphaFor() {
         float fraction = Math.min(1f, Math.abs(sideOverhang()) / Math.max(1, mCard.getWidth()));
+        if (isPill()) { // let go low closes it too
+            fraction = Math.max(fraction, Math.min(1f, (mCard.getTranslationY() - mHomeY) / Math.max(1, mCard.getHeight())));
+        }
         return 1f - 0.85f * fraction;
+    }
+
+    private boolean isPill() {
+        return MiniSize.type(mCard.getContext()) == MiniSize.PILL;
     }
 
     private void trackVelocity(MotionEvent event) {

@@ -268,7 +268,7 @@ public class MobileSearchActivity extends MobileActivity
                 navHider::show, () -> pill.getVisibility() != View.VISIBLE, () -> { });
         navHider.setOnSlide(navY -> { // MEETUBE(issue #125): the mini card rides the nav bar, as on Home
             if (mMiniPlayer != null) { // made after this pill on Search
-                mMiniPlayer.followNav(navY - mNavFold.lift(findViewById(R.id.mobile_mini_player)));
+                mMiniPlayer.followNav(mNavFold, navY);
             }
         });
         mGrid.addOnScrollListener(navHider);

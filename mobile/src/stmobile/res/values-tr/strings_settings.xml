@@ -339,7 +339,7 @@
     <string name="mobile_settings_seek_thumb_picture_desc">Telefondan bir resim seçin. GIF seçerseniz hareketli görünür.</string>
     <string name="mobile_settings_seek_thumb_failed">Bu resim kullanılamadı. En fazla 5 MB boyutunda bir resim seçin.</string>
     <string name="mobile_settings_mini_type">Mini oynatıcı türü</string>
-    <string name="mobile_settings_mini_type_default">Varsayılan</string>
+    <string name="mobile_settings_mini_type_default">Kart</string>
     <string name="mobile_settings_mini_type_default_desc">Yüzen kart. Boyutunu değiştirmek için iki parmağınızı birbirine yaklaştırın veya uzaklaştırın.</string>
     <string name="mobile_settings_mini_type_minimal">Sade</string>
     <string name="mobile_settings_mini_type_minimal2">Sade 2</string>

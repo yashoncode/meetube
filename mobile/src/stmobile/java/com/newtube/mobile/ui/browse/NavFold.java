@@ -18,6 +18,7 @@ import com.newtube.mobile.ui.common.Motion;
 import com.newtube.mobile.ui.common.NavHider;
 import com.newtube.mobile.ui.common.NavStyle;
 import com.newtube.mobile.ui.common.YouTubeMode;
+import com.newtube.mobile.ui.playback.MiniSize;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import java.util.function.BooleanSupplier;
@@ -40,6 +41,9 @@ public final class NavFold implements NavHider.Morph {
     private boolean mOut;
     @Nullable
     private ValueAnimator mAnim;
+    /** MEETUBE(issue #543): the mini pill narrowing into the row, or opening back out. */
+    @Nullable
+    private ValueAnimator mCardAnim;
     private final Rect mSearchRect = new Rect();
     private final Rect mTabRect = new Rect();
 
@@ -170,6 +174,72 @@ public final class NavFold implements NavHider.Morph {
             }
         }
         return lift;
+    }
+
+    /**
+     * Where a mini card's home is with the bar slid {@code navY}: stopped above the bubbles (#125),
+     * or (MEETUBE(issue #543)) the pill narrowed into the row between them, as MeeTune's.
+     */
+    public float cardHomeY(@Nullable View card, float navY) {
+        if (card == null || MiniSize.type(card.getContext()) != MiniSize.PILL) {
+            return navY - lift(card);
+        }
+        View root = (View) card.getParent();
+        if (root.getWidth() == 0) {
+            return navY;
+        }
+        float dp = card.getResources().getDisplayMetrics().density;
+        int edge = Math.round(12 * dp);
+        int width = MiniSize.cardWidth(card.getContext());
+        int left = card.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? edge : root.getWidth() - edge - width;
+        int right = left + width;
+        float homeY = navY; // never laid out yet: the bar's slide lands it about in the row anyway
+        if (mOut) {
+            left = edge;
+            right = root.getWidth() - edge;
+            int gap = Math.round(8 * dp);
+            for (View fab : mFabs) {
+                Rect button = restRect(fab);
+                if (button.centerX() < root.getWidth() / 2) {
+                    left = button.right + gap;
+                } else {
+                    right = button.left - gap;
+                }
+                if (card.getHeight() > 0) {
+                    homeY = button.bottom - card.getBottom();
+                }
+            }
+        }
+        span(card, left, right);
+        MiniSize.pillEnd(card, !mOut);
+        return homeY;
+    }
+
+    /** The end-aligned {@code card} across {@code left..right} of its parent. */
+    private void span(View card, int left, int right) {
+        ViewGroup parent = (ViewGroup) card.getParent();
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) card.getLayoutParams();
+        int width = right - left;
+        int end = card.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
+                ? left - parent.getPaddingLeft() : parent.getWidth() - parent.getPaddingRight() - right;
+        if (mCardAnim != null) {
+            mCardAnim.cancel();
+        }
+        int fromWidth = params.width;
+        int fromEnd = params.getMarginEnd();
+        if (fromWidth == width && fromEnd == end) {
+            return;
+        }
+        ValueAnimator anim = ValueAnimator.ofFloat(0f, 1f);
+        anim.setDuration(card.isShown() ? 220 : 0);
+        anim.addUpdateListener(a -> {
+            float t = (float) a.getAnimatedValue();
+            params.width = lerp(fromWidth, width, t);
+            MiniSize.setEndMargin(params, lerp(fromEnd, end, t));
+            card.setLayoutParams(params);
+        });
+        mCardAnim = anim;
+        anim.start();
     }
 
     /** The bubbles a scroll down folds the bar into, as Settings > Customization says. */

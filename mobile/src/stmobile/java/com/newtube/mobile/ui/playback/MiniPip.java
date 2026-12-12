@@ -292,6 +292,9 @@ public final class MiniPip {
             card.setStrokeWidth(0);
         }
         setChromeVisible(false);
+        if (mCard instanceof MaterialCardView) {
+            MiniSize.fill((MaterialCardView) mCard);
+        }
     }
 
     private void setChromeVisible(boolean visible) {
@@ -325,6 +328,7 @@ public final class MiniPip {
             mCard.setTranslationX(mSavedX);
             mCard.setTranslationY(mSavedY);
             mSavedLp = null;
+            MiniSize.apply(mHost); // the type's glass and window, which fill() took off
             shrinkBack(fullW, fullH);
         }
         setChromeVisible(true);

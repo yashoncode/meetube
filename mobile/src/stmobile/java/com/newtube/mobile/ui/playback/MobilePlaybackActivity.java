@@ -9684,6 +9684,7 @@ public class MobilePlaybackActivity extends MobileActivity
         float picW = MiniSize.width(this); // a tablet's is bigger, the setting scales it
         float cardW = MiniSize.cardWidth(this);
         float picLeft = MiniSize.pictureOffset(this);
+        float endMargin = MiniSize.endMargin(this);
         float margin = 12 * density;
         // Card bottom offset comes from the DESTINATION host: Browse's card floats above its
         // 56dp bottom-nav row, Search/Channel overlay cards sit flush at the content bottom.
@@ -9701,8 +9702,15 @@ public class MobilePlaybackActivity extends MobileActivity
         float scale = video.width() > 0 && video.height() > 0
                 ? Math.min(picW / video.width(), cardH / video.height()) : 0.44f;
         // MEETUBE(issue #273): the card's own end margin (8dp for Default); 12dp landed it 4dp short and it jumped right.
-        float targetX = mContainer.getWidth() - MiniSize.endMargin(this) - cardW + picLeft + (picW - video.width() * scale) / 2f;
-        float targetY = hostBottom(host) - bottomNav - margin - (cardH + video.height() * scale) / 2f;
+        // MEETUBE(issue #543): the pill may be narrowed between the nav bubbles; land where it is
+        View card = MiniSize.type(this) == MiniSize.PILL && host instanceof android.app.Activity
+                ? ((android.app.Activity) host).findViewById(R.id.mobile_mini_player) : null;
+        if (card != null && Boolean.TRUE.equals(card.getTag())) {
+            cardW = card.getLayoutParams().width;
+            endMargin = ((ViewGroup.MarginLayoutParams) card.getLayoutParams()).getMarginEnd();
+        }
+        float targetX = mContainer.getWidth() - endMargin - cardW + picLeft + (picW - video.width() * scale) / 2f;
+        float targetY = hostBottom(host) - bottomNav - margin - (MiniSize.cardHeight(this) + video.height() * scale) / 2f;
 
         mMorphScaleX = scale;
         mMorphScaleY = scale;

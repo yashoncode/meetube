@@ -293,7 +293,7 @@
     <string name="mobile_settings_seek_thumb_picture_desc">Wybierz obraz z telefonu; GIF będzie animowany</string>
     <string name="mobile_settings_seek_thumb_failed">Nie można użyć tego obrazu (maks. 5 MB)</string>
     <string name="mobile_settings_mini_type">Rodzaj miniodtwarzacza</string>
-    <string name="mobile_settings_mini_type_default">Domyślny</string>
+    <string name="mobile_settings_mini_type_default">Karta</string>
     <string name="mobile_settings_mini_type_default_desc">Pływająca karta. Zsuń lub rozsuń palce, aby zmienić jej rozmiar</string>
     <string name="mobile_settings_mini_type_minimal">Minimalny</string>
     <string name="mobile_settings_mini_type_minimal2">Minimalny 2</string>

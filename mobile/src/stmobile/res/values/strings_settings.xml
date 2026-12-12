@@ -445,7 +445,9 @@
     <string name="mobile_settings_seek_thumb_picture_desc">Pick an image from your phone; a GIF moves</string>
     <string name="mobile_settings_seek_thumb_failed">Couldn’t use that picture (5 MB at most)</string>
     <string name="mobile_settings_mini_type">Mini player type</string>
-    <string name="mobile_settings_mini_type_default">Default</string>
+    <string name="mobile_settings_mini_type_pill">Pill</string>
+    <string name="mobile_settings_mini_type_pill_desc">Like MeeTune\u2019s: scroll down and it folds in between the Search and Home buttons</string>
+    <string name="mobile_settings_mini_type_default">Card</string>
     <string name="mobile_settings_mini_type_default_desc">A floating card. Pinch it in or out to change its size</string>
     <string name="mobile_settings_mini_type_minimal">Minimal</string>
     <string name="mobile_settings_mini_type_minimal2">Minimal 2</string>

@@ -1029,7 +1029,7 @@ public class MobileChannelActivity extends MobileActivity
                 navHider::show, () -> false, () -> { });
         navHider.setOnSlide(navY -> { // MEETUBE(issue #125): the mini card rides the nav bar, as on Home
             if (mMiniPlayer != null) { // null-safe, as Search's (whose pill comes first)
-                mMiniPlayer.followNav(navY - fold.lift(findViewById(R.id.mobile_mini_player)));
+                mMiniPlayer.followNav(fold, navY);
             }
         });
         mGrid.addOnScrollListener(navHider);

@@ -97,6 +97,7 @@ public final class Tiles {
     static final int MINI_MINIMAL = 36;
     static final int MINI_MINIMAL2 = 37;
     static final int MINI_OFF = 38;
+    static final int MINI_PILL = 77; // MEETUBE(issue #543)
     static final int CHIPS_SEGMENT = 39;
     static final int CHIPS_PILLS = 40;
     static final int FX_BADGES = 41;
@@ -1112,6 +1113,7 @@ public final class Tiles {
                     }
                     break;
                 }
+                case MINI_PILL:
                 case MINI_DEFAULT:
                 case MINI_MINIMAL:
                 case MINI_MINIMAL2:
@@ -1143,6 +1145,31 @@ public final class Tiles {
                             mPaint.setColor(0x73000000);
                             canvas.drawCircle(card.right - card.height() * 0.2f, card.top + card.height() * 0.2f, card.height() * 0.12f, mPaint);
                         }
+                        break;
+                    }
+                    if (mKind == MINI_PILL) { // between the nav bubbles, the video a square cover
+                        float d = h * 0.24f;
+                        float mid = bottom - d / 2;
+                        mPaint.setColor(0x993A3A44);
+                        canvas.drawCircle(page.left + pad * 0.5f + d / 2, mid, d / 2, mPaint);
+                        canvas.drawCircle(page.right - pad * 0.5f - d / 2, mid, d / 2, mPaint);
+                        float left = page.left + pad * 0.8f + d;
+                        float right = page.right - pad * 0.8f - d;
+                        pill(canvas, left, bottom - d, right, bottom, 0x993A3A44);
+                        float side = d * 0.7f;
+                        float art = left + d * 0.15f;
+                        video(canvas, new RectF(art, mid - side / 2, art + side, mid + side / 2), side * 0.2f);
+                        float tx = art + side + d * 0.15f;
+                        float ring = right - d * 0.5f;
+                        float end = ring - d * 0.45f;
+                        block(canvas, tx, mid - d * 0.22f, end, mid - d * 0.04f, 0xFFE8E8E8);
+                        block(canvas, tx, mid + d * 0.08f, tx + (end - tx) * 0.6f, mid + d * 0.24f, 0xFF8E8E93);
+                        mPaint.setStyle(Paint.Style.STROKE);
+                        mPaint.setStrokeWidth(Math.max(1f, h * 0.025f));
+                        mPaint.setColor(ACCENT);
+                        mRect.set(ring - d * 0.3f, mid - d * 0.3f, ring + d * 0.3f, mid + d * 0.3f);
+                        canvas.drawArc(mRect, -90, 220, false, mPaint);
+                        mPaint.setStyle(Paint.Style.FILL);
                         break;
                     }
                     float bh = h * 0.26f;

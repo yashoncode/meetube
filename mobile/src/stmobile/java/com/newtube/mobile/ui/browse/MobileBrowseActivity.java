@@ -1029,6 +1029,7 @@ public class MobileBrowseActivity extends MobileActivity
         mMiniPlayerBar.setVisibility(View.VISIBLE);
         mMiniControls.show();
         updateMiniPlayPauseIcon(player);
+        mMiniPlayerBar.post(this::followNav); // laid out: the pill finds its place by the bar (#543)
 
         Utils.removeCallbacks(mMiniPlayerTick);
         Utils.postDelayed(mMiniPlayerTick, MINI_TICK_MS);
@@ -2448,7 +2449,7 @@ public class MobileBrowseActivity extends MobileActivity
         if (mMiniSwipe == null || (mMiniPip != null && mMiniPip.isPinned())) {
             return;
         }
-        mMiniSwipe.setHomeY(mNavY - (mNavFold != null ? mNavFold.lift(mMiniPlayerBar) : 0f));
+        mMiniSwipe.setHomeY(mNavFold != null ? mNavFold.cardHomeY(mMiniPlayerBar, mNavY) : mNavY);
     }
 
     /** A long way down, jump most of it first: the glide covers the last few rows only. */

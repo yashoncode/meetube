@@ -33,7 +33,7 @@ import java.util.Objects;
  * down folds the bar into the open tab's circle and Search's with the pill between them, and
  * scrolling up (or tapping the tab's circle) unfolds it. OG Mode's docked bar never folds.
  */
-final class MeeTuneMiniPill {
+public final class MeeTuneMiniPill {
     private final Activity mActivity;
     private final View mPill;
     private final View mTab;
@@ -417,7 +417,7 @@ final class MeeTuneMiniPill {
         mMorph.start();
     }
 
-    static final class ProgressRing extends android.graphics.drawable.Drawable {
+    public static final class ProgressRing extends android.graphics.drawable.Drawable {
         private final android.graphics.Paint mPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.RectF mOval = new android.graphics.RectF();
         private final int mDp;
@@ -436,7 +436,7 @@ final class MeeTuneMiniPill {
         @Nullable
         private android.animation.ValueAnimator mLapAnim;
 
-        ProgressRing(int dp, int ink) {
+        public ProgressRing(int dp, int ink) {
             mDp = dp;
             mInk = ink;
             mColor = ink;
@@ -444,12 +444,12 @@ final class MeeTuneMiniPill {
             mPaint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
         }
 
-        void setColor(int accent) {
+        public void setColor(int accent) {
             mColor = accent == 0 ? mInk : accent;
             invalidateSelf();
         }
 
-        void setLevel(float level, boolean playing) {
+        public void setLevel(float level, boolean playing) {
             level = Math.max(0f, Math.min(1f, level));
             if (Math.abs(level - mLevel) < 0.0005f && playing == mPlaying) return;
             mLevel = level;
