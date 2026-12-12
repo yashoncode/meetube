@@ -1,8 +1,18 @@
 {
   "package": {
-    "downloadUrl": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.7/MeeTubeTV_1.1.7_universal.apk",
-    "downloadUrlList_armeabi-v7a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.7/MeeTubeTV_1.1.7_armeabi-v7a.apk"],
-    "downloadUrlList_arm64-v8a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.7/MeeTubeTV_1.1.7_arm64-v8a.apk"]
+    "downloadUrl": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.0.0/MeeTubeTV_2.0.0_universal.apk",
+    "downloadUrlList_armeabi-v7a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.0.0/MeeTubeTV_2.0.0_universal.apk"],
+    "downloadUrlList_arm64-v8a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.0.0/MeeTubeTV_2.0.0_universal.apk"]
+  },
+  "2.0.0": {
+    "versionCode": 20000,
+    "changelog": [
+      "MeeTube TV is rebuilt from the ground up: a new look with themes, fonts, backgrounds and a clock in your own style.",
+      "The MeeTube theme follows the video in focus: the page and the card take its colours.",
+      "Your account comes over from the old version by itself, no new code to enter.",
+      "Update from inside the app: Settings, About, Update.",
+      "An equalizer and spatial sound, picture in picture, and YouTube links from other apps open here."
+    ]
   },
   "1.1.7": {
     "versionCode": 10107,
