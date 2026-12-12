@@ -272,7 +272,7 @@ public final class StoragePage {
     }
 
     /** A label on the left and its value on the right; returns both. */
-    private static TextView[] line(LinearLayout root, CharSequence label, int topDp) {
+    static TextView[] line(LinearLayout root, CharSequence label, int topDp) {
         Context context = root.getContext();
         LinearLayout row = new LinearLayout(context);
         TextView left = new TextView(context);

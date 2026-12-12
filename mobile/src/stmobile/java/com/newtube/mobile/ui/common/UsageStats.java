@@ -3,12 +3,16 @@ package com.newtube.mobile.ui.common;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.BatteryManager;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.SystemClock;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
 import com.newtube.mobile.ui.meetune.MeeTune;
 import com.newtube.mobile.ui.meetune.MeeTuneActivity;
@@ -35,9 +39,16 @@ public final class UsageStats {
     private static final String MEETUNE = "m";
     private static final String LISTEN = "l";
     private static final String SONGS = "s";
+    /** Battery percent the phone lost while playing on battery (screen and all, not MeeTube alone). */
+    private static final String BATTERY = "b";
+    /** Playback ms on battery, the time BATTERY was lost over. */
+    private static final String UNPLUGGED = "u";
     private static final int KEEP_DAYS = 60;
 
     private static SharedPreferences sPrefs;
+    private static Context sApp;
+    /** Battery percent at the last playback checkpoint; -1 while charging or unknown. */
+    private static int sLevel = -1;
     // Started activities only, most recently started or resumed last (including PiP transitions).
     private static final List<Activity> sStarted = new ArrayList<>();
     private static final Session sScreen = new Session();
@@ -54,6 +65,7 @@ public final class UsageStats {
         }
 
         void checkpoint(long now) {
+            if (this == sPlayback) battery(kind != null, now - since);
             if (kind != null) add(kind, now - since);
             since = now;
         }
@@ -69,6 +81,7 @@ public final class UsageStats {
 
     public static void install(Application app) {
         sPrefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        sApp = app;
         prune();
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityStarted(@NonNull Activity activity) {
@@ -130,6 +143,27 @@ public final class UsageStats {
         sPlayback.checkpoint(now);
     }
 
+    /**
+     * MEETUBE(battery stats): books the percent lost since the last checkpoint when it was all played on
+     * battery. Android tells an app only the whole phone's level, so screen, radio and anything else
+     * running count too. ponytail: whole percents, so each stretch can be up to 1% off; the phone's
+     * charge counter (uAh) is finer but missing or wrong on many phones.
+     */
+    private static void battery(boolean played, long ms) {
+        if (sApp == null) return;
+        Intent status = ContextCompat.registerReceiver(sApp, null,
+                new IntentFilter(Intent.ACTION_BATTERY_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED);
+        if (status == null) return;
+        int scale = status.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+        int level = scale > 0 ? status.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) * 100 / scale : -1;
+        boolean unplugged = status.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) == 0;
+        if (played && unplugged && sLevel >= 0 && level >= 0) {
+            add(UNPLUGGED, ms);
+            add(BATTERY, sLevel - level);
+        }
+        sLevel = unplugged ? level : -1;
+    }
+
     // ponytail: a session is booked to the day it ends on; split at midnight if that ever matters.
     private static void add(String kind, long value) {
         if (sPrefs == null || value <= 0) return;
@@ -152,6 +186,21 @@ public final class UsageStats {
 
     public static long listenMs(int daysAgo) {
         return sPlayback.ms(LISTEN, daysAgo);
+    }
+
+    /** Battery percent lost while playing on battery, {@code daysAgo} days back. */
+    public static long batteryPercent(int daysAgo) {
+        return get(BATTERY, daysAgo);
+    }
+
+    /** Playback ms on battery, {@code daysAgo} days back: what {@link #batteryPercent} was lost over. */
+    public static long unpluggedMs(int daysAgo) {
+        return get(UNPLUGGED, daysAgo);
+    }
+
+    /** Books the running sessions so far, so a page reading the stats sees them. */
+    public static void flush() {
+        checkpoint();
     }
 
     public static long videos(int daysAgo) {
