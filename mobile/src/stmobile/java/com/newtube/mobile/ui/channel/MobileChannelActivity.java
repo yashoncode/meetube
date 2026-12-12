@@ -188,7 +188,9 @@ public class MobileChannelActivity extends MobileActivity
         findViewById(R.id.mobile_channel_sort).setOnClickListener(v -> {
             if (mPresenter != null && mActiveSectionId != -1) {
                 mSortTargetId = mActiveSectionId;
-                mPresenter.onSearchSettingsClicked(sortChannelId()); // the Latest / Popular / Oldest picker
+                Section active = mSections.get(mActiveSectionId);
+                // the Latest / Popular / Oldest picker, the Shorts tab's own on Shorts
+                mPresenter.onSearchSettingsClicked(sortChannelId(), active != null && active.shorts);
             }
         });
         setupChannelSearch();
@@ -587,7 +589,7 @@ public class MobileChannelActivity extends MobileActivity
         mTitleView.setVisibility(bar);
         findViewById(R.id.mobile_channel_posts).setVisibility(bar);
         Section active = mSections.get(mActiveSectionId);
-        findViewById(R.id.mobile_channel_sort).setVisibility(!open && active != null && !active.shorts ? View.VISIBLE : View.GONE);
+        findViewById(R.id.mobile_channel_sort).setVisibility(!open && active != null ? View.VISIBLE : View.GONE);
         mSearchField.setVisibility(open ? View.VISIBLE : View.GONE);
         findViewById(R.id.mobile_channel_search_close).setVisibility(open ? View.VISIBLE : View.GONE);
         mSearchBox.setClickable(!open);
@@ -1311,9 +1313,9 @@ public class MobileChannelActivity extends MobileActivity
         syncLoadMoreFooter();
         TextView sort = findViewById(R.id.mobile_channel_sort);
         sort.setText(active != null && active.sort != null ? active.sort : getString(R.string.mobile_channel_sort));
-        // The sort's Latest / Popular / Oldest pages are the Videos tab's: on the Shorts tab they
-        // were filtered down to Shorts, which left the tab empty.
-        sort.setVisibility(active != null && !active.shorts && !mSearchOpen ? View.VISIBLE : View.GONE);
+        // On the Shorts tab the sort asks for the Shorts tab's own Latest / Popular / Oldest
+        // (the Videos tab's, filtered down to Shorts, left it empty).
+        sort.setVisibility(active != null && !mSearchOpen ? View.VISIBLE : View.GONE);
         if (restore) {
             mPendingScroll = active != null ? active.scroll : null;
         }

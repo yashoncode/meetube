@@ -653,6 +653,8 @@
     <string name="mobile_settings_legacy_feeds_summary">Loads Subscriptions, channels and playlists the way YouTube\'s TV app does. Try it if they come back empty</string>
     <string name="mobile_settings_channel_tabs">YouTube channel tabs</string>
     <string name="mobile_settings_channel_tabs_summary">Channel pages show YouTube\'s tabs: Videos, Shorts, Live, Playlists. Off, they show the TV app\'s shelves</string>
+    <string name="mobile_settings_web_home">YouTube web Home</string>
+    <string name="mobile_settings_web_home_summary">Signed in, Home shows the suggestions and chips of YouTube\'s website. Off, it shows the TV app\'s suggestions</string>
 
     <!-- About -->
     <string name="mobile_settings_version">Version</string>

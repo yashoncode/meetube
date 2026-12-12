@@ -405,6 +405,22 @@ public final class PlayerPages {
         com.liskovsoft.youtubeapi.browse.v2.BrowseServiceGates.setYouTubeChannelTabs(on);
     }
 
+    private static final String KEY_WEB_HOME = "web_home";
+
+    /** MEETUBE(web-home): signed-in Home from YouTube's web feed (on, the default) or the TV app's shelves. */
+    @SuppressWarnings("deprecation")
+    public static boolean webHome(Context context) {
+        return android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .getBoolean(KEY_WEB_HOME, true);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void setWebHome(Context context, boolean on) {
+        android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .edit().putBoolean(KEY_WEB_HOME, on).apply();
+        com.liskovsoft.youtubeapi.browse.v2.BrowseServiceGates.setWebHome(on);
+    }
+
     private static final String KEY_BACKGROUND_PLAY = "background_play";
 
     /** MEETUBE(issue #469): leaving the app (or swiping it away) keeps the sound going. On by default. */
@@ -1174,6 +1190,9 @@ public final class PlayerPages {
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_channel_tabs),
                 context.getString(R.string.mobile_settings_channel_tabs_summary),
                 () -> youTubeChannelTabs(context), on -> setYouTubeChannelTabs(context, on)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_web_home),
+                context.getString(R.string.mobile_settings_web_home_summary),
+                () -> webHome(context), on -> setWebHome(context, on)).needsRestart());
 
         // MEETUBE(ask): the key Ask about this video sends to Gemini.
         rows.add(SettingsRow.action(0, context.getString(R.string.mobile_settings_gemini_key),

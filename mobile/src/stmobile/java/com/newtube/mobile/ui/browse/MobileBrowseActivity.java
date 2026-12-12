@@ -229,10 +229,18 @@ public class MobileBrowseActivity extends MobileActivity
     @Nullable private Video mSubsChannel;
     /**
      * MEETUBE(issue #79): Home's personal chips, the channels the account watches most (its watch
-     * history). YouTube's own Home chips are WEB-only, and WEB refuses the TV sign-in (400, as does
-     * every non-TV client), so they are built here. Empty = none yet, null = ask.
+     * history), after YouTube's own. Empty = none yet, null = ask.
      */
     @Nullable private List<Video> mHomeChips;
+    /**
+     * MEETUBE(web-home): YouTube's own Home chips, the web Home's (through the web sign-in), each
+     * opened like a personal chip: its feed, {@link #mYtChipFeeds}, replaces Home's. They replace
+     * the topic chips; without them (history off, no web session) the topics stay.
+     */
+    @Nullable private List<Video> mYtChips;
+    private java.util.Map<Video, MediaGroup> mYtChipFeeds = new java.util.IdentityHashMap<>();
+    @Nullable private io.reactivex.rxjava3.disposables.Disposable mYtChipsAction;
+    private static final long YT_CHIP_ID = 2_000_000;
     /** The personal chip whose channel feed is on Home now (the channel filter's feed). */
     @Nullable private Video mHomeChip;
     @Nullable private io.reactivex.rxjava3.disposables.Disposable mHomeChipsAction;
@@ -3846,6 +3854,9 @@ public class MobileBrowseActivity extends MobileActivity
             }
             long selected = mCurrentSectionId;
             for (int chip : HOME_CHIPS) {
+                if (chip != MediaGroup.TYPE_HOME && mYtChips != null && !mYtChips.isEmpty()) {
+                    continue; // MEETUBE(web-home): YouTube's own chips stand in for the topics
+                }
                 if (chip == MediaGroup.TYPE_MUSIC && com.newtube.mobile.PhoneOnlyPrefs.hidesMusic(this)) {
                     continue; // MEETUBE(issue #482)
                 }
@@ -3854,7 +3865,14 @@ public class MobileBrowseActivity extends MobileActivity
                     chips.add(new FeedStrip.Item(chip, chip == MediaGroup.TYPE_HOME
                             ? getString(R.string.mobile_feed_all) : section.getTitle(), null, null));
                 }
-                // MEETUBE(issue #79): right after All, the account's own channels, then the topics
+                for (int i = 0; chip == MediaGroup.TYPE_HOME && mYtChips != null && i < mYtChips.size(); i++) {
+                    Video yt = mYtChips.get(i);
+                    chips.add(new FeedStrip.Item(YT_CHIP_ID + i, yt.title, null, yt));
+                    if (yt == mHomeChip) {
+                        selected = YT_CHIP_ID + i;
+                    }
+                }
+                // MEETUBE(issue #79): after All (and YouTube's chips), the account's own channels, then the topics
                 for (int i = 0; chip == MediaGroup.TYPE_HOME && mHomeChips != null && i < mHomeChips.size(); i++) {
                     Video channel = mHomeChips.get(i);
                     chips.add(new FeedStrip.Item(HOME_CHIP_ID + i, channel.getAuthor(), null, channel));
@@ -4117,6 +4135,32 @@ public class MobileBrowseActivity extends MobileActivity
                     }
                 }),
                 error -> android.util.Log.w("MobileBrowse", "Home chips: " + error));
+        com.liskovsoft.sharedutils.rx.RxHelper.disposeActions(mYtChipsAction);
+        mYtChipsAction = com.liskovsoft.sharedutils.rx.RxHelper.execute(
+                com.liskovsoft.youtubeapi.service.YouTubeServiceManager.instance().getContentService().getHomeChipsObserve(),
+                groups -> runOnUiThread(() -> onYtChips(groups)),
+                error -> android.util.Log.w("MobileBrowse", "YouTube chips: " + error));
+    }
+
+    private void onYtChips(List<MediaGroup> groups) {
+        List<Video> chips = new ArrayList<>();
+        java.util.Map<Video, MediaGroup> feeds = new java.util.IdentityHashMap<>();
+        if (mHomeChip != null && mYtChipFeeds.containsKey(mHomeChip)) {
+            feeds.put(mHomeChip, mYtChipFeeds.get(mHomeChip)); // the chip on screen keeps its feed
+        }
+        for (MediaGroup group : groups) {
+            if (group != null && group.getTitle() != null) {
+                Video chip = new Video();
+                chip.title = group.getTitle();
+                chips.add(chip);
+                feeds.put(chip, group);
+            }
+        }
+        mYtChipFeeds = feeds;
+        mYtChips = chips;
+        if (mHomeChip == null && isHomeChip(mCurrentSectionId) && !mYouShowing) {
+            updateStrip();
+        }
     }
 
     private static boolean sameChannels(List<Video> a, @Nullable List<Video> b) {
@@ -4148,7 +4192,21 @@ public class MobileBrowseActivity extends MobileActivity
 
     /** MEETUBE(issue #79): Home narrowed to a personal chip: that channel's uploads replace Home's feed. */
     private void loadHomeChip(Video chip) {
-        loadSubsChannel(chip);
+        MediaGroup feed = mYtChipFeeds.get(chip);
+        if (feed != null) { // MEETUBE(web-home): one of YouTube's chips, its feed paged like a channel's
+            resetFilteredFeed(chip);
+            mSubsAction = com.liskovsoft.sharedutils.rx.RxHelper.execute(
+                    com.liskovsoft.youtubeapi.service.YouTubeServiceManager.instance().getContentService().continueGroupObserve(feed),
+                    group -> runOnUiThread(() -> onSubsChannelPage(chip, group)),
+                    error -> runOnUiThread(() -> {
+                        if (mSubsChannel == chip) {
+                            setSkeletonVisible(false);
+                            android.util.Log.w("MobileBrowse", "YouTube chip feed: " + error);
+                        }
+                    }));
+        } else {
+            loadSubsChannel(chip);
+        }
         mHomeChip = chip; // after: the filter's reset clears it
     }
 

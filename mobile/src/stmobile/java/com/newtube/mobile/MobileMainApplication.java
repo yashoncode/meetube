@@ -767,6 +767,8 @@ public class MobileMainApplication extends MainApplication {
         // Issue #470: channels open with YouTube's tabs when Settings > Feeds asks for them.
         com.liskovsoft.youtubeapi.browse.v2.BrowseServiceGates.setYouTubeChannelTabs(
                 com.newtube.mobile.ui.settings.PlayerPages.youTubeChannelTabs(this));
+        com.liskovsoft.youtubeapi.browse.v2.BrowseServiceGates.setWebHome(
+                com.newtube.mobile.ui.settings.PlayerPages.webHome(this));
 
         // SEARCH HISTORY (mobile-only): a typed query the suggest endpoint has nothing for used to
         // list the user's WHOLE search history as its suggestions; now only the past searches that

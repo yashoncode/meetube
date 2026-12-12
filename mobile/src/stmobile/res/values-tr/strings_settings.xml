@@ -492,6 +492,8 @@
     <string name="mobile_settings_legacy_feeds_summary">Abonelikleri, kanalları ve oynatma listelerini YouTube’un TV uygulamasındaki yöntemle yükler. Boş görünüyorlarsa bunu deneyin.</string>
     <string name="mobile_settings_channel_tabs">YouTube kanal sekmeleri</string>
     <string name="mobile_settings_channel_tabs_summary">Kanal sayfaları YouTube sekmelerini gösterir: Videolar, Shorts, Canlı, Oynatma listeleri. Kapalıyken TV uygulamasının rafları görünür</string>
+    <string name="mobile_settings_web_home">YouTube web Ana Sayfası</string>
+    <string name="mobile_settings_web_home_summary">Oturum açıkken Ana Sayfa YouTube web sitesinin önerilerini ve çiplerini gösterir. Kapalıyken TV uygulamasının önerileri görünür</string>
 
     <string name="mobile_settings_version">Sürüm</string>
     <string name="mobile_settings_update_notify_summary">Yeni bir sürüm çıktığında uygulama kapalı olsa bile bildirim gönderir</string>

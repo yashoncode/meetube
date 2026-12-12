@@ -549,6 +549,11 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
     /** MEETUBE(channel sort): {@code channelId} = the UC id (a link-opened channel only knows its @handle). */
     public void onSearchSettingsClicked(String channelId) {
+        onSearchSettingsClicked(channelId, false);
+    }
+
+    /** MEETUBE(shorts sort): {@code shorts} = the Shorts tab's own Latest / Popular / Oldest. */
+    public void onSearchSettingsClicked(String channelId, boolean shorts) {
         // MEETUBE(channel sort): it used to fail silently (no options, a network error, a tap
         // before the channel id was known), so a tap sometimes did nothing. Now a spinner shows,
         // a second tap while it loads is ignored, and a failure says so.
@@ -557,7 +562,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         }
         LoadingManager.showLoading(getContext(), true);
         boolean[] shown = {false};
-        mSortAction = getContentService().getChannelSortingOptionsObserve(channelId).subscribe(
+        mSortAction = getContentService().getChannelSortingOptionsObserve(channelId, shorts).subscribe(
                 items -> {
                     if (items == null || items.isEmpty() || getView() == null) {
                         return;

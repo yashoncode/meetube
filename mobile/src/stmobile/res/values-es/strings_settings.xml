@@ -335,6 +335,8 @@
     <string name="mobile_settings_legacy_feeds_summary">Carga Suscripciones, canales y listas como la app de YouTube para TV. Pruébalo si salen vacíos</string>
     <string name="mobile_settings_channel_tabs">Pestañas de canal de YouTube</string>
     <string name="mobile_settings_channel_tabs_summary">Los canales muestran las pestañas de YouTube: Videos, Shorts, En directo, Listas. Desactivado, muestran los estantes de la app de TV</string>
+    <string name="mobile_settings_web_home">Inicio web de YouTube</string>
+    <string name="mobile_settings_web_home_summary">Con sesión iniciada, Inicio muestra las sugerencias y chips de la web de YouTube. Desactivado, muestra las sugerencias de la app de TV</string>
 
     <!-- About -->
     <string name="mobile_settings_version">Versión</string>

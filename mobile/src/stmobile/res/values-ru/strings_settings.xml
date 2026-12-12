@@ -407,6 +407,8 @@
     <string name="mobile_settings_legacy_feeds_summary">Загружает подписки, каналы и плейлисты так же, как приложение YouTube для ТВ. Попробуйте, если они отображаются пустыми</string>
     <string name="mobile_settings_channel_tabs">Вкладки канала как в YouTube</string>
     <string name="mobile_settings_channel_tabs_summary">Страницы каналов показывают вкладки YouTube: Видео, Shorts, Трансляции, Плейлисты. Если выключено, показываются полки приложения для ТВ</string>
+    <string name="mobile_settings_web_home">Главная как на сайте YouTube</string>
+    <string name="mobile_settings_web_home_summary">При входе в аккаунт Главная показывает рекомендации и фильтры сайта YouTube. Если выключено, показываются рекомендации приложения для ТВ</string>
 
     <!-- About -->
     <string name="mobile_settings_version">Версия</string>

@@ -441,6 +441,8 @@
     <string name="mobile_settings_legacy_feeds_summary">Wczytuje Subskrypcje, kanały i playlisty jak aplikacja YouTube na TV. Spróbuj, jeśli są puste</string>
     <string name="mobile_settings_channel_tabs">Karty kanału jak w YouTube</string>
     <string name="mobile_settings_channel_tabs_summary">Strony kanałów pokazują karty YouTube: Filmy, Shorts, Na żywo, Playlisty. Wyłączone pokazują półki aplikacji na TV</string>
+    <string name="mobile_settings_web_home">Strona główna z YouTube w przeglądarce</string>
+    <string name="mobile_settings_web_home_summary">Po zalogowaniu strona główna pokazuje propozycje i filtry ze strony YouTube. Wyłączone pokazują propozycje aplikacji na TV</string>
     <string name="mobile_settings_version">Wersja</string>
     <string name="mobile_settings_update_notify_summary">Informuje o nowej wersji, nawet gdy aplikacja jest zamknięta</string>
     <string name="mobile_settings_customize_look">Wygląd</string>
