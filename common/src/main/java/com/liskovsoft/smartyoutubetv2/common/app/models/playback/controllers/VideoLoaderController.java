@@ -613,7 +613,7 @@ public class VideoLoaderController extends BasePlayerController {
             // The touch portrait layout hides the legacy overlay title because the normal
             // video title already appears below the player. Put errors in its dedicated,
             // persistent notice so a zero-duration denial cannot look like a frozen player.
-            player.showPlaybackNotice(formatInfo.getPlayabilityReason());
+            player.showPlaybackNotice(formatInfo.getPlayabilityReason(), true);
             player.showProgressBar(false);
             bgImageUrl = getVideo().getBackgroundUrl();
 

@@ -26,6 +26,14 @@ public interface PlaybackView extends PlayerManager {
     default void showPlaybackNotice(String message) {}
 
     /**
+     * The same notice for a denial the video itself earned (payment, age, removed): where the view
+     * can, a tap on it opens the video on YouTube, where that can be sorted out.
+     */
+    default void showPlaybackNotice(String message, boolean openOnYouTube) {
+        showPlaybackNotice(message);
+    }
+
+    /**
      * MEETUBE(up-next): the video ended and autoplay is about to open {@code next} (null while the
      * suggestions are still loading). Return true to hold the advance behind the view's own
      * countdown, which runs {@code playNext} when it is done (or the user taps Play now); false

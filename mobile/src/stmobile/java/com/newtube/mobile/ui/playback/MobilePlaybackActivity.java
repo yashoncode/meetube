@@ -10551,6 +10551,11 @@ public class MobilePlaybackActivity extends MobileActivity
 
     @Override
     public void showPlaybackNotice(String message) {
+        showPlaybackNotice(message, false);
+    }
+
+    @Override
+    public void showPlaybackNotice(String message, boolean openOnYouTube) {
         if (mNoticeView == null) {
             return;
         }
@@ -10558,12 +10563,36 @@ public class MobilePlaybackActivity extends MobileActivity
         boolean show = message != null && !message.isEmpty();
         mNoticeView.setText(show ? message : null);
         mNoticeView.setVisibility(show ? View.VISIBLE : View.GONE);
+        // A video's own denial (payment, age) is sorted out on YouTube; a lost connection is not,
+        // and its taps still reach the video area behind.
+        boolean tappable = show && openOnYouTube;
+        mNoticeView.setOnClickListener(tappable ? v -> openOnYouTube() : null);
+        mNoticeView.setClickable(tappable);
         syncPlayPauseWithSpinner(); // with a notice up, play is the retry: never hide it
         if (show) {
             // The video box is showing a frozen frame (or nothing) behind this - the play button is
             // the way out (it retries), so make sure the controls are up. They stay: the auto-hide
             // only runs during steady playback.
             showControls(true);
+        }
+    }
+
+    /** The notice pill's tap: this video on YouTube, never back into MeeTube (it handles those links too). */
+    private void openOnYouTube() {
+        Video video = getVideo();
+        if (video == null || video.videoId == null) {
+            return;
+        }
+        android.content.Intent view = new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                android.net.Uri.parse("https://www.youtube.com/watch?v=" + video.videoId));
+        android.content.Intent chooser = android.content.Intent.createChooser(view, null)
+                .putExtra(android.content.Intent.EXTRA_EXCLUDE_COMPONENTS, new android.content.ComponentName[] {
+                        new android.content.ComponentName(this,
+                                "com.liskovsoft.smartyoutubetv2.tv.ui.main.IntentRouterActivity")});
+        try {
+            startActivity(chooser);
+        } catch (android.content.ActivityNotFoundException ignored) {
+            // no app can open a link: the notice stays as it was
         }
     }
 
