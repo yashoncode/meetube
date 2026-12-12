@@ -726,6 +726,8 @@ public final class MeeTune {
     /** From the player's session sync: a song changing or pausing is saved at once, a playing one every 10 s. */
     public static void saveResume(Context context, Video video, long positionMs, long durationMs, boolean playing) {
         if (video == null || video.videoId == null || video.isLive) return;
+        if (video.videoId.equals(sForgotten) && !playing) return; // a dismissed song's last pause, on its way out
+        sForgotten = null;
         long now = android.os.SystemClock.elapsedRealtime();
         if (video.videoId.equals(sResumeSaved) && playing && now - sResumeAt < 10_000) return;
         sResumeSaved = video.videoId;
@@ -738,6 +740,17 @@ public final class MeeTune {
                     .put("pos", at).put("dur", Math.max(0, durationMs)).toString()).apply();
         } catch (org.json.JSONException ignored) {
         }
+    }
+
+    @Nullable
+    private static String sForgotten;
+
+    /** The mini player was dragged away (issue #533): the song isn't offered again until it plays again. */
+    static void forgetResume(Context context, @Nullable String videoId) {
+        sForgotten = videoId;
+        sResumeSaved = null;
+        prefs(context).edit().remove("resume").apply();
+        MeeTuneWidget.idle(context);
     }
 
     /** The saved song ({@code v, t, a, art, pos, dur}), or null. */

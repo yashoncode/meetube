@@ -731,18 +731,35 @@ final class MeeTuneMiniPill {
                 : gone >= 1f ? View.INVISIBLE : View.VISIBLE); // its taps stop once it has faded
     }
 
+    /** Dragged down (issue #533): the song stops and the pill goes, not to come back with it. */
+    private void dismiss() {
+        ExoPlayer player = mResuming ? null : MiniPlayerBridge.getPlayer();
+        MeeTune.forgetResume(mActivity, mVideoId);
+        if (player != null) {
+            player.setPlayWhenReady(false);
+            MiniPlayerBridge.close();
+        }
+        refresh();
+        mPill.setTranslationY(0f);
+        mPill.setAlpha(1f);
+    }
+
     /**
-     * The pill can't be swiped away; sideways it skips songs like a carousel. The row (cover, name,
-     * buttons) follows the finger inside the glass, which stays put: moving the glass re-blurred it
-     * every frame. Let go short of a quarter of the width and it springs home; past it (or flung)
-     * the row flies out that way, the song changes (left: next, right: the one before) and the new
-     * one's row springs in from the other side once its name is there. A tap stays a tap.
+     * Dragged down, the pill follows the finger and closes ({@link #dismiss}). Sideways it skips
+     * songs like a carousel: the row (cover, name, buttons) follows the finger inside the glass, which
+     * stays put (moving it re-blurred it every frame). Let go short of a quarter of the width and it
+     * springs home; past it (or flung) the row flies out that way, the song changes (left: next,
+     * right: the one before) and the new one's row springs in from the other side once its name is
+     * there. A tap stays a tap.
      */
     private final class SwipeSkip implements View.OnTouchListener {
         private final View mRow;
         private final androidx.dynamicanimation.animation.SpringAnimation mSpring;
         private float mDownX;
+        private float mDownY;
         private boolean mDragging;
+        /** This drag went down, not sideways: it closes the pill. */
+        private boolean mDown;
         @Nullable
         private android.view.VelocityTracker mVelocity;
         /** The side the next song's row comes in from (+1 right, -1 left), 0 when none is due. */
@@ -793,6 +810,7 @@ final class MeeTuneMiniPill {
             switch (event.getActionMasked()) {
                 case android.view.MotionEvent.ACTION_DOWN:
                     mDownX = event.getRawX();
+                    mDownY = event.getRawY();
                     mDragging = false;
                     if (mVelocity != null) mVelocity.recycle();
                     mVelocity = android.view.VelocityTracker.obtain();
@@ -801,18 +819,27 @@ final class MeeTuneMiniPill {
                 case android.view.MotionEvent.ACTION_MOVE: {
                     if (mVelocity != null) mVelocity.addMovement(event);
                     float dx = event.getRawX() - mDownX;
+                    float dy = event.getRawY() - mDownY;
                     if (!mDragging) {
-                        if (mIncoming != 0 || Math.abs(dx) < android.view.ViewConfiguration.get(mActivity).getScaledTouchSlop()) {
+                        int slop = android.view.ViewConfiguration.get(mActivity).getScaledTouchSlop();
+                        if (mIncoming != 0 || (Math.abs(dx) < slop && dy < slop)) {
                             return false;
                         }
                         mDragging = true;
+                        mDown = dy > Math.abs(dx);
                         mSpring.cancel();
-                        layer(true);
+                        layer(!mDown);
                         mPill.getParent().requestDisallowInterceptTouchEvent(true);
                         android.view.MotionEvent cancel = android.view.MotionEvent.obtain(event);
                         cancel.setAction(android.view.MotionEvent.ACTION_CANCEL);
                         v.onTouchEvent(cancel); // no click when the finger lets go
                         cancel.recycle();
+                    }
+                    if (mDown) {
+                        float y = Math.max(0f, dy);
+                        mPill.setTranslationY(y);
+                        mPill.setAlpha(Math.max(0f, 1f - y / (2f * Math.max(1, mPill.getHeight()))));
+                        return true;
                     }
                     float x = rubber(dx, mPill.getWidth());
                     mRow.setTranslationX(x);
@@ -825,12 +852,27 @@ final class MeeTuneMiniPill {
                     mDragging = false;
                     float dx = event.getRawX() - mDownX;
                     float speed = 0f;
+                    float downSpeed = 0f;
                     if (mVelocity != null) {
                         mVelocity.addMovement(event);
                         mVelocity.computeCurrentVelocity(1000);
                         speed = mVelocity.getXVelocity();
+                        downSpeed = mVelocity.getYVelocity();
                         mVelocity.recycle();
                         mVelocity = null;
+                    }
+                    if (mDown) { // past half its height, or flung: away it goes
+                        float dy = event.getRawY() - mDownY;
+                        if (event.getActionMasked() == android.view.MotionEvent.ACTION_UP
+                                && (dy > mPill.getHeight() / 2f || (dy > 0 && downSpeed > 800 * mDp))) {
+                            Haptics.click(mPill);
+                            mPill.animate().translationY(mPill.getHeight() * 1.5f).alpha(0f).setDuration(Motion.EXIT_MS)
+                                    .setInterpolator(Motion.EMPHASIZED_ACCELERATE)
+                                    .withEndAction(MeeTuneMiniPill.this::dismiss).start();
+                        } else {
+                            mPill.animate().translationY(0f).alpha(1f).setDuration(Motion.EXIT_MS).start();
+                        }
+                        return true;
                     }
                     boolean skip = event.getActionMasked() == android.view.MotionEvent.ACTION_UP
                             && (Math.abs(dx) > mPill.getWidth() / 4f
