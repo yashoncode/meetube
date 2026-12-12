@@ -412,7 +412,8 @@ public class MobilePlaybackActivity extends MobileActivity
     private CommentsPanelLayout mTranscriptPanel;
     private CommentsPanelLayout mChaptersPanel; // MEETUBE(issue #238)
     private CommentsPanelLayout mAskPanel; // MEETUBE(ask-panel)
-    private CommentsPanelLayout[] mSidePanels = new CommentsPanelLayout[0];
+    private CommentsPanelLayout[] mSidePanels = new CommentsPanelLayout[0]; // the inflated ones only
+    private float mSidePanelAlpha = 1f; // the morph's content alpha, for a panel inflated mid-morph
     private final Map<CommentsPanelLayout, Runnable> mSidePanelBindings = new LinkedHashMap<>();
     private androidx.activity.OnBackPressedCallback mSidePanelBackCallback;
     /** NEWTUBE(comments-panel): best effort, a little after the video starts, so the panel opens full. */
@@ -2920,7 +2921,16 @@ public class MobilePlaybackActivity extends MobileActivity
             mMorphStartPending = true;
             mContainer.post(() -> {
                 mMorphStartPending = false;
-                if (miniBounds != null) {
+                if (miniBounds != null && MiniSize.type(this) == MiniSize.PILL) {
+                    // MEETUBE(issue #543): from the pill's cover, its left square, not the whole pill
+                    int side = MiniSize.height(this);
+                    int left = miniBounds.left + Math.round(8 * getResources().getDisplayMetrics().density);
+                    int top = miniBounds.centerY() - side / 2;
+                    int[] at = new int[2];
+                    mContainer.getLocationOnScreen(at); // miniBounds are screen px, the morph's container px
+                    computeMorphTarget(miniBounds); // its fields; the cover's target replaces them
+                    morphOntoCover(new Rect(left - at[0], top - at[1], left - at[0] + side, top - at[1] + side));
+                } else if (miniBounds != null) {
                     computeMorphTarget(miniBounds);
                     fitMorphInto(miniBounds);
                 } else {
@@ -3724,6 +3734,7 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mCommentsPanel != null) {
             mCommentsPanel.setMorphAlpha(content);
         }
+        mSidePanelAlpha = content;
         for (CommentsPanelLayout panel : mSidePanels) {
             panel.setAlpha(content);
         }
@@ -9609,6 +9620,12 @@ public class MobilePlaybackActivity extends MobileActivity
     private float mMorphScaleY = 1f;
     private float mMorphTx;
     private float mMorphTy;
+    /**
+     * MEETUBE(issue #543): how much of each side of the video box (its own px) is cut off on
+     * landing: the pill's picture is a square cover, so a 16:9 box trims its sides as it shrinks.
+     */
+    private float mMorphCropX;
+    private float mMorphCropY;
     private float mMorphFraction;
     private ValueAnimator mMorphAnimator;
     private static final long MORPH_MAX_STEP_MS = 24;
@@ -9683,7 +9700,10 @@ public class MobilePlaybackActivity extends MobileActivity
     private final android.view.ViewOutlineProvider mMorphOutline = new android.view.ViewOutlineProvider() {
         @Override
         public void getOutline(View view, android.graphics.Outline outline) {
-            outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), mMorphCornerLocalPx);
+            float f = Math.min(1f, mMorphFraction);
+            int x = Math.round(mMorphCropX * f);
+            int y = Math.round(mMorphCropY * f);
+            outline.setRoundRect(x, y, view.getWidth() - x, view.getHeight() - y, mMorphCornerLocalPx);
         }
     };
 
@@ -9727,6 +9747,35 @@ public class MobilePlaybackActivity extends MobileActivity
         // top-left pivot its rendered origin is layoutOrigin + translation, independent of scale.
         mMorphTx = targetX - video.left;
         mMorphTy = targetY - video.top;
+        mMorphCropX = 0f;
+        mMorphCropY = 0f;
+        if (MiniSize.type(this) == MiniSize.PILL) {
+            int side = MiniSize.height(this);
+            int left = Math.round(mContainer.getWidth() - endMargin - cardW + 8 * density);
+            int top = Math.round(hostBottom(host) - bottomNav - margin - (MiniSize.cardHeight(this) + side) / 2f);
+            morphOntoCover(new Rect(left, top, left + side, top + side));
+        }
+    }
+
+    /**
+     * MEETUBE(issue #543): the pill shows the video as a square cover (MiniSize.styleFrame, ZOOM):
+     * the box lands filling {@code cover} with its overhang clipped off (applyMorph), so the
+     * shrinking video becomes the cover itself instead of a 16:9 strip hanging over the pill.
+     * ponytail: left-to-right only, an RTL pill has its cover on the right.
+     */
+    private void morphOntoCover(Rect cover) {
+        Rect video = new Rect(0, 0, mVideoArea.getWidth(), mVideoArea.getHeight());
+        mContainer.offsetDescendantRectToMyCoords(mVideoArea, video);
+        if (video.width() <= 0 || video.height() <= 0) {
+            return;
+        }
+        float scale = Math.max((float) cover.width() / video.width(), (float) cover.height() / video.height());
+        mMorphScaleX = scale;
+        mMorphScaleY = scale;
+        mMorphTx = cover.centerX() - video.width() * scale / 2f - video.left;
+        mMorphTy = cover.centerY() - video.height() * scale / 2f - video.top;
+        mMorphCropX = (video.width() - cover.width() / scale) / 2f;
+        mMorphCropY = (video.height() - cover.height() / scale) / 2f;
     }
 
     /**
@@ -9749,6 +9798,8 @@ public class MobilePlaybackActivity extends MobileActivity
 
     /** Map the watch-page video box onto an arbitrary tapped thumbnail in screen coordinates. */
     private void computeMorphTarget(Rect sourceBounds) {
+        mMorphCropX = 0f;
+        mMorphCropY = 0f;
         Rect video = new Rect(0, 0, mVideoArea.getWidth(), mVideoArea.getHeight());
         mContainer.offsetDescendantRectToMyCoords(mVideoArea, video);
 
@@ -9869,6 +9920,7 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mCommentsPanel != null) {
             mCommentsPanel.setMorphAlpha(contentAlpha);
         }
+        mSidePanelAlpha = contentAlpha;
         for (CommentsPanelLayout panel : mSidePanels) {
             panel.setAlpha(contentAlpha);
         }
@@ -9943,7 +9995,8 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         // MEETUBE(issue #528): never rounder than a Default card set flatter (square lands square).
         float cornerDp = MiniSize.type(this) == MiniSize.DEFAULT
-                ? Math.min(MORPH_CORNER_DP, MiniSize.cornerDp(this)) : MORPH_CORNER_DP;
+                ? Math.min(MORPH_CORNER_DP, MiniSize.cornerDp(this))
+                : MiniSize.type(this) == MiniSize.PILL ? 8f : MORPH_CORNER_DP; // the cover's (COVER_SQUARE)
         mMorphCornerLocalPx = scale > 0f ? cornerDp * density * f / scale : 0f;
         if (mVideoArea.getOutlineProvider() != mMorphOutline) {
             mVideoAreaOutline = mVideoArea.getOutlineProvider();
@@ -10013,6 +10066,7 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mCommentsPanel != null) {
             mCommentsPanel.setMorphAlpha(1f);
         }
+        mSidePanelAlpha = 1f;
         for (CommentsPanelLayout panel : mSidePanels) {
             panel.setAlpha(1f);
         }
@@ -11850,7 +11904,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // MEETUBE(issue #238): upright in the panel under the video, as the transcript: the video
         // keeps its taps (the controls hide as usual) and the seek dot draws over the panel's edge.
         if (canShowSidePanel()) {
-            if (!prepareSidePanel(mChaptersPanel)) {
+            if (!prepareSidePanel(chaptersPanel())) {
                 return;
             }
             mSidePanelBindings.put(mChaptersPanel, ChaptersSheet.bindPanel(mChaptersPanel, mChapterVideos,
@@ -13572,7 +13626,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         // MEETUBE(description-panel): portrait lives under the video, so its seek dot draws over the edge.
         if (canShowSidePanel()) {
-            if (!prepareSidePanel(mDescriptionPanel)) {
+            if (!prepareSidePanel(descriptionPanel())) {
                 return;
             }
             DescriptionSheet.bindPanel(mDescriptionPanel, mWatchTitle.getText(), likes, mDescriptionViews,
@@ -13593,12 +13647,6 @@ public class MobilePlaybackActivity extends MobileActivity
 
     // MEETUBE(lyrics-panel): one Back handler for the open panel, ahead of the player's.
     private void setupSidePanels() {
-        mDescriptionPanel = findViewById(R.id.mobile_description_panel);
-        mLyricsPanel = findViewById(R.id.mobile_lyrics_panel);
-        mTranscriptPanel = findViewById(R.id.mobile_transcript_panel);
-        mChaptersPanel = findViewById(R.id.mobile_chapters_panel);
-        mAskPanel = findViewById(R.id.mobile_ask_panel);
-        mSidePanels = new CommentsPanelLayout[]{mDescriptionPanel, mLyricsPanel, mTranscriptPanel, mChaptersPanel, mAskPanel};
         mSidePanelBackCallback = new androidx.activity.OnBackPressedCallback(false) {
             @Nullable private androidx.activity.BackEventCompat mLastBackEvent;
             @Nullable private CommentsPanelLayout mBackPanel;
@@ -13643,41 +13691,90 @@ public class MobilePlaybackActivity extends MobileActivity
             }
         };
         getOnBackPressedDispatcher().addCallback(this, mSidePanelBackCallback);
-        int[] titles = {R.string.mobile_watch_description, R.string.mobile_lyrics, R.string.mobile_transcript,
-                R.string.chapters, R.string.mobile_ask_title};
-        for (int i = 0; i < mSidePanels.length; i++) {
-            CommentsPanelLayout panel = mSidePanels[i];
-            panel.setCallback(new CommentsPanelLayout.Callback() {
-                @Override
-                public void onPanelOpened() {
-                    updateSidePanelsShown();
-                }
+    }
 
-                @Override
-                public void onPanelClosing(long durationMs) {
-                    if (panel == mAskPanel) hideFabForAsk(false);
-                    mSidePanelBackCallback.setEnabled(false);
-                    releaseSidePanelBinding(panel);
-                }
+    private CommentsPanelLayout descriptionPanel() {
+        if (mDescriptionPanel == null) {
+            mDescriptionPanel = sidePanel(R.id.mobile_description_panel_stub, R.string.mobile_watch_description);
+        }
+        return mDescriptionPanel;
+    }
 
-                @Override
-                public void onPanelClosed() {
-                    releaseSidePanelBinding(panel);
-                    updateSidePanelsShown();
-                    if (panel == mDescriptionPanel && mFullAfterDescription) { // MEETUBE(issue #217)
-                        mFullAfterDescription = false;
+    private CommentsPanelLayout lyricsPanel() {
+        if (mLyricsPanel == null) {
+            mLyricsPanel = sidePanel(R.id.mobile_lyrics_panel_stub, R.string.mobile_lyrics);
+        }
+        return mLyricsPanel;
+    }
+
+    private CommentsPanelLayout transcriptPanel() {
+        if (mTranscriptPanel == null) {
+            mTranscriptPanel = sidePanel(R.id.mobile_transcript_panel_stub, R.string.mobile_transcript);
+        }
+        return mTranscriptPanel;
+    }
+
+    private CommentsPanelLayout chaptersPanel() {
+        if (mChaptersPanel == null) {
+            mChaptersPanel = sidePanel(R.id.mobile_chapters_panel_stub, R.string.chapters);
+        }
+        return mChaptersPanel;
+    }
+
+    private CommentsPanelLayout askPanel() {
+        if (mAskPanel == null) {
+            mAskPanel = sidePanel(R.id.mobile_ask_panel_stub, R.string.mobile_ask_title);
+        }
+        return mAskPanel;
+    }
+
+    /**
+     * A side panel's first open inflates it: built with the page, the five hidden sheets cost every
+     * video open their inflation. Until then its field is null, which every close path takes.
+     */
+    private CommentsPanelLayout sidePanel(int stubId, int titleRes) {
+        CommentsPanelLayout panel = (CommentsPanelLayout) ((android.view.ViewStub) findViewById(stubId)).inflate();
+        // The side layout moves these with the comments panel (a tablet's Up next column); Ask stays.
+        View comments = findViewById(R.id.mobile_comments_panel);
+        if (stubId != R.id.mobile_ask_panel_stub && comments != null && comments.getParent() != panel.getParent()) {
+            ((ViewGroup) panel.getParent()).removeView(panel);
+            ((ViewGroup) comments.getParent()).addView(panel);
+        }
+        panel.setAlpha(mSidePanelAlpha);
+        CommentsPanelLayout[] panels = java.util.Arrays.copyOf(mSidePanels, mSidePanels.length + 1);
+        panels[mSidePanels.length] = panel;
+        mSidePanels = panels;
+        panel.setCallback(new CommentsPanelLayout.Callback() {
+            @Override
+            public void onPanelOpened() {
+                updateSidePanelsShown();
+            }
+
+            @Override
+            public void onPanelClosing(long durationMs) {
+                if (panel == mAskPanel) hideFabForAsk(false);
+                mSidePanelBackCallback.setEnabled(false);
+                releaseSidePanelBinding(panel);
+            }
+
+            @Override
+            public void onPanelClosed() {
+                releaseSidePanelBinding(panel);
+                updateSidePanelsShown();
+                if (panel == mDescriptionPanel && mFullAfterDescription) { // MEETUBE(issue #217)
+                    mFullAfterDescription = false;
+                    setPortraitFull(true);
+                }
+                if (panel == mChaptersPanel && mFullAfterChapters) { // MEETUBE(issue #219)
+                    mFullAfterChapters = false;
+                    if (!isFinishing() && mMorphFraction == 0f) {
                         setPortraitFull(true);
                     }
-                    if (panel == mChaptersPanel && mFullAfterChapters) { // MEETUBE(issue #219)
-                        mFullAfterChapters = false;
-                        if (!isFinishing() && mMorphFraction == 0f) {
-                            setPortraitFull(true);
-                        }
-                    }
                 }
-            });
-            ViewCompat.setAccessibilityPaneTitle(panel.getSheet(), getString(titles[i]));
-        }
+            }
+        });
+        ViewCompat.setAccessibilityPaneTitle(panel.getSheet(), getString(titleRes));
+        return panel;
     }
 
     private boolean canShowSidePanel() {
@@ -13820,7 +13917,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         // MEETUBE(transcript-panel): portrait shares the description panel's place and motion.
         if (canShowSidePanel()) {
-            if (!prepareSidePanel(mTranscriptPanel)) {
+            if (!prepareSidePanel(transcriptPanel())) {
                 return mTranscriptPanel.isOpen();
             }
             mSidePanelBindings.put(mTranscriptPanel, TranscriptSheet.bindPanel(mTranscriptPanel, track,
@@ -13842,7 +13939,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         // MEETUBE(ask-panel): portrait, under the video like the comments: same drag, minimize and Back.
         if (canShowSidePanel() && !(mShorts != null && mShorts.isActive())) {
-            if (prepareSidePanel(mAskPanel)) {
+            if (prepareSidePanel(askPanel())) {
                 mSidePanelBindings.put(mAskPanel, AskSheet.bindPanel(this, mAskPanel, video.videoId,
                         mWatchTitle.getText(), mWatchDescription.getText(), transcriptTrack(), transcriptPlayback()));
                 mAskPanel.open();
@@ -14300,7 +14397,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         // MEETUBE(lyrics-panel): portrait shares the description panel's place and motion.
         if (canShowSidePanel()) {
-            if (!prepareSidePanel(mLyricsPanel)) {
+            if (!prepareSidePanel(lyricsPanel())) {
                 return;
             }
             mSidePanelBindings.put(mLyricsPanel, LyricsSheet.bindPanel(this, mLyricsPanel,

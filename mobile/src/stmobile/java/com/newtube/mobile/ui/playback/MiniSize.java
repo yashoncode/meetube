@@ -240,6 +240,7 @@ public final class MiniSize {
             close.setPadding(pad, pad, pad, pad);
             close.setScaleX(1f); // the folded pill's is 0 (pillEnd)
             close.setScaleY(1f);
+            close.setClickable(true); // and its taps, which pillEnd took off
         }
         if (audio != null) {
             FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) audio.getLayoutParams();
@@ -321,24 +322,27 @@ public final class MiniSize {
     }
 
     /**
-     * MEETUBE(issue #543): the pill's right end: pause, and Close beside it while the bar is open.
-     * Folded between the bubbles Close goes, as MeeTune's heart does (a swipe still closes).
+     * MEETUBE(issue #543): the pill's right end: pause alone. {@code close}: the bar is open, not
+     * folded between the bubbles (the card's tag).
      */
     public static void pillEnd(View card, boolean close) {
         float dp = dp(card.getContext());
         card.setTag(!close);
         View x = card.findViewById(R.id.mobile_mini_close);
-        x.setScaleX(close ? 1f : 0f); // scale, as the audio button: the fades set alpha and visibility
-        x.setScaleY(close ? 1f : 0f);
+        // No Close on the pill, open or folded: a swipe left, right or down closes it, as MeeTune's.
+        x.setScaleX(0f); // scale, as the audio button: the fades set alpha and visibility
+        x.setScaleY(0f);
+        // pause sits on the X's spot, and a view scaled to 0 still takes taps there: pause closed the video
+        x.setClickable(false);
         View pause = card.findViewById(R.id.mobile_mini_play_pause);
         FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) pause.getLayoutParams();
         params.setMargins(0, 0, 0, 0);
-        setEndMargin(params, Math.round((close ? 46 : 6) * dp));
+        setEndMargin(params, Math.round(6 * dp));
         pause.setLayoutParams(params);
         View text = card.findViewById(R.id.mobile_mini_text);
         params = (FrameLayout.LayoutParams) text.getLayoutParams();
         params.setMarginStart(Math.round(58 * dp));
-        params.setMarginEnd(Math.round((close ? 94 : 54) * dp));
+        params.setMarginEnd(Math.round(54 * dp));
         text.setLayoutParams(params);
     }
 

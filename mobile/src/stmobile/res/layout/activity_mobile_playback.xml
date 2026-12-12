@@ -1271,11 +1271,38 @@
         </com.newtube.mobile.ui.common.GlassView>
 
         <include layout="@layout/mobile_comments_panel" />
-        <include layout="@layout/mobile_description_panel" />
-        <include layout="@layout/mobile_lyrics_panel" />
-        <include layout="@layout/mobile_transcript_panel" />
-        <include layout="@layout/mobile_chapters_panel" />
-        <include layout="@layout/mobile_ask_panel" />
+        <!-- Inflated on first open (MobilePlaybackActivity.sidePanel): built eagerly, these hidden
+             sheets cost every video open their inflation. -->
+        <ViewStub
+            android:id="@+id/mobile_description_panel_stub"
+            android:inflatedId="@+id/mobile_description_panel"
+            android:layout="@layout/mobile_description_panel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+        <ViewStub
+            android:id="@+id/mobile_lyrics_panel_stub"
+            android:inflatedId="@+id/mobile_lyrics_panel"
+            android:layout="@layout/mobile_lyrics_panel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+        <ViewStub
+            android:id="@+id/mobile_transcript_panel_stub"
+            android:inflatedId="@+id/mobile_transcript_panel"
+            android:layout="@layout/mobile_transcript_panel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+        <ViewStub
+            android:id="@+id/mobile_chapters_panel_stub"
+            android:inflatedId="@+id/mobile_chapters_panel"
+            android:layout="@layout/mobile_chapters_panel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+        <ViewStub
+            android:id="@+id/mobile_ask_panel_stub"
+            android:inflatedId="@+id/mobile_ask_panel"
+            android:layout="@layout/mobile_ask_panel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
 
         </FrameLayout>
 

@@ -359,7 +359,7 @@ def registerEmbeddedArtProfile(variant) {
     def cap = variant.name.capitalize()
     def override = project.findProperty('profgenPath')
     def profgenPath = override != null ? providers.provider { override.toString() }
-            : androidComponents.sdkComponents.sdkDirectory.map { it.file('cmdline-tools/latest/bin/profgen').asFile.absolutePath }
+            : androidComponents.sdkComponents.sdkDirectory.map { it.file('cmdline-tools/latest/bin/profgen' + (org.gradle.internal.os.OperatingSystem.current().isWindows() ? '.bat' : '')).asFile.absolutePath }
     def task = tasks.register("generate${cap}EmbeddedArtProfile", EmbeddedArtProfileTask) {
         dependsOn("mergeDex${cap}", "merge${cap}ArtProfile")
         dexFiles.from(layout.buildDirectory.dir("intermediates/dex/${variant.name}/mergeDex${cap}").map {
