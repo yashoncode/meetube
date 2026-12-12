@@ -1568,19 +1568,19 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
 
     private void showAvatar() {
         com.newtube.mobile.ui.signin.WebSignInSheet.loadAvatar(this, findViewById(R.id.meetune_account_avatar),
-                MeeTune.signedIn(this) ? com.newtube.mobile.ui.signin.WebSignInState.accountPhoto(this) : null);
+                MeeTune.signedIn(this) ? MeeTune.photo(this) : null);
     }
 
     /**
      * The avatar's popup: MeeTube's accounts, the same list as its Accounts sheet (a tap switches
-     * MeeTube and MeeTune together, OneAccount), Add account (or Sign in), then Settings.
+     * MeeTune alone: MeeTube keeps its own account), Add account (or Sign in), then Settings.
      */
     private void showAccountMenu() {
         android.widget.LinearLayout content = new android.widget.LinearLayout(this);
         android.widget.PopupWindow popup = glassPopup(content, 280);
         int pad = MeeTuneAdapter.dp(this, 6);
         // A tap on the ticked account takes the tick off: MeeTune then runs without an account.
-        int selected = MeeTune.signedIn(this) ? com.newtube.mobile.ui.signin.WebSignInState.selectedSlot(this) : -1;
+        int selected = MeeTune.signedIn(this) ? MeeTune.slot(this) : -1;
         for (com.liskovsoft.mediaserviceinterfaces.oauth.Account account : com.newtube.mobile.ui.signin.OneAccount.accounts()) {
             com.newtube.mobile.ui.signin.WebSignInState.Account web =
                     com.newtube.mobile.ui.signin.OneAccount.webFor(this, account);
@@ -1592,7 +1592,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             again.setTextColor(com.google.android.material.color.MaterialColors.getColor(
                     again, androidx.appcompat.R.attr.colorPrimary));
             again.setVisibility(web == null ? View.VISIBLE : View.GONE);
-            boolean ticked = account.isSelected() && web != null && web.slot == selected;
+            boolean ticked = web != null && web.slot == selected;
             row.findViewById(R.id.mobile_account_row_check).setVisibility(ticked ? View.VISIBLE : View.INVISIBLE);
             com.newtube.mobile.ui.signin.WebSignInSheet.loadAvatar(this,
                     row.findViewById(R.id.mobile_account_row_avatar), account.getAvatarImageUrl());
@@ -1604,9 +1604,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
                 }
                 MeeTune.setNoAccount(this, ticked);
                 if (!ticked) {
-                    com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter
-                            .instance(this).selectAccount(account);
-                    com.newtube.mobile.ui.signin.OneAccount.follow(this, account);
+                    MeeTune.setSlot(this, web.slot); // MeeTube's account stays as it is
                 }
                 showAvatar();
                 for (Page page : mTabs) page.rows = null; // the music is the new account's
@@ -1619,6 +1617,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
                 getString(signedIn ? R.string.meetune_add_account : R.string.meetune_sign_in), () -> {
                     popup.dismiss();
                     MeeTune.setNoAccount(this, false); // the account added speaks; onResume reloads
+                    MeeTune.setSlot(this, -1); // sign-in selects it in MeeTube: follow that
                     com.liskovsoft.smartyoutubetv2.common.app.presenters.YTSignInPresenter.instance(this).start();
                 });
         View line = new View(this);

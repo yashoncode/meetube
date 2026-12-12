@@ -703,7 +703,7 @@ final class MusicApi {
         }
         if (auth != null) {
             request.header("Cookie", cookies).header("Authorization", auth)
-                    .header("X-Goog-AuthUser", String.valueOf(WebSession.getAuthUser()));
+                    .header("X-Goog-AuthUser", String.valueOf(MeeTune.slot(context))); // MeeTune's own account
         }
         return execute(request.build(), auth != null ? store : null, auth != null ? sapisid(cookies) : null);
     }

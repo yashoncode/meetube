@@ -299,7 +299,37 @@ public final class MeeTune {
     /** The account Home is for: the web sign-in's slot, or "" signed out (or without an account). */
     static String account(Context context) {
         return signedIn(context)
-                ? String.valueOf(com.newtube.mobile.ui.signin.WebSignInState.selectedSlot(context)) : "";
+                ? String.valueOf(slot(context)) : "";
+    }
+
+    /**
+     * The web account MeeTune speaks as (its X-Goog-AuthUser): the one picked in MeeTune's own
+     * account menu, so switching MeeTube's account leaves it alone; MeeTube's until one is picked
+     * (or when the picked one is gone).
+     */
+    static int slot(Context context) {
+        int own = prefs(context).getInt("slot", -1);
+        for (com.newtube.mobile.ui.signin.WebSignInState.Account web
+                : com.newtube.mobile.ui.signin.WebSignInState.accounts(context)) {
+            if (web.slot == own) return own;
+        }
+        return com.newtube.mobile.ui.signin.WebSignInState.selectedSlot(context);
+    }
+
+    /** {@code slot}: MeeTune's own account from now on; -1 follows MeeTube's again. */
+    static void setSlot(Context context, int slot) {
+        prefs(context).edit().putInt("slot", slot).apply();
+    }
+
+    /** MeeTune's account's avatar URL, or null. */
+    @Nullable
+    static String photo(Context context) {
+        int slot = slot(context);
+        for (com.newtube.mobile.ui.signin.WebSignInState.Account web
+                : com.newtube.mobile.ui.signin.WebSignInState.accounts(context)) {
+            if (web.slot == slot) return web.photo;
+        }
+        return null;
     }
 
     /** MeeTune speaks as the selected account, unless its tick was tapped off: then as no one. */
