@@ -863,4 +863,8 @@
     <string name="mobile_offline_mode">Offline</string>
     <string name="mobile_history_search_hint">Szukaj w historii</string>
     <string name="mobile_history_search_empty">Nic w historii nie pasuje do „%1$s”</string>
+    <string name="mobile_settings_shorts_side_place">Przyciski boczne</string>
+    <string name="mobile_settings_shorts_side_right">Prawa</string>
+    <string name="mobile_settings_shorts_side_left">Lewa (dla leworęcznych)</string>
+    <string name="mobile_settings_shorts_side_gap">Odstęp między przyciskami</string>
 </resources>

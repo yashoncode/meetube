@@ -697,4 +697,8 @@
     <string name="mobile_settings_home_effect_home_only">Só no Início</string>
     <string name="mobile_settings_home_effect_home_only_summary">Mostrar só no Início do MeeTube e do MeeTune, não em outras páginas</string>
     <string name="mobile_effects_hint">Experimente os efeitos de fundo</string>
+    <string name="mobile_settings_shorts_side_place">Botões laterais</string>
+    <string name="mobile_settings_shorts_side_right">Direita</string>
+    <string name="mobile_settings_shorts_side_left">Esquerda (canhotos)</string>
+    <string name="mobile_settings_shorts_side_gap">Espaço entre os botões</string>
 </resources>

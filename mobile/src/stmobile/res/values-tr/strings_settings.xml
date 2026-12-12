@@ -788,4 +788,8 @@
     <string name="mobile_settings_home_effect_home_only">Yalnızca Ana Sayfada</string>
     <string name="mobile_settings_home_effect_home_only_summary">Yalnızca MeeTube ve MeeTune Ana Sayfasında göster, diğer sayfalarda değil</string>
     <string name="mobile_effects_hint">Arka plan efektlerini deneyin</string>
+    <string name="mobile_settings_shorts_side_place">Yan düğmeler</string>
+    <string name="mobile_settings_shorts_side_right">Sağ</string>
+    <string name="mobile_settings_shorts_side_left">Sol (solaklar için)</string>
+    <string name="mobile_settings_shorts_side_gap">Düğmeler arası boşluk</string>
 </resources>

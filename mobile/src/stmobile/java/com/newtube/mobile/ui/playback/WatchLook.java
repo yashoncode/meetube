@@ -56,6 +56,26 @@ public final class WatchLook {
     public static final String[] SHORTS_SIDE = {"mobile_shorts_like", "mobile_shorts_dislike", "mobile_shorts_comments",
             "mobile_shorts_share", "mobile_shorts_save", "mobile_shorts_more"};
     public static final String[] SHORTS_TOP = {"mobile_shorts_download", "mobile_shorts_mute", "mobile_shorts_search"};
+    // The column's side (left for left-handed use) and the extra space between its buttons, in dp.
+    private static final String KEY_SHORTS_LEFT = "shorts_side_left";
+    private static final String KEY_SHORTS_GAP = "shorts_side_gap";
+    public static final int SHORTS_GAP_MAX = 24;
+
+    public static boolean shortsLeft(Context context) {
+        return prefs(context).getBoolean(KEY_SHORTS_LEFT, false);
+    }
+
+    public static void setShortsLeft(Context context, boolean left) {
+        prefs(context).edit().putBoolean(KEY_SHORTS_LEFT, left).apply();
+    }
+
+    public static int shortsGap(Context context) {
+        return Math.max(0, Math.min(SHORTS_GAP_MAX, prefs(context).getInt(KEY_SHORTS_GAP, 0)));
+    }
+
+    public static void setShortsGap(Context context, int dp) {
+        prefs(context).edit().putInt(KEY_SHORTS_GAP, dp).apply();
+    }
 
     /** The saved order of {@code buttons}; unknown names drop out, a button added later goes last. */
     public static java.util.List<String> order(Context context, String key, String[] buttons) {

@@ -970,4 +970,8 @@
     <string name="mobile_offline_mode">Offline</string>
     <string name="mobile_history_search_hint">Search history</string>
     <string name="mobile_history_search_empty">Nothing in your history matches “%1$s”</string>
+    <string name="mobile_settings_shorts_side_place">Side buttons</string>
+    <string name="mobile_settings_shorts_side_right">Right</string>
+    <string name="mobile_settings_shorts_side_left">Left (left-handed)</string>
+    <string name="mobile_settings_shorts_side_gap">Space between buttons</string>
 </resources>

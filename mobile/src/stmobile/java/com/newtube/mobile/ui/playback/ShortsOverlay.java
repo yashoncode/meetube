@@ -1,5 +1,7 @@
 package com.newtube.mobile.ui.playback;
 
+import android.animation.AnimatorSet;
+import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.Configuration;
@@ -8,8 +10,10 @@ import android.graphics.drawable.Drawable;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.view.Gravity;
 import android.view.TextureView;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
@@ -130,6 +134,15 @@ final class ShortsOverlay {
     private final TextView mSubscribe;
     private final TextView mSeekTime;
     private final ImageView mLikeIcon;
+    private final ImageView mDislikeIcon;
+    private boolean mLiked;
+    private boolean mDisliked;
+    /** When Like / Dislike was last tapped (Like: or the short double tapped): only a tap animates its icon. */
+    private long mLikeTapAt;
+    private long mDislikeTapAt;
+    @Nullable private AnimatorSet mCrack;
+    /** Settings > Player buttons > Shorts: the side column on the left, for left-handed use. */
+    private boolean mActionsLeft;
     private final ImageView mAvatar;
     private final ImageView mFlash;
     private final ImageView mHeart;
@@ -192,6 +205,7 @@ final class ShortsOverlay {
         mSubscribe = root.findViewById(R.id.mobile_shorts_subscribe);
         mSeekTime = root.findViewById(R.id.mobile_shorts_seek_time);
         mLikeIcon = root.findViewById(R.id.mobile_shorts_like);
+        mDislikeIcon = root.findViewById(R.id.mobile_shorts_dislike);
         mAvatar = root.findViewById(R.id.mobile_shorts_avatar);
         mFlash = root.findViewById(R.id.mobile_shorts_flash);
         mHeart = root.findViewById(R.id.mobile_shorts_heart);
@@ -205,8 +219,8 @@ final class ShortsOverlay {
         mProgress = root.findViewById(R.id.mobile_shorts_progress);
         ShortsSeen.load(root.getContext());
 
-        forward(R.id.mobile_shorts_like, watch.like);
-        forward(R.id.mobile_shorts_dislike, watch.dislike);
+        forward(R.id.mobile_shorts_like, watch.like, () -> mLikeTapAt = android.os.SystemClock.uptimeMillis());
+        forward(R.id.mobile_shorts_dislike, watch.dislike, () -> mDislikeTapAt = android.os.SystemClock.uptimeMillis());
         forward(R.id.mobile_shorts_share, watch.share);
         forward(R.id.mobile_shorts_save, watch.save);
         forward(R.id.mobile_shorts_download, watch.download);
@@ -467,6 +481,77 @@ final class ShortsOverlay {
 
     void setLiked(boolean liked) {
         mLikeIcon.setImageResource(liked ? R.drawable.ic_meetune_heart_filled : R.drawable.ic_meetune_heart);
+        mLikeIcon.setSelected(liked);
+        if (liked != mLiked && justTapped(mLikeTapAt)) {
+            mLikeTapAt = 0;
+            if (liked) {
+                popLike();
+            } else {
+                settle(mLikeIcon);
+            }
+        }
+        mLiked = liked;
+    }
+
+    /** The broken heart fills while the short is disliked, as the heart does while it is liked. */
+    void setDisliked(boolean disliked) {
+        mDislikeIcon.setImageResource(disliked ? R.drawable.ic_meetune_heart_broken_filled
+                : R.drawable.ic_meetune_heart_broken);
+        mDislikeIcon.setSelected(disliked);
+        if (disliked != mDisliked && justTapped(mDislikeTapAt)) {
+            mDislikeTapAt = 0;
+            if (disliked) {
+                crackDislike();
+            } else {
+                settle(mDislikeIcon);
+            }
+        }
+        mDisliked = disliked;
+    }
+
+    /** A state that changes within 2 s of its tap is that tap's (a refused like, signed out, never comes). */
+    private static boolean justTapped(long tapAt) {
+        return tapAt != 0 && android.os.SystemClock.uptimeMillis() - tapAt < 2000;
+    }
+
+    /** Like: the heart springs in from small, past full size and back, as it fills. */
+    private void popLike() {
+        mLikeIcon.animate().cancel();
+        mLikeIcon.setScaleX(0.55f);
+        mLikeIcon.setScaleY(0.55f);
+        mLikeIcon.setRotation(-14f);
+        mLikeIcon.animate().scaleX(1f).scaleY(1f).rotation(0f).setStartDelay(0).setDuration(420)
+                .setInterpolator(new OvershootInterpolator(3f)).start();
+    }
+
+    /** Dislike: the broken heart dips and shudders, as if it cracked. */
+    private void crackDislike() {
+        View icon = mDislikeIcon;
+        icon.animate().cancel();
+        if (mCrack != null) {
+            mCrack.cancel();
+        }
+        float dp = icon.getResources().getDisplayMetrics().density;
+        AnimatorSet crack = new AnimatorSet();
+        crack.playTogether(
+                ObjectAnimator.ofFloat(icon, View.ROTATION, 0f, -16f, 12f, -8f, 4f, 0f),
+                ObjectAnimator.ofFloat(icon, View.SCALE_X, 1f, 0.75f, 1.12f, 1f),
+                ObjectAnimator.ofFloat(icon, View.SCALE_Y, 1f, 0.75f, 1.12f, 1f),
+                ObjectAnimator.ofFloat(icon, View.TRANSLATION_Y, 0f, 4 * dp, 0f));
+        crack.setDuration(500);
+        crack.start();
+        mCrack = crack;
+    }
+
+    /** Undone: a small press back to size, nothing more. */
+    private static void settle(View icon) {
+        icon.animate().cancel();
+        icon.setRotation(0f);
+        icon.setTranslationY(0f);
+        icon.setScaleX(0.85f);
+        icon.setScaleY(0.85f);
+        icon.animate().scaleX(1f).scaleY(1f).setStartDelay(0).setDuration(180)
+                .setInterpolator(new DecelerateInterpolator()).start();
     }
 
     void setSubscribed(boolean subscribed) {
@@ -590,6 +675,7 @@ final class ShortsOverlay {
      * curve: a chained animate() keeps the last ones, and the old 250 ms delay stuck to the next tap.
      */
     void popHeart() {
+        mLikeTapAt = android.os.SystemClock.uptimeMillis(); // the double tap likes: the column's heart pops too
         float dp = mHeart.getResources().getDisplayMetrics().density;
         android.view.animation.Interpolator spring = new OvershootInterpolator(1.4f);
         android.view.animation.Interpolator ease = new DecelerateInterpolator(1.8f);
@@ -755,15 +841,17 @@ final class ShortsOverlay {
      */
     private void fitActionsBelowTopRow(float density) {
         View actions = mOverlay.findViewById(R.id.mobile_shorts_actions);
-        View topRow = (View) mOverlay.findViewById(R.id.mobile_shorts_download).getParent();
+        View rightRow = (View) mOverlay.findViewById(R.id.mobile_shorts_download).getParent();
+        View leftRow = (View) mOverlay.findViewById(R.id.mobile_shorts_back).getParent();
         actions.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             int height = b - t;
             if (height <= 0) {
                 return;
             }
+            View topRow = mActionsLeft ? leftRow : rightRow; // the column shrinks under the row on its side
             float room = b - topRow.getBottom() - 8 * density;
             float scale = Math.max(0.5f, Math.min(1f, room / height));
-            v.setPivotX(r - l);
+            v.setPivotX(mActionsLeft ? 0 : r - l);
             v.setPivotY(height);
             v.setScaleX(scale);
             v.setScaleY(scale);
@@ -807,9 +895,36 @@ final class ShortsOverlay {
         arrange(mOverlay.findViewById(R.id.mobile_shorts_actions), WatchLook.KEY_SHORTS_SIDE, WatchLook.SHORTS_SIDE, true);
         arrange((android.view.ViewGroup) mOverlay.findViewById(R.id.mobile_shorts_download).getParent(),
                 WatchLook.KEY_SHORTS_TOP, WatchLook.SHORTS_TOP, false);
+        placeSide();
         if (!mPausedShown) {
             mOverlay.findViewById(R.id.mobile_shorts_mute).setVisibility(View.GONE); // paused-only, as YouTube's
         }
+    }
+
+    /** The side column on the left (left-handed) or the right, the text across from it; its buttons spaced. */
+    private void placeSide() {
+        Context context = mOverlay.getContext();
+        float dp = context.getResources().getDisplayMetrics().density;
+        mActionsLeft = WatchLook.shortsLeft(context);
+        ViewGroup actions = mOverlay.findViewById(R.id.mobile_shorts_actions);
+        FrameLayout.LayoutParams column = (FrameLayout.LayoutParams) actions.getLayoutParams();
+        column.gravity = Gravity.BOTTOM | (mActionsLeft ? Gravity.START : Gravity.END);
+        View info = mOverlay.findViewById(R.id.mobile_shorts_info);
+        ViewGroup.MarginLayoutParams text = (ViewGroup.MarginLayoutParams) info.getLayoutParams();
+        text.setMarginStart(Math.round((mActionsLeft ? 80 : 16) * dp));
+        text.setMarginEnd(Math.round((mActionsLeft ? 16 : 80) * dp));
+        int gap = Math.round(WatchLook.shortsGap(context) * dp);
+        boolean first = true;
+        for (int i = 0; i < actions.getChildCount(); i++) {
+            View child = actions.getChildAt(i);
+            if (!(child instanceof ImageView) || child.getVisibility() == View.GONE) {
+                continue; // the labels ride under their buttons
+            }
+            ((ViewGroup.MarginLayoutParams) child.getLayoutParams()).topMargin = first ? 0 : gap;
+            first = false;
+        }
+        actions.requestLayout();
+        info.requestLayout();
     }
 
     /** Moves each button (with the label under it, in the column) to the end in the saved order. */
@@ -1162,11 +1277,20 @@ final class ShortsOverlay {
     }
 
     private void forward(int id, @Nullable View target) {
+        forward(id, target, null);
+    }
+
+    private void forward(int id, @Nullable View target, @Nullable Runnable tapped) {
         View button = mOverlay.findViewById(id);
         if (target == null) {
             button.setVisibility(View.GONE);
         } else {
-            button.setOnClickListener(v -> target.performClick());
+            button.setOnClickListener(v -> {
+                if (tapped != null) {
+                    tapped.run();
+                }
+                target.performClick();
+            });
         }
     }
 }

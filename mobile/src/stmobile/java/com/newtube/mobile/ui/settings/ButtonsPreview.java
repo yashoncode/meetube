@@ -133,6 +133,23 @@ final class ButtonsPreview extends View {
             videoLists.addView(WatchButtonsEditor.row(c).custom.create(box, page));
             LinearLayout shortsLists = new LinearLayout(c);
             shortsLists.setOrientation(LinearLayout.VERTICAL);
+            shortsLists.addView(header(c, box, R.string.mobile_settings_shorts_side_place));
+            GlassChipTrack side = new GlassChipTrack(c);
+            side.setChips(Arrays.asList(c.getString(R.string.mobile_settings_shorts_side_right),
+                    c.getString(R.string.mobile_settings_shorts_side_left)));
+            side.setSelected(WatchLook.shortsLeft(c) ? 1 : 0);
+            side.setOnPicked(index -> WatchLook.setShortsLeft(c, index == 1)); // the preview redraws on the pref
+            LinearLayout.LayoutParams sideLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                    Math.round(44 * dp));
+            sideLp.setMargins(Math.round(8 * dp), Math.round(4 * dp), Math.round(8 * dp), 0);
+            shortsLists.addView(side, sideLp);
+            LinearLayout spacing = new LinearLayout(c);
+            spacing.setOrientation(LinearLayout.VERTICAL);
+            spacing.setPaddingRelative(Math.round(26 * dp), 0,
+                    c.getResources().getDimensionPixelSize(R.dimen.mobile_settings_row_inset), 0);
+            AppPages.navSlider(spacing, c.getString(R.string.mobile_settings_shorts_side_gap), 0, WatchLook.SHORTS_GAP_MAX,
+                    WatchLook.shortsGap(c), "%d dp", v -> WatchLook.setShortsGap(c, v));
+            shortsLists.addView(spacing);
             shortsLists.addView(header(c, box, R.string.mobile_settings_shorts_buttons_side));
             shortsLists.addView(WatchButtonsEditor.shortsRow(c, R.string.mobile_settings_shorts_buttons_side,
                     WatchLook.KEY_SHORTS_SIDE, WatchLook.SHORTS_SIDE).custom.create(box, page));
@@ -526,6 +543,8 @@ final class ButtonsPreview extends View {
         List<String> side = order(WatchLook.KEY_SHORTS_SIDE, WatchLook.SHORTS_SIDE);
         List<float[]> sideSlots = new ArrayList<>();
         float bottom = h - 28;
+        boolean left = WatchLook.shortsLeft(getContext());
+        int gap = WatchLook.shortsGap(getContext());
         float[] centres = new float[side.size()];
         for (int i = side.size() - 1; i >= 0; i--) {
             boolean label = !"mobile_shorts_more".equals(side.get(i));
@@ -533,17 +552,19 @@ final class ButtonsPreview extends View {
                 bottom -= 18;
             }
             centres[i] = bottom - 21;
-            bottom -= 42 + 14;
+            bottom -= 42 + 14 + gap;
         }
         for (float c : centres) {
-            sideSlots.add(new float[] {w - 38, c});
+            sideSlots.add(new float[] {left ? 38 : w - 38, c});
         }
         drawRow(canvas, side, sideSlots, WatchLook.KEY_SHORTS_SIDE, true);
         // bottom left: the channel row (avatar, name, Subscribe), the title and the meta line
+        // (moved over by the column when it is on the left)
+        float x = left ? 64 : 0;
         mFill.setColor(0x99FFFFFF);
-        canvas.drawCircle(34 * mDp, (h - 95) * mDp, 18 * mDp, mFill);
-        bar(canvas, 60, h - 99, 90, 9, 0xE6FFFFFF);
-        mRect.set(160 * mDp, (h - 111) * mDp, 252 * mDp, (h - 79) * mDp);
+        canvas.drawCircle((34 + x) * mDp, (h - 95) * mDp, 18 * mDp, mFill);
+        bar(canvas, 60 + x, h - 99, 90, 9, 0xE6FFFFFF);
+        mRect.set((160 + x) * mDp, (h - 111) * mDp, (252 + x) * mDp, (h - 79) * mDp);
         mFill.setColor(0xFFFFFFFF);
         canvas.drawRoundRect(mRect, 16 * mDp, 16 * mDp, mFill);
         mText.setTextAlign(Paint.Align.CENTER);
@@ -551,8 +572,8 @@ final class ButtonsPreview extends View {
         mText.setTextSize(13 * mDp);
         mText.setColor(0xFF000000);
         canvas.drawText(getContext().getString(R.string.mobile_watch_subscribe), mRect.centerX(), mRect.centerY() + 4.5f * mDp, mText);
-        bar(canvas, 16, h - 62, 220, 9, 0xE6FFFFFF);
-        bar(canvas, 16, h - 40, 120, 8, 0x99FFFFFF);
+        bar(canvas, 16 + x, h - 62, 220, 9, 0xE6FFFFFF);
+        bar(canvas, 16 + x, h - 40, 120, 8, 0x99FFFFFF);
         seekBar(canvas, 0, w, h - 1.5f);
     }
 

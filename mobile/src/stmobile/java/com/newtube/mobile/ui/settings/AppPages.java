@@ -610,7 +610,7 @@ final class AppPages {
      * A labelled slider from {@code min} to {@code max} under the nav bar preview, saved as it moves;
      * returns what moves it to a new value without saving.
      */
-    private static IntConsumer navSlider(android.widget.LinearLayout root, String label, int min, int max, int value,
+    static IntConsumer navSlider(android.widget.LinearLayout root, String label, int min, int max, int value,
             String format, IntConsumer onChange) {
         return navSlider(root, label, min, max, value, v -> String.format(Locale.US, format, v), onChange);
     }

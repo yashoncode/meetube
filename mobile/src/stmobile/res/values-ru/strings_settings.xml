@@ -803,4 +803,8 @@
     <string name="mobile_settings_home_effect_home_only">Только на Главной</string>
     <string name="mobile_settings_home_effect_home_only_summary">Показывать только на Главной в MeeTube и MeeTune, не на других страницах</string>
     <string name="mobile_effects_hint">Попробуйте эффекты фона</string>
+    <string name="mobile_settings_shorts_side_place">Боковые кнопки</string>
+    <string name="mobile_settings_shorts_side_right">Справа</string>
+    <string name="mobile_settings_shorts_side_left">Слева (для левшей)</string>
+    <string name="mobile_settings_shorts_side_gap">Расстояние между кнопками</string>
 </resources>

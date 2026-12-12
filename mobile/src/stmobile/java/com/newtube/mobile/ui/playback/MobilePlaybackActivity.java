@@ -2924,12 +2924,13 @@ public class MobilePlaybackActivity extends MobileActivity
                 if (miniBounds != null && MiniSize.type(this) == MiniSize.PILL) {
                     // MEETUBE(issue #543): from the pill's cover, its left square, not the whole pill
                     int side = MiniSize.height(this);
+                    int width = pillCoverWidth();
                     int left = miniBounds.left + Math.round(8 * getResources().getDisplayMetrics().density);
                     int top = miniBounds.centerY() - side / 2;
                     int[] at = new int[2];
                     mContainer.getLocationOnScreen(at); // miniBounds are screen px, the morph's container px
                     computeMorphTarget(miniBounds); // its fields; the cover's target replaces them
-                    morphOntoCover(new Rect(left - at[0], top - at[1], left - at[0] + side, top - at[1] + side));
+                    morphOntoCover(new Rect(left - at[0], top - at[1], left - at[0] + width, top - at[1] + side));
                 } else if (miniBounds != null) {
                     computeMorphTarget(miniBounds);
                     fitMorphInto(miniBounds);
@@ -9753,8 +9754,16 @@ public class MobilePlaybackActivity extends MobileActivity
             int side = MiniSize.height(this);
             int left = Math.round(mContainer.getWidth() - endMargin - cardW + 8 * density);
             int top = Math.round(hostBottom(host) - bottomNav - margin - (MiniSize.cardHeight(this) + side) / 2f);
-            morphOntoCover(new Rect(left, top, left + side, top + side));
+            morphOntoCover(new Rect(left, top, left + pillCoverWidth(), top + side));
         }
+    }
+
+    /** The pill's cover: 16:9 while the pill is open, square folded between the nav bubbles (MiniSize.pillEnd). */
+    private int pillCoverWidth() {
+        MiniPlayerBridge.MiniHost host = MiniPlayerBridge.getMiniHost();
+        View frame = host instanceof android.app.Activity
+                ? ((android.app.Activity) host).findViewById(R.id.mobile_mini_player_frame) : null;
+        return frame != null && frame.getLayoutParams().width > 0 ? frame.getLayoutParams().width : MiniSize.height(this);
     }
 
     /**
@@ -14189,6 +14198,9 @@ public class MobilePlaybackActivity extends MobileActivity
             }
             if (mWatchDislike != null) {
                 mWatchDislike.setSelected(on);
+                if (mShorts != null) {
+                    mShorts.setDisliked(on);
+                }
             }
         } else if (buttonId == R.id.lb_control_closed_captioning && mSubtitlesButton != null) {
             // YouTube-style: filled CC glyph while captions are on, outlined while off.

@@ -339,9 +339,16 @@ public final class MiniSize {
         params.setMargins(0, 0, 0, 0);
         setEndMargin(params, Math.round(6 * dp));
         pause.setLayoutParams(params);
+        // the open pill's cover is the video's 16:9; folded between the bubbles, a square
+        View frame = card.findViewById(R.id.mobile_mini_player_frame);
+        int cover = close ? width(card.getContext()) : height(card.getContext());
+        if (frame.getLayoutParams().width != cover) {
+            frame.getLayoutParams().width = cover;
+            frame.requestLayout();
+        }
         View text = card.findViewById(R.id.mobile_mini_text);
         params = (FrameLayout.LayoutParams) text.getLayoutParams();
-        params.setMarginStart(Math.round(58 * dp));
+        params.setMarginStart(Math.round(18 * dp) + cover);
         params.setMarginEnd(Math.round(54 * dp));
         text.setLayoutParams(params);
     }
@@ -379,7 +386,7 @@ public final class MiniSize {
 
     /** ZOOM grows the pill's frame past its square (the layout height): slide its middle into place. */
     private static final View.OnLayoutChangeListener COVER_CENTRE = (v, l, t, r, b, ol, ot, or, ob) -> {
-        float shift = (v.getLayoutParams().height - (r - l)) / 2f;
+        float shift = (v.getLayoutParams().width - (r - l)) / 2f;
         v.setTranslationX(v.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -shift : shift);
         v.invalidateOutline();
     };
@@ -387,10 +394,11 @@ public final class MiniSize {
     private static final android.view.ViewOutlineProvider COVER_SQUARE = new android.view.ViewOutlineProvider() {
         @Override
         public void getOutline(View view, android.graphics.Outline outline) {
-            int side = view.getLayoutParams().height;
-            int x = (view.getWidth() - side) / 2;
-            int y = (view.getHeight() - side) / 2;
-            outline.setRoundRect(x, y, x + side, y + side, 8 * dp(view.getContext()));
+            int w = view.getLayoutParams().width;
+            int h = view.getLayoutParams().height;
+            int x = (view.getWidth() - w) / 2;
+            int y = (view.getHeight() - h) / 2;
+            outline.setRoundRect(x, y, x + w, y + h, 8 * dp(view.getContext()));
         }
     };
 

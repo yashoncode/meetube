@@ -530,4 +530,8 @@
     <string name="mobile_settings_home_effect_home_only">في الصفحة الرئيسية فقط</string>
     <string name="mobile_settings_home_effect_home_only_summary">إظهاره في الصفحة الرئيسية في MeeTube وMeeTune فقط، لا في الصفحات الأخرى</string>
     <string name="mobile_effects_hint">جرّب تأثيرات الخلفية</string>
+    <string name="mobile_settings_shorts_side_place">الأزرار الجانبية</string>
+    <string name="mobile_settings_shorts_side_right">يمين</string>
+    <string name="mobile_settings_shorts_side_left">يسار (لمستخدمي اليد اليسرى)</string>
+    <string name="mobile_settings_shorts_side_gap">المسافة بين الأزرار</string>
 </resources>
