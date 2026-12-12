@@ -254,6 +254,14 @@ public final class PlayerPages {
             doubleTap.option(context.getString(R.string.seek_interval_sec, String.valueOf(seconds)), seconds * 1000);
         }
         rows.add(doubleTap.bind(playerData::getSeekIncrementMs, playerData::setSeekIncrementMs));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_gesture_hold_speed),
+                context.getString(R.string.mobile_settings_gesture_hold_speed_summary),
+                () -> PlayerGesturePrefs.isHoldSpeedOn(context),
+                on -> PlayerGesturePrefs.setHoldSpeedOn(context, on)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_auto_fullscreen),
+                context.getString(R.string.mobile_settings_auto_fullscreen_summary),
+                () -> PlayerGesturePrefs.isAutoFullscreenOn(context),
+                on -> PlayerGesturePrefs.setAutoFullscreenOn(context, on)));
 
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_watch_page)));
         // MEETUBE(ambient): on by default in the dark theme, off in the light one.

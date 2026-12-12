@@ -6099,7 +6099,16 @@ public class MobilePlaybackActivity extends MobileActivity
             return;
         }
         mVideoShapePending = false;
-        boolean upright = mLayoutOverride == Configuration.ORIENTATION_LANDSCAPE
+        // Settings > Gestures "Open videos in full screen": a wide video opened upright goes to
+        // landscape full screen at its first frame, as its button would (not Shorts, PiP or the mini).
+        if (PlayerGesturePrefs.isAutoFullscreenOn(this) && !isShortsMode() && !isVerticalVideo()
+                && mPlayer != null && mPlayer.getVideoSize().height > 0
+                && mPlayer.getVideoSize().width >= mPlayer.getVideoSize().height && !mPortraitFull && !mIsInPip && !mPipEnterPending && !isFinishing()
+                && !MiniPlayerBridge.isActive() && layoutOrientation() == Configuration.ORIENTATION_PORTRAIT) {
+            toggleFullscreen();
+            return;
+        }
+        boolean upright =mLayoutOverride == Configuration.ORIENTATION_LANDSCAPE
                 && getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
         if (!upright || isVerticalVideo() || mIsInPip || mPipEnterPending || isFinishing()
                 || areOrientationRequestsIgnored()) {
@@ -11756,6 +11765,7 @@ public class MobilePlaybackActivity extends MobileActivity
     private boolean beginHoldSpeed() {
         Video video = getVideo();
         if (mExoPlayerController == null || mPlayer == null || mIsEnded || mIsInPip || mScrubbing
+                || !PlayerGesturePrefs.isHoldSpeedOn(this) // Settings > Gestures can turn it off
                 || (mCastSessionManager != null && mCastSessionManager.isConnected())
                 || (video != null && video.isLive)
                 || !mExoPlayerController.getPlayWhenReady()
