@@ -125,7 +125,7 @@ public final class DownloadMenu {
     }
 
     /** What Delete all removes: every download not running, but MeeTune's songs (not on this page). */
-    private static List<DownloadItem> deletable(Context context) {
+    public static List<DownloadItem> deletable(Context context) {
         List<DownloadItem> items = new ArrayList<>();
         for (DownloadItem item : DownloadRegistry.instance(context).items()) {
             if (!item.song && !item.isActive()) items.add(item);
@@ -133,7 +133,7 @@ public final class DownloadMenu {
         return items;
     }
 
-    private static void confirmDeleteAll(Context context) {
+    public static void confirmDeleteAll(Context context) {
         List<DownloadItem> items = deletable(context);
         Context app = context.getApplicationContext();
         new MaterialAlertDialogBuilder(context, R.style.MobileAlertDialog)

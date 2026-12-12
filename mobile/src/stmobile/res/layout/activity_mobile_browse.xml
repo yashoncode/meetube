@@ -592,6 +592,17 @@
                     android:padding="11dp"
                     android:src="@drawable/ic_mobile_search" />
 
+                <!-- MEETUBE(issue #533): Delete all, on the Downloads page only. -->
+                <ImageButton
+                    android:id="@+id/mobile_delete_all_button"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:visibility="gone"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/mobile_download_delete_all"
+                    android:padding="11dp"
+                    android:src="@drawable/ic_menu_delete" />
+
             </LinearLayout>
 
         </com.newtube.mobile.ui.common.GlassView>

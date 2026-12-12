@@ -508,6 +508,8 @@ public class MobileBrowseActivity extends MobileActivity
         mSearchButton = findViewById(R.id.mobile_search_button);
         mCastButton = findViewById(R.id.mobile_cast_button);
         mBellButton = findViewById(R.id.mobile_bell_button);
+        findViewById(R.id.mobile_delete_all_button).setOnClickListener( // MEETUBE(issue #533)
+                v -> com.newtube.mobile.downloads.DownloadMenu.confirmDeleteAll(this));
         // MEETUBE(notifications): the bell opens YouTube's inbox, read with the web sign-in (the TV
         // sign-in is refused it, issue #326); the upload alerts' channels stay in Settings > Notifications.
         mBellButton.setOnClickListener(v -> com.newtube.mobile.ui.notifications.MobileNotificationsActivity.open(this));
@@ -2701,6 +2703,23 @@ public class MobileBrowseActivity extends MobileActivity
     }
 
     /**
+     * The top bar's buttons: Search, Cast and Notifications as Settings say (Tabs, Customization),
+     * and Delete all on the Downloads page (issue #533). With none of them the whole pill goes.
+     */
+    private void syncTopActions() {
+        boolean search = NavTabs.searchOnTop(this);
+        boolean cast = com.newtube.mobile.ui.common.HomeBar.castShown(this);
+        boolean bell = com.newtube.mobile.ui.common.HomeBar.bellShown(this);
+        boolean deleteAll = isDownloadsSectionShowing()
+                && !com.newtube.mobile.downloads.DownloadMenu.deletable(this).isEmpty();
+        mSearchButton.setVisibility(search ? View.VISIBLE : View.GONE);
+        mCastButton.setVisibility(cast ? View.VISIBLE : View.GONE);
+        mBellButton.setVisibility(bell ? View.VISIBLE : View.GONE);
+        findViewById(R.id.mobile_delete_all_button).setVisibility(deleteAll ? View.VISIBLE : View.GONE);
+        ((View) mCastButton.getParent().getParent()).setVisibility(search || cast || bell || deleteAll ? View.VISIBLE : View.GONE);
+    }
+
+    /**
      * NEWTUBE(you-subscreen): state that follows the You panel and the section-from-You flag.
      * (1) The feed stays laid out under the opaque panel, so TalkBack kept walking its cards; hide
      * it (and its skeleton/error overlays) from accessibility while the panel covers it. (2) The
@@ -2709,6 +2728,7 @@ public class MobileBrowseActivity extends MobileActivity
      */
     private void onYouPanelToggled() {
         showNav();
+        syncTopActions();
         if (mYouShowing) {
             mPreview.stop(); // the You panel covers the feed: a card's preview would play on, unseen
         } else {
@@ -4502,6 +4522,7 @@ public class MobileBrowseActivity extends MobileActivity
         if (!isDownloadsSectionShowing() || mPresenter == null) {
             return;
         }
+        syncTopActions(); // Delete all comes and goes with what there is to delete
 
         List<DownloadItem> items = new ArrayList<>();
         for (DownloadItem item : DownloadRegistry.instance(this).itemsNewestFirst()) {
@@ -4798,14 +4819,7 @@ public class MobileBrowseActivity extends MobileActivity
                 ? BottomNavigationView.LABEL_VISIBILITY_LABELED : BottomNavigationView.LABEL_VISIBILITY_UNLABELED);
         // MEETUBE(search place): Search in the top bar or the bottom one, as Settings > Tabs says.
         boolean searchOnTop = NavTabs.searchOnTop(this);
-        mSearchButton.setVisibility(searchOnTop ? View.VISIBLE : View.GONE);
-        // MEETUBE(home bar): Settings > Customization hides the Cast button and the chips; with
-        // neither Cast nor Search in it, the whole pill goes.
-        boolean castShown = com.newtube.mobile.ui.common.HomeBar.castShown(this);
-        mCastButton.setVisibility(castShown ? View.VISIBLE : View.GONE);
-        boolean bellShown = com.newtube.mobile.ui.common.HomeBar.bellShown(this);
-        mBellButton.setVisibility(bellShown ? View.VISIBLE : View.GONE);
-        ((View) mCastButton.getParent().getParent()).setVisibility(castShown || bellShown || searchOnTop ? View.VISIBLE : View.GONE);
+        syncTopActions();
         updateStrip();
         if (mYouShowing && mYouHistoryAdapter != null) {
             loadYouHistory(); // back from a video: it pops into the History row
