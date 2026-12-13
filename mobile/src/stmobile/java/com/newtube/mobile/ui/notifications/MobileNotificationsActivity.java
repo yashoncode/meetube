@@ -316,18 +316,51 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
      * the rest of them go at the end. Rows whose age can't be read keep the time of the row before.
      */
     private List<Item> withUploads(List<Item> page, boolean last) {
-        long now = System.currentTimeMillis();
+        return mergeUploads(page, mUploads, last, System.currentTimeMillis());
+    }
+
+    /**
+     * Interleave MeeTube's timestamped uploads with the inbox's relative-time rows.
+     * YouTube localizes sentTimeText, while ago() only recognizes English. If a page has no
+     * parseable age, exact interleaving is unavailable; show the uploads at the start of that page
+     * rather than incorrectly holding them until the final page.
+     */
+    static List<Item> mergeUploads(List<Item> page, List<Item> uploads, boolean last, long now) {
         List<Item> out = new ArrayList<>();
-        long at = now;
+        long firstKnown = -1L;
         for (Item item : page) {
             long when = ago(item.time, now);
-            if (when >= 0) at = when;
-            while (!mUploads.isEmpty() && mUploads.get(0).at >= at) out.add(mUploads.remove(0));
+            if (when >= 0) {
+                firstKnown = when;
+                break;
+            }
+        }
+
+        long at = now;
+        boolean hasAge = false;
+        for (int i = 0; i < page.size(); i++) {
+            Item item = page.get(i);
+            long when = ago(item.time, now);
+            if (when >= 0) {
+                at = when;
+                hasAge = true;
+            } else if (!hasAge && i == 0) {
+                if (firstKnown >= 0) {
+                    // The API list is newest-first: this leading row is no older than the first
+                    // row whose localized age we can parse. Use that row as a conservative anchor.
+                    at = firstKnown;
+                } else {
+                    // No usable age exists on this page. Do not strand local uploads at the bottom.
+                    out.addAll(uploads);
+                    uploads.clear();
+                }
+            }
+            while (!uploads.isEmpty() && uploads.get(0).at >= at) out.add(uploads.remove(0));
             out.add(item);
         }
         if (last) {
-            out.addAll(mUploads);
-            mUploads.clear();
+            out.addAll(uploads);
+            uploads.clear();
         }
         return out;
     }
