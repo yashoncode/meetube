@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -32,11 +33,8 @@ public class LyricsLayoutTest {
                 View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.AT_MOST));
         parent.layout(0, 0, parent.getMeasuredWidth(), parent.getMeasuredHeight());
 
-        assertEquals(ViewGroupWidth.MATCH_PARENT, line.getLayoutParams().width);
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, line.getLayoutParams().width);
         assertTrue("long lyric text should wrap inside the parent", line.getLineCount() > 1);
     }
 
-    private static final class ViewGroupWidth {
-        static final int MATCH_PARENT = LinearLayout.LayoutParams.MATCH_PARENT;
-    }
 }
