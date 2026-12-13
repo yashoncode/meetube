@@ -154,7 +154,7 @@ public final class DownloadRegistry {
     @Nullable
     public DownloadItem findKept(String videoId, int kind) {
         DownloadItem item = findDone(videoId, kind);
-        if (item != null && item.outputUri != null && !new DownloadStorage(mContext).exists(item.outputUri)) {
+        if (item != null && (item.outputUri == null || !new DownloadStorage(mContext).exists(item.outputUri))) {
             DownloadMenu.delete(mContext, item);
             return null;
         }
