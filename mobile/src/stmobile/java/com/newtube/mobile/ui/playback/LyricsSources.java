@@ -195,7 +195,7 @@ final class LyricsSources {
             for (int i = 0; i < times.size(); i++) {
                 order.add(i);
             }
-            order.sort((left, right) -> Long.compare(times.get(left), times.get(right)));
+            java.util.Collections.sort(order, (left, right) -> Long.compare(times.get(left), times.get(right)));
             List<String> sortedLines = new ArrayList<>(lines.size());
             List<Long> sortedTimes = new ArrayList<>(times.size());
             List<Long> sortedEnds = new ArrayList<>(ends.size());
