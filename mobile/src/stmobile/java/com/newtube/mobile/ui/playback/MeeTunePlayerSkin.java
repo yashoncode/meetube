@@ -1279,11 +1279,40 @@ public final class MeeTunePlayerSkin {
     /** Each swinging view's running animator and where it is (0 at rest, -1 / 1 off to a side). */
     private static final java.util.Map<Object, android.animation.ValueAnimator> SWINGS = new java.util.WeakHashMap<>();
     private static final java.util.Map<Object, Float> SWUNG = new java.util.WeakHashMap<>();
+    /** Last applied blur radius in px: a swipe can deliver many move events between rendered frames. */
+    private static final java.util.Map<View, Integer> SWING_BLUR_RADII = new java.util.WeakHashMap<>();
+    /** RenderEffects are immutable, so each of the 33 possible 1dp levels can be reused. */
+    private static final java.util.Map<Integer, RenderEffect> SWING_BLURS = new java.util.HashMap<>();
     /** Which way the songs move: 1 forward (next, or the next song by itself), -1 back (previous). */
     private int mDir = 1;
     @Nullable
     private android.graphics.drawable.Drawable mPendingArt;
     private boolean mArtLeaving;
+
+    /** The swing blur is a 1dp step, not a new GPU effect for every touch/animation frame. */
+    static int swingBlurRadiusDp(float position) {
+        if (Float.isNaN(position) || Float.isInfinite(position)) return 0;
+        return Math.max(0, Math.min(32, Math.round(32f * Math.min(1f, Math.abs(position)))));
+    }
+
+    private static void setSwingBlur(View view, float position) {
+        int level = swingBlurRadiusDp(position);
+        int radiusPx = level == 0 ? 0
+                : Math.max(1, Math.round(level * view.getResources().getDisplayMetrics().density));
+        Integer previous = SWING_BLUR_RADII.get(view);
+        if (previous != null && previous == radiusPx) return;
+        SWING_BLUR_RADII.put(view, radiusPx);
+        if (radiusPx == 0) {
+            view.setRenderEffect(null);
+            return;
+        }
+        RenderEffect effect = SWING_BLURS.get(radiusPx);
+        if (effect == null) {
+            effect = RenderEffect.createBlurEffect(radiusPx, radiusPx, Shader.TileMode.CLAMP);
+            SWING_BLURS.put(radiusPx, effect);
+        }
+        view.setRenderEffect(effect);
+    }
 
     /** Puts {@code view} at {@code p} at once (see {@link #swing}). */
     private static void place(View view, float p, float dist, float turn) {
@@ -1294,10 +1323,7 @@ public final class MeeTunePlayerSkin {
         view.setScaleX(1f - 0.16f * a);
         view.setScaleY(1f - 0.16f * a);
         view.setAlpha(1f - a);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            float blur = 32 * view.getResources().getDisplayMetrics().density * a;
-            view.setRenderEffect(blur < 0.5f ? null : RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP));
-        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setSwingBlur(view, p);
     }
 
     /**
@@ -1343,20 +1369,24 @@ public final class MeeTunePlayerSkin {
 
     /** The view's picture drawn into a bitmap Glide doesn't own (at most 512px a side), or null. */
     @Nullable
-    private static android.graphics.drawable.Drawable ownCopy(ImageView view) {
+    static android.graphics.drawable.Drawable ownCopy(ImageView view) {
         android.graphics.drawable.Drawable d = view.getDrawable();
         int w = d == null ? 0 : d.getIntrinsicWidth(), h = d == null ? 0 : d.getIntrinsicHeight();
         if (w <= 0 || h <= 0) return d; // no bitmap behind it (a colour, a drawn cover): nothing to lose
-        if (d instanceof android.graphics.drawable.BitmapDrawable) { // a plain copy, not a software redraw
+        float s = Math.min(1f, 512f / Math.max(w, h));
+        int copyWidth = Math.max(1, Math.round(w * s));
+        int copyHeight = Math.max(1, Math.round(h * s));
+        if (d instanceof android.graphics.drawable.BitmapDrawable && s >= 1f) { // small bitmap: a plain copy, not a software redraw
             android.graphics.Bitmap b = ((android.graphics.drawable.BitmapDrawable) d).getBitmap();
             if (b != null && !b.isRecycled() && b.getConfig() != null && (android.os.Build.VERSION.SDK_INT < 26 // #419: HARDWARE is Android 8+
                     || b.getConfig() != android.graphics.Bitmap.Config.HARDWARE)) {
                 return new android.graphics.drawable.BitmapDrawable(view.getResources(), b.copy(b.getConfig(), false));
             }
         }
-        float s = Math.min(1f, 512f / Math.max(w, h));
-        android.graphics.Bitmap copy = android.graphics.Bitmap.createBitmap(
-                Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s)), android.graphics.Bitmap.Config.ARGB_8888);
+        // The outgoing cover is only visible during its transition: cap the snapshot at 512px even
+        // for ordinary BitmapDrawables, so a 1080p source is never copied in full on the UI thread.
+        android.graphics.Bitmap copy = android.graphics.Bitmap.createBitmap(copyWidth, copyHeight,
+                android.graphics.Bitmap.Config.ARGB_8888);
         android.graphics.Canvas canvas = new android.graphics.Canvas(copy);
         android.graphics.Rect bounds = d.copyBounds();
         d.setBounds(0, 0, copy.getWidth(), copy.getHeight());
