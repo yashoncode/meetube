@@ -1297,14 +1297,15 @@ public final class MeeTunePlayerSkin {
 
     private static void setSwingBlur(View view, float position) {
         int level = swingBlurRadiusDp(position);
+        int radiusPx = level == 0 ? 0
+                : Math.max(1, Math.round(level * view.getResources().getDisplayMetrics().density));
         Integer previous = SWING_BLUR_LEVELS.get(view);
-        if (previous != null && previous == level) return;
-        SWING_BLUR_LEVELS.put(view, level);
-        if (level == 0) {
+        if (previous != null && previous == radiusPx) return;
+        SWING_BLUR_LEVELS.put(view, radiusPx);
+        if (radiusPx == 0) {
             view.setRenderEffect(null);
             return;
         }
-        int radiusPx = Math.max(1, Math.round(level * view.getResources().getDisplayMetrics().density));
         RenderEffect effect = SWING_BLURS.get(radiusPx);
         if (effect == null) {
             effect = RenderEffect.createBlurEffect(radiusPx, radiusPx, Shader.TileMode.CLAMP);
