@@ -2157,6 +2157,7 @@ public final class MeeTunePlayerSkin {
         line.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sp);
         line.setTextColor(color);
         line.setTypeface(MeeTune.lyricsTypeface(line.getContext()));
+        LyricsLayout.matchParentWidth(line);
         return line;
     }
 
