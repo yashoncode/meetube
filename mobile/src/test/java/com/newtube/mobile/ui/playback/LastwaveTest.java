@@ -48,6 +48,21 @@ public class LastwaveTest {
     }
 
     @Test
+    public void sortsOutOfOrderLinesWithoutSeparatingWordTimings() throws Exception {
+        String json = "{\\"durationMs\\":200000,\\"lines\\":["
+                + "{\\"start\\":9000,\\"end\\":10000,\\"text\\":\\"later\\","
+                + "\\"words\\":[{\\"text\\":\\"later\\",\\"start\\":9000}]},"
+                + "{\\"start\\":1000,\\"end\\":2000,\\"text\\":\\"earlier\\","
+                + "\\"words\\":[{\\"text\\":\\"earlier\\",\\"start\\":1000}]}]}";
+        Lyrics lyrics = LyricsSources.parseLastwave(json, new LyricsSources.Query("t", "a", 201, null));
+
+        assertEquals(Arrays.asList("earlier", "later"), lyrics.lines);
+        assertArrayEquals(new long[] {1000, 9000}, lyrics.times);
+        assertEquals("ea", lit(lyrics.sung(0, 1500, 0xFFFFFFFF)));
+        assertEquals("la", lit(lyrics.sung(1, 9500, 0xFFFFFFFF)));
+    }
+
+    @Test
     public void anotherRecordingsLengthKeepsTheWordsUntimed() throws Exception {
         Lyrics lyrics = LyricsSources.parseLastwave(JSON, new LyricsSources.Query("t", "a", 260, null));
         assertNull(lyrics.times);
