@@ -324,6 +324,7 @@ final class LyricsSheet {
         view.setText(text);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         view.setTextColor(ContextCompat.getColor(parent.getContext(), color));
+        LyricsLayout.matchParentWidth(view);
         return view;
     }
 
