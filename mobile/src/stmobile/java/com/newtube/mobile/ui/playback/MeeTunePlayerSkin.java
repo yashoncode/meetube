@@ -1279,8 +1279,8 @@ public final class MeeTunePlayerSkin {
     /** Each swinging view's running animator and where it is (0 at rest, -1 / 1 off to a side). */
     private static final java.util.Map<Object, android.animation.ValueAnimator> SWINGS = new java.util.WeakHashMap<>();
     private static final java.util.Map<Object, Float> SWUNG = new java.util.WeakHashMap<>();
-    /** Last applied blur level: a swipe can deliver many move events between rendered frames. */
-    private static final java.util.Map<View, Integer> SWING_BLUR_LEVELS = new java.util.WeakHashMap<>();
+    /** Last applied blur radius in px: a swipe can deliver many move events between rendered frames. */
+    private static final java.util.Map<View, Integer> SWING_BLUR_RADII = new java.util.WeakHashMap<>();
     /** RenderEffects are immutable, so each of the 33 possible 1dp levels can be reused. */
     private static final java.util.Map<Integer, RenderEffect> SWING_BLURS = new java.util.HashMap<>();
     /** Which way the songs move: 1 forward (next, or the next song by itself), -1 back (previous). */
@@ -1299,9 +1299,9 @@ public final class MeeTunePlayerSkin {
         int level = swingBlurRadiusDp(position);
         int radiusPx = level == 0 ? 0
                 : Math.max(1, Math.round(level * view.getResources().getDisplayMetrics().density));
-        Integer previous = SWING_BLUR_LEVELS.get(view);
+        Integer previous = SWING_BLUR_RADII.get(view);
         if (previous != null && previous == radiusPx) return;
-        SWING_BLUR_LEVELS.put(view, radiusPx);
+        SWING_BLUR_RADII.put(view, radiusPx);
         if (radiusPx == 0) {
             view.setRenderEffect(null);
             return;
