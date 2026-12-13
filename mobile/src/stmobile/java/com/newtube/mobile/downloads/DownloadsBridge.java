@@ -61,6 +61,7 @@ public final class DownloadsBridge implements VideoDownloads.Handler {
             Map<String, Video> alive = new HashMap<>();
             for (DownloadItem item : items) {
                 if (item.song) continue; // MEETUNE: songs are on MeeTune's own Downloads
+                if (discardMissingCompleted(item)) continue;
                 Video card = videoFor(item);
                 alive.put(item.id, card);
                 result.add(card);
@@ -74,24 +75,36 @@ public final class DownloadsBridge implements VideoDownloads.Handler {
     /** MEETUNE: a downloaded song's file (sound only), so MeeTune plays it from the phone; null when none is here. */
     @Nullable
     public String localSongUri(String videoId) {
-        DownloadItem item = DownloadRegistry.instance(mContext).findDone(videoId, DownloadOption.KIND_AUDIO);
-        if (item == null || item.outputUri == null) {
-            return null;
-        }
-        return new DownloadStorage(mContext).exists(item.outputUri) ? item.outputUri : null;
+        DownloadItem item = DownloadRegistry.instance(mContext).findKept(videoId, DownloadOption.KIND_AUDIO);
+        return item != null ? item.outputUri : null;
     }
 
     @Override
     @Nullable
     public String localUriFor(String videoId) {
-        DownloadItem item = DownloadRegistry.instance(mContext).findDone(videoId, DownloadOption.KIND_VIDEO);
-        if (item == null || item.outputUri == null) {
-            return null;
-        }
-        return new DownloadStorage(mContext).exists(item.outputUri) ? item.outputUri : null;
+        DownloadItem item = DownloadRegistry.instance(mContext).findKept(videoId, DownloadOption.KIND_VIDEO);
+        return item != null ? item.outputUri : null;
     }
 
     private final Map<String, Boolean> mShorts = new HashMap<>();
+
+    /**
+     * A completed item without an output URI, or whose output was deleted outside MeeTube, is no
+     * longer a download. Keep queued/active/failed entries: they do not have an output file yet.
+     */
+    static boolean missingCompletedFile(DownloadItem item, DownloadStorage storage) {
+        return item.isDone() && (item.outputUri == null || !storage.exists(item.outputUri));
+    }
+
+    /** Removes a stale completed item and its download metadata from the registry. */
+    private boolean discardMissingCompleted(DownloadItem item) {
+        if (!missingCompletedFile(item, new DownloadStorage(mContext))) {
+            return false;
+        }
+        DownloadMenu.delete(mContext, item);
+        mShorts.remove(item.id);
+        return true;
+    }
 
     /**
      * MEETUBE(shorts): a downloaded short (a finished file, portrait, 3 minutes or less) plays in the
@@ -133,7 +146,20 @@ public final class DownloadsBridge implements VideoDownloads.Handler {
         if (video == null || video.downloadId == null) {
             return null;
         }
-        return DownloadRegistry.instance(mContext).find(video.downloadId);
+        String downloadId = video.downloadId;
+        DownloadItem item = DownloadRegistry.instance(mContext).find(downloadId);
+        if (item == null || discardMissingCompleted(item)) {
+            // This card may have been built before the user deleted its file. Drop the stale local
+            // marker so the normal watch route can resolve and stream the online video.
+            video.localUri = null;
+            video.downloadId = null;
+            synchronized (mCards) {
+                mCards.remove(downloadId);
+            }
+            mShorts.remove(downloadId);
+            return null;
+        }
+        return item;
     }
 
     /** The card for an item - the same instance as long as the item lives, refreshed in place. */
@@ -159,12 +185,19 @@ public final class DownloadsBridge implements VideoDownloads.Handler {
         List<Video> result = new ArrayList<>();
         DownloadRegistry registry = DownloadRegistry.instance(mContext);
         synchronized (mCards) {
-            for (Map.Entry<String, Video> entry : mCards.entrySet()) {
+            java.util.Iterator<Map.Entry<String, Video>> cards = mCards.entrySet().iterator();
+            while (cards.hasNext()) {
+                Map.Entry<String, Video> entry = cards.next();
                 DownloadItem item = registry.find(entry.getKey());
-                if (item != null) {
-                    sync(entry.getValue(), item);
-                    result.add(entry.getValue());
+                if (item == null || discardMissingCompleted(item)) {
+                    entry.getValue().localUri = null;
+                    entry.getValue().downloadId = null;
+                    mShorts.remove(entry.getKey());
+                    cards.remove();
+                    continue;
                 }
+                sync(entry.getValue(), item);
+                result.add(entry.getValue());
             }
         }
         return result;
