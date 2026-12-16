@@ -440,6 +440,10 @@
     <string name="mobile_settings_caption_position">Khoảng cách từ cạnh dưới</string>
     <string name="mobile_settings_caption_second">Ngôn ngữ phụ đề thứ hai</string>
     <string name="mobile_settings_caption_second_off">Tắt</string>
+    <string name="mobile_settings_caption_language">Ngôn ngữ phụ đề</string>
+    <string name="mobile_settings_caption_language_last">Lần chọn gần nhất</string>
+    <string name="mobile_settings_caption_shorts">Phụ đề trên Shorts</string>
+    <string name="mobile_settings_caption_shorts_summary">Tắt: Shorts phát mà không có phụ đề</string>
     <string name="mobile_settings_caption_per_channel">Nhớ phụ đề theo từng kênh</string>
     <string name="mobile_settings_caption_per_channel_summary">Phụ đề bạn bật chỉ tự hiện lại trên kênh đó. Khi tắt: ngôn ngữ phụ đề gần nhất sẽ áp dụng cho mọi video</string>
     <string name="mobile_settings_caption_system">Cài đặt phụ đề của Android</string>
@@ -760,6 +764,8 @@
     <string name="mobile_settings_format_info_summary">Hiển thị codec (H.264, VP9, AV1) và bitrate của từng chất lượng trong menu Chất lượng của trình phát</string>
     <string name="mobile_settings_seek_keep_playing">Tiếp tục phát khi tua</string>
     <string name="mobile_settings_seek_keep_playing_summary">Kéo thanh tua không tạm dừng video. Video nhảy đến vị trí mới khi bạn thả tay</string>
+    <string name="mobile_settings_fullscreen_info">Thông tin khi toàn màn hình</string>
+    <string name="mobile_settings_fullscreen_info_summary">Thời gian còn lại, pin và đồng hồ ở trên cùng video toàn màn hình</string>
     <string name="mobile_settings_seek_preview_quality">Chất lượng xem trước khi tua</string>
     <string name="mobile_settings_seek_preview_quality_default">Mặc định</string>
     <string name="mobile_settings_seek_preview_quality_same">Giống video</string>

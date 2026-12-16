@@ -516,6 +516,10 @@
     <string name="mobile_settings_caption_position">与底部的距离</string>
     <string name="mobile_settings_caption_second">第二字幕语言</string>
     <string name="mobile_settings_caption_second_off">关</string>
+    <string name="mobile_settings_caption_language">字幕语言</string>
+    <string name="mobile_settings_caption_language_last">上次选择的</string>
+    <string name="mobile_settings_caption_shorts">Shorts 字幕</string>
+    <string name="mobile_settings_caption_shorts_summary">关闭时，Shorts 播放时不显示字幕</string>
     <string name="mobile_settings_caption_per_channel">按频道记住字幕</string>
     <string name="mobile_settings_caption_per_channel_summary">你开启的字幕只对该频道恢复。关闭时：你上次的字幕语言会跟随到每个视频</string>
     <string name="mobile_settings_caption_system">Android 字幕设置</string>
@@ -852,6 +856,8 @@
     <string name="mobile_settings_format_info_summary">在播放器的画质菜单中显示每个画质的编码（H.264、VP9、AV1）和码率</string>
     <string name="mobile_settings_seek_keep_playing">拖动进度时继续播放</string>
     <string name="mobile_settings_seek_keep_playing_summary">拖动进度条不会暂停视频，松手后跳到新位置</string>
+    <string name="mobile_settings_fullscreen_info">全屏信息</string>
+    <string name="mobile_settings_fullscreen_info_summary">全屏视频顶部显示剩余时间、电量和时钟</string>
     <string name="mobile_settings_seek_preview_quality">拖动预览画质</string>
     <string name="mobile_settings_seek_preview_quality_default">默认</string>
     <string name="mobile_settings_seek_preview_quality_same">与视频相同</string>

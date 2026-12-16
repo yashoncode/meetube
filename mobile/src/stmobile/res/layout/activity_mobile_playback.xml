@@ -635,6 +635,16 @@
                 android:visibility="gone"
                 tools:text="Folding Measuring Spoon" />
 
+            <!-- MEETUBE(#572): Fullscreen info - time left, battery and clock while the controls
+                 are hidden (Settings > Player). -->
+            <TextView
+                android:id="@+id/mobile_player_info_pill"
+                style="@style/MobilePlayerPill"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="12dp"
+                android:visibility="gone"
+                tools:text="-22:33  ·  16%  ·  23:15" />
+
             <!-- Top pill: "Release to cancel" while a drag rests where playback was, "2x" while
                  press-and-hold speeds the video up. -->
             <TextView

@@ -374,6 +374,10 @@
     <string name="mobile_settings_caption_position">Odległość od dołu</string>
     <string name="mobile_settings_caption_second">Drugi język napisów</string>
     <string name="mobile_settings_caption_second_off">Wyłączone</string>
+    <string name="mobile_settings_caption_language">Język napisów</string>
+    <string name="mobile_settings_caption_language_last">Ostatnio wybrany</string>
+    <string name="mobile_settings_caption_shorts">Napisy w Shorts</string>
+    <string name="mobile_settings_caption_shorts_summary">Wyłączone: Shorts startują bez napisów</string>
     <string name="mobile_settings_caption_per_channel">Zapamiętuj napisy dla kanału</string>
     <string name="mobile_settings_caption_per_channel_summary">Włączone napisy wracają tylko na tym kanale. Wyłączone: ostatni język napisów obowiązuje we wszystkich filmach</string>
     <string name="mobile_settings_caption_system">Ustawienia napisów Androida</string>
@@ -824,6 +828,8 @@
     <string name="mobile_settings_format_info_summary">Pokazuje kodek (H.264, VP9, AV1) i bitrate każdej jakości w menu Jakość odtwarzacza</string>
     <string name="mobile_settings_seek_keep_playing">Odtwarzaj podczas przewijania</string>
     <string name="mobile_settings_seek_keep_playing_summary">Przeciąganie paska postępu nie wstrzymuje filmu. Przeskakuje w nowe miejsce po puszczeniu</string>
+    <string name="mobile_settings_fullscreen_info">Informacje na pełnym ekranie</string>
+    <string name="mobile_settings_fullscreen_info_summary">Pozostały czas, bateria i zegar u góry filmu na pełnym ekranie</string>
     <string name="mobile_settings_seek_preview_quality">Jakość podglądu przewijania</string>
     <string name="mobile_settings_seek_preview_quality_default">Domyślna</string>
     <string name="mobile_settings_seek_preview_quality_same">Taka jak film</string>

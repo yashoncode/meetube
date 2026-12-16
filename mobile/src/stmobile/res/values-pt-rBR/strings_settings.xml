@@ -368,6 +368,10 @@
     <string name="mobile_settings_caption_position">Distância da parte de baixo</string>
     <string name="mobile_settings_caption_second">Segundo idioma das legendas</string>
     <string name="mobile_settings_caption_second_off">Desativado</string>
+    <string name="mobile_settings_caption_language">Idioma das legendas</string>
+    <string name="mobile_settings_caption_language_last">O último escolhido</string>
+    <string name="mobile_settings_caption_shorts">Legendas nos Shorts</string>
+    <string name="mobile_settings_caption_shorts_summary">Desativado: os Shorts começam sem legendas</string>
     <string name="mobile_settings_caption_per_channel">Lembrar legendas por canal</string>
     <string name="mobile_settings_caption_per_channel_summary">As legendas que você ativar voltam só para esse canal. Desligado: o último idioma de legenda que você usou vale para todos os vídeos</string>
     <string name="mobile_settings_caption_system">Configurações de legenda do Android</string>
@@ -647,6 +651,8 @@
     <string name="mobile_settings_format_info_summary">Mostra o codec (H.264, VP9, AV1) e a taxa de bits de cada qualidade no menu Qualidade do player</string>
     <string name="mobile_settings_seek_keep_playing">Continuar tocando ao buscar</string>
     <string name="mobile_settings_seek_keep_playing_summary">Arrastar a barra de progresso não pausa o vídeo. Ele pula para o novo ponto quando você solta</string>
+    <string name="mobile_settings_fullscreen_info">Informações em tela cheia</string>
+    <string name="mobile_settings_fullscreen_info_summary">Tempo restante, bateria e relógio no topo do vídeo em tela cheia</string>
     <string name="mobile_settings_seek_preview_quality">Qualidade da prévia ao buscar</string>
     <string name="mobile_settings_seek_preview_quality_default">Padrão</string>
     <string name="mobile_settings_seek_preview_quality_same">Igual ao vídeo</string>

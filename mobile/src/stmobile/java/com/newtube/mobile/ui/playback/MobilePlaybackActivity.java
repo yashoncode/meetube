@@ -118,6 +118,7 @@ import com.newtube.mobile.casting.CastVolumeKeys;
 import com.newtube.mobile.player.Media3DebugInfoManager;
 import com.newtube.mobile.player.Media3PlayerController;
 import com.newtube.mobile.player.Media3PlayerInitializer;
+import com.newtube.mobile.player.Media3TrackAdapter;
 import com.newtube.mobile.player.Media3SubtitleManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
@@ -253,6 +254,7 @@ public class MobilePlaybackActivity extends MobileActivity
     @Nullable private View mOptionsRow;
     /** Over the top of the video: "Release to cancel" (seek bar). */
     @Nullable private TextView mTopPill;
+    @Nullable private TextView mInfoPill;
     /** NEWTUBE(gestures): brightness / volume while a side swipe sets it (SwipeLevels). */
     @Nullable private View mLevelPill;
     @Nullable private ImageView mLevelIcon;
@@ -1162,6 +1164,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mTransport = findViewById(R.id.mobile_player_transport);
         mOptionsRow = findViewById(R.id.mobile_player_options);
         mTopPill = findViewById(R.id.mobile_player_top_pill);
+        mInfoPill = findViewById(R.id.mobile_player_info_pill); // not frosted: it stays up, the blur would cost every frame
         mLevelPill = findViewById(R.id.mobile_player_level_pill);
         mLevelIcon = findViewById(R.id.mobile_player_level_icon);
         mLevelBar = findViewById(R.id.mobile_player_level_bar);
@@ -3007,6 +3010,7 @@ public class MobilePlaybackActivity extends MobileActivity
         MobileSheets.setPlayerShown(false, false); // onResume's bars pass sets it again
         applyKeepScreenOn(false); // a hidden window must not hold the screen; onStart re-applies
         stopProgressUpdates();
+        Utils.removeCallbacks(mInfoPillRunnable);
         cancelAutoHide();
         if (mShorts != null) {
             mShorts.releasePeek(); // MEETUBE(shorts peek): no idle decoder in the background
@@ -3989,6 +3993,7 @@ public class MobilePlaybackActivity extends MobileActivity
         setMargins(mChapterPill, 0, 0, 0,
                 getResources().getDimensionPixelSize(R.dimen.mobile_player_scrub_pill_margin) + bottom + lift);
         setMargins(mTopPill, 0, top + dp(12), 0, 0);
+        setMargins(mInfoPill, 0, top + dp(12), 0, 0);
         setMargins(mLevelPill, 0, top + dp(12), 0, 0);
         // The playback notice sits just over the row (60 dp in portrait, as in the layout).
         // Sized to its text like the other pills (issue #237), kept off the screen edges.
@@ -7146,10 +7151,48 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mIsStopped) {
             return;
         }
+        Utils.postDelayed(mInfoPillRunnable, 0); // shown and hidden with the controls
         if (mControlsVisible) {
             Utils.postDelayed(mProgressUpdateRunnable, 0);
         } else if (mTimeBar != null && (mTimeBar.isLineShownWhenHidden() || isShortsMode())) {
             Utils.postDelayed(mLineUpdateRunnable, 0);
+        }
+    }
+
+    private final Runnable mInfoPillRunnable = this::updateInfoPill;
+
+    /**
+     * MEETUBE(#572): Fullscreen info - "-22:33 · 16% · 23:15" (time left, battery, clock) at the top
+     * of the fullscreen video while the controls are hidden; they show the time themselves.
+     * Ticks every second while the player is in front and the setting is on.
+     */
+    private void updateInfoPill() {
+        if (mInfoPill == null) {
+            return;
+        }
+        boolean enabled = !mIsStopped && com.newtube.mobile.ui.settings.PlayerPages.fullscreenInfo(this);
+        boolean show = enabled && !mControlsVisible && !mIsInPip && !isShortsMode() && mExoPlayerController != null
+                && (layoutOrientation() == Configuration.ORIENTATION_LANDSCAPE || isTallMode())
+                && (mMeeTune == null || !mMeeTune.isShown())
+                && (mTopPill == null || mTopPill.getVisibility() != View.VISIBLE)
+                && (mLevelPill == null || mLevelPill.getVisibility() != View.VISIBLE);
+        if (show) {
+            StringBuilder text = new StringBuilder();
+            long duration = getDurationMs();
+            if (duration > 0 && (getVideo() == null || !getVideo().isLive)) {
+                text.append('-').append(formatTime(duration - mExoPlayerController.getPositionMs())).append("  ·  ");
+            }
+            int battery = ((android.os.BatteryManager) getSystemService(BATTERY_SERVICE))
+                    .getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY);
+            if (battery > 0) {
+                text.append(battery).append("%  ·  ");
+            }
+            text.append(android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date()));
+            setTextIfChanged(mInfoPill, text.toString());
+        }
+        mInfoPill.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (enabled) {
+            Utils.postDelayed(mInfoPillRunnable, 1000);
         }
     }
 
@@ -12332,10 +12375,15 @@ public class MobilePlaybackActivity extends MobileActivity
      * (which also feeds the last-used toggle list), per-channel memory - plus the CC button state
      * and the official app's confirmation snackbar ("Subtitles on (English)" / "Subtitles off").
      */
+    /** MEETUBE(#596): the next setFormat is the user's own caption pick, not a restore. */
+    private boolean mUserCaptionPick;
+
     private void applyCaptionFormat(FormatItem format) {
         boolean on = isCaptionTrack(format);
 
+        mUserCaptionPick = true;
         setFormat(format);
+        mUserCaptionPick = false;
         PlayerData playerData = PlayerData.instance(this);
         playerData.setFormat(format);
 
@@ -12406,6 +12454,7 @@ public class MobilePlaybackActivity extends MobileActivity
         tracks.addAll(autoTracks);
         for (FormatItem item : tracks) {
             addQualityRow(trackList, captionLabel(item), item.isSelected(), () -> {
+                Media3TrackAdapter.noteManualCaption(item); // #596: this exact track, not the setting's language
                 applyCaptionFormat(item);
                 dialog.dismiss();
             });
@@ -15228,6 +15277,14 @@ public class MobilePlaybackActivity extends MobileActivity
 
     @Override
     public void setFormat(FormatItem option) {
+        // MEETUBE(#596): with Captions on Shorts off, a Short starts without them; the CC button
+        // and the captions sheet still turn them on.
+        if (!mUserCaptionPick && option != null && option.getType() == FormatItem.TYPE_SUBTITLE
+                && isCaptionTrack(option) && !Media3TrackAdapter.isShortsCaptions(this)
+                && (isShortsMode() || getVideo() != null && getVideo().isShorts)) {
+            option = FormatItem.SUBTITLE_NONE;
+            setButtonState(R.id.lb_control_closed_captioning, BUTTON_OFF);
+        }
         mExoPlayerController.selectFormat(option);
     }
 

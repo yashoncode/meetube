@@ -191,6 +191,9 @@ public final class PlayerPages {
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_seek_keep_playing),
                 context.getString(R.string.mobile_settings_seek_keep_playing_summary),
                 () -> keepPlayingWhileSeeking(context), on -> setKeepPlayingWhileSeeking(context, on)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_fullscreen_info),
+                context.getString(R.string.mobile_settings_fullscreen_info_summary),
+                () -> fullscreenInfo(context), on -> setFullscreenInfo(context, on)));
         // MEETUBE(issue #491): the quality the seek bar drag loads its frames at; 720p by default.
         rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_seek_preview_quality))
                 .option("360p", 360)
@@ -482,6 +485,21 @@ public final class PlayerPages {
     private static void setKeepPlayingWhileSeeking(Context context, boolean on) {
         android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
                 .edit().putBoolean(KEY_SEEK_KEEP_PLAYING, on).apply();
+    }
+
+    private static final String KEY_FULLSCREEN_INFO = "fullscreen_info";
+
+    /** MEETUBE(#572): time left, battery and clock over the fullscreen video. Off by default. */
+    @SuppressWarnings("deprecation")
+    public static boolean fullscreenInfo(Context context) {
+        return android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .getBoolean(KEY_FULLSCREEN_INFO, false);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void setFullscreenInfo(Context context, boolean on) {
+        android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .edit().putBoolean(KEY_FULLSCREEN_INFO, on).apply();
     }
 
     private static final String KEY_SEEK_PREVIEW_QUALITY = "seek_preview_quality";
@@ -836,8 +854,22 @@ public final class PlayerPages {
 
     /** MEETUBE(dual captions): YouTube's translation of the captions as a second line, to learn by. */
     private static SettingsRow dualCaptions(Context context) {
-        SettingsRow.Choice<String> choice = SettingsRow.<String>choice(context.getString(R.string.mobile_settings_caption_second))
-                .option(context.getString(R.string.mobile_settings_caption_second_off), "");
+        return languageChoice(context, R.string.mobile_settings_caption_second, R.string.mobile_settings_caption_second_off)
+                .bind(() -> com.newtube.mobile.ui.playback.DualCaptions.language(context),
+                        code -> com.newtube.mobile.ui.playback.DualCaptions.setLanguage(context, code));
+    }
+
+    /** MEETUBE(#596): captions always in one language, whatever the video's default. */
+    private static SettingsRow captionLanguage(Context context) {
+        return languageChoice(context, R.string.mobile_settings_caption_language, R.string.mobile_settings_caption_language_last)
+                .bind(() -> com.newtube.mobile.player.Media3TrackAdapter.captionLanguage(context),
+                        code -> com.newtube.mobile.player.Media3TrackAdapter.setCaptionLanguage(context, code));
+    }
+
+    /** A caption language picker: "" first (titled {@code none}), then the languages A to Z. */
+    private static SettingsRow.Choice<String> languageChoice(Context context, int title, int none) {
+        SettingsRow.Choice<String> choice = SettingsRow.<String>choice(context.getString(title))
+                .option(context.getString(none), "");
         java.util.List<String[]> languages = new java.util.ArrayList<>();
         for (String code : new String[] {"en", "hi", "te", "ta", "kn", "ml", "mr", "bn", "gu", "pa", "ur", "ar",
                 "es", "fr", "de", "it", "pt", "ru", "uk", "pl", "nl", "ro", "tr", "fa", "iw", "ja", "ko",
@@ -852,8 +884,7 @@ public final class PlayerPages {
         for (String[] language : languages) {
             choice.option(language[0], language[1], language[2]);
         }
-        return choice.bind(() -> com.newtube.mobile.ui.playback.DualCaptions.language(context),
-                code -> com.newtube.mobile.ui.playback.DualCaptions.setLanguage(context, code));
+        return choice;
     }
 
     static SettingsPages.Page captions(Context context) {
@@ -866,7 +897,12 @@ public final class PlayerPages {
                 context.getString(R.string.mobile_settings_caption_size)));
         rows.add(SettingsRow.fromRadio(AppDialogUtil.createSubtitlePositionCategory(context),
                 context.getString(R.string.mobile_settings_caption_position)));
+        rows.add(captionLanguage(context));
         rows.add(dualCaptions(context));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_caption_shorts),
+                context.getString(R.string.mobile_settings_caption_shorts_summary),
+                () -> com.newtube.mobile.player.Media3TrackAdapter.isShortsCaptions(context),
+                on -> com.newtube.mobile.player.Media3TrackAdapter.setShortsCaptions(context, on)));
 
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_caption_per_channel),
                 context.getString(R.string.mobile_settings_caption_per_channel_summary),

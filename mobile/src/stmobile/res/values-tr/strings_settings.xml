@@ -422,6 +422,10 @@
     <string name="mobile_settings_caption_position">Alt kenardan uzaklık</string>
     <string name="mobile_settings_caption_second">İkinci altyazı dili</string>
     <string name="mobile_settings_caption_second_off">Kapalı</string>
+    <string name="mobile_settings_caption_language">Altyazı dili</string>
+    <string name="mobile_settings_caption_language_last">Son seçtiğiniz</string>
+    <string name="mobile_settings_caption_shorts">Shorts\'ta altyazı</string>
+    <string name="mobile_settings_caption_shorts_summary">Kapalı: Shorts altyazısız başlar</string>
     <string name="mobile_settings_caption_per_channel">Altyazı ayarını kanala göre hatırla</string>
     <string name="mobile_settings_caption_per_channel_summary">Açtığınız altyazılar yalnızca o kanalda yeniden açılır. Bu seçenek kapalıysa son seçtiğiniz altyazı dili tüm videolarda kullanılır.</string>
     <string name="mobile_settings_caption_system">Android altyazı ayarları</string>
@@ -738,6 +742,8 @@
     <string name="mobile_settings_format_info_summary">Oynatıcının Kalite menüsünde her kalitenin kodeğini (H.264, VP9, AV1) ve bit hızını gösterir</string>
     <string name="mobile_settings_seek_keep_playing">Ararken oynatmaya devam et</string>
     <string name="mobile_settings_seek_keep_playing_summary">İlerleme çubuğunu sürüklemek videoyu duraklatmaz. Bıraktığınızda yeni noktaya atlar</string>
+    <string name="mobile_settings_fullscreen_info">Tam ekran bilgisi</string>
+    <string name="mobile_settings_fullscreen_info_summary">Tam ekran videonun üstünde kalan süre, pil ve saat</string>
     <string name="mobile_settings_seek_preview_quality">Sarma önizleme kalitesi</string>
     <string name="mobile_settings_seek_preview_quality_default">Varsayılan</string>
     <string name="mobile_settings_seek_preview_quality_same">Videoyla aynı</string>
