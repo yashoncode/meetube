@@ -284,6 +284,8 @@
     <string name="mobile_settings_video_layout_cards_desc">Duża miniatura dla każdego filmu</string>
     <string name="mobile_settings_video_layout_list">Lista</string>
     <string name="mobile_settings_video_layout_list_desc">Mała miniatura obok tytułu, więcej filmów na ekranie</string>
+    <string name="mobile_settings_video_layout_grid">Siatka</string>
+    <string name="mobile_settings_video_layout_grid_desc">Dwa filmy obok siebie, tytuł pod każdym</string>
     <string name="mobile_settings_screen_off">Odtwarzaj przy wyłączonym ekranie</string>
     <string name="mobile_settings_screen_off_on">Zezwolono: oszczędzanie baterii nie zatrzyma dźwięku</string>
     <string name="mobile_settings_screen_off_off">Oszczędzanie baterii może zatrzymać dźwięk. Dotknij, aby zezwolić MeeTube na działanie w tle</string>

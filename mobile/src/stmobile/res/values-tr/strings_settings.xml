@@ -329,6 +329,8 @@
     <string name="mobile_settings_video_layout_cards_desc">Her video için büyük bir önizleme resmi</string>
     <string name="mobile_settings_video_layout_list">Liste</string>
     <string name="mobile_settings_video_layout_list_desc">Başlığın yanında küçük bir önizleme görünür. Ekrana daha çok video sığar.</string>
+    <string name="mobile_settings_video_layout_grid">Izgara</string>
+    <string name="mobile_settings_video_layout_grid_desc">Yan yana iki video, başlık her birinin altında</string>
 
     <string name="mobile_settings_screen_off">Ekran kapalıyken oynatmaya devam et</string>
     <string name="mobile_settings_screen_off_on">İzin verildi. Pil tasarrufu sesi durdurmaz.</string>

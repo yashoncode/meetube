@@ -44,6 +44,8 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
     private static final int VIEW_TYPE_VIDEO_ROW = 3;
     /** MEETUBE(issue #43): Home's Shorts row, one card of sideways tiles ({@link Video#shortsShelf}). */
     private static final int VIEW_TYPE_SHORTS_SHELF = 4;
+    /** Issue #575: a half-width Grid card, item_video_card with small text ({@link #compactForGrid}). */
+    private static final int VIEW_TYPE_VIDEO_GRID = 5;
     /** A shelf tile's width: two and a bit show on a phone, so the row reads as one to swipe. */
     static final int SHELF_TILE_WIDTH_DP = 156;
 
@@ -104,6 +106,48 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
         return this;
     }
 
+    private boolean mGridCards;
+
+    /** Issue #575: Grid layout's two cards a row; their text shrinks so it all fits. */
+    public VideoCardAdapter setGridCards(boolean gridCards) {
+        if (mGridCards != gridCards) {
+            mGridCards = gridCards;
+            notifyDataSetChanged();
+        }
+        return this;
+    }
+
+    /** Issue #575: a Grid card's title, channel, views and age, small enough to read whole. */
+    public static void compactForGrid(TextView title, TextView meta, @Nullable View avatar, @Nullable View overflow) {
+        float d = title.getResources().getDisplayMetrics().density;
+        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12);
+        title.setMaxLines(3);
+        title.setLineSpacing(0, 1f);
+        meta.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 11);
+        meta.setMaxLines(2);
+        for (View text : new View[] {title, meta}) {
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) text.getLayoutParams();
+            if (lp.getMarginStart() > 0) {
+                lp.setMarginStart(Math.round(6 * d));
+            }
+        }
+        if (avatar != null) {
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) avatar.getLayoutParams();
+            lp.width = lp.height = Math.round(24 * d);
+            if (lp.getMarginEnd() > 0) {
+                lp.setMarginEnd(Math.round(6 * d));
+            }
+            avatar.setLayoutParams(lp);
+        }
+        if (overflow != null) {
+            ViewGroup.LayoutParams lp = overflow.getLayoutParams();
+            lp.width = lp.height = Math.round(28 * d);
+            int pad = Math.round(4 * d);
+            overflow.setPadding(pad, pad, pad, pad);
+            overflow.setLayoutParams(lp);
+        }
+    }
+
     public VideoCardAdapter(OnVideoClickListener clickListener) {
         this(clickListener, null);
     }
@@ -146,7 +190,10 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
         if ((item.isChannel() && !item.isPlaylistAsChannel()) || (item.belongsToChannelUploads() && item.videoId == null)) {
             return VIEW_TYPE_CHANNEL;
         }
-        return mListRows && !item.belongsToShorts() ? VIEW_TYPE_VIDEO_ROW : VIEW_TYPE_VIDEO;
+        if (item.belongsToShorts()) {
+            return VIEW_TYPE_VIDEO;
+        }
+        return mListRows ? VIEW_TYPE_VIDEO_ROW : mGridCards ? VIEW_TYPE_VIDEO_GRID : VIEW_TYPE_VIDEO;
     }
 
     /** Full-span rows (channel results) for the grid's SpanSizeLookup in multi-column layouts. */
@@ -199,6 +246,9 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
         VideoViewHolder holder = new VideoViewHolder(inflater.inflate(viewType == VIEW_TYPE_VIDEO_ROW
                 ? R.layout.item_video_row : R.layout.item_video_card, parent, false), mClickListener);
         holder.mShowAvatar = mShowAvatars;
+        if (viewType == VIEW_TYPE_VIDEO_GRID) {
+            holder.compactForGrid();
+        }
         return holder;
     }
 
@@ -513,6 +563,23 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
         Video video() { return mVideo; }
         View thumbnailFrame() { return mThumbnailFrame; }
         TextView badge() { return mBadge; }
+
+        void compactForGrid() {
+            VideoCardAdapter.compactForGrid(mTitle, mMeta, mAvatar, mOverflow);
+            float d = itemView.getResources().getDisplayMetrics().density;
+            if (mLiveRing != null) { // the ring sits over the avatar, its size
+                ViewGroup.LayoutParams lp = mLiveRing.getLayoutParams();
+                lp.width = lp.height = Math.round(24 * d);
+                mLiveRing.setLayoutParams(lp);
+            }
+            if (mAvatar2 != null) {
+                ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) mAvatar2.getLayoutParams();
+                lp.width = lp.height = Math.round(18 * d);
+                lp.setMarginStart(Math.round(8 * d));
+                lp.topMargin = Math.round(8 * d);
+                mAvatar2.setLayoutParams(lp);
+            }
+        }
         public VideoViewHolder(@NonNull View itemView, OnVideoClickListener clickListener) {
             super(itemView);
 

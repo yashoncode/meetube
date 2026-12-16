@@ -381,6 +381,8 @@
     <string name="mobile_settings_video_layout_cards_desc">每个视频一张大封面</string>
     <string name="mobile_settings_video_layout_list">列表</string>
     <string name="mobile_settings_video_layout_list_desc">标题旁小封面，一屏显示更多视频</string>
+    <string name="mobile_settings_video_layout_grid">网格</string>
+    <string name="mobile_settings_video_layout_grid_desc">两个视频并排，标题在各自下方</string>
     <string name="mobile_settings_screen_off">息屏继续播放</string>
     <string name="mobile_settings_screen_off_on">已允许：省电模式不会停止音频</string>
     <string name="mobile_settings_screen_off_off">省电模式可能会停止音频。点按以允许 MeeTube 在后台运行</string>

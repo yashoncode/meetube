@@ -468,6 +468,8 @@
     <string name="mobile_settings_video_layout_cards_desc">A big thumbnail for each video</string>
     <string name="mobile_settings_video_layout_list">List</string>
     <string name="mobile_settings_video_layout_list_desc">A small thumbnail beside the title, more videos on screen</string>
+    <string name="mobile_settings_video_layout_grid">Grid</string>
+    <string name="mobile_settings_video_layout_grid_desc">Two videos side by side, the title under each</string>
 
     <!-- Playback -->
     <!-- MEETUBE(background): the battery-optimization exemption row (Playback). -->

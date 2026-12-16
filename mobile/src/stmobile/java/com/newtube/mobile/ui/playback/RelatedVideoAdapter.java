@@ -66,6 +66,14 @@ public class RelatedVideoAdapter extends ListAdapter<Video, RelatedVideoAdapter.
         return this;
     }
 
+    private boolean mGrid;
+
+    /** Issue #575: Up next as Grid, two small-text cards a row. */
+    public RelatedVideoAdapter setGrid(boolean grid) {
+        mGrid = grid;
+        return this;
+    }
+
     public RelatedVideoAdapter(OnRelatedClickListener clickListener) {
         this(clickListener, null, 0);
     }
@@ -111,7 +119,7 @@ public class RelatedVideoAdapter extends ListAdapter<Video, RelatedVideoAdapter.
     /** The layout switches at runtime (tablet side column vs under the video): no reusing the other one's rows. */
     @Override
     public int getItemViewType(int position) {
-        return mCards ? 1 : 0;
+        return mCards ? (mGrid ? 2 : 1) : 0;
     }
 
     @NonNull
@@ -119,7 +127,11 @@ public class RelatedVideoAdapter extends ListAdapter<Video, RelatedVideoAdapter.
     public RelatedViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(mCards ? R.layout.item_mobile_related_card : R.layout.item_mobile_related_video, parent, false);
-        return new RelatedViewHolder(view, mClickListener, mPressListener, mPressIntentMs);
+        RelatedViewHolder holder = new RelatedViewHolder(view, mClickListener, mPressListener, mPressIntentMs);
+        if (viewType == 2) {
+            com.newtube.mobile.ui.browse.VideoCardAdapter.compactForGrid(holder.mTitle, holder.mSubtitle, holder.mAvatar, null);
+        }
+        return holder;
     }
 
     @Override

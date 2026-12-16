@@ -704,14 +704,15 @@ final class AppPages {
 
         // MEETUBE(list layout, issue #82): feeds, channels, playlists and search as cards or as rows;
         // issue #92: then a page at a time, each following this one until set.
-        rows.add(Tiles.of(SettingsRow.<Boolean>choice(context.getString(R.string.mobile_settings_video_layout_all))
+        rows.add(Tiles.of(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_video_layout_all))
                 .option(context.getString(R.string.mobile_settings_video_layout_cards),
-                        context.getString(R.string.mobile_settings_video_layout_cards_desc), false)
+                        context.getString(R.string.mobile_settings_video_layout_cards_desc), HomeLayout.CARDS)
                 .option(context.getString(R.string.mobile_settings_video_layout_list),
-                        context.getString(R.string.mobile_settings_video_layout_list_desc), true)
-                .bind(() -> com.newtube.mobile.ui.browse.HomeLayout.isVideoList(context),
-                        list -> com.newtube.mobile.ui.browse.HomeLayout.setVideoList(context, list)),
-                132, Tiles.FEED, Tiles.LIST));
+                        context.getString(R.string.mobile_settings_video_layout_list_desc), HomeLayout.LIST)
+                .option(context.getString(R.string.mobile_settings_video_layout_grid),
+                        context.getString(R.string.mobile_settings_video_layout_grid_desc), HomeLayout.GRID)
+                .bind(() -> HomeLayout.videoLayout(context), layout -> HomeLayout.setVideoLayout(context, layout)),
+                132, Tiles.FEED, Tiles.LIST, Tiles.GRID));
         videoLayoutPerPage(context, rows); // issue #92
         rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_video_menu),
                 () -> context.getString(R.string.mobile_settings_video_menu_summary), SettingsPages.FEEDS_MENU));
@@ -733,6 +734,7 @@ final class AppPages {
                     .option(context.getString(R.string.mobile_settings_video_layout_follow), HomeLayout.FOLLOW)
                     .option(context.getString(R.string.mobile_settings_video_layout_cards), HomeLayout.CARDS)
                     .option(context.getString(R.string.mobile_settings_video_layout_list), HomeLayout.LIST)
+                    .option(context.getString(R.string.mobile_settings_video_layout_grid), HomeLayout.GRID)
                     .bind(() -> HomeLayout.videoLayout(context, page), layout -> HomeLayout.setVideoLayout(context, page, layout)));
         }
     }

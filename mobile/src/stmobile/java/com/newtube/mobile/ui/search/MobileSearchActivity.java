@@ -518,7 +518,8 @@ public class MobileSearchActivity extends MobileActivity
     private void setupGrid() {
         mLayoutManager = new GridLayoutManager(this, computeSpanCount());
         mAdapter = new VideoCardAdapter(this::onVideoClicked, this::onVideoLongClicked).showAvatars()
-                .setListRows(com.newtube.mobile.ui.browse.HomeLayout.isVideoList(this, com.newtube.mobile.ui.browse.HomeLayout.PAGE_SEARCH));
+                .setListRows(com.newtube.mobile.ui.browse.HomeLayout.isVideoList(this, com.newtube.mobile.ui.browse.HomeLayout.PAGE_SEARCH))
+                .setGridCards(com.newtube.mobile.ui.browse.HomeLayout.layoutOf(this, com.newtube.mobile.ui.browse.HomeLayout.PAGE_SEARCH) == com.newtube.mobile.ui.browse.HomeLayout.GRID);
 
         // Channel results render as full-width rows even when landscape/tablet uses 2+ columns.
         // MEETUBE(shorts): every column is two spans wide, so Shorts sit two to a column.
@@ -528,7 +529,7 @@ public class MobileSearchActivity extends MobileActivity
                 if (mAdapter.isFullSpan(position)) {
                     return mLayoutManager.getSpanCount();
                 }
-                return mAdapter.isShort(position) ? 1 : 2;
+                return mAdapter.isShort(position) ? mGridFactor : 2;
             }
         });
 
@@ -941,8 +942,12 @@ public class MobileSearchActivity extends MobileActivity
         return false;
     }
 
+    /** Issue #575: Grid doubles the spans; a short keeps its size, a video card halves. */
+    private int mGridFactor = 1;
+
     private int computeSpanCount() {
-        return 2 * com.newtube.mobile.ui.common.MobileGrid.computeSpanCount(this);
+        mGridFactor = com.newtube.mobile.ui.browse.HomeLayout.gridFactor(this, com.newtube.mobile.ui.browse.HomeLayout.PAGE_SEARCH);
+        return 2 * mGridFactor * com.newtube.mobile.ui.common.MobileGrid.computeSpanCount(this);
     }
 
     // ---------------------------------------------------------------------------------
@@ -1115,7 +1120,7 @@ public class MobileSearchActivity extends MobileActivity
 
         if (mLayoutManager != null) {
             mLayoutManager.setSpanCount(
-                    2 * com.newtube.mobile.ui.common.MobileGrid.computeSpanCount(newConfig));
+                    2 * mGridFactor * com.newtube.mobile.ui.common.MobileGrid.computeSpanCount(newConfig));
             if (mAdapter != null && !mVideos.isEmpty()) {
                 mAdapter.submitList(gridItems()); // one column: two-up blocks; wider: Shorts rows
             }
@@ -1132,7 +1137,7 @@ public class MobileSearchActivity extends MobileActivity
         List<Video> items = new ArrayList<>(mVideos);
         boolean shortsOnly = mPresenter != null
                 && (mPresenter.getSearchOptions() & SearchOptions.TYPE_SHORTS) != 0;
-        if (mLayoutManager == null || mLayoutManager.getSpanCount() <= 2 || shortsOnly) {
+        if (mLayoutManager == null || mLayoutManager.getSpanCount() <= 2 * mGridFactor || shortsOnly) {
             return items;
         }
         List<Video> result = new ArrayList<>(items.size());

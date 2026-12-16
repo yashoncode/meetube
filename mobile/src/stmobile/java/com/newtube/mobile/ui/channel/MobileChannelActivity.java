@@ -745,7 +745,8 @@ public class MobileChannelActivity extends MobileActivity
     private void setupGrid() {
         mLayoutManager = new GridLayoutManager(this, computeSpanCount());
         mAdapter = new VideoCardAdapter(this::onVideoClicked, this::onVideoLongClicked).shortsTiles()
-                .setListRows(com.newtube.mobile.ui.browse.HomeLayout.isVideoList(this, com.newtube.mobile.ui.browse.HomeLayout.PAGE_CHANNELS));
+                .setListRows(com.newtube.mobile.ui.browse.HomeLayout.isVideoList(this, com.newtube.mobile.ui.browse.HomeLayout.PAGE_CHANNELS))
+                .setGridCards(com.newtube.mobile.ui.browse.HomeLayout.layoutOf(this, com.newtube.mobile.ui.browse.HomeLayout.PAGE_CHANNELS) == com.newtube.mobile.ui.browse.HomeLayout.GRID);
         mLoadMoreFooter = new LoadMoreFailureAdapter(this::retryLoadMore);
 
         // Channel rows (rare here) span the whole grid width in multi-column layouts, and so does
@@ -819,7 +820,8 @@ public class MobileChannelActivity extends MobileActivity
      * otherwise it springs back. A claimed swipe cancels the card's press, so it never plays.
      */
     private void setupTabSwipe() {
-        mPeekAdapter = new VideoCardAdapter(video -> { }).shortsTiles().setListRows(com.newtube.mobile.ui.browse.HomeLayout.isVideoList(this, com.newtube.mobile.ui.browse.HomeLayout.PAGE_CHANNELS));
+        mPeekAdapter = new VideoCardAdapter(video -> { }).shortsTiles().setListRows(com.newtube.mobile.ui.browse.HomeLayout.isVideoList(this, com.newtube.mobile.ui.browse.HomeLayout.PAGE_CHANNELS))
+                .setGridCards(com.newtube.mobile.ui.browse.HomeLayout.layoutOf(this, com.newtube.mobile.ui.browse.HomeLayout.PAGE_CHANNELS) == com.newtube.mobile.ui.browse.HomeLayout.GRID);
         GridLayoutManager peekLayout = new GridLayoutManager(this, computeSpanCount());
         peekLayout.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
             @Override
@@ -1248,8 +1250,11 @@ public class MobileChannelActivity extends MobileActivity
     private int mShortsPerColumn = 3;
 
     private int cardSpan(VideoCardAdapter adapter, int position) {
-        return adapter.isShort(position) ? 1 : mShortsPerColumn;
+        return adapter.isShort(position) ? mGridFactor : mShortsPerColumn;
     }
+
+    /** Issue #575: Grid doubles the spans; a short keeps its size, a video card halves. */
+    private int mGridFactor = 1;
 
     private int computeSpanCount() {
         return spansFor(com.newtube.mobile.ui.common.MobileGrid.computeSpanCount(this));
@@ -1257,7 +1262,9 @@ public class MobileChannelActivity extends MobileActivity
 
     private int spansFor(int columns) {
         mShortsPerColumn = columns >= 4 ? 2 : 3;
-        return mShortsPerColumn * columns;
+        mGridFactor = com.newtube.mobile.ui.browse.HomeLayout.gridFactor(this,
+                com.newtube.mobile.ui.browse.HomeLayout.PAGE_CHANNELS);
+        return mShortsPerColumn * columns * mGridFactor;
     }
 
     /** Sync the TabLayout with the current sections (delivery order), keeping the selection. */

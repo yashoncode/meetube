@@ -250,6 +250,8 @@
     <string name="mobile_settings_video_layout_cards_desc">Большая миниатюра для каждого видео</string>
     <string name="mobile_settings_video_layout_list">Список</string>
     <string name="mobile_settings_video_layout_list_desc">Небольшая миниатюра рядом с названием; на экране помещается больше видео</string>
+    <string name="mobile_settings_video_layout_grid">Сетка</string>
+    <string name="mobile_settings_video_layout_grid_desc">Два видео рядом, название под каждым</string>
 
     <!-- Playback -->
     <!-- MEETUBE(background): the battery-optimization exemption row (Playback). -->

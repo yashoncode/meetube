@@ -2132,8 +2132,9 @@ public class MobilePlaybackActivity extends MobileActivity
     private void sizePlayerControls(boolean compact) {
         int icon = compact ? dp(40) : getResources().getDimensionPixelSize(R.dimen.mobile_player_icon_button);
         int pad = compact ? dp(10) : dp(12);
+        // Fullscreen keeps the size of the chevron beside it (issue #598): 40 dp everywhere, as in the layout.
         for (View button : new View[] {mBackButton, mAudioButton, mMeeTuneButton, mCastButton, mSubtitlesButton, mMoreButton,
-                mPrevButton, mNextButton, mFullscreenButton}) {
+                mPrevButton, mNextButton}) {
             if (button != null) {
                 ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) button.getLayoutParams();
                 lp.width = icon;
@@ -2295,11 +2296,15 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mRelatedAdapter != null && mWatchRelated != null) {
             // Under the video: a grid of small cards; elsewhere the Up next layout setting, and
             // cards across a whole tablet page are a grid too, not one 800 dp card per row.
-            boolean cards = underVideo || !com.newtube.mobile.ui.browse.HomeLayout.isVideoList(this,
+            int layout = com.newtube.mobile.ui.browse.HomeLayout.layoutOf(this,
                     com.newtube.mobile.ui.browse.HomeLayout.PAGE_UP_NEXT);
+            boolean cards = underVideo || layout != com.newtube.mobile.ui.browse.HomeLayout.LIST;
             mRelatedAdapter.setCards(cards);
+            boolean grid = layout == com.newtube.mobile.ui.browse.HomeLayout.GRID && !mSideApplied; // #575
+            mRelatedAdapter.setGrid(grid && !underVideo);
             mWatchRelated.setLayoutManager(underVideo || cards && !mSideApplied && isTablet()
                     ? new androidx.recyclerview.widget.GridLayoutManager(this, 3)
+                    : grid ? new androidx.recyclerview.widget.GridLayoutManager(this, 2)
                     : new LinearLayoutManager(this));
             mRelatedAdapter.notifyDataSetChanged();
         }

@@ -231,6 +231,8 @@
     <string name="mobile_settings_video_layout_cards_desc">صورة مصغّرة كبيرة لكل فيديو</string>
     <string name="mobile_settings_video_layout_list">قائمة</string>
     <string name="mobile_settings_video_layout_list_desc">صورة مصغّرة صغيرة بجانب العنوان لعرض فيديوهات أكثر على الشاشة</string>
+    <string name="mobile_settings_video_layout_grid">شبكة</string>
+    <string name="mobile_settings_video_layout_grid_desc">فيديوهان جنبًا إلى جنب، والعنوان تحت كل منهما</string>
     <string name="mobile_settings_screen_off">متابعة التشغيل عند إطفاء الشاشة</string>
     <string name="mobile_settings_screen_off_on">مسموح: لن يوقف وضع توفير البطارية الصوت</string>
     <string name="mobile_settings_screen_off_off">قد يوقف وضع توفير البطارية الصوت. انقر للسماح لـ MeeTube بالعمل في الخلفية</string>

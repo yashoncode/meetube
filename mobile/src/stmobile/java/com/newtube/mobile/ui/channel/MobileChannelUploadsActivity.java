@@ -288,7 +288,8 @@ public class MobileChannelUploadsActivity extends MobileActivity
         int spanCount = computeSpanCount();
         mLayoutManager = new GridLayoutManager(this, spanCount);
         mAdapter = new VideoCardAdapter(this::onVideoClicked, this::onVideoLongClicked)
-                .setListRows(com.newtube.mobile.ui.browse.HomeLayout.isVideoList(this, com.newtube.mobile.ui.browse.HomeLayout.PAGE_PLAYLISTS));
+                .setListRows(com.newtube.mobile.ui.browse.HomeLayout.isVideoList(this, com.newtube.mobile.ui.browse.HomeLayout.PAGE_PLAYLISTS))
+                .setGridCards(com.newtube.mobile.ui.browse.HomeLayout.layoutOf(this, com.newtube.mobile.ui.browse.HomeLayout.PAGE_PLAYLISTS) == com.newtube.mobile.ui.browse.HomeLayout.GRID);
         mHeaderAdapter = new PlaylistHeaderAdapter(new PlaylistHeaderAdapter.Callbacks() {
             @Override
             public void onPlayAll() {
@@ -1090,7 +1091,12 @@ public class MobileChannelUploadsActivity extends MobileActivity
     }
 
     private int computeSpanCount() {
-        return com.newtube.mobile.ui.common.MobileGrid.computeSpanCount(this);
+        return com.newtube.mobile.ui.common.MobileGrid.computeSpanCount(this) * gridFactor();
+    }
+
+    /** Issue #575: two cards where one was. */
+    private int gridFactor() {
+        return com.newtube.mobile.ui.browse.HomeLayout.gridFactor(this, com.newtube.mobile.ui.browse.HomeLayout.PAGE_PLAYLISTS);
     }
 
     // ---------------------------------------------------------------------------------
@@ -1192,7 +1198,7 @@ public class MobileChannelUploadsActivity extends MobileActivity
 
         if (mLayoutManager != null) {
             mLayoutManager.setSpanCount(
-                    com.newtube.mobile.ui.common.MobileGrid.computeSpanCount(newConfig));
+                    com.newtube.mobile.ui.common.MobileGrid.computeSpanCount(newConfig) * gridFactor());
         }
     }
 

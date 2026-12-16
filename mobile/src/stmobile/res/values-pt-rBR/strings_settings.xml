@@ -275,6 +275,8 @@
     <string name="mobile_settings_video_layout_cards_desc">Uma miniatura grande para cada vídeo</string>
     <string name="mobile_settings_video_layout_list">Lista</string>
     <string name="mobile_settings_video_layout_list_desc">Uma miniatura pequena ao lado do título, com mais vídeos na tela</string>
+    <string name="mobile_settings_video_layout_grid">Grade</string>
+    <string name="mobile_settings_video_layout_grid_desc">Dois vídeos lado a lado, com o título embaixo de cada um</string>
 
     <string name="mobile_settings_screen_off">Continuar tocando com a tela desligada</string>
     <string name="mobile_settings_screen_off_on">Permitido: a economia de bateria não vai parar o áudio</string>

@@ -146,22 +146,24 @@ public class MobileBrowseActivity extends MobileActivity
     /** MEETUBE(issue #91): a load or refresh's ghosts take the feed's shape - cards, or rows. */
     /** Issue #92: the tab on screen as cards or as list rows, by its own Customize setting. */
     private void applyVideoLayout() {
-        String page = HomeLayout.PAGE_LIBRARY;
-        for (int chip : HOME_CHIPS) {
-            if (chip == mCurrentSectionId) {
-                page = HomeLayout.PAGE_HOME;
-            }
-        }
-        if (mCurrentSectionId == MediaGroup.TYPE_SUBSCRIPTIONS) {
-            page = HomeLayout.PAGE_SUBSCRIPTIONS;
-        }
-        boolean list = HomeLayout.isVideoList(this, page);
+        boolean list = HomeLayout.isVideoList(this, layoutPage());
         if (mAdapter != null) {
             mAdapter.setListRows(list);
+            mAdapter.setGridCards(HomeLayout.layoutOf(this, layoutPage()) == HomeLayout.GRID);
         }
+        updateGridSpanCount(computeSpanCount()); // issue #575: Grid doubles the columns
         if (mFeedSkeleton != null) {
             applyFeedSkeletonShape(list);
         }
+    }
+
+    private String layoutPage() {
+        for (int chip : HOME_CHIPS) {
+            if (chip == mCurrentSectionId) {
+                return HomeLayout.PAGE_HOME;
+            }
+        }
+        return mCurrentSectionId == MediaGroup.TYPE_SUBSCRIPTIONS ? HomeLayout.PAGE_SUBSCRIPTIONS : HomeLayout.PAGE_LIBRARY;
     }
 
     private void applyFeedSkeletonShape(boolean rows) {
@@ -4443,7 +4445,7 @@ public class MobileBrowseActivity extends MobileActivity
 
     /** MEETUBE(shorts): the Shorts tab is a grid of tall 9:16 cards, two to a phone row. */
     private int computeSpanCount(int span) {
-        return mCurrentSectionId == MediaGroup.TYPE_SHORTS ? span * 2 : span;
+        return span * (mCurrentSectionId == MediaGroup.TYPE_SHORTS ? 2 : HomeLayout.gridFactor(this, layoutPage()));
     }
 
     private static int toMenuItemId(int sectionId) {
