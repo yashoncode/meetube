@@ -10,6 +10,7 @@ Every MeeTube release, newest first.<br>
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**3.8.0** Mirror](#380-mirror) | 2026-12-16 | Your way |
 | [**3.7.8** HotCake](#378-hotcake) | 2026-12-10 | Smooth |
 | [**3.7.5** Saffron](#375-saffron) | 2026-12-09 | Offline |
 | [**3.7.2** Snow](#372-snow) | 2026-12-07 | Frosty |
@@ -59,6 +60,78 @@ Every MeeTube release, newest first.<br>
 | [**1.5.0**](#150) | 2026-10-07 | Shorts |
 | [**1.0.0**](#100) | 2026-10-07 | Floating Glass |
 
+
+## 3.8.0 Mirror
+
+> **Your way**<br>
+> 📅 2026-12-16 · closes #533, #535, #538, #539, #540, #543, #549, #550, #551, #552, #559, #566, #572, #575, #576, #582, #587, #588, #590, #593, #596, #597, #598 and #599
+
+### ✨ Highlights
+
+- **Pill mini player:** a new mini player, now the default. It looks like MeeTune's, folds in between the nav bubbles when you scroll and closes with a sideways drag. The old one is called Card (#543).
+- **YouTube web Home:** signed in, Home shows YouTube's web suggestions and its chips, without all the Mixes. Settings > Feeds > YouTube web Home switches back to the TV app's suggestions.
+- **Battery Saver:** Settings > Battery Saver shows time watched and battery used today and over the last 7 days, and how much an hour of watching takes. The settings that use the most battery each get a Turn off, and Turn all off does them all.
+- **New videos on Subscriptions:** channels with new videos get a ring and a number on the Subscriptions tab. The ring follows your accent, or pick a Google rainbow (#582).
+- **Grid layout:** videos can show in a grid with small card text (#575).
+- **Fullscreen info:** time left, battery and the clock over a fullscreen video. Drag it anywhere and pick its icons, size and layout. Off by default (#599).
+- **Captions your way:** pin captions to one language, and turn them off for Shorts (#596, #572).
+- **Live chat like YouTube's:** Super Chats, gifts, members and the pinned message in colour, a filter for top or all messages, and tap a name to copy it (#576).
+
+### 🎵 MeeTune
+
+- MeeTune can keep its own account. Picking one in MeeTune's menu switches only MeeTune.
+- Lyrics in Tamil, Hindi, Korean and other scripts can show the same words in English letters under each line (#587).
+- The lyrics line can be hidden (#590).
+- Lyrics wrap to the screen at big text sizes, and Lastwave lines stay in order (#549).
+- Swiping between covers is smoother (#550).
+- Dragging the mini player down stops the song and closes it (#533).
+- The cover glow is a soft gradient of the cover's colours with a fine grain (#533).
+- A song opened from a link shows its title.
+
+### New
+
+- Shorts side buttons can move to the left for left-handed use, with a slider for the space between them. Liking a Short pops the heart, disliking cracks it.
+- Under Gestures, Hold for 2x speed can be turned off, and Open videos in full screen turns a wide video to landscape as soon as it starts.
+- Rows of the player's gear menu can be turned off, separately for videos and Shorts (#597).
+- Ask sees the whole of a long video, not only the first 10 minutes (#588).
+- Cloudflare and Quad9 DNS (#566).
+- A channel's Shorts tab can be sorted by Latest, Popular or Oldest.
+- Settings search shows recent and suggested settings, and its box sits at the bottom.
+- The Downloads page has a Delete all button in the top bar (#533).
+- Install on TV shows the Downloader code first, with steps you tick off.
+- Shorts have their own seek preview quality.
+
+### Changed
+
+- Videos open smoother, the description, lyrics, transcript, chapters and Ask panels are only built when first opened.
+- Home opens faster after a cold start.
+- The quality list follows your preferred codec, and downloads say which codec they are (#535).
+- The fullscreen button is the same size as the chevron (#598).
+- Dragging along the nav bar takes the lit tab's border with your finger, also with the tab animation or Liquid glass off (#539).
+- New video alerts sit at the top of notifications in any language (#552).
+- Simplified Chinese is complete, and Turkish uses the formal form again.
+- About has a new MeeTube TV picture and new names on Contributors.
+
+### Fixed
+
+- Chapters stay open after you tap one (#538).
+- With background play off, leaving from the mini player or while a video is loading pauses it (#540).
+- Landscape no longer gets confused after opening a video back from picture in picture (#593).
+- Downloads whose files were deleted leave the list and play online (#551).
+- A video's menu shows the right download actions (#559).
+- A saved caption pick no longer lands on another language.
+- Paid movies stay out of Home, Up next and autoplay, and a paid film no longer asks to confirm your age.
+- With no account picked, Home is the signed-out feed again.
+- A video opened from a share link loads Home behind it, so minimizing no longer shows a skeleton.
+- Tapping a payment or age notice opens the video on YouTube.
+
+### 🧪 Beta builds
+
+Want the new stuff before it ships? I post beta builds between releases on Telegram, join [t.me/meetubebeta](https://t.me/meetubebeta) to try them first and tell me what breaks.
+
+### Thanks
+
+Thank you first to my Community members for bugs and feature suggestions and all for using MeeTube and for every report and idea, they keep this going. This release thanks @ErrorxCode for the lyrics and download fixes, @a120065232 for Simplified Chinese and @thesmt for Turkish, and github reporters @whitesic3-maker, @Walidba00, @SachinDezinr, @Venko1970, @MoRDekai1364, @Miladamir, @khamazmi, @museoficci-Md, @tonvohoangquan09-pixel, @nori7707, @glitchbpn16-sys, @ngvannin225-crypto, @abdoli73, @aaalthaff, @indonesiaservice137-gif, @aq0u0ba and @nouse8192-tech for reporting. If MeeTube makes your day a bit better, you can [buy me a coffee](https://buymeacoffee.com/yashwynth), every bit of support helps me keep the updates coming. Come say hi at [t.me/meetubecom](https://t.me/meetubecom).
 
 ## 3.7.8 HotCake
 
