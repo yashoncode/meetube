@@ -28,7 +28,12 @@ public class DownloadRegistryTest {
         DownloadItem running = item("running", DownloadItem.STATE_DOWNLOADING);
         DownloadItem paused = item("paused", DownloadItem.STATE_PAUSED);
         DownloadItem failed = item("failed", DownloadItem.STATE_FAILED);
-        JSONArray items = new JSONArray().put(running.toJson()).put(paused.toJson()).put(failed.toJson());
+        DownloadItem audio = item("audio", "running-video", DownloadOption.KIND_AUDIO,
+                DownloadItem.STATE_DOWNLOADING, 0, 0);
+        DownloadItem clip = item("clip", "clip-video", DownloadOption.KIND_VIDEO,
+                DownloadItem.STATE_DOWNLOADING, 1, 2);
+        JSONArray items = new JSONArray().put(running.toJson()).put(paused.toJson()).put(failed.toJson())
+                .put(audio.toJson()).put(clip.toJson());
         try (FileOutputStream out = new FileOutputStream(new File(DownloadRegistry.dir(context), "registry.json"))) {
             out.write(new JSONObject().put("items", items).toString().getBytes(StandardCharsets.UTF_8));
         }
@@ -41,14 +46,24 @@ public class DownloadRegistryTest {
         assertTrue(registry.find("failed").isFailed());
         assertSame(registry.find("running"), registry.nextQueued());
         assertSame(registry.find("running"), registry.findActive("running-video"));
+        assertSame(registry.find("running"), registry.findActive("running-video", DownloadOption.KIND_VIDEO));
+        assertSame(registry.find("audio"), registry.findActive("running-video", DownloadOption.KIND_AUDIO));
+        assertNull(registry.findActive("clip-video", DownloadOption.KIND_VIDEO));
     }
 
     private static DownloadItem item(String id, int state) {
-        DownloadItem item = new DownloadItem(id, id + "-video", id, null, null, DownloadOption.KIND_VIDEO,
+        return item(id, id + "-video", DownloadOption.KIND_VIDEO, state, 0, 0);
+    }
+
+    private static DownloadItem item(String id, String videoId, int kind, int state,
+                                     long clipStartMs, long clipEndMs) {
+        DownloadItem item = new DownloadItem(id, videoId, id, null, null, kind,
                 "720p", "22", null, 0);
         item.state = state;
         item.bytesDone = 400;
         item.bytesTotal = 1000;
+        item.clipStartMs = clipStartMs;
+        item.clipEndMs = clipEndMs;
         return item;
     }
 }

@@ -25,6 +25,9 @@ public final class VideoDownloads {
     public static final int SECTION_ID = 200;
 
     public interface Handler {
+        /** The current action for this video's full download, localized by the installed client. */
+        String downloadActionTitle(Context context, Video video);
+
         void requestDownload(Context context, Video video);
 
         /** Cards for the Downloads section, newest first; the SAME instances across calls. */
@@ -64,6 +67,14 @@ public final class VideoDownloads {
     public static String localUriFor(@Nullable String videoId) {
         Handler handler = sHandler;
         return handler != null && videoId != null ? handler.localUriFor(videoId) : null;
+    }
+
+    /** Current download action label, or null when the downloader is unavailable. */
+    @Nullable
+    public static String downloadActionTitle(Context context, @Nullable Video video) {
+        Handler handler = sHandler;
+        return handler != null && context != null && video != null
+                ? handler.downloadActionTitle(context, video) : null;
     }
 
     public static void request(Context context, @Nullable Video video) {

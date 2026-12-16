@@ -173,6 +173,21 @@ public final class DownloadRegistry {
     }
 
     /**
+     * The queued/running/paused whole-video download of this kind, if any. Clips and other
+     * download kinds do not change the action shown on an ordinary video card.
+     */
+    @Nullable
+    public synchronized DownloadItem findActive(String videoId, int kind) {
+        for (DownloadItem item : mItems) {
+            if ((item.isActive() || item.isPaused()) && !item.isClip()
+                    && item.kind == kind && item.videoId.equals(videoId)) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /**
      * The next queued item, marked downloading in the same lock, so two drains (the service and a
      * background check) never take the same one.
      */

@@ -386,11 +386,15 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             return;
         }
 
+        Context context = getContext();
+        Video video = mVideo;
+        String title = VideoDownloads.downloadActionTitle(context, video);
+        if (title == null) {
+            return;
+        }
+
         mDialogPresenter.appendSingleButton(
-                UiOptionItem.from(
-                        getContext().getString(R.string.dialog_download),
-                        optionItem -> VideoDownloads.request(getContext(), mVideo)
-                ));
+                UiOptionItem.from(title, optionItem -> VideoDownloads.request(context, video)));
     }
 
     private void appendAddToRecentPlaylistButton() {
