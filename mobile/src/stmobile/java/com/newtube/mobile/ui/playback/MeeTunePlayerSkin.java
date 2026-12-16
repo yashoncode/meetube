@@ -1279,6 +1279,8 @@ public final class MeeTunePlayerSkin {
     /** Each swinging view's running animator and where it is (0 at rest, -1 / 1 off to a side). */
     private static final java.util.Map<Object, android.animation.ValueAnimator> SWINGS = new java.util.WeakHashMap<>();
     private static final java.util.Map<Object, Float> SWUNG = new java.util.WeakHashMap<>();
+    /** Each swinging view's blur radius now, so a frame at the same radius keeps its blurred layer. */
+    private static final java.util.Map<Object, Float> BLURRED = new java.util.WeakHashMap<>();
     /** Which way the songs move: 1 forward (next, or the next song by itself), -1 back (previous). */
     private int mDir = 1;
     @Nullable
@@ -1295,8 +1297,14 @@ public final class MeeTunePlayerSkin {
         view.setScaleY(1f - 0.16f * a);
         view.setAlpha(1f - a);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            float blur = 32 * view.getResources().getDisplayMetrics().density * a;
-            view.setRenderEffect(blur < 0.5f ? null : RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP));
+            // MEETUBE(#550): in 2dp steps, and only when the step changes. A new effect every frame
+            // (each move of a dragged cover) made the GPU blur the whole cover again each time.
+            float step = 2 * view.getResources().getDisplayMetrics().density;
+            float blur = Math.round(16 * a) * step;
+            Float had = BLURRED.put(view, blur);
+            if (blur == 0f || had == null || had != blur) {
+                view.setRenderEffect(blur == 0f ? null : RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP));
+            }
         }
     }
 
@@ -1351,7 +1359,13 @@ public final class MeeTunePlayerSkin {
             android.graphics.Bitmap b = ((android.graphics.drawable.BitmapDrawable) d).getBitmap();
             if (b != null && !b.isRecycled() && b.getConfig() != null && (android.os.Build.VERSION.SDK_INT < 26 // #419: HARDWARE is Android 8+
                     || b.getConfig() != android.graphics.Bitmap.Config.HARDWARE)) {
-                return new android.graphics.drawable.BitmapDrawable(view.getResources(), b.copy(b.getConfig(), false));
+                // MEETUBE(#550): capped like the redraw below. A full maxres copy on the main thread,
+                // as the swiped song changed, cost frames of the swing.
+                float bs = Math.min(1f, 512f / Math.max(b.getWidth(), b.getHeight()));
+                return new android.graphics.drawable.BitmapDrawable(view.getResources(), bs < 1f
+                        ? android.graphics.Bitmap.createScaledBitmap(b, Math.max(1, Math.round(b.getWidth() * bs)),
+                                Math.max(1, Math.round(b.getHeight() * bs)), true)
+                        : b.copy(b.getConfig(), false));
             }
         }
         float s = Math.min(1f, 512f / Math.max(w, h));
