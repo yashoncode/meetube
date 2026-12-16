@@ -49,7 +49,48 @@ public final class DownloadsBridge implements VideoDownloads.Handler {
     }
 
     @Override
+    public String downloadActionTitle(Context context, Video video) {
+        DownloadRegistry registry = DownloadRegistry.instance(context);
+        DownloadItem active = registry.findActive(video.videoId, DownloadOption.KIND_VIDEO);
+        if (active != null) {
+            if (active.isPaused()) {
+                return context.getString(R.string.mobile_download_resume);
+            }
+            if (active.state == DownloadItem.STATE_QUEUED
+                    || active.state == DownloadItem.STATE_DOWNLOADING) {
+                return context.getString(R.string.mobile_download_pause);
+            }
+            return context.getString(R.string.mobile_download_state_processing);
+        }
+
+        return registry.findKept(video.videoId, DownloadOption.KIND_VIDEO) != null
+                ? context.getString(R.string.mobile_download_done)
+                : context.getString(R.string.dialog_download);
+    }
+
+    @Override
     public void requestDownload(Context context, Video video) {
+        DownloadRegistry registry = DownloadRegistry.instance(context);
+        DownloadItem active = registry.findActive(video.videoId, DownloadOption.KIND_VIDEO);
+        if (active != null) {
+            // The menu can remain open while the service advances. Re-check before acting.
+            if (active.isPaused()) {
+                MobileDownloadService.resume(context, active);
+            } else if (active.state == DownloadItem.STATE_QUEUED
+                    || active.state == DownloadItem.STATE_DOWNLOADING) {
+                MobileDownloadService.pause(context, active);
+            } else {
+                DownloadMenu.show(context, active);
+            }
+            return;
+        }
+
+        DownloadItem completed = registry.findKept(video.videoId, DownloadOption.KIND_VIDEO);
+        if (completed != null) {
+            DownloadMenu.show(context, completed);
+            return;
+        }
+
         DownloadPicker.show(context, video);
     }
 
