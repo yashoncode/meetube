@@ -37,6 +37,8 @@ import com.newtube.mobile.notify.NotifyHistory;
 import com.newtube.mobile.ui.signin.WebSignInSheet;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import androidx.recyclerview.widget.ItemTouchHelper;
+import android.icu.text.RelativeDateTimeFormatter;
+import android.icu.util.ULocale;
 import android.text.format.DateUtils;
 import com.newtube.mobile.ui.common.RefreshFeedback;
 import com.newtube.mobile.ui.playback.MiniPlayerBridge;
@@ -63,7 +65,6 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
     private static final int ALL = 0, COMMENTS = 1, MENTIONS = 2;
     private static final int[] CHIPS = {R.string.mobile_notifications_all, R.string.mobile_notifications_comments,
             R.string.mobile_notifications_mentions};
-    private static final Pattern DAYS = Pattern.compile("(\\d+)\\s*day");
 
     static final class Item {
         String text, time, avatar, thumb, videoId;
@@ -74,6 +75,8 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
         boolean unread, comment, mention;
         /** A MeeTube new-upload notification (NotifyHistory): when it was posted, in ms. */
         long at;
+        /** An inbox row: about when, read from its age text as the page loaded; -1 when unread. */
+        long when = -1;
     }
 
     /** MeeTube's own new-upload notifications still to merge into All, newest first. */
@@ -290,13 +293,49 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
         return items;
     }
 
-    /** "3 hours ago" -> about when, in ms; -1 when the text says no age it knows (another language). */
-    static long ago(@Nullable String time, long now) {
+    private static final RelativeDateTimeFormatter.RelativeUnit[] UNITS = {
+            RelativeDateTimeFormatter.RelativeUnit.SECONDS, RelativeDateTimeFormatter.RelativeUnit.MINUTES,
+            RelativeDateTimeFormatter.RelativeUnit.HOURS, RelativeDateTimeFormatter.RelativeUnit.DAYS,
+            RelativeDateTimeFormatter.RelativeUnit.WEEKS, RelativeDateTimeFormatter.RelativeUnit.MONTHS,
+            RelativeDateTimeFormatter.RelativeUnit.YEARS};
+    private static final long[] UNIT_MS = {1_000L, 60_000L, 3_600_000L, 86_400_000L, 7 * 86_400_000L,
+            30 * 86_400_000L, 365 * 86_400_000L};
+    private static final Pattern NUMBER = Pattern.compile("\\p{Nd}+");
+
+    /** The words YouTube writes ages in: those of the hl the inbox is asked in. */
+    private static RelativeDateTimeFormatter ageWords() {
+        String lang = com.liskovsoft.googlecommon.common.locale.LocaleManager.instance().getLanguage();
+        return RelativeDateTimeFormatter.getInstance(
+                ULocale.forLanguageTag(lang != null ? lang : Locale.getDefault().toLanguageTag()));
+    }
+
+    /** Text without its digits and spaces, so "3 giờ trước" and ICU's "3 giờ trước" compare equal. */
+    private static String bare(String text) {
+        return text.replaceAll("[\\p{Nd}\\s\\p{Z}]+", "").toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * "3 hours ago" -> about when, in ms; -1 when the text says no age it knows.
+     * MEETUBE(#552): another language's "3 giờ trước" is read with ICU's words for that language,
+     * which are the CLDR ones YouTube writes too.
+     */
+    static long ago(@Nullable String time, long now, @Nullable RelativeDateTimeFormatter words) {
         if (time == null) return -1;
         String t = time.toLowerCase(Locale.ROOT);
         if (t.contains("just now")) return now;
         Matcher m = AGO.matcher(t);
-        if (!m.find()) return -1;
+        if (!m.find()) {
+            Matcher number = NUMBER.matcher(time);
+            if (words == null || !number.find()) return -1;
+            long n = Long.parseLong(number.group());
+            String text = bare(time);
+            for (int i = 0; i < UNITS.length; i++) {
+                if (text.equals(bare(words.format(n, RelativeDateTimeFormatter.Direction.LAST, UNITS[i])))) {
+                    return now - n * UNIT_MS[i];
+                }
+            }
+            return -1;
+        }
         long n = Long.parseLong(m.group(1));
         long unit;
         switch (m.group(2)) {
@@ -314,16 +353,27 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
     /**
      * The inbox page with the uploads newer than its last row put in by time; with no page after it,
      * the rest of them go at the end. Rows whose age can't be read keep the time of the row before.
+     * MEETUBE(#552): a page with no age it can read at all gets the uploads on top, where new
+     * videos belong, instead of at the very bottom of the list.
      */
     private List<Item> withUploads(List<Item> page, boolean last) {
         long now = System.currentTimeMillis();
+        RelativeDateTimeFormatter words = ageWords();
         List<Item> out = new ArrayList<>();
         long at = now;
+        boolean read = false;
         for (Item item : page) {
-            long when = ago(item.time, now);
-            if (when >= 0) at = when;
+            item.when = ago(item.time, now, words);
+            if (item.when >= 0) {
+                at = item.when;
+                read = true;
+            }
             while (!mUploads.isEmpty() && mUploads.get(0).at >= at) out.add(mUploads.remove(0));
             out.add(item);
+        }
+        if (!read && !page.isEmpty()) {
+            out.addAll(0, mUploads);
+            mUploads.clear();
         }
         if (last) {
             out.addAll(mUploads);
@@ -560,23 +610,12 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
         return url != null && url.startsWith("//") ? "https:" + url : url;
     }
 
-    // ponytail: groups by the English age text ("3 hours ago"); in another language the list is
-    // shown without the headers. Use sentTimeText's timestamp if YouTube ever sends one.
-    /** An upload's group by its own time (its age text is in the phone's language). */
+    /** A row's group by when it was posted: an upload's own time, an inbox row's read age. */
     private static int groupOf(long at) {
         long age = System.currentTimeMillis() - at;
         return age < 86_400_000L ? 0 : age < 7 * 86_400_000L ? 1 : 2;
     }
 
-    private static int group(@Nullable String time) {
-        if (time == null) return -1;
-        String t = time.toLowerCase(Locale.ROOT);
-        if (t.contains("second") || t.contains("minute") || t.contains("hour") || t.contains("just now")) return 0;
-        Matcher days = DAYS.matcher(t);
-        if (days.find()) return Integer.parseInt(days.group(1)) < 7 ? 1 : 2;
-        if (t.contains("week") || t.contains("month") || t.contains("year")) return 2;
-        return -1;
-    }
 
     private static final int[] GROUPS = {R.string.mobile_notifications_today, R.string.mobile_notifications_week,
             R.string.mobile_notifications_older};
@@ -594,7 +633,8 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
             int last = -2;
             for (Item item : mItems) {
                 if (mFilter == COMMENTS && !item.comment || mFilter == MENTIONS && !item.mention) continue;
-                int group = mHistory ? -1 : item.at > 0 ? groupOf(item.at) : group(item.time);
+                int group = mHistory ? -1 : item.at > 0 ? groupOf(item.at)
+                        : item.when >= 0 ? groupOf(item.when) : -1;
                 if (group >= 0 && group != last) mRows.add(GROUPS[group]);
                 last = group;
                 mRows.add(item);
