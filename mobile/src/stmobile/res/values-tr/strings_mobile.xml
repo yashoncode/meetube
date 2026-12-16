@@ -34,7 +34,7 @@
     <!-- NEWTUBE(seek bar): the duration after the position ("1:10 / 4:26:52"), and the current
          chapter's title after them ("· Introduction"). -->
     <!-- Over the video while a seek-bar drag rests on where playback was: letting go cancels. -->
-    <string name="mobile_player_release_to_cancel">İptal etmek için bırak</string>
+    <string name="mobile_player_release_to_cancel">İptal etmek için bırakın</string>
     <!-- Pill over the video while press-and-hold plays it at double speed. -->
     <string name="mobile_player_pip">Pencere içinde pencere</string>
     <string name="mobile_player_previous">Önceki</string>
@@ -82,11 +82,11 @@
     <string name="mobile_lyrics_source">Kaynak: %1$s</string>
     <!-- MEETUBE(lyrics): the lyrics provider chooser (LyricsSheet) -->
     <string name="mobile_lyrics_provider_description">Şarkı sözü sağlayıcısı: %1$s</string>
-    <string name="mobile_lyrics_provider_choose">Şarkı sözü sağlayıcısını seç</string>
+    <string name="mobile_lyrics_provider_choose">Şarkı sözü sağlayıcısını seçin</string>
     <string name="mobile_lyrics_provider_current">Geçerli sağlayıcı</string>
-    <string name="mobile_lyrics_provider_found">Şarkı sözleri bulundu · Kullanmak için dokun</string>
+    <string name="mobile_lyrics_provider_found">Şarkı sözleri bulundu · Kullanmak için dokunun</string>
     <string name="mobile_lyrics_provider_fetching">Şarkı sözleri getiriliyor…</string>
-    <string name="mobile_lyrics_provider_not_fetched">Getirmek için dokun</string>
+    <string name="mobile_lyrics_provider_not_fetched">Getirmek için dokunun</string>
     <string name="mobile_lyrics_provider_not_found">Şarkı sözleri bulunamadı</string>
     <!-- Watch-page action pill: opens the add/remove-from-playlist sheet. "Saved" while the video
          is in at least one playlist. -->
@@ -97,7 +97,7 @@
     <string name="mobile_watch_related">Sıradaki</string>
     <string name="mobile_watch_chip_all">Tümü</string>
     <string name="mobile_watch_chip_channel">Kaynak: %1$s</string>
-    <string name="mobile_watch_chip_new">Senin için yeni</string>
+    <string name="mobile_watch_chip_new">Sizin için yeni</string>
     <string name="mobile_watch_chip_watched">İzlemeye devam et</string>
     <string name="mobile_settings_watch_style">İzleme sayfası</string>
     <string name="mobile_settings_watch_style_compact">Kompakt</string>
@@ -105,35 +105,35 @@
     <string name="mobile_settings_watch_style_classic">Klasik</string>
     <string name="mobile_settings_watch_style_classic_desc">Etiketli düğmeler ve kanal için ayrı bir satır</string>
     <string name="mobile_settings_player_buttons">Oynatıcı düğmeleri</string>
-    <string name="mobile_settings_player_buttons_summary">Hangi düğmelerin nerede ve nasıl görüneceğini seç</string>
+    <string name="mobile_settings_player_buttons_summary">Hangi düğmelerin nerede ve nasıl görüneceğini seçin</string>
     <string name="mobile_settings_player_buttons_note">Değişiklikler bir sonraki video açıldığında görünür.</string>
     <string name="mobile_settings_player_buttons_top">Videonun üstü</string>
     <string name="mobile_settings_player_buttons_center">Videonun ortası</string>
     <string name="mobile_settings_player_buttons_fullscreen">Yalnızca tam ekranda</string>
-    <string name="mobile_settings_watch_buttons_order">Videonun altında (sıralamak için sürükle)</string>
-    <string name="mobile_settings_watch_buttons_order_note">Videonun altındaki düğmeleri istediğin sıraya sürükle.</string>
-    <string name="mobile_settings_shorts_buttons_side">Shorts, videonun yanında (sıralamak için sürükle)</string>
-    <string name="mobile_settings_shorts_buttons_top">Shorts, sağ üstte (sıralamak için sürükle)</string>
+    <string name="mobile_settings_watch_buttons_order">Videonun altında (sıralamak için sürükleyin)</string>
+    <string name="mobile_settings_watch_buttons_order_note">Videonun altındaki düğmeleri istediğiniz sıraya sürükleyin.</string>
+    <string name="mobile_settings_shorts_buttons_side">Shorts, videonun yanında (sıralamak için sürükleyin)</string>
+    <string name="mobile_settings_shorts_buttons_top">Shorts, sağ üstte (sıralamak için sürükleyin)</string>
     <string name="mobile_settings_buttons_tab_video">Video</string>
     <string name="mobile_settings_buttons_tab_full">Tam ekran</string>
     <string name="mobile_settings_buttons_tab_shorts">Shorts</string>
-    <string name="mobile_settings_buttons_hint_tap">Gizlemek veya göstermek için düğmeye dokun</string>
-    <string name="mobile_settings_buttons_hint_drag">Gizlemek veya göstermek için dokun. Taşımak için basılı tutup sürükle</string>
+    <string name="mobile_settings_buttons_hint_tap">Gizlemek veya göstermek için düğmeye dokunun</string>
+    <string name="mobile_settings_buttons_hint_drag">Gizlemek veya göstermek için dokunun. Taşımak için basılı tutup sürükleyin</string>
     <string name="mobile_settings_buttons_glass_all_on">Her düğmeye halka ekle</string>
     <string name="mobile_settings_buttons_glass_all_off">Tüm halkaları kaldır</string>
     <string name="mobile_settings_buttons_mode_show">Göster veya gizle</string>
     <string name="mobile_settings_buttons_mode_glass">Halka cam</string>
-    <string name="mobile_settings_buttons_hint_glass">Halka camı eklemek veya kaldırmak için düğmeye dokun</string>
+    <string name="mobile_settings_buttons_hint_glass">Halka camı eklemek veya kaldırmak için düğmeye dokunun</string>
     <string name="mobile_settings_buttons_no_glass">Bu düğmede halka cam yok</string>
     <string name="mobile_settings_buttons_always">Bu düğme her zaman görünür</string>
-    <string name="mobile_settings_shorts_buttons_note">Sıralamak için tutamacı sürükle. Bir düğmeyi gizlemek için kapat.</string>
+    <string name="mobile_settings_shorts_buttons_note">Sıralamak için tutamacı sürükleyin. Bir düğmeyi gizlemek için kapatın.</string>
     <string name="mobile_settings_player_prev_next">Önceki ve sonraki</string>
     <string name="mobile_settings_player_buttons_inline">Videonun altında (normal boyut)</string>
     <string name="mobile_settings_player_inline_pills">Hız ve kalite</string>
     <string name="mobile_player_lock">Ekran kilidi</string>
-    <string name="mobile_player_locked">Kilitli · Kilidi açmak için dokun</string>
+    <string name="mobile_player_locked">Kilitli · Kilidi açmak için dokunun</string>
     <string name="mobile_transcript">Metin dökümü</string>
-    <string name="mobile_transcript_follow">Videoyu metin dökümünden takip et.</string>
+    <string name="mobile_transcript_follow">Metin dökümünü kullanarak videoyu takip edin.</string>
     <string name="mobile_transcript_show">Metin dökümünü göster</string>
     <string name="mobile_transcript_search">Metin dökümünde ara</string>
     <string name="mobile_transcript_none">Bu videonun metin dökümü yok.</string>
@@ -149,7 +149,7 @@
     <string name="mobile_description_date">Tarih</string>
     <string name="mobile_player_more_videos">Daha fazla video</string>
     <!-- In place of "Up next" when nothing loaded because there is no network (e.g. a download). -->
-    <string name="mobile_watch_offline">Çevrimdışısın</string>
+    <string name="mobile_watch_offline">Çevrimdışısınız</string>
     <!-- Queue card. "%1$s" is the playlist/queue name; the position line is "3 / 48". -->
     <string name="mobile_watch_queue_from">Şuradan oynatılıyor: %1$s</string>
     <string name="mobile_watch_queue_fallback">oynatma sırası</string>
@@ -206,7 +206,7 @@
     <string name="mobile_comments_sort_timed">Zaman damgalı</string>
     <string name="mobile_comments_sort_timed_hint">Yalnızca zaman damgası olan yorumlar</string>
     <string name="mobile_comments_none_timed">Zaman damgalı yorum yok</string>
-    <string name="mobile_comments_timed_welcome">👋 Hoş geldin! Video ilerledikçe izlediğin bölümle ilgili yorumlar burada belirir. Sıradaki yorum %1$s anında.</string>
+    <string name="mobile_comments_timed_welcome">👋 Hoş geldiniz! Video ilerledikçe izlediğiniz bölümle ilgili yorumlar burada belirir. Sıradaki yorum %1$s anında.</string>
     <string name="mobile_comments_sort_description">Yorumları sırala: %1$s</string>
     <string name="mobile_comments_close">Yorumları kapat</string>
     <string name="mobile_comments_back">Yorumlara dön</string>
@@ -218,7 +218,7 @@
     <string name="mobile_comments_like">Yorumu beğen</string>
     <string name="mobile_comments_unlike">Beğeniyi kaldır</string>
     <string name="mobile_comments_liked">Beğenildi</string>
-    <string name="mobile_comments_sign_in_to_like">Yorumları beğenmek için giriş yap</string>
+    <string name="mobile_comments_sign_in_to_like">Yorumları beğenmek için giriş yapın</string>
     <!-- NEWTUBE(write-comments) -->
     <string name="mobile_comments_add_hint">Yorum ekle…</string>
     <string name="mobile_comments_reply_hint">Yanıt ekle…</string>
@@ -227,15 +227,15 @@
     <string name="mobile_comments_posted">Yorum yayınlandı</string>
     <string name="mobile_comments_reply_posted">Yanıt yayınlandı</string>
     <string name="mobile_comments_view_reply">Görüntüle</string>
-    <string name="mobile_comments_post_failed">Yorumun yayınlanamadı</string>
+    <string name="mobile_comments_post_failed">Yorumunuz yayınlanamadı</string>
     <string name="mobile_comments_post_failed_reason">Yayınlanamadı: %1$s</string>
     <string name="mobile_comments_try_again">Tekrar dene</string>
-    <string name="mobile_comments_sign_in_to_comment">Yorum yapmak için giriş yap</string>
+    <string name="mobile_comments_sign_in_to_comment">Yorum yapmak için giriş yapın</string>
     <string name="mobile_comments_more">Diğer işlemler</string>
     <string name="mobile_comments_delete">Sil</string>
     <string name="mobile_comments_translate_to">Şu dile çevir: %1$s</string>
     <string name="mobile_comments_show_original">Orijinalini gör</string>
-    <string name="mobile_comments_already_translated">Zaten kendi dilinde</string>
+    <string name="mobile_comments_already_translated">Zaten kendi dilinizde</string>
     <string name="mobile_comments_translate_failed">Yorum çevrilemedi</string>
     <string name="mobile_comments_delete_title">Yorum silinsin mi?</string>
     <string name="mobile_comments_delete_reply_title">Yanıt silinsin mi?</string>
@@ -318,7 +318,7 @@
     <!-- MEETUBE(issue #130): a held tab's hint over the bottom bar, and its confirmation. -->
     <string name="mobile_nav_hint_tabs">Sekmeleri özelleştir  ›</string>
     <string name="mobile_nav_hint_change">Değiştir</string>
-    <string name="mobile_nav_hint_confirm_title">Sekmeleri özelleştirmek ister misin?</string>
+    <string name="mobile_nav_hint_confirm_title">Sekmeleri özelleştirmek ister misiniz?</string>
     <string name="mobile_nav_hint_confirm_body">Alt çubuktaki sekmeleri seçip sıralamak için Ayarlar açılır.</string>
     <string name="mobile_nav_hint_confirm_open">Aç</string>
     <string name="mobile_nav_subs">Abonelikler</string>
@@ -362,24 +362,24 @@
     <string name="mobile_speed_toast">Oynatma hızı: %1$s</string>
     <string name="mobile_frost_off_toast">Bu videoda düğmelerin arkasına bulanıklık uygulanamıyor, bu yüzden şeffaf görünecekler</string>
     <string name="mobile_signin_title">Giriş yap</string>
-    <string name="mobile_signin_lead">Aboneliklerine, oynatma listelerine ve geçmişine erişmek için Google hesabını bağla.</string>
-    <string name="mobile_signin_step1_title">“Google ile devam et” seçeneğine dokun</string>
+    <string name="mobile_signin_lead">Aboneliklerinize, oynatma listelerinize ve geçmişinize erişmek için Google hesabınızı bağlayın.</string>
+    <string name="mobile_signin_step1_title">“Google ile devam et” seçeneğine dokunun</string>
     <string name="mobile_signin_step1_caption">Google giriş sayfası burada açılır.</string>
-    <string name="mobile_signin_step2_title">Hesabını seç ve erişime izin ver</string>
+    <string name="mobile_signin_step2_title">Hesabınızı seçin ve erişime izin verin</string>
     <string name="mobile_signin_step2_caption">Sayfada TV’den söz edilebilir, bu normal. Bu giriş canlı sohbet, gönderiler ve yorumlar için de geçerli.</string>
-    <string name="mobile_signin_step3_title">MeeTube’a dön</string>
-    <string name="mobile_signin_step3_caption">Giriş kendiliğinden tamamlanır. Başka bir şey yapmana gerek yok.</string>
-    <string name="mobile_signin_code_label">Google bu kodu gösterecek. Kodun eşleştiğini kontrol et:</string>
-    <string name="mobile_signin_copy_hint">Kopyalamak için koda dokun</string>
+    <string name="mobile_signin_step3_title">MeeTube’a dönün</string>
+    <string name="mobile_signin_step3_caption">Giriş kendiliğinden tamamlanır. Başka bir şey yapmanıza gerek yok.</string>
+    <string name="mobile_signin_code_label">Google bu kodu gösterecek. Kodun eşleştiğini kontrol edin:</string>
+    <string name="mobile_signin_copy_hint">Kopyalamak için koda dokunun</string>
     <string name="mobile_signin_code_copied">Kod panoya kopyalandı</string>
     <string name="mobile_signin_open_button">Google ile devam et</string>
-    <string name="mobile_signin_manual_hint">Düğme çalışmıyor mu? Bu adresi bir tarayıcıda açıp kodu gir:</string>
+    <string name="mobile_signin_manual_hint">Düğme çalışmıyor mu? Bu adresi bir tarayıcıda açıp kodu girin:</string>
     <string name="mobile_signin_notification">Google ile giriş yapılıyor…</string>
     <string name="mobile_signin_waiting_title">Google bekleniyor…</string>
-    <string name="mobile_signin_waiting_caption">Google sayfasında hesabını seç ve erişime izin ver. Burada otomatik olarak giriş yapılacak.</string>
+    <string name="mobile_signin_waiting_caption">Google sayfasında hesabınızı seçin ve erişime izin verin. Burada otomatik olarak giriş yapılacak.</string>
     <string name="mobile_signin_reopen_button">Giriş sayfasını yeniden aç</string>
-    <string name="mobile_signin_success">Giriş yaptın!</string>
-    <string name="mobile_signin_error">Giriş tamamlanamadı. Bağlantını kontrol edip tekrar dene. Yeni bir kod alacaksın.</string>
+    <string name="mobile_signin_success">Giriş yaptınız!</string>
+    <string name="mobile_signin_error">Giriş tamamlanamadı. Bağlantınızı kontrol edip tekrar deneyin. Yeni bir kod alacaksınız.</string>
     <string name="mobile_signin_retry_button">Tekrar dene</string>
 
     <!-- Accounts sheet (com.newtube.mobile.ui.browse.AccountsSheet) -->
@@ -387,33 +387,33 @@
     <string name="mobile_accounts_signed_out">Hesap kullanmadan devam et</string>
     <string name="mobile_accounts_sign_out">Çıkış yap</string>
     <string name="mobile_accounts_add">Hesap ekle</string>
-    <string name="mobile_accounts_sign_in_again">Hesabını her yerde kullanmak için yeniden giriş yap</string>
-    <string name="mobile_accounts_sign_in_first">Önce %1$s hesabına giriş yap</string>
+    <string name="mobile_accounts_sign_in_again">Hesabınızı her yerde kullanmak için yeniden giriş yapın</string>
+    <string name="mobile_accounts_sign_in_first">Önce %1$s hesabına giriş yapın</string>
     <string name="mobile_accounts_sign_in_again_title">Yeniden giriş yap</string>
-    <string name="mobile_accounts_sign_in_again_why">MeeTube’da artık iki ayrı giriş yerine tek giriş var. Bir kez daha giriş yapınca yorumlar, canlı sohbet ve MeeTune da hesabını kullanır.</string>
+    <string name="mobile_accounts_sign_in_again_why">MeeTube’da artık iki ayrı giriş yerine tek giriş var. Bir kez daha giriş yapınca yorumlar, canlı sohbet ve MeeTune da hesabınızı kullanır.</string>
     <string name="mobile_accounts_sign_in_again_button">Giriş yap</string>
     <string name="mobile_accounts_close_in">Kapat (%1$d)</string>
     <string name="mobile_accounts_sign_out_title">Çıkış yapılsın mı?</string>
-    <string name="mobile_accounts_sign_out_confirm">%1$s bu cihazdan kaldırılacak. İstediğin zaman yeniden giriş yapabilirsin.</string>
+    <string name="mobile_accounts_sign_out_confirm">%1$s bu cihazdan kaldırılacak. İstediğiniz zaman yeniden giriş yapabilirsiniz.</string>
 
     <!-- Empty / sign-in-gated / errored browse section placeholders (MobileBrowseActivity) -->
-    <string name="mobile_empty_signin_section">%1$s bölümünü görmek için giriş yap</string>
-    <string name="mobile_empty_signin_generic">Bu içeriği görmek için giriş yap</string>
+    <string name="mobile_empty_signin_section">%1$s bölümünü görmek için giriş yapın</string>
+    <string name="mobile_empty_signin_generic">Bu içeriği görmek için giriş yapın</string>
     <!-- Per-section wording (SignInCopy) - "Sign in to see your %1$s" read "your My videos". -->
-    <string name="mobile_empty_signin_subscriptions">Aboneliklerini görmek için giriş yap</string>
-    <string name="mobile_empty_signin_channels">Takip ettiğin kanalları görmek için giriş yap</string>
-    <string name="mobile_empty_signin_playlists">Oynatma listelerini görmek için giriş yap</string>
-    <string name="mobile_empty_signin_my_videos">Videolarını görmek için giriş yap</string>
-    <string name="mobile_empty_signin_history">İzleme geçmişini görmek için giriş yap</string>
-    <string name="mobile_empty_signin_notifications">Bildirimlerini görmek için giriş yap</string>
+    <string name="mobile_empty_signin_subscriptions">Aboneliklerinizi görmek için giriş yapın</string>
+    <string name="mobile_empty_signin_channels">Takip ettiğiniz kanalları görmek için giriş yapın</string>
+    <string name="mobile_empty_signin_playlists">Oynatma listelerinizi görmek için giriş yapın</string>
+    <string name="mobile_empty_signin_my_videos">Videolarınızı görmek için giriş yapın</string>
+    <string name="mobile_empty_signin_history">İzleme geçmişinizi görmek için giriş yapın</string>
+    <string name="mobile_empty_signin_notifications">Bildirimlerinizi görmek için giriş yapın</string>
     <!-- Overrides common's all-caps TV label ("SIGN IN") on the sign-in-gated empty state. -->
     <string name="action_signin">Giriş yap</string>
     <string name="mobile_empty_generic">Burada henüz gösterilecek bir şey yok</string>
-    <string name="mobile_empty_subscriptions">Abone olduğun kanalların videoları burada görünür</string>
-    <string name="mobile_empty_home_history_off">İzleme geçmişi kapalıyken YouTube Ana Sayfa’da video göstermez. YouTube geçmiş ayarlarından geçmişi aç, birkaç video izle ve yenilemek için aşağı çek.</string>
-    <string name="mobile_empty_my_videos">Herkese açık yüklemelerin burada görünür. YouTube, MeeTube’un kullandığı TV oturumunda gizli ve liste dışı videoları göstermez.</string>
+    <string name="mobile_empty_subscriptions">Abone olduğunuz kanalların videoları burada görünür</string>
+    <string name="mobile_empty_home_history_off">İzleme geçmişi kapalıyken YouTube Ana Sayfa’da video göstermez. YouTube geçmiş ayarlarından geçmişi açın, birkaç video izleyin ve yenilemek için aşağı çekin.</string>
+    <string name="mobile_empty_my_videos">Herkese açık yüklemeleriniz burada görünür. YouTube, MeeTube’un kullandığı TV oturumunda gizli ve liste dışı videoları göstermez.</string>
     <!-- Same empty state, but the device has no working network: say so instead of blaming the feed. -->
-    <string name="mobile_empty_no_connection">Bağlantı yok. Ağa bağlı olduğunu kontrol edip tekrar dene.</string>
+    <string name="mobile_empty_no_connection">Bağlantı yok. Ağa bağlı olduğunuzu kontrol edip tekrar deneyin.</string>
     <!-- Channel / uploads / playlist pages (MobileChannel*Activity): the first page failed with a
          real error (not the network, not an empty answer); a next page failed (grid footer); a
          pull-to-refresh failed over rows that stay on screen (snackbar). All retry with
@@ -451,13 +451,13 @@
     <!-- NEWTUBE(gestures): Settings > Player, the switches for the optional player swipes (#12). -->
     <string name="mobile_settings_gestures">Hareketler</string>
     <string name="mobile_settings_gesture_brightness">Parlaklık için kaydır</string>
-    <string name="mobile_settings_gesture_brightness_summary">Tam ekranda videonun solunda yukarı veya aşağı kaydır</string>
+    <string name="mobile_settings_gesture_brightness_summary">Tam ekranda videonun solunda yukarı veya aşağı kaydırın</string>
     <string name="mobile_settings_gesture_remember_brightness">Parlaklığı hatırla</string>
     <string name="mobile_settings_gesture_remember_brightness_summary">Kaydırarak ayarladığınız parlaklık her videoda, uygulama kapandıktan sonra bile korunur</string>
     <string name="mobile_settings_gesture_volume">Ses için kaydır</string>
-    <string name="mobile_settings_gesture_volume_summary">Tam ekranda videonun sağında yukarı veya aşağı kaydır</string>
+    <string name="mobile_settings_gesture_volume_summary">Tam ekranda videonun sağında yukarı veya aşağı kaydırın</string>
     <string name="mobile_settings_gesture_seek">Kaydırarak ileri veya geri sar</string>
-    <string name="mobile_settings_gesture_seek_summary">Videoda sağa veya sola kaydır</string>
+    <string name="mobile_settings_gesture_seek_summary">Videoda sağa veya sola kaydırın</string>
     <string name="mobile_settings_double_tap_seek">Çift dokunarak ileri veya geri sar</string>
     <!-- Default-locale twins of the values-es overrides below (lint ExtraTranslation). -->
     <string name="subscribed_to_channel">Abone olundu</string>
@@ -480,7 +480,7 @@
     <string name="mobile_cast_searching">Cihazlar aranıyor…</string>
     <string name="mobile_cast_empty">Bu Wi-Fi ağında cihaz bulunamadı</string>
     <!-- Cast-device row: the default mode's promise, nothing else. -->
-    <string name="mobile_cast_subtitle_no_ads">Kaliteyi telefonundan ayarla</string>
+    <string name="mobile_cast_subtitle_no_ads">Kaliteyi telefonunuzdan ayarlayın</string>
     <!-- Lounge-only row (saved screen / DIAL TV): plain statement of what will play. -->
     <string name="mobile_cast_subtitle_youtube_app">TV’de YouTube veya MeeTube TV / SmartTube TV</string>
     <!-- Chooser header for a Cast device offering both modes; tapping it goes back to the list. -->
@@ -506,20 +506,20 @@
     <string name="mobile_cast_code_hint">12 haneli kod</string>
     <string name="mobile_cast_code_title">TV’yi bağla</string>
     <string name="mobile_cast_code_app_label">TV uygulaması</string>
-    <string name="mobile_cast_code_choose_app">TV’de açık olan uygulamayı seç.</string>
-    <string name="mobile_cast_code_open_smarttube">TV’de MeeTube TV / SmartTube TV uygulamasında şurayı aç:</string>
-    <string name="mobile_cast_code_open_youtube">TV’deki YouTube uygulamasında şurayı aç:</string>
-    <string name="mobile_cast_code_find">Kodu TV’deki uygulamaların birinden bul:</string>
+    <string name="mobile_cast_code_choose_app">TV’de açık olan uygulamayı seçin.</string>
+    <string name="mobile_cast_code_open_smarttube">TV’de MeeTube TV / SmartTube TV uygulamasında şurayı açın:</string>
+    <string name="mobile_cast_code_open_youtube">TV’deki YouTube uygulamasında şurayı açın:</string>
+    <string name="mobile_cast_code_find">Kodu TV’deki uygulamaların birinden bulun:</string>
     <string name="mobile_cast_code_youtube_path">Ayarlar → TV koduyla bağla</string>
     <string name="mobile_cast_code_smarttube_path">Ayarlar → Uzaktan kumanda</string>
-    <string name="mobile_cast_code_helper">Tire ve boşluk kullanabilirsin</string>
-    <string name="mobile_cast_code_smarttube_benefit">İpucu: MeeTube TV / SmartTube TV ile kaliteyi ve altyazıyı TV’den ayarlayabilirsin.</string>
+    <string name="mobile_cast_code_helper">Tire ve boşluk kullanabilirsiniz</string>
+    <string name="mobile_cast_code_smarttube_benefit">İpucu: MeeTube TV / SmartTube TV ile kaliteyi ve altyazıyı TV’den ayarlayabilirsiniz.</string>
     <string name="mobile_cast_code_positive">Bağla</string>
     <string name="mobile_cast_code_invalid">Kod 12 haneli olmalı</string>
     <string name="mobile_cast_pairing">TV’ye bağlanılıyor…</string>
-    <string name="mobile_cast_pair_failed">Bu kodla bağlantı kurulamadı. Kodu kontrol edip tekrar dene.</string>
+    <string name="mobile_cast_pair_failed">Bu kodla bağlantı kurulamadı. Kodu kontrol edip tekrar deneyin.</string>
     <string name="mobile_cast_connecting">%1$s cihazına bağlanılıyor…</string>
-    <string name="mobile_cast_launch_failed">TV’deki YouTube uygulamasına ulaşılamadı. “TV koduyla bağla” seçeneğini dene.</string>
+    <string name="mobile_cast_launch_failed">TV’deki YouTube uygulamasına ulaşılamadı. “TV koduyla bağla” seçeneğini deneyin.</string>
     <!-- Shown until the Lounge sender lands in the MediaServiceCore fork. -->
     <string name="mobile_cast_unavailable">Bu sürümde TV’ye yayın henüz kullanılamıyor</string>
     <!-- Player overlay + cast notification title: "Playing on Living room TV". -->
@@ -538,14 +538,14 @@
     <string name="mobile_cast_youtube_title">YouTube</string>
     <string name="mobile_cast_youtube_subtitle">YouTube · Yedek seçenek</string>
     <string name="mobile_cast_unknown_title">Kaydedilen TV uygulaması</string>
-    <string name="mobile_cast_unknown_subtitle">TV uygulaması tanınmadı · Ayarlamak için ⋮ simgesine dokun</string>
+    <string name="mobile_cast_unknown_subtitle">TV uygulaması tanınmadı · Ayarlamak için ⋮ simgesine dokunun</string>
     <string name="mobile_cast_identify_app">Bu kod hangi TV uygulamasından?</string>
-    <string name="mobile_cast_onboarding_title">TV’nde MeeTube TV / SmartTube TV var mı?</string>
-    <string name="mobile_cast_onboarding_body">Bir kez eşleştir, yayınladığın videolar MeeTube TV / SmartTube TV’de açılsın.</string>
+    <string name="mobile_cast_onboarding_title">TV’nizde MeeTube TV / SmartTube TV var mı?</string>
+    <string name="mobile_cast_onboarding_body">Bir kez eşleştirin, yayınladığınız videolar MeeTube TV / SmartTube TV’de açılsın.</string>
     <string name="mobile_cast_pair_smarttube">MeeTube TV / SmartTube TV’yi eşleştir</string>
     <string name="mobile_cast_receiver_no_playback">TV uygulaması oynatmayı başlatmadı</string>
     <string name="mobile_cast_switching_tv_app">TV’de YouTube denetimleri açılıyor…</string>
-    <string name="mobile_cast_choose_method">Yayın yöntemini seç</string>
+    <string name="mobile_cast_choose_method">Yayın yöntemini seçin</string>
     <string name="mobile_cast_more_options">TV’de oynatma seçenekleri</string>
     <string name="mobile_cast_controls_title">TV’de oynatma seçenekleri</string>
     <string name="mobile_cast_direct_summary">Doğrudan yayın · Kalite telefondan ayarlanır · Altyazı için TV uygulaması gerekir</string>
@@ -554,17 +554,17 @@
     <string name="mobile_cast_quality_cap">En fazla %1$dp</string>
     <string name="mobile_cast_quality_tv_remote">TV kumandasını kullan</string>
     <string name="mobile_cast_subtitles_need_tv_app">TV uygulamasına geç</string>
-    <string name="mobile_cast_quality_receiver_help">Kaliteyi TV’deki oynatıcının ayarlarından seç.</string>
+    <string name="mobile_cast_quality_receiver_help">Kaliteyi TV’deki oynatıcının ayarlarından seçin.</string>
     <string name="mobile_cast_subtitles_sent">Altyazı seçimi TV’ye gönderildi</string>
     <string name="mobile_cast_subtitles_failed">Bu alıcıda altyazı değiştirilemedi</string>
     <string name="mobile_cast_switch_subtitles_title">Altyazı için TV uygulaması kullanılsın mı?</string>
-    <string name="mobile_cast_switch_subtitles_message">TV uygulaması altyazıyı destekler; kaliteyi TV kumandasından ayarlarsın. Önce eşleştirilmiş MeeTube TV / SmartTube TV, ardından YouTube denenir.</string>
+    <string name="mobile_cast_switch_subtitles_message">TV uygulaması altyazıyı destekler; kaliteyi TV kumandasından ayarlarsınız. Önce eşleştirilmiş MeeTube TV / SmartTube TV, ardından YouTube denenir.</string>
     <string name="mobile_cast_switch_subtitles_positive">Geç</string>
     <string name="mobile_cast_tv_volume_label">TV ses düzeyi</string>
 
     <!-- Downloads -->
     <!-- Watch-page confirmations (WatchActionFeedback) -->
-    <string name="mobile_sign_in_to_rate">Videoları beğenmek veya beğenmediğini belirtmek için giriş yap</string>
+    <string name="mobile_sign_in_to_rate">Videoları beğenmek veya beğenmediğinizi belirtmek için giriş yapın</string>
     <string name="mobile_subscribed_to">%1$s kanalına abone olundu</string>
     <string name="mobile_unsubscribed_from">%1$s kanalının aboneliğinden çıkıldı</string>
     <string name="mobile_subscribed">Abone olundu</string>
@@ -572,10 +572,10 @@
     <string name="mobile_undo">Geri al</string>
     <string name="mobile_liked">Beğenilen videolara eklendi</string>
     <string name="mobile_like_removed">Beğenilen videolardan kaldırıldı</string>
-    <string name="mobile_disliked">Bu videoyu beğenmediğini belirttin</string>
+    <string name="mobile_disliked">Bu videoyu beğenmediğinizi belirttiniz</string>
     <string name="mobile_dislike_removed">Beğenmeme işareti kaldırıldı</string>
-    <string name="mobile_rate_not_ready">Video hâlâ yükleniyor. Birazdan tekrar dene.</string>
-    <string name="mobile_rating_not_saved">Değerlendirmen kaydedilemedi. Bağlantını kontrol edip tekrar dene.</string>
+    <string name="mobile_rate_not_ready">Video hâlâ yükleniyor. Birazdan tekrar deneyin.</string>
+    <string name="mobile_rating_not_saved">Değerlendirmeniz kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="mobile_download_started">İndirme başladı</string>
     <string name="mobile_download_started_size">İndirme başladı • %1$s</string>
     <string name="mobile_download_done">İndirildi</string>
@@ -587,11 +587,11 @@
     <string name="mobile_download_unavailable_live">Canlı yayınlar indirilemiyor</string>
     <string name="mobile_download_audio_only">Yalnızca ses</string>
     <string name="mobile_download_part">Bir bölümünü indir</string>
-    <string name="mobile_download_part_description">Başlangıç ve bitişi seç</string>
+    <string name="mobile_download_part_description">Başlangıç ve bitişi seçin</string>
     <string name="mobile_download_part_start">Başlangıç</string>
     <string name="mobile_download_part_end">Son</string>
     <string name="mobile_download_part_next">İleri</string>
-    <string name="mobile_download_part_invalid">1:30 gibi süreler gir. Bitiş başlangıçtan sonra olmalı.</string>
+    <string name="mobile_download_part_invalid">1:30 gibi süreler girin. Bitiş başlangıçtan sonra olmalı.</string>
     <string name="mobile_download_part_title">İndir: %1$s</string>
     <string name="mobile_download_part_note">Yalnızca bu bölüm indirilir. 1080p üzerindeki videolarda önce videonun tamamı indirilir, sonra seçilen bölüm kesilir.</string>
     <string name="mobile_download_already">zaten indirildi</string>
@@ -600,11 +600,11 @@
     <string name="mobile_download_state_downloading_bytes">İndiriliyor · %1$s</string>
     <string name="mobile_download_time_left">%1$s kaldı</string>
     <string name="mobile_download_state_processing">Tamamlanıyor…</string>
-    <string name="mobile_download_error_generic">İndirme başarısız oldu. Tekrar denemek için dokun.</string>
-    <string name="mobile_download_error_space">Yeterli depolama alanı yok. Biraz yer aç ve tekrar denemek için dokun.</string>
-    <string name="mobile_download_error_save">Video indirildi ama kaydedilemedi (%1$s). Tekrar denemek için dokun.</string>
-    <string name="mobile_download_error_detail">İndirme başarısız oldu (%1$s). Tekrar denemek için dokun.</string>
-    <string name="mobile_download_error_link">İndirme bağlantısının süresi doldu. Tekrar denemek için dokun.</string>
+    <string name="mobile_download_error_generic">İndirme başarısız oldu. Tekrar denemek için dokunun.</string>
+    <string name="mobile_download_error_space">Yeterli depolama alanı yok. Biraz yer açın ve tekrar denemek için dokunun.</string>
+    <string name="mobile_download_error_save">Video indirildi ama kaydedilemedi (%1$s). Tekrar denemek için dokunun.</string>
+    <string name="mobile_download_error_detail">İndirme başarısız oldu (%1$s). Tekrar denemek için dokunun.</string>
+    <string name="mobile_download_error_link">İndirme bağlantısının süresi doldu. Tekrar denemek için dokunun.</string>
     <string name="mobile_download_done_title">İndirme tamamlandı</string>
     <string name="mobile_download_open_folder">Klasörde aç</string>
     <string name="mobile_download_saved_in">Şuraya kaydedildi: %1$s</string>
@@ -626,7 +626,7 @@
     <string name="mobile_download_delete_all_button">Tümünü sil</string>
     <string name="mobile_download_file_missing">İndirilen dosya artık bu cihazda yok</string>
     <string name="mobile_download_pill_downloaded">İndirildi</string>
-    <string name="mobile_downloads_empty">İndirdiğin videolar burada görünür.\nVideo menüsündeki veya izleme sayfasındaki İndir seçeneğini kullan.</string>
+    <string name="mobile_downloads_empty">İndirdiğiniz videolar burada görünür.\nVideo menüsündeki veya izleme sayfasındaki İndir seçeneğini kullanın.</string>
     <string name="mobile_download_badge_queued">Sırada</string>
     <string name="mobile_download_badge_downloading">İndiriliyor</string>
     <string name="mobile_download_badge_failed">Başarısız oldu</string>
@@ -644,31 +644,31 @@
     <string name="mobile_update_up_to_date">MeeTube güncel</string>
     <string name="mobile_update_version">Sürüm %1$s</string>
     <string name="mobile_update_check_failed_title">Güncellemeler kontrol edilemedi</string>
-    <string name="mobile_update_check_failed_body">Bağlantını kontrol edip tekrar dene.</string>
+    <string name="mobile_update_check_failed_body">Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="mobile_update_available_title">Güncelleme var</string>
     <string name="mobile_update_app_version">MeeTube %1$s</string>
     <string name="mobile_update_app_version_size">MeeTube %1$s · %2$s</string>
-    <string name="mobile_update_metered">Mobil veri kullanıyorsun.</string>
+    <string name="mobile_update_metered">Mobil veri kullanıyorsunuz.</string>
     <string name="mobile_update_whats_new_in">%1$s sürümündeki yenilikler</string>
     <string name="mobile_update_release_notes">Tüm sürüm notları</string>
     <string name="mobile_update_later">Daha sonra</string>
     <string name="mobile_update_dont_ask">Bir daha sorma</string>
-    <string name="mobile_update_dont_ask_done">Tamam. Siz sekmesinden veya Ayarlar › Hakkında bölümünden istediğin zaman güncelleyebilirsin.</string>
+    <string name="mobile_update_dont_ask_done">Tamam. Siz sekmesinden veya Ayarlar › Hakkında bölümünden istediğiniz zaman güncelleyebilirsiniz.</string>
     <string name="mobile_settings_update_prompt">Güncelleme penceresi</string>
     <string name="mobile_settings_update_prompt_summary">Yeni bir sürüm çıktığında güncellemek isteyip istemediğimi sor</string>
-    <string name="mobile_update_update">Güncelleme</string>
+    <string name="mobile_update_update">Güncelle</string>
     <string name="mobile_update_downloading_title">Güncelleme indiriliyor</string>
     <string name="mobile_update_progress">%1$s / %2$s</string>
     <string name="mobile_update_cancel">İptal et</string>
     <string name="mobile_update_download_failed_title">İndirme tamamlanamadı</string>
-    <string name="mobile_update_download_failed_body">Tekrar dene veya MeeTube %1$s sürümünü GitHub’dan indir.</string>
+    <string name="mobile_update_download_failed_body">Tekrar deneyin veya MeeTube %1$s sürümünü GitHub’dan indirin.</string>
     <string name="mobile_update_install_failed_title">Yükleyici açılamadı</string>
     <string name="mobile_update_github">GitHub’ı aç</string>
     <string name="mobile_update_try_again">Tekrar dene</string>
     <string name="mobile_update_ready_title">Yüklemeye hazır</string>
     <string name="mobile_update_install">Yükle</string>
-    <string name="mobile_update_permission_title">MeeTube’un güncelleme yüklemesine izin ver</string>
-    <string name="mobile_update_permission_body">Android bunu bir kez sorar. Sonraki ekranda “Bu kaynaktan izin ver” seçeneğini açıp geri dön. Güncelleme hemen yüklenir.</string>
+    <string name="mobile_update_permission_title">MeeTube’un güncelleme yüklemesine izin verin</string>
+    <string name="mobile_update_permission_body">Android bunu bir kez sorar. Sonraki ekranda “Bu kaynaktan izin ver” seçeneğini açıp geri dönün. Güncelleme hemen yüklenir.</string>
     <string name="mobile_update_open_settings">Ayarları aç</string>
     <string name="mobile_update_not_now">Şimdi değil</string>
     <string name="mobile_update_done">Bitti</string>
@@ -682,7 +682,7 @@
     <string name="mobile_update_channel_name">Uygulama güncellemeleri</string>
     <string name="mobile_update_channel_desc">MeeTube güncellemesi indiriliyor</string>
     <string name="mobile_new_uploads_channel">Yeni yüklemeler</string>
-    <string name="mobile_new_uploads_channel_desc">Abone olduğun kanallardaki yeni videolar</string>
+    <string name="mobile_new_uploads_channel_desc">Abone olduğunuz kanallardaki yeni videolar</string>
     <plurals name="mobile_new_uploads_summary">
         <item quantity="one">Bugün %d yeni video</item>
         <item quantity="other">Bugün %d yeni video</item>
@@ -691,15 +691,15 @@
     <string name="mobile_channel_bell">Bu kanalın bildirimleri</string>
     <string name="mobile_channel_bell_on">Bu kanalın bildirimleri açık</string>
     <string name="mobile_channel_bell_off">Bu kanalın bildirimleri kapalı</string>
-    <string name="mobile_channel_bell_on_done">%1$s yeni video yüklediğinde bildirim alacaksın</string>
-    <string name="mobile_channel_bell_off_done">Artık %1$s kanalından bildirim almayacaksın</string>
+    <string name="mobile_channel_bell_on_done">%1$s yeni video yüklediğinde bildirim alacaksınız</string>
+    <string name="mobile_channel_bell_off_done">Artık %1$s kanalından bildirim almayacaksınız</string>
     <string name="mobile_channel_bell_on_master_off">Yeni video bildirimleri Ayarlar’da kapalı</string>
     <string name="mobile_channel_bell_turn_on">Aç</string>
     <string name="mobile_update_notify_channel">Yeni sürümler</string>
     <string name="mobile_update_notify_channel_desc">Yeni bir MeeTube sürümü yayımlandığında</string>
     <string name="mobile_update_notify_title">Yeni güncelleme var ✨</string>
-    <string name="mobile_update_notify_text">MeeTube %1$s çıktı. Yenilikleri görmek için dokun</string>
-    <string name="mobile_update_notify_love">Sevgiyle ve birkaç uykusuz geceyle geliştirildi. MeeTube gününü biraz güzelleştiriyorsa bir kahve ☕ bu işin sürmesine yardımcı olur. Tabii tamamen sana kalmış ❤️</string>
+    <string name="mobile_update_notify_text">MeeTube %1$s çıktı. Yenilikleri görmek için dokunun</string>
+    <string name="mobile_update_notify_love">Sevgiyle ve birkaç uykusuz geceyle geliştirildi. MeeTube gününüzü biraz güzelleştiriyorsa bir kahve ☕ bu işin sürmesine yardımcı olur. Tabii tamamen size kalmış ❤️</string>
     <!-- NEWTUBE(theme): Settings > User interface > Theme. -->
     <string name="mobile_theme">Tema</string>
     <string name="mobile_theme_system">Sistem varsayılanı</string>
@@ -709,9 +709,9 @@
     <!-- NEWTUBE(about-growth): the last two rows of Settings > About. Tap-only: no prompt, badge
          or counter. Never "ad-free" wording. -->
     <string name="mobile_about_star">GitHub’da MeeTube’a yıldız ver</string>
-    <string name="mobile_about_star_desc">Ücretsiz ve açık kaynaklı. Yıldız vererek başkalarının bulmasına yardım edebilirsin</string>
+    <string name="mobile_about_star_desc">Ücretsiz ve açık kaynaklı. Yıldız vererek başkalarının bulmasına yardım edebilirsiniz</string>
     <string name="mobile_about_share">MeeTube’u paylaş</string>
-    <string name="mobile_about_share_desc">Bağlantıyı beğeneceğini düşündüğün birine gönder</string>
+    <string name="mobile_about_share_desc">Bağlantıyı beğeneceğini düşündüğünüz birine gönderin</string>
     <string name="mobile_about_share_text">MeeTube, SmartTube tabanlı bir mobil YouTube uygulaması: %1$s</string>
     <!-- MEETUBE(about): the card at the top of About. -->
     <string name="mobile_about_made_by">Geliştiren: %1$s</string>
@@ -723,14 +723,14 @@
     <string name="mobile_report_idea">Fikir</string>
     <string name="mobile_report_title">Başlık (isteğe bağlı)</string>
     <string name="mobile_report_what_happened">Ne oldu?</string>
-    <string name="mobile_report_what_idea">MeeTube’da ne görmek isterdin?</string>
+    <string name="mobile_report_what_idea">MeeTube’da ne görmek isterdiniz?</string>
     <string name="mobile_report_video">Video bağlantısı (isteğe bağlı)</string>
-    <string name="mobile_report_how_use">Bunu nasıl kullanırdın? (isteğe bağlı)</string>
+    <string name="mobile_report_how_use">Bunu nasıl kullanırdınız? (isteğe bağlı)</string>
     <string name="mobile_report_phone">Telefon bilgilerini ekle</string>
     <string name="mobile_report_open">GitHub’da aç</string>
-    <string name="mobile_report_needs_text">Önce biraz ayrıntı yaz</string>
+    <string name="mobile_report_needs_text">Önce biraz ayrıntı yazın</string>
     <string name="mobile_report_log_title">Tanılama günlüğü</string>
-    <string name="mobile_report_log_desc">GitHub bağlantılarına dosya eklenemez. Günlüğü paylaş, sonra GitHub’daki sorun kaydına ekle.</string>
+    <string name="mobile_report_log_desc">GitHub bağlantılarına dosya eklenemez. Günlüğü paylaşın, sonra GitHub’daki sorun kaydına ekleyin.</string>
     <string name="mobile_report_log_share">Günlük dosyasını paylaş</string>
     <string name="mobile_report_copy">Kopyala</string>
     <string name="mobile_report_copied">Rapor kopyalandı</string>
@@ -741,16 +741,16 @@
     <string name="mobile_stats_hero_label">bugün MeeTube’da</string>
     <string name="mobile_stats_videos">Videolar</string>
     <string name="mobile_stats_week_title">Son 7 gün · %1$s</string>
-    <string name="mobile_stats_tap">Bir günü görmek için çubuğuna dokun</string>
+    <string name="mobile_stats_tap">Bir günü görmek için çubuğuna dokunun</string>
     <string name="mobile_stats_avg">Günlük ortalama</string>
     <string name="mobile_stats_watched">İzlenen</string>
     <string name="mobile_stats_day">%1$s: MeeTube’da %2$s, izleme süresi %3$s, %4$s video</string>
     <string name="mobile_stats_storage_header">İstatistikleriniz</string>
     <string name="mobile_stats_delete">İstatistiklerimi sil</string>
-    <string name="mobile_stats_delete_confirm">İstatistiklerin silinsin mi?</string>
+    <string name="mobile_stats_delete_confirm">İstatistikleriniz silinsin mi?</string>
     <string name="mobile_stats_delete_body">Her gün için kaydedilen uygulama kullanım süresi, izleme süresi ve video sayısı silinecek. Sayım sıfırdan başlayacak.</string>
     <string name="mobile_stats_private">İstatistikleriniz (MeeTube’da geçirdiğiniz süre, izleme süreniz ve başlattığınız videolar) yalnızca bu telefonda saklanır. Yüklenmez veya paylaşılmaz.</string>
-    <string name="mobile_stats_on_device">🔒 Yalnızca bu telefonda saklanır. Cihazından hiçbir veri çıkmaz.</string>
+    <string name="mobile_stats_on_device">🔒 Yalnızca bu telefonda saklanır. Cihazınızdan hiçbir veri çıkmaz.</string>
     <plurals name="mobile_stats_delete_summary">
         <item quantity="one">Bu telefonda %d gün saklanır</item>
         <item quantity="other">Bu telefonda %d gün saklanır</item>
@@ -765,7 +765,7 @@
     <string name="mobile_about_reporters_summary">Sorun bildiren herkese teşekkürler</string>
     <string name="mobile_about_reporters_note">Sorun bildiren herkese teşekkür ederiz. Her bildirim ve fikir MeeTube’u daha iyi hâle getirdi.</string>
     <string name="mobile_about_reporters_loading">GitHub’dan yükleniyor…</string>
-    <string name="mobile_about_reporters_failed">Liste GitHub’dan yüklenemedi. Bağlantını kontrol edip bu sayfayı yeniden aç.</string>
+    <string name="mobile_about_reporters_failed">Liste GitHub’dan yüklenemedi. Bağlantınızı kontrol edip bu sayfayı yeniden açın.</string>
     <plurals name="mobile_about_reporters_count">
         <item quantity="one">%d sorun kaydı</item>
         <item quantity="other">%d sorun kaydı</item>
@@ -786,7 +786,7 @@
     <string name="mobile_about_credit_autoeq">AutoEq: kulaklık ses düzeltme profilleri</string>
     <!-- Experimental SABR playback (was strings_sabr.xml) -->
     <string name="sabr_vod_option">Bağlantılar çalışsa bile SABR’yi tercih et (deneysel; sonraki kayıtlı videodan itibaren)</string>
-    <string name="sabr_vod_stopped">Deneysel SABR oynatma durdu. Tekrar denemek için oynat düğmesine dokun veya Ayarlar’dan SABR’yi kapat.</string>
+    <string name="sabr_vod_stopped">Deneysel SABR oynatma durdu. Tekrar denemek için oynat düğmesine dokunun veya Ayarlar’dan SABR’yi kapatın.</string>
     <!-- MEETUBE(up-next): the countdown card over an ended video. %1$d = seconds left. -->
     <string name="mobile_next_in">Sıradaki video %1$d saniye sonra</string>
     <string name="mobile_next_play">Şimdi oynat</string>
@@ -846,9 +846,9 @@
     <string name="mobile_focus_snoozed_again">Yine mi? Tamam, son 5 dakika. Herhâlde.</string>
     <string name="mobile_focus_custom_title">Özel zamanlayıcı</string>
     <string name="mobile_focus_custom_hint">Dakika (1–600)</string>
-    <string name="mobile_shorts_clean_on">Düğmeler gizlendi. Geri getirmek için basılı tut</string>
-    <string name="mobile_shorts_clean_off">Düğmeler geri geldi. Gizlemek için basılı tut</string>
-    <string name="mobile_shorts_clean_tip">İpucu: Düğmeleri gizlemek için bir Shorts videosuna basılı tut</string>
+    <string name="mobile_shorts_clean_on">Düğmeler gizlendi. Geri getirmek için basılı tutun</string>
+    <string name="mobile_shorts_clean_off">Düğmeler geri geldi. Gizlemek için basılı tutun</string>
+    <string name="mobile_shorts_clean_tip">İpucu: Düğmeleri gizlemek için bir Shorts videosuna basılı tutun</string>
     <string name="mobile_player_most_replayed">En çok tekrar izlenen</string>
     <string name="mobile_download_subtitles">Altyazılar</string>
     <string name="mobile_download_subtitles_off">Kapalı</string>
@@ -856,7 +856,7 @@
     <!-- MEETUBE(widget): the home screen's Now playing. -->
     <string name="mobile_widget_now_playing">Şu an oynatılıyor</string>
     <string name="widget_now_playing_desc">Oynatılan içeriği ve denetimlerini gösterir</string>
-    <string name="widget_nothing_playing">Oynatılan içerik yok. Açmak için dokun</string>
+    <string name="widget_nothing_playing">Oynatılan içerik yok. Açmak için dokunun</string>
     <string name="widget_previous">Önceki</string>
     <string name="widget_play_pause">Oynat veya duraklat</string>
     <string name="widget_next">Sonraki</string>
@@ -865,14 +865,14 @@
     <string name="widget_search_hint">MeeTube’da ara</string>
     <string name="widget_voice">Sesli arama</string>
     <string name="mobile_settings_you_nav_avatar">Siz sekmesinde profil resmi</string>
-    <string name="mobile_settings_you_nav_avatar_summary">Alt çubuk, Siz simgesi yerine profil resmini gösterir</string>
+    <string name="mobile_settings_you_nav_avatar_summary">Alt çubuk, Siz simgesi yerine profil resminizi gösterir</string>
     <string name="mobile_settings_you_hide_email">E-posta adresini gizle</string>
-    <string name="mobile_settings_you_hide_email_summary">Siz sekmesinin üstünde yalnızca adın görünür</string>
+    <string name="mobile_settings_you_hide_email_summary">Siz sekmesinin üstünde yalnızca adınız görünür</string>
     <!-- MEETUBE(ask): Ask about this video (AskSheet), answered by Gemini with the person's own key. -->
     <string name="mobile_ask">Sor</string>
     <string name="mobile_ask_title">Bu video hakkında soru sor</string>
-    <string name="mobile_ask_note">Yapay zekâ hata yapabilir. Yanıtı bir kez daha kontrol et.</string>
-    <string name="mobile_ask_hint">Bir soru sor…</string>
+    <string name="mobile_ask_note">Yapay zekâ hata yapabilir. Yanıtı bir kez daha kontrol edin.</string>
+    <string name="mobile_ask_hint">Bir soru sorun…</string>
     <string name="mobile_ask_send">Gönder</string>
     <string name="mobile_ask_summarize">Videoyu özetle</string>
     <string name="mobile_ask_summarize_prompt">Videoyu özetle.</string>
@@ -884,12 +884,12 @@
     <string name="mobile_ask_saved">Sohbet videoyla birlikte kaydedildi</string>
     <string name="mobile_ask_unsaved">Kaydedilen sohbet kaldırıldı</string>
     <string name="mobile_ask_thinking">Düşünüyor…</string>
-    <string name="mobile_ask_failed">Gemini yanıt vermedi. Bağlantını kontrol edip tekrar dene.</string>
-    <string name="mobile_ask_bad_key">Bu Gemini anahtarı çalışmadı. Ayarlar › Gelişmiş › Gemini API anahtarı bölümüne yeni bir anahtar yapıştır.</string>
-    <string name="mobile_ask_busy">Gemini’nin ücretsiz kullanım sınırına ulaştın. Bir dakika sonra tekrar dene.</string>
-    <string name="mobile_ask_setup">Yanıtlar kendi ücretsiz API anahtarınla Gemini’den gelir. Google AI Studio’dan bir anahtar alıp aşağıya yapıştır.</string>
+    <string name="mobile_ask_failed">Gemini yanıt vermedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="mobile_ask_bad_key">Bu Gemini anahtarı çalışmadı. Ayarlar › Gelişmiş › Gemini API anahtarı bölümüne yeni bir anahtar yapıştırın.</string>
+    <string name="mobile_ask_busy">Gemini’nin ücretsiz kullanım sınırına ulaştınız. Bir dakika sonra tekrar deneyin.</string>
+    <string name="mobile_ask_setup">Yanıtlar kendi ücretsiz API anahtarınızla Gemini’den gelir. Google AI Studio’dan bir anahtar alıp aşağıya yapıştırın.</string>
     <string name="mobile_ask_get_key">Ücretsiz anahtar al</string>
-    <string name="mobile_ask_key_hint">Gemini API anahtarını yapıştır</string>
+    <string name="mobile_ask_key_hint">Gemini API anahtarınızı yapıştırın</string>
     <string name="mobile_notifications_title">Bildirimler</string>
     <string name="mobile_notifications_all">Tümü</string>
     <string name="mobile_notifications_comments">Yorumlar</string>
@@ -898,7 +898,7 @@
     <string name="mobile_notifications_week">Bu hafta</string>
     <string name="mobile_notifications_older">Daha eski</string>
     <string name="mobile_notifications_empty">Burada henüz bildirim yok</string>
-    <string name="mobile_notifications_signin">Bildirimlerini görmek için web üzerinden YouTube’a giriş yap</string>
+    <string name="mobile_notifications_signin">Bildirimlerinizi görmek için web üzerinden YouTube’a giriş yapın</string>
     <string name="mobile_notifications_account_note">Buradaki bildirimler bu web hesabından okunuyor</string>
     <string name="mobile_notifications_history">Bildirim geçmişi</string>
     <string name="mobile_notifications_new_videos">Yeni videolar</string>
