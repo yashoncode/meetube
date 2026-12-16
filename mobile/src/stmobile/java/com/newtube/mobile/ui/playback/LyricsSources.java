@@ -187,6 +187,31 @@ final class LyricsSources {
             words.add(inLine);
             wordTimed |= inLine != null;
         }
+        // The playback follower walks forward through timestamps. Keep every line's word
+        // timings and end attached while enforcing that chronological invariant: unlike the
+        // LRC and TTML readers, this provider's response order is not normalized here.
+        if (timed && times.size() > 1) {
+            List<Integer> order = new ArrayList<>(times.size());
+            for (int i = 0; i < times.size(); i++) {
+                order.add(i);
+            }
+            final List<Long> starts = times; // times is reassigned below: the sort needs a final copy
+            java.util.Collections.sort(order, (left, right) -> Long.compare(starts.get(left), starts.get(right)));
+            List<String> sortedLines = new ArrayList<>(lines.size());
+            List<Long> sortedTimes = new ArrayList<>(times.size());
+            List<Long> sortedEnds = new ArrayList<>(ends.size());
+            List<Lyrics.Word[]> sortedWords = new ArrayList<>(words.size());
+            for (int index : order) {
+                sortedLines.add(lines.get(index));
+                sortedTimes.add(times.get(index));
+                sortedEnds.add(ends.get(index));
+                sortedWords.add(words.get(index));
+            }
+            lines = sortedLines;
+            times = sortedTimes;
+            ends = sortedEnds;
+            words = sortedWords;
+        }
         long length = root.optLong("durationMs") / 1000;
         timed &= query.seconds <= 0 || length <= 0 || Math.abs(length - query.seconds) <= Lyrics.SAME_LENGTH_S;
         Lyrics lyrics = new Lyrics(query.title, query.artist, lines, timed ? toArray(times) : null, "Lastwave");
