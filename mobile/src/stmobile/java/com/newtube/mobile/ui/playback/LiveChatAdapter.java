@@ -59,13 +59,14 @@ public class LiveChatAdapter extends RecyclerView.Adapter<LiveChatAdapter.VH> {
     }
 
     /** Append a message; returns the new item count (so the caller can scroll to the last row). */
-    public int addItem(ChatItem item) {
+    public int addItem(ChatItem item, boolean trim) {
         if (item == null) {
             return mItems.size();
         }
         mItems.add(item);
         notifyItemInserted(mItems.size() - 1);
-        if (mItems.size() > MAX_ROWS) { // a busy chat left open for hours
+        // #576: scrolled up, rows are kept, so the ones being read don't go; at the bottom again, they do
+        if (mItems.size() > (trim ? MAX_ROWS : MAX_ROWS * 6)) { // a busy chat left open for hours
             mItems.subList(0, TRIM_ROWS).clear();
             notifyItemRangeRemoved(0, TRIM_ROWS);
         }
@@ -134,6 +135,9 @@ public class LiveChatAdapter extends RecyclerView.Adapter<LiveChatAdapter.VH> {
 
         void bind(ChatItem item) {
             loadAvatar(mAvatar, item.getAuthorPhoto());
+            String name = item.getType() == ChatItem.TYPE_NOTICE ? null : item.getAuthorName();
+            itemView.setOnClickListener(TextUtils.isEmpty(name) ? null : v -> copyName(v.getContext(), name));
+            itemView.setClickable(!TextUtils.isEmpty(name));
             if (mHeader != null) {
                 bindCard(item);
                 return;
@@ -174,6 +178,18 @@ public class LiveChatAdapter extends RecyclerView.Adapter<LiveChatAdapter.VH> {
             if (mImage != null) {
                 Glide.with(context).clear(mImage);
             }
+        }
+    }
+
+    /** #576: a tap on a message copies who wrote it, to answer them. */
+    private static void copyName(Context context, String name) {
+        android.content.ClipboardManager clipboard =
+                (android.content.ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard == null) return;
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText(name, name));
+        if (Build.VERSION.SDK_INT < 33) { // Android 13+ confirms a copy itself
+            com.newtube.mobile.ui.common.MobileSnackbar.show(context,
+                    context.getString(R.string.mobile_live_chat_name_copied, name));
         }
     }
 

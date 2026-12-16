@@ -438,6 +438,8 @@
     <string name="mobile_settings_dns_ipv4_desc">Domyślne. Naprawia sieci z niedziałającym IPv6</string>
     <string name="mobile_settings_dns_system">DNS telefonu</string>
     <string name="mobile_settings_dns_google">Google DNS</string>
+    <string name="mobile_settings_dns_cloudflare">Cloudflare DNS</string>
+    <string name="mobile_settings_dns_quad9">Quad9 DNS</string>
     <string name="mobile_settings_conscrypt">Conscrypt</string>
     <string name="mobile_settings_conscrypt_summary">Wbudowana biblioteka zabezpieczeń połączeń. Może pomóc tam, gdzie YouTube jest blokowany, z aplikacjami takimi jak ByeByeDPI</string>
     <string name="mobile_settings_accounts">Konta</string>

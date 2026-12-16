@@ -1690,6 +1690,15 @@ public final class MeeTune {
         prefs(context).edit().putBoolean("smooth_switch", on).apply();
     }
 
+    /** #590: the sung line over the song bar; off, the lyrics are only behind the Lyrics button. */
+    public static boolean lyricsLine(Context context) {
+        return prefs(context).getBoolean("lyrics_line", true);
+    }
+
+    static void setLyricsLine(Context context, boolean on) {
+        prefs(context).edit().putBoolean("lyrics_line", on).apply();
+    }
+
     /** Lyrics with word timing light word by word (MeeTune's page and MeeTube's sheet); off, line by line. */
     public static boolean wordLyrics(Context context) {
         return prefs(context).getBoolean("word_lyrics", true);

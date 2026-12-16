@@ -139,6 +139,8 @@ public final class Tiles {
     public static final int MT_LYRICS_HINT = 71;
     /** MeeTune's Glacier cover as a card: a rounded cover glowing over the page, the song's lines under it. */
     public static final int MT_COVER_CARD = 72;
+    /** MeeTune's sung line over the song bar (issue #590). */
+    public static final int MT_LYRICS_LINE = 80;
     /** MEETUBE(issue #471): Home effect, Off then each effect in HomeEffect's order. */
     static final int FX_HOME_OFF = 73;
     static final int FX_HOME_SNOW = 74;
@@ -1645,6 +1647,20 @@ public final class Tiles {
                     mPath.close();
                     mPaint.setColor(mBlock);
                     canvas.drawPath(mPath, mPaint);
+                    break;
+                }
+                case MT_LYRICS_LINE: {
+                    // The sung line lit over the song's bar, the next one dim under it.
+                    mPaint.setColor(mInk);
+                    mPaint.setTextSize(h * 0.17f);
+                    mPaint.setTextAlign(Paint.Align.CENTER);
+                    mPaint.setFakeBoldText(true);
+                    canvas.drawText("\u266A La la la", cx, b.top + h * 0.38f, mPaint);
+                    mPaint.setFakeBoldText(false);
+                    block(canvas, cx - w * 0.26f, b.top + h * 0.48f, cx + w * 0.26f, b.top + h * 0.54f, mLine);
+                    float line = b.top + h * 0.76f;
+                    block(canvas, b.left + w * 0.06f, line - h * 0.025f, b.right - w * 0.06f, line + h * 0.025f, mLine);
+                    block(canvas, b.left + w * 0.06f, line - h * 0.025f, b.left + w * 0.42f, line + h * 0.025f, ACCENT);
                     break;
                 }
                 case MT_LYRICS_HINT: {

@@ -274,6 +274,8 @@
     <string name="meetune_start_over">歌曲从头播放</string>
     <string name="meetune_start_over_summary">重播歌曲时从头开始，而不是从上次位置继续</string>
     <string name="meetune_smooth_switch">平滑切歌</string>
+    <string name="meetune_lyrics_line">进度条上方的歌词</string>
+    <string name="meetune_lyrics_line_summary">在进度条上方显示正在唱的歌词行。关闭后，点歌词按钮仍可查看歌词</string>
     <string name="meetune_word_lyrics">逐字歌词</string>
     <string name="meetune_word_lyrics_summary">有逐字时间轴时，每个字唱到时高亮；关闭后整行同时高亮。MeeTube 的歌词中同样生效</string>
     <string name="meetune_smooth_switch_summary">切歌、返回或点选其他歌曲时，当前歌曲淡出、下一首淡入</string>

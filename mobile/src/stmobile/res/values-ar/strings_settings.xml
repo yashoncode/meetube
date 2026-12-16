@@ -370,6 +370,8 @@
     <string name="mobile_settings_dns_ipv4_desc">الافتراضي. يعالج مشاكل الشبكات التي لا يعمل فيها IPv6</string>
     <string name="mobile_settings_dns_system">DNS الهاتف</string>
     <string name="mobile_settings_dns_google">Google DNS</string>
+    <string name="mobile_settings_dns_cloudflare">Cloudflare DNS</string>
+    <string name="mobile_settings_dns_quad9">Quad9 DNS</string>
     <string name="mobile_settings_conscrypt">Conscrypt</string>
     <string name="mobile_settings_conscrypt_summary">مكتبة أمان مدمجة للاتصالات. قد تساعد حيث يكون YouTube محجوبًا، مع تطبيقات مثل ByeByeDPI</string>
     <string name="mobile_settings_accounts">الحسابات</string>

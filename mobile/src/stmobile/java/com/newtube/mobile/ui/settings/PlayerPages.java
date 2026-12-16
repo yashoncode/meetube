@@ -1223,6 +1223,8 @@ public final class PlayerPages {
                 .option(context.getString(R.string.mobile_settings_dns_ipv4), context.getString(R.string.mobile_settings_dns_ipv4_desc), PlayerTweaksData.DNS_TYPE_IPV4)
                 .option(context.getString(R.string.mobile_settings_dns_system), PlayerTweaksData.DNS_TYPE_SYSTEM)
                 .option(context.getString(R.string.mobile_settings_dns_google), PlayerTweaksData.DNS_TYPE_GOOGLE)
+                .option(context.getString(R.string.mobile_settings_dns_cloudflare), PlayerTweaksData.DNS_TYPE_CLOUDFLARE)
+                .option(context.getString(R.string.mobile_settings_dns_quad9), PlayerTweaksData.DNS_TYPE_QUAD9)
                 .bind(tweaks::getPreferredDnsType, tweaks::setPreferredDnsType).needsRestart());
         // Upstream's "Internet censorship" switch (ByeByeDPI and the like): not a TV leftover.
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_conscrypt),

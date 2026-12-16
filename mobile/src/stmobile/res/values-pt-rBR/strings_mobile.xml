@@ -196,6 +196,7 @@
     <string name="mobile_live_chat_all">Todas as mensagens</string>
     <string name="mobile_live_chat_all_summary">Mostrar todas as mensagens, incluindo spam em potencial</string>
     <string name="mobile_live_chat_gift">Enviou um presente</string>
+    <string name="mobile_live_chat_name_copied">%1$s copiado</string>
     <string name="mobile_live_chat_latest">Ir para a mensagem mais recente</string>
     <string name="mobile_live_chat_pin_hide">Ocultar a mensagem fixada</string>
     <string name="mobile_sheet_close">Fechar</string>

@@ -76,8 +76,22 @@ public final class AskSheet {
     private static final String KEY_PAGE = "https://aistudio.google.com/apikey";
     /** About an hour and a half of talk; a longer transcript is cut to this much around the playhead. */
     private static final int MAX_TRANSCRIPT = 100_000;
-    /** Past this, Gemini watches only a part of the video around the playhead: a whole long video timed out. */
-    private static final long WATCH_MS = 10 * 60_000L;
+    /**
+     * #588: what a watched video may cost. Gemini's free tier takes about 250k tokens a minute, and at low
+     * resolution a second of video is 32 tokens of sound plus 66 a frame, so a long video is sampled with
+     * fewer frames: an hour fits whole; past about 86 minutes (one frame each 10 s) Gemini sees that much
+     * around the playhead.
+     */
+    private static final int WATCH_TOKENS = 200_000;
+    private static final double MIN_FPS = 0.1;
+
+    /** Frames a second for a watched span of this many seconds: 1 when it fits, MIN_FPS at the least. */
+    static double watchFps(long seconds) {
+        return Math.max(MIN_FPS, Math.min(1, (WATCH_TOKENS / (double) Math.max(1, seconds) - 32) / 66));
+    }
+
+    /** The longest span Gemini can watch, at MIN_FPS. */
+    static final long WATCH_MS = (long) (WATCH_TOKENS / (32 + 66 * MIN_FPS)) * 1000;
     private static final String RULES = "You answer questions about one YouTube video. You are given its title, "
             + "description and transcript, where each line starts with its time, or the video itself. Be concise: "
             + "short paragraphs, '- ' bullets for lists, **bold** for the key terms. After each claim cite where "
@@ -640,13 +654,17 @@ public final class AskSheet {
                     JSONObject file = new JSONObject().put("fileData", new JSONObject()
                             .put("fileUri", "https://www.youtube.com/watch?v=" + chat.s.videoId));
                     String note = "";
+                    double fps = watchFps(Math.min(chat.durationMs, WATCH_MS) / 1000);
+                    if (fps < 1) {
+                        file.put("videoMetadata", new JSONObject().put("fps", fps));
+                    }
                     if (chat.durationMs > WATCH_MS) {
-                        // A whole long video is minutes of work for Gemini: it gets the ten around the playhead.
+                        // Too long to watch whole inside the free limits: the part around the playhead.
                         long from = Math.max(0, Math.min(at - WATCH_MS / 2, chat.durationMs - WATCH_MS));
                         chat.s.fromMs = from;
                         chat.s.toMs = from + WATCH_MS;
-                        file.put("videoMetadata", new JSONObject()
-                                .put("startOffset", from / 1000 + "s").put("endOffset", chat.s.toMs / 1000 + "s"));
+                        file.getJSONObject("videoMetadata")
+                                .put("startOffset", from / 1000 + "s").put("endOffset", chat.s.toMs / 1000 + "s");
                         note = "\n\nThe video is " + clock(chat.durationMs) + " long: you see only " + clock(from)
                                 + " to " + clock(chat.s.toMs) + ", around where the viewer is now (" + clock(at)
                                 + "). Cite times of the whole video. If a question needs another part, say so.";
@@ -812,7 +830,7 @@ public final class AskSheet {
                 .post(RequestBody.create(body.toString(), MusicLink.JSON))
                 .build();
         // Each model gets its own deadline, so one that hangs leaves time for the others (a whole video takes longer).
-        int seconds = chat.s.watched ? 60 : 30;
+        int seconds = chat.s.watched ? 120 : 30;
         try (Response response = client().newBuilder().callTimeout(seconds, TimeUnit.SECONDS)
                 .readTimeout(seconds, TimeUnit.SECONDS).build().newCall(request).execute()) {
             String text = response.body() != null ? response.body().string() : "";

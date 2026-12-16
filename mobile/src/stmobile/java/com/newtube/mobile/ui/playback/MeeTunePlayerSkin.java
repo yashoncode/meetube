@@ -2162,6 +2162,10 @@ public final class MeeTunePlayerSkin {
 
     /** The sung line's row keeps its room on the normal page, lyrics or not, so the title and bar never move. */
     private int lineRowVisibility(int mode) {
+        // #590: Customize took the sung line away; its room stays, as for a song without lyrics.
+        if (!mPlainHint && !mGamesHint && !MeeTune.lyricsLine(mRoot.getContext())) {
+            return mode == NORMAL || mode == GAMES ? View.INVISIBLE : View.GONE;
+        }
         // Games: its room always (two lines, fixed), so the board is one size whatever the song is.
         if (mode == GAMES) return timed() ? View.VISIBLE : View.INVISIBLE;
         if (mode == QUEUE) return timed() ? View.VISIBLE : View.GONE;
@@ -3739,7 +3743,10 @@ public final class MeeTunePlayerSkin {
 
     /** Back from the pill: the page that slid away comes back out of blur (any other resume: nothing). */
     void restore() {
-        if (isShown()) showExtras(); // back from Customize: its switches show at once
+        if (isShown()) { // back from Customize: its switches show at once
+            showExtras();
+            mLineRow.setVisibility(lineRowVisibility(mMode));
+        }
         if (!isShown() || mRoot.getTranslationY() == 0f) return;
         slide(0f);
         com.newtube.mobile.ui.common.Motion.frostIn(mRoot);

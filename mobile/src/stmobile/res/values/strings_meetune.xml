@@ -296,6 +296,8 @@
     <string name="meetune_start_over">Start songs from the beginning</string>
     <string name="meetune_start_over_summary">A song you play again starts over instead of going on from where you left it</string>
     <string name="meetune_smooth_switch">Smooth song changes</string>
+    <string name="meetune_lyrics_line">Lyrics over the song bar</string>
+    <string name="meetune_lyrics_line_summary">The line being sung, above the song bar. Off, the lyrics are one tap away on the Lyrics button</string>
     <string name="meetune_word_lyrics">Word-by-word lyrics</string>
     <string name="meetune_word_lyrics_summary">Lights each word as it is sung, where the lyrics have word timing. Off, the whole line lights at once. In MeeTube’s lyrics too</string>
     <string name="meetune_smooth_switch_summary">When you skip, go back or pick another song, the playing one fades out and the next fades in</string>

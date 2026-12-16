@@ -404,6 +404,8 @@
     <string name="mobile_settings_dns_ipv4_desc">Режим по умолчанию. Помогает в сетях, где IPv6 работает с ошибками.</string>
     <string name="mobile_settings_dns_system">DNS-сервер системы</string>
     <string name="mobile_settings_dns_google">DNS Google</string>
+    <string name="mobile_settings_dns_cloudflare">Cloudflare DNS</string>
+    <string name="mobile_settings_dns_quad9">Quad9 DNS</string>
     <string name="mobile_settings_conscrypt">Conscrypt</string>
     <string name="mobile_settings_conscrypt_summary">Библиотека защищённых соединений. Может улучшить совместимость с HTTPS/TLS и ByeByeDPI; эффект зависит от устройства и сети.</string>
     <string name="mobile_settings_accounts">Аккаунты</string>

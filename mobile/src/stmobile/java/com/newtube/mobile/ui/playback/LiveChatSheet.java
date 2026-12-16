@@ -537,7 +537,7 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
                 break;
         }
         bindComposer();
-        int count = mAdapter.addItem(item);
+        int count = mAdapter.addItem(item, mFollow);
         if (count > 0) {
             mEmpty.setVisibility(View.GONE);
             if (mFollow) mList.scrollToPosition(count - 1);
