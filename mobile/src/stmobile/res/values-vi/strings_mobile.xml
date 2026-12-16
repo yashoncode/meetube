@@ -708,6 +708,9 @@
     <string name="mobile_about_contributors_built_on">Xây dựng trên nền tảng</string>
     <string name="mobile_about_credit_zh_tw">Bản dịch tiếng Trung phồn thể (#14)</string>
     <string name="mobile_about_credit_ru">Bản dịch tiếng Nga (#194)</string>
+    <string name="mobile_about_credit_tr">Bản dịch tiếng Thổ Nhĩ Kỳ (#569)</string>
+    <string name="mobile_about_credit_zh_cn">Bản dịch tiếng Trung giản thể (#594)</string>
+    <string name="mobile_about_credit_lyrics">Lời bài hát tự xuống dòng vừa màn hình, sửa menu tải xuống (#584, #560)</string>
     <string name="mobile_about_credit_icons">Các biểu tượng Red CRT, Chrome Play, Pixel Play, Starry Night và GTA VI (#193)</string>
     <string name="mobile_about_credit_smarttube">SmartTube: trình phát và hệ thống YouTube mà MeeTube vận hành</string>
     <string name="mobile_about_credit_newtube">NewTube: ứng dụng điện thoại tiền thân của MeeTube</string>

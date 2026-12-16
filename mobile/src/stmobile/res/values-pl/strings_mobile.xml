@@ -580,6 +580,9 @@
     <string name="mobile_about_contributors_built_on">Oparte na</string>
     <string name="mobile_about_credit_zh_tw">Tłumaczenie na chiński tradycyjny (#14)</string>
     <string name="mobile_about_credit_ru">Tłumaczenie na rosyjski (#194)</string>
+    <string name="mobile_about_credit_tr">Tłumaczenie na turecki (#569)</string>
+    <string name="mobile_about_credit_zh_cn">Tłumaczenie na chiński uproszczony (#594)</string>
+    <string name="mobile_about_credit_lyrics">Teksty piosenek zawijane do szerokości ekranu, poprawka menu pobierania (#584, #560)</string>
     <string name="mobile_about_credit_icons">Ikony aplikacji Red CRT, Chrome Play, Pixel Play, Starry Night i GTA VI (#193)</string>
     <string name="mobile_about_credit_smarttube">SmartTube: odtwarzacz i zaplecze YouTube, na którym działa MeeTube</string>
     <string name="mobile_about_credit_newtube">NewTube: aplikacja na telefon, z której wyrósł MeeTube</string>

@@ -682,6 +682,15 @@
     <string name="mobile_settings_tv_summary">Cài MeeTube TV lên Android TV ngay từ điện thoại này</string>
     <string name="mobile_settings_tv_android">Google TV / Android TV</string>
     <string name="mobile_settings_tv_fire">Fire TV</string>
+    <string name="mobile_settings_tv_code_title">Bằng mã</string>
+    <string name="mobile_settings_tv_code_steps">1. Trên TV, cài Downloader của AFTVnews từ Cửa hàng Play (Fire TV: Appstore).\n2. Mở Downloader, nhập mã ở trên rồi nhấn Go. Nó luôn tải bản MeeTube TV mới nhất.\n3. Nhấn Cài đặt. Lần đầu, TV sẽ hỏi cho phép cài từ Downloader: bật lên, quay lại và nhấn Cài đặt lần nữa.\n4. Mở MeeTube TV. Đăng nhập bằng mã, hoặc bỏ qua.</string>
+    <string name="mobile_settings_tv_phone_title">Từ điện thoại này</string>
+    <string name="mobile_settings_tv_code_hint">Chạm vào mã để sao chép</string>
+    <string name="mobile_settings_tv_code_copied">Đã sao chép! Giờ nhập vào Downloader</string>
+    <string name="mobile_settings_tv_code_progress">Đánh dấu từng bước: xong %1$d/%2$d</string>
+    <string name="mobile_settings_tv_code_all_done">Xong rồi! Thưởng thức MeeTube TV trên màn hình lớn 🎉</string>
+    <string name="mobile_settings_tv_step_done">Xong</string>
+    <string name="mobile_settings_tv_step_todo">Chưa xong</string>
     <string name="mobile_settings_tv_step_one">1</string>
     <string name="mobile_settings_tv_step_two">2</string>
     <string name="mobile_settings_tv_step_three">3</string>

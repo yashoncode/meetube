@@ -1,7 +1,11 @@
 package com.newtube.mobile.ui.settings;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
 import android.net.ConnectivityManager;
 import android.net.LinkAddress;
 import android.net.LinkProperties;
@@ -11,10 +15,15 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.OvershootInterpolator;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -23,6 +32,7 @@ import androidx.activity.result.ActivityResultRegistry;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
@@ -80,6 +90,8 @@ final class TvInstall {
     private ActivityResultLauncher<String> mPermission;
     private Runnable mPending;
     private Thread mScanThread;
+    private LinearLayout mDigits;
+    private Runnable mHintReset;
 
     static SettingsPages.Page page(Context context) {
         String title = context.getString(R.string.mobile_settings_tv_title);
@@ -106,6 +118,7 @@ final class TvInstall {
         mStatus = root.findViewById(R.id.tv_install_status);
         mProgress = root.findViewById(R.id.tv_install_progress);
         mFound = root.findViewById(R.id.tv_found);
+        setUpCode(root);
         ChipGroup type = root.findViewById(R.id.tv_type);
         Chip android = chip(type, mContext.getString(R.string.mobile_settings_tv_android));
         Chip fire = chip(type, mContext.getString(R.string.mobile_settings_tv_fire));
@@ -142,6 +155,140 @@ final class TvInstall {
                 mPending = null;
             }
         });
+    }
+
+    /**
+     * The Downloader code way (MeeTube TV's README), shown first: its digits pop in, a tap on them
+     * copies the code, and each step ticks off with a tap until the page cheers. The other chip
+     * swaps in the install from this phone.
+     */
+    private void setUpCode(View root) {
+        ChipGroup method = root.findViewById(R.id.tv_method);
+        Chip code = chip(method, mContext.getString(R.string.mobile_settings_tv_code_title));
+        chip(method, mContext.getString(R.string.mobile_settings_tv_phone_title));
+        method.check(code.getId());
+        View codeGroup = root.findViewById(R.id.tv_code_group);
+        View phoneGroup = root.findViewById(R.id.tv_phone_group);
+        method.setOnCheckedStateChangeListener((group, checked) -> {
+            boolean byCode = checked.contains(code.getId());
+            View shown = byCode ? codeGroup : phoneGroup;
+            (byCode ? phoneGroup : codeGroup).setVisibility(View.GONE);
+            shown.setVisibility(View.VISIBLE);
+            shown.setAlpha(0f);
+            shown.setTranslationY(dp(16));
+            shown.animate().alpha(1f).translationY(0f).setDuration(220).start();
+            if (byCode) popDigits();
+        });
+
+        String digits = mContext.getString(R.string.mobile_settings_tv_code);
+        mDigits = root.findViewById(R.id.tv_code_digits);
+        for (char c : digits.toCharArray()) {
+            TextView tile = new TextView(mContext);
+            tile.setText(String.valueOf(c));
+            tile.setGravity(Gravity.CENTER);
+            tile.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
+            tile.setTypeface(Typeface.DEFAULT_BOLD);
+            tile.setTextColor(ContextCompat.getColor(mContext, R.color.mobile_color_on_surface));
+            tile.setBackgroundResource(R.drawable.bg_glass_tile);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(38), dp(52));
+            params.setMarginStart(dp(3));
+            params.setMarginEnd(dp(3));
+            mDigits.addView(tile, params);
+        }
+        TextView hint = root.findViewById(R.id.tv_code_hint);
+        root.findViewById(R.id.tv_code_card).setOnClickListener(v -> {
+            ClipboardManager clipboard = (ClipboardManager) mContext.getSystemService(Context.CLIPBOARD_SERVICE);
+            clipboard.setPrimaryClip(ClipData.newPlainText("MeeTube TV", digits));
+            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            hint.setText(R.string.mobile_settings_tv_code_copied);
+            hint.removeCallbacks(mHintReset);
+            mHintReset = () -> hint.setText(R.string.mobile_settings_tv_code_hint);
+            hint.postDelayed(mHintReset, 1800);
+            wave();
+        });
+
+        String[] lines = mContext.getString(R.string.mobile_settings_tv_code_steps).split("\n");
+        boolean[] done = new boolean[lines.length];
+        LinearLayout steps = root.findViewById(R.id.tv_code_steps);
+        TextView progress = root.findViewById(R.id.tv_code_progress);
+        for (int i = 0; i < lines.length; i++) {
+            View step = LayoutInflater.from(mContext).inflate(R.layout.item_mobile_tv_code_step, steps, false);
+            TextView number = step.findViewById(R.id.tv_step_number);
+            TextView text = step.findViewById(R.id.tv_step_text);
+            text.setText(lines[i].replaceFirst("^\\d+\\.\\s*", ""));
+            int index = i;
+            markStep(step, number, text, false, index);
+            step.setOnClickListener(v -> {
+                done[index] = !done[index];
+                markStep(step, number, text, done[index], index);
+                number.setScaleX(0.6f);
+                number.setScaleY(0.6f);
+                number.animate().scaleX(1f).scaleY(1f).setInterpolator(new OvershootInterpolator(3f)).setDuration(320).start();
+                v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                showProgress(progress, done, true);
+            });
+            steps.addView(step);
+        }
+        showProgress(progress, done, false);
+        root.post(this::popDigits);
+    }
+
+    private void markStep(View step, TextView number, TextView text, boolean done, int index) {
+        number.setText(done ? "✓" : String.valueOf(index + 1));
+        number.setBackgroundTintList(done
+                ? ColorStateList.valueOf(ContextCompat.getColor(mContext, R.color.mobile_color_inverse_surface)) : null);
+        number.setTextColor(ContextCompat.getColor(mContext,
+                done ? R.color.mobile_color_on_inverse_surface : R.color.mobile_color_on_surface));
+        text.animate().alpha(done ? 0.5f : 1f).setDuration(200).start();
+        ViewCompat.setStateDescription(step, mContext.getString(
+                done ? R.string.mobile_settings_tv_step_done : R.string.mobile_settings_tv_step_todo));
+    }
+
+    private void showProgress(TextView progress, boolean[] done, boolean animate) {
+        int count = 0;
+        for (boolean d : done) if (d) count++;
+        boolean all = count == done.length;
+        progress.setText(all ? mContext.getString(R.string.mobile_settings_tv_code_all_done)
+                : mContext.getString(R.string.mobile_settings_tv_code_progress, count, done.length));
+        if (all && animate) {
+            progress.setScaleX(0.8f);
+            progress.setScaleY(0.8f);
+            progress.setPivotX(0f);
+            progress.animate().scaleX(1f).scaleY(1f).setInterpolator(new OvershootInterpolator(4f)).setDuration(450).start();
+            progress.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            wave();
+        }
+    }
+
+    /** The code's digits drop in one after another. */
+    private void popDigits() {
+        for (int i = 0; i < mDigits.getChildCount(); i++) {
+            View tile = mDigits.getChildAt(i);
+            tile.animate().cancel();
+            tile.setAlpha(0f);
+            tile.setTranslationY(dp(20));
+            tile.setScaleX(0.5f);
+            tile.setScaleY(0.5f);
+            tile.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f).setStartDelay(80 + i * 55L)
+                    .setInterpolator(new OvershootInterpolator(2f)).setDuration(380).start();
+        }
+    }
+
+    /** A hop across the digits, for a copy or a finished list. */
+    private void wave() {
+        for (int i = 0; i < mDigits.getChildCount(); i++) {
+            View tile = mDigits.getChildAt(i);
+            tile.animate().cancel();
+            tile.setTranslationY(0f);
+            tile.animate().translationY(-dp(10)).setStartDelay(i * 45L).setDuration(140)
+                    .withEndAction(() -> tile.animate().translationY(0f).setStartDelay(0)
+                            .setInterpolator(new OvershootInterpolator(3f)).setDuration(260).start())
+                    .start();
+        }
+    }
+
+    private int dp(int value) {
+        return Math.round(value * mContext.getResources().getDisplayMetrics().density);
     }
 
     private void withNetworkPermission(Runnable action) {

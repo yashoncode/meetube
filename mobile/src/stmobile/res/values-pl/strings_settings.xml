@@ -578,6 +578,15 @@
     <string name="mobile_settings_tv_summary">Zainstaluj MeeTube TV na Android TV z tego telefonu</string>
     <string name="mobile_settings_tv_android">Google TV / Android TV</string>
     <string name="mobile_settings_tv_fire">Fire TV</string>
+    <string name="mobile_settings_tv_code_title">Za pomocą kodu</string>
+    <string name="mobile_settings_tv_code_steps">1. Na telewizorze zainstaluj Downloader od AFTVnews ze Sklepu Play (Fire TV: Appstore).\n2. Otwórz Downloader, wpisz powyższy kod i naciśnij Go. Zawsze pobiera najnowszą wersję MeeTube TV.\n3. Naciśnij Zainstaluj. Za pierwszym razem telewizor poprosi o zezwolenie na instalacje z Downloadera: włącz je, wróć i ponownie naciśnij Zainstaluj.\n4. Otwórz MeeTube TV. Zaloguj się kodem albo pomiń ten krok.</string>
+    <string name="mobile_settings_tv_phone_title">Z tego telefonu</string>
+    <string name="mobile_settings_tv_code_hint">Dotknij kodu, aby go skopiować</string>
+    <string name="mobile_settings_tv_code_copied">Skopiowano! Teraz wpisz go w Downloaderze</string>
+    <string name="mobile_settings_tv_code_progress">Zaznaczaj kolejne kroki: %1$d z %2$d gotowe</string>
+    <string name="mobile_settings_tv_code_all_done">Gotowe! Miłego oglądania MeeTube TV na dużym ekranie 🎉</string>
+    <string name="mobile_settings_tv_step_done">Gotowe</string>
+    <string name="mobile_settings_tv_step_todo">Jeszcze nie</string>
     <string name="mobile_settings_tv_developer">Włącz tryb programisty</string>
     <string name="mobile_settings_tv_developer_android">Na TV: Ustawienia › System › Informacje, a potem kliknij 7 razy Kompilacja Android TV OS, aż pojawi się komunikat, że jesteś programistą.</string>
     <string name="mobile_settings_tv_developer_fire">Na TV: Ustawienia › Mój Fire TV › Informacje, a potem kliknij 7 razy nazwę telewizora.</string>

@@ -662,6 +662,15 @@
     <string name="mobile_settings_tv_summary">MeeTube TV’yi bu telefondan Android TV’nize yükleyin</string>
     <string name="mobile_settings_tv_android">Google TV / Android TV</string>
     <string name="mobile_settings_tv_fire">Fire TV</string>
+    <string name="mobile_settings_tv_code_title">Kodla</string>
+    <string name="mobile_settings_tv_code_steps">1. TV\'de Play Store\'dan (Fire TV: Appstore) AFTVnews\'in Downloader uygulamasını yükleyin.\n2. Downloader\'ı açın, yukarıdaki kodu yazın ve Go\'ya basın. Her zaman en yeni MeeTube TV\'yi indirir.\n3. Yükle\'ye basın. İlk seferde TV, Downloader\'dan yüklemeye izin vermenizi ister: izni açın, geri dönün ve yeniden Yükle\'ye basın.\n4. MeeTube TV\'yi açın. Kodla oturum açın veya bu adımı atlayın.</string>
+    <string name="mobile_settings_tv_phone_title">Bu telefondan</string>
+    <string name="mobile_settings_tv_code_hint">Kopyalamak için koda dokunun</string>
+    <string name="mobile_settings_tv_code_copied">Kopyalandı! Şimdi Downloader\'a yazın</string>
+    <string name="mobile_settings_tv_code_progress">Her adımı işaretleyin: %2$d adımdan %1$d tanesi tamam</string>
+    <string name="mobile_settings_tv_code_all_done">Her şey hazır! MeeTube TV\'nin tadını büyük ekranda çıkarın 🎉</string>
+    <string name="mobile_settings_tv_step_done">Tamam</string>
+    <string name="mobile_settings_tv_step_todo">Henüz değil</string>
     <string name="mobile_settings_tv_step_one">1</string>
     <string name="mobile_settings_tv_step_two">2</string>
     <string name="mobile_settings_tv_step_three">3</string>

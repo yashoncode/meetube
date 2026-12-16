@@ -571,6 +571,15 @@
     <string name="mobile_settings_tv_summary">Установите MeeTube TV на Android TV с этого телефона</string>
     <string name="mobile_settings_tv_android">Google TV / Android TV</string>
     <string name="mobile_settings_tv_fire">Fire TV</string>
+    <string name="mobile_settings_tv_code_title">По коду</string>
+    <string name="mobile_settings_tv_code_steps">1. На телевизоре установите Downloader от AFTVnews из Play Маркета (Fire TV: Appstore).\n2. Откройте Downloader, введите код выше и нажмите Go. Он всегда скачивает последнюю версию MeeTube TV.\n3. Нажмите «Установить». В первый раз телевизор попросит разрешить установку из Downloader: включите, вернитесь и снова нажмите «Установить».\n4. Откройте MeeTube TV. Войдите по коду или пропустите этот шаг.</string>
+    <string name="mobile_settings_tv_phone_title">С этого телефона</string>
+    <string name="mobile_settings_tv_code_hint">Нажмите на код, чтобы скопировать</string>
+    <string name="mobile_settings_tv_code_copied">Скопировано! Теперь введите его в Downloader</string>
+    <string name="mobile_settings_tv_code_progress">Отмечайте шаги: готово %1$d из %2$d</string>
+    <string name="mobile_settings_tv_code_all_done">Готово! Смотрите MeeTube TV на большом экране 🎉</string>
+    <string name="mobile_settings_tv_step_done">Готово</string>
+    <string name="mobile_settings_tv_step_todo">Ещё не сделано</string>
     <string name="mobile_settings_tv_step_one">1</string>
     <string name="mobile_settings_tv_step_two">2</string>
     <string name="mobile_settings_tv_step_three">3</string>
