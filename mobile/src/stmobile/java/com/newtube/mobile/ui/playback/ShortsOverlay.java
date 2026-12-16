@@ -76,7 +76,13 @@ final class ShortsOverlay {
 
         void openShortsDescription();
 
-        void seekShortTo(long positionMs);
+        /** The seek line is dragged: the short itself shows the finger's frame (Seek preview quality). */
+        void startShortScrub(long positionMs);
+
+        void moveShortScrub(long positionMs);
+
+        /** Let go: play on from here. */
+        void endShortScrub(long positionMs);
 
         void exitShorts();
 
@@ -253,6 +259,7 @@ final class ShortsOverlay {
             public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
                 if (fromUser) {
                     mSeekTime.setText(time(progress * mDurationMs / 1000) + " / " + time(mDurationMs));
+                    mHost.moveShortScrub(progress * mDurationMs / 1000);
                 }
             }
 
@@ -262,6 +269,7 @@ final class ShortsOverlay {
                 bar.getThumb().setAlpha(255);
                 mSeekTime.setVisibility(View.VISIBLE);
                 showChrome(false); // YouTube clears the text while you scrub
+                mHost.startShortScrub(bar.getProgress() * mDurationMs / 1000);
             }
 
             @Override
@@ -270,9 +278,7 @@ final class ShortsOverlay {
                 bar.getThumb().setAlpha(mPausedShown ? 255 : 0);
                 mSeekTime.setVisibility(View.GONE);
                 showChrome(true);
-                if (mDurationMs > 0) {
-                    mHost.seekShortTo(bar.getProgress() * mDurationMs / 1000);
-                }
+                mHost.endShortScrub(bar.getProgress() * mDurationMs / 1000);
             }
         });
 

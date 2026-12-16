@@ -1923,15 +1923,17 @@ public final class MeeTunePlayerSkin {
 
     /** A song's lyrics for MeeTune Reels' flipped cover: its lines (null: none found) and, when timed, their starts. */
     public interface LyricsResult {
-        void accept(@Nullable java.util.List<String> lines, @Nullable long[] times);
+        void accept(@Nullable java.util.List<CharSequence> lines, @Nullable long[] times);
     }
 
     /** The player's own lyrics search (same sources and cache), answered on the main thread. */
-    public static void findLyrics(String videoId, @Nullable String title, @Nullable String artist, LyricsResult result) {
+    public static void findLyrics(Context context, String videoId, @Nullable String title, @Nullable String artist, LyricsResult result) {
         Lyrics.fetch(videoId, title != null ? title : "", artist != null ? artist : "", song -> {
             Lyrics lyrics = song != null ? song.lyrics(song.shown) : null;
             boolean any = lyrics != null && !lyrics.lines.isEmpty();
-            result.accept(any ? lyrics.lines : null, any ? lyrics.times : null);
+            java.util.List<CharSequence> lines = new java.util.ArrayList<>();
+            for (int i = 0; any && i < lyrics.lines.size(); i++) lines.add(lyrics.text(i, MeeTune.romanizedLyrics(context)));
+            result.accept(any ? lines : null, any ? lyrics.times : null);
         });
     }
 
@@ -2005,16 +2007,17 @@ public final class MeeTunePlayerSkin {
         mWordLyrics = MeeTune.wordLyrics(context);
         mLyricsFont = MeeTune.lyricsFont(context);
         mLyricsMotion = MeeTune.lyricsMotion(context);
+        mRomanized = MeeTune.romanizedLyrics(context);
         if (mLyrics == null || mLyrics.lines.isEmpty()) {
             mLyricLines.addView(lyricLine(context.getString(mLyricsAsked
                     ? R.string.meetune_lyrics_none : R.string.meetune_lyrics_finding), 22, 0x99FFFFFF));
         } else if (mLyrics.times == null) {
-            TextView text = lyricLine(String.join("\n", mLyrics.lines), 22, 0xE6FFFFFF);
+            TextView text = lyricLine(mLyrics.text(mRomanized), 22, 0xE6FFFFFF);
             text.setLineSpacing(0, 1.25f);
             mLyricLines.addView(text);
         } else {
             for (int i = 0; i < mLyrics.lines.size(); i++) {
-                TextView line = lyricLine(mLyrics.lines.get(i), 30, 0x59FFFFFF);
+                TextView line = lyricLine(mLyrics.text(i, mRomanized), 30, 0x59FFFFFF);
                 line.setPadding(0, 0, 0, Math.round(20 * density));
                 long at = Math.max(0, mLyrics.times[i] - mLyricsOffset);
                 line.setOnClickListener(v -> { // like Spotify: a tapped line plays from there
@@ -2091,7 +2094,7 @@ public final class MeeTunePlayerSkin {
         View hint = mRoot.findViewById(R.id.meetune_player_plain_hint);
         hint.setVisibility(View.GONE);
         TextView words = new TextView(context);
-        words.setText(android.text.TextUtils.join("\n", mLyrics.lines));
+        words.setText(mLyrics.text(MeeTune.romanizedLyrics(context)));
         words.setTextColor(0xD9FFFFFF);
         words.setTypeface(mLine.getTypeface());
         words.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, mLine.getTextSize());
@@ -2178,6 +2181,8 @@ public final class MeeTunePlayerSkin {
     /** Customize's Lyrics font and animation as they were when these lyrics were shown (issue #441). */
     private int mLyricsFont;
     private int mLyricsMotion;
+    /** The Romanized lyrics setting, the same way (issue #587). */
+    private boolean mRomanized;
 
     /** Back from Customize with another font or animation: these lyrics take them at the next line. */
     private void lyricsLook() {
@@ -2189,6 +2194,10 @@ public final class MeeTunePlayerSkin {
                 mLyricLines.getChildAt(i).setAlpha(1f);
             }
             mLyricsMotion = motion;
+        }
+        if (mRomanized != MeeTune.romanizedLyrics(context)) {
+            mRomanized = !mRomanized;
+            for (int i = 0; i < mLyrics.lines.size(); i++) ((TextView) mLyricLines.getChildAt(i)).setText(mLyrics.text(i, mRomanized));
         }
         int font = MeeTune.lyricsFont(context);
         if (font == mLyricsFont) return;
@@ -2277,7 +2286,7 @@ public final class MeeTunePlayerSkin {
             mSung = sung;
             return;
         }
-        CharSequence karaoke = mWordLyrics && sung < mLyricLines.getChildCount() ? mLyrics.sung(sung, now, 0xFFFFFFFF) : null;
+        CharSequence karaoke = mWordLyrics && sung < mLyricLines.getChildCount() ? mLyrics.sung(sung, now, 0xFFFFFFFF, mRomanized) : null;
         if (karaoke != null) ((TextView) mLyricLines.getChildAt(sung)).setText(karaoke);
         if (sung == mSung && !mInBreak) return;
         lyricsLook();
@@ -2306,7 +2315,7 @@ public final class MeeTunePlayerSkin {
         }
         if (line.getScaleX() != 1f) line.animate().scaleX(1f).scaleY(1f).setDuration(320).start();
         if (line.getShadowRadius() > 0f) line.setShadowLayer(0f, 0f, 0f, 0);
-        if (mLyrics != null && mLyrics.words != null && index < mLyrics.lines.size()) line.setText(mLyrics.lines.get(index));
+        if (mLyrics != null && mLyrics.words != null && index < mLyrics.lines.size()) line.setText(mLyrics.text(index, mRomanized));
     }
 
     private boolean mInBreak;
@@ -2446,6 +2455,7 @@ public final class MeeTunePlayerSkin {
             setFocus(false); // each page's focus lays out differently: undo it in the old one
         }
         mMode = mode;
+        if (mode != NORMAL && mRomanized != MeeTune.romanizedLyrics(mRoot.getContext())) showLyrics(); // switched since
         setBare(false); // Focus's layout is the player page's alone
         if (mode == NORMAL) mControlsColumn.post(this::showExtras); // back there: bare again if both are off
         View bestPart = mRoot.findViewById(R.id.meetune_player_best_part); // the player page's alone too

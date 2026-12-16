@@ -542,4 +542,17 @@
     <string name="mobile_settings_shorts_side_right">يمين</string>
     <string name="mobile_settings_shorts_side_left">يسار (لمستخدمي اليد اليسرى)</string>
     <string name="mobile_settings_shorts_side_gap">المسافة بين الأزرار</string>
+    <string name="mobile_settings_player_menu">قائمة المشغّل</string>
+    <string name="mobile_settings_player_menu_summary">العناصر التي تظهر في قائمة الترس للفيديوهات وShorts</string>
+    <string name="mobile_settings_player_menu_note">أوقف ما لا تستخدمه في قائمة الترس. يبقى خيار «المزيد» دائمًا، ولا يظهر العنصر إلا حيث ينطبق.</string>
+    <string name="mobile_feed_new_uploads">فيديوهات جديدة: %d</string>
+    <string name="mobile_settings_romanized_lyrics">كلمات الأغاني بالحروف اللاتينية</string>
+    <string name="mobile_settings_romanized_lyrics_summary">تحت كل سطر بالتاميلية أو الهندية أو الكورية وغيرها، الكلمات نفسها بحروف إنجليزية</string>
+    <string name="mobile_settings_info_place">اسحب المعلومات إلى مكانها على الشاشة</string>
+    <string name="mobile_settings_info_time">الوقت المتبقي</string>
+    <string name="mobile_settings_info_battery">البطارية</string>
+    <string name="mobile_settings_info_clock">الساعة</string>
+    <string name="mobile_settings_info_icons">أيقونات</string>
+    <string name="mobile_settings_info_background">خلفية داكنة</string>
+    <string name="mobile_settings_info_stacked">واحدة تحت الأخرى</string>
 </resources>

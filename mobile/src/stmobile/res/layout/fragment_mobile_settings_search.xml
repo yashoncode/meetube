@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The Settings search page: the results fill the page and the field (back, query, clear) floats
-     over their top as frosted glass (Glass.blur), so they scroll under it. A GlassSource may not
+     over their end as frosted glass (Glass.blur), so they scroll under it; it sits on top of the keyboard while typing (KeyboardRide). A GlassSource may not
      hold the glass that samples it, hence the FrameLayout around both. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:transitionGroup="true"
@@ -20,8 +20,8 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingTop="68dp"
-            android:paddingBottom="16dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="@dimen/mobile_settings_search_room"
             android:scrollbars="none"
             tools:listitem="@layout/item_mobile_settings_search_result" />
 
@@ -31,7 +31,7 @@
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:paddingStart="32dp"
-            android:paddingTop="112dp"
+            android:paddingTop="56dp"
             android:paddingEnd="32dp"
             android:textColor="@color/mobile_color_on_surface_secondary"
             android:textSize="14sp"
@@ -57,9 +57,10 @@
         android:id="@+id/settings_search_glass"
         android:layout_width="match_parent"
         android:layout_height="52dp"
+        android:layout_gravity="bottom"
         android:layout_marginStart="12dp"
-        android:layout_marginTop="6dp"
         android:layout_marginEnd="12dp"
+        android:layout_marginBottom="8dp"
         android:elevation="6dp"
         app:glassCornerRadius="26dp"
         app:glassTint="@color/meetube_glass_tint">

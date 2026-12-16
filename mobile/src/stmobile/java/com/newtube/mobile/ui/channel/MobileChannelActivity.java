@@ -234,6 +234,7 @@ public class MobileChannelActivity extends MobileActivity
             return;
         }
         mHeaderChannelId = id;
+        com.newtube.mobile.ui.common.NewUploads.markSeen(this, id);
         findViewById(R.id.mobile_channel_header).setVisibility(View.GONE);
         // Its place is kept (no jump) until this channel's state is known; signed out, no pill.
         mSubscribe.animate().cancel();

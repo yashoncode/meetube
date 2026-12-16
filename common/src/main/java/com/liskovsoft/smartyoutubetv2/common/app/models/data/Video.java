@@ -817,6 +817,9 @@ public final class Video {
         if (!isUpcoming || metadataTitle == null) {
             metadataTitle = metadata.getTitle();
         }
+        if (title == null) { // opened by its link alone, and /player had no name for it
+            title = metadata.getTitle();
+        }
         metadataSecondTitle = metadata.getSecondTitle();
         // NOTE: Upcoming videos metadata wrongly reported as live (live == true, upcoming == false)
         //isLive = metadata.isLive();

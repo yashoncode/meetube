@@ -57,7 +57,7 @@ import java.util.concurrent.Executors;
  */
 final class SettingsSearch {
     private static final String TAG = SettingsSearch.class.getSimpleName();
-    private static final String SEPARATOR = " › ";
+    static final String SEPARATOR = " › ";
     private static final ExecutorService BUILDER = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final int MAX_RESULTS = 50;

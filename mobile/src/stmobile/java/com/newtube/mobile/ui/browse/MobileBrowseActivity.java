@@ -3804,10 +3804,14 @@ public class MobileBrowseActivity extends MobileActivity
         mRssShortsAt = now;
         mRssShortsAction = com.liskovsoft.sharedutils.rx.RxHelper.execute(
                 com.liskovsoft.youtubeapi.service.YouTubeServiceManager.instance().getContentService()
-                        .getRssShortsObserve(ids.toArray(new String[0])),
+                        .getRssUploadsObserve(ids.toArray(new String[0])),
                 group -> runOnUiThread(() -> {
+                    // MEETUBE(issue #582): every upload counts for the avatars' rings, the Shorts are the feed's.
+                    com.newtube.mobile.ui.common.NewUploads.set(group.getMediaItems());
+                    Helpers.removeIf(group.getMediaItems(), item -> !item.isShorts());
                     mRssShorts = VideoGroup.from(group).getVideos();
                     if (isAllSubs() && !isDestroyed()) {
+                        mStrip.select(mStrip.selected()); // rebinds the avatars
                         submitGrid();
                     }
                 }),
@@ -4012,6 +4016,7 @@ public class MobileBrowseActivity extends MobileActivity
                 onStripPicked(new FeedStrip.Item(-1, getString(R.string.mobile_feed_all), null, null));
                 return;
             }
+            com.newtube.mobile.ui.common.NewUploads.markSeen(this, ((Video) item.data).channelId);
             mStrip.select(item.id);
             loadSubsChannel((Video) item.data);
         } else {

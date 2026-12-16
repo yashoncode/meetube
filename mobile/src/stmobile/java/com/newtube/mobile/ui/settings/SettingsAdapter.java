@@ -89,16 +89,25 @@ final class SettingsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         return true;
     }
 
-    /** Where the row with this title is (a search result pointing at it), or -1. */
-    int indexOf(@NonNull String title) {
+    /**
+     * Where the row a search result points at is, or -1. {@code path} ends with the row's group: two
+     * groups may have a row of the same name (Videos' and Shorts' Seek preview quality).
+     */
+    int indexOf(@NonNull String title, @NonNull String path) {
+        int first = -1;
+        String group = "";
         for (int i = 0; i < mRows.size(); i++) {
             SettingsRow row = mRows.get(i);
-            if (row.kind != SettingsRow.KIND_HEADER && row.kind != SettingsRow.KIND_NOTE
-                    && title.equals(String.valueOf(row.title))) {
-                return i;
+            if (row.kind == SettingsRow.KIND_HEADER) {
+                group = String.valueOf(row.title);
+            } else if (row.kind != SettingsRow.KIND_NOTE && title.equals(String.valueOf(row.title))) {
+                if (path.endsWith(SettingsSearch.SEPARATOR + group)) {
+                    return i;
+                }
+                first = first < 0 ? i : first;
             }
         }
-        return -1;
+        return first;
     }
 
     @Override
@@ -143,7 +152,11 @@ final class SettingsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             NoteHolder note = (NoteHolder) holder;
             SettingsHint.bind(note.info, note.text, row.title, true, String.valueOf(row.title));
         } else if (holder instanceof TextHolder) {
-            ((TextHolder) holder).text.setText(row.title);
+            TextView text = ((TextHolder) holder).text;
+            text.setText(row.title);
+            // The gap sets it off the group above; right under the top bar there is none.
+            int gap = position == 0 ? 0 : Math.round(24 * text.getResources().getDisplayMetrics().density);
+            text.setPaddingRelative(text.getPaddingStart(), gap, text.getPaddingEnd(), text.getPaddingBottom());
         } else if (holder instanceof RowHolder) {
             ((RowHolder) holder).bind(row, mListener);
         } else if (row.kind == SettingsRow.KIND_CUSTOM && row.custom != null) {

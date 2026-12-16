@@ -13,7 +13,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -23,14 +22,15 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.newtube.mobile.ui.common.KeyboardRide;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Search across the phone Settings, like Android's own: the top level's "Search settings" bar opens
- * this page (the same slide as any other page), with the field on top and the keyboard up. Results
- * update as you type, and a result opens its page with the row lit up. Back from that page comes
+ * this page (the same slide as any other page), with the field at the bottom, on top of the keyboard.
+ * Results update as you type, and a result opens its page with the row lit up. Back from that page comes
  * back here with the same query and results; Back from here returns to the top level.
  */
 public final class SettingsSearchFragment extends Fragment {
@@ -66,22 +66,17 @@ public final class SettingsSearchFragment extends Fragment {
         View pill = view.findViewById(R.id.settings_search_glass);
         View results = view.findViewById(R.id.settings_search_results);
         View empty = view.findViewById(R.id.settings_search_empty);
-        int[] base = new int[3];
+        int[] base = {results.getPaddingTop(), results.getPaddingBottom(), empty.getPaddingTop()};
+        KeyboardRide.attach(pill);
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
             int top = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()
                     | androidx.core.view.WindowInsetsCompat.Type.displayCutout()).top;
             float dp = getResources().getDisplayMetrics().density;
-            ViewGroup.MarginLayoutParams pillParams = (ViewGroup.MarginLayoutParams) pill.getLayoutParams();
-            if (base[0] == 0) {
-                base[0] = pillParams.topMargin;
-                base[1] = results.getPaddingTop();
-                base[2] = empty.getPaddingTop();
-            }
             status.getLayoutParams().height = top + Math.round(12 * dp);
             status.requestLayout();
-            pillParams.topMargin = base[0] + top;
-            pill.setLayoutParams(pillParams);
-            results.setPadding(results.getPaddingLeft(), base[1] + top, results.getPaddingRight(), results.getPaddingBottom());
+            // Edge to edge, the window doesn't shrink for the keyboard: the last results end above the field.
+            results.setPadding(results.getPaddingLeft(), base[0] + top, results.getPaddingRight(),
+                    base[1] + KeyboardRide.bottom(insets));
             empty.setPadding(empty.getPaddingLeft(), base[2] + top, empty.getPaddingRight(), empty.getPaddingBottom());
             return insets;
         });
@@ -118,15 +113,6 @@ public final class SettingsSearchFragment extends Fragment {
                     hideKeyboard(); // reading the results, not typing
                 }
             }
-        });
-        // Edge to edge, the window doesn't shrink for the keyboard: keep the last results above it.
-        int basePadding = mResults.getPaddingBottom();
-        ViewCompat.setOnApplyWindowInsetsListener(mResults, (list, insets) -> {
-            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(),
-                    basePadding + Math.max(ime.bottom, bars.bottom)); // under the gesture bar, clear of it
-            return insets;
         });
 
         // Built each time the page is shown (the rows, and which exist, follow the current settings),
@@ -174,7 +160,7 @@ public final class SettingsSearchFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        ViewCompat.requestApplyInsets(mResults);
+        ViewCompat.requestApplyInsets(view);
         if (!mKeyboardShown) {
             mKeyboardShown = true;
             mInput.requestFocus();

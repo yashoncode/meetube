@@ -47,8 +47,10 @@ public final class SettingsPages {
     public static final String FEEDS_HIDDEN = "feeds_hidden";
     public static final String FEEDS_MENU = "feeds_menu";
     public static final String PLAYER_BUTTONS = "player_buttons";
+    public static final String PLAYER_MENU = "player_menu"; // MEETUBE(issue #597)
     public static final String PRIVACY = "privacy";
     public static final String PLAYBACK = "playback";
+    public static final String FULLSCREEN_INFO = "fullscreen_info"; // MEETUBE(issue #599)
     public static final String PREVIEWS = "previews";
     public static final String QUALITY = "quality";
     public static final String AUDIO = "audio";
@@ -113,10 +115,14 @@ public final class SettingsPages {
                 return AppPages.videoMenu(context);
             case PLAYER_BUTTONS:
                 return AppPages.playerButtons(context);
+            case PLAYER_MENU:
+                return AppPages.playerMenu(context);
             case PRIVACY:
                 return AppPages.privacy(context);
             case PLAYBACK:
                 return PlayerPages.playback(context);
+            case FULLSCREEN_INFO:
+                return PlayerPages.fullscreenInfo(context);
             case PREVIEWS:
                 return PlayerPages.previews(context);
             case QUALITY:

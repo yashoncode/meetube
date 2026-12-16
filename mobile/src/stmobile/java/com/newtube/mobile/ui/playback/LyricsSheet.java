@@ -239,27 +239,28 @@ final class LyricsSheet {
         LinearLayout lines = content.findViewById(R.id.lyrics_sheet_lines);
         lines.removeAllViews();
         lines.setTag(lyrics.times); // the follow() of lyrics shown before stops
+        boolean romanized = com.newtube.mobile.ui.meetune.MeeTune.romanizedLyrics(content.getContext());
         if (lyrics.times == null) {
-            TextView text = line(lines, String.join("\n", lyrics.lines), 16, R.color.mobile_color_on_surface);
+            TextView text = line(lines, lyrics.text(romanized), 16, R.color.mobile_color_on_surface);
             text.setLineSpacing(0, 1.3f);
             text.setTextIsSelectable(true);
             lines.addView(text);
             return () -> {};
         }
-        for (String words : lyrics.lines) {
-            TextView line = line(lines, words, 22, R.color.mobile_color_on_surface_secondary);
+        for (int i = 0; i < lyrics.lines.size(); i++) {
+            TextView line = line(lines, lyrics.text(i, romanized), 22, R.color.mobile_color_on_surface_secondary);
             line.setTypeface(com.newtube.mobile.ui.common.AppFont.bold(line.getContext()));
             line.setPadding(0, 0, 0, Math.round(14 * content.getResources().getDisplayMetrics().density));
             lines.addView(line);
         }
-        return follow(scroll, lines, lyrics, position, showing);
+        return follow(scroll, lines, lyrics, romanized, position, showing);
     }
 
     /**
      * Lights the line being sung (word by word, where the lyrics time words) and keeps it a third of
      * the way down, until the sheet closes or other lyrics take the lines' place.
      */
-    private static Runnable follow(NestedScrollView scroll, LinearLayout lines, Lyrics lyrics,
+    private static Runnable follow(NestedScrollView scroll, LinearLayout lines, Lyrics lyrics, boolean romanized,
                                    LongSupplier position, BooleanSupplier showing) {
         long[] times = lyrics.times;
         boolean words = com.newtube.mobile.ui.meetune.MeeTune.wordLyrics(scroll.getContext()); // the setting, line by line when off
@@ -291,20 +292,20 @@ final class LyricsSheet {
                         TextView was = (TextView) lines.getChildAt(mCurrent);
                         was.setTextColor(dim);
                         if (words && lyrics.words != null) {
-                            was.setText(lyrics.lines.get(mCurrent)); // its lit words go out with it
+                            was.setText(lyrics.text(mCurrent, romanized)); // its lit words go out with it
                         }
                     }
                     mCurrent = sung;
                     if (sung >= 0) {
                         View line = lines.getChildAt(sung);
-                        ((TextView) line).setTextColor(words && lyrics.sung(sung, now, lit) != null ? dim : lit);
+                        ((TextView) line).setTextColor(words && lyrics.sung(sung, now, lit, romanized) != null ? dim : lit);
                         if (SystemClock.uptimeMillis() - touchedAt[0] > HANDS_OFF_MS) {
                             int y = lines.getTop() + line.getTop() - scroll.getHeight() / 3;
                             scroll.smoothScrollTo(0, Math.max(0, y));
                         }
                     }
                 }
-                CharSequence karaoke = words ? lyrics.sung(sung, now, lit) : null;
+                CharSequence karaoke = words ? lyrics.sung(sung, now, lit, romanized) : null;
                 if (karaoke != null) {
                     ((TextView) lines.getChildAt(sung)).setText(karaoke);
                 }

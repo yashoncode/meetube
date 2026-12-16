@@ -753,7 +753,8 @@ final class AppPages {
                 .needsRestart(), 132, Tiles.WATCH_COMPACT, Tiles.WATCH_CLASSIC));
         rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_player_buttons),
                 () -> context.getString(R.string.mobile_settings_player_buttons_summary), SettingsPages.PLAYER_BUTTONS));
-
+        rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_player_menu),
+                () -> context.getString(R.string.mobile_settings_player_menu_summary), SettingsPages.PLAYER_MENU));
 
         // MEETUBE(issue #303): the landscape controls at the screen corners, over the black bars.
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_controls_corners),
@@ -1316,6 +1317,26 @@ final class AppPages {
     private static SettingsRow hiddenToggle(Context context, MediaServiceData data, int titleRes, int summaryRes, int flag) {
         return SettingsRow.toggle(context.getString(titleRes), summaryRes != 0 ? context.getString(summaryRes) : null,
                 () -> data.isContentHidden(flag), on -> data.setContentHidden(flag, on));
+    }
+
+    /** MEETUBE(issue #597): the player's gear menu, one switch per row, for videos and for Shorts each. */
+    static SettingsPages.Page playerMenu(Context context) {
+        List<SettingsRow> rows = new ArrayList<>();
+        rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_player_menu_note)));
+        rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_group_videos)));
+        playerMenuRows(context, rows, false, WatchLook.VIDEO_MENU);
+        rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_group_shorts)));
+        playerMenuRows(context, rows, true, WatchLook.VIDEO_MENU);
+        playerMenuRows(context, rows, true, WatchLook.SHORTS_MENU);
+        return new SettingsPages.Page(context.getString(R.string.mobile_settings_player_menu), rows);
+    }
+
+    private static void playerMenuRows(Context context, List<SettingsRow> rows, boolean shorts, int[] labels) {
+        for (int label : labels) {
+            String key = WatchLook.menuKey(context, shorts, label);
+            rows.add(SettingsRow.toggle(context.getString(label), null,
+                    () -> WatchLook.isShown(context, key), on -> WatchLook.setShown(context, key, on)));
+        }
     }
 
     /**

@@ -815,4 +815,17 @@
     <string name="mobile_settings_shorts_side_right">Справа</string>
     <string name="mobile_settings_shorts_side_left">Слева (для левшей)</string>
     <string name="mobile_settings_shorts_side_gap">Расстояние между кнопками</string>
+    <string name="mobile_settings_player_menu">Меню плеера</string>
+    <string name="mobile_settings_player_menu_summary">Какие пункты показывает меню с шестерёнкой для видео и Shorts</string>
+    <string name="mobile_settings_player_menu_note">Отключите то, чем не пользуетесь в меню с шестерёнкой. Пункт «Ещё» остаётся всегда, а остальные видны только там, где они применимы.</string>
+    <string name="mobile_feed_new_uploads">Новые видео: %d</string>
+    <string name="mobile_settings_romanized_lyrics">Текст песен латиницей</string>
+    <string name="mobile_settings_romanized_lyrics_summary">Под каждой строкой на тамильском, хинди, корейском и других языках те же слова латинскими буквами</string>
+    <string name="mobile_settings_info_place">Перетащите информацию на нужное место экрана</string>
+    <string name="mobile_settings_info_time">Оставшееся время</string>
+    <string name="mobile_settings_info_battery">Батарея</string>
+    <string name="mobile_settings_info_clock">Часы</string>
+    <string name="mobile_settings_info_icons">Значки</string>
+    <string name="mobile_settings_info_background">Тёмный фон</string>
+    <string name="mobile_settings_info_stacked">Одно под другим</string>
 </resources>

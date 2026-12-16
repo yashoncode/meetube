@@ -1699,6 +1699,18 @@ public final class MeeTune {
         prefs(context).edit().putBoolean("word_lyrics", on).apply();
     }
 
+    /**
+     * MEETUBE(issue #587): lyrics of another script with the same words in Latin letters under each
+     * line, in MeeTune and in MeeTube's lyrics. Off by default: whoever reads the script needs none.
+     */
+    public static boolean romanizedLyrics(Context context) {
+        return prefs(context).getBoolean("romanized_lyrics", false);
+    }
+
+    public static void setRomanizedLyrics(Context context, boolean on) {
+        prefs(context).edit().putBoolean("romanized_lyrics", on).apply();
+    }
+
     /** How the sung line lights (Customize's Lyrics animation, issue #441). */
     public static final int LYRICS_CLASSIC = 0, LYRICS_FADE = 1, LYRICS_GROW = 2, LYRICS_GLOW = 3, LYRICS_FOCUS = 4;
 

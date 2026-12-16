@@ -332,6 +332,12 @@ final class MeeTuneSettings {
         tip(playback, R.drawable.ic_meetune_lyrics, getString(R.string.meetune_word_lyrics),
                 getString(R.string.meetune_word_lyrics_summary), MeeTune.wordLyrics(mActivity), false,
                 v -> MeeTune.setWordLyrics(mActivity, !MeeTune.wordLyrics(mActivity)));
+        if (android.os.Build.VERSION.SDK_INT >= 29) { // MEETUBE(issue #587): Android's own converter, from 10 on
+            playback.addView(divider());
+            tip(playback, R.drawable.ic_settings_font, getString(R.string.mobile_settings_romanized_lyrics),
+                    getString(R.string.mobile_settings_romanized_lyrics_summary), MeeTune.romanizedLyrics(mActivity), false,
+                    v -> MeeTune.setRomanizedLyrics(mActivity, !MeeTune.romanizedLyrics(mActivity)));
+        }
         // MEETUBE(issue #441): the lyrics' font and how the sung line lights.
         String[] fonts = mActivity.getResources().getStringArray(R.array.meetune_lyrics_fonts);
         int font = Math.min(MeeTune.lyricsFont(mActivity), fonts.length - 1);

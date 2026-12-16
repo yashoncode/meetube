@@ -1,6 +1,7 @@
 package com.newtube.mobile.ui.settings;
 
 import com.newtube.mobile.ui.playback.AmbientGlow;
+import com.newtube.mobile.ui.playback.InfoPill;
 import android.content.Context;
 import android.content.Intent;
 import android.provider.Settings;
@@ -13,6 +14,7 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
@@ -191,17 +193,8 @@ public final class PlayerPages {
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_seek_keep_playing),
                 context.getString(R.string.mobile_settings_seek_keep_playing_summary),
                 () -> keepPlayingWhileSeeking(context), on -> setKeepPlayingWhileSeeking(context, on)));
-        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_fullscreen_info),
-                context.getString(R.string.mobile_settings_fullscreen_info_summary),
-                () -> fullscreenInfo(context), on -> setFullscreenInfo(context, on)));
-        // MEETUBE(issue #491): the quality the seek bar drag loads its frames at; 720p by default.
-        rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_seek_preview_quality))
-                .option("360p", 360)
-                .option("480p", 480)
-                .option("720p", context.getString(R.string.mobile_settings_seek_preview_quality_default), 720)
-                .option("1080p", 1080)
-                .option(context.getString(R.string.mobile_settings_seek_preview_quality_same), 0)
-                .bind(() -> seekPreviewQuality(context), height -> setSeekPreviewQuality(context, height)));
+        rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_fullscreen_info),
+                () -> context.getString(R.string.mobile_settings_fullscreen_info_summary), SettingsPages.FULLSCREEN_INFO));
 
         // MEETUBE(issue #499): PiP and Background play, for videos and for Shorts each.
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_group_videos)));
@@ -212,6 +205,7 @@ public final class PlayerPages {
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_background_play),
                 context.getString(R.string.mobile_settings_background_play_summary),
                 () -> backgroundPlay(context), on -> setBackgroundPlay(context, on)));
+        rows.add(seekPreviewRow(context, false));
 
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_group_shorts)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_pip),
@@ -220,6 +214,7 @@ public final class PlayerPages {
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_background),
                 context.getString(R.string.mobile_settings_shorts_background_summary),
                 () -> shortsBackground(context), on -> setShortsBackground(context, on)));
+        rows.add(seekPreviewRow(context, true));
 
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_resume)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_resume_short),
@@ -267,6 +262,12 @@ public final class PlayerPages {
                 on -> PlayerGesturePrefs.setAutoFullscreenOn(context, on)));
 
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_watch_page)));
+        if (android.os.Build.VERSION.SDK_INT >= 29) { // MEETUBE(issue #587): Android's own converter, from 10 on
+            rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_romanized_lyrics),
+                    context.getString(R.string.mobile_settings_romanized_lyrics_summary),
+                    () -> com.newtube.mobile.ui.meetune.MeeTune.romanizedLyrics(context),
+                    on -> com.newtube.mobile.ui.meetune.MeeTune.setRomanizedLyrics(context, on)));
+        }
         // MEETUBE(ambient): on by default in the dark theme, off in the light one.
         SettingsRow ambient = SettingsRow.toggle(context.getString(R.string.mobile_settings_ambient),
                 context.getString(R.string.mobile_settings_ambient_summary),
@@ -487,34 +488,66 @@ public final class PlayerPages {
                 .edit().putBoolean(KEY_SEEK_KEEP_PLAYING, on).apply();
     }
 
-    private static final String KEY_FULLSCREEN_INFO = "fullscreen_info";
-
-    /** MEETUBE(#572): time left, battery and clock over the fullscreen video. Off by default. */
-    @SuppressWarnings("deprecation")
-    public static boolean fullscreenInfo(Context context) {
-        return android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
-                .getBoolean(KEY_FULLSCREEN_INFO, false);
+    /** MEETUBE(issue #599): what the fullscreen info shows, its look, and its place on a small video. */
+    static SettingsPages.Page fullscreenInfo(Context context) {
+        List<SettingsRow> rows = new ArrayList<>();
+        rows.add(infoToggle(context, R.string.mobile_settings_fullscreen_info,
+                context.getString(R.string.mobile_settings_fullscreen_info_summary), InfoPill.ON));
+        rows.add(whenInfo(context, SettingsRow.custom(context.getString(R.string.mobile_settings_info_place),
+                (parent, page) -> InfoPill.preview(parent.getContext()))));
+        rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_segment_show)));
+        rows.add(whenInfo(context, infoToggle(context, R.string.mobile_settings_info_time, null, InfoPill.TIME)));
+        rows.add(whenInfo(context, infoToggle(context, R.string.mobile_settings_info_battery, null, InfoPill.BATTERY)));
+        rows.add(whenInfo(context, infoToggle(context, R.string.mobile_settings_info_clock, null, InfoPill.CLOCK)));
+        rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_customize_look)));
+        rows.add(whenInfo(context, infoToggle(context, R.string.mobile_settings_info_icons, null, InfoPill.ICONS)));
+        rows.add(whenInfo(context, infoToggle(context, R.string.mobile_settings_info_background, null, InfoPill.BACKGROUND)));
+        rows.add(whenInfo(context, infoToggle(context, R.string.mobile_settings_info_stacked, null, InfoPill.STACKED)));
+        SettingsRow.Choice<Integer> size = SettingsRow.choice(context.getString(R.string.mobile_settings_caption_size));
+        for (int percent : new int[] {75, 100, 125, 150, 200}) {
+            size.option(percent + "%", percent);
+        }
+        rows.add(whenInfo(context, size.bind(() -> InfoPill.size(context), percent -> InfoPill.setSize(context, percent))));
+        return new SettingsPages.Page(context.getString(R.string.mobile_settings_fullscreen_info), rows);
     }
 
-    @SuppressWarnings("deprecation")
-    private static void setFullscreenInfo(Context context, boolean on) {
-        android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
-                .edit().putBoolean(KEY_FULLSCREEN_INFO, on).apply();
+    private static SettingsRow infoToggle(Context context, int title, @Nullable CharSequence summary, String key) {
+        return SettingsRow.toggle(context.getString(title), summary,
+                () -> InfoPill.is(context, key), on -> InfoPill.set(context, key, on));
+    }
+
+    private static SettingsRow whenInfo(Context context, SettingsRow row) {
+        return row.enabledWhen(() -> InfoPill.is(context, InfoPill.ON));
     }
 
     private static final String KEY_SEEK_PREVIEW_QUALITY = "seek_preview_quality";
+    private static final String KEY_SEEK_PREVIEW_QUALITY_SHORTS = "seek_preview_quality_shorts";
 
-    /** MEETUBE(issue #491): the drag's frames load at this height (0 = the video's own quality). 720p by default. */
+    /**
+     * MEETUBE(issue #491): the drag's frames load at this height (0 = the video's own quality). 720p
+     * by default; Shorts have their own, the Short's quality: most of it is loaded already.
+     */
     @SuppressWarnings("deprecation")
-    public static int seekPreviewQuality(Context context) {
+    public static int seekPreviewQuality(Context context, boolean shorts) {
         return android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
-                .getInt(KEY_SEEK_PREVIEW_QUALITY, 720);
+                .getInt(shorts ? KEY_SEEK_PREVIEW_QUALITY_SHORTS : KEY_SEEK_PREVIEW_QUALITY, shorts ? 0 : 720);
     }
 
     @SuppressWarnings("deprecation")
-    private static void setSeekPreviewQuality(Context context, int height) {
+    private static void setSeekPreviewQuality(Context context, boolean shorts, int height) {
         android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
-                .edit().putInt(KEY_SEEK_PREVIEW_QUALITY, height).apply();
+                .edit().putInt(shorts ? KEY_SEEK_PREVIEW_QUALITY_SHORTS : KEY_SEEK_PREVIEW_QUALITY, height).apply();
+    }
+
+    private static SettingsRow seekPreviewRow(Context context, boolean shorts) {
+        String usual = context.getString(R.string.mobile_settings_seek_preview_quality_default);
+        return SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_seek_preview_quality))
+                .option("360p", 360)
+                .option("480p", 480)
+                .option("720p", shorts ? null : usual, 720)
+                .option("1080p", 1080)
+                .option(context.getString(R.string.mobile_settings_seek_preview_quality_same), shorts ? usual : null, 0)
+                .bind(() -> seekPreviewQuality(context, shorts), height -> setSeekPreviewQuality(context, shorts, height));
     }
 
     private static final String KEY_FORMAT_INFO = "quality_format_info";

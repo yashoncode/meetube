@@ -90,11 +90,12 @@ public class MobileSettingsActivity extends MobileActivity {
         } else if (entry.opens != null) {
             openPage(from, entry.opens, true, null);
         } else {
-            openPage(from, entry.pageId, true, String.valueOf(entry.title));
+            openPage(from, entry.pageId, true, entry);
         }
     }
 
-    private void openPage(@Nullable Fragment from, @NonNull String pageId, boolean animate, @Nullable String highlight) {
+    private void openPage(@Nullable Fragment from, @NonNull String pageId, boolean animate,
+                          @Nullable SettingsSearch.Entry highlight) {
         push(from, SettingsPageFragment.newInstance(pageId, highlight), pageId, animate);
     }
 

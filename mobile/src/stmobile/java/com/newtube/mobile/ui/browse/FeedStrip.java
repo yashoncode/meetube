@@ -243,6 +243,23 @@ final class FeedStrip extends RecyclerView.Adapter<FeedStrip.Holder> {
                 ring.setId(android.R.id.icon2);
                 ring.setVisibility(View.GONE);
                 avatarBox.addView(ring, new android.widget.FrameLayout.LayoutParams(dp(context, 56), dp(context, 56)));
+                // MEETUBE(issue #582): how many new uploads the channel has.
+                TextView badge = new TextView(context);
+                badge.setId(android.R.id.text2);
+                badge.setGravity(Gravity.CENTER);
+                badge.setIncludeFontPadding(false);
+                badge.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 11); // the badge doesn't grow with the font
+                badge.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+                badge.setTextColor(ContextCompat.getColor(context, R.color.mobile_color_background));
+                badge.setMinWidth(dp(context, 20));
+                badge.setPadding(dp(context, 5), 0, dp(context, 5), 0);
+                GradientDrawable pill = new GradientDrawable();
+                pill.setCornerRadius(dp(context, 10));
+                pill.setColor(ContextCompat.getColor(context, R.color.meetube_new_content));
+                pill.setStroke(dp(context, 2), ContextCompat.getColor(context, R.color.mobile_color_background));
+                badge.setBackground(pill);
+                avatarBox.addView(badge, new android.widget.FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, dp(context, 20), Gravity.TOP | Gravity.END));
                 cell.addView(avatarBox, new LinearLayout.LayoutParams(dp(context, 56), dp(context, 56)));
                 TextView name = new TextView(context);
                 name.setId(android.R.id.text1);
@@ -314,10 +331,23 @@ final class FeedStrip extends RecyclerView.Adapter<FeedStrip.Holder> {
                     avatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
                     avatar.clearColorFilter();
                 }
-                com.newtube.mobile.ui.common.LiveRingView.bind(holder.itemView.findViewById(android.R.id.icon2), avatar,
+                com.liskovsoft.smartyoutubetv2.common.app.models.data.Video channel =
                         item.data instanceof com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
-                                && com.newtube.mobile.ui.common.LiveRingView.isLive(
-                                        ((com.liskovsoft.smartyoutubetv2.common.app.models.data.Video) item.data).channelId), 0);
+                                ? (com.liskovsoft.smartyoutubetv2.common.app.models.data.Video) item.data : null;
+                boolean live = channel != null && com.newtube.mobile.ui.common.LiveRingView.isLive(channel.channelId);
+                int fresh = channel != null ? com.newtube.mobile.ui.common.NewUploads.count(context, channel) : 0;
+                if (fresh != 0 && !live) {
+                    GradientDrawable ring = new GradientDrawable();
+                    ring.setShape(GradientDrawable.OVAL);
+                    ring.setStroke(dp(context, 2), ContextCompat.getColor(context, R.color.meetube_new_content));
+                    avatar.setBackground(ring);
+                }
+                com.newtube.mobile.ui.common.LiveRingView.bind(holder.itemView.findViewById(android.R.id.icon2), avatar,
+                        live, fresh != 0 ? dp(context, 4) : 0);
+                TextView badge = holder.itemView.findViewById(android.R.id.text2);
+                badge.setVisibility(fresh > 0 ? View.VISIBLE : View.GONE);
+                badge.setText(fresh > 9 ? "9+" : String.valueOf(fresh));
+                badge.setContentDescription(context.getString(R.string.mobile_feed_new_uploads, fresh));
             } else {
                 // The picked chip is a solid light pill on the glass row, the rest are glass.
                 if (selected) {

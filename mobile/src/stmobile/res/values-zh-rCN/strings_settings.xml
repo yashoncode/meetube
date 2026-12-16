@@ -868,4 +868,17 @@
     <string name="mobile_offline_mode">离线</string>
     <string name="mobile_history_search_hint">搜索历史记录</string>
     <string name="mobile_history_search_empty">历史记录里没有与“%1$s”匹配的内容</string>
+    <string name="mobile_settings_player_menu">播放器菜单</string>
+    <string name="mobile_settings_player_menu_summary">齿轮菜单在视频和 Shorts 中显示哪些选项</string>
+    <string name="mobile_settings_player_menu_note">关闭齿轮菜单中不使用的选项。“更多”始终保留，各选项只在适用时显示。</string>
+    <string name="mobile_feed_new_uploads">新视频：%d</string>
+    <string name="mobile_settings_romanized_lyrics">歌词罗马音</string>
+    <string name="mobile_settings_romanized_lyrics_summary">在泰米尔语、印地语、韩语等文字的每行歌词下方，用拉丁字母显示相同的词</string>
+    <string name="mobile_settings_info_place">将信息拖到屏幕上的位置</string>
+    <string name="mobile_settings_info_time">剩余时间</string>
+    <string name="mobile_settings_info_battery">电池</string>
+    <string name="mobile_settings_info_clock">时钟</string>
+    <string name="mobile_settings_info_icons">图标</string>
+    <string name="mobile_settings_info_background">深色背景</string>
+    <string name="mobile_settings_info_stacked">上下排列</string>
 </resources>

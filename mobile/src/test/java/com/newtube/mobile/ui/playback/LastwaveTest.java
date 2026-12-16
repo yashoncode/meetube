@@ -36,15 +36,15 @@ public class LastwaveTest {
     @Test
     public void wordsLightAsTheyAreSung() throws Exception {
         Lyrics lyrics = LyricsSources.parseLastwave(JSON, new LyricsSources.Query("t", "a", 201, null));
-        assertEquals("", lit(lyrics.sung(0, 999, 0xFFFFFFFF)));
-        assertEquals("o", lit(lyrics.sung(0, 1000, 0xFFFFFFFF))); // letter by letter till the next word
-        assertEquals("on", lit(lyrics.sung(0, 1300, 0xFFFFFFFF)));
-        assertEquals("one|mo|e", lit(lyrics.sung(0, 1700, 0xFFFFFFFF))); // the last ones till the line ends
-        assertEquals("one|more|echo", lit(lyrics.sung(0, 2000, 0xFFFFFFFF)));
+        assertEquals("", lit(lyrics.sung(0, 999, 0xFFFFFFFF, false)));
+        assertEquals("o", lit(lyrics.sung(0, 1000, 0xFFFFFFFF, false))); // letter by letter till the next word
+        assertEquals("on", lit(lyrics.sung(0, 1300, 0xFFFFFFFF, false)));
+        assertEquals("one|mo|e", lit(lyrics.sung(0, 1700, 0xFFFFFFFF, false))); // the last ones till the line ends
+        assertEquals("one|more|echo", lit(lyrics.sung(0, 2000, 0xFFFFFFFF, false)));
         assertEquals(133, lyrics.nextWordIn(0, 1000)); // its next letter
         assertEquals(1000, lyrics.nextWordIn(0, 0)); // the first word
         assertEquals(-1, lyrics.nextWordIn(0, 2000));
-        assertNull(lyrics.sung(1, 9500, 0xFFFFFFFF)); // a line without word timing lights whole
+        assertNull(lyrics.sung(1, 9500, 0xFFFFFFFF, false)); // a line without word timing lights whole
     }
 
     @Test
@@ -58,8 +58,8 @@ public class LastwaveTest {
 
         assertEquals(Arrays.asList("earlier", "later"), lyrics.lines);
         assertArrayEquals(new long[] {1000, 9000}, lyrics.times);
-        assertEquals("ear", lit(lyrics.sung(0, 1500, 0xFFFFFFFF)));
-        assertEquals("la", lit(lyrics.sung(1, 9500, 0xFFFFFFFF)));
+        assertEquals("ear", lit(lyrics.sung(0, 1500, 0xFFFFFFFF, false)));
+        assertEquals("la", lit(lyrics.sung(1, 9500, 0xFFFFFFFF, false)));
     }
 
     @Test

@@ -709,4 +709,17 @@
     <string name="mobile_settings_shorts_side_right">Direita</string>
     <string name="mobile_settings_shorts_side_left">Esquerda (canhotos)</string>
     <string name="mobile_settings_shorts_side_gap">Espaço entre os botões</string>
+    <string name="mobile_settings_player_menu">Menu do player</string>
+    <string name="mobile_settings_player_menu_summary">Quais opções o menu da engrenagem mostra, em vídeos e em Shorts</string>
+    <string name="mobile_settings_player_menu_note">Desative o que você não usa no menu da engrenagem. Mais sempre fica, e cada opção só aparece onde se aplica.</string>
+    <string name="mobile_feed_new_uploads">Vídeos novos: %d</string>
+    <string name="mobile_settings_romanized_lyrics">Letras romanizadas</string>
+    <string name="mobile_settings_romanized_lyrics_summary">Abaixo de cada linha em tâmil, hindi, coreano e outras escritas, as mesmas palavras em letras latinas</string>
+    <string name="mobile_settings_info_place">Arraste as informações para o lugar delas na tela</string>
+    <string name="mobile_settings_info_time">Tempo restante</string>
+    <string name="mobile_settings_info_battery">Bateria</string>
+    <string name="mobile_settings_info_clock">Relógio</string>
+    <string name="mobile_settings_info_icons">Ícones</string>
+    <string name="mobile_settings_info_background">Fundo escuro</string>
+    <string name="mobile_settings_info_stacked">Um embaixo do outro</string>
 </resources>

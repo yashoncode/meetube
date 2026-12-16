@@ -821,4 +821,17 @@
     <string name="mobile_settings_shorts_side_right">Phải</string>
     <string name="mobile_settings_shorts_side_left">Trái (người thuận tay trái)</string>
     <string name="mobile_settings_shorts_side_gap">Khoảng cách giữa các nút</string>
+    <string name="mobile_settings_player_menu">Menu trình phát</string>
+    <string name="mobile_settings_player_menu_summary">Những mục hiện trong menu bánh răng, cho video và Shorts</string>
+    <string name="mobile_settings_player_menu_note">Tắt những mục bạn không dùng trong menu bánh răng. Mục Thêm luôn được giữ lại, và mỗi mục chỉ hiện ở nơi áp dụng được.</string>
+    <string name="mobile_feed_new_uploads">Video mới: %d</string>
+    <string name="mobile_settings_romanized_lyrics">Lời bài hát phiên âm Latinh</string>
+    <string name="mobile_settings_romanized_lyrics_summary">Dưới mỗi dòng tiếng Tamil, Hindi, Hàn và các chữ viết khác là chính lời đó bằng chữ cái Latinh</string>
+    <string name="mobile_settings_info_place">Kéo thông tin đến vị trí trên màn hình</string>
+    <string name="mobile_settings_info_time">Thời gian còn lại</string>
+    <string name="mobile_settings_info_battery">Pin</string>
+    <string name="mobile_settings_info_clock">Đồng hồ</string>
+    <string name="mobile_settings_info_icons">Biểu tượng</string>
+    <string name="mobile_settings_info_background">Nền tối</string>
+    <string name="mobile_settings_info_stacked">Xếp chồng theo hàng dọc</string>
 </resources>

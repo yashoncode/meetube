@@ -49,8 +49,8 @@
     <!-- The bar's frost fading out under it, and where the rows start: clear of both. -->
     <!-- Playlist page top bar: the 56dp bar plus its fade. -->
     <dimen name="mobile_playlist_bar_glass">76dp</dimen>
-    <dimen name="mobile_settings_bar_fade">20dp</dimen>
-    <dimen name="mobile_settings_list_top">84dp</dimen>
+    <dimen name="mobile_settings_bar_fade">12dp</dimen>
+    <dimen name="mobile_settings_list_top">76dp</dimen>
     <dimen name="mobile_settings_title_inset">20dp</dimen>
     <dimen name="mobile_settings_title_size">20sp</dimen>
     <dimen name="mobile_settings_row_min_height">56dp</dimen>
@@ -69,10 +69,8 @@
          (values-sw600dp, -sw720dp, -sw800dp). -->
     <dimen name="meetube_mini_width">216dp</dimen>
     <dimen name="meetube_mini_height">122dp</dimen>
-    <!-- MEETUBE(glass): the floating "Search settings" pill: under the title bar, and the room the
-         list leaves above its first row for it (52dp + 4dp above + 8dp below). -->
-    <dimen name="mobile_settings_search_top">@dimen/mobile_settings_bar_height</dimen>
-    <dimen name="mobile_settings_search_room">64dp</dimen>
+    <!-- The room a list's end leaves for the "Search settings" pill floating over it (52dp + gap). -->
+    <dimen name="mobile_settings_search_room">60dp</dimen>
     <!-- MEETUNE: the nav bar plus a mini card over it -->
     <dimen name="meetune_bottom_clearance">120dp</dimen>
 </resources>

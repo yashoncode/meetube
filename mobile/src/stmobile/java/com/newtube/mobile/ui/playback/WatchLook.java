@@ -3,6 +3,8 @@ package com.newtube.mobile.ui.playback;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import com.liskovsoft.smartyoutubetv2.tv.R;
+
 /**
  * MEETUBE(watch-look): Settings > Customization - the watch page compact (default) or classic, and
  * which player buttons show (PlayerButton reads them).
@@ -34,6 +36,22 @@ public final class WatchLook {
 
     public static void setShown(Context context, String button, boolean shown) {
         prefs(context).edit().putBoolean(KEY_HIDDEN + button, !shown).apply();
+    }
+
+    // MEETUBE(issue #597): the gear menu's rows, by label, for videos and for Shorts each. "More" has no
+    // switch, so the sheet is never empty.
+    public static final int[] VIDEO_MENU = {R.string.mobile_player_quality, R.string.mobile_player_audio_track,
+            R.string.mobile_player_subtitles, R.string.mobile_transcript, R.string.mobile_ask_title,
+            R.string.mobile_player_speed, R.string.mobile_settings_equalizer, R.string.mobile_settings_player_volume,
+            R.string.mobile_player_autoplay, R.string.mobile_player_sleep_timer, R.string.mobile_player_pip,
+            R.string.mobile_settings_ambient};
+    /** Shorts have all of those, and these. */
+    public static final int[] SHORTS_MENU = {R.string.mobile_menu_watch_regular, R.string.mobile_shorts_autoscroll,
+            R.string.not_interested, R.string.not_recommend_channel};
+
+    /** What a gear menu row is called in {@link #isShown}. */
+    public static String menuKey(Context context, boolean shorts, int label) {
+        return (shorts ? "shorts_menu_" : "video_menu_") + context.getResources().getResourceEntryName(label);
     }
 
     // The watch page's button row in the order picked in Settings > Player buttons (#393).

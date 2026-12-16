@@ -9,11 +9,9 @@ import android.app.Dialog;
 import android.content.Context;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.RadioButton;
 import android.widget.TextView;
@@ -52,18 +50,19 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
     private RecyclerView mList;
     private TextView mTitle;
     @Nullable private Dialog mDialog;
-    @Nullable private String mHighlight;
+    /** The row's title and path. */
+    @Nullable private String[] mHighlight;
 
     public static SettingsPageFragment newInstance(@NonNull String pageId) {
         return newInstance(pageId, null);
     }
 
-    public static SettingsPageFragment newInstance(@NonNull String pageId, @Nullable String highlight) {
+    static SettingsPageFragment newInstance(@NonNull String pageId, @Nullable SettingsSearch.Entry highlight) {
         SettingsPageFragment fragment = new SettingsPageFragment();
         Bundle args = new Bundle();
         args.putString(ARG_PAGE, pageId);
         if (highlight != null) {
-            args.putString(ARG_HIGHLIGHT, highlight);
+            args.putStringArray(ARG_HIGHLIGHT, new String[] {String.valueOf(highlight.title), highlight.path});
         }
         fragment.setArguments(args);
         return fragment;
@@ -78,7 +77,7 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mPageId = requireArguments().getString(ARG_PAGE, SettingsPages.ROOT);
-        mHighlight = requireArguments().getString(ARG_HIGHLIGHT);
+        mHighlight = requireArguments().getStringArray(ARG_HIGHLIGHT);
         // Once: coming back to this page later (or after a recreation) shouldn't glow again.
         requireArguments().remove(ARG_HIGHLIGHT);
     }
@@ -113,7 +112,7 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
         // page opened over this one, or after a recreation) is dropped by a layout with no items.
         rebuild();
         if (mHighlight != null) {
-            int index = mAdapter.indexOf(mHighlight);
+            int index = mAdapter.indexOf(mHighlight[0], mHighlight[1]);
             if (index > 2) {
                 // Before the first layout, like the rows: the row lands a third of the way down.
                 ((LinearLayoutManager) mList.getLayoutManager()).scrollToPositionWithOffset(index,
@@ -126,7 +125,7 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
     /**
      * MEETUBE(status bar): the activity no longer pads for the status bar, so the page grows its top
      * bar by that height (the frost runs up through it, the title stays where it was) and pushes
-     * the rows and the search pill down the same amount.
+     * the rows down the same amount. The search pill keeps clear of the gesture bar.
      */
     private void blendIntoStatusBar(View root) {
         View bar = root.findViewById(R.id.settings_bar);
@@ -141,7 +140,7 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
                 base[0] = barParams.height;
                 base[1] = mList.getPaddingTop();
                 base[3] = mList.getPaddingBottom();
-                base[2] = searchParams.topMargin;
+                base[2] = searchParams.bottomMargin;
             }
             barParams.height = base[0] + top;
             bar.setLayoutParams(barParams);
@@ -151,7 +150,7 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
             // Edge to edge: the rows run under the gesture bar and the last one scrolls clear of it.
             int navBar = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom;
             mList.setPadding(mList.getPaddingLeft(), base[1] + top, mList.getPaddingRight(), base[3] + navBar);
-            searchParams.topMargin = base[2] + top;
+            searchParams.bottomMargin = base[2] + navBar;
             search.setLayoutParams(searchParams);
             return insets;
         });
@@ -167,115 +166,44 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
         if (SettingsPages.ROOT.equals(mPageId)) {
             View search = view.findViewById(R.id.settings_search_field);
             search.setVisibility(View.VISIBLE);
-            // MEETUBE(glass): frosted over the page; the rows start below it and scroll under it.
+            // MEETUBE(glass): frosted over the page; the rows scroll under it and end above it.
             com.newtube.mobile.ui.common.Glass.blur(search, view.findViewById(R.id.settings_blur_target));
-            ((ViewGroup.MarginLayoutParams) search.getLayoutParams()).topMargin += Math.round(4 * getResources().getDisplayMetrics().density);
-            mList.setPadding(mList.getPaddingLeft(),
-                    getResources().getDimensionPixelSize(R.dimen.mobile_settings_bar_height)
-                            + getResources().getDimensionPixelSize(R.dimen.mobile_settings_search_room),
-                    mList.getPaddingRight(), mList.getPaddingBottom());
-            View circle = view.findViewById(R.id.settings_search_button);
-            View.OnClickListener open = v -> {
+            mList.setPadding(mList.getPaddingLeft(), mList.getPaddingTop(), mList.getPaddingRight(),
+                    mList.getPaddingBottom() + getResources().getDimensionPixelSize(R.dimen.mobile_settings_search_room));
+            search.setOnClickListener(v -> {
                 if (getActivity() instanceof MobileSettingsActivity) {
                     ((MobileSettingsActivity) getActivity()).openSearch(this);
                 }
-            };
-            search.setOnClickListener(open);
-            circle.setOnClickListener(open);
-            View slot = (View) circle.getParent();
-            slot.setAlpha(0f); // hidden until the pill has folded into it (followSearch)
-            circle.setClickable(false);
-            slot.setVisibility(View.VISIBLE);
-            mList.addOnScrollListener(new RecyclerView.OnScrollListener() {
-                @Override
-                public void onScrolled(@NonNull RecyclerView list, int dx, int dy) {
-                    followSearch(search, circle);
-                }
             });
-            // Laid out (first time, insets, back from another page): the fold as the list now stands.
-            view.addOnLayoutChangeListener((v, l, t, r, bottom, ol, ot, or, ob) -> followSearch(search, circle));
         }
         if (mHighlight != null) {
-            String title = mHighlight;
+            String[] row = mHighlight;
             mHighlight = null;
-            mList.postDelayed(() -> glow(title), HIGHLIGHT_DELAY_MS);
+            mList.postDelayed(() -> glow(row), HIGHLIGHT_DELAY_MS);
         }
-    }
-
-    /**
-     * Issue #476: the "Search settings" pill folds into the round search button at the top right,
-     * opposite the back button, as the rows scroll: it narrows to a circle and rides up with them
-     * to where the button sits, its words fading and its icon sliding to the button's, then the
-     * button takes over. Scrolling back to the top unfolds it.
-     */
-    private void followSearch(View search, View circle) {
-        View root = (View) search.getParent();
-        if (root.getWidth() == 0 || circle.getWidth() == 0) {
-            return;
-        }
-        float density = getResources().getDisplayMetrics().density;
-        int[] at = new int[2];
-        int[] base = new int[2];
-        circle.getLocationInWindow(at);
-        root.getLocationInWindow(base);
-        int circleTop = at[1] - base[1];
-        int circleEnd = root.getWidth() - (at[0] - base[0] + circle.getWidth());
-        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) search.getLayoutParams();
-        int edge = Math.round(16 * density);
-        float rise = Math.max(1f, params.topMargin - circleTop); // the pill keeps pace with the rows
-        float p = Math.min(1f, mList.computeVerticalScrollOffset() / rise);
-        float e = p * p * (3f - 2f * p); // eased, so it settles into the circle instead of snapping
-        int size = circle.getWidth();
-        int width = Math.round(lerp(root.getWidth() - 2 * edge, size, e));
-        int height = Math.round(lerp(52 * density, size, e));
-        int end = Math.round(lerp(edge, circleEnd, e));
-        if (params.width != width || params.height != height || params.getMarginEnd() != end
-                || params.gravity != (Gravity.TOP | Gravity.END)) {
-            params.width = width;
-            params.height = height;
-            params.gravity = Gravity.TOP | Gravity.END;
-            params.setMarginEnd(end);
-            search.setLayoutParams(params);
-        }
-        search.setTranslationY(-rise * p);
-        ViewGroup row = (ViewGroup) ((ViewGroup) search).getChildAt(0);
-        row.setPaddingRelative(Math.round(lerp(16 * density, (size - 24 * density) / 2f, e)), 0, 0, 0);
-        row.getChildAt(1).setAlpha(Math.max(0f, 1f - p / 0.4f)); // the words go first
-        float hand = Math.max(0f, (p - 0.85f) / 0.15f); // the last stretch: same shape, cross-fade
-        search.setAlpha(1f - hand);
-        search.setVisibility(hand >= 1f ? View.INVISIBLE : View.VISIBLE);
-        search.setClickable(hand < 1f);
-        ((View) circle.getParent()).setAlpha(hand);
-        circle.setClickable(hand > 0f);
-        circle.setImportantForAccessibility(hand > 0f ? View.IMPORTANT_FOR_ACCESSIBILITY_YES
-                : View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-    }
-
-    private static float lerp(float from, float to, float t) {
-        return from + (to - from) * t;
     }
 
     /** Android Settings' way of showing where a search result is: the row lights up, then fades. */
-    private void glow(@NonNull String title) {
+    private void glow(@NonNull String[] row) {
         if (getContext() == null || mList == null) {
             return;
         }
-        RecyclerView.ViewHolder holder = mList.findViewHolderForAdapterPosition(mAdapter.indexOf(title));
+        RecyclerView.ViewHolder holder = mList.findViewHolderForAdapterPosition(mAdapter.indexOf(row[0], row[1]));
         if (holder == null) {
             return;
         }
-        View row = holder.itemView;
+        View view = holder.itemView;
         ColorDrawable light = new ColorDrawable(ContextCompat.getColor(requireContext(), R.color.mobile_settings_search_highlight));
         light.setAlpha(0);
-        row.setForeground(light);
+        view.setForeground(light);
         ObjectAnimator animator = ObjectAnimator.ofPropertyValuesHolder(light, PropertyValuesHolder.ofKeyframe("alpha",
                 Keyframe.ofInt(0f, 0), Keyframe.ofInt(0.15f, 255), Keyframe.ofInt(0.6f, 255), Keyframe.ofInt(1f, 0)));
         animator.setDuration(1600);
         animator.addListener(new AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(Animator animation) {
-                if (row.getForeground() == light) {
-                    row.setForeground(null);
+                if (view.getForeground() == light) {
+                    view.setForeground(null);
                 }
             }
         });

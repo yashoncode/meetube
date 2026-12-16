@@ -875,4 +875,17 @@
     <string name="mobile_settings_shorts_side_right">Prawa</string>
     <string name="mobile_settings_shorts_side_left">Lewa (dla leworęcznych)</string>
     <string name="mobile_settings_shorts_side_gap">Odstęp między przyciskami</string>
+    <string name="mobile_settings_player_menu">Menu odtwarzacza</string>
+    <string name="mobile_settings_player_menu_summary">Które pozycje pokazuje menu koła zębatego, dla filmów i Shorts</string>
+    <string name="mobile_settings_player_menu_note">Wyłącz to, czego nie używasz w menu koła zębatego. Więcej zostaje zawsze, a pozycja pojawia się tylko tam, gdzie ma zastosowanie.</string>
+    <string name="mobile_feed_new_uploads">Nowe filmy: %d</string>
+    <string name="mobile_settings_romanized_lyrics">Tekst piosenek alfabetem łacińskim</string>
+    <string name="mobile_settings_romanized_lyrics_summary">Pod każdym wersem po tamilsku, w hindi, po koreańsku i w innych pismach te same słowa łacińskimi literami</string>
+    <string name="mobile_settings_info_place">Przeciągnij informacje na ich miejsce na ekranie</string>
+    <string name="mobile_settings_info_time">Pozostały czas</string>
+    <string name="mobile_settings_info_battery">Bateria</string>
+    <string name="mobile_settings_info_clock">Zegar</string>
+    <string name="mobile_settings_info_icons">Ikony</string>
+    <string name="mobile_settings_info_background">Ciemne tło</string>
+    <string name="mobile_settings_info_stacked">Jedno pod drugim</string>
 </resources>

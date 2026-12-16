@@ -93,7 +93,7 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
     private MeeTunePlayerSkin.GlowIcon mPlay;
     /** The song on screen's lyrics, for its flipped cover: null lines while asked, or when there are none. */
     @Nullable private String mLyricsId;
-    @Nullable private List<String> mLyricLines;
+    @Nullable private List<CharSequence> mLyricLines;
     @Nullable private long[] mLyricTimes;
     private boolean mLyricsAsked;
     private int mLyricLit = -1;
@@ -708,7 +708,7 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
         mLyricsAsked = false;
         mLyricLit = -1;
         if (id == null) return;
-        MeeTunePlayerSkin.findLyrics(id, song.title, song.artist != null ? song.artist : song.subtitle, (lines, times) -> {
+        MeeTunePlayerSkin.findLyrics(this, id, song.title, song.artist != null ? song.artist : song.subtitle, (lines, times) -> {
             if (!id.equals(mLyricsId) || isDestroyed()) return; // an answer for a song swiped past
             mLyricsAsked = true;
             mLyricLines = lines;
@@ -764,7 +764,7 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
         card.lines.removeAllViews();
         card.scroll.scrollTo(0, 0);
         mLyricLit = -1;
-        List<String> lines = mLyricLines;
+        List<CharSequence> lines = mLyricLines;
         if (lines == null) {
             TextView note = lyricLine(getString(mLyricsAsked ? R.string.meetune_lyrics_none : R.string.meetune_lyrics_finding));
             note.setTextColor(0xB3FFFFFF);
@@ -773,8 +773,8 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
             return;
         }
         boolean timed = mLyricTimes != null;
-        for (String line : lines) {
-            TextView row = lyricLine(line.trim().isEmpty() ? (timed ? "♪" : "") : line);
+        for (CharSequence line : lines) {
+            TextView row = lyricLine(line.toString().trim().isEmpty() ? (timed ? "♪" : "") : line);
             row.setTextColor(timed ? 0x59FFFFFF : 0xE6FFFFFF);
             card.lines.addView(row);
         }

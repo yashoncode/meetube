@@ -3,8 +3,10 @@ package com.newtube.mobile.ui.playback;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.SpannableString;
+import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -162,24 +164,73 @@ final class Lyrics {
         }
     }
 
+    /** MEETUBE(issue #587): each line in Latin letters, null where it has none to show. Made once, when asked for. */
+    @Nullable
+    private String[] mRoman;
+
+    /** Line {@code line} as it is shown: over the same words in Latin letters, smaller, when {@code romanized}. */
+    CharSequence text(int line, boolean romanized) {
+        return text(line, romanized, 0.68f);
+    }
+
+    private CharSequence text(int line, boolean romanized, float size) {
+        String text = lines.get(line);
+        if (romanized && mRoman == null) {
+            mRoman = Romanizer.lines(lines);
+        }
+        if (!romanized || mRoman[line] == null) {
+            return text;
+        }
+        SpannableString both = new SpannableString(text + "\n" + mRoman[line]);
+        both.setSpan(new RelativeSizeSpan(size), text.length(), both.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return both;
+    }
+
+    /** Every line, for lyrics that are not timed. */
+    CharSequence text(boolean romanized) {
+        SpannableStringBuilder all = new SpannableStringBuilder();
+        for (int i = 0; i < lines.size(); i++) {
+            CharSequence line = text(i, romanized, 0.85f);
+            all.append(i > 0 ? "\n" : "").append(line);
+            if (romanized && mRoman[i] != null) { // a gap, so each pair reads as one
+                all.append("\n");
+                all.append(" ", new RelativeSizeSpan(0.5f), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+        }
+        return all;
+    }
+
     /**
      * Line {@code line} karaoke style: each word lights in {@code lit} letter by letter as it is
      * sung, the rest in the view's own colour. Null when the line has no word timing.
      */
     @Nullable
-    CharSequence sung(int line, long at, int lit) {
+    CharSequence sung(int line, long at, int lit, boolean romanized) {
         Word[] inLine = words != null && line >= 0 && line < words.length ? words[line] : null;
         if (inLine == null) {
             return null;
         }
-        SpannableString text = new SpannableString(lines.get(line));
+        SpannableString text = new SpannableString(text(line, romanized));
+        int end = lines.get(line).length();
+        if (text.length() > end) { // the Latin letters under it have no word timing: lit as one
+            text.setSpan(new ForegroundColorSpan(lit), end, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
         for (Word word : inLine) {
             int letters = word.lit(at);
             if (letters > 0) {
-                text.setSpan(new ForegroundColorSpan(lit), word.from, word.from + letters, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                int to = word.from + letters;
+                while (to < word.to && isMark(text.charAt(to))) {
+                    to++; // a vowel sign lights with its letter: cut off, it is drawn on a dotted circle
+                }
+                text.setSpan(new ForegroundColorSpan(lit), word.from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
         }
         return text;
+    }
+
+    private static boolean isMark(char c) {
+        int type = Character.getType(c);
+        return type == Character.NON_SPACING_MARK || type == Character.COMBINING_SPACING_MARK;
     }
 
     /**
