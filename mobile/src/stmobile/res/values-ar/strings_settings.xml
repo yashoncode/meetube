@@ -555,4 +555,10 @@
     <string name="mobile_settings_info_icons">أيقونات</string>
     <string name="mobile_settings_info_background">خلفية داكنة</string>
     <string name="mobile_settings_info_stacked">واحدة تحت الأخرى</string>
+    <string name="mobile_settings_search_recent">عمليات البحث الأخيرة</string>
+    <string name="mobile_settings_search_suggested">مقترحات</string>
+    <string name="mobile_settings_search_forget">إزالة من عمليات البحث الأخيرة</string>
+    <string name="mobile_settings_new_ring">حلقة الفيديوهات الجديدة</string>
+    <string name="mobile_settings_new_ring_accent">لون التمييز</string>
+    <string name="mobile_settings_new_ring_google">ألوان Google</string>
 </resources>

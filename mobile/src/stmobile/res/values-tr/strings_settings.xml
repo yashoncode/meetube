@@ -813,4 +813,10 @@
     <string name="mobile_settings_info_icons">Simgeler</string>
     <string name="mobile_settings_info_background">Koyu arka plan</string>
     <string name="mobile_settings_info_stacked">Alt alta</string>
+    <string name="mobile_settings_search_recent">Son aramalar</string>
+    <string name="mobile_settings_search_suggested">Önerilenler</string>
+    <string name="mobile_settings_search_forget">Son aramalardan kaldır</string>
+    <string name="mobile_settings_new_ring">Yeni video halkası</string>
+    <string name="mobile_settings_new_ring_accent">Vurgu rengi</string>
+    <string name="mobile_settings_new_ring_google">Google gökkuşağı</string>
 </resources>

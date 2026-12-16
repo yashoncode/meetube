@@ -1,6 +1,7 @@
 package com.newtube.mobile.ui.settings;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Looper;
@@ -125,6 +126,14 @@ final class SettingsSearch {
             {R.string.check_for_updates, R.string.mobile_settings_search_kw_updates},
             {R.string.diagnostic_log_send, R.string.mobile_settings_search_kw_diagnostic_log},
     };
+
+    /** What the empty field suggests: the settings people look for most, and ones easy to miss. */
+    private static final int[] SUGGESTED = {
+            R.string.mobile_theme, R.string.mobile_settings_quality, R.string.mobile_settings_tabs,
+            R.string.mobile_settings_screen_off, R.string.mobile_settings_captions, R.string.content_block_provider,
+            R.string.mobile_settings_player_menu, R.string.mobile_settings_fullscreen_info,
+    };
+    private static final int MAX_RECENT = 5;
 
     /** One row that search can find. */
     static final class Entry {
@@ -362,6 +371,67 @@ final class SettingsSearch {
             return byScore != 0 ? byScore : Integer.compare(a.order, b.order);
         });
         return hits.size() > MAX_RESULTS ? hits.subList(0, MAX_RESULTS) : hits;
+    }
+
+    /** The {@link #SUGGESTED} rows that exist now (a page before a row of the same name). */
+    @NonNull
+    List<Entry> suggested(@NonNull Context context) {
+        List<Entry> result = new ArrayList<>();
+        for (int title : SUGGESTED) {
+            String name = context.getString(title);
+            for (Entry entry : mEntries) {
+                if (name.equals(String.valueOf(entry.title))) {
+                    result.add(entry);
+                    break;
+                }
+            }
+        }
+        return result;
+    }
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences("meetube_settings_search", Context.MODE_PRIVATE);
+    }
+
+    /** Past searches that led somewhere, newest first; none while search history is off (Privacy). */
+    @NonNull
+    static List<String> recent(@NonNull Context context) {
+        String saved = prefs(context).getString("recent", "");
+        return saved.isEmpty() || SearchData.instance(context).isSearchHistoryDisabled()
+                ? new ArrayList<>() : new ArrayList<>(Arrays.asList(saved.split("\n")));
+    }
+
+    static void remember(@NonNull Context context, @NonNull String query) {
+        if (!query.trim().isEmpty() && !SearchData.instance(context).isSearchHistoryDisabled()) {
+            save(context, withNewest(recent(context), query));
+        }
+    }
+
+    static void forget(@NonNull Context context, @NonNull String query) {
+        List<String> recent = recent(context);
+        recent.remove(query);
+        save(context, recent);
+    }
+
+    /** With the search history (Privacy: Clear search history, Don't keep search history). */
+    static void forgetAll(@NonNull Context context) {
+        save(context, Collections.emptyList());
+    }
+
+    private static void save(Context context, List<String> recent) {
+        prefs(context).edit().putString("recent", String.join("\n", recent)).apply();
+    }
+
+    /** {@code query} first, the same words once, the oldest dropped. */
+    static List<String> withNewest(List<String> recent, String query) {
+        List<String> result = new ArrayList<>();
+        result.add(query.trim());
+        for (String old : recent) {
+            if (result.size() < MAX_RECENT && !normalize(old).equals(normalize(query))) {
+                result.add(old);
+            }
+        }
+        return result;
     }
 
     /** The title with the parts the query matched in bold (word starts, as the search matches). */

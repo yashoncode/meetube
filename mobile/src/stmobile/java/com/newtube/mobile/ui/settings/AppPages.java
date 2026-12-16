@@ -702,6 +702,14 @@ final class AppPages {
                 }),
                 132, Tiles.GRID, Tiles.LIST));
 
+        // MEETUBE(issue #582): the ring around a channel with new videos, on Subscriptions.
+        rows.add(Tiles.of(SettingsRow.<Boolean>choice(context.getString(R.string.mobile_settings_new_ring))
+                .option(context.getString(R.string.mobile_settings_new_ring_accent), false)
+                .option(context.getString(R.string.mobile_settings_new_ring_google), true)
+                .bind(() -> com.newtube.mobile.ui.common.NewUploads.isRainbow(context),
+                        rainbow -> com.newtube.mobile.ui.common.NewUploads.setRainbow(context, rainbow)),
+                72, Tiles.NEW_RING_ACCENT, Tiles.NEW_RING_RAINBOW));
+
         // MEETUBE(list layout, issue #82): feeds, channels, playlists and search as cards or as rows;
         // issue #92: then a page at a time, each following this one until set.
         rows.add(Tiles.of(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_video_layout_all))
@@ -1478,6 +1486,7 @@ final class AppPages {
                     searchData.setSearchHistoryDisabled(off);
                     if (off) {
                         MediaServiceManager.instance().clearSearchHistory();
+                        SettingsSearch.forgetAll(context);
                     }
                 }));
 
@@ -1487,6 +1496,7 @@ final class AppPages {
                         R.string.mobile_settings_clear_search_history_body, R.string.mobile_settings_clear,
                         () -> {
                             MediaServiceManager.instance().clearSearchHistory();
+                            SettingsSearch.forgetAll(context);
                             MobileSnackbar.show(context, R.string.mobile_settings_cleared);
                         })));
 

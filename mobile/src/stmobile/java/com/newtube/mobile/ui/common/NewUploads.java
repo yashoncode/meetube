@@ -2,14 +2,23 @@ package com.newtube.mobile.ui.common;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Paint;
+import android.graphics.Shader;
+import android.graphics.SweepGradient;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.ShapeDrawable;
+import android.graphics.drawable.shapes.OvalShape;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.core.util.Predicate;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
+import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
 import java.util.HashMap;
@@ -89,6 +98,39 @@ public final class NewUploads {
             }
         }
         editor.putLong(channelId, now).apply();
+    }
+
+    /** Customize: the ring in Google's four colours instead of the app's accent. */
+    public static boolean isRainbow(@NonNull Context context) {
+        return look(context).getBoolean("new_ring_rainbow", false);
+    }
+
+    public static void setRainbow(@NonNull Context context, boolean rainbow) {
+        look(context).edit().putBoolean("new_ring_rainbow", rainbow).apply();
+    }
+
+    private static SharedPreferences look(Context context) {
+        return context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE);
+    }
+
+    /** The ring around the avatar of a channel with something new, {@code stroke} px wide. */
+    @NonNull
+    public static Drawable ring(@NonNull Context context, boolean rainbow, int stroke) {
+        ShapeDrawable ring = new ShapeDrawable(new OvalShape());
+        ring.getPaint().setStyle(Paint.Style.STROKE);
+        ring.getPaint().setStrokeWidth(stroke);
+        if (rainbow) {
+            ring.setShaderFactory(new ShapeDrawable.ShaderFactory() {
+                @Override
+                public Shader resize(int width, int height) { // clockwise from the right, red on top
+                    return new SweepGradient(width / 2f, height / 2f,
+                            new int[] {0xFF4285F4, 0xFF34A853, 0xFFFBBC04, 0xFFEA4335, 0xFF4285F4}, null);
+                }
+            });
+        } else {
+            ring.getPaint().setColor(ContextCompat.getColor(context, R.color.meetube_accent));
+        }
+        return new InsetDrawable(ring, (stroke + 1) / 2);
     }
 
     private static SharedPreferences prefs(Context context) {

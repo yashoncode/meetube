@@ -26,11 +26,12 @@ import com.newtube.mobile.ui.common.KeyboardRide;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Search across the phone Settings, like Android's own: the top level's "Search settings" bar opens
  * this page (the same slide as any other page), with the field at the bottom, on top of the keyboard.
- * Results update as you type, and a result opens its page with the row lit up. Back from that page comes
+ * The empty field shows past searches and suggested settings. Results update as you type, and a result opens its page with the row lit up. Back from that page comes
  * back here with the same query and results; Back from here returns to the top level.
  */
 public final class SettingsSearchFragment extends Fragment {
@@ -99,7 +100,14 @@ public final class SettingsSearchFragment extends Fragment {
             showKeyboard();
         });
 
-        mAdapter = new ResultsAdapter(this::open);
+        mAdapter = new ResultsAdapter(this::open, query -> { // a past search again
+            mInput.setText(query);
+            mInput.setSelection(mInput.length());
+            hideKeyboard(); // to read its results
+        }, query -> {
+            SettingsSearch.forget(requireContext(), query);
+            update(false);
+        });
         // After a recreation the results come with the index, a moment later: a layout with no
         // rows would throw the saved scroll position away.
         mAdapter.setStateRestorationPolicy(RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY);
@@ -148,6 +156,9 @@ public final class SettingsSearchFragment extends Fragment {
         mInput.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 hideKeyboard(); // the results are already there
+                if (mSearch != null && !mSearch.find(mQuery).isEmpty()) {
+                    SettingsSearch.remember(requireContext(), mQuery);
+                }
                 return true;
             }
             return false;
@@ -182,15 +193,15 @@ public final class SettingsSearchFragment extends Fragment {
     }
 
     private void update(boolean typed) {
-        if (mSearch == null) {
+        String trimmed = mQuery.trim();
+        if (mSearch == null && !trimmed.isEmpty()) {
             return;
         }
-        List<SettingsSearch.Entry> hits = mSearch.find(mQuery);
+        List<Object> hits = new ArrayList<>(trimmed.isEmpty() ? start() : mSearch.find(mQuery));
         mAdapter.submit(hits, mQuery);
         if (typed) {
             mResults.scrollToPosition(0);
         }
-        String trimmed = mQuery.trim();
         mClear.setVisibility(mQuery.isEmpty() ? View.GONE : View.VISIBLE);
         mEmpty.setVisibility(!trimmed.isEmpty() && hits.isEmpty() ? View.VISIBLE : View.GONE);
         if (!trimmed.isEmpty()) {
@@ -198,8 +209,22 @@ public final class SettingsSearchFragment extends Fragment {
         }
     }
 
+    /** Before anything is typed: the past searches, then the suggested settings once the index is there. */
+    private List<Object> start() {
+        List<Object> items = new ArrayList<>(SettingsSearch.recent(requireContext()));
+        if (!items.isEmpty()) {
+            items.add(0, R.string.mobile_settings_search_recent);
+        }
+        if (mSearch != null) {
+            items.add(R.string.mobile_settings_search_suggested);
+            items.addAll(mSearch.suggested(requireContext()));
+        }
+        return items;
+    }
+
     private void open(@NonNull SettingsSearch.Entry entry) {
         hideKeyboard();
+        SettingsSearch.remember(requireContext(), mQuery);
         if (getActivity() instanceof MobileSettingsActivity) {
             ((MobileSettingsActivity) getActivity()).openResult(this, entry);
         }
@@ -220,41 +245,77 @@ public final class SettingsSearchFragment extends Fragment {
         WindowCompat.getInsetsController(getActivity().getWindow(), mInput).hide(WindowInsetsCompat.Type.ime());
     }
 
-    /** The results: section icon, title with the matched words in bold, where the row is. */
+    /**
+     * The results: section icon, title with the matched words in bold, where the row is. The empty
+     * field's list too: an Integer is a group title, a String a past search.
+     */
     private static final class ResultsAdapter extends RecyclerView.Adapter<ResultsAdapter.Holder> {
         interface OnOpen {
             void open(@NonNull SettingsSearch.Entry entry);
         }
 
+        private static final int RESULT = 0;
+        private static final int RECENT = 1;
+        private static final int HEADER = 2;
+
         private final OnOpen mOnOpen;
-        private List<SettingsSearch.Entry> mEntries = new ArrayList<>();
+        private final Consumer<String> mOnRecent;
+        private final Consumer<String> mOnForget;
+        private List<Object> mItems = new ArrayList<>();
         private String mQuery = "";
 
-        ResultsAdapter(OnOpen onOpen) {
+        ResultsAdapter(OnOpen onOpen, Consumer<String> onRecent, Consumer<String> onForget) {
             mOnOpen = onOpen;
+            mOnRecent = onRecent;
+            mOnForget = onForget;
         }
 
-        void submit(List<SettingsSearch.Entry> entries, String query) {
-            mEntries = entries;
+        void submit(List<Object> items, String query) {
+            mItems = items;
             mQuery = query;
             notifyDataSetChanged();
         }
 
         @Override
         public int getItemCount() {
-            return mEntries.size();
+            return mItems.size();
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            Object item = mItems.get(position);
+            return item instanceof Integer ? HEADER : item instanceof String ? RECENT : RESULT;
         }
 
         @NonNull
         @Override
         public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new Holder(LayoutInflater.from(parent.getContext())
-                    .inflate(R.layout.item_mobile_settings_search_result, parent, false));
+            Holder holder = new Holder(LayoutInflater.from(parent.getContext()).inflate(viewType == HEADER
+                    ? R.layout.item_mobile_settings_header : R.layout.item_mobile_settings_search_result, parent, false));
+            if (viewType == RECENT) {
+                holder.icon.setImageResource(R.drawable.ic_mobile_history);
+                holder.path.setVisibility(View.GONE);
+                holder.forget.setVisibility(View.VISIBLE);
+                holder.itemView.setMinimumHeight(Math.round(52 * parent.getResources().getDisplayMetrics().density));
+            }
+            return holder;
         }
 
         @Override
         public void onBindViewHolder(@NonNull Holder holder, int position) {
-            SettingsSearch.Entry entry = mEntries.get(position);
+            Object item = mItems.get(position);
+            if (item instanceof Integer) {
+                ((TextView) holder.itemView).setText((Integer) item);
+                return;
+            }
+            if (item instanceof String) {
+                String query = (String) item;
+                holder.title.setText(query);
+                holder.itemView.setOnClickListener(v -> mOnRecent.accept(query));
+                holder.forget.setOnClickListener(v -> mOnForget.accept(query));
+                return;
+            }
+            SettingsSearch.Entry entry = (SettingsSearch.Entry) item;
             if (entry.icon != 0) {
                 holder.icon.setImageResource(entry.icon);
                 holder.icon.setVisibility(View.VISIBLE);
@@ -271,12 +332,14 @@ public final class SettingsSearchFragment extends Fragment {
             final ImageView icon;
             final TextView title;
             final TextView path;
+            final View forget;
 
             Holder(@NonNull View itemView) {
                 super(itemView);
                 icon = itemView.findViewById(R.id.settings_result_icon);
                 title = itemView.findViewById(R.id.settings_result_title);
                 path = itemView.findViewById(R.id.settings_result_path);
+                forget = itemView.findViewById(R.id.settings_result_forget);
             }
         }
     }

@@ -722,4 +722,10 @@
     <string name="mobile_settings_info_icons">Ícones</string>
     <string name="mobile_settings_info_background">Fundo escuro</string>
     <string name="mobile_settings_info_stacked">Um embaixo do outro</string>
+    <string name="mobile_settings_search_recent">Pesquisas recentes</string>
+    <string name="mobile_settings_search_suggested">Sugestões</string>
+    <string name="mobile_settings_search_forget">Remover das pesquisas recentes</string>
+    <string name="mobile_settings_new_ring">Anel de vídeos novos</string>
+    <string name="mobile_settings_new_ring_accent">Cor de destaque</string>
+    <string name="mobile_settings_new_ring_google">Arco-íris do Google</string>
 </resources>

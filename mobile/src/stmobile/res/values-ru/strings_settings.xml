@@ -828,4 +828,10 @@
     <string name="mobile_settings_info_icons">Значки</string>
     <string name="mobile_settings_info_background">Тёмный фон</string>
     <string name="mobile_settings_info_stacked">Одно под другим</string>
+    <string name="mobile_settings_search_recent">Недавние запросы</string>
+    <string name="mobile_settings_search_suggested">Рекомендуемые</string>
+    <string name="mobile_settings_search_forget">Удалить из недавних запросов</string>
+    <string name="mobile_settings_new_ring">Кольцо новых видео</string>
+    <string name="mobile_settings_new_ring_accent">Цвет акцента</string>
+    <string name="mobile_settings_new_ring_google">Радуга Google</string>
 </resources>

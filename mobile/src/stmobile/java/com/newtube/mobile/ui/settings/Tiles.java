@@ -144,6 +144,9 @@ public final class Tiles {
     static final int FX_HOME_SNOW = 74;
     static final int FX_HOME_SAKURA = 75;
     static final int FX_HOME_STARS = 76;
+    /** The ring and number on a channel with new videos: the accent, or Google's colours. */
+    static final int NEW_RING_ACCENT = 78;
+    static final int NEW_RING_RAINBOW = 79;
     // MeeTube's own pictures MeeTune's same switches show.
     public static final int SEARCH_GLOW = FX_SEARCH;
     public static final int TYPING_GLOW = FX_TYPING;
@@ -1024,6 +1027,20 @@ public final class Tiles {
                         block(canvas, l, bottom + h * 0.06f, l + card * 0.8f, bottom + h * 0.11f, mLine);
                     }
                     canvas.restore();
+                    break;
+                }
+                case NEW_RING_ACCENT:
+                case NEW_RING_RAINBOW: {
+                    float r = h * 0.42f;
+                    Drawable ring = com.newtube.mobile.ui.common.NewUploads.ring(mContext, mKind == NEW_RING_RAINBOW,
+                            Math.round(h * 0.06f));
+                    ring.setBounds(Math.round(cx - r), Math.round(cy - r), Math.round(cx + r), Math.round(cy + r));
+                    ring.draw(canvas);
+                    mPaint.setColor(mBlock);
+                    canvas.drawCircle(cx, cy, r * 0.76f, mPaint);
+                    mPaint.setColor(mLine); // a person: head and shoulders
+                    canvas.drawCircle(cx, cy - r * 0.2f, r * 0.24f, mPaint);
+                    canvas.drawArc(cx - r * 0.44f, cy + r * 0.14f, cx + r * 0.44f, cy + r * 0.94f, 180, 180, true, mPaint);
                     break;
                 }
                 case GLOW_WHITE:

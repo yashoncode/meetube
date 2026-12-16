@@ -61,6 +61,8 @@ final class FeedStrip extends RecyclerView.Adapter<FeedStrip.Holder> {
     @Nullable private com.newtube.mobile.ui.common.GlassChipTrack mTrack;
     private int mMode = MODE_NONE;
     private long mSelected;
+    /** The new-upload ring as last drawn: Google's colours, or the accent. */
+    private boolean mRainbow;
     /** MEETUBE(all subscriptions): long-press on the avatars' "All". */
     @Nullable private Runnable mOnAllLongPressed;
     // MEETUBE(issue #87): a channel avatar opens its own menu.
@@ -139,6 +141,13 @@ final class FeedStrip extends RecyclerView.Adapter<FeedStrip.Holder> {
 
     void setOnAvatarLongPressed(@Nullable Listener onAvatarLongPressed) {
         mOnAvatarLongPressed = onAvatarLongPressed;
+    }
+
+    /** Back on screen: Customize may have changed the new-upload ring. */
+    void syncRing(Context context) {
+        if (mMode == MODE_AVATARS && mRainbow != com.newtube.mobile.ui.common.NewUploads.isRainbow(context)) {
+            mItems.notifyDataSetChanged();
+        }
     }
 
     void select(long selected) {
@@ -250,12 +259,14 @@ final class FeedStrip extends RecyclerView.Adapter<FeedStrip.Holder> {
                 badge.setIncludeFontPadding(false);
                 badge.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 11); // the badge doesn't grow with the font
                 badge.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-                badge.setTextColor(ContextCompat.getColor(context, R.color.mobile_color_background));
+                int accent = ContextCompat.getColor(context, R.color.meetube_accent);
+                badge.setTextColor(androidx.core.graphics.ColorUtils.calculateContrast(0xFFFFFFFF, accent | 0xFF000000) >= 3
+                        ? 0xFFFFFFFF : 0xFF000000); // light accents (Honey, Pearl) take a dark number
                 badge.setMinWidth(dp(context, 20));
                 badge.setPadding(dp(context, 5), 0, dp(context, 5), 0);
                 GradientDrawable pill = new GradientDrawable();
                 pill.setCornerRadius(dp(context, 10));
-                pill.setColor(ContextCompat.getColor(context, R.color.meetube_new_content));
+                pill.setColor(accent);
                 pill.setStroke(dp(context, 2), ContextCompat.getColor(context, R.color.mobile_color_background));
                 badge.setBackground(pill);
                 avatarBox.addView(badge, new android.widget.FrameLayout.LayoutParams(
@@ -337,10 +348,8 @@ final class FeedStrip extends RecyclerView.Adapter<FeedStrip.Holder> {
                 boolean live = channel != null && com.newtube.mobile.ui.common.LiveRingView.isLive(channel.channelId);
                 int fresh = channel != null ? com.newtube.mobile.ui.common.NewUploads.count(context, channel) : 0;
                 if (fresh != 0 && !live) {
-                    GradientDrawable ring = new GradientDrawable();
-                    ring.setShape(GradientDrawable.OVAL);
-                    ring.setStroke(dp(context, 2), ContextCompat.getColor(context, R.color.meetube_new_content));
-                    avatar.setBackground(ring);
+                    mRainbow = com.newtube.mobile.ui.common.NewUploads.isRainbow(context);
+                    avatar.setBackground(com.newtube.mobile.ui.common.NewUploads.ring(context, mRainbow, dp(context, 2)));
                 }
                 com.newtube.mobile.ui.common.LiveRingView.bind(holder.itemView.findViewById(android.R.id.icon2), avatar,
                         live, fresh != 0 ? dp(context, 4) : 0);

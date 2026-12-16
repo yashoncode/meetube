@@ -888,4 +888,10 @@
     <string name="mobile_settings_info_icons">Ikony</string>
     <string name="mobile_settings_info_background">Ciemne tło</string>
     <string name="mobile_settings_info_stacked">Jedno pod drugim</string>
+    <string name="mobile_settings_search_recent">Ostatnie wyszukiwania</string>
+    <string name="mobile_settings_search_suggested">Sugerowane</string>
+    <string name="mobile_settings_search_forget">Usuń z ostatnich wyszukiwań</string>
+    <string name="mobile_settings_new_ring">Pierścień nowych filmów</string>
+    <string name="mobile_settings_new_ring_accent">Kolor akcentu</string>
+    <string name="mobile_settings_new_ring_google">Tęcza Google</string>
 </resources>

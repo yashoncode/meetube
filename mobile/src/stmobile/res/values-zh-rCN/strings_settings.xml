@@ -881,4 +881,10 @@
     <string name="mobile_settings_info_icons">图标</string>
     <string name="mobile_settings_info_background">深色背景</string>
     <string name="mobile_settings_info_stacked">上下排列</string>
+    <string name="mobile_settings_search_recent">最近搜索</string>
+    <string name="mobile_settings_search_suggested">推荐设置</string>
+    <string name="mobile_settings_search_forget">从最近搜索中移除</string>
+    <string name="mobile_settings_new_ring">新视频圆环</string>
+    <string name="mobile_settings_new_ring_accent">强调色</string>
+    <string name="mobile_settings_new_ring_google">Google 彩虹</string>
 </resources>

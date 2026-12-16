@@ -4869,6 +4869,7 @@ public class MobileBrowseActivity extends MobileActivity
             veil(false); // MEETUBE(shorts veil): back from a short by any other way
         }
         mPreview.schedule();
+        mStrip.syncRing(this);
         ((com.newtube.mobile.ui.common.HomeEffect) findViewById(R.id.mobile_home_effect)).setPaused(false);
         mTopBar.syncMark(this);
         com.newtube.mobile.downloads.SmartOffline.onAppVisible(this); // MEETUBE(issue #301)
