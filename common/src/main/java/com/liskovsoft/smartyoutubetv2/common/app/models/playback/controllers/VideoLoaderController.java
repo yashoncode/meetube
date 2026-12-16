@@ -527,6 +527,12 @@ public class VideoLoaderController extends BasePlayerController {
                 && !com.liskovsoft.smartyoutubetv2.common.utils.LoadFailure.hasValidatedNetwork(getContext())) {
             video.localUri = VideoDownloads.localUriFor(video.videoId);
         }
+        // MEETUBE(#551): the user deleted the file to free space. Play the video online instead
+        // of failing on a missing file; its Downloads entry goes with it.
+        if (video.isLocal() && VideoDownloads.dropIfGone(video.localUri)) {
+            video.localUri = null;
+            video.downloadId = null;
+        }
         if (video.isLocal()) {
             mPreMediaRetry.clear();
             getPlayer().showProgressBar(false);

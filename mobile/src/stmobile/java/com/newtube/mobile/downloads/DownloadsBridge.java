@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * The phone's implementation of the shared {@link VideoDownloads.Handler} seam, and the one
@@ -97,8 +98,8 @@ public final class DownloadsBridge implements VideoDownloads.Handler {
     @Override
     public List<Video> listSectionVideos() {
         List<Video> result = new ArrayList<>();
+        List<DownloadItem> items = DownloadRegistry.instance(mContext).itemsNewestFirst();
         synchronized (mCards) {
-            List<DownloadItem> items = DownloadRegistry.instance(mContext).itemsNewestFirst();
             Map<String, Video> alive = new HashMap<>();
             for (DownloadItem item : items) {
                 if (item.song) continue; // MEETUNE: songs are on MeeTune's own Downloads
@@ -109,7 +110,45 @@ public final class DownloadsBridge implements VideoDownloads.Handler {
             mCards.clear();
             mCards.putAll(alive);
         }
+        pruneGone(items);
         return result;
+    }
+
+    private final AtomicBoolean mPruning = new AtomicBoolean();
+
+    /**
+     * MEETUBE(#551): a finished download whose file the user deleted leaves the list. Checked off
+     * the main thread (one open per file); each removal refreshes the tab through the registry.
+     */
+    private void pruneGone(List<DownloadItem> items) {
+        if (!mPruning.compareAndSet(false, true)) {
+            return;
+        }
+        new Thread(() -> {
+            try {
+                DownloadStorage storage = new DownloadStorage(mContext);
+                for (DownloadItem item : items) {
+                    if (!item.song && item.isDone() && storage.gone(item.outputUri)) {
+                        DownloadMenu.delete(mContext, item);
+                    }
+                }
+            } finally {
+                mPruning.set(false);
+            }
+        }, "meetube-downloads-prune").start();
+    }
+
+    @Override
+    public boolean dropIfGone(String localUri) {
+        if (!new DownloadStorage(mContext).gone(localUri)) {
+            return false;
+        }
+        for (DownloadItem item : DownloadRegistry.instance(mContext).itemsNewestFirst()) {
+            if (localUri.equals(item.outputUri)) {
+                DownloadMenu.delete(mContext, item);
+            }
+        }
+        return true;
     }
 
     /** MEETUNE: a downloaded song's file (sound only), so MeeTune plays it from the phone; null when none is here. */

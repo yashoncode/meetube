@@ -208,6 +208,32 @@ final class DownloadStorage {
         }
     }
 
+    /**
+     * MEETUBE(#551): true only when the file is certainly not there any more (the user deleted
+     * it), never when it is just unreadable for now: an unmounted card or a revoked folder
+     * permission is not a deleted file.
+     */
+    boolean gone(@Nullable String uriString) {
+        if (uriString == null) {
+            return false;
+        }
+        Uri uri = Uri.parse(uriString);
+        if (ContentResolver.SCHEME_FILE.equals(uri.getScheme())) {
+            if (uri.getPath() == null) {
+                return false;
+            }
+            File file = new File(uri.getPath());
+            return !file.exists() && Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState(file));
+        }
+        try (ParcelFileDescriptor ignored = mContext.getContentResolver().openFileDescriptor(uri, "r")) {
+            return false;
+        } catch (FileNotFoundException e) {
+            return true;
+        } catch (SecurityException | IllegalArgumentException | IOException e) {
+            return false;
+        }
+    }
+
     /** Size of the finished file in bytes, or -1. */
     long sizeOf(@Nullable String uriString) {
         if (uriString == null) {

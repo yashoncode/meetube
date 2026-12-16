@@ -36,6 +36,9 @@ public final class VideoDownloads {
         /** A finished, playable local copy of this video (content:// or file://), or null. */
         @Nullable
         String localUriFor(String videoId);
+
+        /** True when this local file was deleted from the device; its download entry is dropped too. */
+        boolean dropIfGone(String localUri);
     }
 
     @Nullable
@@ -67,6 +70,12 @@ public final class VideoDownloads {
     public static String localUriFor(@Nullable String videoId) {
         Handler handler = sHandler;
         return handler != null && videoId != null ? handler.localUriFor(videoId) : null;
+    }
+
+    /** MEETUBE(#551): true when a played file is no longer on the device, so it streams instead. */
+    public static boolean dropIfGone(@Nullable String localUri) {
+        Handler handler = sHandler;
+        return handler != null && localUri != null && handler.dropIfGone(localUri);
     }
 
     /** Current download action label, or null when the downloader is unavailable. */
