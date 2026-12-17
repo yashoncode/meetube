@@ -26,8 +26,10 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * The process-wide list of downloads, persisted as one JSON file under the app's files dir.
@@ -53,11 +55,12 @@ public final class DownloadRegistry {
     private final Context mContext;
     private final List<DownloadItem> mItems = new ArrayList<>();
     private final List<Listener> mListeners = new CopyOnWriteArrayList<>();
-    private final ExecutorService mWriter = Executors.newSingleThreadExecutor(r -> {
+    private final ScheduledExecutorService mWriter = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "newtube-downloads-registry");
         t.setDaemon(true);
         return t;
     });
+    private final AtomicBoolean mPersistPending = new AtomicBoolean();
     private final Handler mMain = new Handler(Looper.getMainLooper());
     private final Runnable mNotify = this::dispatchChanged;
     private boolean mNotifyPending;
@@ -313,7 +316,19 @@ public final class DownloadRegistry {
         }
     }
 
+    /**
+     * One write at most waits, and it reads the list when it runs: a snapshot per change (each job
+     * reports twice a second) queued faster than it was written, and with a few thousand MeeTune
+     * offline songs that queue of multi-MB strings ran the heap out (#609).
+     */
     private void persist() {
+        if (mPersistPending.compareAndSet(false, true)) {
+            mWriter.schedule(this::write, 1, TimeUnit.SECONDS);
+        }
+    }
+
+    private void write() {
+        mPersistPending.set(false); // a change from here on schedules the next write
         final String snapshot;
         try {
             JSONArray array = new JSONArray();
@@ -328,18 +343,16 @@ public final class DownloadRegistry {
             return;
         }
 
-        mWriter.execute(() -> {
-            File target = file();
-            File tmp = new File(target.getParentFile(), FILE_NAME + ".tmp");
-            try (Writer writer = new OutputStreamWriter(new FileOutputStream(tmp), StandardCharsets.UTF_8)) {
-                writer.write(snapshot);
-            } catch (IOException e) {
-                Log.e(TAG, "registry write failed: " + e);
-                return;
-            }
-            if (!tmp.renameTo(target)) {
-                Log.e(TAG, "registry rename failed");
-            }
-        });
+        File target = file();
+        File tmp = new File(target.getParentFile(), FILE_NAME + ".tmp");
+        try (Writer writer = new OutputStreamWriter(new FileOutputStream(tmp), StandardCharsets.UTF_8)) {
+            writer.write(snapshot);
+        } catch (IOException e) {
+            Log.e(TAG, "registry write failed: " + e);
+            return;
+        }
+        if (!tmp.renameTo(target)) {
+            Log.e(TAG, "registry rename failed");
+        }
     }
 }

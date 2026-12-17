@@ -357,9 +357,16 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     private final com.newtube.mobile.downloads.DownloadRegistry.Listener mDownloadProgress = () -> {
         Page page = current();
         if (page == null || page.rows == null || isFinishing() || !MeeTune.DOWNLOADS.equals(page.browseId)) return;
+        // one pass over the registry, not a copy and scan per row: with thousands of offline songs that
+        // ran on every progress tick and froze the page (#609)
+        java.util.Map<String, com.newtube.mobile.downloads.DownloadItem> songs = new java.util.HashMap<>();
+        for (com.newtube.mobile.downloads.DownloadItem download
+                : com.newtube.mobile.downloads.DownloadRegistry.instance(this).items()) {
+            if (download.song && download.videoId != null) songs.putIfAbsent(download.videoId, download);
+        }
         for (MeeTuneAdapter.Row row : page.rows) {
             if (row.item == null || row.item.videoId == null) continue;
-            com.newtube.mobile.downloads.DownloadItem download = MeeTune.songDownload(this, row.item.videoId);
+            com.newtube.mobile.downloads.DownloadItem download = songs.get(row.item.videoId);
             if (download != null) MeeTune.fillDownload(this, row.item, download);
         }
         mAdapter.notifyItemRangeChanged(0, mAdapter.getItemCount(), MeeTuneAdapter.PROGRESS);

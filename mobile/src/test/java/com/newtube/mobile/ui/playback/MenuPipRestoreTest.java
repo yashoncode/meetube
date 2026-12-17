@@ -127,10 +127,16 @@ public class MenuPipRestoreTest {
 
     @Test
     public void aStalePinnedWordAfterAnAbortedEntryIsNotTrusted() {
-        assertTrue(MobilePlaybackActivity.pinnedForRestore(/* platformSaysPinned= */ true, /* stateStale= */ false));
+        assertTrue(MobilePlaybackActivity.pinnedForRestore(/* platformSaysPinned= */ true, /* stateStale= */ false, false));
         assertFalse("undone entry, no callbacks: the fullscreen player still reads as pinned",
-                MobilePlaybackActivity.pinnedForRestore(true, true));
-        assertFalse(MobilePlaybackActivity.pinnedForRestore(false, false));
+                MobilePlaybackActivity.pinnedForRestore(true, true, false));
+        assertFalse(MobilePlaybackActivity.pinnedForRestore(false, false, false));
+    }
+
+    @Test
+    public void browseFocusWhileHomePinsThePlayerIsNotAReturn() {
+        // #591: Android 8-11 focus Browse mid-entry; restoring then stranded the player in its own task.
+        assertFalse(MobilePlaybackActivity.pinnedForRestore(true, false, /* entering= */ true));
     }
 
     @Test

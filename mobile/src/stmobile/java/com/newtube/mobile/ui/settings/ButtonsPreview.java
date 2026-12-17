@@ -426,7 +426,12 @@ final class ButtonsPreview extends View {
         float row = h - 26;
         timePill(canvas, 9, row);
         float x = pill(canvas, "240p", w - 53, row, R.string.mobile_settings_player_inline_pills, "mobile_player_pills_inline");
-        pill(canvas, "1x", x - 7, row, R.string.mobile_settings_player_inline_pills, "mobile_player_pills_inline");
+        x = pill(canvas, "1x", x - 7, row, R.string.mobile_settings_player_inline_pills, "mobile_player_pills_inline");
+        // the audio track and Yandex voice buttons sit with them here too, each shown or hidden on its own
+        if (WatchLook.isShown(getContext(), "mobile_player_pills_inline")) {
+            x = pill(canvas, "EN", x - 7, row, R.string.mobile_player_audio_track, "mobile_player_audio_track_pill");
+            pill(canvas, "Y", x - 7, row, R.string.mobile_player_voice, "mobile_player_voice_pill");
+        }
         fixed(canvas, R.drawable.ic_player_fullscreen, w - 25, row, 24, 20, "mobile_player_fullscreen");
         seekBar(canvas, 0, w, h - 1.5f);
     }

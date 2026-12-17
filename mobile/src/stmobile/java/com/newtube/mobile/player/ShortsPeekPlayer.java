@@ -35,10 +35,8 @@ public final class ShortsPeekPlayer {
         void onPeekFrame(@NonNull String videoId);
     }
 
-    /** First-frame quality is plenty at this rate; a cap also keeps a cache miss small. */
-    private static final int MAX_VIDEO_BITRATE = 1_500_000;
-
     private final Context mContext;
+    @Nullable private DefaultTrackSelector mSelector;
     private final TextureView mView;
     private final Listener mListener;
     @Nullable private ExoPlayer mPlayer;
@@ -70,6 +68,16 @@ public final class ShortsPeekPlayer {
                 return;
             }
             ExoPlayer player = player();
+            // The main player's quality, at its top rung: a 1.5 Mbps cap showed a soft frame (480p for a
+            // 1080p60 short) that sharpened on the swipe, and missed what the next-preload had cached.
+            DefaultTrackSelector.Parameters main = controller.trackParameters();
+            if (main != null && mSelector != null) {
+                mSelector.setParameters(main.buildUpon()
+                        .clearOverrides()
+                        .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true)
+                        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                        .setForceHighestSupportedBitrate(true));
+            }
             player.setMediaSource(source);
             player.prepare();
             NetPath.log("shorts-peek prepare video=" + videoId);
@@ -99,18 +107,18 @@ public final class ShortsPeekPlayer {
         if (mPlayer != null) {
             mPlayer.release();
             mPlayer = null;
+            mSelector = null;
         }
     }
 
     private ExoPlayer player() {
         if (mPlayer == null) {
-            DefaultTrackSelector selector = new DefaultTrackSelector(mContext);
-            selector.setParameters(selector.buildUponParameters()
+            mSelector = new DefaultTrackSelector(mContext);
+            mSelector.setParameters(mSelector.buildUponParameters()
                     .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true)
-                    .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-                    .setMaxVideoBitrate(MAX_VIDEO_BITRATE));
+                    .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true));
             mPlayer = new ExoPlayer.Builder(mContext)
-                    .setTrackSelector(selector)
+                    .setTrackSelector(mSelector)
                     .setLoadControl(new DefaultLoadControl.Builder()
                             .setBufferDurationsMs(1000, 1000, 500, 500).build())
                     .build();
@@ -130,6 +138,7 @@ public final class ShortsPeekPlayer {
                 public void onVideoSizeChanged(@NonNull VideoSize size) {
                     mVideoW = Math.round(size.width * size.pixelWidthHeightRatio);
                     mVideoH = size.height;
+                    if (size.width > 0) NetPath.log("shorts-peek size video=" + mVideoId + " " + size.width + "x" + size.height);
                     applyTransform();
                 }
 

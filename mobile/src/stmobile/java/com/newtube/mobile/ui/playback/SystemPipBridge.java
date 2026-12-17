@@ -174,7 +174,8 @@ public final class SystemPipBridge {
         }
 
         com.liskovsoft.smartyoutubetv2.common.misc.NetPath.log(
-                "pip-restore pinnedTask=" + player.getTaskId() + " foregroundTask=" + launcher.getTaskId());
+                "pip-restore pinnedTask=" + player.getTaskId() + " foregroundTask=" + launcher.getTaskId()
+                        + " inPip=" + player.isPinnedForRestore() + " audioFromPip=" + player.isAudioFromPip());
         restore(player);
         return true;
     }

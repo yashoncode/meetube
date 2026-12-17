@@ -455,6 +455,12 @@ public class Media3PlayerController implements Player.Listener {
         }));
     }
 
+    /** MEETUBE(shorts peek): the main player's track settings (quality preset, viewport), or null before it is built. */
+    @Nullable
+    public DefaultTrackSelector.Parameters trackParameters() {
+        return mTrackSelector != null ? mTrackSelector.getParameters() : null;
+    }
+
     /**
      * MEETUBE(shorts peek): a fresh DASH source for {@code formatInfo}, built on the prebuild
      * executor like {@link #prebuildNextSource}, handed to {@code onMain} on main (null when SABR

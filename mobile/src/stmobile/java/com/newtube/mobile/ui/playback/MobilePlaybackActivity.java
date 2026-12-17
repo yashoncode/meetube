@@ -1118,12 +1118,23 @@ public class MobilePlaybackActivity extends MobileActivity
 
     /** Pinned as far as the launcher restore is concerned (see {@link #mPipStateStale}). */
     boolean isPinnedForRestore() {
-        return pinnedForRestore(isInPipModeNow(), mPipStateStale);
+        boolean entering = mPipEnterPending
+                || android.os.SystemClock.uptimeMillis() - mPipEnteredAt < PIP_HANDOFF_MS;
+        return pinnedForRestore(isInPipModeNow(), mPipStateStale, entering);
     }
 
-    static boolean pinnedForRestore(boolean platformSaysPinned, boolean stateStale) {
-        return platformSaysPinned && !stateStale;
+    /**
+     * {@code entering}: the PiP Home just started is still on its way in. Android 8 gives focus to
+     * Browse (the player's old task) while it pins the player, and that focus read as the user
+     * coming back: the restore pulled the player out of PiP a second after Home (seen on #591).
+     */
+    static boolean pinnedForRestore(boolean platformSaysPinned, boolean stateStale, boolean entering) {
+        return platformSaysPinned && !stateStale && !entering;
     }
+
+    private static final long PIP_HANDOFF_MS = 1000;
+    /** When the last PiP entry was accepted or landed (uptime), for {@link #isPinnedForRestore}. */
+    private long mPipEnteredAt = -PIP_HANDOFF_MS;
 
     /** Decision half of {@link #mRoutedInWhileLeaving}; our own expand request never counts. */
     static boolean routedInWhileLeaving(boolean resumed, boolean inPip, boolean ownRestoreRequest) {
@@ -4535,6 +4546,7 @@ public class MobilePlaybackActivity extends MobileActivity
             // mIsInPip is still false and the minimize guards would wave a hand-off through into
             // what is already becoming a pinned task. Treat "accepted" as "in PiP" from here.
             mPipEnterPending = true;
+            mPipEnteredAt = android.os.SystemClock.uptimeMillis();
             mPipLayoutHold = true;
             logPip("enter-accepted");
         }
@@ -5121,6 +5133,7 @@ public class MobilePlaybackActivity extends MobileActivity
             updateSwipeBrightness(); // NEWTUBE(gestures): only fullscreen in front keeps it
         }
         if (isInPictureInPictureMode) {
+            mPipEnteredAt = android.os.SystemClock.uptimeMillis();
             mPipDismissPending = false;
             MobileSheets.setPlayerShown(false, false); // the screen under PiP keeps its bars
             // A forced orientation must not survive into the pinned task - it wedges the window
