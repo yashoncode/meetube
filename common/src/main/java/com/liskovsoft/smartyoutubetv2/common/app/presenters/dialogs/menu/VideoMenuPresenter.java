@@ -39,6 +39,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
+import com.liskovsoft.youtubeapi.channelgroups.PhoneSubs;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -1021,6 +1022,46 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                         optionItem -> toggleSubscribe()));
     }
 
+    /** MEETUBE(phone subs): signed in, the list kept on this phone beside the account's (signed out Subscribe is it). */
+    private void appendSubscribeOnPhoneButton() {
+        if (!mIsSubscribeButtonEnabled || !PhoneUi.isEnabled() || !getSignInService().isSigned()
+                || mVideo == null || mVideo.isPlaylistAsChannel() || (!mVideo.isChannel() && !mVideo.hasVideo())) {
+            return;
+        }
+
+        boolean on = !PhoneSubs.contains(mVideo.channelId);
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(on ? R.string.subscribe_on_phone : R.string.unsubscribe_on_phone),
+                        optionItem -> {
+                            Video video = mVideo; // closeDialog() may reset it
+                            closeDialog();
+                            if (video.channelId != null) {
+                                subscribeOnPhone(video, on);
+                            } else {
+                                mServiceManager.loadMetadata(video, metadata -> {
+                                    video.sync(metadata);
+                                    subscribeOnPhone(video, on);
+                                });
+                            }
+                        }));
+    }
+
+    private void subscribeOnPhone(Video video, boolean on) {
+        String id = video.channelId;
+        int failed = on ? R.string.subscribe_failed : R.string.unsubscribe_failed;
+        if (id == null) {
+            confirm(getContext().getString(failed));
+            return;
+        }
+        String author = Helpers.firstNonNull(video.getAuthor(), video.getTitle());
+        int dot = author != null ? author.indexOf(" \u2022 ") : -1; // "Name (dot) @handle"
+        String name = dot > 0 ? author.substring(0, dot) : author;
+        RxHelper.execute(RxHelper.fromRunnable(() -> PhoneSubs.set(on, id, name, null)),
+                error -> confirm(getContext().getString(failed)),
+                () -> confirm(getContext().getString(on ? R.string.subscribed_on_phone : R.string.unsubscribed_on_phone, name),
+                        getContext().getString(R.string.action_undo), () -> subscribeOnPhone(video, !on)));
+    }
+
     private void appendReturnToBackgroundVideoButton() {
         if (!mIsReturnToBackgroundVideoEnabled || !PlaybackPresenter.instance(getContext()).isRunningInBackground()) {
             return;
@@ -1408,7 +1449,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mMenuMapping.put(MainUIData.MENU_ITEM_SHOW_QUEUE, new MenuAction(this::appendShowPlaybackQueueButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_OPEN_CHANNEL, new MenuAction(this::appendOpenChannelButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_OPEN_PLAYLIST, new MenuAction(this::appendOpenPlaylistButton, false));
-        mMenuMapping.put(MainUIData.MENU_ITEM_SUBSCRIBE, new MenuAction(this::appendSubscribeButton, false));
+        mMenuMapping.put(MainUIData.MENU_ITEM_SUBSCRIBE, new MenuAction(() -> { appendSubscribeButton(); appendSubscribeOnPhoneButton(); }, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_EXCLUDE_FROM_CONTENT_BLOCK, new MenuAction(this::appendToggleExcludeFromContentBlockButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_PIN_TO_SIDEBAR, new MenuAction(this::appendTogglePinVideoToSidebarButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST, new MenuAction(this::appendSaveRemovePlaylistButton, false));

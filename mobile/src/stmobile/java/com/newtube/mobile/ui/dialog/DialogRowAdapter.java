@@ -156,6 +156,8 @@ class DialogRowAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             {R.string.subscribe_unsubscribe_from_channel, R.drawable.ic_nav_subscriptions_outline},
             {R.string.subscribe_to_channel, R.drawable.ic_nav_subscriptions_outline},
             {R.string.unsubscribe_from_channel, R.drawable.ic_nav_subscriptions_outline},
+            {R.string.subscribe_on_phone, R.drawable.ic_meetube_on_phone},
+            {R.string.unsubscribe_on_phone, R.drawable.ic_meetube_on_phone},
             {R.string.remove_from_subscriptions, R.drawable.ic_menu_remove},
             {R.string.open_comments, R.drawable.ic_watch_comment},
             {R.string.open_playlist, R.drawable.ic_player_queue},

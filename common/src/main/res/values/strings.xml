@@ -145,6 +145,11 @@
     <!-- NEWTUBE(menu): phone card-menu subscribe results (VideoMenuPresenter.toggleSubscribePhone). -->
     <string name="subscribed_to_channel_name">Subscribed to %1$s</string>
     <string name="unsubscribed_from_channel_name">Unsubscribed from %1$s</string>
+    <!-- MEETUBE(phone subs): a subscription kept on this phone only, beside the account's. -->
+    <string name="subscribe_on_phone">Subscribe on this phone</string>
+    <string name="unsubscribe_on_phone">Unsubscribe on this phone</string>
+    <string name="subscribed_on_phone">%1$s is in your subscriptions on this phone</string>
+    <string name="unsubscribed_on_phone">%1$s removed from this phone</string>
     <string name="subscribe_failed">Couldn\'t subscribe. Try again.</string>
     <string name="unsubscribe_failed">Couldn\'t unsubscribe. Try again.</string>
     <string name="action_undo">Undo</string>

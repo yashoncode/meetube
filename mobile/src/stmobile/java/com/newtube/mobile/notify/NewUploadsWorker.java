@@ -32,7 +32,9 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.smartyoutubetv2.tv.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.youtubeapi.channelgroups.PhoneSubs;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
+import com.liskovsoft.youtubeapi.service.YouTubeSignInService;
 import com.newtube.mobile.MobileMainApplication;
 
 import java.util.ArrayList;
@@ -72,6 +74,7 @@ public class NewUploadsWorker extends Worker {
     private static final String GROUP = "new_uploads";
     private static final int SUMMARY_ID = 1;
     private static final int SEEN_MAX = 400;
+    private static final long OLD_MS = TimeUnit.DAYS.toMillis(2);
 
     public NewUploadsWorker(@NonNull Context context, @NonNull WorkerParameters params) {
         super(context, params);
@@ -165,15 +168,20 @@ public class NewUploadsWorker extends Worker {
         if (!isEnabled(context)) {
             return Result.success();
         }
-        List<MediaItem> items;
+        List<MediaItem> items = new ArrayList<>();
         try {
-            MediaGroup feed = YouTubeServiceManager.instance().getContentService().getSubscriptions();
-            items = feed != null ? feed.getMediaItems() : null;
+            addAll(items, YouTubeServiceManager.instance().getContentService().getSubscriptions());
         } catch (Exception e) {
-            Log.w(TAG, "feed: " + e);
-            return Result.success(); // signed out with no subscriptions, offline: the next check tries again
+            Log.w(TAG, "feed: " + e); // signed out with no subscriptions, offline: the next check tries again
         }
-        if (items == null || items.isEmpty()) {
+        if (YouTubeSignInService.instance().isSigned()) { // MEETUBE(phone subs): signed out they were the feed above
+            try {
+                addAll(items, PhoneSubs.getFeed());
+            } catch (Exception e) {
+                Log.w(TAG, "phone feed: " + e);
+            }
+        }
+        if (items.isEmpty()) {
             return Result.success();
         }
 
@@ -185,7 +193,7 @@ public class NewUploadsWorker extends Worker {
         boolean channelsOn = isChannelsOn(context); // off: still marked seen, so on again starts quiet
         for (MediaItem item : items) { // newest first
             String id = item.getVideoId();
-            if (id == null || item.isUpcoming() || !seen.add(id)) {
+            if (id == null || item.isUpcoming() || isOld(item.getPublishedDate(), System.currentTimeMillis()) || !seen.add(id)) {
                 continue;
             }
             if (!first && channelsOn && !isMuted(muted, item)) {
@@ -282,6 +290,20 @@ public class NewUploadsWorker extends Worker {
                     .bigLargeIcon(avatar).setSummaryText(item.getTitle()));
         }
         NotificationManagerCompat.from(context).notify(TAG, id, builder.build());
+    }
+
+    private static void addAll(List<MediaItem> items, MediaGroup feed) {
+        if (feed != null && feed.getMediaItems() != null) {
+            items.addAll(feed.getMediaItems());
+        }
+    }
+
+    /**
+     * A channel just subscribed to on the phone brings its last 15 uploads with it, and those are no
+     * news. Only those feeds carry a date; the account's goes by what was seen.
+     */
+    static boolean isOld(long publishedMs, long now) {
+        return publishedMs > 0 && now - publishedMs > OLD_MS;
     }
 
     /** By channel id, or by name when the feed's tile carries no id. */

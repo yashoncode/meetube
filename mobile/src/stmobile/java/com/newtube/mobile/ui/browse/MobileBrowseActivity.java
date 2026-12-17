@@ -57,6 +57,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoDownloads;
+import com.liskovsoft.youtubeapi.channelgroups.PhoneSubs;
 import com.newtube.mobile.downloads.DownloadItem;
 import com.newtube.mobile.downloads.DownloadMenu;
 import com.newtube.mobile.downloads.DownloadRegistry;
@@ -230,6 +231,14 @@ public class MobileBrowseActivity extends MobileActivity
      */
     @Nullable private Video mSubsChannel;
     /**
+     * MEETUBE(phone subs): signed in, "On this phone" beside the strip's All: the channels kept on
+     * this phone, apart from the account's. Picked, {@link #mSubsChannel} is this stand-in (or one
+     * of those channels) and the strip lists them.
+     */
+    private final Video mPhoneFeed = new Video();
+    private boolean mPhoneSubs;
+    private static final long PHONE_FEED_ID = -2;
+    /**
      * MEETUBE(issue #79): Home's personal chips, the channels the account watches most (its watch
      * history), after YouTube's own. Empty = none yet, null = ask.
      */
@@ -256,9 +265,15 @@ public class MobileBrowseActivity extends MobileActivity
      * Fires on the main thread after FeedCache.clear(), from the You sheet and Settings alike.
      */
     private final MediaServiceManager.AccountChangeListener mAccountListener = account -> onAccountSwitched();
+    private final Runnable mPhoneSubsListener = () -> runOnUiThread(this::onPhoneSubsChanged);
 
     private void onAccountSwitched() {
         updateAccountRow();
+        mSubsChannels = null; // the other account's
+        if (mCurrentSectionId == MediaGroup.TYPE_SUBSCRIPTIONS) {
+            clearSubsChannel();
+            updateStrip();
+        }
         mHomeChips = null;
         loadHomeChips();
         if (mHomeChip == null && isHomeChip(mCurrentSectionId) && !mYouShowing) {
@@ -435,6 +450,7 @@ public class MobileBrowseActivity extends MobileActivity
         underBars(findViewById(R.id.mobile_you_top_fade), GROW, KEEP);
         com.newtube.mobile.ui.common.LaunchSplash.play(this);
         MediaServiceManager.instance().addAccountListener(mAccountListener);
+        PhoneSubs.listener = mPhoneSubsListener;
 
         registerBackHandler(this::handleBack);
         sLive = new java.lang.ref.WeakReference<>(this);
@@ -3913,14 +3929,25 @@ public class MobileBrowseActivity extends MobileActivity
                 loadSubsChannels();
             }
             List<FeedStrip.Item> avatars = new ArrayList<>();
-            if (mSubsChannels != null && !mSubsChannels.isEmpty()) {
+            List<Video> onPhone = isSignedIn() ? phoneChannels() : new ArrayList<>(); // signed out they are the page
+            if (mSubsChannels != null && !mSubsChannels.isEmpty() || !onPhone.isEmpty()) {
                 avatars.add(new FeedStrip.Item(-1, getString(R.string.mobile_feed_all), null, null));
+            }
+            if (!onPhone.isEmpty()) {
+                avatars.add(phoneFeedItem());
+            }
+            if (mPhoneSubs) {
+                for (Video channel : onPhone) {
+                    avatars.add(new FeedStrip.Item(phoneChannelId(channel), channel.getTitle(), channel.getCardImageUrl(), channel));
+                }
+            } else if (mSubsChannels != null) {
                 for (int i = 0; i < mSubsChannels.size(); i++) {
                     Video channel = mSubsChannels.get(i);
                     avatars.add(new FeedStrip.Item(i, channel.getTitle(), channel.getCardImageUrl(), channel));
                 }
             }
-            mStrip.show(FeedStrip.MODE_AVATARS, avatars, subsChannelIndex());
+            mStrip.show(FeedStrip.MODE_AVATARS, avatars, !mPhoneSubs ? subsChannelIndex()
+                    : mSubsChannel == null || mSubsChannel == mPhoneFeed ? PHONE_FEED_ID : phoneChannelId(mSubsChannel));
             updateChipRow();
         } else {
             mStrip.show(FeedStrip.MODE_NONE, null, 0);
@@ -3982,6 +4009,84 @@ public class MobileBrowseActivity extends MobileActivity
         return true;
     }
 
+    private static boolean isSignedIn() {
+        return com.liskovsoft.youtubeapi.service.YouTubeSignInService.instance().isSigned();
+    }
+
+    private FeedStrip.Item phoneFeedItem() {
+        return new FeedStrip.Item(PHONE_FEED_ID, getString(R.string.mobile_subs_on_phone), null, R.drawable.ic_meetube_on_phone);
+    }
+
+    /** Below {@link #PHONE_FEED_ID}, by channel: never an account channel's place or a chip's id. */
+    private static long phoneChannelId(Video channel) {
+        return -10L - (String.valueOf(channel.channelId).hashCode() & 0x7FFFFFFFL);
+    }
+
+    private static List<Video> phoneChannels() {
+        MediaGroup group = PhoneSubs.getChannels();
+        List<Video> channels = group != null ? VideoGroup.from(group).getVideos() : null;
+        if (channels == null) {
+            return new ArrayList<>();
+        }
+        for (Video channel : channels) {
+            channel.itemType = MediaItem.TYPE_CHANNEL;
+        }
+        return channels;
+    }
+
+    /** The phone's own subscriptions, newest videos first. */
+    private void loadPhoneFeed() {
+        mPhoneSubs = true;
+        resetFilteredFeed(mPhoneFeed);
+        updateStrip();
+        boolean shorts = mSegment != null && isSegmentSection() && mSegment.filter() == ShortsSegment.SHORTS;
+        mSubsAction = com.liskovsoft.sharedutils.rx.RxHelper.execute(
+                shorts ? com.liskovsoft.youtubeapi.service.YouTubeServiceManager.instance().getContentService()
+                        .getRssUploadsObserve(PhoneSubs.getIds())
+                        : com.liskovsoft.sharedutils.rx.RxHelper.fromCallable(PhoneSubs::getFeed),
+                group -> runOnUiThread(() -> onSubsChannelPage(mPhoneFeed, group)),
+                error -> runOnUiThread(() -> {
+                    if (mSubsChannel == mPhoneFeed) {
+                        setSkeletonVisible(false);
+                        android.util.Log.w("MobileBrowse", "Phone subscriptions: " + error);
+                    }
+                }));
+    }
+
+    /** One step wider: a channel kept on the phone goes back to the phone's feed, the rest to All. */
+    private void widenSubs() {
+        onStripPicked(mPhoneSubs && mSubsChannel != mPhoneFeed ? phoneFeedItem()
+                : new FeedStrip.Item(-1, getString(R.string.mobile_feed_all), null, null));
+    }
+
+    /** MEETUBE(phone subs): a channel was added or removed, here or on any other page. */
+    private void onPhoneSubsChanged() {
+        if (isDestroyed()) {
+            return;
+        }
+        if (!isSignedIn()) {
+            List<Video> channels = phoneChannels();
+            if (!sameChannels(channels, mSubsChannels)) {
+                mRssShortsAt = 0;
+                setSubsChannels(channels);
+            }
+            return;
+        }
+        if (mCurrentSectionId != MediaGroup.TYPE_SUBSCRIPTIONS) {
+            return; // updateStrip() reads the list when the page opens
+        }
+        if (!mPhoneSubs) {
+            updateStrip();
+        } else if (PhoneSubs.getIds().length == 0) {
+            mSubsChannel = mPhoneFeed;
+            widenSubs();
+        } else if (mSubsChannel == null || mSubsChannel == mPhoneFeed || !PhoneSubs.contains(mSubsChannel.channelId)) {
+            loadPhoneFeed();
+        } else {
+            updateStrip();
+        }
+    }
+
     private void onStripPicked(FeedStrip.Item item) {
         mPopNextCards = true;
         if (item.id >= HYPED_CHIP_ID) { // MEETUBE(hyped): a chart category, from what is already here
@@ -4018,16 +4123,18 @@ public class MobileBrowseActivity extends MobileActivity
         } else if (item.data instanceof Video) {
             // MEETUBE(issue #87): tapping the picked channel widens to All, like Back.
             if (mSubsChannel != null && item.id == mStrip.selected()) {
-                onStripPicked(new FeedStrip.Item(-1, getString(R.string.mobile_feed_all), null, null));
+                widenSubs();
                 return;
             }
             com.newtube.mobile.ui.common.NewUploads.markSeen(this, ((Video) item.data).channelId);
             mStrip.select(item.id);
             loadSubsChannel((Video) item.data);
+        } else if (item.id == PHONE_FEED_ID && mSubsChannel != mPhoneFeed) {
+            loadPhoneFeed();
         } else {
             // "All": the all-channels feed again, from its snapshot while the presenter refreshes.
             clearSubsChannel();
-            mStrip.select(item.id);
+            updateStrip(); // the account's channels again after the phone's
             paintCachedSnapshot(MediaGroup.TYPE_SUBSCRIPTIONS, true);
             if (mPresenter != null) {
                 mPresenter.onSectionFocused(MediaGroup.TYPE_SUBSCRIPTIONS);
@@ -4037,6 +4144,10 @@ public class MobileBrowseActivity extends MobileActivity
 
     // MEETUBE(issue #87): TV subscription tabs carry only a reload token; resolve their channel for the menu.
     private void onStripLongPressed(FeedStrip.Item item) {
+        if (item.id == PHONE_FEED_ID) {
+            SubsChannelsSheet.show(this, phoneChannels());
+            return;
+        }
         if (!(item.data instanceof Video) || mPresenter == null) {
             return;
         }
@@ -4048,7 +4159,9 @@ public class MobileBrowseActivity extends MobileActivity
                 channel.channelId = channelId;
                 // MEETUBE(issue #87): menu context for this channel; All's sheet keeps the other tabs' context.
                 mSubsMenuGroup = VideoGroup.from(channel);
-                mSubsMenuGroup.setType(MediaGroup.TYPE_SUBSCRIPTIONS);
+                if (!mPhoneSubs) { // the type says the account is subscribed
+                    mSubsMenuGroup.setType(MediaGroup.TYPE_SUBSCRIPTIONS);
+                }
                 channel.setGroup(mSubsMenuGroup);
                 onVideoLongClicked(channel);
             }
@@ -4111,22 +4224,25 @@ public class MobileBrowseActivity extends MobileActivity
                         .getSubscribedChannelsObserve(),
                 group -> runOnUiThread(() -> {
                     mSubsChannelsGroup = VideoGroup.from(group);
-                    List<Video> channels = mSubsChannelsGroup.getVideos();
-                    mSubsChannels = channels != null ? new ArrayList<>(channels) : new ArrayList<>();
-                    for (Video channel : mSubsChannels) { // MEETUBE(card avatars): the feed cards' avatars
-                        channel.itemType = MediaItem.TYPE_CHANNEL; // MEETUBE(issue #87): these are subscribed channels.
-                        channel.isSubscribed = true;
-                        com.newtube.mobile.ui.common.ChannelAvatars.put(this, channel.channelId,
-                                Helpers.firstNonNull(channel.getAuthor(), channel.getTitle()), channel.getCardImageUrl());
-                    }
-                    if (mCurrentSectionId == MediaGroup.TYPE_SUBSCRIPTIONS) {
-                        updateStrip();
-                        if (isAllSubs()) {
-                            loadRssShorts();
-                        }
-                    }
+                    setSubsChannels(mSubsChannelsGroup.getVideos());
                 }),
                 error -> android.util.Log.w("MobileBrowse", "Subscribed channels: " + error));
+    }
+
+    private void setSubsChannels(@Nullable List<Video> channels) {
+        mSubsChannels = channels != null ? new ArrayList<>(channels) : new ArrayList<>();
+        for (Video channel : mSubsChannels) { // MEETUBE(card avatars): the feed cards' avatars
+            channel.itemType = MediaItem.TYPE_CHANNEL; // MEETUBE(issue #87): these are subscribed channels.
+            channel.isSubscribed = true;
+            com.newtube.mobile.ui.common.ChannelAvatars.put(this, channel.channelId,
+                    Helpers.firstNonNull(channel.getAuthor(), channel.getTitle()), channel.getCardImageUrl());
+        }
+        if (mCurrentSectionId == MediaGroup.TYPE_SUBSCRIPTIONS) {
+            updateStrip();
+            if (isAllSubs()) {
+                loadRssShorts();
+            }
+        }
     }
 
     private void loadHomeChips() {
@@ -4224,6 +4340,10 @@ public class MobileBrowseActivity extends MobileActivity
 
     /** Subscriptions narrowed to one channel: its uploads replace the feed, newest first. */
     private void loadSubsChannel(Video channel) {
+        if (channel == mPhoneFeed) {
+            loadPhoneFeed();
+            return;
+        }
         resetFilteredFeed(channel);
         Video target = channel;
         if (mHomeChip == null && mSegment != null && isSegmentSection() && mSegment.filter() == ShortsSegment.SHORTS) {
@@ -4309,6 +4429,10 @@ public class MobileBrowseActivity extends MobileActivity
         }
         mSubsChannelPage = group;
         List<Video> videos = group != null ? VideoGroup.from(group).getVideos() : null;
+        if (target == mPhoneFeed && videos != null && mSegment != null && mSegment.filter() == ShortsSegment.SHORTS) {
+            videos = new ArrayList<>(videos);
+            videos.removeIf(video -> !ShortsFilter.isShort(video)); // the uploads feed has the videos too
+        }
         appendNew(videos);
         submitGrid();
         popPickedCards(); // the pill's first page, when no skeleton was up to pop it
@@ -4319,6 +4443,7 @@ public class MobileBrowseActivity extends MobileActivity
         com.liskovsoft.sharedutils.rx.RxHelper.disposeActions(mSubsAction);
         mSubsChannel = null;
         mSubsChannelPage = null;
+        mPhoneSubs = false;
         mHomeChip = null;
         mHistoryQuery = null;
         mHistoryPage = null;
@@ -5294,6 +5419,9 @@ public class MobileBrowseActivity extends MobileActivity
     @Override
     protected void onDestroy() {
         MediaServiceManager.instance().removeAccountListener(mAccountListener);
+        if (PhoneSubs.listener == mPhoneSubsListener) {
+            PhoneSubs.listener = null; // a newer page's stays
+        }
         unwatchMiniScreenOn(); // the shared player outlives this Activity
         mPreview.release();
         mNavHandler.removeCallbacks(mNavRebuild);
@@ -5407,7 +5535,7 @@ public class MobileBrowseActivity extends MobileActivity
         // MEETUBE(issue #86): Subscriptions narrowed to one channel - Back widens it to All first.
         if (!mYouShowing && mCurrentSectionId == MediaGroup.TYPE_SUBSCRIPTIONS && mSubsChannel != null
                 && mStrip != null && mStrip.mode() == FeedStrip.MODE_AVATARS) {
-            onStripPicked(new FeedStrip.Item(-1, getString(R.string.mobile_feed_all), null, null));
+            widenSubs();
             return;
         }
         // MEETUBE(issue #79): Home narrowed to a chip - Back goes to All first, like a channel filter.

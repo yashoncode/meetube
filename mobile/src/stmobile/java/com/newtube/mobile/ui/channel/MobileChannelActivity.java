@@ -30,6 +30,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadFailure;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.youtubeapi.channelgroups.PhoneSubs;
 import com.newtube.mobile.ui.browse.VideoCardAdapter;
 import com.newtube.mobile.ui.common.FilteredPageTopUp;
 import com.newtube.mobile.ui.common.Glass;
@@ -107,6 +108,9 @@ public class MobileChannelActivity extends MobileActivity
     private View mTabsSpace;
     private TextView mSubscribe;
     private android.widget.ImageView mBell;
+    private android.widget.ImageView mOnPhone;
+    /** The header's picture, kept with a channel subscribed to on this phone. */
+    @Nullable private String mHeaderAvatar;
     private ProgressBar mProgressBar;
     private TextView mTitleView;
     /** The header holds a real channel name (from the card, or from the loaded videos). */
@@ -236,11 +240,12 @@ public class MobileChannelActivity extends MobileActivity
         mHeaderChannelId = id;
         com.newtube.mobile.ui.common.NewUploads.markSeen(this, id);
         findViewById(R.id.mobile_channel_header).setVisibility(View.GONE);
-        // Its place is kept (no jump) until this channel's state is known; signed out, no pill.
+        // Its place is kept (no jump) until this channel's state is known.
         mSubscribe.animate().cancel();
         mBell.setVisibility(View.GONE);
-        mSubscribe.setVisibility(com.liskovsoft.youtubeapi.service.YouTubeSignInService.instance().isSigned()
-                ? View.INVISIBLE : View.GONE);
+        mSubscribe.setVisibility(View.INVISIBLE);
+        mHeaderAvatar = null;
+        showOnPhone();
         mSubscribeStateFor = null;
         mSubscribeTried.clear();
         // A link's channel is named (resolveHandle) after its videos may have arrived: ask with them.
@@ -281,6 +286,7 @@ public class MobileChannelActivity extends MobileActivity
                     }
                 }));
 
+        mHeaderAvatar = info.avatarUrl;
         com.bumptech.glide.RequestManager glide = com.bumptech.glide.Glide.with(this);
         com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions fade =
                 com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(250);
@@ -317,7 +323,7 @@ public class MobileChannelActivity extends MobileActivity
         } else {
             glide.clear(washView);
         }
-        if (!mTitleFromCard) {
+        if (info.title != null) { // over a name guessed from the videos, wrong for a link-opened channel
             mTitleFromCard = true;
             mTitleView.setText(info.title);
         }
@@ -378,8 +384,12 @@ public class MobileChannelActivity extends MobileActivity
      */
     private void loadSubscribeState(@Nullable List<Video> videos) {
         String id = mHeaderChannelId;
-        if (id == null || id.equals(mSubscribeStateFor) || mSubscribeTried.size() >= SUBSCRIBE_STATE_TRIES
-                || !com.liskovsoft.youtubeapi.service.YouTubeSignInService.instance().isSigned()) {
+        if (id == null || id.equals(mSubscribeStateFor) || mSubscribeTried.size() >= SUBSCRIBE_STATE_TRIES) {
+            return;
+        }
+        if (!isSigned()) { // MEETUBE(phone subs): signed out, subscriptions are the ones kept on this phone
+            mSubscribeStateFor = id;
+            showSubscribed(PhoneSubs.contains(id));
             return;
         }
         Video from = mPresenter.getChannel();
@@ -415,6 +425,48 @@ public class MobileChannelActivity extends MobileActivity
                 error -> runOnUiThread(() -> mSubscribeStateFor = null));
     }
 
+    private static boolean isSigned() {
+        return com.liskovsoft.youtubeapi.service.YouTubeSignInService.instance().isSigned();
+    }
+
+    /** MEETUBE(phone subs): signed in, whether this channel is also kept on this phone. */
+    private void showOnPhone() {
+        mOnPhone.setVisibility(isSigned() ? View.VISIBLE : View.GONE);
+        boolean on = PhoneSubs.contains(mHeaderChannelId);
+        mOnPhone.setImageResource(on ? R.drawable.ic_meetube_on_phone_done : R.drawable.ic_meetube_on_phone_add);
+        mOnPhone.setContentDescription(getString(on ? R.string.unsubscribe_on_phone : R.string.subscribe_on_phone));
+    }
+
+    private void onOnPhoneTapped() {
+        String id = mHeaderChannelId;
+        if (id == null) {
+            return;
+        }
+        boolean on = !PhoneSubs.contains(id);
+        String name = mTitleView.getText().toString();
+        String avatar = mHeaderAvatar;
+        com.newtube.mobile.ui.common.Haptics.click(mOnPhone);
+        com.liskovsoft.sharedutils.rx.RxHelper.execute(
+                com.liskovsoft.sharedutils.rx.RxHelper.fromRunnable(() -> PhoneSubs.set(on, id, name, avatar)),
+                error -> runOnUiThread(() -> com.newtube.mobile.ui.common.MobileSnackbar.show(this,
+                        on ? R.string.subscribe_failed : R.string.unsubscribe_failed)),
+                () -> runOnUiThread(() -> {
+                    if (!id.equals(mHeaderChannelId)) {
+                        return;
+                    }
+                    showOnPhone();
+                    showBell(mSubscribe.isSelected());
+                    Motion.pop(mOnPhone);
+                    com.newtube.mobile.ui.common.MobileSnackbar.show(this,
+                            getString(on ? R.string.subscribed_on_phone : R.string.unsubscribed_on_phone, name),
+                            getString(R.string.mobile_undo), () -> {
+                                if (id.equals(mHeaderChannelId) && PhoneSubs.contains(id) == on) {
+                                    onOnPhoneTapped();
+                                }
+                            });
+                }));
+    }
+
     private void showSubscribed(boolean on) {
         if (mSubscribe.getVisibility() != View.VISIBLE) {
             mSubscribe.setAlpha(0f);
@@ -431,7 +483,7 @@ public class MobileChannelActivity extends MobileActivity
     /** MEETUBE(issue #239): the new-uploads bell, beside Subscribed only. */
     private void showBell(boolean subscribed) {
         String id = mHeaderChannelId;
-        if (!subscribed || id == null) {
+        if (id == null || !subscribed && !(isSigned() && PhoneSubs.contains(id))) {
             mBell.setVisibility(View.GONE);
             return;
         }
@@ -496,9 +548,12 @@ public class MobileChannelActivity extends MobileActivity
             com.newtube.mobile.ui.common.Burst.play(mSubscribe, getResources().getColor(R.color.mobile_color_on_surface));
             Motion.pop(mSubscribe);
         }
+        String name = mTitleView.getText().toString();
+        String avatar = mHeaderAvatar;
         com.liskovsoft.sharedutils.rx.RxHelper.disposeActions(mSubscribeAction);
         mSubscribeAction = com.liskovsoft.sharedutils.rx.RxHelper.execute(
-                subscribe ? mediaItems().subscribeObserve(id) : mediaItems().unsubscribeObserve(id),
+                !isSigned() ? com.liskovsoft.sharedutils.rx.RxHelper.fromRunnable(() -> PhoneSubs.set(subscribe, id, name, avatar))
+                        : subscribe ? mediaItems().subscribeObserve(id) : mediaItems().unsubscribeObserve(id),
                 error -> runOnUiThread(() -> {
                     if (id.equals(mHeaderChannelId)) {
                         showSubscribed(!subscribe);
@@ -735,6 +790,8 @@ public class MobileChannelActivity extends MobileActivity
         mSubscribe.setOnClickListener(v -> onSubscribeTapped());
         mBell = findViewById(R.id.mobile_channel_bell);
         mBell.setOnClickListener(v -> onBellTapped());
+        mOnPhone = findViewById(R.id.mobile_channel_on_phone);
+        mOnPhone.setOnClickListener(v -> onOnPhoneTapped());
         mPeek = findViewById(R.id.mobile_channel_peek);
         mProgressBar = findViewById(R.id.mobile_channel_progress);
         mTitleView = findViewById(R.id.mobile_channel_title);

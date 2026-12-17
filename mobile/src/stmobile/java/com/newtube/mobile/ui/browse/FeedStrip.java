@@ -218,6 +218,15 @@ final class FeedStrip extends RecyclerView.Adapter<FeedStrip.Holder> {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
     }
 
+    private boolean channelPicked() {
+        for (Item item : mItems.mList) {
+            if (item.id == mSelected) {
+                return item.data instanceof com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+            }
+        }
+        return false;
+    }
+
     private final class ItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         List<Item> mList = new ArrayList<>();
 
@@ -316,29 +325,31 @@ final class FeedStrip extends RecyclerView.Adapter<FeedStrip.Holder> {
             label.setText(item.label);
             if (mMode == MODE_AVATARS) {
                 // YouTube: picking one channel fades the others; "All" keeps every avatar lit.
-                boolean dim = mSelected != mList.get(0).id && !selected;
+                boolean dim = channelPicked() && !selected;
                 holder.itemView.setAlpha(dim ? 0.45f : 1f);
                 label.setTextColor(ContextCompat.getColor(context, selected
                         ? R.color.mobile_color_on_surface : R.color.mobile_color_on_surface_secondary));
                 ImageView avatar = holder.itemView.findViewById(android.R.id.icon);
-                if (item.imageUrl != null) {
+                boolean isChannel = item.data instanceof com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+                if (isChannel) {
                     avatar.setBackground(null);
                     avatar.setImageDrawable(null);
                     Glide.with(context).load(item.imageUrl).circleCrop()
                             .placeholder(R.drawable.ic_watch_channel_placeholder)
                             .error(R.drawable.ic_watch_channel_placeholder).into(avatar);
                 } else {
-                    // "All": a plain disc with the grid glyph.
+                    // "All" and "On this phone": a plain disc with a glyph, the item's own or the grid.
                     Glide.with(context).clear(avatar);
                     GradientDrawable disc = new GradientDrawable();
                     disc.setShape(GradientDrawable.OVAL);
                     disc.setColor(ContextCompat.getColor(context, R.color.mobile_color_pill));
                     avatar.setBackground(disc);
                     avatar.setScaleType(ImageView.ScaleType.CENTER);
-                    avatar.setImageResource(R.drawable.ic_nav_subscriptions_outline);
+                    avatar.setImageResource(item.data instanceof Integer
+                            ? (Integer) item.data : R.drawable.ic_nav_subscriptions_outline);
                     avatar.setColorFilter(ContextCompat.getColor(context, R.color.mobile_color_on_surface));
                 }
-                if (item.imageUrl != null) {
+                if (isChannel) {
                     avatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
                     avatar.clearColorFilter();
                 }

@@ -449,7 +449,7 @@
     <string name="mobile_empty_signin_section">Sign in to see your %1$s</string>
     <string name="mobile_empty_signin_generic">Sign in to see this content</string>
     <!-- Per-section wording (SignInCopy) - "Sign in to see your %1$s" read "your My videos". -->
-    <string name="mobile_empty_signin_subscriptions">Sign in to see your subscriptions</string>
+    <string name="mobile_empty_signin_subscriptions">Subscribe to a channel to see its videos here, or sign in to see your account\'s subscriptions</string>
     <string name="mobile_empty_signin_channels">Sign in to see the channels you follow</string>
     <string name="mobile_empty_signin_playlists">Sign in to see your playlists</string>
     <string name="mobile_empty_signin_my_videos">Sign in to see your videos</string>
@@ -745,6 +745,7 @@
         <item quantity="other">%d new videos today</item>
     </plurals>
     <!-- MEETUBE(issue #239): the bell beside Subscribed on a channel page -->
+    <string name="mobile_subs_on_phone">On phone</string>
     <string name="mobile_channel_bell">Notifications for this channel</string>
     <string name="mobile_channel_bell_on">Notifications on for this channel</string>
     <string name="mobile_channel_bell_off">Notifications off for this channel</string>
