@@ -24,6 +24,10 @@
       stays dark in both, like YouTube's: its chrome uses the fixed mobile_player_* colours.
     -->
     <style name="Theme.NewTube" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- MEETUBE(#606): the app has its own dark side. A system's force dark (ColorOS "dark mode
+             for third-party apps", Android 16's expanded dark theme) lightened the light side's text
+             but not the glass it sits on, leaving white text on white. -->
+        <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
         <!-- MEETUBE(scrollbars): no scroll bar at the side of anything, sheets and dialogs included
              (screens also turn them off at runtime: BounceOverscroll). -->
         <item name="android:scrollViewStyle">@style/Widget.MeeTube.NoScrollbars.ScrollView</item>

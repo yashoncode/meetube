@@ -4,6 +4,7 @@ import android.content.Context;
 
 import androidx.annotation.Nullable;
 
+import com.liskovsoft.googlecommon.service.oauth.YouTubeAccount;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 
@@ -34,7 +35,23 @@ public final class OneAccount {
 
     @Nullable
     public static WebSignInState.Account webFor(Context context, @Nullable Account account) {
-        String name = account != null ? account.getName() : null;
+        WebSignInState.Account web = webNamed(context, account != null ? account.getName() : null);
+        // #600: a brand account carries its channel's name; the web sign-in is its owner's, the
+        // account that came in with the same sign-in (same refresh token, no page id).
+        if (web == null && account instanceof YouTubeAccount && ((YouTubeAccount) account).getPageIdToken() != null) {
+            String token = ((YouTubeAccount) account).getRefreshToken();
+            for (Account owner : accounts()) {
+                if (owner instanceof YouTubeAccount && ((YouTubeAccount) owner).getPageIdToken() == null
+                        && token != null && token.equals(((YouTubeAccount) owner).getRefreshToken())) {
+                    return webNamed(context, owner.getName());
+                }
+            }
+        }
+        return web;
+    }
+
+    @Nullable
+    private static WebSignInState.Account webNamed(Context context, @Nullable String name) {
         if (name == null) return null;
         for (WebSignInState.Account web : WebSignInState.accounts(context)) {
             if (web.name != null && web.name.trim().equalsIgnoreCase(name.trim())) return web;

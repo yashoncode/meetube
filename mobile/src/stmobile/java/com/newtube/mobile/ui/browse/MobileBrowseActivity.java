@@ -688,6 +688,9 @@ public class MobileBrowseActivity extends MobileActivity
             return;
         }
         if (mPresenter != null) {
+            // #603: web Home goes on to new pages, YouTube repeats its first ones to every fresh load
+            com.liskovsoft.youtubeapi.browse.v2.BrowseServiceGates.setWebHomeRefresh(
+                    mCurrentSectionId == MediaGroup.TYPE_HOME);
             mPresenter.refresh(false);
         } else {
             mContentSwipe.setRefreshing(false);
