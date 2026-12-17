@@ -38,6 +38,15 @@ public final class WatchLook {
         prefs(context).edit().putBoolean(KEY_HIDDEN + button, !shown).apply();
     }
 
+    /** The speed, quality and audio track buttons by the seek bar: round icons, or text pills ("1x"). */
+    public static boolean iconPills(Context context) {
+        return prefs(context).getBoolean("player_pills_icons", false);
+    }
+
+    public static void setIconPills(Context context, boolean icons) {
+        prefs(context).edit().putBoolean("player_pills_icons", icons).apply();
+    }
+
     // MEETUBE(issue #597): the gear menu's rows, by label, for videos and for Shorts each. "More" has no
     // switch, so the sheet is never empty.
     public static final int[] VIDEO_MENU = {R.string.mobile_player_quality, R.string.mobile_player_audio_track,

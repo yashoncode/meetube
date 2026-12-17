@@ -442,6 +442,41 @@
                         android:visibility="gone"
                         tools:text="1080p" />
 
+                    <!-- Audio track: only on videos with more than one (dubs); a tap opens its sheet. -->
+                    <TextView
+                        android:id="@+id/mobile_player_audio_track_pill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:contentDescription="@string/mobile_player_audio_track"
+                        android:gravity="center"
+                        android:paddingHorizontal="9dp"
+                        android:paddingVertical="4dp"
+                        android:shadowColor="#80000000"
+                        android:shadowRadius="3"
+                        android:textColor="@android:color/white"
+                        android:textSize="12sp"
+                        android:visibility="gone"
+                        tools:text="EN" />
+
+                    <!-- MEETUBE(voice-over): Yandex voice translation (VoiceOver); the translate icon,
+                         plus the language it speaks while on. -->
+                    <TextView
+                        android:id="@+id/mobile_player_voice_pill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:contentDescription="@string/mobile_player_voice"
+                        android:drawablePadding="3dp"
+                        android:gravity="center"
+                        android:paddingHorizontal="9dp"
+                        android:paddingVertical="4dp"
+                        android:shadowColor="#80000000"
+                        android:shadowRadius="3"
+                        android:textColor="@android:color/white"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+
                     <!-- MEETUBE(fullscreen-actions): fullscreen only - hides (chevron down) or brings
                          back (chevron up) the row of actions under the seek bar. -->
                     <ImageButton

@@ -439,7 +439,9 @@ final class ButtonsPreview extends View {
         float row = h - 91;
         timePill(canvas, 47, row);
         float x = pill(canvas, "240p", w - 130, row, R.string.mobile_player_quality, "mobile_player_quality_pill");
-        pill(canvas, "1x", x - 8, row, R.string.mobile_player_speed, "mobile_player_speed_pill");
+        x = pill(canvas, "1x", x - 8, row, R.string.mobile_player_speed, "mobile_player_speed_pill");
+        x = pill(canvas, "EN", x - 8, row, R.string.mobile_player_audio_track, "mobile_player_audio_track_pill");
+        pill(canvas, "Y", x - 8, row, R.string.mobile_player_voice, "mobile_player_voice_pill");
         disc(canvas, w - 115, row, 15, true, Glass.buttonBubble(getContext(), "mobile_player_actions_toggle"));
         chevron(canvas, w - 115, row, false, 0xFFFFFFFF);
         hit(w - 115, row, 15).glassKey = "mobile_player_actions_toggle";
@@ -766,6 +768,34 @@ final class ButtonsPreview extends View {
      */
     private float pill(Canvas canvas, String text, float x, float cy, int label, @Nullable String[] keys, boolean fromLeft) {
         boolean shown = keys == null || WatchLook.isShown(getContext(), keys[0]);
+        int iconRes = "1x".equals(text) ? R.drawable.ic_player_speed : "240p".equals(text) ? R.drawable.ic_player_quality
+                : "EN".equals(text) ? R.drawable.ic_player_audio_track : 0;
+        // the round icon look: a 26dp circle with the icon (the voice button's is its bold Y)
+        boolean letter = "Y".equals(text);
+        if ((iconRes != 0 || letter) && WatchLook.iconPills(getContext())) {
+            float l = fromLeft ? x : x - 26;
+            if (shown) {
+                mFill.setColor(0xB3000000);
+                canvas.drawCircle((l + 13) * mDp, cy * mDp, 13 * mDp, mFill);
+            } else {
+                disc(canvas, l + 13, cy, 13, false, false);
+            }
+            if (letter) {
+                mText.setTextAlign(Paint.Align.CENTER);
+                mText.setTypeface(Typeface.DEFAULT_BOLD);
+                mText.setTextSize(16 * mDp);
+                mText.setColor(shown ? 0xFFFFFFFF : 0x5AFFFFFF); // white on the dark pill, in either theme
+                canvas.drawText(text, (l + 13) * mDp, cy * mDp - (mText.ascent() + mText.descent()) / 2, mText);
+            } else {
+                icon(canvas, iconRes, l + 13, cy, 16, shown ? 255 : 90);
+            }
+            Hit hit = hit(l + 13, cy, 13);
+            if (keys != null) {
+                hit.keys = keys;
+                hit.label = getContext().getString(label);
+            }
+            return fromLeft ? l + 26 : l;
+        }
         mText.setTextAlign(Paint.Align.CENTER);
         mText.setTypeface(Typeface.DEFAULT_BOLD);
         mText.setTextSize(13 * mDp);

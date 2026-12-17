@@ -1120,6 +1120,14 @@ final class AppPages {
                 .bind(() -> com.newtube.mobile.ui.common.Glass.playerButtons(context),
                         style -> com.newtube.mobile.ui.common.Glass.setPlayerButtons(context, style))
                 .needsRestart(), 72, Tiles.BUTTONS_SEE_THROUGH, Tiles.FX_FROST));
+        // the speed, quality and audio track buttons by the seek bar: "1x" text pills or round icons
+        rows.add(SettingsRow.<Boolean>choice(context.getString(R.string.mobile_settings_player_pills_look))
+                .option(context.getString(R.string.mobile_settings_player_pills_text),
+                        context.getString(R.string.mobile_settings_player_pills_text_desc), false)
+                .option(context.getString(R.string.mobile_settings_player_pills_icons),
+                        context.getString(R.string.mobile_settings_player_pills_icons_desc), true)
+                .bind(() -> com.newtube.mobile.ui.playback.WatchLook.iconPills(context),
+                        icons -> com.newtube.mobile.ui.playback.WatchLook.setIconPills(context, icons)));
         // the order lists (#393) sit in ButtonsPreview, under the picture of their own tab
         rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_player_buttons_note)));
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_player_buttons), rows);

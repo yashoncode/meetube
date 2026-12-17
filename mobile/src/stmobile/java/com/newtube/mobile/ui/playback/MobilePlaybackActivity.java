@@ -223,6 +223,38 @@ public class MobilePlaybackActivity extends MobileActivity
     /** MEETUBE(issue #271): fullscreen's speed and quality pills, beside the chevron. */
     private TextView mSpeedPill;
     private TextView mQualityPill;
+    private TextView mAudioTrackPill;
+    private TextView mVoicePill;
+    /** MEETUBE(voice-over): Yandex's voice translation over the video (the translate button). */
+    private final VoiceOver mVoiceOver = new VoiceOver(this, new VoiceOver.Host() {
+        @Override
+        public Media3PlayerController controller() {
+            return mExoPlayerController;
+        }
+
+        @Override
+        public MediaItemFormatInfo formatInfo() {
+            return mCaptionInfo;
+        }
+
+        @Override
+        public String videoId() {
+            Video video = getVideo();
+            return video != null ? video.videoId : null;
+        }
+
+        @Override
+        public void onVoiceOverChanged() {
+            updateVoicePill();
+            if (mVoiceSheetRefresh != null) {
+                mVoiceSheetRefresh.run();
+            }
+        }
+    });
+    /** Redraws the open voice translation sheet; null when it is closed. */
+    @Nullable private Runnable mVoiceSheetRefresh;
+    /** The bottom row's buttons may show (applySeekBarLayout): the audio track one follows the tracks. */
+    private boolean mPillsAllowed;
     @Nullable private ImageButton mPlayerLike;
     @Nullable private ImageButton mPlayerDislike;
     @Nullable private ImageButton mPlayerDownload;
@@ -1131,6 +1163,11 @@ public class MobilePlaybackActivity extends MobileActivity
         mQualityPill = findViewById(R.id.mobile_player_quality_pill);
         mSpeedPill.setOnClickListener(v -> showSpeedSheet());
         mQualityPill.setOnClickListener(v -> showQualitySheet());
+        mAudioTrackPill = findViewById(R.id.mobile_player_audio_track_pill);
+        mAudioTrackPill.setOnClickListener(v -> showAudioTrackSheet());
+        mVoicePill = findViewById(R.id.mobile_player_voice_pill);
+        mVoicePill.setOnClickListener(v -> showVoiceSheet());
+        applyPillLook();
         mPlayerLike = findViewById(R.id.mobile_player_like);
         mPlayerDislike = findViewById(R.id.mobile_player_dislike);
         mPlayerDownload = findViewById(R.id.mobile_player_download);
@@ -1232,13 +1269,13 @@ public class MobilePlaybackActivity extends MobileActivity
                     !com.newtube.mobile.ui.common.Glass.buttonBubble(this, getResources().getResourceEntryName(control.getId())));
         }
         // the time keeps its see-through pill in every style, Minimal too, and so do speed and quality
-        for (View pill : new View[] {time, mSpeedPill, mQualityPill}) {
+        for (View pill : new View[] {time, mSpeedPill, mQualityPill, mAudioTrackPill, mVoicePill}) {
             com.newtube.mobile.ui.common.GlassDrawable.apply(pill, videoGlass, 0);
         }
         if (videoGlass != null) {
             mGlassControls = new View[] {mBackButton, mAudioButton, mMeeTuneButton, mCastButton, mSubtitlesButton, mMoreButton,
                     mPrevButton, mNextButton, mFullscreenButton, mActionsToggle, mPlayPauseButton, time, mActionsRow,
-                    mPlayerLock, mPlayerUnlock, mSpeedPill, mQualityPill};
+                    mPlayerLock, mPlayerUnlock, mSpeedPill, mQualityPill, mAudioTrackPill, mVoicePill};
         }
         mDebugViewGroup = findViewById(R.id.mobile_player_debug);
 
@@ -3128,6 +3165,7 @@ public class MobilePlaybackActivity extends MobileActivity
     @Override
     protected void onDestroy() {
         mCrossfade.stop();
+        mVoiceOver.release();
         mWatchtime.stop();
         Utils.removeCallbacks(mChaptersListTick);
         if (mShorts != null) {
@@ -3955,9 +3993,12 @@ public class MobilePlaybackActivity extends MobileActivity
                 && !mLockedChrome && !meeTuneSong() && !isShortsMode();
         mSpeedPill.setVisibility(pills && WatchLook.isShown(this, "mobile_player_speed_pill") ? View.VISIBLE : View.GONE);
         mQualityPill.setVisibility(pills && WatchLook.isShown(this, "mobile_player_quality_pill") ? View.VISIBLE : View.GONE);
+        mPillsAllowed = pills;
+        updateAudioTrackPill();
+        updateVoicePill();
         updateFullscreenPills();
         int pillsWidth = 0; // the skip pill keeps clear of them
-        for (View pill : new View[] {mSpeedPill, mQualityPill}) {
+        for (View pill : new View[] {mSpeedPill, mQualityPill, mAudioTrackPill, mVoicePill}) {
             if (pill.getVisibility() == View.VISIBLE) {
                 pill.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
                 pillsWidth += pill.getMeasuredWidth() + dp(6);
@@ -4072,7 +4113,8 @@ public class MobilePlaybackActivity extends MobileActivity
             float windowY = down.getY() + mRootAt[1];
             return !isOn(mFullscreenButton, windowX, windowY) && !isOn(mChapterButton, windowX, windowY)
                     && !isOn(mLiveChip, windowX, windowY) && !isOn(mActionsToggle, windowX, windowY)
-                    && !isOn(mSpeedPill, windowX, windowY) && !isOn(mQualityPill, windowX, windowY);
+                    && !isOn(mSpeedPill, windowX, windowY) && !isOn(mQualityPill, windowX, windowY)
+                    && !isOn(mAudioTrackPill, windowX, windowY) && !isOn(mVoicePill, windowX, windowY);
         }
 
         @Override
@@ -6740,6 +6782,9 @@ public class MobilePlaybackActivity extends MobileActivity
 
     /** MEETUBE(issue #271): the fullscreen pills' text, "1x" / "1.5x" and the playing rung ("Auto" before one plays). */
     private void updateFullscreenPills() {
+        if (WatchLook.iconPills(this)) {
+            return; // round icons: nothing to write
+        }
         if (mSpeedPill.getVisibility() == View.VISIBLE) {
             float speed = mExoPlayerController != null ? mExoPlayerController.getSpeed() : -1;
             setTextIfChanged(mSpeedPill, speed <= 0 || Helpers.floatEquals(speed, 1f) ? "1x" : speedLabel(speed));
@@ -6749,6 +6794,83 @@ public class MobilePlaybackActivity extends MobileActivity
             setTextIfChanged(mQualityPill, playing != null && playing.getHeight() > 0
                     ? qualityLabel(playing) : getString(R.string.mobile_quality_auto_short));
         }
+    }
+
+    /**
+     * Customize > Player buttons > Look: the speed, quality and audio track buttons as round glass
+     * icons (YouTube-app style), or as text pills ("1x", "1080p", "EN"). Read when the player opens.
+     */
+    private void applyPillLook() {
+        boolean icons = WatchLook.iconPills(this);
+        int[] iconRes = {R.drawable.ic_player_speed, R.drawable.ic_player_quality, R.drawable.ic_player_audio_track};
+        TextView[] pills = {mSpeedPill, mQualityPill, mAudioTrackPill};
+        for (int i = 0; i < pills.length; i++) {
+            TextView pill = pills[i];
+            if (icons) {
+                android.graphics.drawable.Drawable icon = androidx.core.content.ContextCompat.getDrawable(this, iconRes[i]);
+                if (icon != null) {
+                    icon = icon.mutate();
+                    icon.setTint(0xFFFFFFFF);
+                    icon.setBounds(0, 0, dp(20), dp(20));
+                }
+                pill.setText(null);
+                pill.setCompoundDrawables(icon, null, null, null);
+                pill.setPadding(dp(8), dp(8), dp(8), dp(8)); // a 36dp circle
+            } else {
+                pill.setCompoundDrawables(null, null, null, null);
+            }
+        }
+    }
+
+    /** The audio track button: only with the bottom row's buttons, and only on a video with dubs. */
+    private void updateAudioTrackPill() {
+        if (mAudioTrackPill == null) {
+            return;
+        }
+        List<AudioTrackChoices.Choice> choices = mPillsAllowed
+                && WatchLook.isShown(this, "mobile_player_audio_track_pill") ? audioTrackChoices() : null;
+        boolean show = choices != null && choices.size() > 1;
+        if (show && !WatchLook.iconPills(this)) {
+            AudioTrackChoices.Choice playing = AudioTrackChoices.selected(choices);
+            String language = VoiceOver.baseLanguage(playing != null ? playing.language : null); // "en-US (original)" -> en
+            setTextIfChanged(mAudioTrackPill, language != null ? language.toUpperCase(java.util.Locale.ROOT) : "");
+        }
+        mAudioTrackPill.setVisibility(show ? View.VISIBLE : View.GONE);
+    }
+
+    /**
+     * MEETUBE(voice-over): the translate button, with the bottom row's buttons on a recorded video. Off it
+     * is the icon alone; on, the icon and the language it speaks ("RU"), with "…" while Yandex works.
+     */
+    private void updateVoicePill() {
+        if (mVoicePill == null) {
+            return;
+        }
+        mVoiceOver.checkVideo();
+        boolean show = mPillsAllowed && WatchLook.isShown(this, "mobile_player_voice_pill") && mVoiceOver.canTranslate();
+        if (show) {
+            // A bold Y (for Yandex), then the language it speaks once on: "Y RU", "Y RU…" while it works
+            int state = mVoiceOver.state();
+            String label = !mVoiceOver.isOn() ? ""
+                    : mVoiceOver.target().toUpperCase(java.util.Locale.ROOT)
+                            + (state == VoiceOver.PLAYING || state == VoiceOver.PLAYING_PART ? "" : "\u2026");
+            boolean icons = WatchLook.iconPills(this);
+            android.text.SpannableStringBuilder text = new android.text.SpannableStringBuilder("Y");
+            text.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, 1, 0);
+            text.setSpan(new android.text.style.RelativeSizeSpan(icons ? 1.5f : 1.2f), 0, 1, 0);
+            if (!label.isEmpty()) {
+                text.append(' ').append(label);
+            }
+            mVoicePill.setCompoundDrawables(null, null, null, null);
+            mVoicePill.setText(text);
+            mVoicePill.setGravity(android.view.Gravity.CENTER);
+            // the round look: a 36dp circle like its neighbours (a 20dp icon in 8dp of padding)
+            mVoicePill.setMinWidth(icons ? dp(36) : 0);
+            mVoicePill.setMinHeight(icons ? dp(36) : 0);
+            int side = icons && label.isEmpty() ? 0 : dp(10);
+            mVoicePill.setPadding(side, icons ? 0 : dp(4), side, icons ? 0 : dp(4));
+        }
+        mVoicePill.setVisibility(show ? View.VISIBLE : View.GONE);
     }
 
     /** Trailing value for the Speed row: "Normal", "1.5x", ... */
@@ -7347,6 +7469,8 @@ public class MobilePlaybackActivity extends MobileActivity
             setInlineAspect(tracksAspect(tracks));
             mHdrTrack = isSurfaceViewTrack(tracks);
             updateHdrOutput();
+            updateAudioTrackPill(); // a dubbed video's tracks are known now
+            updateVoicePill(); // a new video: live or not
         }
 
         @Override
@@ -12311,6 +12435,121 @@ public class MobilePlaybackActivity extends MobileActivity
         }
 
         showPlayerSheet(dialog);
+    }
+
+    /**
+     * MEETUBE(voice-over): the translate button's sheet: what Yandex is doing, on/off, the two languages,
+     * and the levels of the voice and of the video's own sound (both kept for every video).
+     */
+    private void showVoiceSheet() {
+        cancelAutoHide();
+        BottomSheetDialog dialog = Haptics.watch(new BottomSheetDialog(this));
+        View content = getLayoutInflater().inflate(R.layout.sheet_mobile_quality, null);
+        dialog.setContentView(content);
+        ((TextView) content.findViewById(R.id.quality_sheet_quality_title)).setText(R.string.mobile_player_voice);
+        LinearLayout list = content.findViewById(R.id.quality_sheet_quality_list);
+        int secondary = androidx.core.content.ContextCompat.getColor(this, R.color.mobile_color_on_surface_secondary);
+
+        TextView status = new TextView(this);
+        status.setPadding(dp(20), dp(4), dp(20), dp(8));
+        status.setTextColor(secondary);
+        status.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
+        list.addView(status);
+
+        View toggle = getLayoutInflater().inflate(R.layout.item_mobile_quality_row, list, false);
+        toggle.setOnClickListener(v -> mVoiceOver.toggle());
+        list.addView(toggle);
+
+        String detected = mVoiceOver.detectedSource();
+        String source = mVoiceOver.sourcePref();
+        String sourceName = "auto".equals(source) && !"auto".equals(detected)
+                ? getString(R.string.mobile_voice_language_auto_found, VoiceOver.languageName(this, detected))
+                : VoiceOver.languageName(this, source);
+        addQualityRow(list, getString(R.string.mobile_voice_from) + ": " + sourceName, false, () -> {
+            dialog.dismiss();
+            showVoiceLanguageSheet(VoiceTranslator.SOURCE_LANGUAGES, source, detected, R.string.mobile_voice_from,
+                    mVoiceOver::setSourcePref);
+        });
+        String target = mVoiceOver.target();
+        addQualityRow(list, getString(R.string.mobile_voice_to) + ": " + VoiceOver.languageName(this, target), false, () -> {
+            dialog.dismiss();
+            showVoiceLanguageSheet(VoiceTranslator.TARGET_LANGUAGES, target, null, R.string.mobile_voice_to,
+                    mVoiceOver::setTarget);
+        });
+
+        addVoiceSlider(list, R.string.mobile_voice_volume, mVoiceOver.voiceVolume(), mVoiceOver::setVoiceVolume);
+        addVoiceSlider(list, R.string.mobile_voice_original_volume, mVoiceOver.originalVolume(), mVoiceOver::setOriginalVolume);
+
+        TextView note = new TextView(this);
+        note.setPadding(dp(20), dp(8), dp(20), dp(4));
+        note.setTextColor(secondary);
+        note.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12);
+        note.setText(R.string.mobile_voice_note);
+        list.addView(note);
+
+        Runnable refresh = () -> {
+            status.setText(mVoiceOver.status());
+            boolean on = mVoiceOver.isOn();
+            ((TextView) toggle.findViewById(R.id.quality_row_label))
+                    .setText(on ? R.string.mobile_voice_stop : R.string.mobile_voice_translate);
+            toggle.findViewById(R.id.quality_row_check).setVisibility(on ? View.VISIBLE : View.INVISIBLE);
+        };
+        refresh.run();
+        mVoiceSheetRefresh = refresh;
+        dialog.setOnDismissListener(d -> {
+            if (mVoiceSheetRefresh == refresh) {
+                mVoiceSheetRefresh = null;
+            }
+        });
+        showPlayerSheet(dialog);
+    }
+
+    private void showVoiceLanguageSheet(String[] languages, String current, @Nullable String detected, int title,
+                                        java.util.function.Consumer<String> pick) {
+        BottomSheetDialog dialog = Haptics.watch(new BottomSheetDialog(this));
+        View content = getLayoutInflater().inflate(R.layout.sheet_mobile_quality, null);
+        dialog.setContentView(content);
+        ((TextView) content.findViewById(R.id.quality_sheet_quality_title)).setText(title);
+        LinearLayout list = content.findViewById(R.id.quality_sheet_quality_list);
+        for (String language : languages) {
+            String name = "auto".equals(language) && detected != null && !"auto".equals(detected)
+                    ? getString(R.string.mobile_voice_language_auto_found, VoiceOver.languageName(this, detected))
+                    : VoiceOver.languageName(this, language);
+            addQualityRow(list, name, language.equals(current), () -> {
+                dialog.dismiss();
+                pick.accept(language);
+                showVoiceSheet();
+            });
+        }
+        showPlayerSheet(dialog);
+    }
+
+    /** A level from 0 to 100%, applied as it moves. */
+    private void addVoiceSlider(LinearLayout list, int label, float value, java.util.function.Consumer<Float> apply) {
+        TextView title = new TextView(this);
+        title.setPadding(dp(20), dp(10), dp(20), 0);
+        title.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.mobile_color_on_surface));
+        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
+        list.addView(title);
+        com.google.android.material.slider.Slider slider = new com.google.android.material.slider.Slider(this);
+        slider.setValueFrom(0);
+        slider.setValueTo(100);
+        slider.setStepSize(1);
+        slider.setValue(Math.max(0, Math.min(100, Math.round(value * 100))));
+        slider.setLabelBehavior(com.google.android.material.slider.LabelFormatter.LABEL_GONE);
+        Runnable show = () -> title.setText(getString(label) + " · " + Math.round(slider.getValue()) + "%");
+        show.run();
+        slider.addOnChangeListener((s, v, fromUser) -> {
+            show.run();
+            if (fromUser) {
+                apply.accept(v / 100f);
+            }
+        });
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.setMarginStart(dp(8));
+        params.setMarginEnd(dp(8));
+        list.addView(slider, params);
     }
 
     private void addQualityRow(LinearLayout parent, CharSequence label, boolean selected, Runnable onClick) {

@@ -155,6 +155,8 @@ public class Media3PlayerController implements Player.Listener {
      */
     private float mUserVolume = 1f;
     private float mLoudnessGain = 1f;
+    /** MEETUBE(voice-over): the original sound's level under a Yandex voice translation (1 = untouched). */
+    private float mOriginalGain = 1f;
     /** MEETUNE(crossfade): 0..1 over the user's volume while a song fades in; 1 otherwise. */
     private float mFadeGain = 1f;
     /** The crossfade drives {@link #mFadeGain} (it set it below 1): song-change fades stay out of its way. */
@@ -1690,7 +1692,18 @@ public class Media3PlayerController implements Player.Listener {
      * then this - at 200% the first half of a fade only takes the boost down.
      */
     private float playerVolume() {
-        return Math.min(mUserVolume * mFadeGain, 1f) * mLoudnessGain;
+        return Math.min(mUserVolume * mFadeGain, 1f) * mLoudnessGain * mOriginalGain;
+    }
+
+    /** MEETUBE(voice-over): turns the original sound down under the translated voice; 1 restores it. */
+    public void setOriginalGain(float gain) {
+        gain = Math.max(0f, Math.min(1f, gain));
+        if (gain != mOriginalGain) {
+            mOriginalGain = gain;
+            if (mPlayer != null) {
+                mPlayer.setVolume(playerVolume());
+            }
+        }
     }
 
     /** MEETUNE(crossfade): the player itself, for the position and speed a crossfade follows. */

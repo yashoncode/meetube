@@ -467,6 +467,9 @@ dependencies {
     // as `implementation`, so it isn't exposed transitively). Same version-pinned coordinate the
     // :common module already declares for WebProxyDialog; the root build forces okhttpVersion.
     implementation 'com.squareup.okhttp3:okhttp:' + okhttpVersion
+    // MEETUBE(voice-over): Yandex's voice translation API speaks protobuf (VoiceTranslator); the
+    // same runtime sabr-media3 already ships, on this module's own compile classpath.
+    implementation 'com.google.protobuf:protobuf-javalite:3.22.3'
 
     // MEETUBE(tv install): ADB over Wi-Fi to install MeeTube TV from the phone
     implementation 'dev.mobile:dadb:2.0.0'

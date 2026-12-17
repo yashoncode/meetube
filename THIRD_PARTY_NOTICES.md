@@ -30,6 +30,13 @@ separately from their code, and MeeTube uses it under those terms:
 - **Return YouTube Dislike** — dislike-count data via
   https://returnyoutubedislikeapi.com (https://returnyoutubedislike.com).
   Used read-only, per the project's public API.
+- **Yandex voice translation**: the player's translate button asks Yandex's
+  video translation service (api.browser.yandex.ru, the one Yandex Browser uses)
+  for a dubbed voice. It has no public API; MeeTube's client
+  (`VoiceTranslator.java`) follows the protocol as documented by **vot.js**,
+  © 2024 FOSWLY, **MIT** (https://github.com/FOSWLY/vot.js), and the **Voice Over
+  Translation** extension, © 2021 sodapng, © 2022-present ilyhalight, **MIT**
+  (https://github.com/ilyhalight/voice-over-translation).
 
 > These services are operated by their respective projects and are **not**
 > affiliated with MeeTube. MeeTube's non-commercial status is a condition of

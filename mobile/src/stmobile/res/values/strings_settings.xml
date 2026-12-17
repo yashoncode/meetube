@@ -427,6 +427,11 @@
     <string name="mobile_settings_chip_style_pills">Chips</string>
     <string name="mobile_settings_chip_style_pills_desc">A separate glass pill for each chip</string>
     <string name="mobile_settings_player_buttons_look">Player button style</string>
+    <string name="mobile_settings_player_pills_look">Speed, quality and audio buttons</string>
+    <string name="mobile_settings_player_pills_text">Text</string>
+    <string name="mobile_settings_player_pills_text_desc">Small pills that show the value, like 1x, 1080p and EN</string>
+    <string name="mobile_settings_player_pills_icons">Round icons</string>
+    <string name="mobile_settings_player_pills_icons_desc">A glass circle with an icon for each, like the YouTube app</string>
     <string name="mobile_settings_player_buttons_see_through">See-through</string>
     <string name="mobile_settings_player_buttons_see_through_desc">A tinted glass disc behind each button over a video, a short and the mini player</string>
     <string name="mobile_settings_player_buttons_frosted">Frosted</string>

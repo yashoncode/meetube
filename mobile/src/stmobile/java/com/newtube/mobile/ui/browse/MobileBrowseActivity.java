@@ -242,7 +242,9 @@ public class MobileBrowseActivity extends MobileActivity
     @Nullable private List<Video> mYtChips;
     private java.util.Map<Video, MediaGroup> mYtChipFeeds = new java.util.IdentityHashMap<>();
     @Nullable private io.reactivex.rxjava3.disposables.Disposable mYtChipsAction;
-    private static final long YT_CHIP_ID = 2_000_000;
+    // Under HYPED_CHIP_ID (onStripPicked checks that first: sharing it made these chips do nothing),
+    // over HOME_CHIP_ID: they go down the personal chips' path, where loadHomeChip opens their feed.
+    private static final long YT_CHIP_ID = 1_500_000;
     /** The personal chip whose channel feed is on Home now (the channel filter's feed). */
     @Nullable private Video mHomeChip;
     @Nullable private io.reactivex.rxjava3.disposables.Disposable mHomeChipsAction;

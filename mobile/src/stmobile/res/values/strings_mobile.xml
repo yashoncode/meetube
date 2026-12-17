@@ -18,6 +18,31 @@
     <string name="mobile_player_quality">Quality</string>
     <!-- Gear-sheet row and sheet title for choosing the audio language (dubbed videos only). -->
     <string name="mobile_player_audio_track">Audio track</string>
+    <!-- MEETUBE(voice-over): Yandex voice translation (VoiceOver) -->
+    <string name="mobile_player_voice">Voice translation</string>
+    <string name="mobile_voice_translate">Translate the voice</string>
+    <string name="mobile_voice_stop">Stop the translation</string>
+    <string name="mobile_voice_from">Video language</string>
+    <string name="mobile_voice_to">Translate to</string>
+    <string name="mobile_voice_language_auto">Detect automatically</string>
+    <string name="mobile_voice_language_auto_found">Detect automatically (%1$s)</string>
+    <string name="mobile_voice_volume">Translation volume</string>
+    <string name="mobile_voice_original_volume">Original volume</string>
+    <string name="mobile_voice_note">Voices by Yandex. MeeTube talks to the same service the Yandex Browser uses (through the open source vot.js), so it can stop working if Yandex changes it. The video\'s address and sound go to Yandex.</string>
+    <string name="mobile_voice_status_off">Off</string>
+    <string name="mobile_voice_status_asking">Asking Yandex…</string>
+    <string name="mobile_voice_status_sending">Sending the video\'s sound to Yandex, %1$d%%</string>
+    <string name="mobile_voice_status_translating">Translating. This takes a few minutes for a new video</string>
+    <string name="mobile_voice_status_translating_eta">Translating, about %1$d min left</string>
+    <string name="mobile_voice_status_playing">Playing the translation</string>
+    <string name="mobile_voice_status_part">Playing the first part, translating the rest</string>
+    <string name="mobile_voice_error_generic">The translation stopped</string>
+    <string name="mobile_voice_error_live">Live streams can\'t be translated</string>
+    <string name="mobile_voice_error_same">The video is already in %1$s. Pick another language</string>
+    <string name="mobile_voice_error_account">Yandex wants a signed in account for this video</string>
+    <string name="mobile_voice_error_refused">Yandex couldn\'t translate this video</string>
+    <string name="mobile_voice_error_slow">Yandex is taking too long. Try again later</string>
+    <string name="mobile_voice_error_network">Couldn\'t reach Yandex. Tap Translate to try again</string>
     <string name="mobile_player_subtitles">Subtitles</string>
     <string name="mobile_player_speed">Playback speed</string>
     <!-- MEETUBE(sleep-timer): gear-sheet row + sheet title, and its states. -->
