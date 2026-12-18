@@ -274,7 +274,7 @@ public final class SmartOffline {
                 boolean isShort = candidate.getValue();
                 String videoId = candidate.getKey();
                 if (!tried.add(videoId) || registry.findDone(videoId, DownloadOption.KIND_VIDEO) != null
-                        || registry.findActive(videoId) != null) {
+                        || registry.findActive(videoId) != null || registry.hasFailed(videoId)) {
                     continue; // already here or on its way: no format request for it
                 }
                 try {

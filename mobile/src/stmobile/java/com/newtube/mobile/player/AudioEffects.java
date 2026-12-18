@@ -84,15 +84,23 @@ public final class AudioEffects {
                 // MEETUBE(issue #272): +10 dB per doubling (200% = +10 dB), what the ear hears as twice as loud;
                 // the amplitude's +6 dB was hardly heard once the effect's limiter met loud music.
                 mEnhancer.setTargetGain(boostMb(mVolume * mFade));
-                mEnhancer.setEnabled(mVolume > 1f);
+                mEnhancer.setEnabled(boosts(mVolume));
             } catch (RuntimeException e) {
                 Log.w(TAG, "Can't apply volume boost: " + e);
             }
         }
     }
 
+    /** MEETUBE(issue #629): 100% plays as loud as 150% did; YouTube's audio is mastered quiet. */
+    private static final float BASE_GAIN = 1.5f;
+
     private static int boostMb(float volume) {
+        volume *= BASE_GAIN;
         return volume > 1f ? (int) Math.round(1000 * Math.log(volume) / Math.log(2)) : 0;
+    }
+
+    private static boolean boosts(float volume) {
+        return boostMb(volume) > 0;
     }
 
     /**
@@ -116,7 +124,7 @@ public final class AudioEffects {
                 Log.w(TAG, "Tail equalizer unavailable: " + e);
             }
         }
-        if (current.mVolume > 1f) {
+        if (boosts(current.mVolume)) {
             try {
                 enhancer = new LoudnessEnhancer(sessionId);
                 enhancer.setTargetGain(boostMb(current.mVolume));
@@ -360,7 +368,7 @@ public final class AudioEffects {
      */
     static int tailSessionId(Context context) {
         AudioEffects current = sCurrent;
-        if (current == null || AudioPreferences.isEqualizerEnabled(context) || current.mVolume > 1f) {
+        if (current == null || AudioPreferences.isEqualizerEnabled(context) || boosts(current.mVolume)) {
             return 0;
         }
         return current.mSessionId;

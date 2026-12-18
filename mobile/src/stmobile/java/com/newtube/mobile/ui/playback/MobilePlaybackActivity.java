@@ -1694,6 +1694,10 @@ public class MobilePlaybackActivity extends MobileActivity
                 fadePill(mLevelPill, false);
             }
         });
+        mSwipeLevels.setBoost(this::playerVolume, volume -> { // MEETUBE(issue #628)
+            if (meeTuneSong()) com.newtube.mobile.ui.meetune.MeeTune.setVolume(this, volume);
+            else PlayerData.instance(this).setPlayerVolume(volume);
+        });
 
         // Pinch on the video = YouTube's zoom-to-fill toggle in landscape/fullscreen
         // (applyWatchLayoutForOrientation), like the official app; past it, and everywhere else
@@ -12657,6 +12661,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
 
         if (match != null) {
+            Media3TrackAdapter.noteTappedCaption(match);
             applyCaptionFormat(match);
             armAutoHide();
         } else {
@@ -13011,6 +13016,7 @@ public class MobilePlaybackActivity extends MobileActivity
             });
         }
         addFineSpeed(list, current);
+        addFinePitch(list);
         if (meeTuneSong()) { // the TV list sets the videos' speed memory; a song keeps its own
             content.findViewById(R.id.speed_sheet_more).setVisibility(View.GONE);
         }
@@ -13065,6 +13071,29 @@ public class MobilePlaybackActivity extends MobileActivity
      * large type, a slider, and - / + for one hundredth at a time. Each change applies at once.
      */
     private void addFineSpeed(LinearLayout list, float current) {
+        list.addView(fineSlider(25, 400, current, "%.2fx", v -> applySpeed(v, false)), 0);
+    }
+
+    /**
+     * MEETUBE(issue #627): pitch from 0.5 to 2, under the speed slider. Kept for every video like the
+     * TV's Pitch effect (VideoStateController.restorePitch); with Natural voice off it follows the speed.
+     */
+    private void addFinePitch(LinearLayout list) {
+        float current = mExoPlayerController != null ? mExoPlayerController.getPitch() : -1;
+        if (current <= 0) {
+            current = PlayerData.instance(this).getPitch();
+        }
+        String format = getString(R.string.mobile_player_pitch) + " %.2f";
+        list.addView(fineSlider(50, 200, current, format, v -> {
+            PlayerData.instance(this).setPitch(v);
+            if (mExoPlayerController != null) {
+                setPitch(v);
+            }
+        }), 1);
+    }
+
+    /** A value in hundredths from {@code from} to {@code to}: large type, a slider, and - / +. */
+    private View fineSlider(int from, int to, float current, String format, java.util.function.Consumer<Float> apply) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(16), dp(4), dp(16), dp(8));
@@ -13077,12 +13106,12 @@ public class MobilePlaybackActivity extends MobileActivity
         LinearLayout row = new LinearLayout(this);
         row.setGravity(android.view.Gravity.CENTER_VERTICAL);
         com.google.android.material.slider.Slider slider = new com.google.android.material.slider.Slider(this);
-        slider.setValueFrom(25);
-        slider.setValueTo(400);
+        slider.setValueFrom(from);
+        slider.setValueTo(to);
         slider.setStepSize(1);
-        slider.setValue(Math.max(25, Math.min(400, Math.round(current * 100))));
+        slider.setValue(Math.max(from, Math.min(to, Math.round(current * 100))));
         slider.setLabelBehavior(com.google.android.material.slider.LabelFormatter.LABEL_GONE);
-        Runnable show = () -> value.setText(String.format(java.util.Locale.ROOT, "%.2fx", slider.getValue() / 100f));
+        Runnable show = () -> value.setText(String.format(java.util.Locale.ROOT, format, slider.getValue() / 100f));
         show.run();
         slider.addOnChangeListener((s, v, fromUser) -> show.run());
         slider.addOnSliderTouchListener(new com.google.android.material.slider.Slider.OnSliderTouchListener() {
@@ -13092,17 +13121,17 @@ public class MobilePlaybackActivity extends MobileActivity
 
             @Override
             public void onStopTrackingTouch(@NonNull com.google.android.material.slider.Slider s) {
-                applySpeed(s.getValue() / 100f, false);
+                apply.accept(s.getValue() / 100f);
             }
         });
-        row.addView(fineStep(slider, -1), new LinearLayout.LayoutParams(dp(48), dp(48)));
+        row.addView(fineStep(slider, -1, apply), new LinearLayout.LayoutParams(dp(48), dp(48)));
         row.addView(slider, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        row.addView(fineStep(slider, 1), new LinearLayout.LayoutParams(dp(48), dp(48)));
+        row.addView(fineStep(slider, 1, apply), new LinearLayout.LayoutParams(dp(48), dp(48)));
         box.addView(row);
-        list.addView(box, 0);
+        return box;
     }
 
-    private TextView fineStep(com.google.android.material.slider.Slider slider, int step) {
+    private TextView fineStep(com.google.android.material.slider.Slider slider, int step, java.util.function.Consumer<Float> apply) {
         TextView button = new TextView(this);
         button.setText(step < 0 ? "\u2212" : "+");
         button.setGravity(android.view.Gravity.CENTER);
@@ -13111,13 +13140,13 @@ public class MobilePlaybackActivity extends MobileActivity
         android.util.TypedValue ripple = new android.util.TypedValue();
         getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true);
         button.setBackgroundResource(ripple.resourceId);
-        button.setContentDescription(step < 0 ? "-0.01x" : "+0.01x");
+        button.setContentDescription(step < 0 ? "-0.01" : "+0.01");
         button.setOnClickListener(v -> {
-            float next = Math.max(25, Math.min(400, slider.getValue() + step));
+            float next = Math.max(slider.getValueFrom(), Math.min(slider.getValueTo(), slider.getValue() + step));
             if (next == slider.getValue()) return;
             Haptics.click(v);
             slider.setValue(next);
-            applySpeed(next / 100f, false);
+            apply.accept(next / 100f);
         });
         return button;
     }

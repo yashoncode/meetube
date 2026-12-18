@@ -106,6 +106,13 @@ public class Media3TrackAdapter {
         sManualCaption = item;
     }
 
+    /** MEETUBE(issue #625): the CC button's track: the setting's language first, else this one, never off. */
+    private static volatile FormatItem sTappedCaption;
+
+    public static void noteTappedCaption(FormatItem item) {
+        sTappedCaption = item;
+    }
+
     public static void setCaptionLanguage(android.content.Context context, String code) {
         context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit()
                 .putString(KEY_CAPTION_LANGUAGE, code).apply();
@@ -145,6 +152,7 @@ public class Media3TrackAdapter {
     void onSourceChanged() {
         holdVideoQuality(0); // a drag's cap never carries into the next video
         sManualCaption = null;
+        sTappedCaption = null;
         mTracks = Tracks.EMPTY;
         mTrackSelector.setParameters(mTrackSelector.buildUponParameters()
                 .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
@@ -470,6 +478,9 @@ public class Media3TrackAdapter {
             String wanted = item == sManualCaption ? "" : sCaptionLanguage;
             TrackLocation location = wanted.isEmpty()
                     ? findTrack(TrackSelectorManager.RENDERER_INDEX_SUBTITLE, item) : captionTrackIn(wanted);
+            if (location == null && item == sTappedCaption) {
+                location = findTrack(TrackSelectorManager.RENDERER_INDEX_SUBTITLE, item);
+            }
             if (location != null) {
                 builder.setOverrideForType(
                         new TrackSelectionOverride(location.group.getMediaTrackGroup(), location.trackIndex));

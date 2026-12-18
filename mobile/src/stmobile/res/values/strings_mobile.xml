@@ -407,6 +407,7 @@
 
     <!-- Speed sheet (sheet_mobile_speed / showSpeedSheet) -->
     <string name="mobile_speed_normal">Normal</string>
+    <string name="mobile_player_pitch">Pitch</string>
     <string name="mobile_speed_more">More speeds</string>
     <string name="mobile_speed_toast">Playback speed: %1$s</string>
     <string name="mobile_frost_off_toast">Frosted buttons can\'t blur this video, so they\'re see-through for it</string>

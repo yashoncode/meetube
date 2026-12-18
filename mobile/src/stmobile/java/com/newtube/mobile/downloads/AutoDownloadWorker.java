@@ -92,7 +92,7 @@ public final class AutoDownloadWorker extends Worker {
         for (MediaItem item : wanted) {
             String videoId = item.getVideoId();
             if (videoId == null || item.isLive() || item.isUpcoming() || !seen.add(videoId)
-                    || registry.findDone(videoId, kind) != null || registry.findActive(videoId) != null) {
+                    || registry.findDone(videoId, kind) != null || registry.findActive(videoId) != null || registry.hasFailed(videoId)) {
                 continue;
             }
             try {

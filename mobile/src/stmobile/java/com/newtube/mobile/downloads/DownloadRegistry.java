@@ -213,6 +213,16 @@ public final class DownloadRegistry {
         return null;
     }
 
+    /** Issue #623: a failed copy waits for Retry; an auto download adding it again failed it again. */
+    public synchronized boolean hasFailed(String videoId) {
+        for (DownloadItem item : mItems) {
+            if (item.isFailed() && item.videoId.equals(videoId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public synchronized boolean hasActive() {
         for (DownloadItem item : mItems) {
             if (item.isActive()) {

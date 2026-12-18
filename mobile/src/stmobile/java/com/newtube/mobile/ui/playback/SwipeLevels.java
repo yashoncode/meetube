@@ -96,6 +96,16 @@ final class SwipeLevels {
     private boolean mBrightnessActive;
     /** This swipe went past the bottom: the phone's own brightness (issue #64). */
     private boolean mAuto;
+    /**
+     * MEETUBE(issue #628): past the phone's max the swipe goes on into the player's volume boost,
+     * 100% to 200% over this share of the range, and back down through it before the phone's steps.
+     */
+    private static final float BOOST_SHARE = 0.5f;
+    @Nullable private java.util.function.Supplier<Float> mBoostGet;
+    @Nullable private java.util.function.Consumer<Float> mBoostSave;
+    /** This swipe moved the boost: saved when the finger lifts. */
+    private boolean mBoosting;
+    private float mBoost = 1f;
 
     SwipeLevels(Context context, Window window, View hapticView, Pill pill) {
         mWindow = window;
@@ -103,6 +113,12 @@ final class SwipeLevels {
         mPill = pill;
         mAudio = (AudioManager) context.getApplicationContext().getSystemService(Context.AUDIO_SERVICE);
         mHidePill = mPill::hideLevel;
+    }
+
+    /** The player volume (1 = 100%) the swipe boosts past the phone's max, and where it is saved. */
+    void setBoost(java.util.function.Supplier<Float> get, java.util.function.Consumer<Float> save) {
+        mBoostGet = get;
+        mBoostSave = save;
     }
 
     /** Finger travel (px) for the full range on a video {@code videoHeightPx} tall. */
@@ -131,6 +147,11 @@ final class SwipeLevels {
             mCeiling = -1;
             sVolumeThread.execute(() -> mSafeVolumeAsked = false);
             mStartLevel = (mVolumeStep - mMinVolume) / (float) Math.max(1, mMaxVolume - mMinVolume);
+            mBoost = mBoostGet != null ? mBoostGet.get() : 1f;
+            mBoosting = mBoost > 1f && mVolumeStep == mMaxVolume;
+            if (mBoosting) {
+                mStartLevel = 1f + Math.min(1f, mBoost - 1f) * BOOST_SHARE;
+            }
         } else {
             mStartLevel = currentBrightness();
         }
@@ -148,6 +169,9 @@ final class SwipeLevels {
         float level = clamp(raw);
         if (mKind == VOLUME) {
             setVolumeLevel(level);
+            if (mBoostGet != null) {
+                setBoostLevel(Math.max(0f, Math.min(1f + BOOST_SHARE, raw)));
+            }
         } else if (raw < -AUTO_OVERSHOOT) {
             setBrightnessAuto();
         } else {
@@ -164,6 +188,9 @@ final class SwipeLevels {
         if (BuildConfig.DEBUG) {
             NetPath.log("gesture level " + (mKind == VOLUME ? "volume step=" + mVolumeStep
                     : mAuto ? "brightness=auto" : "brightness=" + Math.round(mLevel * 100) + "%"));
+        }
+        if (mKind == VOLUME && mBoosting && mBoostSave != null) {
+            mBoostSave.accept(mBoost);
         }
         if (mKind == BRIGHTNESS && PlayerGesturePrefs.isRememberBrightnessOn(mWindow.getContext())) {
             PlayerGesturePrefs.saveBrightness(mWindow.getContext(), mAuto ? -1f : mLevel); // once a swipe, not every move
@@ -211,6 +238,23 @@ final class SwipeLevels {
             sVolumeThread.execute(() -> applyVolume(from));
         }
         mLevel = (mVolumeStep - min) / (float) Math.max(1, max - min);
+    }
+
+    /** Above 1 (the phone at its max): the boost in the slider's 5% steps; below, the boost off. */
+    private void setBoostLevel(float level) {
+        float boost = 1f;
+        if (level > 1f && mVolumeStep == mMaxVolume) {
+            boost = Math.round((1f + (level - 1f) / BOOST_SHARE) * 20) / 20f;
+            mLevel = level;
+        } else if (!mBoosting) {
+            return; // the boost was never touched: one set in the volume sheet stays
+        }
+        if (boost != mBoost) {
+            mBoost = boost;
+            mBoosting = true;
+            if (boost > 1f) Haptics.tick(mHapticView);
+            com.newtube.mobile.player.AudioEffects.applyPlayerVolume(boost);
+        }
     }
 
     /** On the volume thread: sets the latest asked step; where the system holds it back, says so. */
@@ -335,8 +379,8 @@ final class SwipeLevels {
 
     private void showPill() {
         // MEETUBE(issue #420): the level in numbers too; Auto has its own icon and no number.
-        mPill.showLevel(mAuto ? R.drawable.ic_player_brightness_auto : iconFor(mKind, mLevel), mLevel,
-                mAuto ? null : java.text.NumberFormat.getPercentInstance().format(mLevel));
+        mPill.showLevel(mAuto ? R.drawable.ic_player_brightness_auto : iconFor(mKind, mLevel), Math.min(1f, mLevel),
+                mAuto ? null : java.text.NumberFormat.getPercentInstance().format(mLevel > 1f ? mBoost : mLevel));
     }
 
     @VisibleForTesting
