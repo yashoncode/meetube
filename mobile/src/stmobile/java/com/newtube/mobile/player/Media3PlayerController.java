@@ -554,6 +554,11 @@ public class Media3PlayerController implements Player.Listener {
 
     public void openUrlList(List<String> urlList) {
         mReadinessAnswer = null;
+        if (urlList != null && urlList.size() == 1 && com.newtube.mobile.downloads.PartialPlay.is(urlList.get(0))) {
+            // MEETUBE(issue #619): what an unfinished download already has
+            openMediaSource(com.newtube.mobile.downloads.PartialPlay.source(mContext, urlList.get(0)), "progressive");
+            return;
+        }
         // MEETUBE(subtitles): a downloaded video's saved track rides along, shown from the start.
         java.io.File subtitle = urlList != null && urlList.size() == 1 && !urlList.get(0).startsWith("http")
                 ? com.newtube.mobile.downloads.DownloadSubtitles.find(mContext, getVideoId()) : null;

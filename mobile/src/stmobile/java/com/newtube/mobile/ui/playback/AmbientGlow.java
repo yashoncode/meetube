@@ -328,8 +328,12 @@ public final class AmbientGlow implements Runnable {
         mCoverId = id;
         mStaticFrame = null;
         mCoverLoading = true;
+        // MEETUBE(issue #601): a downloaded video's saved cover, so the glow works offline too
+        com.newtube.mobile.downloads.DownloadItem download = com.newtube.mobile.downloads.DownloadRegistry
+                .instance(mHost.getContext()).findDone(id, com.newtube.mobile.downloads.DownloadOption.KIND_VIDEO);
+        java.io.File saved = download != null && download.thumbPath != null ? new java.io.File(download.thumbPath) : null;
         com.bumptech.glide.Glide.with(mHost.getContext().getApplicationContext()).asBitmap()
-                .load("https://i.ytimg.com/vi/" + id + "/mqdefault.jpg")
+                .load(saved != null && saved.exists() ? saved : "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg")
                 .override(FRAME_W, FRAME_H)
                 .into(new com.bumptech.glide.request.target.CustomTarget<Bitmap>() {
                     @Override

@@ -48,6 +48,20 @@ public final class DownloadMenu {
                         }));
             }
         }
+        if (PartialPlay.canPlay(context, item)) { // MEETUBE(issue #619)
+            dialog.appendSingleButton(UiOptionItem.from(context.getString(R.string.mobile_download_play_part),
+                    optionItem -> {
+                        dialog.closeDialog();
+                        com.liskovsoft.smartyoutubetv2.common.app.models.data.Video video =
+                                new com.liskovsoft.smartyoutubetv2.common.app.models.data.Video();
+                        video.videoId = item.videoId;
+                        video.title = item.title;
+                        video.author = item.author;
+                        video.cardImageUrl = DownloadsBridge.instance(context).videoFor(item).cardImageUrl;
+                        video.localUri = PartialPlay.uri(item);
+                        com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter.instance(context).openVideo(video);
+                    }));
+        }
         if (item.isFailed() || item.isPaused()) {
             dialog.appendSingleButton(UiOptionItem.from(context.getString(item.isPaused()
                             ? R.string.mobile_download_resume : R.string.mobile_download_retry),
@@ -74,13 +88,6 @@ public final class DownloadMenu {
                     optionItem -> {
                         dialog.closeDialog();
                         delete(context, item);
-                    }));
-        }
-        if (deletable(context).size() > 1) { // MEETUBE: free the space in one go, not one by one
-            dialog.appendSingleButton(UiOptionItem.from(context.getString(R.string.mobile_download_delete_all),
-                    optionItem -> {
-                        dialog.closeDialog();
-                        confirmDeleteAll(context);
                     }));
         }
 

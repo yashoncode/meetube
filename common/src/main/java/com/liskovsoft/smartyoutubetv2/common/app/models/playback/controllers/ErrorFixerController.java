@@ -86,6 +86,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     // onNewVideo clears the temp formats first), and the next video starts on the user's choice
     // again (upstream eb3713bd, #6326).
     private String mVideoDecoderFallbackVideoId;
+    /**
+     * MEETUBE(issue #602): a hardware decoder that fails even on FHD AVC (c2.mtk.avc and c2.mtk.vp9 on a
+     * Galaxy A15 died on their first frame, every video). The phone's player then asks for software
+     * decoders first, until the app restarts.
+     */
+    public static volatile boolean sSoftwareVideoDecoder;
     private String mAudioDecoderFallbackVideoId;
     // NEWTUBE(same-position cap): errors recurring at (nearly) the SAME media position count in
     // their own window that onPlay does NOT reset. After a reload most of the replayed span plays
@@ -504,9 +510,15 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             disableSubtitles();
             restartEngine = false;
         } else if (type == PlayerEventListener.ERROR_TYPE_RENDERER && rendererIndex == PlayerEventListener.RENDERER_INDEX_VIDEO) {
+            String failedId = getVideo() != null ? getVideo().videoId : null;
+            boolean avcFailedToo = failedId != null && failedId.equals(mVideoDecoderFallbackVideoId);
             getPlayerData().setTempVideoFormat(FormatItem.VIDEO_FHD_AVC_30);
-            mVideoDecoderFallbackVideoId = getVideo() != null ? getVideo().videoId : null;
+            mVideoDecoderFallbackVideoId = failedId;
             NetPath.log(NetPath.context() + " recovery-decoder-fallback renderer=video to=fhd-avc");
+            if (avcFailedToo && !sSoftwareVideoDecoder) {
+                sSoftwareVideoDecoder = true;
+                NetPath.log(NetPath.context() + " recovery-decoder-fallback renderer=video to=software");
+            }
             if (getPlayerTweaksData().isSWDecoderForced()) {
                 getPlayerTweaksData().setSWDecoderForced(false);
             } else {

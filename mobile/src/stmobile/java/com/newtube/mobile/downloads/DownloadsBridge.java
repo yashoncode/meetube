@@ -140,7 +140,7 @@ public final class DownloadsBridge implements VideoDownloads.Handler {
 
     @Override
     public boolean dropIfGone(String localUri) {
-        if (!new DownloadStorage(mContext).gone(localUri)) {
+        if (PartialPlay.is(localUri) || !new DownloadStorage(mContext).gone(localUri)) {
             return false;
         }
         for (DownloadItem item : DownloadRegistry.instance(mContext).itemsNewestFirst()) {

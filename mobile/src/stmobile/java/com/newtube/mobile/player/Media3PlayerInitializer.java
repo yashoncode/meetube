@@ -377,6 +377,12 @@ public class Media3PlayerInitializer {
                 java.util.List<androidx.media3.exoplayer.mediacodec.MediaCodecInfo> infos =
                         androidx.media3.exoplayer.mediacodec.MediaCodecSelector.DEFAULT
                                 .getDecoderInfos(mimeType, secure, tunneling);
+                if (com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.ErrorFixerController
+                        .sSoftwareVideoDecoder && androidx.media3.common.MimeTypes.isVideo(mimeType)) {
+                    // MEETUBE(issue #602): hardware failed even on FHD AVC: software first, hardware kept as the fallback.
+                    infos = new java.util.ArrayList<>(infos);
+                    java.util.Collections.sort(infos, (a, b) -> Boolean.compare(b.softwareOnly, a.softwareOnly));
+                }
                 if (!androidx.media3.common.MimeTypes.VIDEO_VP9.equals(mimeType)) {
                     return infos;
                 }
