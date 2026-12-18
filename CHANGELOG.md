@@ -10,6 +10,7 @@ Every MeeTube release, newest first.<br>
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**3.8.2** Boop](#382-boop) | 2026-12-19 | Loud and clear |
 | [**3.8.0** Mirror](#380-mirror) | 2026-12-16 | Your way |
 | [**3.7.8** HotCake](#378-hotcake) | 2026-12-10 | Smooth |
 | [**3.7.5** Saffron](#375-saffron) | 2026-12-09 | Offline |
@@ -59,6 +60,73 @@ Every MeeTube release, newest first.<br>
 | [**2.0.0**](#200) | 2026-10-07 | Liquid Glass |
 | [**1.5.0**](#150) | 2026-10-07 | Shorts |
 | [**1.0.0**](#100) | 2026-10-07 | Floating Glass |
+
+
+## 3.8.2 Boop
+
+> **Loud and clear**<br>
+> 📅 2026-12-19 · closes #541, #545, #556, #558, #561, #568, #591, #600, #601, #602, #603, #604, #606, #609, #610, #612, #614, #615, #616, #618, #619, #621, #622, #623, #625, #627, #628, #629 and #632
+
+### ✨ Highlights
+
+- **Louder by default:** 100% now plays as loud as 150% did. Already at your phone's max volume? Keep swiping up to boost it (#629, #628).
+- **Voice translation:** the new Y button in the player turns a video's voice into Russian, English or Kazakh and plays it in sync, with its own volume. The voices are by Yandex, so the video's address and sound go to them. It's off until you turn it on in Player buttons.
+- **Subscribe without an account:** channel pages have a Subscribe button when you're signed out. Signed in, you can keep some subscriptions only on this phone, under On phone in Subscriptions.
+- **Swipe back with a preview:** swiping back shows the page you're going back to, in settings, channels, search, notifications and MeeTune.
+- **Smoother Shorts:** swipes follow your finger from the first move and finish at its speed, and fast swiping keeps up (#612, #556).
+- **Play unfinished downloads:** watch the part that's already downloaded. Downloads also keep their progress after the app is closed (#619, #622).
+- **Cover art on audio downloads:** songs and audio carry their cover, title and artist, so other music apps show them (#556).
+- **Better on tablets:** 3 columns on a tablet held sideways, and the mini player sits centred over the bottom bar (#616).
+
+### New
+
+- The notification bell shows how many new videos came in (#541).
+- A pitch slider in the speed sheet (#627).
+- An audio track button for videos with dubs, and the speed, quality and audio buttons can be round icons.
+- The Home feed can be turned off in Settings > Feeds, the chips on top stay (#545).
+- Previews can wait up to 5 seconds before they play.
+- Nine more fonts, each shown in its own style when you pick one.
+- The mini player and preview cards can have their own progress colour.
+- Lens transparency for the navigation bar.
+
+### Changed
+
+- Up next cards load the same sharp thumbnail as Home.
+- Shorts previews are as sharp as the Short itself, and dragging the seek bar always shows the real picture.
+- With the Shorts buttons on the left, Subscribe sits next to them and the channel moves to the right edge (#604).
+- Subscriptions is the first chip on Home when it isn't a tab (#618).
+- Delete all is gone from the download card's menu (#601).
+- The Russian translation is finished (#615).
+
+### Fixed
+
+- Videos that said "Unsupported video format" fall back to software decoding (#602).
+- Home brings new videos on refresh, keeps loading as you scroll, and its chips open their feeds again (#603).
+- Brand accounts can be picked again (#600).
+- The CC button turns captions back on when a caption language is set (#625).
+- Auto download no longer adds a failed download again and again (#623).
+- With the nav bar hidden, the mini player settles at the bottom on the left and just above the search bubble on the right (#632).
+- Videos open on top again on Android 8 and older after minimizing one (#591).
+- Tapping the mini player on Android 7 and 8, or pressing Home with it open, no longer flashes another page first (#618).
+- Smart Offline no longer runs out of memory with a big library (#609).
+- Light mode stays readable when the phone forces dark mode on apps (#606).
+- Custom emoji, your own font file and the lyrics fonts work on Motorola phones that come with their own font (#614).
+- Frosted buttons no longer turn clear for good after one stutter. On HDR videos they can't blur, and a small message says so (#568).
+- Remove from history works when signed out (#621).
+- Voice search works on phones without Google, as long as a voice typing app is installed (#558).
+- HDR turns on when the TV comes on after the app started (#618).
+- Seeking with a TV remote starts from where the video is now (#561).
+- MeeTune's player fits a short screen held sideways (#610).
+- Dragging the progress on a preview card no longer opens the video.
+- The cover glow works for downloads offline.
+
+### 🧪 Beta builds
+
+Want the new stuff before it ships? I post beta builds between releases on Telegram, join [t.me/meetubebeta](https://t.me/meetubebeta) to try them first and tell me what breaks.
+
+### Thanks
+
+Thank you to everyone using MeeTube, and to my Community members for every bug report and idea. This release thanks github reporters @kylinzang, @W4RRIORx07, @keyvearay, @mazid5126, @Venko1970, @MoRDekai1364, @FNFGAMESTER, @mixeyosip-cmyk, @SachinDezinr, @HuyNeCon, @Walidba00, @mkhossainx, @yaznhkh12-cloud, @harshXigll, @aq0u0ba, @hkeieidjusu-lang, @whitesic3-maker, @META457, @finniga21, @m0in01, @Kumarkd2x and @y4hya3 for reporting. I'd love your help to keep MeeTube going: send a fix or a translation, share it with a friend, or [buy me a coffee](https://buymeacoffee.com/yashwynth). Come say hi at [t.me/meetubecom](https://t.me/meetubecom).
 
 
 ## 3.8.0 Mirror
