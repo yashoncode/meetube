@@ -8279,7 +8279,16 @@ public class MobilePlaybackActivity extends MobileActivity
                             .override(mStillW, mStillH)
                             .centerCrop()
                             .placeholder(seed)
-                            .error(seed))
+                            // MEETUBE(up next): what a full-width card drew instead
+                            .error(Glide.with(getApplicationContext())
+                                    .load(com.newtube.mobile.ui.browse.VideoCardAdapter.VideoViewHolder.sharp(this, thumb))
+                                    .onlyRetrieveFromCache(true)
+                                    .diskCacheStrategy(DiskCacheStrategy.ALL)
+                                    .format(DecodeFormat.PREFER_RGB_565)
+                                    .override(mStillW, mStillH)
+                                    .centerCrop()
+                                    .placeholder(seed)
+                                    .error(seed)))
                     .into(mVideoStill);
         }
     }

@@ -1091,7 +1091,7 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
          * looked blurry next to the YouTube app's. A wide card asks for hq720 whole (1280x720, the app's
          * own); a video without one 404s and the bind's error fallback loads the feed's URL instead.
          */
-        static String sharp(Context context, String url) {
+        public static String sharp(Context context, String url) {
             if (url == null || thumbWidth(context) <= 640) return url;
             java.util.regex.Matcher m = FEED_THUMB.matcher(url);
             return m.matches() ? m.group(1) + "/hq720.jpg" : url;

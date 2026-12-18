@@ -338,7 +338,10 @@ public class RelatedVideoAdapter extends ListAdapter<Video, RelatedVideoAdapter.
             // NEWTUBE(net): downsampling happens on the DEVICE, so a 640px sddefault still crosses the
             // wire in full before Glide throws most of it away. Ask the CDN for the row's actual size
             // instead: 12 of these bind at once and the difference is ~1.3 MB vs ~300 KB per open.
-            thumbnailUrl = ClickbaitRemover.fitThumbnail(thumbnailUrl, relatedThumbWidthPx(context));
+            // MEETUBE(up next): a full-width card takes the sharp one Home does; 320-480 px looked blurry on it.
+            thumbnailUrl = getItemViewType() == 1
+                    ? com.newtube.mobile.ui.browse.VideoCardAdapter.VideoViewHolder.sharp(context, thumbnailUrl)
+                    : ClickbaitRemover.fitThumbnail(thumbnailUrl, relatedThumbWidthPx(context));
 
             // SCROLL-JANK FIX: opaque JPEG thumbs -> RGB_565 halves decode + GPU upload. The thumb view
             // is fixed-dp-sized, so Glide already downsamples to it (no override needed). Only build the
