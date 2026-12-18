@@ -2747,6 +2747,14 @@ public class MobileBrowseActivity extends MobileActivity
         mSearchButton.setVisibility(search ? View.VISIBLE : View.GONE);
         mCastButton.setVisibility(cast ? View.VISIBLE : View.GONE);
         mBellButton.setVisibility(bell ? View.VISIBLE : View.GONE);
+        // MEETUBE(issue #541): how many new videos since the bell was last opened
+        int unseen = bell ? com.newtube.mobile.notify.NotifyHistory.unseen(this) : 0;
+        TextView badge = findViewById(R.id.mobile_bell_badge);
+        badge.setVisibility(unseen > 0 ? View.VISIBLE : View.GONE);
+        badge.setText(unseen > 9 ? "9+" : String.valueOf(unseen));
+        String label = getString(R.string.mobile_settings_home_bell);
+        mBellButton.setContentDescription(unseen == 0 ? label : label + ", "
+                + getResources().getQuantityString(R.plurals.mobile_new_uploads_summary, unseen, unseen));
         findViewById(R.id.mobile_delete_all_button).setVisibility(deleteAll ? View.VISIBLE : View.GONE);
         ((View) mCastButton.getParent().getParent()).setVisibility(search || cast || bell || deleteAll ? View.VISIBLE : View.GONE);
     }

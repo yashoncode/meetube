@@ -52,6 +52,20 @@ public final class NotifyHistory {
         return entries;
     }
 
+    /** MEETUBE(issue #541): new videos since the notifications were last looked at, for the bell's badge. */
+    public static int unseen(Context context) {
+        long seen = prefs(context).getLong("seen_at", 0);
+        int count = 0;
+        for (Entry entry : all(context)) {
+            if (entry.at > seen) count++;
+        }
+        return count;
+    }
+
+    public static void markSeen(Context context) {
+        prefs(context).edit().putLong("seen_at", System.currentTimeMillis()).apply();
+    }
+
     static synchronized void add(Context context, String videoId, String channel, String title) {
         List<Entry> entries = all(context);
         for (int i = entries.size() - 1; i >= 0; i--) {

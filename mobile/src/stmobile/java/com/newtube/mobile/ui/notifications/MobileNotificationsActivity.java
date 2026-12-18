@@ -290,6 +290,7 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
             items.add(item);
         }
         items.sort((a, b) -> Long.compare(b.at, a.at));
+        NotifyHistory.markSeen(this); // MEETUBE(issue #541): the bell's badge starts over
         return items;
     }
 
