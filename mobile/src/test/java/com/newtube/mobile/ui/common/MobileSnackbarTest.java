@@ -101,8 +101,8 @@ public class MobileSnackbarTest {
         sCallbacks.onActivityResumed(host);
         idle(400);
         assertEquals(1, countShown(TEXT));
-        idle(2_000);
-        assertEquals("gone after its second (issue #426), not shown again", 0, countShown(TEXT));
+        idle(4_000);
+        assertEquals("gone after its three seconds (issue #426), not shown again", 0, countShown(TEXT));
         assertNull(ShadowToast.getLatestToast());
     }
 
