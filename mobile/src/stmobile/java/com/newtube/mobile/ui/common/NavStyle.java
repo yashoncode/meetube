@@ -216,6 +216,45 @@ public final class NavStyle {
         }
     }
 
+    /**
+     * MEETUBE(issue #616): the bar (and the glass that goes with it) made clearer than its design's
+     * 40% by Transparency. Over a white thumbnail its white tabs and the mini pill's title vanished.
+     */
+    public static boolean seeThrough(Context context) {
+        int base = ContextCompat.getColor(context, R.color.meetube_glass_tint);
+        return (tint(context, style(context), base) >>> 24) < (base >>> 24);
+    }
+
+    /** The halo's colour: the page's, so dark tabs get a white one in the light theme. */
+    public static int haloColor(Context context) {
+        return ThemeMode.isLight(context) ? 0xFFFFFFFF : 0xFF000000;
+    }
+
+    /**
+     * A soft halo in {@link #haloColor} around everything {@code view} draws, so the tabs read over
+     * any page. ponytail: Android 12+ only (a RenderEffect); older ones keep the bare tabs.
+     */
+    private static void halo(View view, boolean on) {
+        if (android.os.Build.VERSION.SDK_INT < 31) return;
+        if (!on) {
+            view.setRenderEffect(null);
+            return;
+        }
+        float radius = 3 * view.getResources().getDisplayMetrics().density;
+        int color = haloColor(view.getContext());
+        // the blurred tabs in the halo's colour, their thin strokes' alpha raised so it shows
+        android.graphics.ColorMatrix glow = new android.graphics.ColorMatrix(new float[] {
+                0, 0, 0, 0, android.graphics.Color.red(color),
+                0, 0, 0, 0, android.graphics.Color.green(color),
+                0, 0, 0, 0, android.graphics.Color.blue(color),
+                0, 0, 0, 2.5f, 0});
+        android.graphics.RenderEffect shadow = android.graphics.RenderEffect.createColorFilterEffect(
+                new android.graphics.ColorMatrixColorFilter(glow),
+                android.graphics.RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.DECAL));
+        view.setRenderEffect(android.graphics.RenderEffect.createBlendModeEffect(shadow,
+                android.graphics.RenderEffect.createOffsetEffect(0, 0), android.graphics.BlendMode.SRC_OVER));
+    }
+
     /** What the layout gave the bar, kept before the first style changes it. */
     private static final class Base {
         int tint;
@@ -268,6 +307,8 @@ public final class NavStyle {
                 ? android.content.res.ColorStateList.valueOf(ThemeMode.isLight(context) ? 0xFF000000 : 0xFFFFFFFF) : null;
         nav.setItemIconTintList(plain != null ? plain : base.icons);
         nav.setItemTextColor(plain != null ? plain : base.text);
+        View tabs = nav.getChildAt(0);
+        if (tabs != null) halo(tabs, seeThrough(context));
         // The glow may spill past the tabs' row into the bar's padding; the pill's own rounded
         // outline trims it, not the row's square edges.
         bar.setClipChildren(style == MEETUBE);

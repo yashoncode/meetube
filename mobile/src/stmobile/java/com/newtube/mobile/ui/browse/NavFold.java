@@ -191,7 +191,8 @@ public final class NavFold implements NavHider.Morph {
         float dp = card.getResources().getDisplayMetrics().density;
         int edge = Math.round(12 * dp);
         int width = MiniSize.cardWidth(card.getContext());
-        int left = card.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? edge : root.getWidth() - edge - width;
+        int end = MiniSize.endMargin(card.getContext()); // centred over the bar (#616)
+        int left = card.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? end : root.getWidth() - end - width;
         int right = left + width;
         float homeY = navY; // never laid out yet: the bar's slide lands it about in the row anyway
         if (mOut) {

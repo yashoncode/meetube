@@ -148,7 +148,9 @@ public final class MiniSize {
             return width(context);
         }
         float dp = dp(context);
-        return Math.round(Math.min(context.getResources().getDisplayMetrics().widthPixels - 24 * dp, 520 * dp));
+        // MEETUBE(issue #616): no wider than the nav bar, which it sits over (endMargin centres it)
+        return Math.round(Math.min(context.getResources().getDisplayMetrics().widthPixels - 24 * dp,
+                context.getResources().getDimension(R.dimen.meetube_nav_max_width)));
     }
 
     /** The card's height: the picture's, but for the pill, which is the bubbles' (#543). */
@@ -189,8 +191,14 @@ public final class MiniSize {
     }
 
     /** The card's gap from the screen's end edge; the minimize morph lands on it too (issue #273). */
-    static int endMargin(Context context) {
-        return Math.round((isBar(context) ? 12 : 8) * dp(context));
+    public static int endMargin(Context context) {
+        if (!isBar(context)) {
+            return Math.round(8 * dp(context));
+        }
+        // MEETUBE(issue #616): a bar is centred like the nav bar under it; on a tablet or a phone on its
+        // side the bar is capped and centred while the card hugged the right edge, half over it
+        return Math.max(Math.round(12 * dp(context)),
+                (context.getResources().getDisplayMetrics().widthPixels - cardWidth(context)) / 2);
     }
 
     /** Sizes and styles the card and its buttons; call where the card's buttons are styled. */
@@ -294,7 +302,10 @@ public final class MiniSize {
                 for (int id : new int[] {R.id.mobile_mini_title, R.id.mobile_mini_channel}) {
                     TextView line = activity.findViewById(id);
                     if (line != null) { // readable over a bright frame
-                        line.setShadowLayer(over ? 4 * dp : 0, 0, over ? dp : 0, 0xCC000000);
+                        // the pill's glass made see-through: a halo, as the nav bar's tabs (issue #616)
+                        boolean halo = pill && com.newtube.mobile.ui.common.NavStyle.seeThrough(activity);
+                        line.setShadowLayer(over ? 4 * dp : halo ? 3 * dp : 0, 0, over ? dp : 0, halo
+                                ? com.newtube.mobile.ui.common.NavStyle.haloColor(activity) : 0xCC000000);
                         boolean title = id == R.id.mobile_mini_title;
                         // the pill's glass is light in the white theme; the other bars are always dark
                         line.setTextColor(pill ? androidx.core.content.ContextCompat.getColor(activity,

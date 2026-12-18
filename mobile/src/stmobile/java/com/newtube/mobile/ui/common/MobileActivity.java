@@ -115,6 +115,10 @@ public abstract class MobileActivity extends MotherActivity {
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         checkTheme();
+        if (findViewById(R.id.mobile_mini_player) != null) {
+            // MEETUBE(issue #616): the mini bar's width and centring follow a rotation
+            com.newtube.mobile.ui.playback.MiniSize.apply(this);
+        }
     }
 
     /**

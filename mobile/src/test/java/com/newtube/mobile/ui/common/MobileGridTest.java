@@ -34,4 +34,12 @@ public class MobileGridTest {
     public void spanCountNeverDropsBelowOne() {
         assertEquals(1, MobileGrid.computeSpanCountForWidthDp(0));
     }
+
+    @Test
+    public void denseTabletLandscapeUsesThreeCards() { // issue #616
+        assertEquals(3, MobileGrid.computeSpanCountForWidthDp(1024, 640));
+        assertEquals(2, MobileGrid.computeSpanCountForWidthDp(800, 600)); // tablet portrait unchanged
+        assertEquals(2, MobileGrid.computeSpanCountForWidthDp(1035, 411)); // wide phone unchanged
+        assertEquals(4, MobileGrid.computeSpanCountForWidthDp(1280, 800));
+    }
 }
