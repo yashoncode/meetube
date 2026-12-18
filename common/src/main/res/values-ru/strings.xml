@@ -498,6 +498,7 @@
     <string name="real_channel_icon">Показать иконку на кнопке канала</string>
     <string name="subtitle_yellow_semi_transparent">Жёлтые на полупрозрачном фоне</string>
     <string name="subtitle_yellow_black">Жёлтые на чёрном фоне</string>
+    <string name="subtitle_white_glass">Белые на матовом стекле</string>
     <string name="player_pixel_ratio">Соотношение сторон пикселя</string>
     <string name="color_scheme_dark_grey_monochrome">Тёмно-серая (монохромная)</string>
     <string name="disable_mic_permission">Чтобы этот распознаватель работал правильно, запретите приложению доступ к микрофону.</string>
@@ -643,6 +644,7 @@
     <string name="disable_remote_history">Отключить историю во время дистанционного управления</string>
     <string name="keyboard_fix">Исправить отображение клавиатуры при нажатии клавиши ОК (G20 и другие)</string>
     <string name="nothing_found">Ничего не найдено</string>
+    <string name="channel_sort_failed">Не удалось отсортировать видео на канале. Попробуйте ещё раз.</string>
     <string name="auto_frame_rate_desc">Устраняет рывки в сценах с быстрым движением камеры, например во время спортивных трансляций.</string>
     <string name="channel_filter_hint">Фильтровать каналы</string>
     <string name="player_loop_shorts">Зацикливать Shorts</string>
@@ -757,6 +759,10 @@
     <string name="feedback_failed">Не удалось отправить отзыв в YouTube. Попробуйте ещё раз.</string>
     <string name="subscribed_to_channel_name">Вы подписались на %1$s</string>
     <string name="unsubscribed_from_channel_name">Вы отписались от %1$s</string>
+    <string name="subscribe_on_phone">Подписаться на этом телефоне</string>
+    <string name="unsubscribe_on_phone">Отписаться на этом телефоне</string>
+    <string name="subscribed_on_phone">Канал %1$s теперь в подписках на этом телефоне</string>
+    <string name="unsubscribed_on_phone">Канал %1$s удалён из подписок на этом телефоне</string>
     <string name="subscribe_failed">Не удалось подписаться. Попробуйте ещё раз.</string>
     <string name="unsubscribe_failed">Не удалось отменить подписку. Попробуйте ещё раз.</string>
     <string name="action_undo">Отменить</string>

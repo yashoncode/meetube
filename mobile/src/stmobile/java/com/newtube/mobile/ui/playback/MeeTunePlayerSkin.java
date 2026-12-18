@@ -2006,6 +2006,7 @@ public final class MeeTunePlayerSkin {
         mInBreak = false;
         mWordLyrics = MeeTune.wordLyrics(context);
         mLyricsFont = MeeTune.lyricsFont(context);
+        mLine.setTypeface(MeeTune.lyricsTypeface(context)); // the sung line over the bar too (issue #614)
         mLyricsMotion = MeeTune.lyricsMotion(context);
         mRomanized = MeeTune.romanizedLyrics(context);
         if (mLyrics == null || mLyrics.lines.isEmpty()) {
@@ -2207,6 +2208,7 @@ public final class MeeTunePlayerSkin {
         if (font == mLyricsFont) return;
         mLyricsFont = font;
         android.graphics.Typeface face = MeeTune.lyricsTypeface(context);
+        mLine.setTypeface(face);
         int lines = mLyrics != null ? mLyrics.lines.size() : 0; // not the source line under them
         for (int i = 0; i < Math.min(lines, mLyricLines.getChildCount()); i++) ((TextView) mLyricLines.getChildAt(i)).setTypeface(face);
     }

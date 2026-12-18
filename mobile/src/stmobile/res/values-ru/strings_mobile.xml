@@ -651,4 +651,205 @@
     <string name="mobile_download_subtitles_off">Выкл.</string>
     <string name="mobile_download_subtitles_current">Выбрано</string>
     <string name="mobile_mini_needs_keep_activities">Для мини-плеера отключите «Не сохранять действия» в параметрах разработчика</string>
+    <string name="mobile_player_open_meetune">Открыть в MeeTune</string>
+    <string name="mobile_player_voice">Перевод голоса</string>
+    <string name="mobile_voice_translate">Перевести голос</string>
+    <string name="mobile_voice_stop">Остановить перевод</string>
+    <string name="mobile_voice_from">Язык видео</string>
+    <string name="mobile_voice_to">Перевести на</string>
+    <string name="mobile_voice_language_auto">Определять автоматически</string>
+    <string name="mobile_voice_language_auto_found">Определять автоматически (%1$s)</string>
+    <string name="mobile_voice_volume">Громкость перевода</string>
+    <string name="mobile_voice_original_volume">Громкость оригинала</string>
+    <string name="mobile_voice_note">Голоса от Яндекса. MeeTube обращается к тому же сервису, что и Яндекс Браузер (через открытый vot.js), поэтому перевод может перестать работать, если Яндекс его изменит. Адрес и звук видео передаются в Яндекс.</string>
+    <string name="mobile_voice_status_off">Выкл.</string>
+    <string name="mobile_voice_status_asking">Запрос к Яндексу…</string>
+    <string name="mobile_voice_status_sending">Отправка звука видео в Яндекс, %1$d%%</string>
+    <string name="mobile_voice_status_translating">Перевод. Для нового видео это займёт несколько минут</string>
+    <string name="mobile_voice_status_translating_eta">Перевод, осталось около %1$d мин</string>
+    <string name="mobile_voice_status_playing">Воспроизводится перевод</string>
+    <string name="mobile_voice_status_part">Воспроизводится первая часть, остальное переводится</string>
+    <string name="mobile_voice_error_generic">Перевод остановлен</string>
+    <string name="mobile_voice_error_live">Трансляции нельзя перевести</string>
+    <string name="mobile_voice_error_same">Видео уже на языке: %1$s. Выберите другой язык</string>
+    <string name="mobile_voice_error_account">Для этого видео Яндекс требует вход в аккаунт</string>
+    <string name="mobile_voice_error_refused">Яндекс не смог перевести это видео</string>
+    <string name="mobile_voice_error_slow">Яндекс отвечает слишком долго. Попробуйте позже</string>
+    <string name="mobile_voice_error_network">Не удалось связаться с Яндексом. Нажмите «Перевести», чтобы повторить</string>
+    <string name="mobile_settings_watch_buttons_order">Под видео (перетащите для порядка)</string>
+    <string name="mobile_settings_watch_buttons_order_note">Перетащите кнопки под видео в нужном порядке.</string>
+    <string name="mobile_settings_shorts_buttons_side">Shorts, сбоку от видео (перетащите для порядка)</string>
+    <string name="mobile_settings_shorts_buttons_top">Shorts, справа вверху (перетащите для порядка)</string>
+    <string name="mobile_settings_buttons_tab_video">Видео</string>
+    <string name="mobile_settings_buttons_tab_full">Полный экран</string>
+    <string name="mobile_settings_buttons_tab_shorts">Shorts</string>
+    <string name="mobile_settings_buttons_hint_tap">Нажмите на кнопку, чтобы скрыть или показать её</string>
+    <string name="mobile_settings_buttons_hint_drag">Нажмите, чтобы скрыть или показать. Удерживайте и перетащите, чтобы переместить</string>
+    <string name="mobile_settings_buttons_glass_all_on">Добавить круг всем кнопкам</string>
+    <string name="mobile_settings_buttons_glass_all_off">Убрать все круги</string>
+    <string name="mobile_settings_buttons_mode_show">Показать или скрыть</string>
+    <string name="mobile_settings_buttons_mode_glass">Стеклянный круг</string>
+    <string name="mobile_settings_buttons_hint_glass">Нажмите на кнопку, чтобы добавить или убрать её стеклянный круг</string>
+    <string name="mobile_settings_buttons_no_glass">У этой кнопки нет стеклянного круга</string>
+    <string name="mobile_settings_buttons_always">Эта кнопка показывается всегда</string>
+    <string name="mobile_settings_shorts_buttons_note">Перетащите за ручку, чтобы изменить порядок. Выключите, чтобы скрыть.</string>
+    <string name="mobile_settings_player_buttons_inline">Внизу видео (обычный размер)</string>
+    <string name="mobile_settings_player_inline_pills">Скорость и качество</string>
+    <string name="mobile_settings_launch_animation">Анимация запуска</string>
+    <string name="mobile_launch_glass_tile">Стеклянная плитка</string>
+    <string name="mobile_launch_glass_tile_desc">Стеклянная плитка со значком воспроизведения и лёгким бликом</string>
+    <string name="mobile_launch_glass_shadow">Стеклянная тень</string>
+    <string name="mobile_launch_glass_shadow_desc">Значок воспроизведения, из-за которого выезжает его стеклянная копия</string>
+    <string name="mobile_launch_trace">Контур</string>
+    <string name="mobile_launch_trace_desc">Тонкая линия рисует значок, затем он заполняется</string>
+    <string name="mobile_launch_pill">Капсула</string>
+    <string name="mobile_launch_pill_desc">Стеклянная капля растягивается в капсулу вокруг значка</string>
+    <string name="mobile_launch_ripple">Волна</string>
+    <string name="mobile_launch_ripple_desc">Значок выскакивает, и от него расходится стеклянное кольцо</string>
+    <string name="mobile_launch_off">Выкл.</string>
+    <string name="mobile_launch_off_desc">Сразу открывается Главная</string>
+    <string name="mobile_comments_timed_welcome">👋 Добро пожаловать в «По времени». Пока идёт видео, здесь появляются комментарии о том, что вы смотрите. Следующий будет на %1$s.</string>
+    <string name="mobile_comments_edit">Изменить</string>
+    <string name="mobile_comments_edited">Комментарий изменён</string>
+    <string name="mobile_comments_edit_failed">Не удалось изменить комментарий</string>
+    <string name="mobile_live_chat_filter">Фильтр чата</string>
+    <string name="mobile_live_chat_top">Топ сообщений</string>
+    <string name="mobile_live_chat_top_summary">Показывает большинство сообщений, кроме вероятного спама</string>
+    <string name="mobile_live_chat_all">Все сообщения</string>
+    <string name="mobile_live_chat_all_summary">Показывает все сообщения, включая вероятный спам</string>
+    <string name="mobile_live_chat_gift">Отправил(а) подарок</string>
+    <string name="mobile_live_chat_name_copied">%1$s скопировано</string>
+    <string name="mobile_live_chat_latest">К новым сообщениям</string>
+    <string name="mobile_live_chat_pin_hide">Скрыть закреплённое сообщение</string>
+    <string name="mobile_channel_search">Поиск по каналу</string>
+    <string name="mobile_channel_search_hint">Поиск по каналу</string>
+    <string name="mobile_channel_search_close">Закрыть поиск</string>
+    <string name="mobile_player_pitch">Тон</string>
+    <string name="mobile_frost_off_toast">Матовые кнопки не могут размыть это видео, поэтому для него они прозрачные</string>
+    <string name="mobile_accounts_sign_in_again">Войдите снова, чтобы аккаунт работал везде</string>
+    <string name="mobile_accounts_sign_in_first">Сначала войдите в %1$s</string>
+    <string name="mobile_accounts_sign_in_again_title">Войдите снова</string>
+    <string name="mobile_accounts_sign_in_again_why">Для удобства в MeeTube теперь один вход вместо двух. Войдите ещё раз, и комментарии, чат трансляций и MeeTune тоже будут использовать ваш аккаунт.</string>
+    <string name="mobile_accounts_sign_in_again_button">Войти</string>
+    <string name="mobile_accounts_close_in">Закрыть (%1$d)</string>
+    <string name="mobile_settings_gesture_hold_speed">Удержание для скорости 2x</string>
+    <string name="mobile_settings_gesture_hold_speed_summary">Нажмите и удерживайте видео, чтобы ускорить его</string>
+    <string name="mobile_settings_auto_fullscreen">Открывать видео на весь экран</string>
+    <string name="mobile_settings_auto_fullscreen_summary">Широкое видео переходит в горизонтальный режим сразу после запуска</string>
+    <string name="mobile_cast_car">Автомобиль</string>
+    <string name="mobile_cast_car_subtitle">MeeTune продолжит играть в машине</string>
+    <string name="mobile_cast_car_playing">Играет в машине</string>
+    <string name="mobile_download_error_space">Недостаточно памяти для сохранения. Освободите место и нажмите, чтобы повторить.</string>
+    <string name="mobile_download_error_save">Загружено, но сохранить видео не удалось (%1$s). Нажмите, чтобы повторить.</string>
+    <string name="mobile_download_error_detail">Ошибка загрузки (%1$s). Нажмите, чтобы повторить.</string>
+    <string name="mobile_download_play_part">Смотреть загруженную часть</string>
+    <plurals name="mobile_new_uploads_summary">
+        <item quantity="one">%d новое видео сегодня</item>
+        <item quantity="few">%d новых видео сегодня</item>
+        <item quantity="many">%d новых видео сегодня</item>
+        <item quantity="other">%d новых видео сегодня</item>
+    </plurals>
+    <string name="mobile_subs_on_phone">На телефоне</string>
+    <string name="mobile_report_heading">Сообщить в MeeTube</string>
+    <string name="mobile_report_bug">Ошибка</string>
+    <string name="mobile_report_idea">Идея</string>
+    <string name="mobile_report_title">Заголовок (необязательно)</string>
+    <string name="mobile_report_what_happened">Что произошло?</string>
+    <string name="mobile_report_what_idea">Что должен уметь MeeTube?</string>
+    <string name="mobile_report_video">Ссылка на видео (необязательно)</string>
+    <string name="mobile_report_how_use">Как вы будете это использовать? (необязательно)</string>
+    <string name="mobile_report_phone">Добавить данные о телефоне</string>
+    <string name="mobile_report_open">Открыть на GitHub</string>
+    <string name="mobile_report_needs_text">Сначала опишите хоть немного</string>
+    <string name="mobile_report_log_title">Диагностический журнал</string>
+    <string name="mobile_report_log_desc">Ссылки GitHub не передают файлы. Поделитесь журналом, затем прикрепите его к задаче.</string>
+    <string name="mobile_report_log_share">Поделиться файлом журнала</string>
+    <string name="mobile_report_copy">Копировать</string>
+    <string name="mobile_report_copied">Отчёт скопирован</string>
+    <string name="mobile_report_no_browser">Нет браузера, чтобы открыть GitHub</string>
+    <string name="mobile_about_credit_vi">Вьетнамский перевод и список изменений (#315)</string>
+    <string name="mobile_about_credit_signin">Исправление входа в веб-аккаунт для регионов, где YouTube отказывает (#422)</string>
+    <string name="mobile_about_credit_storage">Меньшие кеши на телефонах с нехваткой памяти (#434)</string>
+    <string-array name="mobile_greet_quotes">
+        <item>«Секрет успеха в том, чтобы начать».\nМарк Твен</item>
+        <item>«Хорошо сделанное лучше хорошо сказанного».\nБенджамин Франклин</item>
+        <item>«Неважно, как медленно ты идёшь, главное не останавливаться».\nКонфуций</item>
+        <item>«Путь в тысячу ли начинается с одного шага».\nЛао-цзы</item>
+        <item>«Простота есть высшая степень изощрённости».\nЛеонардо да Винчи</item>
+        <item>«Будь собой, остальные роли уже заняты».\nОскар Уайльд</item>
+        <item>«Кем бы ты ни был, будь хорошим».\nАвраам Линкольн</item>
+        <item>«Посреди трудностей кроется возможность».\nАльберт Эйнштейн</item>
+        <item>«Познание себя есть начало всякой мудрости».\nАристотель</item>
+        <item>«Счастье зависит от нас самих».\nАристотель</item>
+        <item>«Лучший выход всегда насквозь».\nРоберт Фрост</item>
+        <item>«Ничего не получится, если ты не будешь работать».\nМайя Энджелоу</item>
+        <item>«Оставайтесь голодными, оставайтесь безрассудными».\nСтив Джобс</item>
+        <item>«Жизнь это то, что происходит, пока ты строишь другие планы».\nДжон Леннон</item>
+        <item>«Действуй так, будто твои дела что-то меняют. Так и есть».\nУильям Джеймс</item>
+        <item>«Думай о красоте жизни».\nМарк Аврелий</item>
+        <item>«Хватит спорить о том, каким должен быть хороший человек. Будь им».\nМарк Аврелий</item>
+        <item>«Удача это когда подготовка встречается с возможностью».\nСенека</item>
+        <item>«Пока мы ждём жизни, она проходит».\nСенека</item>
+        <item>«Ты промахиваешься в ста процентах бросков, которые не делаешь».\nУэйн Гретцки</item>
+        <item>«Превращай свои раны в мудрость».\nОпра Уинфри</item>
+        <item>«Не всякий странник потерян».\nДж. Р. Р. Толкин</item>
+        <item>«Единственный способ делать великие дела это любить то, что делаешь».\nСтив Джобс</item>
+        <item>«Шаг за шагом можно уйти далеко».\nДж. Р. Р. Толкин</item>
+        <item>«Если проходишь через ад, не останавливайся».\nУинстон Черчилль</item>
+        <item>«Делай что можешь, тем, что имеешь, там, где ты есть».\nТеодор Рузвельт</item>
+        <item>«Мы становимся тем, о чём думаем».\nБудда</item>
+        <item>«Каждое мгновение это новое начало».\nТ. С. Элиот</item>
+    </string-array>
+    <string name="mobile_widget_now_playing">Сейчас играет</string>
+    <string name="widget_now_playing_desc">Что играет, с кнопками управления</string>
+    <string name="widget_nothing_playing">Ничего не играет. Нажмите, чтобы открыть</string>
+    <string name="widget_previous">Назад</string>
+    <string name="widget_play_pause">Воспроизвести или пауза</string>
+    <string name="widget_next">Далее</string>
+    <string name="mobile_widget_quick_actions">Быстрые действия</string>
+    <string name="widget_quick_actions_desc">Самый быстрый способ искать и открывать MeeTube</string>
+    <string name="widget_search_hint">Поиск в MeeTube</string>
+    <string name="widget_voice">Голосовой поиск</string>
+    <string name="mobile_settings_you_nav_avatar">Фото профиля на вкладке «Вы»</string>
+    <string name="mobile_settings_you_nav_avatar_summary">Нижняя панель показывает фото аккаунта вместо значка «Вы»</string>
+    <string name="mobile_settings_you_hide_email">Скрыть почту</string>
+    <string name="mobile_settings_you_hide_email_summary">Вверху раздела «Вы» показывается только ваше имя</string>
+    <string name="mobile_ask">Спросить</string>
+    <string name="mobile_ask_title">Спросить об этом видео</string>
+    <string name="mobile_ask_note">ИИ может ошибаться, поэтому перепроверяйте.</string>
+    <string name="mobile_ask_hint">Задайте вопрос…</string>
+    <string name="mobile_ask_send">Отправить</string>
+    <string name="mobile_ask_summarize">Кратко о видео</string>
+    <string name="mobile_ask_summarize_prompt">Кратко перескажи видео.</string>
+    <string name="mobile_ask_points">Какие главные мысли?</string>
+    <string name="mobile_ask_summarize_in">Кратко на языке: %1$s</string>
+    <string name="mobile_ask_summarize_in_prompt">Кратко перескажи видео на языке: %1$s.</string>
+    <string name="mobile_ask_save">Сохранить этот чат с видео</string>
+    <string name="mobile_ask_unsave">Удалить сохранённый чат</string>
+    <string name="mobile_ask_saved">Чат сохранён с этим видео</string>
+    <string name="mobile_ask_unsaved">Сохранённый чат удалён</string>
+    <string name="mobile_ask_thinking">Думаю…</string>
+    <string name="mobile_ask_failed">Gemini не ответил. Проверьте подключение и попробуйте снова.</string>
+    <string name="mobile_ask_bad_key">Этот ключ Gemini не подошёл. Вставьте новый в Настройки, Дополнительно, Ключ Gemini API.</string>
+    <string name="mobile_ask_busy">Бесплатный лимит Gemini пока исчерпан. Попробуйте через минуту.</string>
+    <string name="mobile_ask_setup">Ответы дает Gemini с вашим собственным бесплатным ключом API. Получите его в Google AI Studio и вставьте ниже.</string>
+    <string name="mobile_ask_get_key">Получить бесплатный ключ</string>
+    <string name="mobile_ask_key_hint">Вставьте ключ Gemini API</string>
+    <string name="mobile_notifications_title">Уведомления</string>
+    <string name="mobile_notifications_all">Все</string>
+    <string name="mobile_notifications_comments">Комментарии</string>
+    <string name="mobile_notifications_mentions">Упоминания</string>
+    <string name="mobile_notifications_today">Сегодня</string>
+    <string name="mobile_notifications_week">На этой неделе</string>
+    <string name="mobile_notifications_older">Ранее</string>
+    <string name="mobile_notifications_empty">Здесь пока нет уведомлений</string>
+    <string name="mobile_notifications_signin">Войдите в YouTube через веб, чтобы видеть уведомления</string>
+    <string name="mobile_notifications_account_note">Уведомления здесь читаются через этот веб-аккаунт</string>
+    <string name="mobile_notifications_history">История уведомлений</string>
+    <string name="mobile_notifications_new_videos">Новые видео</string>
+    <string name="mobile_notifications_history_clear">Удалить все</string>
+    <string name="mobile_notifications_history_clear_confirm">Удалить всю историю уведомлений?</string>
+    <string name="mobile_notifications_history_empty">Пропущенных уведомлений нет. Новые видео, о которых сообщил MeeTube, хранятся здесь сутки.</string>
+    <string name="mobile_notifications_history_deleted">Удалено из истории</string>
+    <string name="mobile_search_no_voice">На телефоне нет приложения для голосового ввода. Установите Google или другое приложение голосового ввода, чтобы искать голосом.</string>
 </resources>
