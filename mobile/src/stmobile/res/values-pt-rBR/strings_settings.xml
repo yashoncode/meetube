@@ -629,6 +629,9 @@
     <string name="mobile_settings_seek_line_summary">A linha fina de progresso na borda do vídeo quando os controles estão ocultos, na vertical</string>
     <string name="mobile_settings_progress_color">Paleta da cor de destaque</string>
     <string name="mobile_settings_progress_color_player">Linha de progresso do player</string>
+    <string name="mobile_settings_progress_color_mini">Linha de progresso do miniplayer</string>
+    <string name="mobile_settings_progress_color_preview">Linha de progresso das prévias</string>
+    <string name="mobile_settings_progress_color_match_player">Igual ao player</string>
     <string name="mobile_settings_progress_color_shorts">Linha de progresso dos Shorts</string>
     <string name="mobile_settings_progress_color_default">Padrão</string>
     <string name="mobile_settings_accent">Destaque</string>

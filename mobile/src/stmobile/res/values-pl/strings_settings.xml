@@ -624,6 +624,9 @@
     <string name="mobile_settings_seek_line_summary">Cienka linia odtworzenia na krawędzi filmu, gdy elementy sterujące są ukryte, w pionie</string>
     <string name="mobile_settings_progress_color">Paleta kolorów akcentu</string>
     <string name="mobile_settings_progress_color_player">Linia postępu odtwarzacza</string>
+    <string name="mobile_settings_progress_color_mini">Linia postępu miniodtwarzacza</string>
+    <string name="mobile_settings_progress_color_preview">Linia postępu kart podglądu</string>
+    <string name="mobile_settings_progress_color_match_player">Zgodnie z odtwarzaczem</string>
     <string name="mobile_settings_progress_color_shorts">Linia postępu Shorts</string>
     <string name="mobile_settings_progress_color_default">Domyślny</string>
     <string name="mobile_settings_accent">Akcent</string>

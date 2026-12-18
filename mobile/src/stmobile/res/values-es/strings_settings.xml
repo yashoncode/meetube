@@ -409,6 +409,9 @@
     <string name="mobile_settings_seek_line_summary">La línea fina de lo reproducido en el borde del vídeo con los controles ocultos, en vertical</string>
     <string name="mobile_settings_progress_color">Paleta de color de acento</string>
     <string name="mobile_settings_progress_color_player">Barra de progreso del reproductor</string>
+    <string name="mobile_settings_progress_color_mini">Barra de progreso del minirreproductor</string>
+    <string name="mobile_settings_progress_color_preview">Barra de progreso de las vistas previas</string>
+    <string name="mobile_settings_progress_color_match_player">Igual que el reproductor</string>
     <string name="mobile_settings_progress_color_shorts">Barra de progreso de Shorts</string>
     <string name="mobile_settings_progress_color_default">Predeterminado</string>
     <string name="mobile_settings_accent">Acento</string>

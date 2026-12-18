@@ -715,6 +715,9 @@
     <string name="mobile_settings_seek_line_summary">Dikey konumda kontroller gizliyken videonun kenarında izlenen kısmı gösteren ince çizgi</string>
     <string name="mobile_settings_progress_color">Vurgu rengi paleti</string>
     <string name="mobile_settings_progress_color_player">Oynatıcının ilerleme çizgisi</string>
+    <string name="mobile_settings_progress_color_mini">Mini oynatıcının ilerleme çizgisi</string>
+    <string name="mobile_settings_progress_color_preview">Önizleme kartlarının ilerleme çizgisi</string>
+    <string name="mobile_settings_progress_color_match_player">Oynatıcıyla aynı</string>
     <string name="mobile_settings_progress_color_shorts">Shorts ilerleme çizgisi</string>
     <string name="mobile_settings_progress_color_default">Varsayılan</string>
     <string name="mobile_settings_accent">Vurgu rengi</string>

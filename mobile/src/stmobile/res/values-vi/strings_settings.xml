@@ -734,6 +734,9 @@
     <string name="mobile_settings_seek_line_summary">Vạch mảnh hiển thị đoạn đã xem ở cạnh dưới video khi ẩn nút điều khiển ở chế độ dọc</string>
     <string name="mobile_settings_progress_color">Bảng màu nhấn</string>
     <string name="mobile_settings_progress_color_player">Thanh tiến trình trình phát</string>
+    <string name="mobile_settings_progress_color_mini">Thanh tiến trình trình phát thu nhỏ</string>
+    <string name="mobile_settings_progress_color_preview">Thanh tiến trình thẻ xem trước</string>
+    <string name="mobile_settings_progress_color_match_player">Theo trình phát</string>
     <string name="mobile_settings_progress_color_shorts">Thanh tiến trình Shorts</string>
     <string name="mobile_settings_progress_color_default">Mặc định</string>
     <string name="mobile_settings_accent">Màu nhấn</string>

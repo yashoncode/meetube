@@ -24,6 +24,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import com.newtube.mobile.CardMenuMigration;
+import com.newtube.mobile.ui.common.AppFont;
 import com.newtube.mobile.ui.browse.HomeLayout;
 import com.newtube.mobile.ui.browse.NavTabs;
 import com.newtube.mobile.ui.common.AppIcon;
@@ -205,12 +206,12 @@ final class AppPages {
 
         // MEETUBE(font): every screen's text, MeeTube's and MeeTune's (AppFont; Android 8+).
         if (com.newtube.mobile.ui.common.AppFont.isSupported()) {
-            rows.add(SettingsRow.<String>choice(context.getString(R.string.mobile_settings_font))
-                    .option(context.getString(R.string.mobile_theme_system), com.newtube.mobile.ui.common.AppFont.SYSTEM)
-                    .option("Google Sans", com.newtube.mobile.ui.common.AppFont.GOOGLE_SANS)
-                    .option("Minecraft", com.newtube.mobile.ui.common.AppFont.MINECRAFT)
-                    .option("Vazirmatn", com.newtube.mobile.ui.common.AppFont.VAZIRMATN)
-                    .option(context.getString(R.string.mobile_settings_font_file),
+            SettingsRow.Choice<String> fonts = SettingsRow.<String>choice(context.getString(R.string.mobile_settings_font))
+                    .option(AppFont.preview(context, AppFont.SYSTEM, context.getString(R.string.mobile_theme_system)), AppFont.SYSTEM);
+            for (int i = 0; i < com.newtube.mobile.ui.common.AppFont.IDS.length; i++) {
+                fonts.option(AppFont.preview(context, AppFont.IDS[i], AppFont.NAMES[i]), AppFont.IDS[i]);
+            }
+            rows.add(fonts.option(AppFont.preview(context, AppFont.CUSTOM, context.getString(R.string.mobile_settings_font_file)),
                             customFontHint(context), com.newtube.mobile.ui.common.AppFont.CUSTOM)
                     .bind(() -> com.newtube.mobile.ui.common.AppFont.current(context),
                             font -> com.newtube.mobile.ui.common.AppFont.set(context, font))

@@ -5,15 +5,17 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 
 /**
- * MEETUBE(progress colour): the played line's palette ({@link Accent}'s), one for videos (the
- * player's seek bar and the Home preview) and one for Shorts. {@link #DEFAULT}: videos follow the
- * accent, Shorts stay white.
+ * MEETUBE(progress colour): the played line's palette ({@link Accent}'s), one each for the
+ * player's seek bar, the mini player, the preview cards and Shorts. {@link #DEFAULT}: the player
+ * follows the accent, the mini player and the preview cards follow the player, Shorts stay white.
  */
 public final class ProgressColor {
     public static final int DEFAULT = -1;
 
     private static Integer sVideo;
     private static Integer sShorts;
+    private static Integer sMini;
+    private static Integer sPreview;
 
     private ProgressColor() {
     }
@@ -42,13 +44,52 @@ public final class ProgressColor {
         prefs(context).edit().putInt("progress_palette_shorts", palette).apply();
     }
 
+    public static int mini(Context context) {
+        if (sMini == null) {
+            sMini = valid(prefs(context).getInt("progress_palette_mini", DEFAULT));
+        }
+        return sMini;
+    }
+
+    public static void setMini(Context context, int palette) {
+        sMini = palette;
+        prefs(context).edit().putInt("progress_palette_mini", palette).apply();
+    }
+
+    public static int preview(Context context) {
+        if (sPreview == null) {
+            sPreview = valid(prefs(context).getInt("progress_palette_preview", DEFAULT));
+        }
+        return sPreview;
+    }
+
+    public static void setPreview(Context context, int palette) {
+        sPreview = palette;
+        prefs(context).edit().putInt("progress_palette_preview", palette).apply();
+    }
+
+    /** The mini player line's colour. */
+    public static int miniColor(Context context) {
+        int i = mini(context);
+        return i == DEFAULT ? videoColors(context)[0] : Accent.START[i];
+    }
+
+    /** The preview cards line's colour. */
+    public static int previewColor(Context context) {
+        int i = preview(context);
+        return i == DEFAULT ? videoColors(context)[0] : Accent.START[i];
+    }
+
+    /** The accent's start and end colours, the player line's own look. */
+    public static int[] accentColors(Context context) {
+        int i = Accent.index(context);
+        return new int[] {Accent.START[i], Accent.END[i]};
+    }
+
     /** The video line's start and end colours. */
     public static int[] videoColors(Context context) {
         int i = video(context);
-        if (i == DEFAULT) {
-            i = Accent.index(context);
-        }
-        return new int[] {Accent.START[i], Accent.END[i]};
+        return i == DEFAULT ? accentColors(context) : new int[] {Accent.START[i], Accent.END[i]};
     }
 
     /** The Shorts line's start and end colours. */

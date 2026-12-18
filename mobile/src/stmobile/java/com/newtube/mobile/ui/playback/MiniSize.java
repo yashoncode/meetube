@@ -283,8 +283,11 @@ public final class MiniSize {
         ProgressBar progress = activity.findViewById(R.id.mobile_mini_progress);
         if (progress != null) {
             progress.setScaleY(pill ? 0f : 1f); // the pill's ring shows it
-            progress.setProgressTintList(ColorStateList.valueOf(bar
-                    ? androidx.core.content.ContextCompat.getColor(activity, R.color.mobile_color_progress) : Color.RED));
+            int color = com.newtube.mobile.ui.common.ProgressColor.miniColor(activity); // MEETUBE(progress colour)
+            progress.setProgressTintList(ColorStateList.valueOf(color));
+            if (pause != null && pause.getForeground() instanceof MeeTuneMiniPill.ProgressRing) {
+                ((MeeTuneMiniPill.ProgressRing) pause.getForeground()).setColor(color); // picked while this screen stayed alive
+            }
         }
         View text = activity.findViewById(R.id.mobile_mini_text);
         if (text != null) {
@@ -509,7 +512,7 @@ public final class MiniSize {
         if (!(pause.getForeground() instanceof MeeTuneMiniPill.ProgressRing)) {
             MeeTuneMiniPill.ProgressRing ring = new MeeTuneMiniPill.ProgressRing((int) dp(activity),
                     androidx.core.content.ContextCompat.getColor(activity, R.color.mobile_color_on_surface));
-            ring.setColor(androidx.core.content.ContextCompat.getColor(activity, R.color.mobile_color_progress));
+            ring.setColor(com.newtube.mobile.ui.common.ProgressColor.miniColor(activity));
             pause.setForeground(ring);
         }
         ((MeeTuneMiniPill.ProgressRing) pause.getForeground())

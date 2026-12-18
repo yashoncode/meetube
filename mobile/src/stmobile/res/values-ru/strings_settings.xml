@@ -619,6 +619,9 @@
     <string name="mobile_settings_seek_line_summary">Полоса прогресса по краю видео при скрытых элементах управления (вертикальный режим).</string>
     <string name="mobile_settings_progress_color">Палитра акцентного цвета</string>
     <string name="mobile_settings_progress_color_player">Полоса прогресса плеера</string>
+    <string name="mobile_settings_progress_color_mini">Полоса прогресса мини-плеера</string>
+    <string name="mobile_settings_progress_color_preview">Полоса прогресса превью</string>
+    <string name="mobile_settings_progress_color_match_player">В цвет плеера</string>
     <string name="mobile_settings_progress_color_shorts">Полоса прогресса Shorts</string>
     <string name="mobile_settings_progress_color_default">По умолчанию</string>
     <string name="mobile_settings_accent">Акцент</string>

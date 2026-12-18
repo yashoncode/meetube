@@ -30,8 +30,8 @@ import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 /**
- * MEETUBE(accent): the accent colour palette, one sheet. The app's accent, then the Player and the
- * Shorts progress lines, each from the same named, slightly gradient palette; a tap applies at once.
+ * MEETUBE(accent): the accent colour palette, one sheet. The app's accent, then the Player,
+ * mini player, preview cards and Shorts progress lines, each from the same named, slightly gradient palette; a tap applies at once.
  * A new accent rebuilds the screens (their theme carries it) when the sheet closes.
  */
 final class ProgressColorSheet {
@@ -48,13 +48,19 @@ final class ProgressColorSheet {
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(px(dp, 20), px(dp, 20), px(dp, 20), px(dp, 28));
         content.addView(text(c, R.string.mobile_settings_progress_color, 20, true));
-        List<Runnable> syncs = new ArrayList<>(); // a new accent changes the Player's "Match accent" dot
+        List<Runnable> syncs = new ArrayList<>(); // a new accent or Player pick changes the "Match" dots
 
         section(content, dp, syncs, R.string.mobile_settings_accent, false, 0, null,
                 () -> Accent.index(c), v -> Accent.set(c, v));
         section(content, dp, syncs, R.string.mobile_settings_progress_color_player, true,
-                R.string.mobile_settings_progress_color_match, () -> ProgressColor.videoColors(c),
+                R.string.mobile_settings_progress_color_match, () -> ProgressColor.accentColors(c),
                 () -> ProgressColor.video(c), v -> ProgressColor.setVideo(c, v));
+        section(content, dp, syncs, R.string.mobile_settings_progress_color_mini, true,
+                R.string.mobile_settings_progress_color_match_player, () -> ProgressColor.videoColors(c),
+                () -> ProgressColor.mini(c), v -> ProgressColor.setMini(c, v));
+        section(content, dp, syncs, R.string.mobile_settings_progress_color_preview, true,
+                R.string.mobile_settings_progress_color_match_player, () -> ProgressColor.videoColors(c),
+                () -> ProgressColor.preview(c), v -> ProgressColor.setPreview(c, v));
         section(content, dp, syncs, R.string.mobile_settings_progress_color_shorts, true,
                 R.string.mobile_settings_progress_color_default, () -> new int[] {Color.WHITE, Color.WHITE},
                 () -> ProgressColor.shorts(c), v -> ProgressColor.setShorts(c, v));

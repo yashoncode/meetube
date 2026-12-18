@@ -1126,17 +1126,23 @@ final class MeeTuneSettings {
 
     /** MEETUBE(font): the app's font, MeeTube's setting too (AppFont); it lands after a restart. */
     private void fonts() {
-        String[] fonts = {com.newtube.mobile.ui.common.AppFont.SYSTEM,
-                com.newtube.mobile.ui.common.AppFont.GOOGLE_SANS, com.newtube.mobile.ui.common.AppFont.MINECRAFT,
-                com.newtube.mobile.ui.common.AppFont.VAZIRMATN, com.newtube.mobile.ui.common.AppFont.CUSTOM};
         String customName = com.newtube.mobile.ui.common.AppFont.customName(mActivity);
+        java.util.List<String> ids = new java.util.ArrayList<>(Arrays.asList(com.newtube.mobile.ui.common.AppFont.IDS));
+        ids.add(0, com.newtube.mobile.ui.common.AppFont.SYSTEM);
+        ids.add(com.newtube.mobile.ui.common.AppFont.CUSTOM);
+        String[] fonts = ids.toArray(new String[0]);
+        java.util.List<CharSequence> names = new java.util.ArrayList<>(Arrays.asList(com.newtube.mobile.ui.common.AppFont.NAMES));
+        names.add(0, getString(R.string.mobile_theme_system));
+        names.add(customName != null ? customName : getString(R.string.mobile_settings_font_file));
+        for (int i = 0; i < fonts.length; i++) {
+            names.set(i, com.newtube.mobile.ui.common.AppFont.preview(mActivity, fonts[i], names.get(i)));
+        }
         FrameLayout frame = new FrameLayout(mActivity);
         frame.setPadding(dp(14), dp(4), dp(14), dp(8));
         frame.setClipToPadding(false);
         GlassChipTrack track = new GlassChipTrack(mActivity);
         track.setGlassSource(null);
-        track.setChips(Arrays.asList(getString(R.string.mobile_theme_system), "Google Sans",
-                "Minecraft", "Vazirmatn", customName != null ? customName : getString(R.string.mobile_settings_font_file)));
+        track.setChips(names);
         track.setSelected(Math.max(0, Arrays.asList(fonts).indexOf(com.newtube.mobile.ui.common.AppFont.current(mActivity))));
         track.setOnPicked(index -> {
             if (fonts[index].equals(com.newtube.mobile.ui.common.AppFont.current(mActivity))) {

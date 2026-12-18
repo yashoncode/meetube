@@ -16,8 +16,13 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.util.Log;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.TextPaint;
+import android.text.style.MetricAffectingSpan;
 import android.util.TypedValue;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.res.ResourcesCompat;
@@ -51,10 +56,27 @@ import java.util.Map;
  */
 public final class AppFont {
     public static final String SYSTEM = "system";
-    public static final String GOOGLE_SANS = "google_sans";
-    public static final String MINECRAFT = "minecraft";
-    public static final String VAZIRMATN = "vazirmatn";
     public static final String CUSTOM = "custom";
+
+    /** The fonts that come with the app: each one's saved id, name and theme overlay. */
+    public static final String[] IDS = {"google_sans", "minecraft", "vazirmatn", "atkinson", "fraunces",
+            "geist_mono", "manrope", "nunito", "opendyslexic", "outfit", "plus_jakarta_sans", "urbanist"};
+    public static final String[] NAMES = {"Google Sans", "Minecraft", "Vazirmatn", "Atkinson Hyperlegible", "Fraunces",
+            "Geist Mono", "Manrope", "Nunito", "OpenDyslexic", "Outfit", "Plus Jakarta Sans", "Urbanist"};
+    private static final int[] FONTS = {R.font.app_google_sans, R.font.app_minecraft, R.font.app_vazirmatn, R.font.app_atkinson,
+            R.font.app_fraunces, R.font.app_geist_mono, R.font.app_manrope, R.font.app_nunito,
+            R.font.app_opendyslexic, R.font.app_outfit, R.font.app_plus_jakarta_sans, R.font.app_urbanist};
+    private static final int[] OVERLAYS = {R.style.ThemeOverlay_MeeTube_Font_GoogleSans,
+            R.style.ThemeOverlay_MeeTube_Font_Minecraft, R.style.ThemeOverlay_MeeTube_Font_Vazirmatn,
+            R.style.ThemeOverlay_MeeTube_Font_Atkinson,
+            R.style.ThemeOverlay_MeeTube_Font_Fraunces,
+            R.style.ThemeOverlay_MeeTube_Font_GeistMono,
+            R.style.ThemeOverlay_MeeTube_Font_Manrope,
+            R.style.ThemeOverlay_MeeTube_Font_Nunito,
+            R.style.ThemeOverlay_MeeTube_Font_OpenDyslexic,
+            R.style.ThemeOverlay_MeeTube_Font_Outfit,
+            R.style.ThemeOverlay_MeeTube_Font_PlusJakartaSans,
+            R.style.ThemeOverlay_MeeTube_Font_Urbanist};
 
     private static final String TAG = "AppFont";
     private static final String PREFS = "meetube_font";
@@ -81,8 +103,7 @@ public final class AppFont {
         String font = context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .getString("font", SYSTEM);
         // A font no longer offered (SF Pro Display), or a font file that's gone, reads as System default.
-        return GOOGLE_SANS.equals(font) || MINECRAFT.equals(font) || VAZIRMATN.equals(font)
-                || CUSTOM.equals(font) && file(context).exists() ? font : SYSTEM;
+        return java.util.Arrays.asList(IDS).contains(font) || CUSTOM.equals(font) && file(context).exists() ? font : SYSTEM;
     }
 
     /** {@link #CUSTOM} opens the file picker, which sets it once a file reads as a font. */
@@ -93,6 +114,37 @@ public final class AppFont {
         }
         context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putString("font", font).apply();
+    }
+
+    /** {@code name} written in {@code font} itself, for the font pickers; loaded when first drawn. */
+    public static CharSequence preview(Context context, String font, CharSequence name) {
+        int bundled = java.util.Arrays.asList(IDS).indexOf(font);
+        SpannableString text = new SpannableString(name);
+        text.setSpan(new MetricAffectingSpan() {
+            private Typeface mFont;
+
+            @Override
+            public void updateMeasureState(@NonNull TextPaint paint) {
+                if (mFont == null) {
+                    try {
+                        mFont = bundled >= 0 ? ResourcesCompat.getFont(context, FONTS[bundled])
+                                : CUSTOM.equals(font) && file(context).exists() ? load(file(context)) : null;
+                    } catch (Resources.NotFoundException ignored) {
+                        // the system's, below
+                    }
+                    if (mFont == null) {
+                        mFont = Typeface.create("sans-serif", Typeface.NORMAL);
+                    }
+                }
+                paint.setTypeface(mFont);
+            }
+
+            @Override
+            public void updateDrawState(TextPaint paint) {
+                updateMeasureState(paint);
+            }
+        }, 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return text;
     }
 
     /** The picked file's name, or null when there is none. */
@@ -251,9 +303,8 @@ public final class AppFont {
             return;
         }
         String font = current(context);
-        int overlay = GOOGLE_SANS.equals(font) ? R.style.ThemeOverlay_MeeTube_Font_GoogleSans
-                : MINECRAFT.equals(font) ? R.style.ThemeOverlay_MeeTube_Font_Minecraft
-                : VAZIRMATN.equals(font) ? R.style.ThemeOverlay_MeeTube_Font_Vazirmatn
+        int bundled = java.util.Arrays.asList(IDS).indexOf(font);
+        int overlay = bundled >= 0 ? OVERLAYS[bundled]
                 : CUSTOM.equals(font) && register(context) ? R.style.ThemeOverlay_MeeTube_Font_Custom : 0;
         if (overlay != 0) {
             theme.applyStyle(overlay, true);

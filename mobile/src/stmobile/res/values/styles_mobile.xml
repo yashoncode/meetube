@@ -812,6 +812,87 @@
         <item name="appFontMedium">@font/app_vazirmatn</item>
         <item name="appFontBlack">@font/app_vazirmatn</item>
     </style>
+    <style name="ThemeOverlay.MeeTube.Font.Atkinson" parent="">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:useLocalePreferredLineHeightForMinimum" tools:targetApi="35">false</item>
+        <item name="android:fontFamily">@font/app_atkinson</item>
+        <item name="fontFamily">@font/app_atkinson</item>
+        <item name="appFontRegular">@font/app_atkinson</item>
+        <item name="appFontMedium">@font/app_atkinson_medium</item>
+        <item name="appFontBlack">@font/app_atkinson_black</item>
+    </style>
+    <style name="ThemeOverlay.MeeTube.Font.Fraunces" parent="">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:useLocalePreferredLineHeightForMinimum" tools:targetApi="35">false</item>
+        <item name="android:fontFamily">@font/app_fraunces</item>
+        <item name="fontFamily">@font/app_fraunces</item>
+        <item name="appFontRegular">@font/app_fraunces</item>
+        <item name="appFontMedium">@font/app_fraunces_medium</item>
+        <item name="appFontBlack">@font/app_fraunces_black</item>
+    </style>
+    <style name="ThemeOverlay.MeeTube.Font.GeistMono" parent="">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:useLocalePreferredLineHeightForMinimum" tools:targetApi="35">false</item>
+        <item name="android:fontFamily">@font/app_geist_mono</item>
+        <item name="fontFamily">@font/app_geist_mono</item>
+        <item name="appFontRegular">@font/app_geist_mono</item>
+        <item name="appFontMedium">@font/app_geist_mono_medium</item>
+        <item name="appFontBlack">@font/app_geist_mono_black</item>
+    </style>
+    <style name="ThemeOverlay.MeeTube.Font.Manrope" parent="">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:useLocalePreferredLineHeightForMinimum" tools:targetApi="35">false</item>
+        <item name="android:fontFamily">@font/app_manrope</item>
+        <item name="fontFamily">@font/app_manrope</item>
+        <item name="appFontRegular">@font/app_manrope</item>
+        <item name="appFontMedium">@font/app_manrope_medium</item>
+        <item name="appFontBlack">@font/app_manrope_black</item>
+    </style>
+    <style name="ThemeOverlay.MeeTube.Font.Nunito" parent="">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:useLocalePreferredLineHeightForMinimum" tools:targetApi="35">false</item>
+        <item name="android:fontFamily">@font/app_nunito</item>
+        <item name="fontFamily">@font/app_nunito</item>
+        <item name="appFontRegular">@font/app_nunito</item>
+        <item name="appFontMedium">@font/app_nunito_medium</item>
+        <item name="appFontBlack">@font/app_nunito_black</item>
+    </style>
+    <style name="ThemeOverlay.MeeTube.Font.OpenDyslexic" parent="">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:useLocalePreferredLineHeightForMinimum" tools:targetApi="35">false</item>
+        <item name="android:fontFamily">@font/app_opendyslexic</item>
+        <item name="fontFamily">@font/app_opendyslexic</item>
+        <item name="appFontRegular">@font/app_opendyslexic</item>
+        <item name="appFontMedium">@font/app_opendyslexic</item>
+        <item name="appFontBlack">@font/app_opendyslexic_black</item>
+    </style>
+    <style name="ThemeOverlay.MeeTube.Font.Outfit" parent="">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:useLocalePreferredLineHeightForMinimum" tools:targetApi="35">false</item>
+        <item name="android:fontFamily">@font/app_outfit</item>
+        <item name="fontFamily">@font/app_outfit</item>
+        <item name="appFontRegular">@font/app_outfit</item>
+        <item name="appFontMedium">@font/app_outfit_medium</item>
+        <item name="appFontBlack">@font/app_outfit_black</item>
+    </style>
+    <style name="ThemeOverlay.MeeTube.Font.PlusJakartaSans" parent="">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:useLocalePreferredLineHeightForMinimum" tools:targetApi="35">false</item>
+        <item name="android:fontFamily">@font/app_plus_jakarta_sans</item>
+        <item name="fontFamily">@font/app_plus_jakarta_sans</item>
+        <item name="appFontRegular">@font/app_plus_jakarta_sans</item>
+        <item name="appFontMedium">@font/app_plus_jakarta_sans_medium</item>
+        <item name="appFontBlack">@font/app_plus_jakarta_sans_black</item>
+    </style>
+    <style name="ThemeOverlay.MeeTube.Font.Urbanist" parent="">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:useLocalePreferredLineHeightForMinimum" tools:targetApi="35">false</item>
+        <item name="android:fontFamily">@font/app_urbanist</item>
+        <item name="fontFamily">@font/app_urbanist</item>
+        <item name="appFontRegular">@font/app_urbanist</item>
+        <item name="appFontMedium">@font/app_urbanist_medium</item>
+        <item name="appFontBlack">@font/app_urbanist_black</item>
+    </style>
     <!-- The user's own font file: a family name AppFont adds to Typeface's map, not a resource.
          Black is the same file in synthetic bold. -->
     <style name="ThemeOverlay.MeeTube.Font.Custom" parent="">

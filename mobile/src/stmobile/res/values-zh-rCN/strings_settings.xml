@@ -812,6 +812,9 @@
     <string name="mobile_settings_seek_line_summary">竖屏时控制栏隐藏后，视频边缘那条细细的已播放线</string>
     <string name="mobile_settings_progress_color">强调色配色</string>
     <string name="mobile_settings_progress_color_player">播放器进度线</string>
+    <string name="mobile_settings_progress_color_mini">迷你播放器进度线</string>
+    <string name="mobile_settings_progress_color_preview">预览卡片进度线</string>
+    <string name="mobile_settings_progress_color_match_player">跟随播放器</string>
     <string name="mobile_settings_progress_color_shorts">Shorts 进度线</string>
     <string name="mobile_settings_progress_color_default">默认</string>
     <string name="mobile_settings_accent">强调色</string>

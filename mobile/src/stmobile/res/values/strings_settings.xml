@@ -940,6 +940,9 @@
     <string name="mobile_settings_seek_line_summary">The thin played line on the video edge while the controls are hidden, in portrait</string>
     <string name="mobile_settings_progress_color">Accent colour palette</string>
     <string name="mobile_settings_progress_color_player">Player progress line</string>
+    <string name="mobile_settings_progress_color_mini">Mini player progress line</string>
+    <string name="mobile_settings_progress_color_preview">Preview cards progress line</string>
+    <string name="mobile_settings_progress_color_match_player">Match player</string>
     <string name="mobile_settings_progress_color_shorts">Shorts progress line</string>
     <string name="mobile_settings_progress_color_default">Default</string>
     <string name="mobile_settings_accent">Accent</string>
