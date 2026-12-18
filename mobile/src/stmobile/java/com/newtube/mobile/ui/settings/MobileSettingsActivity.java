@@ -53,10 +53,11 @@ public class MobileSettingsActivity extends MobileActivity {
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
+        // Before super: the fragments' own back callback is added there and goes first while there are
+        // pages to go back to, moving them with the swipe (BackPeek's look, FrostTransition).
+        registerBackHandler(this::finish, () -> true);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_mobile_settings);
-
-        registerBackHandler(this::handleBack);
 
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
@@ -115,26 +116,19 @@ public class MobileSettingsActivity extends MobileActivity {
             return;
         }
         if (animate) {
-            next.setEnterTransition(new FrostTransition());
-            next.setReturnTransition(new FrostTransition());
+            next.setEnterTransition(new FrostTransition(false));
             if (current != null) {
-                current.setExitTransition(new FrostTransition());
-                current.setReenterTransition(new FrostTransition());
+                current.setExitTransition(new FrostTransition(false));
             }
+        }
+        next.setReturnTransition(new FrostTransition(true));
+        if (current != null) {
+            current.setReenterTransition(new FrostTransition(true));
         }
         fragments.beginTransaction()
                 .setReorderingAllowed(true)
                 .replace(R.id.settings_container, next)
                 .addToBackStack(name)
                 .commit();
-    }
-
-    private void handleBack() {
-        FragmentManager fragments = getSupportFragmentManager();
-        if (fragments.getBackStackEntryCount() > 0) {
-            fragments.popBackStack();
-        } else {
-            finish();
-        }
     }
 }

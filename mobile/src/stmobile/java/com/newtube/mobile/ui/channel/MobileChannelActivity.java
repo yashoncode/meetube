@@ -170,7 +170,7 @@ public class MobileChannelActivity extends MobileActivity
         underBars(findViewById(R.id.mobile_channel_tabs_bar), MARGIN, KEEP);
         underBars(findViewById(R.id.mobile_channel_page), PAD, KEEP);
 
-        registerBackHandler(this::handleBack);
+        registerBackHandler(this::handleBack, () -> true);
 
         bindViews();
         mMiniPlayer = new MobileMiniPlayerController(this);

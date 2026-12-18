@@ -6,6 +6,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -86,6 +87,9 @@ public abstract class MobileActivity extends MotherActivity {
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
+        if (mScreenPeek != null && (mScreenPeek.isLeaving() || isFinishing())) {
+            return true; // MEETUBE(back peek): not for the page sliding off
+        }
         Haptics.onTouch(getWindow().peekDecorView(), event); // MEETUBE(haptics): every tap clicks
         return super.dispatchTouchEvent(event);
     }
@@ -400,6 +404,123 @@ public abstract class MobileActivity extends MotherActivity {
     }
 
     /**
+     * MEETUBE(back peek): the same, for a screen Back closes: the screen it goes back to shows while
+     * the finger is still swiping. {@code leaves}: whether Back would close it now (not put away a
+     * selection first).
+     */
+    protected final void registerBackHandler(Runnable handler, java.util.function.BooleanSupplier leaves) {
+        mScreenPeek = new BackPeek() {
+            private View mMirror;
+
+            @Override
+            protected boolean canPeek() {
+                return !isFinishing() && leaves.getAsBoolean() && screenBehind() != null;
+            }
+
+            @Override
+            protected View[] open() {
+                MobileActivity behind = screenBehind();
+                if (behind == null) {
+                    return null;
+                }
+                ViewGroup decor = (ViewGroup) getWindow().getDecorView();
+                View page = decor.getChildAt(0);
+                // The window's ground stays behind both: the page takes it along.
+                page.setBackground(decor.getBackground() == null || decor.getBackground().getConstantState() == null
+                        ? null : decor.getBackground().getConstantState().newDrawable(getResources()));
+                mMirror = new Mirror(behind.getWindow().getDecorView(), decor);
+                decor.addView(mMirror, 0, new ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                return new View[] {page, mMirror};
+            }
+
+            @Override
+            protected void close(boolean left) {
+                if (left) {
+                    handler.run();
+                    overridePendingTransition(0, 0); // it is already gone
+                    if (isFinishing()) {
+                        return; // the mirror stays up until the screen itself is there
+                    }
+                }
+                ViewGroup decor = (ViewGroup) getWindow().getDecorView();
+                decor.removeView(mMirror);
+                mMirror = null;
+                reset(decor.getChildAt(0));
+                decor.getChildAt(0).setBackground(null);
+            }
+
+            @Override
+            protected void back() {
+                handler.run();
+            }
+        };
+        registerBackHandler(mScreenPeek);
+    }
+
+    private BackPeek mScreenPeek;
+
+    /** MEETUBE(back peek): the same, for a screen that shows its own page behind. */
+    protected final void registerBackHandler(BackPeek peek) {
+        getOnBackPressedDispatcher().addCallback(this, peek);
+        if (Build.VERSION.SDK_INT >= 34) {
+            mBackFeed = new BackFeed(getOnBackPressedDispatcher());
+        }
+    }
+
+    /** A {@link BackFeed} (Android 14+), on while {@link #mFed}. */
+    private Object mBackFeed;
+    private boolean mFed;
+
+    /**
+     * Resumed: AndroidX put its own callback in as the screen started, and of two the later one gets
+     * the swipe. The keyboard's, added as it opens, still goes before both.
+     */
+    private void feedBack(boolean on) {
+        if (Build.VERSION.SDK_INT < 34 || mBackFeed == null || mFed == on) {
+            return;
+        }
+        mFed = on;
+        if (on) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, (BackFeed) mBackFeed);
+        } else {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback((BackFeed) mBackFeed);
+        }
+    }
+
+    private static int sFronts;
+    /** The order the screens were last in front, which is the order they lie in the task. */
+    private int mFrontOrder;
+
+    /** The screen Back goes to, or null when it can't be shown (the player, a sheet, already destroyed). */
+    @Nullable
+    private MobileActivity screenBehind() {
+        if (isTaskRoot() || !getViewManager().hasParentView(this)) {
+            return null; // Back leaves the app
+        }
+        MobileActivity behind = null;
+        for (MobileActivity screen : ThemeMode.liveScreens()) {
+            if (screen == this || screen.isFinishing() || screen.isDestroyed() || screen.getTaskId() != getTaskId()
+                    // Back skips the player docked as a mini card (finishReally)
+                    || screen instanceof com.newtube.mobile.ui.playback.MobilePlaybackActivity && MiniPlayerBridge.isActive()) {
+                continue;
+            }
+            if (behind == null || screen.mFrontOrder > behind.mFrontOrder) {
+                behind = screen;
+            }
+        }
+        // ponytail: no peek back to the watch page, its video can't be drawn from here
+        if (behind == null || !behind.isBackStackScreen()
+                || behind instanceof com.newtube.mobile.ui.playback.MobilePlaybackActivity) {
+            return null;
+        }
+        View mine = getWindow().getDecorView();
+        View theirs = behind.getWindow().getDecorView();
+        return theirs.getWidth() == mine.getWidth() && theirs.getHeight() == mine.getHeight() ? behind : null; // turned since
+    }
+
+    /**
      * Keep the manifest theme. The TV base applies MainUIData's color-scheme theme here
      * (App.Theme.Leanback.*), which sets {@code android:windowFullscreen=true} +
      * {@code windowTranslucentNavigation=true} on EVERY window - that theme-level fullscreen flag
@@ -447,6 +568,8 @@ public abstract class MobileActivity extends MotherActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        mFrontOrder = ++sFronts;
+        feedBack(true);
         HighRefresh.apply(this); // MEETUBE(performance): back from Settings with it changed
 
         // Mandatory: keeps the ViewManager back-stack/parent lookup correct.
@@ -471,6 +594,12 @@ public abstract class MobileActivity extends MotherActivity {
             mRecreating = true;
             recreate();
         }
+    }
+
+    @Override
+    protected void onStop() {
+        feedBack(false);
+        super.onStop();
     }
 
     @Override

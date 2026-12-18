@@ -116,7 +116,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         // The mini card reorders its last host through ViewManager; Back from here is MeeTube.
         ViewManager.instance(this).register(MeeTuneActivity.class, MeeTuneActivity.class,
                 com.newtube.mobile.ui.browse.MobileBrowseActivity.class);
-        registerBackHandler(this::back);
+        registerBackHandler(mBackPeek);
 
         mList = findViewById(R.id.meetune_list);
         // MEETUBE(edge haptics): its settings pages tick at their ends, as MeeTube's do.
@@ -464,6 +464,90 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             moveTaskToBack(true);
         }
     }
+
+    /**
+     * MEETUBE(back peek): the page before shows while the finger is still swiping back. All pages share
+     * one list, so a picture of this one is laid over the list and the list really goes back under it.
+     */
+    private final com.newtube.mobile.ui.common.BackPeek mBackPeek = new com.newtube.mobile.ui.common.BackPeek() {
+        private ImageView mShot;
+        /** The pushed page gone back from, or null for a tab. */
+        private Page mFrom;
+        private int mFromTab;
+
+        @Override
+        protected boolean canPeek() {
+            return activeSelection() == null && mSuggestions.getVisibility() != View.VISIBLE
+                    && (!mStack.isEmpty() || mTab != HOME) && android.os.Build.VERSION.SDK_INT >= 26;
+        }
+
+        @Override
+        protected void prepare(Runnable ready) {
+            View decor = getWindow().getDecorView();
+            if (android.os.Build.VERSION.SDK_INT < 26 || decor.getWidth() == 0 || decor.getHeight() == 0) return;
+            android.graphics.Bitmap shot = android.graphics.Bitmap.createBitmap(
+                    decor.getWidth(), decor.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
+            try {
+                android.view.PixelCopy.request(getWindow(), shot, result -> {
+                    if (result != android.view.PixelCopy.SUCCESS || isFinishing() || isDestroyed() || !canPeek()) return;
+                    mShot = new ImageView(MeeTuneActivity.this);
+                    mShot.setImageBitmap(shot);
+                    mShot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                    ready.run();
+                }, decor.getHandler());
+            } catch (IllegalArgumentException e) { // no surface to copy: Back as before
+                android.util.Log.w("MeeTune", "back peek: " + e.getMessage());
+            }
+        }
+
+        @Override
+        protected View[] open() {
+            ((ViewGroup) getWindow().getDecorView()).addView(mShot, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            saveScroll();
+            mFrom = mStack.isEmpty() ? null : mStack.pop();
+            mFromTab = mTab;
+            if (mFrom == null) {
+                mTab = HOME;
+                mNavBar.select(HOME);
+            }
+            showStill();
+            return new View[] {mShot, findViewById(android.R.id.content)};
+        }
+
+        @Override
+        protected void close(boolean left) {
+            ImageView shot = mShot;
+            mShot = null;
+            if (left) {
+                ((ViewGroup) getWindow().getDecorView()).removeView(shot);
+                return;
+            }
+            if (mFrom != null) {
+                mStack.push(mFrom);
+            } else {
+                mTab = mFromTab;
+                mNavBar.select(mFromTab);
+            }
+            showStill();
+            // The picture goes once the page is back under it.
+            shot.animate().alpha(0f).setStartDelay(80).setDuration(120)
+                    .withEndAction(() -> ((ViewGroup) getWindow().getDecorView()).removeView(shot));
+        }
+
+        /** The page without its own way in: the swipe is that. */
+        private void showStill() {
+            mStill = true;
+            show(current(), false);
+            mStill = false;
+        }
+
+        @Override
+        protected void back() {
+            MeeTuneActivity.this.back();
+        }
+    };
+    private boolean mStill;
 
     private void saveScroll() {
         Page page = current();
@@ -1019,7 +1103,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     }
 
     private void render(Page page) {
-        com.newtube.mobile.ui.common.Motion.frostIn(mList); // pages come in out of blur, as MeeTube's
+        if (!mStill) com.newtube.mobile.ui.common.Motion.frostIn(mList); // pages come in out of blur, as MeeTube's
         for (MeeTuneAdapter.Row row : page.rows) { // the head's cover is the big one
             if (row.type == MeeTuneAdapter.HEADER && row.item.art != null && !row.item.art.equals(page.art)) {
                 page.art = row.item.art;
@@ -1043,7 +1127,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             mList.scrollToPosition(0);
         }
         mList.post(this::followBackdrop); // a page come back to mid-scroll
-        if (page.settings == 0 && !page.rows.isEmpty()) {
+        if (!mStill && page.settings == 0 && !page.rows.isEmpty()) {
             // MeeTube's card pop: once laid out, the page's cards rise in one after another
             int generation = mGeneration;
             com.newtube.mobile.ui.common.SkeletonReveal.fadeOverCards(null, mList,

@@ -193,6 +193,13 @@ final class DiscordPages {
             return false;
         });
         dialog.show();
+        if (android.os.Build.VERSION.SDK_INT >= 33) { // Back is no key there; after show(), to go before the dialog's own
+            dialog.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> {
+                        if (web.canGoBack()) web.goBack();
+                        else dialog.cancel();
+                    });
+        }
         page.showDialog(dialog);
         web.loadUrl(DISCORD + "/login");
     }

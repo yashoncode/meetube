@@ -161,7 +161,7 @@ public class MobileChannelPostsActivity extends MobileActivity implements MiniPl
         // With a parent: without one, addTop() clears the back stack and Back closes the app.
         ViewManager.instance(this).register(MobileChannelPostsActivity.class, MobileChannelPostsActivity.class,
                 com.newtube.mobile.ui.browse.MobileBrowseActivity.class);
-        registerBackHandler(this::finish);
+        registerBackHandler(this::finish, () -> true);
         mChannelId = getIntent().getStringExtra(CHANNEL_ID);
         mTargetPost = getIntent().getStringExtra(POST_ID);
         String name = getIntent().getStringExtra(CHANNEL_NAME);

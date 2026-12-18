@@ -170,7 +170,7 @@ public class MobileSearchActivity extends MobileActivity
 
         setContentView(R.layout.activity_mobile_search);
 
-        registerBackHandler(this::handleBack);
+        registerBackHandler(this::handleBack, () -> !coversResults());
 
         bindViews();
         mMiniPlayer = new MobileMiniPlayerController(this);
@@ -1091,8 +1091,13 @@ public class MobileSearchActivity extends MobileActivity
     // (Previously it was also called here on back, so onFinish() ran twice per back press.)
     // The only local back handling: when the suggestion overlay covers existing RESULTS,
     // the first back dismisses the overlay instead of leaving the screen (YouTube-style).
+    /** The suggestions are over a search's results: Back puts them away first. */
+    private boolean coversResults() {
+        return mSuggestions.getVisibility() == View.VISIBLE && !mVideos.isEmpty();
+    }
+
     private void handleBack() {
-        if (mSuggestions.getVisibility() == View.VISIBLE && !mVideos.isEmpty()) {
+        if (coversResults()) {
             hideKeyboard();
             mSearchInput.clearFocus();
             mSuggestions.setVisibility(View.GONE);

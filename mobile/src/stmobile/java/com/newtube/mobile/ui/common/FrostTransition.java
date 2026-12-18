@@ -16,18 +16,53 @@ import androidx.transition.Visibility;
 
 /** MEETUBE(frost): settings pages fade through the same frost as Home's tabs. */
 public final class FrostTransition extends Visibility {
+    /** MEETUBE(back peek): going back, in BackPeek's look, which a back swipe can move by hand. */
+    private final boolean mBack;
+
+    public FrostTransition(boolean back) {
+        mBack = back;
+    }
+
+    @Override
+    public boolean isSeekingSupported() {
+        return mBack;
+    }
+
     @Nullable
     @Override
     public Animator onAppear(@NonNull ViewGroup sceneRoot, @NonNull View view,
             @Nullable TransitionValues startValues, @Nullable TransitionValues endValues) {
-        return animator(view, true);
+        return mBack ? backAnimator(view, true) : animator(view, true);
     }
 
     @Nullable
     @Override
     public Animator onDisappear(@NonNull ViewGroup sceneRoot, @NonNull View view,
             @Nullable TransitionValues startValues, @Nullable TransitionValues endValues) {
-        return animator(view, false);
+        return mBack ? backAnimator(view, false) : animator(view, false);
+    }
+
+    /** Linear under a swipe, whose progress is the animation's; eased after a tap on the arrow. */
+    private static Animator backAnimator(View view, boolean appearing) {
+        ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
+        animator.setDuration(BackPeek.LEAVE_MS);
+        if (!BackPeek.sSwiping) {
+            BackPeek.sSide = 1;
+        }
+        animator.setInterpolator(BackPeek.sSwiping ? null : BackPeek.SETTLE);
+        if (appearing) {
+            BackPeek.under(view, 0f);
+            animator.addUpdateListener(a -> BackPeek.under(view, (float) a.getAnimatedValue()));
+            animator.addListener(new AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(Animator animation) { // also after cancel()
+                    BackPeek.reset(view);
+                }
+            });
+        } else { // ends where its value leaves it: gone, or untouched after a swipe let go
+            animator.addUpdateListener(a -> BackPeek.top(view, (float) a.getAnimatedValue()));
+        }
+        return animator;
     }
 
     private Animator animator(View view, boolean appearing) {

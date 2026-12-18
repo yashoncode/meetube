@@ -152,7 +152,7 @@ public class MobileChannelUploadsActivity extends MobileActivity
         underBars(findViewById(R.id.mobile_channel_uploads_grid), PAD, PAD);
         underBars(findViewById(R.id.mobile_mini_player), KEEP, MARGIN);
 
-        registerBackHandler(this::handleBack);
+        registerBackHandler(this::handleBack, () -> mSelection == null || !mSelection.isActive());
 
         bindViews();
         mMiniPlayer = new MobileMiniPlayerController(this);
