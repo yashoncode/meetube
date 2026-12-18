@@ -49,6 +49,7 @@ public final class SeekFilmstrip extends View {
     private long mPosition;
     private boolean mLive;
     private boolean mDimmed = true;
+    @Nullable private RectF mFrame;
     private static final int DIM = 0x38000000; // the preview sits a little dimmed, like YouTube's
 
     public SeekFilmstrip(Context context) {
@@ -101,6 +102,16 @@ public final class SeekFilmstrip extends View {
         }
     }
 
+    /**
+     * The video's picture in this view (a Short's box): the frame is drawn there alone, cut to the
+     * picture's shape (a vertical video sits pillarboxed in a wide storyboard), no black, no dim.
+     * Null: fit inside the whole view.
+     */
+    public void setFrame(@Nullable RectF frame) {
+        mFrame = frame;
+        invalidate();
+    }
+
     public void update(long positionMs) {
         mPosition = positionMs;
         invalidate();
@@ -122,6 +133,13 @@ public final class SeekFilmstrip extends View {
         }
         // The frame under the finger fills the video, fit inside it; scaled up from the small
         // storyboard picture it is soft, like YouTube's. Black behind it hides the paused picture.
+        if (mFrame != null) {
+            int at = (int) (mPosition / size.getDurationEachMS());
+            if (hasFrame(size, at)) {
+                draw(canvas, size, at, mFrame.left, mFrame.top, mFrame.width(), mFrame.height());
+            }
+            return;
+        }
         float scale = Math.min(w / size.getWidth(), h / size.getHeight());
         float fw = size.getWidth() * scale;
         float fh = size.getHeight() * scale;
@@ -163,6 +181,15 @@ public final class SeekFilmstrip extends View {
         if (mSrc.right > sheet.getWidth() || mSrc.bottom > sheet.getHeight()) {
             canvas.drawRect(mDst, mFill); // a short last sheet
             return;
+        }
+        if (mFrame != null && mSrc.height() > 0 && mDst.height() > 0) {
+            float want = mDst.width() / mDst.height();
+            float have = (float) mSrc.width() / mSrc.height();
+            if (have > want) {
+                mSrc.inset((mSrc.width() - Math.round(mSrc.height() * want)) / 2, 0);
+            } else if (have < want) {
+                mSrc.inset(0, (mSrc.height() - Math.round(mSrc.width() / want)) / 2);
+            }
         }
         canvas.drawBitmap(sheet, mSrc, mDst, mBitmap);
     }

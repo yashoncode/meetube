@@ -478,6 +478,8 @@ public class MobilePlaybackActivity extends MobileActivity
     /** Shown above the seek bar ONLY while scrubbing: a pill with the time and chapter under the finger. */
     private TextView mScrubChapterView;
     private SeekFilmstrip mSeekFilmstrip;
+    /** MEETUBE(shorts seek preview): the storyboard in the short's own box, under its buttons. */
+    private SeekFilmstrip mShortsFilmstrip;
     /**
      * NEWTUBE(chapters, issue #13): above the seek bar while the controls are up and the bar is not
      * being dragged - the playing chapter's title; a tap opens the Chapters list (ChaptersSheet).
@@ -1656,6 +1658,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mScrubChapterView = findViewById(R.id.mobile_player_scrub_chapter);
         mChapterPill = findViewById(R.id.mobile_player_chapter_pill);
         mSeekFilmstrip = findViewById(R.id.mobile_player_seek_filmstrip);
+        mShortsFilmstrip = findViewById(R.id.mobile_shorts_seek_filmstrip);
         mChapterButton = findViewById(R.id.mobile_player_chapter);
         mChapterButton.setOnClickListener(v -> showChaptersSheet());
     }
@@ -9298,6 +9301,7 @@ public class MobilePlaybackActivity extends MobileActivity
             // MEETUBE(issue #172): a pending tap must not pause a swiped-to short.
             mVideoArea.removeCallbacks(mShortsSingleTap);
             hideControls();
+            mShorts.startDrag();
             return SWIPE_SHORTS;
         }
         if (!isLandscape()) {
@@ -11557,6 +11561,18 @@ public class MobilePlaybackActivity extends MobileActivity
      * storyboard up for a whole drag on mobile data.
      */
     private boolean mScrubFrameShown;
+    /** When the last drag seek went out (uptime). */
+    private long mScrubSeekSentAt;
+    /** The drag's own frames show (else the storyboard): from the first frame on, or at once on a Short. */
+    private boolean mScrubLive;
+    /**
+     * The last seek is still loading after {@link #SCRUB_STALL_MS} (mobile data, a spot past the
+     * buffer): the storyboard follows the finger instead of a frozen picture, until the next frame
+     * lands. Without it a Short's drag showed nothing new for seconds. Not shorter: an exact seek on
+     * a 1080p short takes a few hundred ms to decode, and the storyboard then covered every drag.
+     */
+    private boolean mScrubStalled;
+    private static final long SCRUB_STALL_MS = 1000;
 
     /** The seek bar is grabbed, the player's or a Short's: pause, and show the finger's frame until let go. */
     private void startScrubPreview(long position) {
@@ -11579,10 +11595,18 @@ public class MobilePlaybackActivity extends MobileActivity
         mScrubFrom = mPlayer.getCurrentPosition();
         mScrubTarget = position;
         mScrubSeekAt = -1;
+        mScrubStalled = false;
+        // The storyboard until the first frame lands. Not on a Short: the picture on screen is
+        // the finger's spot already; its storyboard (in the short's own box) only covers a stall.
+        mScrubLive = !keepPlaying && isShortsMode();
         if (mSeekFilmstrip != null) {
-            // The storyboard until the first frame lands. Not on a Short: there it is a blurry
-            // letterboxed card over the buttons, so the picture on screen stays instead.
-            mSeekFilmstrip.setLive(!keepPlaying && isShortsMode());
+            mSeekFilmstrip.setLive(mScrubLive);
+        }
+        if (mShortsFilmstrip != null && isShortsMode() && !keepPlaying) {
+            Video video = getVideo();
+            mShortsFilmstrip.prepare(video != null ? video.videoId : null);
+            mShortsFilmstrip.setFrame(shortPictureRect());
+            mShortsFilmstrip.update(position);
         }
         mTimeBar.removeCallbacks(mScrubSeeker);
         if (!keepPlaying) {
@@ -11593,9 +11617,25 @@ public class MobilePlaybackActivity extends MobileActivity
         }
     }
 
+    /** Where the short's picture is drawn, in its box (the content frame, zoom and pinch included). */
+    @Nullable
+    private android.graphics.RectF shortPictureRect() {
+        View frame = mPlayerView != null ? mPlayerView.getContentFrame() : null;
+        if (frame == null || frame.getWidth() == 0 || frame.getHeight() == 0) {
+            return null;
+        }
+        android.graphics.RectF rect = new android.graphics.RectF(0, 0, frame.getWidth(), frame.getHeight());
+        frame.getMatrix().mapRect(rect);
+        rect.offset(frame.getLeft() + mPlayerView.getLeft(), frame.getTop() + mPlayerView.getTop());
+        return rect;
+    }
+
     private void endScrubPreview(boolean canceled) {
         mScrubbing = false;
         mTimeBar.removeCallbacks(mScrubSeeker);
+        if (mShortsFilmstrip != null) {
+            mShortsFilmstrip.setVisibility(View.GONE);
+        }
         if (mPlayer != null) {
             mPlayer.setSeekParameters(MOBILE_SEEK_PARAMETERS);
             restoreScrubQuality();
@@ -11618,15 +11658,32 @@ public class MobilePlaybackActivity extends MobileActivity
             if (!mScrubbing || mPlayer == null || mTimeBar == null) {
                 return;
             }
-            if (mScrubFrameShown || mPlayer.getPlaybackState() == Player.STATE_READY) {
-                if (mScrubSeekAt >= 0 && mSeekFilmstrip != null) {
-                    mSeekFilmstrip.setLive(true); // a real frame is up: the storyboard steps aside
+            long now = android.os.SystemClock.uptimeMillis();
+            boolean landed = mScrubFrameShown || mPlayer.getPlaybackState() == Player.STATE_READY;
+            if (!landed && mScrubSeekAt >= 0 && now - mScrubSeekSentAt > SCRUB_STALL_MS) {
+                mScrubStalled = true;
+            } else if (landed) {
+                mScrubStalled = false; // a real frame is in again
+            }
+            if (landed) {
+                if (mScrubSeekAt >= 0) {
+                    mScrubLive = true; // a real frame is up: the storyboard steps aside
                 }
                 if (mScrubTarget != mScrubSeekAt) {
                     mScrubSeekAt = mScrubTarget;
+                    mScrubSeekSentAt = now;
                     mScrubFrameShown = false;
                     mPlayer.seekTo(mScrubTarget);
                 }
+            }
+            boolean live = mScrubLive && !mScrubStalled;
+            if (isShortsMode()) {
+                if (mShortsFilmstrip != null) {
+                    mShortsFilmstrip.update(mScrubTarget);
+                    mShortsFilmstrip.setVisibility(live ? View.GONE : View.VISIBLE);
+                }
+            } else if (mSeekFilmstrip != null) {
+                mSeekFilmstrip.setLive(live);
             }
             mTimeBar.postDelayed(this, 60);
         }

@@ -74,6 +74,14 @@
                     android:layout_height="match_parent"
                     android:layout_gravity="center" />
 
+                <!-- MEETUBE(shorts seek preview): the storyboard over the short's picture while a
+                     drag's own frame is still loading; under the shorts buttons. -->
+                <com.newtube.mobile.ui.playback.SeekFilmstrip
+                    android:id="@+id/mobile_shorts_seek_filmstrip"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone" />
+
             </com.newtube.mobile.ui.common.GlassSource>
 
             <com.github.vkay94.dtpv3.youtube.YouTubeOverlay

@@ -112,6 +112,13 @@ final class ShortsOverlay {
     }
 
     private static final long OUT_MS = 220;
+    /** Issue #612: a flick's slide away takes the finger's speed, up to this long. */
+    private static final long OUT_MAX_MS = 320;
+    /**
+     * Issue #612: the swipe is claimed only past twice the touch slop, and the short used to jump that
+     * far at once. The finger's travel until the claim is left out, so the short starts from where it is.
+     */
+    private float mDragFrom = Float.NaN;
     private static final long IN_MS = 240;
     private static final float FLING_PX_PER_S = 1200f;
     /** No neighbour to page to: the drag gives a quarter of the finger's travel. */
@@ -717,6 +724,11 @@ final class ShortsOverlay {
                 .setStartDelay(60).setDuration(560).setInterpolator(ease).start();
     }
 
+    /** A swipe was just claimed: its first move is where the short starts following. */
+    void startDrag() {
+        mDragFrom = Float.NaN;
+    }
+
     /** The short follows the finger; the neighbour's thumbnail comes in behind it. */
     void drag(float dy) {
         int dir = dy < 0 ? 1 : dy > 0 ? -1 : 0; // finger up: the next short comes up from below
@@ -724,6 +736,10 @@ final class ShortsOverlay {
             mVideo.animate().cancel(); // a new swipe inside the slide: land the last one first
             endPaging();
         }
+        if (Float.isNaN(mDragFrom)) {
+            mDragFrom = dy;
+        }
+        dy -= mDragFrom;
         if (dir != mPeekDir) {
             showPeek(dir);
         }
@@ -737,6 +753,10 @@ final class ShortsOverlay {
 
     /** {@code swiped}: a finger paged it (a tick), not a short that ended (issue #134). */
     private void release(float dy, float yVelocity, boolean swiped) {
+        if (!Float.isNaN(mDragFrom) && dy != 0) {
+            dy = Math.signum(dy) * Math.max(1f, Math.abs(dy - mDragFrom)); // the way the short moved, same side
+        }
+        mDragFrom = Float.NaN;
         float height = Math.max(1, mVideo.getHeight());
         boolean far = Math.abs(dy) > height * 0.18f;
         boolean fling = Math.abs(yVelocity) > FLING_PX_PER_S && Math.signum(yVelocity) == Math.signum(dy);
@@ -752,6 +772,12 @@ final class ShortsOverlay {
         }
         float left = 1f - Math.min(1f, Math.abs(mVideo.getTranslationY()) / height);
         long duration = Math.max(90, (long) (OUT_MS * left));
+        if (fling) {
+            // Issue #612: the slide starts at the finger's speed (a decelerating slide starts at twice
+            // its average), not 2 to 4 times faster as the fixed 220 ms did; a slow lift keeps it.
+            long matched = (long) (2000f * height * left / Math.abs(yVelocity));
+            duration = Math.max(duration, Math.min(OUT_MAX_MS, matched));
+        }
         // The next short opens while the old one is still sliding away (it used to start only once
         // the slide was over, so every swipe waited the slide plus the open). Not at the very lift:
         // the open's main-thread work would stutter the slide where it moves fastest. At 40% of the
