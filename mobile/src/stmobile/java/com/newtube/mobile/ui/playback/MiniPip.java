@@ -118,6 +118,16 @@ public final class MiniPip {
         return false;
     }
 
+    /** An entering host already moved to its PiP task, out of {@code taskId}: that task is what Home left behind. */
+    public static boolean isHostEnteringFrom(int taskId) {
+        for (MiniPip pip : sAll) {
+            if (!pip.mPinned && pip.isPinned() && pip.mHost.getTaskId() != taskId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * The app reopened (launcher, recents) while Home floats: the player's task came forward alone.
      * Expand Home's window instead: Android puts Home back in the app's task over the player, the

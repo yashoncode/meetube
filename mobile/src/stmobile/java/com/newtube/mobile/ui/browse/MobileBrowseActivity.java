@@ -3880,6 +3880,13 @@ public class MobileBrowseActivity extends MobileActivity
                 loadHomeChips();
             }
             long selected = mCurrentSectionId;
+            // MEETUBE(issue #618): with Subscriptions moved into You, a chip for it first, not a dig through You.
+            if (mBottomNav.getMenu().findItem(toMenuItemId(MediaGroup.TYPE_SUBSCRIPTIONS)) == null) {
+                BrowseSection subs = findKnownSection(MediaGroup.TYPE_SUBSCRIPTIONS);
+                if (subs != null) {
+                    chips.add(new FeedStrip.Item(MediaGroup.TYPE_SUBSCRIPTIONS, subs.getTitle(), null, null));
+                }
+            }
             for (int chip : HOME_CHIPS) {
                 if (chip != MediaGroup.TYPE_HOME && mYtChips != null && !mYtChips.isEmpty()) {
                     continue; // MEETUBE(web-home): YouTube's own chips stand in for the topics
@@ -4116,6 +4123,8 @@ public class MobileBrowseActivity extends MobileActivity
             if (mPresenter != null) {
                 mPresenter.onSectionFocused(mCurrentSectionId);
             }
+        } else if (mStrip.mode() == FeedStrip.MODE_CHIPS && item.id == MediaGroup.TYPE_SUBSCRIPTIONS) {
+            openTabOrFromYou(MediaGroup.TYPE_SUBSCRIPTIONS); // MEETUBE(issue #618): the page itself, Back = Home
         } else if (mStrip.mode() == FeedStrip.MODE_CHIPS) {
             // A topic opens in Home's place: Home's tab stays lit (no tab of its own), Back = Home.
             mSectionFromYou = false;
@@ -4672,14 +4681,16 @@ public class MobileBrowseActivity extends MobileActivity
                         && !ShortsFilter.off(this) ? MediaGroup.TYPE_SHORTS
                         : com.newtube.mobile.ui.common.AppShortcuts.HOME.equals(target) ? MediaGroup.TYPE_HOME
                         : MediaGroup.TYPE_SUBSCRIPTIONS;
-                mBottomNav.post(() -> { // after onResume's tab rebuild
-                    if (mBottomNav.getMenu().findItem(toMenuItemId(section)) != null) {
-                        mBottomNav.setSelectedItemId(toMenuItemId(section));
-                    } else {
-                        openFromYou(section); // a tab moved into You (Settings > Tabs)
-                    }
-                });
+                mBottomNav.post(() -> openTabOrFromYou(section)); // after onResume's tab rebuild
                 break;
+        }
+    }
+
+    private void openTabOrFromYou(int section) {
+        if (mBottomNav.getMenu().findItem(toMenuItemId(section)) != null) {
+            mBottomNav.setSelectedItemId(toMenuItemId(section));
+        } else {
+            openFromYou(section); // a tab moved into You (Settings > Tabs)
         }
     }
 

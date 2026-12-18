@@ -2830,6 +2830,12 @@ public class MobilePlaybackActivity extends MobileActivity
             // MEETUBE(mini-pip): resumed only because Home under us left for its PiP task; the
             // card is the PiP window, so keep the video there. The system stops us right after.
             logPip("resume-skipped host-entering-pip");
+            if (MiniPip.isHostEnteringFrom(getTaskId())) {
+                // The task Home left showed this watch page full screen until the launcher covered it,
+                // about a second on Android 16: behind at once, the launcher is what Home asked for.
+                logPip("left-task to-back");
+                moveTaskToBack(true);
+            }
             return;
         }
         if (MiniPlayerBridge.isActive() && MiniPip.expandFloating(this)) {

@@ -1500,7 +1500,30 @@ public class Media3PlayerController implements Player.Listener {
     public static void applyHdrSetting(android.content.Context context) {
         com.liskovsoft.youtubeapi.formatbuilders.mpdbuilder.YouTubeMPDBuilder.setHdrEnabled(
                 com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData.instance(context).isHdrEnabled()
-                        && isHdrDisplay(context));    }
+                        && isHdrDisplay(context));
+    }
+
+    /**
+     * MEETUBE(issue #618): a TV box's screen is HDR only while its TV is on and in an HDR mode, so one check at
+     * start left HDR out for the whole run when the app started before the TV. Checked again on every display change.
+     */
+    public static void watchHdrDisplay(android.content.Context context) {
+        applyHdrSetting(context);
+        android.hardware.display.DisplayManager displays = (android.hardware.display.DisplayManager)
+                context.getSystemService(android.content.Context.DISPLAY_SERVICE);
+        if (displays == null) {
+            return;
+        }
+        displays.registerDisplayListener(new android.hardware.display.DisplayManager.DisplayListener() {
+            @Override public void onDisplayAdded(int displayId) {}
+            @Override public void onDisplayRemoved(int displayId) {}
+            @Override public void onDisplayChanged(int displayId) {
+                if (displayId == android.view.Display.DEFAULT_DISPLAY) {
+                    applyHdrSetting(context);
+                }
+            }
+        }, new android.os.Handler(android.os.Looper.getMainLooper()));
+    }
 
     public static boolean isHdrDisplay(android.content.Context context) {
         android.hardware.display.DisplayManager displays = (android.hardware.display.DisplayManager)
