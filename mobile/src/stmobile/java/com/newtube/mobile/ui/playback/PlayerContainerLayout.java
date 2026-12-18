@@ -63,6 +63,14 @@ public class PlayerContainerLayout extends FrameLayout {
          * the gesture). Not a release - it used to be one, and could minimize the player.
          */
         void onSwipeCancelled(int swipe);
+
+        /**
+         * MEETUBE(shorts): the bound view is sliding away under a swipe. A touch anywhere in its place
+         * then starts the next one; by the view's own spot, fast flicks landed below it and were lost.
+         */
+        default boolean isBoundViewSliding() {
+            return false;
+        }
     }
 
     private SwipeListener mListener;
@@ -197,6 +205,9 @@ public class PlayerContainerLayout extends FrameLayout {
         mDragStartBoundView.getLocationOnScreen(mTmpLocation);
         float x = ev.getRawX();
         float y = ev.getRawY();
+        if (mListener != null && mListener.isBoundViewSliding()) {
+            mTmpLocation[1] -= Math.round(mDragStartBoundView.getTranslationY());
+        }
         return x >= mTmpLocation[0] && x <= mTmpLocation[0] + mDragStartBoundView.getWidth()
                 && y >= mTmpLocation[1] && y <= mTmpLocation[1] + mDragStartBoundView.getHeight();
     }
@@ -231,6 +242,10 @@ public class PlayerContainerLayout extends FrameLayout {
                 mSwipe = SWIPE_NONE;
                 mUndecided = isInDragRegion(ev) && !isInTopSystemGestureBand(ev)
                         && !isInBottomSystemGestureBand(ev);
+                recycleVelocityTracker();
+                if (mUndecided) {
+                    startVelocityTracking(ev); // from the touch: a quick flick has few moves after its claim
+                }
                 break;
             case MotionEvent.ACTION_POINTER_DOWN:
                 // A second finger means pinch-zoom (PinchZoomLayout); a swipe must not start off
@@ -243,6 +258,7 @@ public class PlayerContainerLayout extends FrameLayout {
                     if (index < 0) {
                         break;
                     }
+                    startVelocityTracking(ev);
                     float dx = rawX(ev, index) - mDownRawX;
                     float dy = rawY(ev, index) - mDownRawY;
                     int direction = directionOf(dx, dy, mTouchSlop * 2);
@@ -250,7 +266,6 @@ public class PlayerContainerLayout extends FrameLayout {
                         mUndecided = false;
                         mSwipe = mListener.onSwipeStart(direction, mDownRawX, mDownRawY, dx, dy);
                         if (mSwipe != SWIPE_NONE) {
-                            startVelocityTracking(ev);
                             return true;
                         }
                     }
@@ -269,6 +284,14 @@ public class PlayerContainerLayout extends FrameLayout {
     @Override
     public boolean onTouchEvent(MotionEvent ev) {
         if (mSwipe == SWIPE_NONE || mListener == null) {
+            if (mListener != null && mUndecided) {
+                // No view under the finger took the touch (a short sliding away left the spot empty):
+                // its moves come straight here, so the swipe is decided here.
+                if (ev.getActionMasked() != MotionEvent.ACTION_DOWN) {
+                    onInterceptTouchEvent(ev);
+                }
+                return true;
+            }
             return super.onTouchEvent(ev);
         }
 

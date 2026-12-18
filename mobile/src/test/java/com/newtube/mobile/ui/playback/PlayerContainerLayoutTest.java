@@ -3,6 +3,7 @@ package com.newtube.mobile.ui.playback;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.os.SystemClock;
@@ -13,6 +14,7 @@ import android.view.ViewConfiguration;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -38,6 +40,7 @@ public class PlayerContainerLayoutTest {
     private final List<String> mSwipes = new ArrayList<>();
     /** What the listener answers to each direction (0 = decline). */
     private final int[] mClaims = new int[5];
+    private boolean mSliding;
     private float mSlop;
     private long mDownTime;
 
@@ -77,6 +80,11 @@ public class PlayerContainerLayoutTest {
             @Override
             public void onSwipeCancelled(int swipe) {
                 mSwipes.add("cancel " + swipe);
+            }
+
+            @Override
+            public boolean isBoundViewSliding() {
+                return mSliding;
             }
         });
     }
@@ -175,6 +183,35 @@ public class PlayerContainerLayoutTest {
         dispatch(MotionEvent.ACTION_DOWN, 500, 150);
         dispatch(MotionEvent.ACTION_MOVE, 500, 50);
         assertEquals(Arrays.asList("start 1 at 500,150"), mSwipes);
+    }
+
+    /** A fast flick through Shorts lands where the last short was, with nothing there to take the touch. */
+    @Test
+    public void aFlickUnderASlidingShortStillSwipes() {
+        mContainer.removeAllViews();
+        View box = new View(RuntimeEnvironment.getApplication());
+        mContainer.addView(box, new PlayerContainerLayout.LayoutParams(1000, 1000));
+        // Attached: a view outside a window reports its place on the screen as 0,0, moved or not.
+        Robolectric.buildActivity(Activity.class).setup().get().setContentView(mContainer);
+        mContainer.measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY));
+        mContainer.layout(0, 0, 1000, 1000);
+        mContainer.setDragStartBoundView(box);
+        box.setTranslationY(-700);
+        mClaims[PlayerContainerLayout.UP] = CLAIMED;
+
+        flickUp();
+        assertTrue(mSwipes.isEmpty()); // moved for another reason (the comments): not the swipe's place
+
+        mSliding = true;
+        flickUp();
+        assertEquals(Arrays.asList("start 1 at 500,800", "release 7 0,-200"), mSwipes);
+    }
+
+    private void flickUp() {
+        dispatch(MotionEvent.ACTION_DOWN, 500, 800);
+        dispatch(MotionEvent.ACTION_MOVE, 500, 600);
+        dispatch(MotionEvent.ACTION_UP, 500, 600);
     }
 
     private void dispatch(int action, float x, float y) {

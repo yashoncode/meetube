@@ -361,6 +361,7 @@
     <string name="mobile_speed_more">Diğer hızlar</string>
     <string name="mobile_speed_toast">Oynatma hızı: %1$s</string>
     <string name="mobile_frost_off_toast">Bu videoda düğmelerin arkasına bulanıklık uygulanamıyor, bu yüzden şeffaf görünecekler</string>
+    <string name="mobile_frost_off_hdr_toast">HDR videolarda düğmelerin arkasına bulanıklık uygulanamıyor, bu yüzden şeffaf görünecekler</string>
     <string name="mobile_signin_title">Giriş yap</string>
     <string name="mobile_signin_lead">Aboneliklerinize, oynatma listelerinize ve geçmişinize erişmek için Google hesabınızı bağlayın.</string>
     <string name="mobile_signin_step1_title">“Google ile devam et” seçeneğine dokunun</string>

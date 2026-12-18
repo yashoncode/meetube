@@ -7719,7 +7719,10 @@ public class MobilePlaybackActivity extends MobileActivity
     private boolean mHdrTrack;
     /** The codec draws into {@link #mHdrSurface}. */
     private boolean mHdrOutput;
-    private static boolean sFrostOffShown;
+    /** The selected video track is HDR, not just a high frame rate. */
+    private boolean mHdrVideo;
+    /** The frost-off messages already shown in this run. */
+    private static final java.util.Set<Integer> sFrostOffShown = new java.util.HashSet<>();
     /** Switched output, waiting for its first frame to retire the old one. */
     private boolean mHdrSwapPending;
 
@@ -7744,10 +7747,11 @@ public class MobilePlaybackActivity extends MobileActivity
             }
             mHdrSurface.setVisibility(View.VISIBLE);
             setVideoGlassSampling(false);
-            // MEETUBE(issue #396): the frost can't read a SurfaceView, so say why the buttons went clear. Once a run.
-            if (!sFrostOffShown && com.newtube.mobile.ui.common.Glass.isPlayerFrost(this)) {
-                sFrostOffShown = true;
-                com.newtube.mobile.ui.common.MobileSnackbar.show(this, getString(R.string.mobile_frost_off_toast));
+            // MEETUBE(issue #396): the frost can't read a SurfaceView, so say why the buttons went clear,
+            // and that it's HDR when it is (issue #568). Each message once a run.
+            int why = mHdrVideo ? R.string.mobile_frost_off_hdr_toast : R.string.mobile_frost_off_toast;
+            if (com.newtube.mobile.ui.common.Glass.isPlayerFrost(this) && sFrostOffShown.add(why)) {
+                com.newtube.mobile.ui.common.MobileSnackbar.show(this, getString(why));
             }
             mPlayer.setVideoSurfaceView(mHdrSurface);
         } else if (mPlayer != null && mSessionSurface != null) {
@@ -7823,7 +7827,7 @@ public class MobilePlaybackActivity extends MobileActivity
      * 60/s: texture frames wait on the UI thread's composition, and only a SurfaceView gets
      * media3's Surface#setFrameRate hint, which locks a 120 Hz panel to an even cadence.
      */
-    private static final String KEY_HIGH_FPS_TEXTURE_SLOW = "high_fps_texture_slow";
+    private static final String KEY_HIGH_FPS_TEXTURE_SLOW = "high_fps_texture_slow_2"; // _2: #568, the first was set by one hiccup
 
     /**
      * MEETUBE(issue #396): with Frosted buttons, high frame rate stays on the texture the frost can
@@ -7835,6 +7839,19 @@ public class MobilePlaybackActivity extends MobileActivity
                 && !getSharedPreferences("meetube_player", MODE_PRIVATE).getBoolean(KEY_HIGH_FPS_TEXTURE_SLOW, false);
     }
 
+    /**
+     * MEETUBE(issue #568): one bad report is no proof of a slow phone: media3 also reports when a
+     * video pauses, and one late moment skips to the next keyframe, 50 frames or more at once. One
+     * such report used to take the frost off 60 fps videos for good. Faster than 1x drops frames anywhere.
+     * ponytail: three bad reports in one video; lower it if slow phones stutter too long before the move.
+     */
+    private static final int SLOW_REPORTS = 3;
+    private int mSlowReports;
+
+    static boolean isSlowReport(int droppedFrames, long elapsedMs, float speed) {
+        return speed <= 1f && droppedFrames >= 10 && droppedFrames * 1000L >= elapsedMs; // one a second or more
+    }
+
     /** A high frame rate video on the texture: true. Too many dropped frames there and it moves to the SurfaceView for good. */
     private boolean mHighFpsOnTexture;
 
@@ -7843,8 +7860,10 @@ public class MobilePlaybackActivity extends MobileActivity
         @Override
         public void onDroppedVideoFrames(@NonNull EventTime eventTime, int droppedFrames, long elapsedMs) {
             // ponytail: dropped frames only; a texture that paces frames late without dropping any goes unseen.
-            if (!mHighFpsOnTexture || droppedFrames < 10 || droppedFrames * 1000L < elapsedMs) {
-                return; // fewer than one a second: a seek or a hiccup, not a phone that can't keep up
+            if (!mHighFpsOnTexture || mPlayer == null
+                    || !isSlowReport(droppedFrames, elapsedMs, mPlayer.getPlaybackParameters().speed)
+                    || ++mSlowReports < SLOW_REPORTS) {
+                return;
             }
             getSharedPreferences("meetube_player", MODE_PRIVATE).edit().putBoolean(KEY_HIGH_FPS_TEXTURE_SLOW, true).apply();
             NetPath.log("high-fps texture slow dropped=" + droppedFrames + " in " + elapsedMs + "ms -> surfaceview");
@@ -7856,6 +7875,8 @@ public class MobilePlaybackActivity extends MobileActivity
 
     private boolean isSurfaceViewTrack(androidx.media3.common.Tracks tracks) {
         mHighFpsOnTexture = false;
+        mHdrVideo = false;
+        mSlowReports = 0;
         for (androidx.media3.common.Tracks.Group group : tracks.getGroups()) {
             if (group.getType() != androidx.media3.common.C.TRACK_TYPE_VIDEO) {
                 continue;
@@ -7867,6 +7888,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 }
                 if (com.liskovsoft.smartyoutubetv2.common.exoplayer.selector
                         .TrackSelectorUtil.isHdrFormat(format.id, format.codecs)) {
+                    mHdrVideo = true;
                     return true;
                 }
                 if (format.frameRate > 30.5f) {
@@ -9310,7 +9332,7 @@ public class MobilePlaybackActivity extends MobileActivity
             // MEETUBE(issue #172): a pending tap must not pause a swiped-to short.
             mVideoArea.removeCallbacks(mShortsSingleTap);
             hideControls();
-            mShorts.startDrag();
+            mShorts.startDrag(dy);
             return SWIPE_SHORTS;
         }
         if (!isLandscape()) {
@@ -9345,6 +9367,11 @@ public class MobilePlaybackActivity extends MobileActivity
             return SWIPE_MORE_VIDEOS;
         }
         return PlayerContainerLayout.SWIPE_NONE;
+    }
+
+    @Override
+    public boolean isBoundViewSliding() {
+        return mShorts != null && isShortsMode() && mShorts.isSliding();
     }
 
     @Override
@@ -11592,8 +11619,10 @@ public class MobilePlaybackActivity extends MobileActivity
         endUserSeekBurst();
         // MEETUBE(seek preview): YouTube pauses while the preview shows; no sound runs under it.
         // Keep playing while seeking (issue #439, off by default): the video plays on where it was,
-        // the storyboard alone previews the drag, and letting go seeks once.
-        boolean keepPlaying = com.newtube.mobile.ui.settings.PlayerPages.keepPlayingWhileSeeking(this);
+        // the storyboard alone previews the drag, and letting go seeks once. Not on a Short: its
+        // preview is its own picture, so with the switch on a Short's drag showed no preview at all.
+        boolean keepPlaying = !isShortsMode()
+                && com.newtube.mobile.ui.settings.PlayerPages.keepPlayingWhileSeeking(this);
         mPlayAfterScrub = !keepPlaying && mPlayer != null && mPlayer.getPlayWhenReady();
         if (mPlayAfterScrub) {
             mPlayer.setPlayWhenReady(false);

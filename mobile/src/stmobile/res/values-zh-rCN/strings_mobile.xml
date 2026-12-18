@@ -560,6 +560,7 @@
     <string name="mobile_you_watch_later">稍后观看</string>
     <string name="mobile_you_liked_videos">喜欢的视频</string>
     <string name="mobile_frost_off_toast">毛玻璃按钮无法模糊这个视频，已改为透明</string>
+    <string name="mobile_frost_off_hdr_toast">毛玻璃按钮无法模糊 HDR 视频，已改为透明</string>
     <string name="mobile_accounts_sign_in_again">重新登录，即可在各处使用</string>
     <string name="mobile_accounts_sign_in_first">请先登录 %1$s</string>
     <string name="mobile_accounts_sign_in_again_title">重新登录</string>

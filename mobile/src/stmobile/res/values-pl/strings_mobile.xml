@@ -640,6 +640,7 @@
     <string name="mobile_channel_search_hint">Szukaj na tym kanale</string>
     <string name="mobile_channel_search_close">Zamknij wyszukiwanie</string>
     <string name="mobile_frost_off_toast">Matowe przyciski nie mogą rozmyć tego filmu, więc są dla niego przezroczyste</string>
+    <string name="mobile_frost_off_hdr_toast">Matowe przyciski nie mogą rozmywać filmów HDR, więc przy tym są przezroczyste</string>
     <string name="unpin_playlist">Usuń z zapisanych playlist</string>
     <string name="mobile_you_pinned_channels">Przypięte kanały</string>
     <string name="mobile_you_saved_playlists">Zapisane playlisty</string>

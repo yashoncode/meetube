@@ -726,6 +726,7 @@
     <string name="mobile_channel_search_close">Закрыть поиск</string>
     <string name="mobile_player_pitch">Тон</string>
     <string name="mobile_frost_off_toast">Матовые кнопки не могут размыть это видео, поэтому для него они прозрачные</string>
+    <string name="mobile_frost_off_hdr_toast">Матовые кнопки не могут размывать HDR-видео, поэтому здесь они прозрачные</string>
     <string name="mobile_accounts_sign_in_again">Войдите снова, чтобы аккаунт работал везде</string>
     <string name="mobile_accounts_sign_in_first">Сначала войдите в %1$s</string>
     <string name="mobile_accounts_sign_in_again_title">Войдите снова</string>

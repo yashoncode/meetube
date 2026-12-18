@@ -200,9 +200,6 @@ public final class PlayerPages {
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_audio_focus),
                 context.getString(R.string.mobile_settings_audio_focus_summary),
                 tweaks::isAudioFocusEnabled, tweaks::setAudioFocusEnabled));
-        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_seek_keep_playing),
-                context.getString(R.string.mobile_settings_seek_keep_playing_summary),
-                () -> keepPlayingWhileSeeking(context), on -> setKeepPlayingWhileSeeking(context, on)));
         rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_fullscreen_info),
                 () -> context.getString(R.string.mobile_settings_fullscreen_info_summary), SettingsPages.FULLSCREEN_INFO));
 
@@ -215,6 +212,9 @@ public final class PlayerPages {
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_background_play),
                 context.getString(R.string.mobile_settings_background_play_summary),
                 () -> backgroundPlay(context), on -> setBackgroundPlay(context, on)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_seek_keep_playing),
+                context.getString(R.string.mobile_settings_seek_keep_playing_summary),
+                () -> keepPlayingWhileSeeking(context), on -> setKeepPlayingWhileSeeking(context, on)));
         rows.add(seekPreviewRow(context, false));
 
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_group_shorts)));
