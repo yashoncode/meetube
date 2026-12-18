@@ -90,9 +90,17 @@ public final class DownloadRegistry {
         return dir;
     }
 
-    /** Temporary parts live in the cache dir: the system may reclaim them, a Retry re-fetches. */
+    /**
+     * MEETUBE(issue #622): parts of unfinished downloads. Not in the cache dir any more: the system and phone
+     * cleaners empty that, and a download reopened after a restart began again at 0%.
+     */
     public static File partsDir(Context context) {
-        File dir = new File(context.getCacheDir(), "downloads");
+        File dir = new File(context.getNoBackupFilesDir(), "download-parts");
+        File old = new File(context.getCacheDir(), "downloads");
+        if (!dir.exists() && old.isDirectory()) {
+            //noinspection ResultOfMethodCallIgnored
+            old.renameTo(dir); // same volume: parts of downloads running before the update keep their progress
+        }
         //noinspection ResultOfMethodCallIgnored
         dir.mkdirs();
         return dir;

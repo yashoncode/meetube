@@ -755,7 +755,8 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
     }
 
     private void appendRemoveFromHistoryButton() {
-        if (mVideo == null || !mVideo.belongsToHistory() || !mIsRemoveFromHistoryButtonEnabled) {
+        // MEETUBE(#621): signed out, History is this phone's watched videos, which keep the group they were played from.
+        if (mVideo == null || !mIsRemoveFromHistoryButtonEnabled || !(mVideo.belongsToHistory() || isLocalHistory(mVideo))) {
             return;
         }
 
@@ -785,6 +786,18 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         VideoMenuCallback callback = mCallback;
         String token = video.mediaItem != null ? video.mediaItem.getFeedbackToken() : null;
         String line = "feedback history-remove video=" + video.videoId;
+        if (isLocalHistory(video)) {
+            // MEETUBE(#621): no account, no YouTube history: the phone's own list is the whole of it.
+            NetPath.log(line + " local=y");
+            VideoStateService.instance(getContext()).removeByVideoId(video.videoId);
+            VideoStateService.instance(getContext()).persistNow();
+            if (callback != null) {
+                callback.onItemAction(video, VideoMenuCallback.ACTION_REMOVE);
+            } else {
+                MessageHelpers.showMessage(getContext(), R.string.removed_from_history);
+            }
+            return;
+        }
         if (token == null) {
             NetPath.log(line + " token=n");
             MessageHelpers.showMessage(getContext(), R.string.feedback_failed);
@@ -813,6 +826,11 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                             MessageHelpers.showMessage(getContext(), R.string.feedback_failed);
                         }
                 );
+    }
+
+    private boolean isLocalHistory(Video video) {
+        return MediaServiceManager.instance().getSelectedAccount() == null
+                && VideoStateService.instance(getContext()).getByVideoId(video.videoId) != null;
     }
 
     private void appendRemoveFromSubscriptionsButton() {

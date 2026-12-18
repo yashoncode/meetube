@@ -93,7 +93,7 @@ public final class StoragePage {
     private static long[] measure(Context context) {
         long app = new File(context.getApplicationInfo().sourceDir).length();
         long cache = size(context.getCacheDir()) + size(context.getExternalCacheDir());
-        long downloads = size(DownloadRegistry.dir(context));
+        long downloads = size(DownloadRegistry.dir(context)) + size(DownloadRegistry.partsDir(context));
         long data = size(new File(context.getApplicationInfo().dataDir)) - size(context.getCacheDir()) - downloads;
         return new long[] {app, cache, downloads, Math.max(0, data)};
     }
@@ -101,10 +101,10 @@ public final class StoragePage {
     /** Below this the cache is "empty": the media cache's index and Glide's journal never go to zero. */
     private static final long EMPTY_BYTES = 512 * 1024;
 
-    /** What the button can free: the cache, minus running downloads' parts and the bug-report log. */
+    /** What the button can free: the cache, minus the bug-report log. */
     private static long clearable(Context context) {
         return size(context.getCacheDir()) + size(context.getExternalCacheDir())
-                - size(DownloadRegistry.partsDir(context)) - size(new File(context.getCacheDir(), "diagnostics"));
+                - size(new File(context.getCacheDir(), "diagnostics"));
     }
 
     private static long size(File file) {
@@ -122,16 +122,15 @@ public final class StoragePage {
         return total;
     }
 
-    /** Everything in the cache folder but the parts of downloads still running and the bug-report log. */
+    /** Everything in the cache folder but the bug-report log. */
     private static void clear(Context context) {
         Media3PlayerCache.clear(context);
         Glide.get(context).clearDiskCache();
         File media = Media3PlayerCache.dir(context);
-        File parts = DownloadRegistry.partsDir(context);
         File[] children = context.getCacheDir().listFiles();
         if (children != null) {
             for (File child : children) {
-                if (!child.equals(media) && !child.equals(parts) && !child.getName().equals("image_manager_disk_cache")
+                if (!child.equals(media) && !child.getName().equals("image_manager_disk_cache")
                         && !child.getName().equals("diagnostics")) {
                     delete(child);
                 }

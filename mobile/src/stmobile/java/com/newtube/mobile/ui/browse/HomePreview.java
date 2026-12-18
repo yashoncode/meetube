@@ -40,7 +40,8 @@ public final class HomePreview implements HomePreviewPlayer.Callback {
     public static final int ALWAYS = 2;
 
     private static final String PREFS = "meetube_app";
-    private static final long SETTLE_MS = 400;
+    /** The default wait once the feed stops: next to none, the way previews always started. */
+    public static final int SETTLE_MS = 400;
     private static final float MIN_VISIBLE = 0.65f;
 
     public static int mode(Context context) {
@@ -67,6 +68,15 @@ public final class HomePreview implements HomePreviewPlayer.Callback {
 
     public static void setQuality(Context context, int height) {
         prefs(context).edit().putInt("preview_quality", height).apply();
+    }
+
+    /** How long the feed must be still before a card's preview starts, in ms. */
+    public static int delayMs(Context context) {
+        return prefs(context).getInt("preview_delay_ms", SETTLE_MS);
+    }
+
+    public static void setDelayMs(Context context, int ms) {
+        prefs(context).edit().putInt("preview_delay_ms", ms).apply();
     }
 
     /** Issue #320: a tapped card opens where its preview got to, not at 0:00. */
@@ -299,7 +309,7 @@ public final class HomePreview implements HomePreviewPlayer.Callback {
     /** Looks again for the card to play, once the screen has been still for a moment. */
     public void schedule() {
         mMain.removeCallbacks(mPick);
-        mMain.postDelayed(mPick, SETTLE_MS);
+        mMain.postDelayed(mPick, delayMs(mContext));
     }
 
     /** The feed changed under us: drop a preview whose card now shows another video, else look again. */

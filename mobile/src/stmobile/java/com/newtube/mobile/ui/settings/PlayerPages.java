@@ -95,6 +95,16 @@ public final class PlayerPages {
                         com.newtube.mobile.ui.browse.HomePreview.ALWAYS)
                 .bind(() -> com.newtube.mobile.ui.browse.HomePreview.feedMode(context),
                         mode -> com.newtube.mobile.ui.browse.HomePreview.setFeedMode(context, mode)));
+        // How long a card waits, once the feed stops, before its preview plays.
+        SettingsRow.Choice<Integer> delay = SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_preview_delay))
+                .option(context.getString(R.string.mobile_settings_preview_delay_now),
+                        com.newtube.mobile.ui.browse.HomePreview.SETTLE_MS);
+        for (int seconds : new int[] {1, 2, 3, 5}) {
+            delay.option(context.getResources().getQuantityString(R.plurals.mobile_settings_preview_delay_seconds, seconds, seconds),
+                    seconds * 1000);
+        }
+        rows.add(delay.bind(() -> com.newtube.mobile.ui.browse.HomePreview.delayMs(context),
+                ms -> com.newtube.mobile.ui.browse.HomePreview.setDelayMs(context, ms)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_home_preview_continue),
                 context.getString(R.string.mobile_settings_home_preview_continue_summary),
                 () -> com.newtube.mobile.ui.browse.HomePreview.continues(context),
