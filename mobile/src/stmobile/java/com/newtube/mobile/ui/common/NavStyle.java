@@ -50,6 +50,7 @@ public final class NavStyle {
     private static final String KEY_LENS_ZOOM = "nav_lens_zoom";
     private static final String KEY_LENS_REFRACTION = "nav_lens_refraction";
     private static final String KEY_LENS_FROST = "nav_lens_frost";
+    private static final String KEY_LENS_CLEAR = "nav_lens_clear";
     public static final int CLEAR_MAX = 100;
     public static final int BLUR_MAX = 24;
     public static final int LENS_SIZE_MIN = 90;
@@ -93,7 +94,7 @@ public final class NavStyle {
                 .remove("tab_switch_motion"); // NavLens's key, same file
         for (int style : new int[] {MEETUBE, GLASSY, JELLY}) { // the lens is kept per style
             edit.remove(KEY_LENS_SIZE + "_" + style).remove(KEY_LENS_REFRACTION + "_" + style)
-                    .remove(KEY_LENS_FROST + "_" + style)
+                    .remove(KEY_LENS_FROST + "_" + style).remove(KEY_LENS_CLEAR + "_" + style)
                     .putInt(KEY_LENS_ZOOM + "_" + style, LENS_ZOOM_MIN); // 100%: no zoom in the lens
         }
         edit.apply();
@@ -197,6 +198,15 @@ public final class NavStyle {
         setLensValue(context, KEY_LENS_FROST, percent);
     }
 
+    /** How see-through the bar's own frost is inside the lens: 0 as the bar, 100 the page alone. */
+    public static int lensClear(Context context) {
+        return lensValue(context, KEY_LENS_CLEAR, 0, CLEAR_MAX, 0);
+    }
+
+    public static void setLensClear(Context context, int percent) {
+        setLensValue(context, KEY_LENS_CLEAR, percent);
+    }
+
     /** The bar's frost colour for a style, over the layout's own ({@code base}), with that style's transparency. */
     static int tint(Context context, int style, int base) {
         int tint = styleTint(context, style, base);
@@ -214,45 +224,6 @@ public final class NavStyle {
             default:
                 return base;
         }
-    }
-
-    /**
-     * MEETUBE(issue #616): the bar (and the glass that goes with it) made clearer than its design's
-     * 40% by Transparency. Over a white thumbnail its white tabs and the mini pill's title vanished.
-     */
-    public static boolean seeThrough(Context context) {
-        int base = ContextCompat.getColor(context, R.color.meetube_glass_tint);
-        return (tint(context, style(context), base) >>> 24) < (base >>> 24);
-    }
-
-    /** The halo's colour: the page's, so dark tabs get a white one in the light theme. */
-    public static int haloColor(Context context) {
-        return ThemeMode.isLight(context) ? 0xFFFFFFFF : 0xFF000000;
-    }
-
-    /**
-     * A soft halo in {@link #haloColor} around everything {@code view} draws, so the tabs read over
-     * any page. ponytail: Android 12+ only (a RenderEffect); older ones keep the bare tabs.
-     */
-    private static void halo(View view, boolean on) {
-        if (android.os.Build.VERSION.SDK_INT < 31) return;
-        if (!on) {
-            view.setRenderEffect(null);
-            return;
-        }
-        float radius = 3 * view.getResources().getDisplayMetrics().density;
-        int color = haloColor(view.getContext());
-        // the blurred tabs in the halo's colour, their thin strokes' alpha raised so it shows
-        android.graphics.ColorMatrix glow = new android.graphics.ColorMatrix(new float[] {
-                0, 0, 0, 0, android.graphics.Color.red(color),
-                0, 0, 0, 0, android.graphics.Color.green(color),
-                0, 0, 0, 0, android.graphics.Color.blue(color),
-                0, 0, 0, 2.5f, 0});
-        android.graphics.RenderEffect shadow = android.graphics.RenderEffect.createColorFilterEffect(
-                new android.graphics.ColorMatrixColorFilter(glow),
-                android.graphics.RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.DECAL));
-        view.setRenderEffect(android.graphics.RenderEffect.createBlendModeEffect(shadow,
-                android.graphics.RenderEffect.createOffsetEffect(0, 0), android.graphics.BlendMode.SRC_OVER));
     }
 
     /** What the layout gave the bar, kept before the first style changes it. */
@@ -307,8 +278,6 @@ public final class NavStyle {
                 ? android.content.res.ColorStateList.valueOf(ThemeMode.isLight(context) ? 0xFF000000 : 0xFFFFFFFF) : null;
         nav.setItemIconTintList(plain != null ? plain : base.icons);
         nav.setItemTextColor(plain != null ? plain : base.text);
-        View tabs = nav.getChildAt(0);
-        if (tabs != null) halo(tabs, seeThrough(context));
         // The glow may spill past the tabs' row into the bar's padding; the pill's own rounded
         // outline trims it, not the row's square edges.
         bar.setClipChildren(style == MEETUBE);

@@ -438,6 +438,9 @@ final class AppPages {
             IntConsumer lensFrostShown = navSlider(lensSection, context.getString(R.string.mobile_settings_nav_lens_frost),
                     0, NavStyle.LENS_FROST_MAX, NavStyle.lensFrost(context), "%d%%",
                     value -> { NavStyle.setLensFrost(context, value); preview.showLens(); });
+            IntConsumer lensClearShown = navSlider(lensSection, context.getString(R.string.mobile_settings_nav_lens_clear),
+                    0, NavStyle.CLEAR_MAX, NavStyle.lensClear(context), "%d%%",
+                    value -> { NavStyle.setLensClear(context, value); preview.showLens(); });
 
             for (int i = 0; i < pills.length; i++) {
                 int value = values[i];
@@ -451,6 +454,7 @@ final class AppPages {
                     lensZoomShown.accept(NavStyle.lensZoom(context));
                     lensRefractionShown.accept(NavStyle.lensRefraction(context));
                     lensFrostShown.accept(NavStyle.lensFrost(context));
+                    lensClearShown.accept(NavStyle.lensClear(context));
                 });
             }
             return root;

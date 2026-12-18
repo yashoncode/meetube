@@ -66,6 +66,7 @@ public final class NavLens extends View {
     private float mTargetMagnify;
     private int mRefractionDp;
     private int mTint;
+    private int mFrostAlpha;
     /** The current zoom returns to 1 at rest so the lens leaves no ghost as it fades. */
     private float mMagnify = 1f;
     /** The lens centre, in the bar's coordinates. */
@@ -263,6 +264,7 @@ public final class NavLens extends View {
         mRefractionDp = NavStyle.lensRefraction(context);
         int alpha = Math.round(255f * NavStyle.lensFrost(context) / 100f);
         mTint = (alpha << 24) | (ThemeMode.isLight(context) ? 0 : 0xFFFFFF);
+        mFrostAlpha = 255 - Math.round(255f * NavStyle.lensClear(context) / 100f);
     }
 
     private void clipTo(GlassView bar) {
@@ -449,7 +451,9 @@ public final class NavLens extends View {
         // Past the bar's rounded ends the lens shows the page behind, not an empty cut-out.
         mBar.drawPage(recording);
         recording.clipPath(mBarClip);
+        mBar.frostAlpha = mFrostAlpha; // the bar's frost under the lens, as see-through as set
         mBar.draw(recording);
+        mBar.frostAlpha = 255;
         mNode.endRecording();
 
         canvas.save();

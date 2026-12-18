@@ -510,9 +510,11 @@ public class GlassView extends FrameLayout {
 
     @Override
     protected void onDraw(@NonNull Canvas canvas) {
-        if (!mGlassShown) {
+        if (!mGlassShown || frostAlpha == 0) {
+            super.onDraw(canvas);
             return;
         }
+        int veiled = frostAlpha < 255 ? canvas.saveLayerAlpha(0, 0, getWidth(), getHeight(), frostAlpha) : -1;
         boolean live = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && mNode != null && mSource != null
                 && !BatterySaver.lite() && !mTintOnly // MEETUBE(issue #93): the tint alone
                 && mSource.node != null && canvas.isHardwareAccelerated() && getWidth() > 0 && getHeight() > 0;
@@ -538,6 +540,9 @@ public class GlassView extends FrameLayout {
         if (faded >= 0) {
             canvas.drawRect(0, getHeight() - mFadeBottom, getWidth(), getHeight(), mFadePaint);
             canvas.restoreToCount(faded);
+        }
+        if (veiled >= 0) {
+            canvas.restoreToCount(veiled);
         }
         super.onDraw(canvas);
     }
@@ -644,6 +649,9 @@ public class GlassView extends FrameLayout {
         canvas.restore();
         return true;
     }
+
+    /** MEETUBE(nav style): how much of the frost a re-draw shows, 0..255; NavLens sets it around its copy of the bar. */
+    int frostAlpha = 255;
 
     /** The corner as drawn, at the current size (NavLens clips the bar it re-draws to it). */
     float corner() {

@@ -302,10 +302,7 @@ public final class MiniSize {
                 for (int id : new int[] {R.id.mobile_mini_title, R.id.mobile_mini_channel}) {
                     TextView line = activity.findViewById(id);
                     if (line != null) { // readable over a bright frame
-                        // the pill's glass made see-through: a halo, as the nav bar's tabs (issue #616)
-                        boolean halo = pill && com.newtube.mobile.ui.common.NavStyle.seeThrough(activity);
-                        line.setShadowLayer(over ? 4 * dp : halo ? 3 * dp : 0, 0, over ? dp : 0, halo
-                                ? com.newtube.mobile.ui.common.NavStyle.haloColor(activity) : 0xCC000000);
+                        line.setShadowLayer(over ? 4 * dp : 0, 0, over ? dp : 0, 0xCC000000);
                         boolean title = id == R.id.mobile_mini_title;
                         // the pill's glass is light in the white theme; the other bars are always dark
                         line.setTextColor(pill ? androidx.core.content.ContextCompat.getColor(activity,
