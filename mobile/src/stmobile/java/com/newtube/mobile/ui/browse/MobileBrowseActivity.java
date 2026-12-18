@@ -1111,7 +1111,7 @@ public class MobileBrowseActivity extends MobileActivity
         mark.getLayoutParams().height = Math.round(28 * density);
         TextView name = findViewById(R.id.mobile_title_bar);
         name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 21);
-        name.setTypeface(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD));
+        name.setTypeface(com.newtube.mobile.ui.common.AppFont.system("sans-serif-condensed", android.graphics.Typeface.BOLD));
         name.setLetterSpacing(-0.02f);
 
         com.newtube.mobile.ui.common.GlassView frost = findViewById(R.id.mobile_top_frost);

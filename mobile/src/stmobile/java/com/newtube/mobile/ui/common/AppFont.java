@@ -88,9 +88,12 @@ public final class AppFont {
     private static final String EMOJI_FAMILY = "meetube-emoji";
     private static final String EXTRA_EMOJI = "emoji";
     @Nullable private static Typeface sCustom;
-    private static boolean sRegistered;
+    /** The names a Motorola lets through as they are ({@link #publish}); the Spare overlays name them. */
+    private static final String[] SPARE = {"Inter-Thin", "NotoSansSC"};
     private static boolean sEmojiTried;
-    private static boolean sEmojiRegistered;
+    private static int sEmojiPhoneFont;
+    @Nullable private static Typeface[] sEmoji; // regular, medium, black
+    private static boolean sAppRenamed;
 
     private AppFont() {
     }
@@ -231,27 +234,79 @@ public final class AppFont {
                 .setSystemFallback("sans-serif").setStyle(upright.getStyle()).build();
     }
 
-    /** Registers the three families with the emoji file once per process; false when that can't be done. */
+    /**
+     * Builds the three families with the emoji file and returns the overlay that names them, 0 when that
+     * can't be done. Once per process, and again when the phone's own font changed under it.
+     */
     @RequiresApi(31)
-    private static boolean registerEmoji(Context context, Resources.Theme theme) {
-        if (sEmojiTried) {
-            return sEmojiRegistered;
+    private static int emojiOverlay(Context context, Resources.Theme theme) {
+        int phoneFont = Typeface.create("sans-serif", Typeface.NORMAL).hashCode();
+        if (!sEmojiTried || phoneFont != sEmojiPhoneFont) {
+            sEmojiTried = true;
+            sEmojiPhoneFont = phoneFont;
+            try {
+                FontFamily emoji = new FontFamily.Builder(new Font.Builder(emojiFile(context)).build()).build();
+                sEmoji = new Typeface[]{
+                        withEmoji(resolve(context, theme, R.attr.appFontRegular, "sans-serif"), emoji),
+                        withEmoji(resolve(context, theme, R.attr.appFontMedium, "sans-serif-medium"), emoji),
+                        withEmoji(resolve(context, theme, R.attr.appFontBlack, "sans-serif-black"), emoji)};
+            } catch (Exception e) {
+                Log.w(TAG, "emoji font not built", e);
+            }
         }
-        sEmojiTried = true;
+        // Two spare names for three fonts: medium is the one most text uses, so black does without.
+        return sEmoji == null ? 0 : publish(EMOJI_FAMILY, sEmoji[0], sEmoji[1], sEmoji[2], sEmoji[1],
+                R.style.ThemeOverlay_MeeTube_Font_Emoji, R.style.ThemeOverlay_MeeTube_Font_Emoji_Spare);
+    }
+
+    /**
+     * Puts our fonts in Typeface's map and returns the overlay that names them, 0 when no name works:
+     * the font picked in Settings then still shows. Issue #614: a Motorola with its own font (Rookery,
+     * the default on new ones) gives that font for every family name an app asks for, from right after
+     * Application.onCreate on, all but the {@link #SPARE} two. So there ours go under those.
+     */
+    private static int publish(String family, Typeface regular, Typeface medium, Typeface black, Typeface spare,
+                               int overlay, int spareOverlay) {
         try {
-            FontFamily emoji = new FontFamily.Builder(new Font.Builder(emojiFile(context)).build()).build();
-            Typeface regular = withEmoji(resolve(context, theme, R.attr.appFontRegular, "sans-serif"), emoji);
-            Typeface medium = withEmoji(resolve(context, theme, R.attr.appFontMedium, "sans-serif-medium"), emoji);
-            Typeface black = withEmoji(resolve(context, theme, R.attr.appFontBlack, "sans-serif-black"), emoji);
             Map<String, Typeface> map = fontMap();
-            map.put(EMOJI_FAMILY, regular);
-            map.put(EMOJI_FAMILY + "-medium", medium);
-            map.put(EMOJI_FAMILY + "-black", black);
-            sEmojiRegistered = true;
+            map.put(family, regular);
+            map.put(family + "-medium", medium);
+            map.put(family + "-black", black);
+            if (!isSwapped(family)) {
+                return overlay;
+            }
+            map.put(SPARE[0], regular);
+            map.put(SPARE[1], spare);
+            if (!isSwapped(SPARE[0]) && !isSwapped(SPARE[1])) {
+                return spareOverlay;
+            }
+            Log.w(TAG, family + ": this phone gives its own font for every name");
         } catch (Exception e) {
-            Log.w(TAG, "emoji font not registered", e);
+            Log.w(TAG, family + " not registered", e);
         }
-        return sEmojiRegistered;
+        return 0;
+    }
+
+    /** True when asking for {@code family} gives what an unknown name gives. */
+    private static boolean isSwapped(String family) {
+        return Typeface.create(family, Typeface.NORMAL).equals(Typeface.create("meetube-none", Typeface.NORMAL));
+    }
+
+    /** Android's own {@code family} (serif, cursive), also on a Motorola that swaps it ({@link #publish}). */
+    public static Typeface system(String family, int style) {
+        if (isSwapped(family)) {
+            try {
+                // Motorola writes over these two in the map; their aliases keep the real font.
+                Typeface font = fontMap().get("serif".equals(family) ? "georgia"
+                        : "monospace".equals(family) ? "monaco" : family);
+                if (font != null) {
+                    return Typeface.create(font, style);
+                }
+            } catch (Exception ignored) {
+                // what Android gives, below
+            }
+        }
+        return Typeface.create(family, style);
     }
 
     /**
@@ -278,24 +333,17 @@ public final class AppFont {
         }
     }
 
-    /** Puts the file into Typeface's family map once per process; false when that can't be done. */
-    private static boolean register(Context context) {
-        if (sCustom != null) {
-            return sRegistered;
-        }
-        sCustom = load(file(context));
+    /** Loads the file once per process and returns the overlay that names it, 0 when that can't be done. */
+    private static int customOverlay(Context context) {
         if (sCustom == null) {
-            return false;
+            sCustom = load(file(context));
+            if (sCustom == null) {
+                return 0;
+            }
         }
-        try {
-            Map<String, Typeface> map = fontMap();
-            map.put(FAMILY, sCustom);
-            map.put(FAMILY + "-black", Typeface.create(sCustom, Typeface.BOLD));
-            sRegistered = true;
-        } catch (Exception e) {
-            Log.w(TAG, "custom font not registered", e);
-        }
-        return sRegistered;
+        Typeface black = Typeface.create(sCustom, Typeface.BOLD);
+        return publish(FAMILY, sCustom, sCustom, black, black,
+                R.style.ThemeOverlay_MeeTube_Font_Custom, R.style.ThemeOverlay_MeeTube_Font_Custom_Spare);
     }
 
     public static void applyTo(Context context, Resources.Theme theme) {
@@ -304,13 +352,22 @@ public final class AppFont {
         }
         String font = current(context);
         int bundled = java.util.Arrays.asList(IDS).indexOf(font);
-        int overlay = bundled >= 0 ? OVERLAYS[bundled]
-                : CUSTOM.equals(font) && register(context) ? R.style.ThemeOverlay_MeeTube_Font_Custom : 0;
+        int overlay = bundled >= 0 ? OVERLAYS[bundled] : CUSTOM.equals(font) ? customOverlay(context) : 0;
         if (overlay != 0) {
             theme.applyStyle(overlay, true);
         }
-        if (isEmojiSupported() && EMOJI_FILE.equals(currentEmoji(context)) && registerEmoji(context, theme)) {
-            theme.applyStyle(R.style.ThemeOverlay_MeeTube_Font_Emoji, true);
+        if (isEmojiSupported() && EMOJI_FILE.equals(currentEmoji(context))) {
+            int emoji = emojiOverlay(context, theme);
+            if (emoji != 0) {
+                theme.applyStyle(emoji, true);
+                overlay = emoji;
+            }
+        }
+        // The app's own theme was set before the phone swapped the names; views built on it need these too.
+        if (!sAppRenamed && (overlay == R.style.ThemeOverlay_MeeTube_Font_Custom_Spare
+                || overlay == R.style.ThemeOverlay_MeeTube_Font_Emoji_Spare)) {
+            sAppRenamed = true;
+            context.getApplicationContext().getTheme().applyStyle(overlay, true);
         }
     }
 

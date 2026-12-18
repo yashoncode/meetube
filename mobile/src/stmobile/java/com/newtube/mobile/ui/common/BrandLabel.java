@@ -79,7 +79,7 @@ public final class BrandLabel {
         view.setTextColor(opacity == 100 ? ink : ink.withAlpha(Math.round(255 * opacity / 100f)));
         int font = app != null ? font(view.getContext(), app) : 0;
         view.setTypeface(font == 0 ? (android.graphics.Typeface) view.getTag(R.id.mobile_title_bar)
-                : android.graphics.Typeface.create(FAMILIES[font], STYLES[font]));
+                : AppFont.system(FAMILIES[font], STYLES[font]));
         view.setText(text);
         int over = Math.max(0, Math.min(MAX, text.length()) - 10);
         view.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f - over * 0.6f);
@@ -117,7 +117,9 @@ public final class BrandLabel {
         for (int i = 0; i < items.length; i++) {
             android.text.SpannableString item = new android.text.SpannableString(context.getString(NAMES[i]));
             if (FAMILIES[i] != null) {
-                item.setSpan(new android.text.style.TypefaceSpan(FAMILIES[i]), 0, item.length(), 0);
+                item.setSpan(android.os.Build.VERSION.SDK_INT >= 28
+                        ? new android.text.style.TypefaceSpan(AppFont.system(FAMILIES[i], 0))
+                        : new android.text.style.TypefaceSpan(FAMILIES[i]), 0, item.length(), 0);
             }
             if (STYLES[i] != 0) {
                 item.setSpan(new android.text.style.StyleSpan(STYLES[i]), 0, item.length(), 0);

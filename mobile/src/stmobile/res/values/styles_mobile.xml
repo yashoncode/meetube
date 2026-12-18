@@ -904,6 +904,14 @@
         <item name="appFontMedium">meetube-custom</item>
         <item name="appFontBlack">meetube-custom-black</item>
     </style>
+    <!-- The same under the two names a Motorola with its own font lets through (issue #614, AppFont.publish). -->
+    <style name="ThemeOverlay.MeeTube.Font.Custom.Spare">
+        <item name="android:fontFamily">Inter-Thin</item>
+        <item name="fontFamily">Inter-Thin</item>
+        <item name="appFontRegular">Inter-Thin</item>
+        <item name="appFontMedium">Inter-Thin</item>
+        <item name="appFontBlack">NotoSansSC</item>
+    </style>
     <!-- MEETUBE(emoji, #486): applied after the font's overlay. AppFont registers these three as that
          font with the user's emoji file behind it. Padding stays whatever the font chose. -->
     <style name="ThemeOverlay.MeeTube.Font.Emoji" parent="">
@@ -912,6 +920,13 @@
         <item name="appFontRegular">meetube-emoji</item>
         <item name="appFontMedium">meetube-emoji-medium</item>
         <item name="appFontBlack">meetube-emoji-black</item>
+    </style>
+    <style name="ThemeOverlay.MeeTube.Font.Emoji.Spare">
+        <item name="android:fontFamily">Inter-Thin</item>
+        <item name="fontFamily">Inter-Thin</item>
+        <item name="appFontRegular">Inter-Thin</item>
+        <item name="appFontMedium">NotoSansSC</item>
+        <item name="appFontBlack">NotoSansSC</item>
     </style>
     <!-- MEETUBE(android auto, issue #253): the car's own theme, read only by the car host (the phone
          theme's accent is near black there): MeeTune red for the seekbar and highlights. -->

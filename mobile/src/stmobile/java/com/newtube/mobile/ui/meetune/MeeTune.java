@@ -1745,7 +1745,7 @@ public final class MeeTune {
     public static android.graphics.Typeface lyricsTypeface(Context context) {
         int font = lyricsFont(context);
         if (font <= 0 || font >= LYRICS_FAMILIES.length) return com.newtube.mobile.ui.common.AppFont.bold(context);
-        return android.graphics.Typeface.create(LYRICS_FAMILIES[font], android.graphics.Typeface.BOLD);
+        return com.newtube.mobile.ui.common.AppFont.system(LYRICS_FAMILIES[font], android.graphics.Typeface.BOLD);
     }
 
     /** After the first eased skip, the player shows where to turn it off, until its X closes that. */

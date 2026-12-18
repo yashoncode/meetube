@@ -2011,7 +2011,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         View heart = ((ViewGroup) name.getParent()).getChildAt(0);
         heart.getLayoutParams().width = heart.getLayoutParams().height = MeeTuneAdapter.dp(this, 28);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21);
-        name.setTypeface(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD));
+        name.setTypeface(com.newtube.mobile.ui.common.AppFont.system("sans-serif-condensed", android.graphics.Typeface.BOLD));
         name.setLetterSpacing(-0.02f);
     }
 
