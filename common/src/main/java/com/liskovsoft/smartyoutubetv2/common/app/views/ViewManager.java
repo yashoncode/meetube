@@ -36,6 +36,8 @@ import java.util.Map;
 import java.util.Stack;
 
 public class ViewManager {
+    /** MEETUBE: started over a player reordered in its task (see startActivity); null when not needed. */
+    public static Class<?> sTaskRootFix;
     private static final String TAG = ViewManager.class.getSimpleName();
     @SuppressLint("StaticFieldLeak")
     private static ViewManager sInstance;
@@ -259,6 +261,12 @@ public class ViewManager {
             }
 
             safeStartActivity(foreground, intent);
+            if (playerInTask && foreground != player && sTaskRootFix != null) {
+                // MEETUBE: Android 7 (and 8, same quirk as #591) make the activity REORDER_TO_FRONT moved up the task's
+                // root. A see-through root hides every screen under it and shows the launcher, which
+                // flashed behind the growing video. An activity added on top puts the root back.
+                safeStartActivity(foreground, new Intent(foreground, sTaskRootFix));
+            }
             return;
         }
 

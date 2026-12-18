@@ -244,6 +244,7 @@ public class MobileMainApplication extends MainApplication {
         // player menu is not "restored" by Home gaining focus under it (SystemPipBridge).
         SystemPipBridge.install(this);
         com.newtube.mobile.ui.playback.CoveringScreens.install(this); // MEETUBE(issue #591)
+        com.newtube.mobile.ui.playback.TaskRootFix.install();
         // A card tap on the video already playing in PiP or the mini player expands that player
         // instead of opening (and re-preparing) the same video again.
         com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionPresenter.setPlayingReturn(
