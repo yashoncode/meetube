@@ -47,6 +47,15 @@ public final class DownloadFolder {
         prefs(context).edit().putBoolean("in_gallery", on).apply();
     }
 
+    /** MEETUBE(issue #556): an audio file carries its cover, title and artist. On by default. */
+    public static boolean embedsCover(Context context) {
+        return prefs(context).getBoolean("embed_cover", true);
+    }
+
+    public static void setEmbedsCover(Context context, boolean on) {
+        prefs(context).edit().putBoolean("embed_cover", on).apply();
+    }
+
     @Nullable
     static Uri get(Context context, boolean audio) {
         SharedPreferences prefs = prefs(context);

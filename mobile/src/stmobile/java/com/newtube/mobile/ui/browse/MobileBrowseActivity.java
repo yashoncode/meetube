@@ -3345,7 +3345,8 @@ public class MobileBrowseActivity extends MobileActivity
         // Falls back to the persisted snapshot on the process's first paint of this section,
         // so even a cold start shows cards instead of the skeleton (display-only until the
         // refetch replaces it — see FeedCache class doc).
-        List<Video> cached = sectionId == VideoDownloads.SECTION_ID ? null : FeedCache.getOrRestore(sectionId);
+        List<Video> cached = sectionId == VideoDownloads.SECTION_ID || isHomeFeedOff(sectionId)
+                ? null : FeedCache.getOrRestore(sectionId);
         // NEWTUBE(motion): last session's cards wait behind the skeleton (FeedCache
         // .isFromLastSession) - only a failed first load shows them (showError).
         mLastSessionFallback = null;
@@ -6397,6 +6398,15 @@ public class MobileBrowseActivity extends MobileActivity
             // button means "retry" rather than "run this error's own action".
             ErrorFragmentData actionData = data;
 
+            // MEETUBE(issue #545): the Home feed is switched off. Not a failed load: no old cards.
+            boolean feedOff = !hasSignInAction && isHomeFeedOff(mCurrentSectionId);
+            if (feedOff) {
+                mLastSessionFallback = null;
+                mCurrentVideos.clear();
+                mAdapter.submitList(segmented(mCurrentVideos));
+                SessionWarmup.start(this); // it waits for a feed's first cards, which aren't coming
+            }
+
             // NEWTUBE(motion): the first load after a cold start failed - last session's cards
             // beat an error page (the pre-skeleton behaviour); pull-to-refresh is the retry.
             if (!hasSignInAction && mCurrentVideos.isEmpty() && mLastSessionFallback != null) {
@@ -6431,6 +6441,9 @@ public class MobileBrowseActivity extends MobileActivity
                 mErrorMessage.setText(SignInCopy.forSection(this, mCurrentSectionId, getCurrentSectionTitle()));
                 mErrorAction.setText(actionText);
                 mErrorAction.setVisibility(View.VISIBLE);
+            } else if (feedOff) {
+                mErrorMessage.setText(R.string.mobile_empty_home_feed_off);
+                mErrorAction.setVisibility(View.GONE);
             } else if (!hasValidatedNetwork()) {
                 // NEWTUBE(offline-feed): a load that failed because the phone has no working
                 // network used to render as "Nothing to show here yet" with no affordance - the
@@ -6554,6 +6567,10 @@ public class MobileBrowseActivity extends MobileActivity
             }
         }
         return null;
+    }
+
+    private static boolean isHomeFeedOff(int sectionId) {
+        return sectionId == MediaGroup.TYPE_HOME && BrowsePresenter.isHomeFeedOff();
     }
 
     private void hideError() {

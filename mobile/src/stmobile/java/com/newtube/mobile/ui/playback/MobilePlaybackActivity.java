@@ -5448,6 +5448,7 @@ public class MobilePlaybackActivity extends MobileActivity
             if (horizontal) {
                 // The double tap's jump (Settings > Player), not the bar's default 1/20 of the video.
                 mTimeBar.setKeyTimeIncrement(PlayerData.instance(this).getSeekIncrementMs());
+                syncTimeBar(getDurationMs()); // issue #561: it jumped from where the controls were last up
                 mTimeBar.requestFocus();
                 mTimeBar.onKeyDown(code, event);
             } else {
@@ -9519,10 +9520,16 @@ public class MobilePlaybackActivity extends MobileActivity
         if (!mControlsVisible) {
             showControlsInternal(true);
         }
-        // The bar only follows playback while the controls are up: bring it to now first.
-        mTimeBar.setDuration(duration);
-        mTimeBar.setPosition(Math.max(mExoPlayerController.getPositionMs(), 0));
+        syncTimeBar(duration);
         return mTimeBar.startSwipeScrub(rawX) ? SWIPE_SEEK : PlayerContainerLayout.SWIPE_NONE;
+    }
+
+    /** The bar only follows playback while the controls are up: brings it to now before a seek starts from it. */
+    private void syncTimeBar(long duration) {
+        if (duration > 0 && mExoPlayerController != null) {
+            mTimeBar.setDuration(duration);
+            mTimeBar.setPosition(Math.max(mExoPlayerController.getPositionMs(), 0));
+        }
     }
 
     /** MEETUBE(fullscreen): the up swipe out of the vertical fullscreen - the box's full height, the finger's start. */

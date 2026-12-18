@@ -51,7 +51,7 @@ import java.util.function.Supplier;
  * (the 2026-10 audit); rows that only ever did something on a TV are not offered (their stored
  * values are left alone).
  */
-final class AppPages {
+public final class AppPages {
     private AppPages() {
     }
 
@@ -1225,6 +1225,9 @@ final class AppPages {
         List<SettingsRow> rows = new ArrayList<>();
         MainUIData mainUIData = MainUIData.instance(context);
 
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_home_feed),
+                context.getString(R.string.mobile_settings_home_feed_summary),
+                () -> homeFeed(context), on -> setHomeFeed(context, on)));
         rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_hidden),
                 () -> hiddenSummary(context), SettingsPages.FEEDS_HIDDEN).summary(() -> hiddenSummary(context))); // a count: stays in sight
 
@@ -1253,6 +1256,23 @@ final class AppPages {
                 }));
 
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_feeds), rows);
+    }
+
+    /** MEETUBE(issue #545): off, Home opens empty, with its chips. On by default. */
+    @SuppressWarnings("deprecation")
+    public static boolean homeFeed(Context context) {
+        return android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .getBoolean("home_feed", true);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void setHomeFeed(Context context, boolean on) {
+        android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .edit().putBoolean("home_feed", on).apply();
+        BrowsePresenter.setHomeFeedOff(!on);
+        if (BrowsePresenter.instance(context).isHomeSection()) {
+            BrowsePresenter.instance(context).refresh(false);
+        }
     }
 
     /** Which feeds exist, grouped the way the app shows them: bottom bar, You, Explore. */

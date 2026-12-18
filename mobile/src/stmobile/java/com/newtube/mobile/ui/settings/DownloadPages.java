@@ -43,6 +43,9 @@ final class DownloadPages {
                     () -> DownloadFolder.label(context, true),
                     page -> page.showDialog(DownloadFolder.showOptions(page.requireActivity(), true))));
         }
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_download_cover),
+                context.getString(R.string.mobile_settings_download_cover_summary),
+                () -> DownloadFolder.embedsCover(context), on -> DownloadFolder.setEmbedsCover(context, on)));
         rows.add(quality(context, context.getString(R.string.mobile_settings_download_quality), true,
                 AutoDownload.defaultQuality(context), q -> AutoDownload.setDefaultQuality(context, q)));
         // MEETUBE(issue #318): every download waits for Wi-Fi, and a running one pauses off it.

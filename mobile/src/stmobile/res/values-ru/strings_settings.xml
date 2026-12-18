@@ -148,6 +148,9 @@
     <string name="mobile_settings_thumbnails_start">Кадр из начала видео</string>
     <string name="mobile_settings_thumbnails_middle">Кадр из середины видео</string>
     <string name="mobile_settings_thumbnails_end">Кадр из конца видео</string>
+    <string name="mobile_settings_home_feed">Лента на главной</string>
+    <string name="mobile_settings_home_feed_summary">Если выкл., главная открывается без видео. Категории сверху работают как раньше</string>
+    <string name="mobile_empty_home_feed_off">Лента на главной выключена. Выберите категорию сверху или включите ленту в разделе Настройки &gt; Ленты.</string>
     <string name="mobile_settings_original_titles">Оригинальные названия</string>
     <string name="mobile_settings_original_titles_summary">Показывать названия на языке оригинала, а не в переводе YouTube</string>
     <string name="mobile_settings_channels_order">Порядок каналов во вкладке «Вы»</string>
@@ -850,6 +853,8 @@
     <string name="mobile_settings_new_ring_google">Радуга Google</string>
     <string name="mobile_settings_download_gallery">Показывать загрузки в Галерее и Файлах</string>
     <string name="mobile_settings_download_gallery_summary">Если выкл., новые загрузки остаются внутри MeeTube и скрыты от галереи и файловых менеджеров</string>
+    <string name="mobile_settings_download_cover">Обложка в аудиофайлах</string>
+    <string name="mobile_settings_download_cover_summary">В скачанные песни и аудио записываются обложка, название и исполнитель, чтобы их показывали другие плееры</string>
     <string name="mobile_settings_download_wifi">Загружать только по Wi-Fi</string>
     <string name="mobile_settings_download_wifi_summary">В мобильной сети загрузки ждут и начнутся, когда вы снова подключитесь к Wi-Fi</string>
     <string name="mobile_download_wifi_wait">В очереди. Загрузится, когда вы подключитесь к Wi-Fi</string>

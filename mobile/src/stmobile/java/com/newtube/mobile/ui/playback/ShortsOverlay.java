@@ -960,6 +960,12 @@ final class ShortsOverlay {
         ViewGroup.MarginLayoutParams text = (ViewGroup.MarginLayoutParams) info.getLayoutParams();
         text.setMarginStart(Math.round((mActionsLeft ? 80 : 16) * dp));
         text.setMarginEnd(Math.round((mActionsLeft ? 16 : 80) * dp));
+        // Issue #604: with the buttons on the left the text is mirrored too, the avatar at the far edge
+        // and Subscribe next to the buttons.
+        ((android.widget.LinearLayout) info).setGravity(mActionsLeft ? Gravity.END : Gravity.START);
+        boolean rtl = context.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        ((View) mAvatar.getParent()).setLayoutDirection(!mActionsLeft ? View.LAYOUT_DIRECTION_INHERIT
+                : rtl ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
         int gap = Math.round(WatchLook.shortsGap(context) * dp);
         boolean first = true;
         for (int i = 0; i < actions.getChildCount(); i++) {

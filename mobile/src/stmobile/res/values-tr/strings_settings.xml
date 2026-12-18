@@ -46,6 +46,8 @@
     <string name="mobile_settings_auto_none">Hiçbiri</string>
     <string name="mobile_settings_auto_watch_later">Daha sonra izle</string>
     <string name="mobile_settings_auto_quality">Otomatik indirme kalitesi</string>
+    <string name="mobile_settings_download_cover">Ses dosyalarında kapak resmi</string>
+    <string name="mobile_settings_download_cover_summary">İndirdiğiniz şarkılar ve sesler kapağını, adını ve sanatçısını taşır. Diğer müzik uygulamaları da bunları gösterir.</string>
     <string name="mobile_settings_download_wifi">Yalnızca kablosuz ağda indir</string>
     <string name="mobile_settings_download_wifi_summary">Mobil veri kullanırken indirmeler bekler. Kablosuz ağa bağlandığınızda başlar.</string>
     <string name="mobile_download_wifi_wait">Sıraya alındı. Kablosuz ağa bağlandığınızda indirilecek.</string>
@@ -219,6 +221,9 @@
     <string name="mobile_settings_thumbnails_start">Videonun başından bir kare</string>
     <string name="mobile_settings_thumbnails_middle">Videonun ortasından bir kare</string>
     <string name="mobile_settings_thumbnails_end">Videonun sonundan bir kare</string>
+    <string name="mobile_settings_home_feed">Ana Sayfa akışı</string>
+    <string name="mobile_settings_home_feed_summary">Kapalıyken Ana Sayfa video göstermeden açılır. Üstteki kategoriler çalışmaya devam eder.</string>
+    <string name="mobile_empty_home_feed_off">Ana Sayfa akışı kapalı. Üstten bir kategori seçin veya Ayarlar &gt; Akışlar bölümünden yeniden açın.</string>
     <string name="mobile_settings_original_titles">Orijinal başlıklar</string>
     <string name="mobile_settings_original_titles_summary">Başlıkları YouTube çevirisi yerine yazıldıkları dilde göster</string>
     <string name="mobile_settings_channels_order">Siz sekmesinde kanal sıralaması</string>

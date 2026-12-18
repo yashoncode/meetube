@@ -8,6 +8,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -49,16 +50,17 @@ final class FastJoin {
 
     /**
      * @param clipStartUs with {@code clipEndUs > clipStartUs}, keeps only that part (stream time)
+     * @param tags {@link #tags}, written into an MP4's header; null for none
      * @return the duration in ms
      */
     static long join(@Nullable File video, @Nullable File audio, boolean webm, long clipStartUs, long clipEndUs,
-                     FileChannel out, Progress progress) throws IOException {
+                     @Nullable byte[] tags, FileChannel out, Progress progress) throws IOException {
         List<FileInputStream> streams = new ArrayList<>();
         try {
             FileChannel v = video != null ? open(video, streams) : null;
             FileChannel a = audio != null ? open(audio, streams) : null;
             return webm ? Webm.join(v, a, clipStartUs, clipEndUs, out, progress)
-                    : Mp4.join(v, a, clipStartUs, clipEndUs, out, progress);
+                    : Mp4.join(v, a, clipStartUs, clipEndUs, tags, out, progress);
         } finally {
             for (FileInputStream stream : streams) {
                 try {
@@ -67,6 +69,39 @@ final class FastJoin {
                 }
             }
         }
+    }
+
+    /**
+     * MEETUBE(issue #556): the header box other music apps read a song's title, artist and cover from
+     * (udta/meta/ilst, as iTunes writes it).
+     */
+    static byte[] tags(@Nullable String title, @Nullable String artist, @Nullable byte[] jpeg) {
+        Buf b = new Buf();
+        int udta = b.open(0x75647461);
+        int meta = b.full(0x6d657461);
+        int hdlr = b.full(0x68646c72);
+        b.u32(0).u32(0x6d646972).u32(0x6170706c).u32(0).u32(0).u8(0); // 'mdir', 'appl', an empty name
+        b.close(hdlr);
+        int ilst = b.open(0x696c7374);
+        tag(b, 0xa96e616d, 1, title != null ? title.getBytes(StandardCharsets.UTF_8) : null);
+        tag(b, 0xa9415254, 1, artist != null ? artist.getBytes(StandardCharsets.UTF_8) : null);
+        tag(b, 0x636f7672, 13, jpeg); // 'covr'
+        b.close(ilst);
+        b.close(meta);
+        b.close(udta);
+        return b.toByteArray();
+    }
+
+    /** @param kind 1 for UTF-8 text, 13 for a JPEG */
+    private static void tag(Buf b, int type, int kind, @Nullable byte[] value) {
+        if (value == null || value.length == 0) {
+            return;
+        }
+        int at = b.open(type);
+        int data = b.open(0x64617461);
+        b.u32(kind).u32(0).write(value, 0, value.length);
+        b.close(data);
+        b.close(at);
     }
 
     private static FileChannel open(File file, List<FileInputStream> streams) throws IOException {
@@ -201,7 +236,7 @@ final class FastJoin {
         }
 
         static long join(@Nullable FileChannel video, @Nullable FileChannel audio, long clipStartUs, long clipEndUs,
-                         FileChannel out, Progress progress) throws IOException {
+                         @Nullable byte[] tags, FileChannel out, Progress progress) throws IOException {
             Track v = video != null ? parse(video) : null;
             Track a = audio != null ? parse(audio) : null;
             if (v == null && a == null) {
@@ -251,13 +286,13 @@ final class FastJoin {
 
             byte[] ftyp = ftyp();
             boolean co64 = false;
-            byte[] moov = moov(tracks, order, 0, co64);
+            byte[] moov = moov(tracks, order, 0, co64, tags);
             long header = ftyp.length + moov.length + 16L;
             if (header + dataBytes > 0xFFFFFFFFL) {
                 co64 = true;
-                header = ftyp.length + moov(tracks, order, 0, true).length + 16L;
+                header = ftyp.length + moov(tracks, order, 0, true, tags).length + 16L;
             }
-            moov = moov(tracks, order, header, co64);
+            moov = moov(tracks, order, header, co64, tags);
 
             Buf head = new Buf();
             head.write(ftyp, 0, ftyp.length);
@@ -576,7 +611,8 @@ final class FastJoin {
             return b.toByteArray();
         }
 
-        static byte[] moov(List<Track> tracks, List<int[]> order, long dataStart, boolean co64) throws IOException {
+        static byte[] moov(List<Track> tracks, List<int[]> order, long dataStart, boolean co64,
+                           @Nullable byte[] tags) throws IOException {
             // Output offset of every run, in the order they are written.
             long offset = dataStart;
             for (Track t : tracks) {
@@ -604,6 +640,9 @@ final class FastJoin {
             b.write(mvhd, 0, mvhd.length);
             byte[] t = traks.toByteArray();
             b.write(t, 0, t.length);
+            if (tags != null) {
+                b.write(tags, 0, tags.length);
+            }
             b.close(at);
             return b.toByteArray();
         }

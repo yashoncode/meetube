@@ -771,6 +771,7 @@ public class MobileMainApplication extends MainApplication {
                 com.newtube.mobile.ui.settings.PlayerPages.youTubeChannelTabs(this));
         com.liskovsoft.youtubeapi.browse.v2.BrowseServiceGates.setWebHome(
                 com.newtube.mobile.ui.settings.PlayerPages.webHome(this));
+        com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.setHomeFeedOff(!com.newtube.mobile.ui.settings.AppPages.homeFeed(this)); // issue #545
 
         // SEARCH HISTORY (mobile-only): a typed query the suggest endpoint has nothing for used to
         // list the user's WHOLE search history as its suggestions; now only the past searches that

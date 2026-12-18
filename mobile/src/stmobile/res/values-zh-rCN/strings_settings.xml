@@ -39,6 +39,8 @@
     <string name="mobile_settings_auto_quality">自动下载画质</string>
     <string name="mobile_settings_download_gallery">在相册和文件中显示下载</string>
     <string name="mobile_settings_download_gallery_summary">关闭后，新下载只保留在 MeeTube 内，不会出现在相册和文件管理器中</string>
+    <string name="mobile_settings_download_cover">音频文件内嵌封面</string>
+    <string name="mobile_settings_download_cover_summary">下载的歌曲和音频会带上封面、标题和歌手，其他音乐应用也能显示</string>
     <string name="mobile_settings_download_wifi">仅在 Wi-Fi 下下载</string>
     <string name="mobile_settings_download_wifi_summary">使用移动数据时下载会等待，回到 Wi-Fi 后自动开始</string>
     <string name="mobile_download_wifi_wait">已排队。连上 Wi-Fi 后自动下载</string>
@@ -244,6 +246,9 @@
     <string name="mobile_settings_thumbnails_start">视频开头的画面</string>
     <string name="mobile_settings_thumbnails_middle">视频中间的画面</string>
     <string name="mobile_settings_thumbnails_end">视频结尾的画面</string>
+    <string name="mobile_settings_home_feed">首页推荐</string>
+    <string name="mobile_settings_home_feed_summary">关闭后，首页打开时不显示视频，顶部的分类仍可使用</string>
+    <string name="mobile_empty_home_feed_off">首页推荐已关闭。请选择上方的分类，或在“设置 &gt; 信息流”中重新开启。</string>
     <string name="mobile_settings_original_titles">原始标题</string>
     <string name="mobile_settings_original_titles_summary">以标题原本的语言显示，而不是 YouTube 的翻译</string>
     <string name="mobile_settings_channels_order">「你」中频道的排序</string>

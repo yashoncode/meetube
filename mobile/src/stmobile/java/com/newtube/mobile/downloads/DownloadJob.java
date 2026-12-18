@@ -2,6 +2,8 @@ package com.newtube.mobile.downloads;
 
 import android.app.ActivityManager;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.media.MediaMuxer;
 import android.net.ConnectivityManager;
 import android.os.PowerManager;
@@ -113,6 +115,9 @@ public final class DownloadJob {
                 throw new StreamFetcher.CancelledException();
             }
             fetchedMs = SystemClock.elapsedRealtime();
+            if (mItem.isAudioOnly() && DownloadFolder.embedsCover(mContext)) {
+                await(thumbnail); // it goes into the file
+            }
             publish(videoPart, audioPart);
             long doneMs = SystemClock.elapsedRealtime();
             NetPath.log("download timing video=" + mItem.videoId + " fetch=" + (fetchedMs - startMs)
@@ -141,13 +146,17 @@ public final class DownloadJob {
             fail(reason(e));
         }
 
+        await(thumbnail); // thumbPath lands before the final save
+        mRegistry.notifyChanged();
+    }
+
+    private static void await(Future<?> task) {
         try {
-            thumbnail.get(); // thumbPath lands before the final save
+            task.get();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (ExecutionException ignored) {
         }
-        mRegistry.notifyChanged();
     }
 
     /**
@@ -185,7 +194,7 @@ public final class DownloadJob {
         if (mItem.thumbUrl == null) {
             return;
         }
-        if (mItem.song && fetchBigCover(mFetcher, mContext, mItem)) return;
+        if ((mItem.song || mItem.isAudioOnly()) && fetchBigCover(mFetcher, mContext, mItem)) return;
         File thumb = new File(DownloadRegistry.dir(mContext), mItem.id + ".jpg");
         if (mFetcher.fetchSmall(mItem.thumbUrl, thumb) != null) {
             mItem.thumbPath = thumb.getAbsolutePath();
@@ -194,7 +203,8 @@ public final class DownloadJob {
 
     /**
      * A song's cover fills the player's width, so it is kept big: the card's 480x360 thumbnail, cropped
-     * to a square, was 270 pixels stretched over the screen and looked blurred offline.
+     * to a square, was 270 pixels stretched over the screen and looked blurred offline. Any audio
+     * file's too: it goes into the file ({@link #tags}).
      */
     private static boolean fetchBigCover(StreamFetcher fetcher, Context context, DownloadItem item) {
         String url = item.thumbUrl;
@@ -567,6 +577,38 @@ public final class DownloadJob {
         }
     }
 
+    /** MEETUBE(issue #556): the title, artist and cover an audio file carries; null when switched off or a video. */
+    @Nullable
+    private byte[] tags() {
+        if (!mItem.isAudioOnly() || !DownloadFolder.embedsCover(mContext)) {
+            return null;
+        }
+        String artist = mItem.author != null ? mItem.author.replaceFirst(" - Topic$", "") : null;
+        return FastJoin.tags(mItem.title, artist, cover(mItem.thumbPath,
+                mItem.song || mItem.author != null && mItem.author.endsWith(" - Topic")));
+    }
+
+    /**
+     * The saved thumbnail as a JPEG without YouTube's black bars (a 4:3 one always has them), and for
+     * a song the square in its middle: its cover sits there between blurred sides.
+     */
+    @Nullable
+    private static byte[] cover(@Nullable String path, boolean square) {
+        Bitmap all = path != null ? BitmapFactory.decodeFile(path) : null; // may be a WebP, which players don't read here
+        if (all == null) {
+            return null;
+        }
+        int w = all.getWidth();
+        int h = w * 3 == all.getHeight() * 4 ? w * 9 / 16 : all.getHeight();
+        if (square) {
+            w = h = Math.min(w, h);
+        }
+        java.io.ByteArrayOutputStream jpeg = new java.io.ByteArrayOutputStream();
+        Bitmap.createBitmap(all, (all.getWidth() - w) / 2, (all.getHeight() - h) / 2, w, h)
+                .compress(Bitmap.CompressFormat.JPEG, 90, jpeg);
+        return jpeg.toByteArray();
+    }
+
     /** {@link FastJoin} into the target; -1, with nothing written, when the parts need the muxer. */
     private long fastJoin(@Nullable File videoPart, @Nullable File audioPart, boolean webm,
                           DownloadStorage.Target target) throws IOException {
@@ -576,7 +618,7 @@ public final class DownloadJob {
         try {
             FileChannel out = stream.getChannel();
             long durationMs = FastJoin.join(videoPart, audioPart, webm, mItem.clipStartMs * 1000, mItem.clipEndMs * 1000,
-                    out, (bytes, total) -> !mItem.cancelRequested);
+                    tags(), out, (bytes, total) -> !mItem.cancelRequested);
             out.force(false);
             return durationMs;
         } catch (FastJoin.Unsupported e) {

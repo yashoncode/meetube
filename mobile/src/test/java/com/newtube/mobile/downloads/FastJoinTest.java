@@ -35,6 +35,43 @@ public class FastJoinTest {
         assertJoin(null, "audio.m4a", false, "ca2af86a324462311f3cbf8b754da7b6", 19_133);
     }
 
+    /** Issue #556: the tags sit in the header, every sample offset moves by their size, the sound is the same. */
+    @Test
+    public void m4aWithCoverKeepsItsSound() throws Exception {
+        byte[] jpeg = {(byte) 0xFF, (byte) 0xD8, 1, 2, 3, (byte) 0xFF, (byte) 0xD9};
+        byte[] tags = FastJoin.tags("T\u00edtulo", "Artist", jpeg);
+        File out = tmp.newFile();
+        try (FileOutputStream stream = new FileOutputStream(out)) {
+            FastJoin.join(null, fixture("audio.m4a"), false, 0, 0, tags, stream.getChannel(), (bytes, total) -> true);
+        }
+        ByteBuffer plain = ByteBuffer.wrap(Files.readAllBytes(cut(null, fixture("audio.m4a"), false, 0, 0, 19_133).toPath()));
+        ByteBuffer tagged = ByteBuffer.wrap(Files.readAllBytes(out.toPath()));
+        assertEquals(plain.capacity() + tags.length, tagged.capacity());
+
+        int moov = plain.getInt(0); // after ftyp
+        int plainEnd = moov + plain.getInt(moov);
+        assertEquals(plain.getInt(moov) + tags.length, tagged.getInt(moov));
+        byte[] written = new byte[tags.length];
+        tagged.position(plainEnd);
+        tagged.get(written);
+        org.junit.Assert.assertArrayEquals(tags, written);
+        plain.position(plainEnd);
+        assertEquals("mdat", plain, tagged);
+
+        int plainStco = find(plain, 0x7374636f);
+        int taggedStco = find(tagged, 0x7374636f);
+        assertEquals(plainStco, taggedStco);
+        for (int i = 0; i < plain.getInt(plainStco + 8); i++) {
+            assertEquals(plain.getInt(plainStco + 12 + 4 * i) + tags.length, tagged.getInt(taggedStco + 12 + 4 * i));
+        }
+    }
+
+    private static int find(ByteBuffer b, int type) {
+        for (int i = 0; ; i++) {
+            if (b.getInt(i) == type) return i;
+        }
+    }
+
     @Test
     public void webmVideoAndAudio() throws Exception {
         assertJoin("video.webm", "audio.webm", true, "b7a90080775bf54117c7c9f6d3e2eced", 19_021);
@@ -45,7 +82,7 @@ public class FastJoinTest {
         File joined = join("video.mp4", "audio.m4a", false);
         File out = tmp.newFile();
         try (FileOutputStream stream = new FileOutputStream(out)) {
-            FastJoin.join(joined, null, false, 0, 0, stream.getChannel(), (bytes, total) -> true);
+            FastJoin.join(joined, null, false, 0, 0, null, stream.getChannel(), (bytes, total) -> true);
             fail("a classic MP4 has its samples in the header, not in fragments");
         } catch (FastJoin.Unsupported expected) {
             assertEquals(0, out.length());
@@ -76,7 +113,7 @@ public class FastJoinTest {
     public void wholeJoinOfAMidStreamFileIsRefusedBeforeWriting() throws Exception {
         File out = tmp.newFile();
         try (FileOutputStream stream = new FileOutputStream(out)) {
-            FastJoin.join(midStreamPart(), null, false, 0, 0, stream.getChannel(), (bytes, total) -> true);
+            FastJoin.join(midStreamPart(), null, false, 0, 0, null, stream.getChannel(), (bytes, total) -> true);
             fail("without a part to cut, a file that starts mid-stream would play from the wrong time");
         } catch (FastJoin.Unsupported expected) {
             assertEquals(0, out.length());
@@ -91,7 +128,7 @@ public class FastJoinTest {
         File out = tmp.newFile();
         try (FileOutputStream stream = new FileOutputStream(out)) {
             assertEquals(durationMs, FastJoin.join(video, audio, webm, startMs * 1000, endMs * 1000,
-                    stream.getChannel(), (bytes, total) -> true));
+                    null, stream.getChannel(), (bytes, total) -> true));
         }
         return out;
     }
@@ -122,7 +159,7 @@ public class FastJoinTest {
     private File join(String video, String audio, boolean webm) throws IOException, URISyntaxException {
         File out = tmp.newFile();
         try (FileOutputStream stream = new FileOutputStream(out)) {
-            FastJoin.join(fixture(video), fixture(audio), webm, 0, 0, stream.getChannel(), (bytes, total) -> true);
+            FastJoin.join(fixture(video), fixture(audio), webm, 0, 0, null, stream.getChannel(), (bytes, total) -> true);
         }
         return out;
     }

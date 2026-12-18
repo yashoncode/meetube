@@ -52,6 +52,8 @@
     <string name="mobile_settings_auto_quality">Auto download quality</string>
     <string name="mobile_settings_download_gallery">Show downloads in Gallery and Files</string>
     <string name="mobile_settings_download_gallery_summary">Off, new downloads stay inside MeeTube, hidden from your gallery and file managers</string>
+    <string name="mobile_settings_download_cover">Cover art in audio files</string>
+    <string name="mobile_settings_download_cover_summary">Songs and audio you download carry their cover, title and artist, so other music apps show them</string>
     <string name="mobile_settings_download_wifi">Download on Wi-Fi only</string>
     <string name="mobile_settings_download_wifi_summary">On mobile data, downloads wait and start once you are back on Wi-Fi</string>
     <string name="mobile_download_wifi_wait">Queued. It downloads once you are on Wi-Fi</string>
@@ -318,6 +320,9 @@
     <string name="mobile_settings_thumbnails_start">A frame from the start of the video</string>
     <string name="mobile_settings_thumbnails_middle">A frame from the middle of the video</string>
     <string name="mobile_settings_thumbnails_end">A frame from the end of the video</string>
+    <string name="mobile_settings_home_feed">Home feed</string>
+    <string name="mobile_settings_home_feed_summary">Off, Home opens with no videos. The chips on top still work</string>
+    <string name="mobile_empty_home_feed_off">The Home feed is off. Pick a chip above, or turn it back on in Settings &gt; Feeds.</string>
     <string name="mobile_settings_original_titles">Original titles</string>
     <string name="mobile_settings_original_titles_summary">Show titles in the language they were written in, not YouTube\'s translation</string>
     <string name="mobile_settings_channels_order">Order of Channels in You</string>

@@ -566,12 +566,12 @@ final class ButtonsPreview extends View {
         }
         drawRow(canvas, side, sideSlots, WatchLook.KEY_SHORTS_SIDE, true);
         // bottom left: the channel row (avatar, name, Subscribe), the title and the meta line
-        // (moved over by the column when it is on the left)
-        float x = left ? 64 : 0;
+        // (mirrored, at the right edge, when the column is on the left)
         mFill.setColor(0x99FFFFFF);
-        canvas.drawCircle((34 + x) * mDp, (h - 95) * mDp, 18 * mDp, mFill);
-        bar(canvas, 60 + x, h - 99, 90, 9, 0xE6FFFFFF);
-        mRect.set((160 + x) * mDp, (h - 111) * mDp, (252 + x) * mDp, (h - 79) * mDp);
+        canvas.drawCircle((left ? w - 34 : 34) * mDp, (h - 95) * mDp, 18 * mDp, mFill);
+        bar(canvas, left ? w - 60 - 90 : 60, h - 99, 90, 9, 0xE6FFFFFF);
+        float subscribe = left ? w - 160 - 92 : 160;
+        mRect.set(subscribe * mDp, (h - 111) * mDp, (subscribe + 92) * mDp, (h - 79) * mDp);
         mFill.setColor(0xFFFFFFFF);
         canvas.drawRoundRect(mRect, 16 * mDp, 16 * mDp, mFill);
         mText.setTextAlign(Paint.Align.CENTER);
@@ -579,8 +579,8 @@ final class ButtonsPreview extends View {
         mText.setTextSize(13 * mDp);
         mText.setColor(0xFF000000);
         canvas.drawText(getContext().getString(R.string.mobile_watch_subscribe), mRect.centerX(), mRect.centerY() + 4.5f * mDp, mText);
-        bar(canvas, 16 + x, h - 62, 220, 9, 0xE6FFFFFF);
-        bar(canvas, 16 + x, h - 40, 120, 8, 0x99FFFFFF);
+        bar(canvas, left ? w - 16 - 220 : 16, h - 62, 220, 9, 0xE6FFFFFF);
+        bar(canvas, left ? w - 16 - 120 : 16, h - 40, 120, 8, 0x99FFFFFF);
         seekBar(canvas, 0, w, h - 1.5f);
     }
 
