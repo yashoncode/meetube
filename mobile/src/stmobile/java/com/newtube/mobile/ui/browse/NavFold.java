@@ -161,11 +161,11 @@ public final class NavFold implements NavHider.Morph {
         mOnChange.run();
     }
 
-    /** How far above the bar's slide a card along the bottom rests: over a bubble when it would cover one. */
-    public float lift(@Nullable View card) {
+    /** How far above the bar's slide a card at {@code x} (its translation) rests: over a bubble when it would cover one. */
+    private float lift(@Nullable View card, float x) {
         float lift = 0f;
         if (mOut && card != null) {
-            float left = card.getLeft() + card.getTranslationX();
+            float left = card.getLeft() + x;
             for (View fab : mFabs) {
                 Rect button = restRect(fab);
                 if (left < button.right && left + card.getWidth() > button.left) {
@@ -177,12 +177,12 @@ public final class NavFold implements NavHider.Morph {
     }
 
     /**
-     * Where a mini card's home is with the bar slid {@code navY}: stopped above the bubbles (#125),
-     * or (MEETUBE(issue #543)) the pill narrowed into the row between them, as MeeTune's.
+     * Where a mini card's home is at {@code x} with the bar slid {@code navY}: stopped above a bubble
+     * on that side (#125, #632), or (MEETUBE(issue #543)) the pill narrowed into the row between them, as MeeTune's.
      */
-    public float cardHomeY(@Nullable View card, float navY) {
+    public float cardHomeY(@Nullable View card, float navY, float x) {
         if (card == null || MiniSize.type(card.getContext()) != MiniSize.PILL) {
-            return navY - lift(card);
+            return navY - lift(card, x);
         }
         View root = (View) card.getParent();
         if (root.getWidth() == 0) {

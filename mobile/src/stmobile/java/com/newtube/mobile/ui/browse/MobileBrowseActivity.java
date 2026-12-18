@@ -930,6 +930,11 @@ public class MobileBrowseActivity extends MobileActivity
                     public void onTouched() {
                         mMiniControls.show();
                     }
+
+                    @Override
+                    public float homeYAt(float x) {
+                        return mNavFold != null ? mNavFold.cardHomeY(mMiniPlayerBar, mNavY, x) : mNavY;
+                    }
                 }, mMiniPlayerFrame, mMiniPlayerBar);
     }
 
@@ -2480,7 +2485,7 @@ public class MobileBrowseActivity extends MobileActivity
         if (mMiniSwipe == null || (mMiniPip != null && mMiniPip.isPinned())) {
             return;
         }
-        mMiniSwipe.setHomeY(mNavFold != null ? mNavFold.cardHomeY(mMiniPlayerBar, mNavY) : mNavY);
+        mMiniSwipe.followHome();
     }
 
     /** A long way down, jump most of it first: the glide covers the last few rows only. */

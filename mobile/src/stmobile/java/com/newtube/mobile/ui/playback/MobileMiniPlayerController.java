@@ -135,6 +135,11 @@ public final class MobileMiniPlayerController {
             public void onTouched() {
                 mControls.show();
             }
+
+            @Override
+            public float homeYAt(float x) {
+                return mNavFold != null ? mNavFold.cardHomeY(mBar, mNavY, x) : mNavY;
+            }
         }, mFrame, mBar);
     }
 
@@ -237,7 +242,7 @@ public final class MobileMiniPlayerController {
     }
 
     private void refollowNav() {
-        mSwipe.setHomeY(mNavFold != null ? mNavFold.cardHomeY(mBar, mNavY) : mNavY);
+        mSwipe.followHome();
     }
 
     /** How far below its laid-out place the card rests now (the nav bar away), for the minimize morph. */

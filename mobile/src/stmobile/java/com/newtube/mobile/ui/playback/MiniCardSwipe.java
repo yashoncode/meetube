@@ -43,6 +43,9 @@ public final class MiniCardSwipe implements View.OnTouchListener {
         /** A finger came down on the card (MEETUBE(mini-controls): its buttons come back). */
         default void onTouched() {
         }
+
+        /** Home's translationY for a card at translationX {@code x}: only the side with a bubble is lifted (#632). */
+        float homeYAt(float x);
     }
 
     private static final float FLING_VELOCITY_DP = 450f;
@@ -128,8 +131,9 @@ public final class MiniCardSwipe implements View.OnTouchListener {
         mRestY = Float.NaN;
     }
 
+    /** Home's translationY in its laid-out corner, where every host puts the card; it may rest at the other side now. */
     public float homeY() {
-        return mHomeY;
+        return isPill() ? mHomeY : mCallback.homeYAt(0f); // the pill has one place, and asking moves it there
     }
 
     /** Where the card rests now (see {@link #restorePlace}): x, y, at-top, rest y. */
@@ -148,16 +152,21 @@ public final class MiniCardSwipe implements View.OnTouchListener {
 
     /**
      * MEETUBE(issue #125): home moves with the nav bar under it (slid off by a scroll, NavHider). A
-     * card resting at a bottom corner rides along; one at the top, held, or closing stays put.
+     * card resting at a bottom corner rides along; one at the top, held, or closing stays put. One
+     * let go a little above home goes home too once the bar comes back over it (issue #632).
      */
-    public void setHomeY(float homeY) {
+    public void followHome() {
+        // where it is springing to, not where it passes by
+        float homeY = mCallback.homeYAt(mSnapX.isRunning() ? mSnapX.getSpring().getFinalPosition() : mCard.getTranslationX());
         mHomeY = homeY;
         View parent = (View) mCard.getParent();
-        if (mDragging || mResizing || mResizeCommit != null || !Float.isNaN(mRestY)
+        if (mDragging || mResizing || mResizeCommit != null
+                || (!Float.isNaN(mRestY) && (mAtTop || mRestY <= homeY))
                 || parent == null || mCard.getVisibility() != View.VISIBLE || !mCallback.canSwipe()
                 || mCard.getTop() + mCard.getHeight() / 2f + mCard.getTranslationY() <= parent.getHeight() / 2f) {
             return;
         }
+        mRestY = Float.NaN;
         mSnapY.getSpring().setStiffness(FOLLOW_STIFFNESS).setDampingRatio(FOLLOW_DAMPING);
         mSnapY.animateToFinalPosition(homeY);
     }
@@ -281,11 +290,14 @@ public final class MiniCardSwipe implements View.OnTouchListener {
                 mCard.setPivotY(mCard.getHeight() / 2f);
                 mCard.setTranslationX(left - mCard.getLeft());
                 mCard.setTranslationY(top - mCard.getTop());
-                mRestY = !mAtTop && Math.abs(mCard.getTranslationY() - mHomeY) < 1f
-                        ? Float.NaN : mCard.getTranslationY();
+                boolean home = !mAtTop && Math.abs(mCard.getTranslationY() - mHomeY) < 1f;
+                mHomeY = mCallback.homeYAt(mCard.getTranslationX()); // its new width may reach a bubble, or clear one
+                home |= !mAtTop && mCard.getTranslationY() > mHomeY;
+                mRestY = home ? Float.NaN : mCard.getTranslationY();
                 mTopY = mCard.getTranslationY();
                 View parent = (View) mCard.getParent();
-                if (parent != null && (left < 0f || top < 0f
+                if (parent != null && ((home && Math.abs(mCard.getTranslationY() - mHomeY) >= 1f)
+                        || left < 0f || top < 0f
                         || left + mCard.getWidth() > parent.getWidth()
                         || top + mCard.getHeight() > parent.getHeight())) {
                     snapToCorner(0f, 0f, true);
@@ -466,13 +478,19 @@ public final class MiniCardSwipe implements View.OnTouchListener {
         float centerX = homeLeft + mCard.getWidth() / 2f + mCard.getTranslationX() + velocityX * THROW_S;
         float homeCenterX = homeLeft + mCard.getWidth() / 2f;
         float x = Math.abs(centerX - homeCenterX) < Math.abs(centerX - (homeCenterX + otherSide)) ? 0f : otherSide;
+        // MEETUBE(issue #632): home is the landing side's. It used to stay the side's the bar went away
+        // on: dragged off the bubble it hung over nothing, dragged onto it it covered it.
+        float lastHomeY = mHomeY;
+        if (!isPill()) {
+            mHomeY = mCallback.homeYAt(x);
+        }
         // MEETUBE(issue #188): it rests where it is let go (thrown a little further), anywhere from
         // the top spot down to home; near either end it snaps there.
         float y = Math.max(top, Math.min(mHomeY, mCard.getTranslationY() + velocityY * THROW_S));
         float snap = 48 * mDensity;
         if (corner) {
             y = Math.abs(y - top) < Math.abs(y - mHomeY) ? top : mHomeY;
-        } else if (top >= 0f || mHomeY - y < snap) {
+        } else if (top >= 0f || Math.min(lastHomeY, mHomeY) - y < snap) { // straight across from a lifted home: down to this one
             y = mHomeY;
         } else if (y - top < snap) {
             y = top;
