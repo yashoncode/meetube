@@ -552,6 +552,8 @@ public class MobilePlaybackActivity extends MobileActivity
     private String mDescriptionDate;
     /** MEETUBE(exact counts): the likes as a whole number, -1 when YouTube sent only "144K". */
     private long mLikeCountExact = -1;
+    /** The same for the views; a TV client's /player reply has none, so this is /next's. */
+    private long mViewCountExact = -1;
 
     /**
      * Keep the portrait video box tied to the width the watch page actually receives. Display
@@ -13845,6 +13847,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mDescriptionViews = null;
         mDescriptionDate = null;
         mLikeCountExact = -1;
+        mViewCountExact = -1;
         mWatchMeta.setText(null);
         mWatchLikeCount.setText(R.string.mobile_watch_count_placeholder);
         mLikeCountRaw = null;
@@ -14011,6 +14014,7 @@ public class MobilePlaybackActivity extends MobileActivity
             if (isCountUnset(mWatchLikeCount) && !TextUtils.isEmpty(metadata.getLikeCount())) {
                 mLikeCountRaw = metadata.getLikeCount();
             }
+            mViewCountExact = metadata.getViewCountNumber();
             mLikeCountExact = metadata.getLikeCountNumber(); // counted with mLikedInRaw's like, as below
             // NEWTUBE(ryd-opt-in): metadata's dislike count is only an estimate from the likes.
             if (showsDislikeCount() && isCountUnset(mWatchDislikeCount)
@@ -14139,7 +14143,8 @@ public class MobilePlaybackActivity extends MobileActivity
             extras.durationMs = getDurationMs();
         }
         // MEETUBE(exact counts): Video details in whole numbers - the likes moved by the person's
-        // own tap like the short count (showLikeCount), the views from this video's /player reply.
+        // own tap like the short count (showLikeCount), the views from this video's /player reply,
+        // or from /next when that has none.
         if (mLikeCountExact > 0 && mLikedInRaw != -1) {
             int likedNow = getButtonState(R.id.action_thumbs_up) == BUTTON_ON ? 1 : 0;
             extras.likes = mLikeCountExact + likedNow - mLikedInRaw;
@@ -14148,6 +14153,7 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mCaptionInfo != null && video != null && Helpers.equals(video.videoId, mCaptionInfo.getVideoId())) {
             extras.views = Helpers.parseLong(mCaptionInfo.getViewCount());
         }
+        if (extras.views <= 0) extras.views = mViewCountExact;
         // MEETUBE(description-panel): portrait lives under the video, so its seek dot draws over the edge.
         if (canShowSidePanel()) {
             if (!prepareSidePanel(descriptionPanel())) {
