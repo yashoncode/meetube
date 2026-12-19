@@ -5443,6 +5443,9 @@ public class MobileBrowseActivity extends MobileActivity
 
     @Override
     protected void onDestroy() {
+        if (mMiniPip != null) {
+            mMiniPip.release(); // destroyed in PiP: its audio receiver would otherwise stay registered
+        }
         MediaServiceManager.instance().removeAccountListener(mAccountListener);
         if (PhoneSubs.listener == mPhoneSubsListener) {
             PhoneSubs.listener = null; // a newer page's stays

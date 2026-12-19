@@ -87,7 +87,8 @@ final class ParallelFetch {
     private int mRunning;
     private int mPeak;
     private int mFinished;
-    private int mFailures;
+    /** Failures per chunk index: one bad chunk must not have its budget reset by another's commit. */
+    private int[] mChunkFailures = new int[0];
     private long mCommitted;
     private long mLive;
     private boolean mAborted;
@@ -146,6 +147,19 @@ final class ParallelFetch {
             reset(mTarget);
             mRecord = null;
         }
+        if (mRecord != null && (!mTarget.isFile() || mTarget.length() < mRecord.base)) {
+            // The sidecar outlived the part (deleted, or truncated below the prefix it records):
+            // its finished chunks would be sparse zeros, and the download would "complete" corrupt.
+            if (mShift != 0) {
+                // A part download's header cannot be rebuilt here; drop the record so the retry
+                // rewrites the header and starts the chunks over instead of trusting them.
+                //noinspection ResultOfMethodCallIgnored
+                side.delete();
+                throw new IOException("stale part");
+            }
+            reset(mTarget);
+            mRecord = null;
+        }
         if (mRecord == null) {
             long base = mTarget.exists() ? Math.min(mTarget.length(), mTotal) : 0;
             if (base >= mTotal) {
@@ -157,6 +171,7 @@ final class ParallelFetch {
 
         long startMs = nowMs();
         int count = mRecord.count();
+        mChunkFailures = new int[count];
         mCommitted = mRecord.base;
         for (int i = 0; i < count; i++) {
             if (mRecord.done.get(i)) {
@@ -278,11 +293,13 @@ final class ParallelFetch {
                             return;
                         }
                         retire = mThrottle.onFailure();
-                        if (!retire && ++mFailures >= MAX_ATTEMPTS) {
+                        // This chunk's own budget: other chunks committing must not refill it,
+                        // or one permanently failing chunk is retried forever.
+                        if (!retire && ++mChunkFailures[index] >= MAX_ATTEMPTS) {
                             fail(e);
                             return;
                         }
-                        backoffMs = retire ? 0 : Math.min(15_000, 1_000L << Math.min(mFailures, 4));
+                        backoffMs = retire ? 0 : Math.min(15_000, 1_000L << Math.min(mChunkFailures[index], 4));
                     }
                     Log.w(TAG, "chunk " + index + " failed (" + (retire ? "fewer connections" : "retry in " + backoffMs + "ms") + "): " + e);
                 } finally {
@@ -353,7 +370,14 @@ final class ParallelFetch {
             if (code != 206) {
                 throw new IOException("stream HTTP " + code);
             }
-            long announced = mShift != 0 ? -1 : StreamFetcher.totalFromContentRange(response.header("Content-Range"));
+            String contentRange = response.header("Content-Range");
+            long rangeStart = StreamFetcher.startFromContentRange(contentRange);
+            if (rangeStart >= 0 && rangeStart != from + mShift) {
+                // Bytes for another offset written at this chunk's place would corrupt the file
+                // silently: the length alone cannot tell them apart.
+                throw new NotRangeable("range start " + rangeStart + " != " + (from + mShift));
+            }
+            long announced = mShift != 0 ? -1 : StreamFetcher.totalFromContentRange(contentRange);
             if (announced > 0 && announced != mTotal) {
                 throw new NotRangeable("length " + announced + " != " + mTotal);
             }
@@ -400,7 +424,6 @@ final class ParallelFetch {
             mLog.write((index + "\n").getBytes(StandardCharsets.US_ASCII));
             mCommitted += mRecord.size(index);
             mFinished++;
-            mFailures = 0;
             mThrottle.onChunk(nowMs(), mCommitted);
             mLock.notifyAll();
         }

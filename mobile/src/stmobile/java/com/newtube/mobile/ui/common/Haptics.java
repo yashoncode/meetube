@@ -21,6 +21,7 @@ import android.widget.PopupWindow;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
 
@@ -72,8 +73,9 @@ public final class Haptics {
 
     private static long sLastTensionAt;
     private static long sLastTapAt;
+    /** Weak: a window detaching mid-touch must not pin its whole view tree (and Activity) here. */
     @Nullable
-    private static View sTapTarget;
+    private static WeakReference<View> sTapTarget;
     private static float sDownX;
     private static float sDownY;
     private static final int[] sLocation = new int[2];
@@ -298,16 +300,17 @@ public final class Haptics {
             case MotionEvent.ACTION_DOWN:
                 sDownX = event.getX();
                 sDownY = event.getY();
-                sTapTarget = root != null ? touchTarget(root, (int) sDownX, (int) sDownY) : null;
+                sTapTarget = root != null ? new WeakReference<>(touchTarget(root, (int) sDownX, (int) sDownY)) : null;
                 break;
             case MotionEvent.ACTION_MOVE:
-                if (sTapTarget != null && Math.hypot(event.getX() - sDownX, event.getY() - sDownY)
-                        > ViewConfiguration.get(sTapTarget.getContext()).getScaledTouchSlop()) {
+                View tapTarget = sTapTarget != null ? sTapTarget.get() : null;
+                if (tapTarget != null && Math.hypot(event.getX() - sDownX, event.getY() - sDownY)
+                        > ViewConfiguration.get(tapTarget.getContext()).getScaledTouchSlop()) {
                     sTapTarget = null; // a scroll or a drag, not a tap
                 }
                 break;
             case MotionEvent.ACTION_UP:
-                View target = sTapTarget;
+                View target = sTapTarget != null ? sTapTarget.get() : null;
                 sTapTarget = null;
                 boolean held = event.getEventTime() - event.getDownTime() >= ViewConfiguration.getLongPressTimeout();
                 if (target != null && isOn(target.getContext()) && target.isEnabled() && target.isClickable() && target.isHapticFeedbackEnabled()

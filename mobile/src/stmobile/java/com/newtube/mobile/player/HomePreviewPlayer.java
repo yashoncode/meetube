@@ -255,8 +255,10 @@ public final class HomePreviewPlayer {
 
     /** Jumps to {@code fraction} (0..1) of the video. */
     public void seekTo(float fraction) {
+        if (Float.isNaN(fraction)) return;
+        float clamped = Math.max(0f, Math.min(1f, fraction));
         if (mPlayer != null && mPlayer.getDuration() > 0 && !mPlayer.isCurrentMediaItemLive()) {
-            mPlayer.seekTo((long) (mPlayer.getDuration() * fraction));
+            mPlayer.seekTo((long) (mPlayer.getDuration() * clamped));
         }
     }
 

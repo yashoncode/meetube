@@ -30,6 +30,10 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.UUID;
+import java.util.regex.Pattern;
 
 /**
  * MEETUBE(android auto, issue #253): cover art for the car. Android Auto and Android Automotive
@@ -38,6 +42,13 @@ import java.net.URL;
  * with rounded corners (the car draws covers square), and draws the tiles of the car's own folders.
  */
 public final class CarArtProvider extends ContentProvider {
+
+    /** Tile segments come from an exported URI: nothing but a plain name / hex pair may reach a path. */
+    private static final Pattern ICON = Pattern.compile("^[A-Za-z0-9_-]+$");
+    private static final Pattern COLORS = Pattern.compile("^[0-9A-Fa-f]{1,8}-[0-9A-Fa-f]{1,8}$");
+    /** Cover art is small; refuse anything larger instead of filling the cache / OOMing on decode. */
+    private static final long MAX_BYTES = 8L * 1024 * 1024;
+    private static final int MAX_SIDE = 1024;
 
     /** The car-readable URI for a YouTube image link. */
     @NonNull
@@ -83,11 +94,12 @@ public final class CarArtProvider extends ContentProvider {
             throw new FileNotFoundException("not a YouTube image: " + uri);
         }
         // ponytail: lives in the cache dir, which Android trims under storage pressure; no own LRU.
-        File file = new File(dir, Long.toHexString(url.hashCode() & 0xffffffffL) + "_" + url.length() + "_s.png");
+        File file = new File(dir, sha256(url) + "_s.png");
         if (!file.exists()) {
-            File part = new File(dir, file.getName() + ".part");
+            dir.mkdirs();
+            // Unique per request: concurrent opens of the same art must not share one .part file.
+            File part = new File(dir, file.getName() + "." + UUID.randomUUID() + ".part");
             try {
-                dir.mkdirs();
                 HttpURLConnection http = isAlbumArt(url) ? null : (HttpURLConnection) new URL(url).openConnection();
                 if (http != null) {
                     http.setConnectTimeout(10_000);
@@ -97,17 +109,24 @@ public final class CarArtProvider extends ContentProvider {
                         : getContext().getContentResolver().openInputStream(Uri.parse(url));
                      OutputStream out = new FileOutputStream(part)) {
                     if (in == null) throw new FileNotFoundException("no album art: " + url);
+                    if (http != null && http.getContentLengthLong() > MAX_BYTES) {
+                        throw new FileNotFoundException("car art too large: " + url);
+                    }
                     byte[] buffer = new byte[16 * 1024];
+                    long total = 0;
                     for (int n; (n = in.read(buffer)) > 0; ) {
+                        total += n;
+                        if (total > MAX_BYTES) throw new FileNotFoundException("car art too large: " + url);
                         out.write(buffer, 0, n);
                     }
                 } finally {
                     if (http != null) http.disconnect();
                 }
                 round(part);
-                if (!part.renameTo(file)) {
+                if (!part.renameTo(file) && !file.exists()) {
                     throw new FileNotFoundException("car art: rename failed");
                 }
+                part.delete();
             } catch (FileNotFoundException e) {
                 part.delete();
                 throw e;
@@ -121,7 +140,18 @@ public final class CarArtProvider extends ContentProvider {
 
     /** The image in {@code file} again, its corners rounded (transparent). Left as it is if it will not decode. */
     private static void round(File file) throws Exception {
-        Bitmap cover = BitmapFactory.decodeFile(file.getPath());
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(file.getPath(), bounds);
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            return;
+        }
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inSampleSize = 1;
+        while (Math.max(bounds.outWidth, bounds.outHeight) / (options.inSampleSize * 2) >= MAX_SIDE) {
+            options.inSampleSize *= 2;
+        }
+        Bitmap cover = BitmapFactory.decodeFile(file.getPath(), options);
         if (cover == null) {
             return;
         }
@@ -145,6 +175,10 @@ public final class CarArtProvider extends ContentProvider {
 
     /** Draws (once) a folder tile: a rounded gradient with a soft light at the top and the icon in the middle. */
     private ParcelFileDescriptor tile(File dir, String icon, String colors) throws FileNotFoundException {
+        // Exported provider: a decoded %2F in a segment must never become a path separator.
+        if (!ICON.matcher(icon).matches() || !COLORS.matcher(colors).matches()) {
+            throw new FileNotFoundException("no such tile: " + icon);
+        }
         String[] pair = colors.split("-");
         int id = icon.startsWith("ic_") ? getContext().getResources().getIdentifier(icon, "drawable",
                 getContext().getPackageName()) : 0;
@@ -153,6 +187,9 @@ public final class CarArtProvider extends ContentProvider {
             throw new FileNotFoundException("no such tile: " + icon);
         }
         File file = new File(dir, "tile_" + icon + "_" + colors + ".png");
+        if (!inside(dir, file)) {
+            throw new FileNotFoundException("no such tile: " + icon);
+        }
         if (!file.exists()) {
             int size = 384;
             Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
@@ -168,8 +205,8 @@ public final class CarArtProvider extends ContentProvider {
             int inset = size * 3 / 10;
             drawable.setBounds(inset, inset, size - inset, size - inset);
             drawable.draw(canvas);
-            File part = new File(dir, file.getName() + ".part");
             dir.mkdirs();
+            File part = new File(dir, file.getName() + "." + UUID.randomUUID() + ".part");
             try (OutputStream stream = new FileOutputStream(part)) {
                 out.compress(Bitmap.CompressFormat.PNG, 100, stream);
             } catch (Exception e) {
@@ -178,12 +215,34 @@ public final class CarArtProvider extends ContentProvider {
             } finally {
                 out.recycle();
             }
-            if (!part.renameTo(file)) {
+            if (!part.renameTo(file) && !file.exists()) {
                 part.delete();
                 throw new FileNotFoundException("car tile: rename failed");
             }
+            part.delete();
         }
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
+    }
+
+    /** Defence in depth behind the segment regexes: the file must stay inside the art dir. */
+    private static boolean inside(File dir, File file) {
+        try {
+            String base = dir.getCanonicalPath();
+            return file.getCanonicalPath().startsWith(base + File.separator);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static String sha256(String value) throws FileNotFoundException {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder(digest.length * 2);
+            for (byte b : digest) hex.append(String.format("%02x", b));
+            return hex.toString();
+        } catch (Exception e) {
+            throw new FileNotFoundException("car art: " + e);
+        }
     }
 
     @Nullable

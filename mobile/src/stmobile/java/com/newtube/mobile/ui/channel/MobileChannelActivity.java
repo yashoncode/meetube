@@ -666,9 +666,13 @@ public class MobileChannelActivity extends MobileActivity
                 (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
         if (open) {
             mSearchField.requestFocus();
-            mSearchField.postDelayed(() -> ime.showSoftInput(mSearchField, 0), 120);
+            if (ime != null) {
+                mSearchField.postDelayed(() -> ime.showSoftInput(mSearchField, 0), 120);
+            }
         } else {
-            ime.hideSoftInputFromWindow(mSearchField.getWindowToken(), 0);
+            if (ime != null) {
+                ime.hideSoftInputFromWindow(mSearchField.getWindowToken(), 0);
+            }
             mSearchField.setText(null);
             mSearchField.clearFocus();
             if (mPresenter != null) {
@@ -691,8 +695,11 @@ public class MobileChannelActivity extends MobileActivity
         if (query.isEmpty() || channelId == null || target == null || target.shorts || mPresenter == null) {
             return;
         }
-        ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE))
-                .hideSoftInputFromWindow(mSearchField.getWindowToken(), 0);
+        android.view.inputmethod.InputMethodManager ime =
+                (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (ime != null) {
+            ime.hideSoftInputFromWindow(mSearchField.getWindowToken(), 0);
+        }
         if (mSearchBackup != null && mSearchBackup.id != target.id) {
             restoreSearchedTab();
         }
