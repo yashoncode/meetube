@@ -250,6 +250,9 @@
     <string name="meetune_karaoke_on_snack">MeeTune AI Karaoke is on. Removing vocals, the song starts in a moment</string>
     <string name="meetune_karaoke_preparing">Removing vocals…</string>
     <string name="meetune_karaoke_off_snack">Karaoke off</string>
+    <string name="meetune_karaoke_off_title">Turn off karaoke?</string>
+    <string name="meetune_karaoke_off_message">The song plays with its vocals again.</string>
+    <string name="meetune_karaoke_off_action">Turn off</string>
     <string name="meetune_karaoke_download">Download, %1$d MB</string>
     <string name="meetune_karaoke_download_message">To remove vocals, MeeTune downloads the YkAI Model once (%1$d MB). It runs on your phone and nothing is uploaded. MeeTune AI Karaoke is in beta and may not remove every voice.\n\nYou can delete the YkAI Model anytime in MeeTune settings.</string>
     <string name="meetune_karaoke_downloading_snack">Downloading MeeTune AI Karaoke</string>
@@ -316,8 +319,6 @@
     <string name="meetune_speed_dial">Speed dial</string>
     <string name="meetune_cover_glow">Cover glow</string>
     <string name="meetune_cover_glow_summary">A soft glow behind each cover. Turn it off for smoother scrolling</string>
-    <string name="meetune_cover_card">Cover as a card</string>
-    <string name="meetune_cover_card_summary">In the Glacier styles the cover is a rounded card with its colour glowing behind it, like Reels. Off, it fills the top edge to edge</string>
     <string name="meetune_lyrics_font">Lyrics font</string>
     <string name="meetune_lyrics_motion">Lyrics animation</string>
     <string-array name="meetune_lyrics_fonts">
@@ -523,4 +524,24 @@
         <item quantity="other">%1$d songs kept, %2$s</item>
     </plurals>
     <string name="meetune_offline_note">Syncs when you turn it on, change what to keep or tap Sync now, never by itself. Songs use the download quality above and their own storage limit. Nothing is deleted to make room.</string>
+    <string name="meetune_player_style_minimal">Minimal Style</string>
+    <string name="meetune_player_appearance">Player appearance</string>
+    <string name="meetune_player_appearance_summary">Theme, seekbar and layout for Now Playing</string>
+    <string name="meetune_back_to_menu">Back to the song\'s menu</string>
+    <string name="meetune_min_theme">Player theme</string>
+    <string name="meetune_cover_style">Cover style</string>
+    <string name="meetune_min_seek">Seekbar style</string>
+    <string name="meetune_min_default">Default</string>
+    <string name="meetune_min_legacy">Legacy</string>
+    <string name="meetune_min_simple">Simple</string>
+    <string name="meetune_cover_immersive">Immersive</string>
+    <string name="meetune_cover_vinyl">Vinyl</string>
+    <string name="meetune_cover_vinyl_legacy">Vinyl Legacy</string>
+    <string name="meetune_cover_card">Card</string>
+    <string name="meetune_min_capsule">Capsule</string>
+    <string name="meetune_min_waveform">Waveform</string>
+    <string name="meetune_min_tall">4:3 cover art</string>
+    <string name="meetune_min_total">Show total duration</string>
+    <string name="meetune_min_no_volume">Hide volume bar</string>
+    <string name="meetune_min_no_handle">Hide player handle</string>
 </resources>

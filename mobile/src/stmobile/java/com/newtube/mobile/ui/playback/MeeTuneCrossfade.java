@@ -189,12 +189,24 @@ final class MeeTuneCrossfade {
         }
     }
 
-    /** Automix: finds the beat of the playing song's ending, once per song, as soon as it plays. */
+    @Nullable private String mPlayingId;
+    private long mPlayingSince;
+
+    /**
+     * Automix: finds the beat of the playing song's ending, once per song, 4 s after it starts playing:
+     * its second decoder, started with the song, took CPU from the player's opening.
+     */
     private void probeEnding(Media3PlayerController controller, ExoPlayer main, @Nullable String id) {
         if (id == null || id.equals(mOutGridId) || !com.newtube.mobile.ui.meetune.MeeTune.automix(mContext)
                 || !main.isPlaying() || fadeMs() <= 0 || !mHost.crossfades()) {
             return;
         }
+        long now = android.os.SystemClock.uptimeMillis();
+        if (!id.equals(mPlayingId)) {
+            mPlayingId = id;
+            mPlayingSince = now;
+        }
+        if (now - mPlayingSince < 4000) return;
         MediaItemFormatInfo current = mHost.formatInfo();
         long duration = main.getDuration();
         if (current == null || !id.equals(current.getVideoId()) || current.isLive() || duration == C.TIME_UNSET) {

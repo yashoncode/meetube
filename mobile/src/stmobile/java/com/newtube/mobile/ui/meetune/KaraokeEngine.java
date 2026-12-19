@@ -1,6 +1,7 @@
 package com.newtube.mobile.ui.meetune;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
@@ -38,6 +39,13 @@ public final class KaraokeEngine {
     private boolean failed;
     private boolean drainingRaw;
     private volatile long lastRunFrames; // How long the last chunk took to separate, in playback frames.
+    // Frames are song frames while a cache is set: what was separated once plays again without the model.
+    private Cache cache;
+    private int cacheMisses;
+    private long cacheShift; // the cache's frame for this engine's frame f is f + cacheShift
+    private boolean cacheAligned;
+    private final float[] cacheRaw = new float[2 * Cache.BLOCK];
+    private final float[] cacheOut = new float[2 * Cache.BLOCK];
 
     public KaraokeEngine(KaraokeModel model, int sampleRate, int leadFrames, Consumer<Throwable> onError) {
         this(model, sampleRate, leadFrames, onError, null);
@@ -69,6 +77,7 @@ public final class KaraokeEngine {
         }
         checkFrames(interleavedStereo, frames);
         mix.append(interleavedStereo, frames);
+        topUp();
         notifyAll();
     }
 
@@ -79,6 +88,12 @@ public final class KaraokeEngine {
     /** Consecutive instrumental frames available at the current playback position. */
     synchronized int readyFrames() {
         return ready.start == readPosition ? ready.size() : 0;
+    }
+
+    /** Playback is at frames the cache already holds: nothing needs to wait for the model. */
+    synchronized boolean playsFromCache() {
+        return cache != null && ready.start == readPosition && ready.size() > 0
+                && cache.run(readPosition + cacheShift) > 0;
     }
 
     synchronized boolean hasFailed() {
@@ -95,6 +110,7 @@ public final class KaraokeEngine {
 
     private int readFrames(float[] out, int maxFrames, boolean separating) {
         checkFrames(out, maxFrames);
+        topUp();
         int count = Math.min(maxFrames, bufferedInputFrames());
         if (count == 0) {
             return 0;
@@ -129,7 +145,7 @@ public final class KaraokeEngine {
             wetLevel = 0;
         }
         readPosition = end;
-        mix.discardBefore(Math.max(0, end - TRIM));
+        mix.discardBefore(Math.max(mix.start, end - TRIM));
         if (end > ready.end && !failed && !drainingRaw) {
             wetLevel = 0;
             ready.clear(end + retryLead());
@@ -160,7 +176,57 @@ public final class KaraokeEngine {
         mix.clear(0);
         readPosition = 0;
         ended = false;
+        cache = null; // frame 0 is not the song's start until startAt says where it is
         restartAtReadPosition();
+    }
+
+    /** An empty engine numbers its frames from the song's frame {@code frame} and reuses {@code cache}. */
+    synchronized void startAt(long frame, Cache cache) {
+        if (mix.size() != 0 || readPosition != mix.end) {
+            this.cache = null; // input already numbered otherwise
+            return;
+        }
+        mix.clear(frame);
+        readPosition = frame;
+        this.cache = cache;
+        cacheAligned = false; // a seek's first frame can land a little off the last pass's numbering
+        restartAtReadPosition();
+    }
+
+    /** Cached instrumental at the ready end, up to ten seconds ahead, each block checked against its input. */
+    private void topUp() {
+        Cache c = cache;
+        if (c == null || failed || drainingRaw) return;
+        if (!cacheAligned) {
+            long shift = c.align(readPosition, mix, ended);
+            if (shift == Cache.MORE_INPUT) return;
+            cacheShift = shift == Cache.NO_MATCH ? 0 : shift;
+            cacheAligned = true;
+        }
+        while (ready.end - readPosition < 10L * sampleRate) {
+            long at = ready.end;
+            int n = c.run(at + cacheShift);
+            if (n == 0 || at < mix.start || mix.end < at + n) return;
+            mix.copy(at, cacheRaw, 0, n);
+            if (!c.read(at + cacheShift, n, cacheRaw, cacheOut)) {
+                long shift = c.align(at, mix, ended);
+                if (shift == Cache.MORE_INPUT) return;
+                if (shift != Cache.NO_MATCH && shift != cacheShift) {
+                    cacheShift = shift; // numbered off from the pass that filled the cache
+                    continue;
+                }
+                if (shift == Cache.NO_MATCH) {
+                    // Another song at these frames: drop the block, and the whole cache once it keeps happening.
+                    c.remove(at + cacheShift);
+                    if (++cacheMisses >= 8) c.clear();
+                    return;
+                }
+                c.read(at + cacheShift, n, null, cacheOut); // the same song, the decoder is still settling
+            }
+            cacheMisses = 0;
+            ready.append(cacheOut, n);
+            rescheduling = false;
+        }
     }
 
     synchronized void restartAtReadPosition() {
@@ -170,6 +236,7 @@ public final class KaraokeEngine {
         rescheduling = false;
         wetLevel = 0;
         drainingRaw = false;
+        topUp();
         notifyAll();
     }
 
@@ -179,12 +246,14 @@ public final class KaraokeEngine {
             beginRawDrain();
             StereoQueue empty = replacement.mix;
             replacement.mix = mix;
-            // Keep the available left context. Rebase the ring's frame numbers without moving samples.
-            replacement.readPosition = readPosition - mix.start;
-            mix.end -= mix.start;
-            mix.start = 0;
+            // Keep the available left context and the frame numbers, so the song's cache still lines up.
+            replacement.readPosition = readPosition;
+            replacement.cache = cache;
+            replacement.cacheShift = cacheShift;
+            replacement.cacheAligned = cacheAligned;
             mix = empty;
             readPosition = 0;
+            cache = null;
             replacement.ended = ended;
             replacement.restartAtReadPosition();
         }
@@ -227,7 +296,13 @@ public final class KaraokeEngine {
     }
 
     private boolean chunkAvailable() {
-        long remaining = mix.end - nextChunkStart();
+        topUp(); // a block of another song is dropped here, or the worker would wait for it forever
+        long next = nextChunkStart();
+        // topUp brings cached frames in as their input arrives: never separate them again.
+        if (cache != null && !cacheAligned) return false; // topUp aligns as soon as a little input arrives
+        int cached = cache == null || rescheduling ? 0 : cache.run(next + cacheShift);
+        if (cached > 0 && (!ended || mix.end >= next + cached)) return false;
+        long remaining = mix.end - next;
         return ended ? remaining > 0 : remaining >= CHUNK - TRIM;
     }
 
@@ -242,6 +317,8 @@ public final class KaraokeEngine {
             int count;
             long start;
             long stream;
+            Cache store;
+            long storeShift;
             synchronized (this) {
                 while (!released && (drainingRaw || !chunkAvailable())) {
                     try {
@@ -254,6 +331,8 @@ public final class KaraokeEngine {
                     return;
                 }
                 stream = generation;
+                store = cache;
+                storeShift = cacheShift;
                 start = nextChunkStart();
                 if (rescheduling) {
                     ready.clear(start);
@@ -261,7 +340,7 @@ public final class KaraokeEngine {
                 }
                 count = (int) Math.min(CHUNK - 2 * TRIM, mix.end - start);
                 long left = start - TRIM;
-                long from = Math.max(0, left);
+                long from = Math.max(mix.start, left);
                 int prefix = (int) (from - left);
                 int real = (int) (Math.min(left + CHUNK, mix.end) - from);
                 Arrays.fill(dsp.segment, 0, 2 * prefix, 0f);
@@ -292,6 +371,9 @@ public final class KaraokeEngine {
                 return;
             }
             synchronized (this) {
+                if (stream == generation && store != null && storeShift == cacheShift) {
+                    store.write(start + storeShift, count, dsp.segment, 2 * TRIM, dsp.instrumental);
+                }
                 // A seek or a raw read past this chunk's start invalidates its result.
                 if (stream == generation && start == ready.end) {
                     ready.append(dsp.instrumental, count);
@@ -487,6 +569,151 @@ public final class KaraokeEngine {
                 real[c] = scale * (baseR + deltaR);
                 imag[c] = scale * (baseI - deltaI);
             }
+        }
+    }
+
+    /**
+     * MEETUNE: one song's separated instrumental by song frame, 16-bit, in blocks of BLOCK frames. A block
+     * keeps the loudness of its input in eight parts, so a seek into another song never plays this one's.
+     * ponytail: full at MAX_BLOCKS (about 6 minutes) it starts over; keep the blocks near playback if long mixes matter.
+     */
+    static final class Cache {
+        static final int BLOCK = 1024;
+        static final long MORE_INPUT = Long.MIN_VALUE;
+        static final long NO_MATCH = Long.MAX_VALUE;
+        private static final int PART = BLOCK / 8;
+        private static final int MAX_BLOCKS = 16_000;
+        /** A seek's audio can come out of the decoder up to this far off the frames the last pass numbered. */
+        private static final int MAX_SHIFT = 16_384;
+        private static final int ALIGN_PARTS = 48;
+        /** Opus needs 80 ms after a seek until its output is what the first pass decoded. */
+        private static final int SETTLE = 4096;
+        private final HashMap<Long, Block> blocks = new HashMap<>();
+
+        private static final class Block {
+            final short[] pcm = new short[2 * BLOCK];
+            final float[] loudness = new float[BLOCK / PART];
+            int lo;
+            int hi;
+        }
+
+        synchronized void clear() {
+            blocks.clear();
+        }
+
+        synchronized void remove(long frame) {
+            blocks.remove(Math.floorDiv(frame, BLOCK));
+        }
+
+        /** Frames from {@code frame} to the end of its block when all of them are cached, else 0. */
+        synchronized int run(long frame) {
+            Block b = blocks.get(Math.floorDiv(frame, BLOCK));
+            int at = (int) Math.floorMod(frame, BLOCK);
+            return b != null && b.lo <= at && b.hi == BLOCK ? BLOCK - at : 0;
+        }
+
+        /** Stores {@code count} instrumental frames from {@code frame}, with the input they came from. */
+        synchronized void write(long frame, int count, float[] raw, int rawOffset, float[] instrumental) {
+            for (int i = 0; i < count; ) {
+                long index = Math.floorDiv(frame + i, BLOCK);
+                int a = (int) Math.floorMod(frame + i, BLOCK);
+                int b = Math.min(BLOCK, a + count - i);
+                Block block = blocks.get(index);
+                if (block == null) {
+                    if (blocks.size() >= MAX_BLOCKS) blocks.clear();
+                    blocks.put(index, block = new Block());
+                }
+                if (block.hi == block.lo || b < block.lo || a > block.hi) { // empty or not touching: start over
+                    Arrays.fill(block.loudness, 0f);
+                    block.lo = block.hi = a;
+                }
+                // Only frames the block lacks, so each part's loudness counts every frame once.
+                for (int f = a; f < b; f++) {
+                    if (f >= block.lo && f < block.hi) continue;
+                    int src = 2 * (i + f - a);
+                    block.loudness[f / PART] += Math.abs(raw[rawOffset + src]) + Math.abs(raw[rawOffset + src + 1]);
+                    block.pcm[2 * f] = pcm(instrumental[src]);
+                    block.pcm[2 * f + 1] = pcm(instrumental[src + 1]);
+                }
+                block.lo = Math.min(block.lo, a);
+                block.hi = Math.max(block.hi, b);
+                i += b - a;
+            }
+        }
+
+        /**
+         * The cached instrumental for {@code n} frames from {@code frame} into {@code out}, if the parts
+         * wholly inside match {@code raw}'s loudness. A null {@code raw} is not checked.
+         */
+        synchronized boolean read(long frame, int n, float[] raw, float[] out) {
+            Block block = blocks.get(Math.floorDiv(frame, BLOCK));
+            if (block == null) return false;
+            int a = (int) Math.floorMod(frame, BLOCK);
+            for (int part = (a + PART - 1) / PART; raw != null && (part + 1) * PART <= a + n; part++) {
+                float sum = 0;
+                for (int f = part * PART; f < (part + 1) * PART; f++) {
+                    sum += Math.abs(raw[2 * (f - a)]) + Math.abs(raw[2 * (f - a) + 1]);
+                }
+                float cached = block.loudness[part];
+                if (Math.abs(sum - cached) > 0.05f * Math.max(sum, cached) + 0.25f) return false;
+            }
+            for (int i = 0; i < 2 * n; i++) {
+                out[i] = block.pcm[2 * a + i] / 32768f;
+            }
+            return true;
+        }
+
+        /**
+         * MEETUNE: after a seek the decoder's first frames land a few ms off where the pass that filled the
+         * cache numbered them (3528 frames on a vivo's Opus decoder). The shift {@code s} where the input from
+         * {@code at} matches the cached loudness at {@code at + s}; MORE_INPUT until there is enough to tell.
+         */
+        synchronized long align(long at, StereoQueue mix, boolean ended) {
+            if (mix.end - at >= SETTLE + ALIGN_PARTS * PART + PART) at += SETTLE;
+            else if (!ended && !blocks.isEmpty()) return MORE_INPUT;
+            int len = (int) Math.min(mix.end - at, (long) ALIGN_PARTS * PART + PART);
+            if (at < mix.start || blocks.isEmpty()) return NO_MATCH;
+            if (len < 8 * PART) return NO_MATCH;
+            double[] prefix = new double[len + 1];
+            for (int i = 0; i < len; i++) {
+                prefix[i + 1] = prefix[i] + Math.abs(mix.sample(at + i, 0)) + Math.abs(mix.sample(at + i, 1));
+            }
+            // Cached loudness by part over every frame a shift can reach; NaN where nothing is cached.
+            long first = Math.floorDiv(at - MAX_SHIFT, PART);
+            float[] cached = new float[(int) (Math.floorDiv(at + len + MAX_SHIFT, PART) - first) + 1];
+            for (int k = 0; k < cached.length; k++) {
+                long g = (first + k) * PART;
+                Block b = blocks.get(Math.floorDiv(g, BLOCK));
+                int f = (int) Math.floorMod(g, BLOCK);
+                cached[k] = b != null && f >= b.lo && f + PART <= b.hi ? b.loudness[f / PART] : Float.NaN;
+            }
+            long best = NO_MATCH;
+            double bestError = 0.05; // a true match measured up to 0.015, a wrong shift of the same song 0.39
+            int needed = Math.min(ALIGN_PARTS / 2, len / PART - 1);
+            for (int shift = -MAX_SHIFT; shift <= MAX_SHIFT; shift++) {
+                long k0 = Math.floorDiv(at + shift + PART - 1, PART) - first;
+                double error = 0;
+                double total = 0;
+                int used = 0;
+                for (long k = k0; k < cached.length; k++) {
+                    int q = (int) ((first + k) * PART - shift - at);
+                    if (q + PART > len) break;
+                    float c = cached[(int) k];
+                    if (c != c) continue; // NaN: not cached
+                    error += Math.abs(prefix[q + PART] - prefix[q] - c);
+                    total += c;
+                    used++;
+                }
+                if (used >= needed && total > 0 && error / total < bestError) {
+                    bestError = error / total;
+                    best = shift;
+                }
+            }
+            return best;
+        }
+
+        private static short pcm(float sample) {
+            return (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, Math.round(sample * 32768f)));
         }
     }
 

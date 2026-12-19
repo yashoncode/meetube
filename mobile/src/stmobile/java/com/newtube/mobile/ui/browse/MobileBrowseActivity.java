@@ -6343,15 +6343,18 @@ public class MobileBrowseActivity extends MobileActivity
                 || mErrorContainer.getVisibility() == View.VISIBLE) {
             return;
         }
+        boolean covering = mGridHiddenForSkeleton && mFeedSkeleton.getVisibility() == View.VISIBLE;
         setSkeletonVisible(true);
         mContentSwipe.setRefreshing(false);
-        // The old cards leave with the item animator's fade, which showed through the skeleton's
-        // gaps: they go under it - once it is on screen (hidden in the same frame, the grid left a
-        // blank frame while the skeleton drew its first). The grid is back when the skeleton leaves.
+        if (covering) {
+            return; // the presenter clears twice per refresh: one dissolve
+        }
+        // The old cards dissolve into the skeleton over them, then the grid hides. It is back when
+        // the skeleton leaves.
         mGridHiddenForSkeleton = true;
-        FrameGate.afterNextFrame(mFeedSkeleton, 50, () -> {
+        SkeletonReveal.coverCards((ViewGroup) mFeedSkeleton, mContentGrid, () -> {
             if (mGridHiddenForSkeleton && mFeedSkeleton.getVisibility() == View.VISIBLE) {
-                com.newtube.mobile.ui.common.SkeletonReveal.trace("reload skeleton drawn, grid hidden");
+                com.newtube.mobile.ui.common.SkeletonReveal.trace("cards covered, grid hidden");
                 mContentGrid.animate().cancel();
                 mContentGrid.setAlpha(0f);
             }

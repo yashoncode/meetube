@@ -57,6 +57,7 @@ public final class AudioEffects {
         }
         try {
             mEnhancer = new LoudnessEnhancer(sessionId);
+            mBoostMb = -1; // a new effect: the next apply sets it
         } catch (RuntimeException e) {
             Log.w(TAG, "Volume boost unavailable: " + e);
         }
@@ -78,8 +79,17 @@ public final class AudioEffects {
         applyBoost();
     }
 
+    /** What the enhancer was last set to, its switch in the sign: each set is a binder call to the
+     * audio server, which held the main thread ~185 ms while it built a track, and the fade ramp
+     * sets it every 16 ms. */
+    private int mBoostMb = -1;
+
     private void applyBoost() {
         if (mEnhancer != null) {
+            int mb = boostMb(mVolume * mFade);
+            int key = boosts(mVolume) ? mb : -2 - mb;
+            if (key == mBoostMb) return;
+            mBoostMb = key;
             try {
                 // MEETUBE(issue #272): +10 dB per doubling (200% = +10 dB), what the ear hears as twice as loud;
                 // the amplitude's +6 dB was hardly heard once the effect's limiter met loud music.

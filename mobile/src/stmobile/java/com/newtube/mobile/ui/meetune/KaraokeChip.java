@@ -10,6 +10,7 @@ import android.widget.TextView;
 import androidx.core.graphics.ColorUtils;
 
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.newtube.mobile.ui.common.MobileSnackbar;
 
 /** A status label carried by the title during the player's minimize animation: Karaoke, else Slowed + reverb's. */
 public final class KaraokeChip extends LinearLayout {
@@ -59,22 +60,35 @@ public final class KaraokeChip extends LinearLayout {
             label.setText(MeeTuneSlowed.label(getContext()));
             setVisibility(VISIBLE);
             setOnClickListener(v -> { // a tap opens its sheet
-                Context c = getContext();
-                while (c instanceof android.content.ContextWrapper && !(c instanceof android.app.Activity)) {
-                    c = ((android.content.ContextWrapper) c).getBaseContext();
-                }
-                if (c instanceof android.app.Activity) MeeTuneSongMenu.slowedSheet((android.app.Activity) c);
+                android.app.Activity a = activity();
+                if (a != null) MeeTuneSongMenu.slowedSheet(a);
             });
             return;
         }
-        setOnClickListener(null);
-        setClickable(false);
+        setOnClickListener(v -> { // a tap asks before karaoke goes off
+            android.app.Activity a = activity();
+            if (a == null || !MeeTuneKaraoke.isOn()) return;
+            MeeTuneSongMenu.glassConfirm(a, a.getString(R.string.meetune_karaoke_off_title),
+                    a.getString(R.string.meetune_karaoke_off_message), android.R.string.cancel,
+                    R.string.meetune_karaoke_off_action, () -> {
+                        MeeTuneKaraoke.setOn(false);
+                        MobileSnackbar.show(a, R.string.meetune_karaoke_off_snack);
+                    });
+        });
         boolean preparing = MeeTuneKaraoke.isPreparing();
         mic.setImageResource(R.drawable.ic_mobile_mic);
         mic.setVisibility(preparing ? GONE : VISIBLE);
         progress.setVisibility(preparing ? VISIBLE : GONE);
         label.setText(preparing ? R.string.meetune_karaoke_preparing : R.string.meetune_karaoke);
         setVisibility(MeeTuneKaraoke.isOn() ? VISIBLE : GONE);
+    }
+
+    private android.app.Activity activity() {
+        Context c = getContext();
+        while (c instanceof android.content.ContextWrapper && !(c instanceof android.app.Activity)) {
+            c = ((android.content.ContextWrapper) c).getBaseContext();
+        }
+        return c instanceof android.app.Activity ? (android.app.Activity) c : null;
     }
 
     int contentWidth() {

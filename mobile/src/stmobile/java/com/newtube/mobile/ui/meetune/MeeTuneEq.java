@@ -73,12 +73,91 @@ public final class MeeTuneEq {
 
     /** How many bands the player's glow beats with, 60 Hz to 10 kHz. */
     public static final int BANDS = 10;
-    private static final float[] sBands = new float[BANDS];
+    /** The output heard last (a crossfade has two). */
+    @Nullable private static volatile Processor sHeard;
 
-    /** Each band's loudness in the last audio buffer (the player's glowing bars beat with them). */
+    /** Each band's loudness in the sound heard right now (the bars and the pulse beat with them); 0 when unknown. */
     public static void bands(float[] out) {
-        synchronized (sBands) {
-            System.arraycopy(sBands, 0, out, 0, BANDS);
+        Processor heard = sHeard;
+        if (heard == null || !heard.mLevels.at(heard.heardUs(), out)) java.util.Arrays.fill(out, 0f);
+    }
+
+    /**
+     * {@code sink} telling {@code eq} where its sound is: a buffer is measured as it is queued, up to a second
+     * before it is heard (more on Bluetooth), so its levels wait for the position the sink reports.
+     */
+    public static androidx.media3.exoplayer.audio.AudioSink withClock(AudioProcessor eq,
+            androidx.media3.exoplayer.audio.AudioSink sink) {
+        Processor processor = (Processor) eq;
+        return new androidx.media3.exoplayer.audio.ForwardingAudioSink(sink) {
+            private boolean mStart = true;
+
+            @Override
+            public boolean handleBuffer(ByteBuffer buffer, long presentationTimeUs, int accessUnits)
+                    throws InitializationException, WriteException {
+                if (mStart) {
+                    mStart = false;
+                    processor.mQueuedUs = presentationTimeUs;
+                }
+                return super.handleBuffer(buffer, presentationTimeUs, accessUnits);
+            }
+
+            @Override
+            public long getCurrentPositionUs(boolean sourceEnded) {
+                long us = super.getCurrentPositionUs(sourceEnded);
+                if (us != CURRENT_POSITION_NOT_SET && sPlaying) processor.heard(us);
+                return us;
+            }
+
+            @Override
+            public void handleDiscontinuity() {
+                mStart = true;
+                super.handleDiscontinuity();
+            }
+
+            @Override
+            public void flush() {
+                mStart = true;
+                processor.mLevels.clear();
+                super.flush();
+            }
+
+            @Override
+            public void reset() {
+                mStart = true;
+                processor.mLevels.clear();
+                super.reset();
+            }
+        };
+    }
+
+    /** The last seconds' band levels by when they are heard: written as sound is queued, read as it plays. */
+    static final class Levels {
+        private static final int SIZE = 512; // 20 ms each: 10 s, more than any output holds
+        private final long[] mUs = new long[SIZE];
+        private final float[][] mBands = new float[SIZE][BANDS];
+        private int mCount;
+
+        synchronized void add(long us, double[] power, int frames) {
+            int i = mCount++ % SIZE;
+            mUs[i] = us;
+            for (int b = 0; b < BANDS; b++) mBands[i][b] = (float) Math.sqrt(power[b] / frames);
+        }
+
+        synchronized void clear() {
+            mCount = 0;
+        }
+
+        /** The levels that start last before {@code us}; false when none cover it. */
+        synchronized boolean at(long us, float[] out) {
+            for (int n = mCount - 1; n >= 0 && n >= mCount - SIZE; n--) {
+                int i = n % SIZE;
+                if (mUs[i] > us) continue;
+                if (us - mUs[i] > 200_000) return false; // the sound stopped coming
+                System.arraycopy(mBands[i], 0, out, 0, BANDS);
+                return true;
+            }
+            return false;
         }
     }
 
@@ -372,10 +451,32 @@ public final class MeeTuneEq {
         private double[][] mBandFilter; // per band: b0, b2 (b1 = 0), a1, a2
         private final double[][] mBandState = new double[BANDS][4];
         private int mBandRate;
+        final Levels mLevels = new Levels();
+        /** When the next sample queued is heard, in the sink's time. */
+        volatile long mQueuedUs;
+        private volatile long mHeardUs;
+        private volatile long mHeardAt;
+        private final double[] mPower = new double[BANDS];
+        private int mPowerFrames;
 
-        /** Each band's RMS in this buffer: the mix through a band pass per band, read without consuming it. */
+        void heard(long us) {
+            mHeardUs = us;
+            mHeardAt = System.nanoTime();
+            sHeard = this;
+        }
+
+        /** The sink is asked every few ms while it plays: between two answers the sound goes on. */
+        long heardUs() {
+            return mHeardUs + Math.min(500_000, (System.nanoTime() - mHeardAt) / 1000);
+        }
+
+        /** Each band's RMS every 20 ms: the mix through a band pass per band, read without consuming it. */
         private void meter(ByteBuffer input) {
-            if (!sPlaying) return;
+            if (!sPlaying) { // a video: only the time goes on
+                int frame = Math.max(1, inputAudioFormat.bytesPerFrame);
+                mQueuedUs += input.remaining() / frame * 1_000_000L / Math.max(1, inputAudioFormat.sampleRate);
+                return;
+            }
             boolean isFloat = inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT;
             int channels = Math.max(1, inputAudioFormat.channelCount);
             int bytes = isFloat ? 4 : 2;
@@ -389,8 +490,9 @@ public final class MeeTuneEq {
                     mBandFilter[b] = new double[] {alpha / a0, -alpha / a0, -2 * Math.cos(w) / a0, (1 - alpha) / a0};
                 }
             }
-            double[] sum = new double[BANDS];
-            int frames = 0;
+            double[] sum = mPower;
+            int hop = Math.max(1, rate / 50), queued = 0;
+            long startUs = mQueuedUs;
             for (int at = input.position(); at + channels * bytes <= input.limit(); at += channels * bytes) {
                 double mix = 0;
                 for (int c = 0; c < channels; c++) {
@@ -407,12 +509,14 @@ public final class MeeTuneEq {
                     s[2] = y;
                     sum[b] += y * y;
                 }
-                frames++;
+                queued++;
+                if (++mPowerFrames >= hop) {
+                    mLevels.add(startUs + (queued - mPowerFrames) * 1_000_000L / rate, sum, mPowerFrames);
+                    java.util.Arrays.fill(sum, 0);
+                    mPowerFrames = 0;
+                }
             }
-            if (frames == 0) return;
-            synchronized (sBands) {
-                for (int b = 0; b < BANDS; b++) sBands[b] = (float) Math.sqrt(sum[b] / frames);
-            }
+            mQueuedUs = startUs + queued * 1_000_000L / rate;
         }
 
         private double filter(double[] state, double x) {

@@ -4758,6 +4758,9 @@ public class MobilePlaybackActivity extends MobileActivity
                 mMeeTune.hide();
                 ViewCompat.requestApplyInsets(findViewById(android.R.id.content));
             }
+            if (mRelatedStale && item != null) {
+                renderRelatedList(); // MEETUBE: held while the song played
+            }
             if (item != null && mMeeTuneAudioOnly && mAudioOnly) {
                 setAudioOnly(false, false); // MeeTune turned it on; the video gets its picture back
             }
@@ -4900,6 +4903,10 @@ public class MobilePlaybackActivity extends MobileActivity
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_meetune_video, R.string.meetune_canvas,
                         () -> com.newtube.mobile.ui.meetune.MeeTuneSongMenu.canvas(this, video, mMeeTune.canvasIsLoop(),
                                 () -> mMeeTune.reloadCanvas(video))),
+                new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_meetune_appearance, R.string.meetune_player_appearance,
+                        () -> getString(R.string.meetune_player_appearance_summary),
+                        () -> com.newtube.mobile.ui.meetune.MeeTuneSongMenu.appearance(this,
+                                () -> updateMeeTune(getVideo()), this::showMeeTuneMenu)),
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_meetune_ambient, R.string.meetune_ambient,
                         () -> getString(com.newtube.mobile.ui.meetune.MeeTune.ambient(this) ? R.string.mobile_menu_on : R.string.mobile_menu_off),
                         () -> {
@@ -15107,6 +15114,13 @@ public class MobilePlaybackActivity extends MobileActivity
             mRelatedStale = true;
             return;
         }
+        Video song = getVideo();
+        if (song != null && com.newtube.mobile.ui.meetune.MeeTune.isMusic(song)
+                && com.newtube.mobile.ui.meetune.MeeTune.musicPlayer(this)) {
+            // MEETUNE: nor under the music player; its cards measured ~800 ms (debug) as a song began.
+            mRelatedStale = true;
+            return;
+        }
         mRelatedStale = false;
         Video current = getVideo();
         String currentId = current != null ? current.videoId : null;
@@ -15823,7 +15837,12 @@ public class MobilePlaybackActivity extends MobileActivity
 
     @Override
     public void setPitch(float pitch) {
-        if (meeTuneSong()) pitch = com.newtube.mobile.ui.meetune.MeeTuneSlowed.pitch(this, pitch); // MEETUNE: Slowed + reverb, songs only
+        if (meeTuneSong()) {
+            // MEETUNE: with Natural voice off the pitch is the speed (withSpeed). The saved pitch used to play
+            // over a song's first half second, until the next setSpeed dropped it
+            if (!PlayerTweaksData.instance(this).isAudioTimeStretchingEnabled()) pitch = com.newtube.mobile.ui.meetune.MeeTune.speed(this);
+            pitch = com.newtube.mobile.ui.meetune.MeeTuneSlowed.pitch(this, pitch); // Slowed + reverb, songs only
+        }
         mExoPlayerController.setPitch(pitch);
     }
 

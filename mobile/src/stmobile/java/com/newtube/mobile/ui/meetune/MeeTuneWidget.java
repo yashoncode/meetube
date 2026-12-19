@@ -52,7 +52,9 @@ public class MeeTuneWidget extends AppWidgetProvider {
     private static PendingIntent sOpen;
     /** {title, artist, art, playing, live}; {null} with nothing to show. The last drawn, to skip repeats. */
     @Nullable
-    private static Object[] sShown;
+    private static volatile Object[] sShown;
+    /** MEETUNE: widget updates are binder calls and bitmap work, off the main thread (~130 ms as a song opened), in order. */
+    private static final java.util.concurrent.Executor WORK = java.util.concurrent.Executors.newSingleThreadExecutor();
     /** The saved song's cover, loaded once (no player has it after a restart). */
     @Nullable
     private static String sIdleArtUrl;
@@ -88,10 +90,13 @@ public class MeeTuneWidget extends AppWidgetProvider {
 
     /** Redraws both as they are (the glass changed, a widget was placed). */
     public static void refresh(Context context) {
-        Object[] shown = sShown;
-        sShown = null;
-        if (shown == null || shown.length == 1 || !(Boolean) shown[4]) idle(context);
-        else show(context, (String) shown[0], (String) shown[1], (Bitmap) shown[2], (Boolean) shown[3], sOpen);
+        Context app = context.getApplicationContext();
+        WORK.execute(() -> { // after the draws already asked for
+            Object[] shown = sShown;
+            sShown = null;
+            if (shown == null || shown.length == 1 || !(Boolean) shown[4]) idle(app);
+            else show(app, (String) shown[0], (String) shown[1], (Bitmap) shown[2], (Boolean) shown[3], sOpen);
+        });
     }
 
     /** A MeeTune song in the player, playing or paused. */
@@ -132,11 +137,14 @@ public class MeeTuneWidget extends AppWidgetProvider {
     }
 
     private static void draw(Context context, Object[] state) {
-        if (Arrays.equals(state, sShown) || !hasWidgets(context)) return;
-        sShown = state;
-        AppWidgetManager manager = AppWidgetManager.getInstance(context);
-        push(context, manager, Square.class, R.layout.widget_meetune_square, state);
-        push(context, manager, Pill.class, R.layout.widget_meetune_pill, state);
+        Context app = context.getApplicationContext();
+        WORK.execute(() -> {
+            if (Arrays.equals(state, sShown) || !hasWidgets(app)) return;
+            sShown = state;
+            AppWidgetManager manager = AppWidgetManager.getInstance(app);
+            push(app, manager, Square.class, R.layout.widget_meetune_square, state);
+            push(app, manager, Pill.class, R.layout.widget_meetune_pill, state);
+        });
     }
 
     private static void push(Context context, AppWidgetManager manager, Class<?> type, int layout, Object[] state) {

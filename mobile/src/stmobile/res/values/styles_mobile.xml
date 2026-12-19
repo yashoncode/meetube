@@ -628,7 +628,26 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:orientation">vertical</item>
-        <item name="android:layout_marginBottom">20dp</item>
+        <item name="android:layout_margin">@dimen/mobile_card_spacing</item>
+    </style>
+    <!-- Two title lines and the meta line of item_video_card. -->
+    <style name="MobileSkeletonFeedText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">84dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingTop">12dp</item>
+    </style>
+    <style name="MobileSkeletonFeedAvatar">
+        <item name="android:layout_width">36dp</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:layout_marginEnd">12dp</item>
+        <item name="android:background">@drawable/bg_comment_skeleton_avatar</item>
+    </style>
+    <style name="MobileSkeletonFeedLines">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
     </style>
     <style name="MobileSkeletonFeedThumb">
         <item name="android:layout_width">match_parent</item>
@@ -638,7 +657,7 @@
     <style name="MobileSkeletonFeedLineWide">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">15dp</item>
-        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:layout_marginTop">2dp</item>
         <item name="android:layout_marginEnd">48dp</item>
         <item name="android:background">@drawable/bg_skeleton_block</item>
     </style>

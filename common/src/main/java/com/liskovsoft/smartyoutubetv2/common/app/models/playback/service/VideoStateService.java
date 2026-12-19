@@ -78,8 +78,11 @@ public class VideoStateService implements ProfileChangeListener {
     }
 
     public void removeByVideoId(String videoId) {
-        Helpers.removeIf(mStates, state -> Helpers.equals(state.video.videoId, videoId));
-        persistState();
+        // MEETUBE: one pass. Helpers.removeIf's removeAll compared every state with every match by
+        // Video.hashCode, ~300 x 300 hashes on the main thread as a song opened.
+        if (mStates.removeIf(state -> Helpers.equals(state.video.videoId, videoId))) {
+            persistState();
+        }
     }
 
     public boolean isEmpty() {

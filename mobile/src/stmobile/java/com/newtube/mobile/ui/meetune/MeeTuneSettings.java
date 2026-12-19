@@ -905,9 +905,6 @@ final class MeeTuneSettings {
         playerStyle();
         header(R.string.meetune_cust_player_shows);
         LinearLayout card = card();
-        pictured(Tiles.MT_COVER_CARD, row(card, 0, getString(R.string.meetune_cover_card), getString(R.string.meetune_cover_card_summary),
-                MeeTune.glacierCard(mActivity), false, v -> MeeTune.setGlacierCard(mActivity, !MeeTune.glacierCard(mActivity))),
-                () -> MeeTune.glacierCard(mActivity));
         pictured(Tiles.MT_BEST_PART, row(card, 0, getString(R.string.meetune_best_part_pill), getString(R.string.meetune_best_part_pill_summary),
                 MeeTune.bestPart(mActivity), false, v -> MeeTune.setBestPart(mActivity, !MeeTune.bestPart(mActivity))),
                 () -> MeeTune.bestPart(mActivity));
@@ -1061,26 +1058,42 @@ final class MeeTuneSettings {
     /**
      * MEETUNE(player style): a picture of each style, as MeeTube's Customization tiles: a tap picks it
      * with a bounce and the check moves. The open player takes it when it comes back (the activity
-     * builds its page again).
+     * builds its page again). Under them the Cover styles, the picked player style's own.
      */
     private void playerStyle() {
+        android.graphics.drawable.Drawable[] looks = new android.graphics.drawable.Drawable[MeeTuneSongMenu.STYLES.length];
+        for (int i = 0; i < looks.length; i++) looks[i] = new StylePicture(mActivity, i);
+        android.graphics.drawable.Drawable[] covers = new android.graphics.drawable.Drawable[MeeTuneSongMenu.COVERS.length];
+        for (int i = 0; i < covers.length; i++) covers[i] = new CoverPicture(mActivity, i);
+        java.util.function.IntConsumer[] cover = new java.util.function.IntConsumer[1];
+        tiles(MeeTuneSongMenu.STYLES, looks, STYLE_TILE, 236, MeeTune.playerStyle(mActivity), style -> {
+            MeeTune.setPlayerStyle(mActivity, style);
+            cover[0].accept(MeeTune.coverStyle(mActivity));
+        });
+        header(R.string.meetune_cover_style);
+        cover[0] = tiles(MeeTuneSongMenu.COVERS, covers, COVER_TILE, 116, MeeTune.coverStyle(mActivity),
+                art -> MeeTune.setCoverStyle(mActivity, art));
+    }
+
+    /** A sideways row of pictures, one checked; what it returns moves the check without picking. */
+    private java.util.function.IntConsumer tiles(int[] labels, android.graphics.drawable.Drawable[] pictures, int width, int height,
+            int picked, java.util.function.IntConsumer pick) {
         LinearLayout strip = new LinearLayout(mActivity);
         strip.setOrientation(LinearLayout.HORIZONTAL);
         strip.setPadding(dp(16), dp(4), dp(16), dp(8));
         strip.setClipChildren(false);
         strip.setClipToPadding(false);
-        int[] labels = {R.string.meetune_player_style_meetune, R.string.meetune_player_style_glacier,
-                R.string.meetune_player_style_glastic};
         View[] checks = new View[labels.length];
+        int[] now = {picked};
         for (int i = 0; i < labels.length; i++) {
-            int style = i; // MeeTune.STYLE_*, in this order
+            int index = i;
             LinearLayout tile = new LinearLayout(mActivity);
             tile.setOrientation(LinearLayout.VERTICAL);
             tile.setGravity(Gravity.CENTER_HORIZONTAL);
             tile.setContentDescription(getString(labels[i]));
             FrameLayout frame = new FrameLayout(mActivity);
             android.widget.ImageView picture = new android.widget.ImageView(mActivity);
-            picture.setImageDrawable(new StylePicture(mActivity, style));
+            picture.setImageDrawable(pictures[i]);
             picture.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
             frame.addView(picture, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             android.widget.ImageView check = new android.widget.ImageView(mActivity);
@@ -1095,34 +1108,48 @@ final class MeeTuneSettings {
             checkParams.setMargins(0, dp(8), dp(8), 0);
             frame.addView(check, checkParams);
             checks[i] = check;
-            check.setVisibility(style == MeeTune.playerStyle(mActivity) ? View.VISIBLE : View.INVISIBLE);
-            tile.addView(frame, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(236)));
+            check.setVisibility(i == picked ? View.VISIBLE : View.INVISIBLE);
+            tile.addView(frame, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(height)));
             TextView label = text(14, R.color.mobile_color_on_surface);
             label.setText(labels[i]);
             label.setGravity(Gravity.CENTER_HORIZONTAL);
-            label.setMaxLines(2); // three abreast: Glastic Glacier Style wraps
+            label.setMaxLines(2); // Glastic Glacier Style wraps
             LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
             labelParams.topMargin = dp(8);
             tile.addView(label, labelParams);
-            LinearLayout.LayoutParams tileParams = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            tileParams.setMarginStart(i == 0 ? 0 : dp(4));
-            tileParams.setMarginEnd(i == labels.length - 1 ? 0 : dp(4));
+            LinearLayout.LayoutParams tileParams = new LinearLayout.LayoutParams(dp(width), ViewGroup.LayoutParams.WRAP_CONTENT);
+            tileParams.setMarginEnd(i == labels.length - 1 ? 0 : dp(8));
             strip.addView(tile, tileParams);
             tile.setOnClickListener(v -> {
                 Motion.pop(frame);
-                if (style == MeeTune.playerStyle(mActivity)) {
+                if (index == now[0]) {
                     Haptics.tick(v);
                     return;
                 }
                 Haptics.click(v);
-                MeeTune.setPlayerStyle(mActivity, style);
-                for (int j = 0; j < checks.length; j++) checks[j].setVisibility(j == style ? View.VISIBLE : View.INVISIBLE);
-                Motion.pop(checks[style]);
+                now[0] = index;
+                for (int j = 0; j < checks.length; j++) checks[j].setVisibility(j == index ? View.VISIBLE : View.INVISIBLE);
+                Motion.pop(checks[index]);
+                pick.accept(index);
             });
         }
-        mRoot.addView(strip);
+        android.widget.HorizontalScrollView scroll = new android.widget.HorizontalScrollView(mActivity);
+        scroll.setHorizontalScrollBarEnabled(false);
+        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        scroll.addView(strip);
+        mRoot.addView(scroll);
+        if (picked == labels.length - 1) scroll.post(() -> scroll.fullScroll(View.FOCUS_RIGHT));
+        return next -> {
+            now[0] = next;
+            for (int j = 0; j < checks.length; j++) checks[j].setVisibility(j == next ? View.VISIBLE : View.INVISIBLE);
+        };
     }
+
+    /** A style's tile, dp wide: three whole ones across, the fourth peeking in at the edge of any phone. */
+    private static final int STYLE_TILE = 100;
+    /** A cover's: all four across. */
+    private static final int COVER_TILE = 84;
 
     /** MEETUBE(font): the app's font, MeeTube's setting too (AppFont); it lands after a restart. */
     private void fonts() {
@@ -2099,6 +2126,85 @@ final class MeeTuneSettings {
         }
     }
 
+    /** A picture of a Cover style: the top of a player, the cover on it (its colours the same in either theme). */
+    private static final class CoverPicture extends android.graphics.drawable.Drawable {
+        private final int mArt;
+        private final float mDp;
+        private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF mRect = new RectF();
+
+        CoverPicture(Context context, int art) {
+            mArt = art;
+            mDp = context.getResources().getDisplayMetrics().density;
+        }
+
+        @Override
+        public void draw(@NonNull Canvas canvas) {
+            android.graphics.Rect b = getBounds();
+            float w = b.width(), h = b.height(), cx = b.exactCenterX(), round = 14 * mDp;
+            mPaint.setStyle(Paint.Style.FILL);
+            mPaint.setShader(new android.graphics.LinearGradient(0, b.top, 0, b.bottom, 0xFF6B3F86, 0xFF140F1C,
+                    android.graphics.Shader.TileMode.CLAMP));
+            mRect.set(b);
+            canvas.drawRoundRect(mRect, round, round, mPaint);
+            float side = w * 0.74f, top = b.top + h * 0.1f, r = side / 2f, cy = top + r;
+            mRect.set(cx - r, top, cx + r, top + side);
+            if (mArt == MeeTune.ART_IMMERSIVE) {
+                mRect.set(b);
+                mPaint.setShader(new android.graphics.LinearGradient(0, b.top, 0, b.top + h * 0.78f,
+                        new int[] {0xFFFF8A65, 0xFFB03A8C, 0x00B03A8C}, new float[] {0f, 0.6f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+                canvas.drawRoundRect(mRect, round, round, mPaint);
+            } else {
+                mPaint.setShader(new android.graphics.LinearGradient(mRect.left, mRect.top, mRect.right, mRect.bottom,
+                        0xFFFF8A65, 0xFFB03A8C, android.graphics.Shader.TileMode.CLAMP));
+                float corner = mArt == MeeTune.ART_CARD ? 8 * mDp : r;
+                canvas.drawRoundRect(mRect, corner, corner, mPaint);
+            }
+            mPaint.setShader(null);
+            if (mArt == MeeTune.ART_VINYL) {
+                dot(canvas, cx, cy, r * 0.13f, 0xFF140F1C);
+            } else if (mArt == MeeTune.ART_VINYL_LEGACY) {
+                mPaint.setStyle(Paint.Style.STROKE);
+                mPaint.setStrokeWidth(r * 0.2f);
+                mPaint.setColor(0xFF141418);
+                canvas.drawCircle(cx, cy, r * 0.9f, mPaint);
+                mPaint.setStrokeWidth(0.75f * mDp);
+                mPaint.setColor(0x40FFFFFF);
+                canvas.drawCircle(cx, cy, r * 0.9f, mPaint);
+                mPaint.setStyle(Paint.Style.FILL);
+                dot(canvas, cx, cy, r * 0.2f, 0x66FFFFFF);
+                dot(canvas, cx, cy, r * 0.12f, 0xFF0A0A0D);
+            }
+            float y = b.top + h * 0.84f, left = b.left + w * 0.13f; // the song's name and artist
+            line(canvas, left, y, left + w * 0.5f, 4 * mDp, 0xFFFFFFFF);
+            line(canvas, left, y + 8 * mDp, left + w * 0.3f, 3 * mDp, 0x99FFFFFF);
+        }
+
+        private void dot(Canvas canvas, float cx, float cy, float r, int color) {
+            mPaint.setColor(color);
+            canvas.drawCircle(cx, cy, r, mPaint);
+        }
+
+        private void line(Canvas canvas, float left, float top, float right, float tall, int color) {
+            mPaint.setColor(color);
+            mRect.set(left, top, right, top + tall);
+            canvas.drawRoundRect(mRect, tall / 2, tall / 2, mPaint);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+        }
+
+        @Override
+        public void setColorFilter(@Nullable android.graphics.ColorFilter filter) {
+        }
+
+        @Override
+        public int getOpacity() {
+            return android.graphics.PixelFormat.TRANSLUCENT;
+        }
+    }
+
     /**
      * A sketch of the player in one style, for the Player page's tiles: the cover, the words as bars,
      * the seek bar, the transport and the bottom row, each where that style puts it. The player always
@@ -2108,13 +2214,15 @@ final class MeeTuneSettings {
         private final boolean mGlacier;
         /** Glastic Glacier: the same picture, its buttons see-through glass with a light rim. */
         private final boolean mGlastic;
+        private final boolean mMinimal;
         private final float mDp;
         private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF mRect = new RectF();
         private final android.graphics.Path mPath = new android.graphics.Path();
 
         StylePicture(Context context, int style) {
-            mGlacier = style != MeeTune.STYLE_MEETUNE;
+            mGlacier = style == MeeTune.STYLE_GLACIER || style == MeeTune.STYLE_GLASTIC;
+            mMinimal = style == MeeTune.STYLE_MINIMAL;
             mGlastic = style == MeeTune.STYLE_GLASTIC;
             mDp = context.getResources().getDisplayMetrics().density;
         }
@@ -2151,6 +2259,11 @@ final class MeeTuneSettings {
                     android.graphics.Shader.TileMode.CLAMP));
             canvas.drawRoundRect(mRect, 14 * u, 14 * u, mPaint);
             mPaint.setShader(null);
+            if (mMinimal) {
+                drawMinimal(canvas, w, h, u);
+                canvas.restore();
+                return;
+            }
             float y = 8 * u;
             if (mGlacier) {
                 fill(0x33FFFFFF);
@@ -2168,6 +2281,7 @@ final class MeeTuneSettings {
             y += mGlacier ? 16 * u : 10 * u;
             float cover = mGlacier ? 68 * u : 76 * u; // Glacier's taller stack: a smaller cover keeps play off the bar
             mRect.set(50 * u - cover / 2, y, 50 * u + cover / 2, y + cover);
+            fill(0xFFFFFFFF); // the handle's alpha dimmed it
             mPaint.setShader(new android.graphics.LinearGradient(mRect.left, mRect.top, mRect.right, mRect.bottom,
                     0xFFFF8A65, 0xFFB03A8C, android.graphics.Shader.TileMode.CLAMP));
             canvas.drawRoundRect(mRect, 6 * u, 6 * u, mPaint);
@@ -2274,6 +2388,40 @@ final class MeeTuneSettings {
                 for (int i = 0; i < 5; i++) canvas.drawCircle(18 * u + i * 16 * u, y, 5.5f * u, mPaint);
             }
             canvas.restore();
+        }
+
+        /** Minimal: the cover from edge to edge melting into the page, a bold name, a capsule bar, bare icons. */
+        private void drawMinimal(Canvas canvas, float w, float h, float u) {
+            mPath.reset();
+            mRect.set(0, 0, w, h);
+            mPath.addRoundRect(mRect, 14 * u, 14 * u, android.graphics.Path.Direction.CW);
+            canvas.save();
+            canvas.clipPath(mPath);
+            mPaint.setShader(new android.graphics.LinearGradient(0, 0, 0, 108 * u,
+                    new int[] {0xFFFF8A65, 0xFFB03A8C, 0x00B03A8C}, new float[] {0f, 0.6f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+            canvas.drawRect(0, 0, w, 108 * u, mPaint);
+            mPaint.setShader(null);
+            canvas.restore();
+            fill(0x99FFFFFF);
+            bar(canvas, 42 * u, 10 * u, 58 * u, 12 * u);
+            float y = h - 100 * u;
+            fill(0xFFFFFFFF);
+            bar(canvas, 10 * u, y, 62 * u, y + 7 * u);
+            canvas.drawCircle(75 * u, y + 6 * u, 2.6f * u, mPaint);
+            for (int i = -1; i <= 1; i++) canvas.drawCircle(87 * u + i * 2.4f * u, y + 6 * u, 0.9f * u, mPaint);
+            fill(0x99FFFFFF);
+            bar(canvas, 10 * u, y + 11 * u, 40 * u, y + 14 * u);
+            y += 28 * u;
+            fill(0x47FFFFFF);
+            bar(canvas, 10 * u, y - 1.5f * u, 90 * u, y + 1.5f * u);
+            fill(0xFFFFFFFF);
+            bar(canvas, 10 * u, y - 1.5f * u, 46 * u, y + 1.5f * u);
+            y += 26 * u;
+            play(canvas, 50 * u, y, 8 * u);
+            skip(canvas, 22 * u, y, 4.5f * u, -1);
+            skip(canvas, 78 * u, y, 4.5f * u, 1);
+            fill(0xCCFFFFFF);
+            for (int i = 0; i < 4; i++) canvas.drawCircle(17 * u + i * 22 * u, h - 14 * u, 2.2f * u, mPaint);
         }
 
         private void fill(int color) {

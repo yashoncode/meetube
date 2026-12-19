@@ -53,17 +53,38 @@ public final class ShakeReport implements SensorEventListener, Application.Activ
         app.registerActivityLifecycleCallbacks(new ShakeReport());
     }
 
+    /**
+     * MEETUBE: the accelerometer stays on from one screen of ours to the next. Turning it off as one
+     * paused and on as the next resumed took ~110 ms of the main thread on a vivo, as a song opened.
+     */
+    private final android.os.Handler mHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    @Nullable
+    private SensorManager mListening;
+    private final Runnable mStop = this::stop;
+
+    private void stop() {
+        if (mListening != null) {
+            mListening.unregisterListener(this);
+            mListening = null;
+        }
+    }
+
     @Override
     public void onActivityResumed(@NonNull Activity activity) {
-        SensorManager sensors = (SensorManager) activity.getSystemService(Context.SENSOR_SERVICE);
+        mHandler.removeCallbacks(mStop);
+        SensorManager sensors = (SensorManager) activity.getApplicationContext().getSystemService(Context.SENSOR_SERVICE);
         Sensor accelerometer = sensors != null ? sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) : null;
         if (accelerometer == null || !isOn(activity)) {
+            stop();
             return;
         }
         mResumed = activity;
         mSwings = 0;
         mLastJolt = 0;
-        sensors.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_UI);
+        if (mListening == null) {
+            sensors.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_UI);
+            mListening = sensors;
+        }
     }
 
     @Override
@@ -72,10 +93,7 @@ public final class ShakeReport implements SensorEventListener, Application.Activ
             return;
         }
         mResumed = null;
-        SensorManager sensors = (SensorManager) activity.getSystemService(Context.SENSOR_SERVICE);
-        if (sensors != null) {
-            sensors.unregisterListener(this);
-        }
+        mHandler.postDelayed(mStop, 1000); // the next screen's resume keeps it on
     }
 
     @Override

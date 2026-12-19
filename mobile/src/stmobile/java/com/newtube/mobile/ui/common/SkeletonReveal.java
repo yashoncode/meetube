@@ -99,12 +99,19 @@ public final class SkeletonReveal {
         grid.setAlpha(1f);
         float lift = 24 * grid.getResources().getDisplayMetrics().density;
         android.view.animation.Interpolator ease = new android.view.animation.DecelerateInterpolator(2f);
+        // A refresh's old cards may still be leaving. Cancelling one's fade takes it out of the grid on
+        // the spot, so a loop doing that while it read the children ran past the end (null, a crash).
+        if (grid.getItemAnimator() != null) {
+            grid.getItemAnimator().endAnimations();
+        }
         int count = grid.getChildCount();
         View[] cards = new View[count];
         for (int i = 0; i < count; i++) {
             cards[i] = grid.getChildAt(i);
-            cards[i].animate().cancel();
-            cards[i].setAlpha(0f); // from now, not from the first tick: no frame shows them whole
+        }
+        for (View card : cards) {
+            card.animate().cancel();
+            card.setAlpha(0f); // from now, not from the first tick: no frame shows them whole
         }
         // Faded out as a whole before the cards rose, the skeleton left the screen dipping to the
         // background between them (vivo, cold start, 3 runs of 5). A shimmer skeleton now hands over
@@ -116,7 +123,8 @@ public final class SkeletonReveal {
                 ? blocksOf((ViewGroup) skeleton) : new View[0];
         int[] owner = ownersOf(blocks, cards);
         boolean whole = skeleton != null && blocks.length == 0;
-        long each = 360, gap = 55, skeletonMs = whole ? 110 : 0, lead = whole ? 80 : 0;
+        boolean inPlace = blocks.length > 0; // card and grey block dissolve on the same spot
+        long each = inPlace ? DISSOLVE_MS : 360, gap = inPlace ? DISSOLVE_GAP_MS : 55, skeletonMs = whole ? 110 : 0, lead = whole ? 80 : 0;
         long total = Math.max(skeletonMs, lead + each + gap * Math.min(Math.max(count - 1, 0), 8));
         float startSkeleton = skeleton != null ? skeleton.getAlpha() : 0f;
         long[] played = new long[1];
@@ -124,12 +132,12 @@ public final class SkeletonReveal {
         // Pages keep landing while the cards rise, and one that brings a new copy of an on-screen
         // video made the item animator swap in a NEW card view, outside this pop and drawn whole
         // (logged on the vivo: "attach @p2 NEW a1.0" mid-pop). Rebound in place, the pop keeps it.
-        androidx.recyclerview.widget.SimpleItemAnimator inPlace =
+        androidx.recyclerview.widget.SimpleItemAnimator rebinder =
                 grid.getItemAnimator() instanceof androidx.recyclerview.widget.SimpleItemAnimator
                         && ((androidx.recyclerview.widget.SimpleItemAnimator) grid.getItemAnimator()).getSupportsChangeAnimations()
                         ? (androidx.recyclerview.widget.SimpleItemAnimator) grid.getItemAnimator() : null;
-        if (inPlace != null) {
-            inPlace.setSupportsChangeAnimations(false);
+        if (rebinder != null) {
+            rebinder.setSupportsChangeAnimations(false);
         }
         if (blocks.length > 0) {
             skeleton.setTranslationZ(-1f); // under its siblings (no backgrounds there), so under the grid
@@ -145,15 +153,24 @@ public final class SkeletonReveal {
             for (int i = 0; i < count; i++) {
                 float f = Math.max(0f, Math.min(1f, (now - lead - gap * Math.min(i, 8)) / (float) each));
                 rise[i] = f;
-                float e = ease.getInterpolation(f);
                 View card = cards[i];
+                if (inPlace) {
+                    card.setAlpha(DISSOLVE.getInterpolation(f));
+                    setScale(card, breath(f));
+                    continue;
+                }
+                float e = ease.getInterpolation(f);
                 card.setAlpha(e);
                 card.setTranslationY(lift * (1f - e));
                 card.setScaleX(0.96f + 0.04f * e);
                 card.setScaleY(0.96f + 0.04f * e);
             }
             for (int j = 0; j < blocks.length; j++) {
-                blocks[j].setAlpha(1f - Math.min(1f, rise[owner[j]] / BLOCK_SHARE));
+                float f = rise[owner[j]];
+                setScale(blocks[j], breath(f));
+                // The picture's block stays whole under the picture coming in over it: both half
+                // clear, the spot dipped to the background. The text's grey leaves early.
+                fadeBlock(blocks[j], Math.min(1f, (1f - f) / 0.15f), 1f - Math.min(1f, f / BLOCK_SHARE));
             }
             if (whole) {
                 skeleton.setAlpha(startSkeleton * (1f - Math.min(1f, now / (float) Math.max(1, skeletonMs))));
@@ -165,8 +182,8 @@ public final class SkeletonReveal {
         pop.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(android.animation.Animator animation) {
-                if (inPlace != null) {
-                    inPlace.setSupportsChangeAnimations(true);
+                if (rebinder != null) {
+                    rebinder.setSupportsChangeAnimations(true);
                 }
                 for (View card : cards) {
                     card.setAlpha(1f);
@@ -178,7 +195,8 @@ public final class SkeletonReveal {
                     onGone.run();
                 }
                 for (View block : blocks) {
-                    block.setAlpha(1f); // after onGone hid the skeleton, so it never shows again
+                    fadeBlock(block, 1f, 1f); // after onGone hid the skeleton, so it never shows again
+                    setScale(block, 1f);
                 }
                 if (blocks.length > 0) {
                     skeleton.setTranslationZ(0f);
@@ -191,8 +209,115 @@ public final class SkeletonReveal {
         pop.start();
     }
 
-    /** Share of a card's rise its skeleton block (under the card) takes to fade out: ~200 ms. */
+    private static final long DISSOLVE_MS = 460;
+    private static final long DISSOLVE_GAP_MS = 80;
+    private static final android.view.animation.Interpolator DISSOLVE =
+            new android.view.animation.AccelerateDecelerateInterpolator();
+    /** Share of the dissolve the grey title lines and avatar take to leave: ~250 ms. */
     private static final float BLOCK_SHARE = 0.55f;
+
+    /** A card and its block give a little together while one turns into the other. */
+    private static float breath(float f) {
+        return 1f - 0.025f * (float) Math.sin(Math.PI * DISSOLVE.getInterpolation(f));
+    }
+
+    private static void setScale(View view, float scale) {
+        view.setScaleX(scale);
+        view.setScaleY(scale);
+    }
+
+    /** A skeleton block is a card (or row): its picture first, then its text. */
+    private static void fadeBlock(View block, float picture, float text) {
+        if (!(block instanceof ViewGroup)) {
+            block.setAlpha(text);
+            return;
+        }
+        ViewGroup parts = (ViewGroup) block;
+        for (int i = 0; i < parts.getChildCount(); i++) {
+            parts.getChildAt(i).setAlpha(i == 0 ? picture : text);
+        }
+    }
+
+    /**
+     * MEETUBE(refresh): the way back. The cards on screen dissolve into the skeleton laid over them,
+     * top first: each grey picture comes in over its own card, whose text steps aside for the grey
+     * lines. Cut in one frame, a refresh blinked to grey with the old titles showing through. Call it
+     * before the cards leave the adapter; their removal is slowed to last under the cover.
+     * {@code onCovered} runs once nothing of them shows.
+     */
+    public static void coverCards(ViewGroup skeleton, RecyclerView grid, Runnable onCovered) {
+        View[] blocks = blocksOf(skeleton);
+        View[] cards = new View[grid.getChildCount()];
+        for (int i = 0; i < cards.length; i++) {
+            cards[i] = grid.getChildAt(i);
+        }
+        int[] owner = cards.length > 0 ? ownersOf(blocks, cards) : new int[blocks.length];
+        java.util.List<View> texts = new java.util.ArrayList<>();
+        java.util.List<Float> alphas = new java.util.ArrayList<>();
+        java.util.List<Integer> textCard = new java.util.ArrayList<>();
+        for (int i = 0; i < cards.length; i++) {
+            for (int id : CARD_TEXTS) {
+                View text = cards[i].findViewById(id);
+                if (text != null) {
+                    texts.add(text);
+                    alphas.add(text.getAlpha());
+                    textCard.add(i);
+                }
+            }
+        }
+        long gap = 50, each = 300, total = each + gap * Math.max(0, blocks.length - 1);
+        RecyclerView.ItemAnimator animator = grid.getItemAnimator();
+        long removeMs = animator != null ? animator.getRemoveDuration() : 0;
+        if (animator != null) {
+            animator.setRemoveDuration(total + 200);
+        }
+        for (View block : blocks) {
+            block.setAlpha(0f); // from now, not from the first tick
+        }
+        android.animation.ValueAnimator cover = android.animation.ValueAnimator.ofFloat(0f, total);
+        cover.setDuration(total);
+        cover.setInterpolator(null); // linear: each block eases on its own
+        cover.addUpdateListener(a -> {
+            float now = (float) a.getAnimatedValue();
+            for (int j = 0; j < blocks.length; j++) {
+                float f = Math.max(0f, Math.min(1f, (now - gap * j) / each));
+                blocks[j].setAlpha(DISSOLVE.getInterpolation(f));
+                setScale(blocks[j], breath(f));
+            }
+            for (int i = 0; i < cards.length; i++) {
+                setScale(cards[i], breath(Math.max(0f, Math.min(1f, (now - gap * i) / each))));
+            }
+            for (int t = 0; t < texts.size(); t++) {
+                float f = Math.max(0f, (now - gap * textCard.get(t)) / (each * BLOCK_SHARE));
+                texts.get(t).setAlpha(alphas.get(t) * Math.max(0f, 1f - f));
+            }
+        });
+        cover.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                onCovered.run();
+                for (View block : blocks) {
+                    block.setAlpha(1f);
+                    setScale(block, 1f);
+                }
+                for (View card : cards) {
+                    setScale(card, 1f); // recycled into the next cards
+                }
+                for (int t = 0; t < texts.size(); t++) {
+                    texts.get(t).setAlpha(alphas.get(t));
+                }
+                if (animator != null) {
+                    animator.setRemoveDuration(removeMs);
+                }
+            }
+        });
+        cover.start();
+    }
+
+    private static final int[] CARD_TEXTS = {
+            com.liskovsoft.smartyoutubetv2.tv.R.id.video_avatar, com.liskovsoft.smartyoutubetv2.tv.R.id.video_avatar_2,
+            com.liskovsoft.smartyoutubetv2.tv.R.id.video_avatar_live, com.liskovsoft.smartyoutubetv2.tv.R.id.video_title,
+            com.liskovsoft.smartyoutubetv2.tv.R.id.video_meta, com.liskovsoft.smartyoutubetv2.tv.R.id.video_overflow};
 
     /**
      * Whether the skeleton can drop behind the grid for the block handoff: no shown sibling paints a

@@ -326,6 +326,9 @@
     <string name="meetune_karaoke_on_snack">MeeTune AI Karaoke включено. Голос удаляется, песня скоро начнётся</string>
     <string name="meetune_karaoke_preparing">Удаление голоса…</string>
     <string name="meetune_karaoke_off_snack">Караоке выключено</string>
+    <string name="meetune_karaoke_off_title">Выключить караоке?</string>
+    <string name="meetune_karaoke_off_message">Песня снова зазвучит с вокалом.</string>
+    <string name="meetune_karaoke_off_action">Выключить</string>
     <string name="meetune_karaoke_download">Загрузить, %1$d МБ</string>
     <string name="meetune_karaoke_download_message">Чтобы удалять голос, MeeTune один раз загружает модель YkAI (%1$d МБ). Она работает на телефоне, ничего не отправляется. MeeTune AI Karaoke в бета-версии и может удалять не каждый голос.\n\nМодель YkAI можно удалить в любой момент в настройках MeeTune.</string>
     <string name="meetune_karaoke_downloading_snack">Загрузка MeeTune AI Karaoke</string>
@@ -384,8 +387,6 @@
     <string name="meetune_speed_dial">Быстрый набор</string>
     <string name="meetune_cover_glow">Свечение обложек</string>
     <string name="meetune_cover_glow_summary">Мягкое свечение за каждой обложкой. Выключите для более плавной прокрутки</string>
-    <string name="meetune_cover_card">Обложка карточкой</string>
-    <string name="meetune_cover_card_summary">В стилях Glacier обложка становится скруглённой карточкой со свечением её цвета позади, как в Reels. Если выкл., она заполняет верх от края до края</string>
     <string name="meetune_lyrics_font">Шрифт текста</string>
     <string name="meetune_lyrics_motion">Анимация текста</string>
     <string-array name="meetune_lyrics_fonts">
@@ -529,4 +530,24 @@
     <string name="meetune_car_note">В машине используется ваше качество потока. Скажите «Окей, Google, включи мои любимые песни в MeeTune» (или мои загрузки, недавние, мой микс или любую песню или исполнителя).</string>
     <string name="meetune_car_show">Показывать MeeTune в Android Auto</string>
     <string name="meetune_car_show_summary">Android Auto скрывает приложения не из Play Маркета, пока вы их не разрешите. Нажмите здесь, чтобы открыть его настройки, прокрутите вниз и нажмите «Версия» около 10 раз, затем откройте меню с тремя точками, «Настройки для разработчиков» и включите «Неизвестные источники». Переподключитесь к машине, и MeeTune появится рядом с другими музыкальными приложениями.</string>
+    <string name="meetune_player_style_minimal">Стиль Minimal</string>
+    <string name="meetune_player_appearance">Вид плеера</string>
+    <string name="meetune_player_appearance_summary">Тема, полоса и расположение плеера</string>
+    <string name="meetune_back_to_menu">Назад в меню песни</string>
+    <string name="meetune_min_theme">Тема плеера</string>
+    <string name="meetune_cover_style">Стиль обложки</string>
+    <string name="meetune_min_seek">Стиль полосы</string>
+    <string name="meetune_min_default">Обычная</string>
+    <string name="meetune_min_legacy">Классическая</string>
+    <string name="meetune_min_simple">Простая</string>
+    <string name="meetune_cover_immersive">Во всю ширину</string>
+    <string name="meetune_cover_vinyl">Винил</string>
+    <string name="meetune_cover_vinyl_legacy">Классический винил</string>
+    <string name="meetune_cover_card">Карточка</string>
+    <string name="meetune_min_capsule">Капсула</string>
+    <string name="meetune_min_waveform">Звуковая волна</string>
+    <string name="meetune_min_tall">Обложка 4:3</string>
+    <string name="meetune_min_total">Показывать общую длину</string>
+    <string name="meetune_min_no_volume">Скрыть полосу громкости</string>
+    <string name="meetune_min_no_handle">Скрыть ручку плеера</string>
 </resources>
