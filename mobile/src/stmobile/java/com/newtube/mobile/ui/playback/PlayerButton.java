@@ -16,8 +16,14 @@ public class PlayerButton extends AppCompatImageButton {
 
     public PlayerButton(Context context, AttributeSet attrs) {
         super(context, attrs);
-        mHidden = getId() != View.NO_ID
-                && !WatchLook.isShown(context, getResources().getResourceEntryName(getId()));
+        String name = getId() != View.NO_ID ? getResources().getResourceEntryName(getId()) : null;
+        // The speed button stands in the spot of the button it replaces, and hides with that spot.
+        String speedFor = WatchLook.speedReplaces(context);
+        if ("mobile_player_speed".equals(name)) {
+            mHidden = speedFor.isEmpty() || !WatchLook.isShown(context, speedFor);
+        } else {
+            mHidden = name != null && (!WatchLook.isShown(context, name) || name.equals(speedFor));
+        }
         if (mHidden) {
             super.setVisibility(GONE);
         }

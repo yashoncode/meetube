@@ -8,7 +8,6 @@ import android.widget.ArrayAdapter;
 import android.widget.ListPopupWindow;
 import android.widget.TextView;
 
-import androidx.core.content.ContextCompat;
 
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -189,7 +188,7 @@ final class SearchFiltersDialog {
         popup.setAdapter(new ArrayAdapter<>(activity, R.layout.mobile_search_filter_choice, labels));
         popup.setAnchorView(value);
         popup.setModal(true);
-        popup.setBackgroundDrawable(ContextCompat.getDrawable(activity, R.drawable.bg_comments_menu));
+        popup.setBackgroundDrawable(com.newtube.mobile.ui.common.SheetGlass.menuSurface(activity));
         popup.setOnItemClickListener((parent, view, position, id) -> {
             value.setText(row[position + 1][0]);
             onPick.accept(row[position + 1][1]);

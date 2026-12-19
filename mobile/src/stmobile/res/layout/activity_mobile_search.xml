@@ -239,6 +239,16 @@
                     android:visibility="gone"
                     tools:visibility="visible" />
 
+                <!-- Hum a song (#637): HumSearch, in app. -->
+                <ImageButton
+                    android:id="@+id/mobile_search_hum"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/mobile_search_hum"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_mobile_hum" />
+
                 <ImageButton
                     android:id="@+id/mobile_search_mic"
                     android:layout_width="40dp"

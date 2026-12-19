@@ -149,6 +149,17 @@
     <string name="mobile_search_hint">Căutare videoclipuri</string>
     <string name="mobile_search_button">Căutare</string>
     <string name="mobile_search_voice">Căutare vocală</string>
+    <string name="mobile_search_hum">Fredonează pentru a căuta o melodie</string>
+    <string name="mobile_search_hum_listening">Ascult… fredonează, fluieră sau cântă melodia</string>
+    <string name="mobile_search_hum_searching">Caut melodia…</string>
+    <string name="mobile_search_hum_none">Nicio melodie găsită. Încearcă să fredonezi puțin mai mult.</string>
+    <string name="mobile_search_hum_error">Căutarea de melodii nu răspunde. Verifică conexiunea.</string>
+    <string name="mobile_search_hum_mic">Căutarea prin fredonare are nevoie de microfon</string>
+    <string name="mobile_settings_hum_search">Fredonează pentru a căuta</string>
+    <string name="mobile_settings_hum_search_summary">O notă muzicală în Căutare găsește melodia pe care o fredonezi, o fluieri sau o cânți. Microfonul e folosit doar cât ascultă.</string>
+    <string name="mobile_settings_speed_button">Buton de viteză</string>
+    <string name="mobile_settings_speed_button_off">Dezactivat</string>
+    <string name="mobile_settings_speed_button_instead">În locul butonului %1$s</string>
     <string name="mobile_search_insert">Reformulează această căutare</string>
     <string name="mobile_search_clear">Șterge căutarea</string>
     <string name="mobile_search_no_results">Nu s-au găsit rezultate pentru „%1$s”</string>

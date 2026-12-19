@@ -235,6 +235,7 @@ Settings to Home before the AlertDialog appears.
 |---|---|---|---|---|---|---|
 | Disable search history (switch) | `SearchData#isSearchHistoryDisabled` / `#setSearchHistoryDisabled` | off | `SearchPresenter.onViewInitialized`:71 (the suggestion provider returns nothing for an empty query, so no history list); `SearchPresenter.disposeActions`:314 and `SearchSettingsPresenter.show` onFinish:42 -> `MediaServiceManager.clearSearchHistory()` | LIVE | Stops showing your past searches. | **A destructive account write, repeated**: while it is on, the signed-in account's YouTube search history is cleared every time you leave Search and every time this screen closes. The label does not say so. |
 | Instant voice search (switch) | `SearchData#isInstantVoiceSearchEnabled` / `#setInstantVoiceSearchEnabled` | off | `SearchPresenter.startSearchInt`:294 -> `MobileSearchActivity.startVoiceRecognition`:932 | LIVE | Opening Search starts voice input straight away. | |
+| Hum to search (switch) | `HumSearch#isEnabled` / `#setEnabled` (`meetube_app` pref `hum_search`) | on | `MobileSearchActivity.setupHumButton` | LIVE | Shows the music note in Search that finds a song from humming (#637). Off hides it, so the mic is never opened. | |
 
 ---
 

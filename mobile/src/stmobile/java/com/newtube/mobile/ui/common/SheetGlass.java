@@ -77,6 +77,21 @@ public final class SheetGlass {
         context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE).edit().putInt("sheet_style", style).apply();
     }
 
+    /** A small menu's surface (filters dropdown, comment menus, transcript menu). With the AMOLED
+     *  sheet style in the dark theme it is black like the sheet under it, with a hairline so it
+     *  still stands off that sheet; otherwise the usual menu grey/white. */
+    public static Drawable menuSurface(Context context) {
+        if (style(context) != STYLE_AMOLED || ThemeMode.isLight(context)) {
+            return ContextCompat.getDrawable(context, R.drawable.bg_comments_menu);
+        }
+        float density = context.getResources().getDisplayMetrics().density;
+        android.graphics.drawable.GradientDrawable black = new android.graphics.drawable.GradientDrawable();
+        black.setColor(0xFF000000);
+        black.setCornerRadius(18 * density);
+        black.setStroke(Math.max(1, Math.round(density)), 0x33FFFFFF);
+        return black;
+    }
+
     /** Mist: the page behind a dialog's window blurs too (Android 12+, where the device allows it). */
     private static void mistBehind(@Nullable Window window) {
         if (window == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || style(window.getContext()) != STYLE_MIST) {

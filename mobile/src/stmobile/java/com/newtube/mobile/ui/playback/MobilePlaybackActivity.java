@@ -320,6 +320,7 @@ public class MobilePlaybackActivity extends MobileActivity
     // Casting (Route B scaffolding): cast button + the "Playing on TV" remote panel. The panel is
     // self-contained (own seek bar driven by CastEvents) so the local transport stays untouched.
     private ImageButton mCastButton;
+    private View mSpeedButton;
     private View mCastOverlay;
     private TextView mCastOverlayTitle;
     private ImageButton mCastPlayPause;
@@ -1247,6 +1248,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mCastSeekBar = findViewById(R.id.mobile_cast_seekbar);
         mSubtitlesButton = findViewById(R.id.mobile_player_subtitles);
         mMoreButton = findViewById(R.id.mobile_player_more);
+        mSpeedButton = placeSpeedButton();
         mPrevButton = findViewById(R.id.mobile_player_previous);
         mNextButton = findViewById(R.id.mobile_player_next);
         // MEETUBE(glass): every control over the video sits on a see-through tinted disc (time: a
@@ -1256,9 +1258,11 @@ public class MobilePlaybackActivity extends MobileActivity
         com.newtube.mobile.ui.common.GlassSource videoGlass =
                 com.newtube.mobile.ui.common.Glass.isPlayerFrost(this) ? findViewById(R.id.mobile_player_glass) : null;
         for (View control : new View[] {mBackButton, mAudioButton, mMeeTuneButton, mCastButton, mSubtitlesButton, mMoreButton,
-                mPrevButton, mNextButton, mFullscreenButton, mActionsToggle}) {
+                mPrevButton, mNextButton, mFullscreenButton, mActionsToggle, mSpeedButton}) {
+            String key = control == mSpeedButton ? WatchLook.speedReplaces(this) // the glass of the spot it took
+                    : getResources().getResourceEntryName(control.getId());
             com.newtube.mobile.ui.common.GlassDrawable.applyButton(control, videoGlass, dp(4), true,
-                    !com.newtube.mobile.ui.common.Glass.buttonBubble(this, getResources().getResourceEntryName(control.getId())));
+                    !com.newtube.mobile.ui.common.Glass.buttonBubble(this, key));
         }
         // MEETUBE(toasts): the player's own message pills (zoom, 2x, brightness/volume, chapter,
         // notices, skip) frosted like the app's message pill: the video under them, blurred, always -
@@ -1287,7 +1291,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         if (videoGlass != null) {
             mGlassControls = new View[] {mBackButton, mAudioButton, mMeeTuneButton, mCastButton, mSubtitlesButton, mMoreButton,
-                    mPrevButton, mNextButton, mFullscreenButton, mActionsToggle, mPlayPauseButton, time, mActionsRow,
+                    mSpeedButton, mPrevButton, mNextButton, mFullscreenButton, mActionsToggle, mPlayPauseButton, time, mActionsRow,
                     mPlayerLock, mPlayerUnlock, mSpeedPill, mQualityPill, mAudioTrackPill, mVoicePill};
         }
         mDebugViewGroup = findViewById(R.id.mobile_player_debug);
@@ -2168,12 +2172,13 @@ public class MobilePlaybackActivity extends MobileActivity
         int pad = compact ? dp(10) : dp(12);
         // Fullscreen keeps the size of the chevron beside it (issue #598): 40 dp everywhere, as in the layout.
         for (View button : new View[] {mBackButton, mAudioButton, mMeeTuneButton, mCastButton, mSubtitlesButton, mMoreButton,
-                mPrevButton, mNextButton}) {
+                mPrevButton, mNextButton, mSpeedButton}) {
             if (button != null) {
                 ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) button.getLayoutParams();
                 lp.width = icon;
                 lp.height = icon;
-                if (button == mAudioButton) {
+                if (button == mAudioButton
+                        || (button == mSpeedButton && "mobile_player_audio".equals(WatchLook.speedReplaces(this)))) {
                     lp.setMarginStart(dp(4) + icon); // beside the back button
                 }
                 button.setLayoutParams(lp);
@@ -5946,7 +5951,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // MEETUBE(shorts): a short above its comments keeps only play / pause, the time and the bar;
         // minimize, audio, cast, captions, settings, previous / next and fullscreen are a video's.
         int videoOnly = mShorts != null && mShorts.isCommentsOpen() ? View.INVISIBLE : View.VISIBLE;
-        for (View control : new View[] {mBackButton, mAudioButton, mOptionsRow, mPrevButton, mNextButton, mFullscreenButton}) {
+        for (View control : new View[] {mBackButton, mAudioButton, mSpeedButton, mOptionsRow, mPrevButton, mNextButton, mFullscreenButton}) {
             if (control != null) {
                 control.setVisibility(videoOnly);
             }
@@ -12117,7 +12122,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mScrubChromeHidden = scrubbing;
         float alpha = scrubbing ? 0f : 1f;
         long duration = scrubbing ? Motion.FADE_OUT_MS : Motion.FADE_IN_MS;
-        for (View view : new View[] {mBackButton, mAudioButton, mTitleView, mPlayerAuthor, mOptionsRow, mTransport,
+        for (View view : new View[] {mBackButton, mAudioButton, mSpeedButton, mTitleView, mPlayerAuthor, mOptionsRow, mTransport,
                 mBottomRow, mActionsRow, mTopScrim}) {
             if (view != null) {
                 view.animate().cancel();
@@ -13101,6 +13106,28 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         dialog.setOnDismissListener(d -> armAutoHide());
         showPlayerSheet(dialog);
+    }
+
+    /** Settings > Player buttons > Speed button: the speed button moves into the spot of the button it
+     *  replaces (that one stays gone, PlayerButton), with its layout, so the bar reads the same. */
+    private View placeSpeedButton() {
+        View speed = findViewById(R.id.mobile_player_speed);
+        speed.setOnClickListener(v -> showSpeedSheet());
+        String speedFor = WatchLook.speedReplaces(this);
+        View replaced = speedFor.isEmpty() ? null
+                : findViewById(getResources().getIdentifier(speedFor, "id", getPackageName()));
+        if (replaced != null && replaced.getParent() instanceof ViewGroup && speed.getParent() instanceof ViewGroup) {
+            ViewGroup.LayoutParams lp = replaced.getLayoutParams();
+            ViewGroup.LayoutParams copy = lp instanceof android.widget.FrameLayout.LayoutParams
+                    ? new android.widget.FrameLayout.LayoutParams((android.widget.FrameLayout.LayoutParams) lp)
+                    : lp instanceof android.widget.LinearLayout.LayoutParams
+                    ? new android.widget.LinearLayout.LayoutParams((android.widget.LinearLayout.LayoutParams) lp)
+                    : new ViewGroup.MarginLayoutParams(lp);
+            ViewGroup parent = (ViewGroup) replaced.getParent();
+            ((ViewGroup) speed.getParent()).removeView(speed);
+            parent.addView(speed, parent.indexOfChild(replaced), copy);
+        }
+        return speed;
     }
 
     private void showSpeedSheet() {

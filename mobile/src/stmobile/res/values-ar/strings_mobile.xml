@@ -182,6 +182,17 @@
     <string name="mobile_search_hint">البحث عن فيديوهات</string>
     <string name="mobile_search_button">بحث</string>
     <string name="mobile_search_voice">البحث الصوتي</string>
+    <string name="mobile_search_hum">دندن للبحث عن أغنية</string>
+    <string name="mobile_search_hum_listening">أستمع… دندن أو صفّر أو غنِّ اللحن</string>
+    <string name="mobile_search_hum_searching">جارٍ البحث عن الأغنية…</string>
+    <string name="mobile_search_hum_none">لم يتم العثور على أغنية. جرّب الدندنة لمدة أطول.</string>
+    <string name="mobile_search_hum_error">تعذّر الوصول إلى بحث الأغاني. تحقق من اتصالك.</string>
+    <string name="mobile_search_hum_mic">يحتاج البحث بالدندنة إلى الميكروفون</string>
+    <string name="mobile_settings_hum_search">الدندنة للبحث</string>
+    <string name="mobile_settings_hum_search_summary">زر نوتة موسيقية في البحث يجد الأغنية التي تدندنها أو تصفّرها أو تغنيها. يُستخدم الميكروفون أثناء الاستماع فقط.</string>
+    <string name="mobile_settings_speed_button">زر السرعة</string>
+    <string name="mobile_settings_speed_button_off">إيقاف</string>
+    <string name="mobile_settings_speed_button_instead">بدلًا من %1$s</string>
     <string name="mobile_search_insert">تعديل عبارة البحث</string>
     <string name="mobile_search_clear">محو البحث</string>
     <string name="mobile_search_filters">فلاتر البحث</string>

@@ -144,6 +144,17 @@
     <string name="mobile_search_hint">搜索视频</string>
     <string name="mobile_search_button">搜索</string>
     <string name="mobile_search_voice">语音搜索</string>
+    <string name="mobile_search_hum">哼唱搜歌</string>
+    <string name="mobile_search_hum_listening">正在聆听… 哼唱、吹口哨或唱出旋律</string>
+    <string name="mobile_search_hum_searching">正在查找歌曲…</string>
+    <string name="mobile_search_hum_none">没有匹配的歌曲。请试着多哼一会儿。</string>
+    <string name="mobile_search_hum_error">无法连接歌曲搜索。请检查网络连接。</string>
+    <string name="mobile_search_hum_mic">哼唱搜歌需要麦克风权限</string>
+    <string name="mobile_settings_hum_search">哼唱搜歌</string>
+    <string name="mobile_settings_hum_search_summary">搜索中的音符按钮可识别你哼唱、吹口哨或唱出的歌曲。仅在聆听时使用麦克风。</string>
+    <string name="mobile_settings_speed_button">倍速按钮</string>
+    <string name="mobile_settings_speed_button_off">关闭</string>
+    <string name="mobile_settings_speed_button_instead">替换“%1$s”</string>
     <string name="mobile_search_insert">细化此搜索</string>
     <string name="mobile_search_clear">清除搜索</string>
     <string name="mobile_search_no_results">没有“%1$s”的结果</string>

@@ -268,6 +268,17 @@
     <string name="mobile_channel_search_close">Aramayı kapat</string>
     <string name="mobile_search_button">Ara</string>
     <string name="mobile_search_voice">Sesli arama</string>
+    <string name="mobile_search_hum">Şarkı aramak için mırıldanın</string>
+    <string name="mobile_search_hum_listening">Dinliyorum… melodiyi mırıldanın, ıslıkla çalın veya söyleyin</string>
+    <string name="mobile_search_hum_searching">Şarkı aranıyor…</string>
+    <string name="mobile_search_hum_none">Eşleşen şarkı yok. Biraz daha uzun mırıldanmayı deneyin.</string>
+    <string name="mobile_search_hum_error">Şarkı aramasına ulaşılamadı. Bağlantınızı kontrol edin.</string>
+    <string name="mobile_search_hum_mic">Mırıldanarak arama için mikrofon gerekli</string>
+    <string name="mobile_settings_hum_search">Mırıldanarak ara</string>
+    <string name="mobile_settings_hum_search_summary">Aramadaki nota düğmesi mırıldandığınız, ıslıkla çaldığınız veya söylediğiniz şarkıyı bulur. Mikrofon yalnızca dinlerken kullanılır.</string>
+    <string name="mobile_settings_speed_button">Hız düğmesi</string>
+    <string name="mobile_settings_speed_button_off">Kapalı</string>
+    <string name="mobile_settings_speed_button_instead">%1$s yerine</string>
     <!-- The NW arrow on a suggestion row: puts the text into the field without searching. -->
     <string name="mobile_search_insert">Bu aramayı daralt</string>
     <string name="mobile_search_clear">Aramayı temizle</string>

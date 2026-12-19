@@ -150,6 +150,17 @@
     <string name="mobile_search_hint">Поиск видео</string>
     <string name="mobile_search_button">Поиск</string>
     <string name="mobile_search_voice">Голосовой поиск</string>
+    <string name="mobile_search_hum">Напойте, чтобы найти песню</string>
+    <string name="mobile_search_hum_listening">Слушаю… напойте, насвистите или спойте мелодию</string>
+    <string name="mobile_search_hum_searching">Ищу песню…</string>
+    <string name="mobile_search_hum_none">Песня не найдена. Попробуйте напевать чуть дольше.</string>
+    <string name="mobile_search_hum_error">Не удалось связаться с поиском песен. Проверьте подключение.</string>
+    <string name="mobile_search_hum_mic">Для поиска напевом нужен микрофон</string>
+    <string name="mobile_settings_hum_search">Поиск напевом</string>
+    <string name="mobile_settings_hum_search_summary">Нота в поиске находит песню, которую вы напеваете, насвистываете или поёте. Микрофон работает только пока идёт прослушивание.</string>
+    <string name="mobile_settings_speed_button">Кнопка скорости</string>
+    <string name="mobile_settings_speed_button_off">Выкл.</string>
+    <string name="mobile_settings_speed_button_instead">Вместо «%1$s»</string>
     <string name="mobile_search_insert">Уточнить этот поиск</string>
     <string name="mobile_search_clear">Очистить поиск</string>
     <string name="mobile_search_no_results">Нет результатов для «%1$s»</string>

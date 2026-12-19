@@ -83,11 +83,12 @@
          "draw over other apps + record audio + uninstall apps + autostart on boot/screen on/charger"
          as a banking trojan (3.2.5), and banking apps then refused to open while MeeTube was
          installed. Overlay was only for TV remote control (device link is forced off on the phone),
-         voice search is RecognizerIntent (the recognizer app records, not us), uninstall was the TV
-         bridge. RECEIVE_BOOT_COMPLETED stays: WorkManager's reschedule receiver needs it. -->
+         uninstall was the TV bridge. RECEIVE_BOOT_COMPLETED stays: WorkManager's reschedule receiver
+         needs it. RECORD_AUDIO is back for hum search (#637), asked for only when the hum button is
+         tapped; voice search is still RecognizerIntent. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove" />
     <uses-permission android:name="android.permission.ACTION_MANAGE_OVERLAY_PERMISSION" tools:node="remove" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" tools:node="remove" />
     <uses-permission android:name="android.permission.QUICKBOOT_POWERON" tools:node="remove" />
 

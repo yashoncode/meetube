@@ -234,6 +234,19 @@
                         android:tint="@color/mobile_player_on_video"
                         android:visibility="gone" />
 
+                    <!-- Speed: hidden unless Settings > Player buttons > Speed button puts it in place of
+                         Cast, Subtitles or Audio only (moved into that spot by placeSpeedButton). -->
+                    <com.newtube.mobile.ui.playback.PlayerButton
+                        android:id="@+id/mobile_player_speed"
+                        android:layout_width="@dimen/mobile_player_icon_button"
+                        android:layout_height="@dimen/mobile_player_icon_button"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/mobile_player_speed"
+                        android:padding="12dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_player_speed"
+                        android:tint="@color/mobile_player_on_video" />
+
                     <!-- Cast picker (casting wave): lists DIAL-discovered TVs + paired screens.
                          Route B only for now; see com.newtube.mobile.casting. -->
                     <com.newtube.mobile.ui.playback.PlayerButton
