@@ -1,0 +1,22 @@
+name: Debug APK
+on:
+  push:
+    branches: [build/debug-apk]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'gradle'
+      - name: Build debug APK
+        run: ./gradlew :mobile:assembleStmobileDebug -x test --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meetube-debug-apk
+          path: mobile/build/outputs/apk/stmobile/debug/*.apk
