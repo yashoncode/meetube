@@ -194,6 +194,9 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
 
             // Don't store unique id
             FileHelpers.delete(new File(destination, HiddenPrefs.SHARED_PREFERENCES_NAME + ".xml"));
+
+            // NEWTUBE(backup): legacy web_proxy_uri (proxy password) stays out of the copy
+            BackupExclusions.stripSecretPrefs(destination);
         }
 
         if (mFilesDir.isDirectory() && !FileHelpers.isEmpty(mFilesDir)) {
@@ -220,6 +223,11 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
             // remove old data
             FileHelpers.delete(mSharedPrefsDir);
         }
+
+        // A restore must never plant sign-in material, however the backup got here
+        // (crafted zip, copied folder): strip it from the backup tree before copying.
+        BackupExclusions.deleteSignInFiles(sharedPrefsBackupDir);
+        BackupExclusions.deleteSignInFiles(filesBackupDir);
 
         FileHelpers.copy(sharedPrefsBackupDir, mSharedPrefsDir);
         FileHelpers.copy(filesBackupDir, mFilesDir);

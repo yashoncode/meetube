@@ -13,6 +13,7 @@ import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
@@ -160,6 +161,20 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         LocalDriveBackupWorker.schedule(getContext());
     }
 
+    private void confirmAccountSwitch(Account account) {
+        AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
+        dialogPresenter.appendSingleButton(UiOptionItem.from(
+                getContext().getString(R.string.btn_confirm), optionItem -> {
+                    AccountSelectionPresenter.instance(getContext()).selectAccount(account);
+                    dialogPresenter.closeDialog();
+                }));
+        dialogPresenter.appendSingleButton(UiOptionItem.from(
+                getContext().getString(R.string.cancel_dialog),
+                optionItem -> dialogPresenter.closeDialog()));
+        dialogPresenter.showDialog(
+                getContext().getString(R.string.switch_account_confirm, account.getName()));
+    }
+
     private void showAccountSelectionIfNeeded() {
         AccountSelectionPresenter.instance(getContext()).show();
     }
@@ -240,7 +255,12 @@ public class SplashPresenter extends BasePresenter<SplashView> {
                 List<Account> accounts = getSignInService().getAccounts();
                 for (Account account : accounts) {
                     if (Helpers.equals(account.getName(), accountName)) {
-                        AccountSelectionPresenter.instance(getContext()).selectAccount(account);
+                        // The intent router is exported: any app (or link) can carry an
+                        // account_name extra, so never switch silently on its say-so.
+                        // Only the user, confirming here, switches the account.
+                        if (!account.isSelected()) {
+                            confirmAccountSwitch(account);
+                        }
                         break;
                     }
                 }

@@ -1,5 +1,7 @@
 package com.newtube.mobile.casting.proxy;
 
+import androidx.annotation.Nullable;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -10,7 +12,7 @@ import java.util.Locale;
 /**
  * Rewrites the app's generated DASH manifest ({@code MediaItemFormatInfo.createMpdStream()}, shape
  * defined by {@code YouTubeMPDBuilder}) for Route A "Direct cast" (CASTING.md): every absolute
- * googlevideo URL is replaced with {@code <localBase>/seg/<token>} pointing at
+ * googlevideo URL is replaced with {@code <localBase>/seg/<token>?t=<sessionToken>} pointing at
  * {@link CastProxyServer}, and the representation set is trimmed to what a Default Media Receiver
  * can decode.
  *
@@ -101,10 +103,15 @@ public final class MpdRewriter {
      *                     and closed here)
      * @param localBaseUrl the proxy's base, e.g. {@code http://192.168.1.23:40123} (trailing slash
      *                     tolerated)
-     * @throws IOException on malformed XML - callers treat it as "can't direct-cast"
+     * @param sessionToken the proxy's per-session auth token ({@link CastProxyServer#getSessionToken()}),
+     *                     embedded as {@code ?t=} on every segment URL; must be URL-safe. The proxy
+     *                     rejects segment requests without it, so a missing token refuses the rewrite
+     *                     instead of producing a manifest that would 403 on every segment.
+     * @throws IOException on malformed XML or a missing token - callers treat it as "can't direct-cast"
      */
-    public static Result rewrite(InputStream originalMpd, String localBaseUrl) throws IOException {
-        return rewrite(originalMpd, localBaseUrl, MAX_VIDEO_HEIGHT);
+    public static Result rewrite(InputStream originalMpd, String localBaseUrl,
+                                 @Nullable String sessionToken) throws IOException {
+        return rewrite(originalMpd, localBaseUrl, MAX_VIDEO_HEIGHT, sessionToken);
     }
 
     /**
@@ -113,7 +120,11 @@ public final class MpdRewriter {
      * connection needs it. Values {@code <= 0} mean the universal 1080p automatic ceiling.
      */
     public static Result rewrite(InputStream originalMpd, String localBaseUrl,
-                                 int requestedMaxVideoHeight) throws IOException {
+                                 int requestedMaxVideoHeight,
+                                 @Nullable String sessionToken) throws IOException {
+        if (sessionToken == null || sessionToken.isEmpty()) {
+            throw new IOException("Missing cast proxy session token");
+        }
         String xml = readFully(originalMpd);
         String base = localBaseUrl.endsWith("/")
                 ? localBaseUrl.substring(0, localBaseUrl.length() - 1) : localBaseUrl;
@@ -160,7 +171,7 @@ public final class MpdRewriter {
                         continue;
                     }
 
-                    rewriteUrls(rep, base);
+                    rewriteUrls(rep, base, sessionToken);
                     keptInSet++;
                     if (isVideo) {
                         hasVideo = true;
@@ -248,12 +259,13 @@ public final class MpdRewriter {
     }
 
     /** Rewrites every absolute URL the builder emits for a VOD representation. */
-    private static void rewriteUrls(MpdXml.Element rep, String base) {
+    private static void rewriteUrls(MpdXml.Element rep, String base, String sessionToken) {
+        String auth = "?" + CastProxyServer.TOKEN_PARAM + "=" + sessionToken;
         MpdXml.Element baseUrl = rep.firstChild("BaseURL");
         if (baseUrl != null) {
             String url = baseUrl.text().trim();
             if (isAbsolute(url)) {
-                baseUrl.setText(base + "/seg/" + SegmentToken.encode(url));
+                baseUrl.setText(base + "/seg/" + SegmentToken.encode(url) + auth);
             }
         }
         MpdXml.Element segmentList = rep.firstChild("SegmentList");
@@ -262,13 +274,13 @@ public final class MpdRewriter {
             if (initialization != null) {
                 String url = initialization.attr("sourceURL");
                 if (isAbsolute(url)) {
-                    initialization.setAttr("sourceURL", base + "/seg/" + SegmentToken.encode(url));
+                    initialization.setAttr("sourceURL", base + "/seg/" + SegmentToken.encode(url) + auth);
                 }
             }
             for (MpdXml.Element segmentUrl : segmentList.childElements("SegmentURL")) {
                 String url = segmentUrl.attr("media");
                 if (isAbsolute(url)) {
-                    segmentUrl.setAttr("media", base + "/seg/" + SegmentToken.encode(url));
+                    segmentUrl.setAttr("media", base + "/seg/" + SegmentToken.encode(url) + auth);
                 }
             }
         }

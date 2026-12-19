@@ -41,6 +41,7 @@ public class CastProxyServerTest {
     private FakeUpstream mUpstream;
     private CastProxyServer mServer;
     private int mPort;
+    private String mToken;
 
     @Before
     public void setUp() throws IOException {
@@ -48,6 +49,9 @@ public class CastProxyServerTest {
         mServer = new CastProxyServer(new OkHttpClient());
         mServer.mAllowAnyUpstreamHost = true; // tokens point at the localhost fake
         mPort = mServer.start();
+        mToken = mServer.getSessionToken();
+        assertNotNull(mToken);
+        assertTrue(mToken.length() >= 32); // >=128-bit, hex-encoded
     }
 
     @After
@@ -77,6 +81,38 @@ public class CastProxyServerTest {
     @Test
     public void manifestIs404BeforeAnyLoad() throws IOException {
         assertEquals(404, request("GET", "/manifest.mpd", null).code);
+    }
+
+    // ---------------------------------------------------------------------------------
+    // Session-token auth: the proxy is not open to the LAN
+    // ---------------------------------------------------------------------------------
+
+    @Test
+    public void missingOrWrongTokenIs403() throws IOException {
+        mServer.loadVideo("<MPD>one</MPD>".getBytes(StandardCharsets.UTF_8));
+        assertEquals(403, requestRaw("GET", "/manifest.mpd", null).code);
+        assertEquals(403, requestRaw("GET", "/manifest.mpd?t=deadbeef", null).code);
+        String seg = "/seg/" + SegmentToken.encode("http://127.0.0.1:" + mUpstream.port() + "/v");
+        assertEquals(403, requestRaw("GET", seg, null).code);
+        assertEquals(403, requestRaw("OPTIONS", "/manifest.mpd", null).code);
+        assertNull(mUpstream.lastRequestLine); // rejected before any relaying
+        // The real token still works (request() appends it).
+        assertEquals(200, request("GET", "/manifest.mpd", null).code);
+    }
+
+    @Test
+    public void tokenRotatesOnRestartAndOldTokenDies() throws IOException {
+        mServer.loadVideo("<MPD>one</MPD>".getBytes(StandardCharsets.UTF_8));
+        String oldToken = mToken;
+        mServer.stop();
+        assertNull(mServer.getSessionToken());
+        mPort = mServer.start();
+        mToken = mServer.getSessionToken();
+        assertNotNull(mToken);
+        assertFalse(mToken.equals(oldToken));
+        mServer.loadVideo("<MPD>one</MPD>".getBytes(StandardCharsets.UTF_8));
+        assertEquals(403, requestRaw("GET", "/manifest.mpd?t=" + oldToken, null).code);
+        assertEquals(200, request("GET", "/manifest.mpd", null).code);
     }
 
     // ---------------------------------------------------------------------------------
@@ -229,7 +265,12 @@ public class CastProxyServerTest {
         }
     }
 
+    /** Authenticated request: appends this session's token, as the receiver's URLs carry it. */
     private Http request(String method, String path, Map<String, String> headers) throws IOException {
+        return requestRaw(method, path + (path.contains("?") ? "&" : "?") + "t=" + mToken, headers);
+    }
+
+    private Http requestRaw(String method, String path, Map<String, String> headers) throws IOException {
         HttpURLConnection conn =
                 (HttpURLConnection) new URL("http://127.0.0.1:" + mPort + path).openConnection();
         conn.setRequestMethod(method);

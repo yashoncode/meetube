@@ -4,6 +4,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Process;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -171,7 +172,61 @@ public final class CarMediaService extends MediaLibraryService {
     @Nullable
     @Override
     public MediaLibrarySession onGetSession(@NonNull MediaSession.ControllerInfo controller) {
-        return mSession;
+        // Exported service: handing the session to any app would let it browse the user's
+        // library/downloads and drive playback. Only car/system controllers get it (null =
+        // connection refused, the Media3 equivalent of a null browse root).
+        return isAllowedController(controller) ? mSession : null;
+    }
+
+    /**
+     * Who may browse/control this service: Android Auto, Android Automotive, the system, and
+     * this app itself. Everything else (any installed app binding the exported service) is
+     * refused.
+     *
+     * <p>The claimed package name alone is NOT trusted: on the legacy MediaBrowser path it is
+     * client-supplied and spoofable. It is cross-checked against the calling uid Media3 reports
+     * for the binder connection ({@link MediaSession.ControllerInfo#getUid()}), via
+     * {@code PackageManager.getPackagesForUid} - a package the uid does not own is rejected
+     * however car-like its name looks. System uids and this app are allowed outright.</p>
+     */
+    private boolean isAllowedController(@NonNull MediaSession.ControllerInfo controller) {
+        int uid = controller.getUid();
+        String pkg = controller.getPackageName();
+        boolean allowed;
+        // uid >= 0 matters: Media3 reports a negative uid when it cannot obtain one (legacy
+        // controllers below API 28); that must fall through to the package check and fail it,
+        // not count as a system uid.
+        if (uid == Process.myUid() || (uid >= 0 && uid < Process.FIRST_APPLICATION_UID)) {
+            allowed = true; // own app, or a system/root/shell uid
+        } else if (pkg == null || !uidOwnsPackage(uid, pkg)) {
+            allowed = false; // claimed package does not belong to the calling uid: spoofed
+        } else {
+            allowed = pkg.equals(getPackageName())
+                    || pkg.equals("com.google.android.projection.gearhead") // Android Auto host
+                    || pkg.equals("com.google.android.carassistant") // Assistant in the car
+                    || pkg.equals("com.android.car") || pkg.startsWith("com.android.car.")
+                    // Media3's own classification of automotive / Auto-companion hosts (covers
+                    // OEM car media hosts whose package is none of the above).
+                    || (mSession != null && (mSession.isAutomotiveController(controller)
+                            || mSession.isAutoCompanionController(controller)));
+        }
+        if (!allowed) {
+            NetPath.log("car: refused controller pkg=" + pkg + " uid=" + uid);
+        }
+        return allowed;
+    }
+
+    /** True when {@code uid} actually owns {@code pkg} (shared-uid packages included). */
+    private boolean uidOwnsPackage(int uid, @NonNull String pkg) {
+        String[] packages = getPackageManager().getPackagesForUid(uid);
+        if (packages != null) {
+            for (String owned : packages) {
+                if (pkg.equals(owned)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     @Override
@@ -229,6 +284,9 @@ public final class CarMediaService extends MediaLibraryService {
         @Override
         public MediaSession.ConnectionResult onConnect(@NonNull MediaSession session,
                 @NonNull MediaSession.ControllerInfo controller) {
+            if (!isAllowedController(controller)) {
+                return MediaSession.ConnectionResult.reject();
+            }
             if (session.isAutomotiveController(controller) || session.isAutoCompanionController(controller)) {
                 mCars.add(controller); // the phone's cast sheet offers the car now (playOnCar)
                 sConnected = CarMediaService.this;
@@ -299,6 +357,10 @@ public final class CarMediaService extends MediaLibraryService {
         @Override
         public ListenableFuture<LibraryResult<MediaItem>> onGetLibraryRoot(@NonNull MediaLibrarySession session,
                 @NonNull MediaSession.ControllerInfo browser, @Nullable LibraryParams params) {
+            if (!isAllowedController(browser)) {
+                // No root for non-car apps (defense in depth behind onGetSession/onConnect).
+                return Futures.immediateFuture(LibraryResult.ofError(SessionError.ERROR_PERMISSION_DENIED));
+            }
             if (params != null && params.isRecent) {
                 // The phone's media controls ask this to offer a "resume" card: MeeTube has none.
                 return Futures.immediateFuture(LibraryResult.ofError(SessionError.ERROR_NOT_SUPPORTED));

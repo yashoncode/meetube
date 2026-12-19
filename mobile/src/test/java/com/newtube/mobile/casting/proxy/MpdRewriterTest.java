@@ -23,6 +23,7 @@ import static org.junit.Assert.assertTrue;
  */
 public class MpdRewriterTest {
     private static final String LOCAL_BASE = "http://192.168.1.23:40123";
+    private static final String SESSION_TOKEN = "0123456789abcdef";
 
     private static final String VIDEO_1080_URL =
             "https://rr4---sn-25ge7nsd.googlevideo.com/videoplayback?expire=1721400000&ei=aB3cD"
@@ -142,7 +143,7 @@ public class MpdRewriterTest {
 
     @Test
     public void keepsOnlyAvc1AndAacUpTo1080p() throws IOException {
-        MpdRewriter.Result result = MpdRewriter.rewrite(stream(fullMpd()), LOCAL_BASE);
+        MpdRewriter.Result result = MpdRewriter.rewrite(stream(fullMpd()), LOCAL_BASE, SESSION_TOKEN);
         MpdXml.Document doc = MpdXml.parse(new String(result.getMpdBytes(), StandardCharsets.UTF_8));
 
         assertNotNull(findRepresentation(doc, "137")); // avc1 1080p
@@ -168,35 +169,40 @@ public class MpdRewriterTest {
 
     @Test
     public void rewritesBaseUrlToLocalTokenReversibly() throws IOException {
-        MpdRewriter.Result result = MpdRewriter.rewrite(stream(fullMpd()), LOCAL_BASE);
+        MpdRewriter.Result result = MpdRewriter.rewrite(stream(fullMpd()), LOCAL_BASE, SESSION_TOKEN);
         MpdXml.Document doc = MpdXml.parse(new String(result.getMpdBytes(), StandardCharsets.UTF_8));
 
         String rewritten = findRepresentation(doc, "137").firstChild("BaseURL").text();
         assertTrue(rewritten.startsWith(LOCAL_BASE + "/seg/"));
-        String token = rewritten.substring((LOCAL_BASE + "/seg/").length());
+        assertTrue(rewritten.endsWith("?t=" + SESSION_TOKEN));
+        String token = rewritten.substring((LOCAL_BASE + "/seg/").length(),
+                rewritten.length() - ("?t=" + SESSION_TOKEN).length());
         // Reversible: the token decodes to the ORIGINAL absolute URL, real ampersands intact.
         assertEquals(VIDEO_1080_URL, SegmentToken.decode(token));
     }
 
     @Test
     public void rewritesSegmentListUrlsAndKeepsByteRangesUntouched() throws IOException {
-        MpdRewriter.Result result = MpdRewriter.rewrite(stream(fullMpd()), LOCAL_BASE);
+        MpdRewriter.Result result = MpdRewriter.rewrite(stream(fullMpd()), LOCAL_BASE, SESSION_TOKEN);
         MpdXml.Document doc = MpdXml.parse(new String(result.getMpdBytes(), StandardCharsets.UTF_8));
 
         MpdXml.Element rep136 = findRepresentation(doc, "136");
         MpdXml.Element segmentList = rep136.firstChild("SegmentList");
         String init = segmentList.firstChild("Initialization").attr("sourceURL");
         assertTrue(init.startsWith(LOCAL_BASE + "/seg/"));
-        assertEquals(VIDEO_720_URL + "&sq=0",
-                SegmentToken.decode(init.substring((LOCAL_BASE + "/seg/").length())));
+        assertTrue(init.endsWith("?t=" + SESSION_TOKEN));
+        assertEquals(VIDEO_720_URL + "&sq=0", SegmentToken.decode(init.substring(
+                (LOCAL_BASE + "/seg/").length(), init.length() - ("?t=" + SESSION_TOKEN).length())));
 
         List<MpdXml.Element> segmentUrls = segmentList.childElements("SegmentURL");
         assertEquals(2, segmentUrls.size());
         for (int i = 0; i < segmentUrls.size(); i++) {
             String media = segmentUrls.get(i).attr("media");
             assertTrue(media.startsWith(LOCAL_BASE + "/seg/"));
-            assertEquals(VIDEO_720_URL + "&sq=" + (i + 1),
-                    SegmentToken.decode(media.substring((LOCAL_BASE + "/seg/").length())));
+            assertTrue(media.endsWith("?t=" + SESSION_TOKEN));
+            assertEquals(VIDEO_720_URL + "&sq=" + (i + 1), SegmentToken.decode(media.substring(
+                    (LOCAL_BASE + "/seg/").length(),
+                    media.length() - ("?t=" + SESSION_TOKEN).length())));
         }
 
         // SegmentBase byte ranges are NOT URLs and must survive verbatim (range info rides the
@@ -211,7 +217,7 @@ public class MpdRewriterTest {
 
     @Test
     public void prologueAndStructureSurviveRewrite() throws IOException {
-        MpdRewriter.Result result = MpdRewriter.rewrite(stream(fullMpd()), LOCAL_BASE);
+        MpdRewriter.Result result = MpdRewriter.rewrite(stream(fullMpd()), LOCAL_BASE, SESSION_TOKEN);
         String xml = new String(result.getMpdBytes(), StandardCharsets.UTF_8);
 
         assertTrue(xml.startsWith("<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>"));
@@ -242,7 +248,7 @@ public class MpdRewriterTest {
                 + "  </Period>\n"
                 + "</MPD>";
 
-        MpdRewriter.Result result = MpdRewriter.rewrite(stream(vp9Only), LOCAL_BASE);
+        MpdRewriter.Result result = MpdRewriter.rewrite(stream(vp9Only), LOCAL_BASE, SESSION_TOKEN);
         assertFalse(result.hasCompatibleVideo());
         assertTrue(result.isVideoDroppedForCompatibility()); // "can't direct-cast this video"
         assertTrue(result.isAudioOnly());
@@ -268,19 +274,19 @@ public class MpdRewriterTest {
                 + "  </Period>\n"
                 + "</MPD>";
 
-        MpdRewriter.Result result = MpdRewriter.rewrite(stream(otf), LOCAL_BASE);
+        MpdRewriter.Result result = MpdRewriter.rewrite(stream(otf), LOCAL_BASE, SESSION_TOKEN);
         assertFalse(result.hasCompatibleVideo());
         assertTrue(result.isEmpty());
     }
 
     @Test(expected = IOException.class)
     public void malformedXmlThrows() throws IOException {
-        MpdRewriter.rewrite(stream("<MPD><Period></MPD>"), LOCAL_BASE);
+        MpdRewriter.rewrite(stream("<MPD><Period></MPD>"), LOCAL_BASE, SESSION_TOKEN);
     }
 
     @Test
     public void userQualityCapKeepsAdaptiveRungsAtOrBelowSelection() throws IOException {
-        MpdRewriter.Result result = MpdRewriter.rewrite(stream(fullMpd()), LOCAL_BASE, 720);
+        MpdRewriter.Result result = MpdRewriter.rewrite(stream(fullMpd()), LOCAL_BASE, 720, SESSION_TOKEN);
         String xml = new String(result.getMpdBytes(), StandardCharsets.UTF_8);
 
         assertEquals(720, result.getMaxVideoHeight());
@@ -292,7 +298,7 @@ public class MpdRewriterTest {
 
     @Test
     public void automaticQualityStillUsesUniversalCeiling() throws IOException {
-        MpdRewriter.Result result = MpdRewriter.rewrite(stream(fullMpd()), LOCAL_BASE, 0);
+        MpdRewriter.Result result = MpdRewriter.rewrite(stream(fullMpd()), LOCAL_BASE, 0, SESSION_TOKEN);
 
         assertEquals(MpdRewriter.MAX_VIDEO_HEIGHT, result.getMaxVideoHeight());
     }
@@ -335,7 +341,7 @@ public class MpdRewriterTest {
                 + "  </Period>\n"
                 + "</MPD>";
 
-        MpdRewriter.Result result = MpdRewriter.rewrite(stream(dubbed), LOCAL_BASE);
+        MpdRewriter.Result result = MpdRewriter.rewrite(stream(dubbed), LOCAL_BASE, SESSION_TOKEN);
         String xml = new String(result.getMpdBytes(), java.nio.charset.StandardCharsets.UTF_8);
 
         assertTrue(result.hasCompatibleVideo());

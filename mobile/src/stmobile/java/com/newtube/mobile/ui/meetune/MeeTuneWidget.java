@@ -68,6 +68,11 @@ public class MeeTuneWidget extends AppWidgetProvider {
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
         String action = intent.getAction();
+        // Exported for AppWidget updates, but commands need our PendingIntent token
+        // (see NowPlayingWidget): another app cannot drive playback or shuffle.
+        boolean isCommand = ACTION_SHUFFLE.equals(action) || ACTION_PREVIOUS.equals(action)
+                || ACTION_PLAY_PAUSE.equals(action) || ACTION_NEXT.equals(action);
+        if (isCommand && !NowPlayingWidget.isOwnCommand(context, intent)) return;
         if (ACTION_SHUFFLE.equals(action)) {
             MeeTune.setShuffle(context, !MeeTune.shuffle(context));
             refresh(context);
@@ -215,7 +220,7 @@ public class MeeTuneWidget extends AppWidgetProvider {
 
     private static PendingIntent button(Context context, String action) {
         Intent intent = new Intent(context, Square.class).setAction(action);
-        return PendingIntent.getBroadcast(context, action.hashCode(), intent,
+        return PendingIntent.getBroadcast(context, action.hashCode(), NowPlayingWidget.commandIntent(context, intent),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 }

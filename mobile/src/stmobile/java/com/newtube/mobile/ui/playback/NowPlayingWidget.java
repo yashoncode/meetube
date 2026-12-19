@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.support.v4.media.session.MediaControllerCompat;
 import android.support.v4.media.session.MediaSessionCompat;
@@ -26,6 +27,7 @@ public class NowPlayingWidget extends AppWidgetProvider {
     private static final String ACTION_PREVIOUS = "io.yash.meetube.widget.PREVIOUS";
     private static final String ACTION_PLAY_PAUSE = "io.yash.meetube.widget.PLAY_PAUSE";
     private static final String ACTION_NEXT = "io.yash.meetube.widget.NEXT";
+    private static final String EXTRA_COMMAND_TOKEN = "io.yash.meetube.widget.COMMAND_TOKEN";
 
     /** The playing session, set by MobilePlaybackService while a player is attached. */
     @Nullable
@@ -64,6 +66,10 @@ public class NowPlayingWidget extends AppWidgetProvider {
         super.onReceive(context, intent);
         String action = intent.getAction();
         if (!ACTION_PREVIOUS.equals(action) && !ACTION_PLAY_PAUSE.equals(action) && !ACTION_NEXT.equals(action)) return;
+        // The receiver must stay exported for AppWidget updates, and Android gives a
+        // broadcast no sender identity: only our own widget PendingIntents carry the
+        // per-install token, so another app naming this component/action is ignored.
+        if (!isOwnCommand(context, intent)) return;
         MediaSessionCompat session = sSession;
         if (session == null) { // the app was killed under a playing widget
             idle(context);
@@ -129,8 +135,30 @@ public class NowPlayingWidget extends AppWidgetProvider {
 
     private static PendingIntent button(Context context, String action) {
         Intent intent = new Intent(context, NowPlayingWidget.class).setAction(action);
-        return PendingIntent.getBroadcast(context, action.hashCode(), intent,
+        return PendingIntent.getBroadcast(context, action.hashCode(), commandIntent(context, intent),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** Scopes a widget command to this package and stamps it with the install's token. */
+    public static Intent commandIntent(Context context, Intent intent) {
+        return intent.setPackage(context.getPackageName())
+                .putExtra(EXTRA_COMMAND_TOKEN, commandToken(context));
+    }
+
+    /** True only for a command stamped by {@link #commandIntent} on this install. */
+    public static boolean isOwnCommand(Context context, Intent intent) {
+        String token = intent.getStringExtra(EXTRA_COMMAND_TOKEN);
+        return token != null && token.equals(commandToken(context));
+    }
+
+    private static String commandToken(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences("widget_commands", Context.MODE_PRIVATE);
+        String token = prefs.getString("token", null);
+        if (token == null) {
+            token = java.util.UUID.randomUUID().toString();
+            prefs.edit().putString("token", token).apply();
+        }
+        return token;
     }
 
     private static PendingIntent openApp(Context context) {

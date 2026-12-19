@@ -13,6 +13,8 @@ import java.net.NetworkInterface;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Locale;
@@ -35,8 +37,9 @@ import okhttp3.Response;
  *
  * <p>Endpoints:</p>
  * <ul>
- *   <li>{@code GET /manifest.mpd} - the currently loaded video's rewritten manifest (404 if none).</li>
- *   <li>{@code GET|HEAD /seg/<token>} - relay of the tokenized upstream URL. The inbound
+ *   <li>{@code GET /manifest.mpd?t=<sessionToken>} - the currently loaded video's rewritten
+ *       manifest (404 if none).</li>
+ *   <li>{@code GET|HEAD /seg/<token>?t=<sessionToken>} - relay of the tokenized upstream URL. The inbound
  *       {@code Range} header passes through to upstream UNCHANGED, and range information is NEVER
  *       mirrored into query params - googlevideo prioritizes the query and answers 416 / offset
  *       200s that poison caches (see the GOOGLEVIDEO_RANGE_QUERY post-mortem in HANDOFF.md).
@@ -44,11 +47,14 @@ import okhttp3.Response;
  *       Accept-Ranges mirror back verbatim; bodies stream through a fixed buffer.</li>
  * </ul>
  *
- * <p>Security: the server is deliberately unauthenticated on the LAN - a Chromecast cannot present
- * credentials. Exposure is bounded: it only ever serves the manifest of the video currently being
- * cast, and only relays URLs that were already handed out inside that manifest; tokens are opaque
- * but not secrets. To keep it from becoming an open relay, {@code /seg} refuses any decoded URL
- * whose host is not *.googlevideo.com / *.youtube.com.</p>
+ * <p>Security: every request must carry this session's random token as the {@code t} query
+ * parameter (see {@link #getSessionToken()}); missing/wrong tokens get 403. A Chromecast cannot
+ * present credentials or custom headers, so the token is embedded in the URLs handed to it: the
+ * manifest URL from {@link #getManifestUrl()} and every {@code /seg} URL {@link MpdRewriter}
+ * writes into that manifest. The token is minted fresh on each {@link #start()} and dropped on
+ * {@link #stop()}, so URLs from a previous cast session are useless. As a second bound,
+ * {@code /seg} still refuses any decoded URL whose host is not *.googlevideo.com /
+ * *.youtube.com, so even a leaked token cannot turn the phone into an open relay.</p>
  *
  * <p>Single-slot rule (CLAUDE.md): {@link #loadVideo(byte[])} swaps only the manifest reference.
  * In-flight {@code /seg} relays for the PREVIOUS video keep working across the swap because
@@ -73,6 +79,10 @@ public class CastProxyServer {
     private static final int SOCKET_TIMEOUT_MS = 15_000;
     private static final int COPY_BUFFER_BYTES = 64 * 1024;
     private static final int MAX_REQUEST_LINE_BYTES = 8192;
+    /** Query parameter carrying the per-session token on every proxy URL. */
+    static final String TOKEN_PARAM = "t";
+    /** 32 random bytes (256-bit), hex-encoded: URL-safe with no escaping needed. */
+    private static final int TOKEN_BYTES = 32;
 
     /**
      * On every response (success AND error): the Default Media Receiver runs as an https page on
@@ -109,6 +119,9 @@ public class CastProxyServer {
     private volatile boolean mStopped;
     /** The single manifest slot - see the class javadoc for why /seg never reads it. */
     private volatile byte[] mManifest;
+    /** Per-session auth token; null while stopped. Never logged. */
+    @Nullable
+    private volatile String mSessionToken;
     private volatile String mUserAgent = DEFAULT_USER_AGENT;
     /** Test hook (package-private): lets unit tests point tokens at a localhost fake upstream. */
     volatile boolean mAllowAnyUpstreamHost;
@@ -137,6 +150,10 @@ public class CastProxyServer {
         }
         mStopped = false;
         mServerSocket = new ServerSocket(0);
+        // Rotate on every fresh start (a repeat start() above keeps the live session's token,
+        // so URLs already handed to the receiver keep working). Set before the accept thread
+        // runs, so no request can race in ahead of the token existing.
+        mSessionToken = newSessionToken();
         mPool = Executors.newFixedThreadPool(POOL_SIZE, runnable -> {
             Thread thread = new Thread(runnable, "CastProxyWorker-" + mThreadIndex.incrementAndGet());
             thread.setDaemon(true);
@@ -170,6 +187,7 @@ public class CastProxyServer {
         mOpenSockets.clear();
         mAcceptThread = null;
         mManifest = null;
+        mSessionToken = null; // URLs handed out this session die with it
         ProxyLog.d(TAG, "stopped");
     }
 
@@ -200,7 +218,52 @@ public class CastProxyServer {
     @Nullable
     public String getManifestUrl() {
         String base = getBaseUrl();
-        return base != null ? base + "/manifest.mpd" : null;
+        String token = mSessionToken;
+        return base != null && token != null
+                ? base + "/manifest.mpd?" + TOKEN_PARAM + "=" + token : null;
+    }
+
+    /**
+     * This session's auth token, for embedding in {@code /seg} URLs (via {@link MpdRewriter}).
+     * Null while stopped. Treat as a secret: it is the only thing between the LAN and the relay.
+     */
+    @Nullable
+    public String getSessionToken() {
+        return mSessionToken;
+    }
+
+    private static String newSessionToken() {
+        byte[] bytes = new byte[TOKEN_BYTES];
+        new SecureRandom().nextBytes(bytes);
+        StringBuilder sb = new StringBuilder(TOKEN_BYTES * 2);
+        for (byte b : bytes) {
+            sb.append(Character.forDigit(b >>> 4 & 0xF, 16));
+            sb.append(Character.forDigit(b & 0xF, 16));
+        }
+        return sb.toString();
+    }
+
+    /** Constant-time token check; a stopped server (no token) rejects everything. */
+    private boolean isAuthorized(@Nullable String presented) {
+        String expected = mSessionToken;
+        return expected != null && presented != null && MessageDigest.isEqual(
+                expected.getBytes(StandardCharsets.UTF_8),
+                presented.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** Value of {@code t} in a raw query string, or null. Token is hex, so no decoding needed. */
+    @Nullable
+    private static String tokenFromQuery(@Nullable String query) {
+        if (query == null) {
+            return null;
+        }
+        for (String pair : query.split("&")) {
+            int eq = pair.indexOf('=');
+            if (eq > 0 && pair.substring(0, eq).equals(TOKEN_PARAM)) {
+                return pair.substring(eq + 1);
+            }
+        }
+        return null;
     }
 
     /** Override the upstream User-Agent (must match the identity that fetched the video info). */
@@ -292,7 +355,15 @@ public class CastProxyServer {
 
             int query = target.indexOf('?');
             String path = query >= 0 ? target.substring(0, query) : target;
-            ProxyLog.d(TAG, "request: " + method + " " + path);
+            ProxyLog.d(TAG, "request: " + method + " " + path); // path only - never log the token
+
+            // Auth first, before preflight/method/path handling: every proxy request, OPTIONS
+            // included, must carry the session token. The receiver's preflight goes to the same
+            // token-bearing URL, so this does not break CORS.
+            if (!isAuthorized(tokenFromQuery(query >= 0 ? target.substring(query + 1) : null))) {
+                writeSimpleResponse(out, 403, "forbidden");
+                return;
+            }
 
             // CORS preflight: the Default Media Receiver is an https gstatic-origin page doing
             // XHR against this server - without CORS the browser discards every response and the

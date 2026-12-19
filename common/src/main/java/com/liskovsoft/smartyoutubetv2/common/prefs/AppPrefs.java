@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.text.TextUtils;
 
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
@@ -23,6 +24,11 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     private static final String SIDEBAR_DATA = "sidebar_data";
     private static final String VIEW_MANAGER_DATA = "view_manager_data";
     private static final String WEB_PROXY_URI = "web_proxy_uri";
+    // NEWTUBE(backup): the proxy URI embeds the proxy password, so it lives in its own
+    // preferences file, excluded from every backup (BackupExclusions, backup_rules.xml,
+    // data_extraction_rules.xml). The main _preferences.xml is backed up whole and backup
+    // rules are file-granular, so the secret cannot stay there.
+    private static final String WEB_PROXY_PREFS_NAME = "web_proxy_prefs";
     private static final String WEB_PROXY_ENABLED = "web_proxy_enabled";
     private static final String LAST_PROFILE_NAME = "last_profile_name";
     private String mBootResolution;
@@ -134,11 +140,37 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     //}
 
     public String getWebProxyUri() {
-        return getString(WEB_PROXY_URI, "");
+        SharedPreferences proxyPrefs = proxyPrefs();
+        if (proxyPrefs == null) {
+            return getString(WEB_PROXY_URI, "");
+        }
+        String uri = proxyPrefs.getString(WEB_PROXY_URI, null);
+        if (uri == null) {
+            // Migrate the pre-split value out of the backed-up main preferences file.
+            uri = getString(WEB_PROXY_URI, "");
+            if (!uri.isEmpty()) {
+                proxyPrefs.edit().putString(WEB_PROXY_URI, uri).apply();
+            }
+            putString(WEB_PROXY_URI, null);
+        }
+        return uri;
     }
 
     public void setWebProxyUri(String uri) {
-        putString(WEB_PROXY_URI, uri);
+        SharedPreferences proxyPrefs = proxyPrefs();
+        if (proxyPrefs != null) {
+            proxyPrefs.edit().putString(WEB_PROXY_URI, uri).apply();
+            putString(WEB_PROXY_URI, null);
+        } else {
+            putString(WEB_PROXY_URI, uri);
+        }
+    }
+
+    private SharedPreferences proxyPrefs() {
+        Context context = getContext();
+        return context != null
+                ? context.getSharedPreferences(WEB_PROXY_PREFS_NAME, Context.MODE_PRIVATE)
+                : null;
     }
 
     public boolean isWebProxyEnabled() {

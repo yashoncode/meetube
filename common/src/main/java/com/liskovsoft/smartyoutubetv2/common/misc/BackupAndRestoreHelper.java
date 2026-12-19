@@ -168,28 +168,59 @@ public class BackupAndRestoreHelper implements OnResult {
         );
     }
 
-    public void unpackTempZip(File tempZip) {
+    /**
+     * Extracts a restore zip into the media folder's data dir. The zip is untrusted, so it
+     * is unpacked into a staging folder first (ZipHelper2 caps size/count, blocks zip-slip
+     * and skips sign-in files) and only swapped in once it extracted cleanly: a hostile or
+     * corrupt zip neither wipes the previous backup nor leaves a half-planted tree behind.
+     *
+     * @return true when the backup was unpacked and is ready to restore
+     */
+    public boolean unpackTempZip(File tempZip) {
         if (!tempZip.exists()) {
-            return;
+            return false;
         }
 
         // Target folder: /Android/media/<package>/data
         File mediaDir = FileHelpers.getExternalMediaDirectory(mContext);
         File dataDir = new File(mediaDir, "data");
+        File stagingDir = new File(mediaDir, "data.restore-tmp");
 
-        // Remove old data
-        if (dataDir.exists()) FileHelpers.delete(dataDir);
+        try {
+            if (stagingDir.exists()) FileHelpers.delete(stagingDir);
+            stagingDir.mkdirs();
 
-        if (ZipHelper2.hasRootDir(tempZip, "data")) {
-            // Unpack ZIP with data folder
-            ZipHelper2.unzip(tempZip, mediaDir);
-        } else {
-            // Seems we've packed the contents of the data dir not data itself
-            ZipHelper2.unzip(tempZip, dataDir);
+            if (ZipHelper2.hasRootDir(tempZip, "data")) {
+                // Unpack ZIP with data folder
+                ZipHelper2.unzip(tempZip, stagingDir);
+            } else {
+                // Seems we've packed the contents of the data dir not data itself
+                ZipHelper2.unzip(tempZip, new File(stagingDir, "data"));
+            }
+
+            File stagedData = new File(stagingDir, "data");
+            if (!stagedData.isDirectory()) {
+                throw new IllegalStateException("Backup zip has no data folder");
+            }
+            // Belt and braces: unzip already skips sign-in entries.
+            BackupExclusions.deleteSignInFiles(stagedData);
+
+            // Swap in only now that extraction succeeded.
+            if (dataDir.exists()) FileHelpers.delete(dataDir);
+            if (!stagedData.renameTo(dataDir)) {
+                FileHelpers.copy(stagedData, dataDir);
+                FileHelpers.delete(stagedData);
+            }
+            return true;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageHelpers.showLongMessage(mContext, "Failed to restore backup: " + ex.getMessage());
+            return false;
+        } finally {
+            if (stagingDir.exists()) FileHelpers.delete(stagingDir);
+            // Delete the temporary ZIP
+            tempZip.delete();
         }
-
-        // Delete the temporary ZIP
-        tempZip.delete();
     }
 
     private void unpackTempZip(Uri zipUri, Runnable onSuccess, OnError onError) {
@@ -224,7 +255,9 @@ public class BackupAndRestoreHelper implements OnResult {
         File tempZip = new File(mediaDir, backupZipName);
         copyUriToFile(zipUri, tempZip);
 
-        unpackTempZip(tempZip);
+        if (!unpackTempZip(tempZip)) {
+            throw new IllegalStateException("Backup zip rejected");
+        }
     }
 
     private void copyUriToDir(Uri uri, File targetDir) {
@@ -259,7 +292,15 @@ public class BackupAndRestoreHelper implements OnResult {
 
             byte[] buffer = new byte[8192];
             int len;
+            long total = 0;
             while ((len = in.read(buffer)) != -1) {
+                total += len;
+                if (total > ZipHelper2.MAX_TOTAL_EXTRACTED_BYTES) {
+                    in.close();
+                    out.close();
+                    outFile.delete();
+                    throw new IllegalStateException("Backup zip is too large");
+                }
                 out.write(buffer, 0, len);
             }
 

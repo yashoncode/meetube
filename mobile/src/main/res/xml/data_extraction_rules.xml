@@ -2,7 +2,9 @@
 <!--
     Android 12+ backup rules (android:dataExtractionRules). Same exclusions as
     backup_rules.xml (the Android 6-11 file); see there for what each path holds.
-    Both cloud backup and device-to-device transfer leave the sign-in secrets behind.
+    Both cloud backup and device-to-device transfer leave the secrets behind: sign-in
+    tokens, shared_prefs/web_proxy_prefs.xml (proxy URI incl. password) and files/adb/
+    (ADB private key). See backup_rules.xml.
 -->
 <data-extraction-rules>
     <cloud-backup>
@@ -13,6 +15,8 @@
         <exclude domain="sharedpref" path="AuthTokenCache.xml" />
         <exclude domain="sharedpref" path="discord.xml" />
         <exclude domain="file" path="discord/" />
+        <exclude domain="sharedpref" path="web_proxy_prefs.xml" />
+        <exclude domain="file" path="adb/" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="global_prefs/media_service_account_data" />
@@ -22,5 +26,7 @@
         <exclude domain="sharedpref" path="AuthTokenCache.xml" />
         <exclude domain="sharedpref" path="discord.xml" />
         <exclude domain="file" path="discord/" />
+        <exclude domain="sharedpref" path="web_proxy_prefs.xml" />
+        <exclude domain="file" path="adb/" />
     </device-transfer>
 </data-extraction-rules>

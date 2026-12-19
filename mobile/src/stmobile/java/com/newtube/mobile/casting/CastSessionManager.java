@@ -1229,7 +1229,8 @@ public class CastSessionManager {
                 throw new DirectCastRefusedException(
                         mContext.getString(R.string.mobile_cast_direct_incompatible));
             }
-            MpdRewriter.Result result = MpdRewriter.rewrite(mpdStream, baseUrl, mVideoHeightCap);
+            MpdRewriter.Result result = MpdRewriter.rewrite(mpdStream, baseUrl, mVideoHeightCap,
+                    mProxy.getSessionToken());
             if (result.isEmpty() || !result.hasCompatibleVideo()) {
                 // Covers isVideoDroppedForCompatibility (had video, none avc1) AND audio-only:
                 // silently casting sound with a black screen would read as a bug, not a feature.

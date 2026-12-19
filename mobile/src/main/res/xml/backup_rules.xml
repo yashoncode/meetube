@@ -12,7 +12,11 @@
       also stores the refresh token.
     files/global_prefs/media_service_data (visitor cookie, device ids, a few switches) holds
     no sign-in secret and stays in, like the settings (shared_prefs/*, files/app_prefs/).
-    A restored or transferred install therefore comes back signed out.
+    Also excluded: shared_prefs/web_proxy_prefs.xml (web proxy URI, embeds the proxy
+    password; AppPrefs keeps it in its own file precisely so it can be excluded here,
+    backup rules being file-granular) and files/adb/ (ADB private key for TV install).
+    A restored or transferred install therefore comes back signed out, proxy-less and
+    without an ADB identity.
 -->
 <full-backup-content>
     <exclude domain="file" path="global_prefs/" />
@@ -21,4 +25,6 @@
     <exclude domain="sharedpref" path="AuthTokenCache.xml" />
     <exclude domain="sharedpref" path="discord.xml" />
     <exclude domain="file" path="discord/" />
+    <exclude domain="sharedpref" path="web_proxy_prefs.xml" />
+    <exclude domain="file" path="adb/" />
 </full-backup-content>
