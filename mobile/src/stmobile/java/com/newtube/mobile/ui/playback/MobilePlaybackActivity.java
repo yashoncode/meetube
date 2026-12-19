@@ -2004,6 +2004,9 @@ public class MobilePlaybackActivity extends MobileActivity
                 touchPrefetchMs > 0 ? this::onRelatedPressed : null, touchPrefetchMs);
         mWatchRelated.setNestedScrollingEnabled(false);
         mWatchRelated.setHasFixedSize(false);
+        // MEETUBE: Android 8.1 and older give the first list that takes touch focus the focus when the
+        // page comes back (mini player, full screen), and the page then scrolled down to Up next.
+        mWatchRelated.setFocusableInTouchMode(false);
         // NEWTUBE(watch-jump): no add/remove fade. The rows' first frame was an alpha-0 fade-in
         // start drawn in the same pass that hid the skeleton, and on a busy main thread (binding a
         // dozen rows while the video starts) that empty frame stayed up ~1 s.
@@ -2019,6 +2022,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mQueueAdapter = new RelatedVideoAdapter(this::onRelatedClicked);
         mQueueList.setLayoutManager(new LinearLayoutManager(this));
         mQueueList.setHasFixedSize(false);
+        mQueueList.setFocusableInTouchMode(false); // as mWatchRelated above
         mQueueList.setAdapter(mQueueAdapter);
         mQueueList.setMaxHeight(Math.round(getResources().getDisplayMetrics().heightPixels * 0.5f));
         // MEETUBE(issue #338): the playlist arrives a page at a time; near its last row ask for the next
