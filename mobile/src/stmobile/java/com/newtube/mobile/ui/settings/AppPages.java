@@ -817,12 +817,12 @@ public final class AppPages {
 
         // MEETUBE(issue #188): the floating mini player's type (a pinch on the Default card sizes it).
         rows.add(Tiles.of(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_mini_type))
-                .option(context.getString(R.string.mobile_settings_mini_type_pill),
-                        context.getString(R.string.mobile_settings_mini_type_pill_desc),
-                        com.newtube.mobile.ui.playback.MiniSize.PILL) // MEETUBE(issue #543)
                 .option(context.getString(R.string.mobile_settings_mini_type_default),
                         context.getString(R.string.mobile_settings_mini_type_default_desc),
                         com.newtube.mobile.ui.playback.MiniSize.DEFAULT)
+                .option(context.getString(R.string.mobile_settings_mini_type_pill),
+                        context.getString(R.string.mobile_settings_mini_type_pill_desc),
+                        com.newtube.mobile.ui.playback.MiniSize.PILL) // MEETUBE(issue #543)
                 .option(context.getString(R.string.mobile_settings_mini_type_minimal), null,
                         com.newtube.mobile.ui.playback.MiniSize.MINIMAL)
                 .option(context.getString(R.string.mobile_settings_mini_type_minimal2), null,
@@ -832,7 +832,7 @@ public final class AppPages {
                         com.newtube.mobile.ui.playback.MiniSize.DISABLED)
                 .bind(() -> com.newtube.mobile.ui.playback.MiniSize.type(context),
                         v -> com.newtube.mobile.ui.playback.MiniSize.setType(context, v)),
-                72, Tiles.MINI_PILL, Tiles.MINI_DEFAULT, Tiles.MINI_MINIMAL, Tiles.MINI_MINIMAL2, Tiles.MINI_OFF));
+                72, Tiles.MINI_DEFAULT, Tiles.MINI_PILL, Tiles.MINI_MINIMAL, Tiles.MINI_MINIMAL2, Tiles.MINI_OFF));
 
         // MEETUBE(issue #528): the Default card's corners, size and shadow; the other types are
         // bars with a fixed shape, so these show only for Default.

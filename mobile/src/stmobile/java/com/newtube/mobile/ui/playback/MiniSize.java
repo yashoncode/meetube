@@ -26,12 +26,12 @@ import com.newtube.mobile.ui.meetune.MeeTuneMiniPill;
  * its compact corner buttons, small and set in from the corners so a tap on the picture to expand
  * does not land on Close or Audio.
  *
- * <p>Default is the 16:9 card (pinch to resize it). Minimal is a bar that is the video itself,
+ * <p>Default (called Card) is the 16:9 card (pinch to resize it). Minimal is a bar that is the video itself,
  * cropped to fill it, with the title and channel, pause and close over it (issue #226). Minimal 2
  * is a frosted pill with the whole video in a 16:9 window, then the title. Disabled has no card:
  * minimizing closes.
  *
- * <p>MEETUBE(issue #543): Pill, the default, is MeeTune's mini player for videos: the video as a
+ * <p>MEETUBE(issue #543): Pill is MeeTune's mini player for videos: the video as a
  * rounded square cover, title and channel, pause in a progress ring. As a scroll folds the bar into
  * bubbles it goes down into the row between them (NavFold.cardHomeY).
  */
@@ -55,7 +55,7 @@ public final class MiniSize {
     }
 
     public static int type(Context context) {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_TYPE, PILL);
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_TYPE, DEFAULT);
     }
 
     public static void setType(Context context, int type) {
