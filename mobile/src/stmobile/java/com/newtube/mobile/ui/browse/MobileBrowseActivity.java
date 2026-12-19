@@ -4296,8 +4296,9 @@ public class MobileBrowseActivity extends MobileActivity
     private void onYtChips(List<MediaGroup> groups) {
         List<Video> chips = new ArrayList<>();
         java.util.Map<Video, MediaGroup> feeds = new java.util.IdentityHashMap<>();
-        if (mHomeChip != null && mYtChipFeeds.containsKey(mHomeChip)) {
-            feeds.put(mHomeChip, mYtChipFeeds.get(mHomeChip)); // the chip on screen keeps its feed
+        boolean repaint = mHomeChip == null && isHomeChip(mCurrentSectionId) && !mYouShowing;
+        if (!repaint) {
+            feeds.putAll(mYtChipFeeds); // the strip keeps its old chips for now: they must still open
         }
         for (MediaGroup group : groups) {
             if (group != null && group.getTitle() != null) {
@@ -4309,7 +4310,7 @@ public class MobileBrowseActivity extends MobileActivity
         }
         mYtChipFeeds = feeds;
         mYtChips = chips;
-        if (mHomeChip == null && isHomeChip(mCurrentSectionId) && !mYouShowing) {
+        if (repaint) {
             updateStrip();
         }
     }

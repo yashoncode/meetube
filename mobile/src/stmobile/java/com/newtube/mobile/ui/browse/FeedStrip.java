@@ -85,7 +85,6 @@ final class FeedStrip extends RecyclerView.Adapter<FeedStrip.Holder> {
     /** Shows the strip (or hides it with MODE_NONE / no items); the selected item gets the mark. */
     void show(int mode, List<Item> items, long selected) {
         boolean wasShown = getItemCount() > 0;
-        boolean sameList = mode == mMode && sameItems(items);
         int oldMode = mMode;
         mMode = items == null || items.isEmpty() ? MODE_NONE : mode;
         if (oldMode != mMode) {
@@ -93,9 +92,9 @@ final class FeedStrip extends RecyclerView.Adapter<FeedStrip.Holder> {
             mItems.notifyDataSetChanged();
         }
         mSelected = selected;
-        if (!sameList) {
-            mItems.mList = items != null ? new ArrayList<>(items) : new ArrayList<>();
-        }
+        // Always the new items: a refresh brings YouTube's chips back with the same ids but new feeds,
+        // and the old ones kept here opened an empty page.
+        mItems.mList = items != null ? new ArrayList<>(items) : new ArrayList<>();
         mItems.notifyDataSetChanged();
         boolean shown = getItemCount() > 0;
         if (wasShown && !shown) {
@@ -158,18 +157,6 @@ final class FeedStrip extends RecyclerView.Adapter<FeedStrip.Holder> {
 
     long selected() {
         return mSelected;
-    }
-
-    private boolean sameItems(List<Item> items) {
-        if (items == null || items.size() != mItems.mList.size()) {
-            return false;
-        }
-        for (int i = 0; i < items.size(); i++) {
-            if (items.get(i).id != mItems.mList.get(i).id) {
-                return false;
-            }
-        }
-        return true;
     }
 
     @Override

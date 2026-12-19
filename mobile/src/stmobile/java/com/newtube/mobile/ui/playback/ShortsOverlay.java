@@ -141,6 +141,8 @@ final class ShortsOverlay {
     private static final int QUEUE_LOW = 8;
 
     private final View mOverlay;
+    /** Every button, line and scrim of the overlay: all of it but the peek. */
+    private final View mChrome;
     private final View mVideo;
     private final TextView mChannel;
     private final TextView mTitle;
@@ -210,6 +212,7 @@ final class ShortsOverlay {
 
     ShortsOverlay(@NonNull View root, @NonNull View video, @NonNull Host host, @NonNull Watch watch) {
         mOverlay = root.findViewById(R.id.mobile_shorts_overlay);
+        mChrome = root.findViewById(R.id.mobile_shorts_chrome);
         mVideo = video;
         mHost = host;
         mWatch = watch;
@@ -1005,8 +1008,8 @@ final class ShortsOverlay {
 
     /** MEETUBE(shorts): a held short shows only itself - every button and line fades until the finger lifts. */
     void setClean(boolean clean) {
-        mOverlay.animate().cancel();
-        mOverlay.animate().alpha(clean ? 0f : 1f).setDuration(150).start();
+        mChrome.animate().cancel();
+        mChrome.animate().alpha(clean ? 0f : 1f).setDuration(150).start();
     }
 
     private void showChrome(boolean show) {

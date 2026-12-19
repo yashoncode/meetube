@@ -1478,7 +1478,7 @@ public class MobilePlaybackActivity extends MobileActivity
             }
             // The seek line and the title sit just over the bar (the line's 24dp touch strip
             // overlaps the pill's top edge; the 3dp line itself stays clear of it).
-            insetShortsOverlay((ViewGroup) v, bars.top, bars.bottom, mShortsNav, Math.max(0, navSpace - dp(8)), docked);
+            insetShortsOverlay(v.findViewById(R.id.mobile_shorts_chrome), bars.top, bars.bottom, mShortsNav, Math.max(0, navSpace - dp(8)), docked);
             // MEETUBE(shorts): the gradient blur runs from over the short's foot down behind the bar
             // to the screen's edge, the short's colours bleeding on under it (no black block there).
             View foot = v.findViewById(R.id.mobile_shorts_foot_blur);

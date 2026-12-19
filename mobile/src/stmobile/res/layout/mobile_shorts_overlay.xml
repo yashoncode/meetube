@@ -34,6 +34,14 @@
         android:layout_height="match_parent"
         android:importantForAccessibility="no" />
 
+    <!-- MEETUBE(issue #173): all but the peek, so hiding the buttons (setClean) leaves the next
+         short's picture to swipe in; it was black then. -->
+    <FrameLayout
+        android:id="@+id/mobile_shorts_chrome"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false">
+
     <!-- MEETUBE(shorts): the status bar's strip, plain black as YouTube's, in OG Mode only
          (insetShortsOverlay grows it by the bar); elsewhere the ambient glow shows there. -->
     <View
@@ -391,5 +399,7 @@
             app:paddingBottomSystemWindowInsets="false" />
 
     </com.newtube.mobile.ui.common.GlassView>
+
+    </FrameLayout>
 
 </FrameLayout>
