@@ -6,9 +6,13 @@ import android.os.Looper;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.OptIn;
 import androidx.media3.common.C;
 import androidx.media3.common.audio.AudioProcessor;
 import androidx.media3.common.audio.BaseAudioProcessor;
+import androidx.media3.common.util.UnstableApi;
+import androidx.media3.exoplayer.audio.AudioSink;
+import androidx.media3.exoplayer.audio.ForwardingAudioSink;
 
 import java.nio.ByteBuffer;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -109,6 +113,46 @@ public final class MeeTuneKaraoke {
         return processorWithEngineFactory(KaraokeEngine::new);
     }
 
+    /**
+     * The player's sink, telling {@code karaoke} where in the song the first buffer after each flush
+     * starts, so a seek back plays what was separated before instead of separating it again.
+     */
+    @OptIn(markerClass = UnstableApi.class)
+    public static AudioSink withSongPosition(AudioProcessor karaoke, AudioSink sink) {
+        Processor processor = (Processor) karaoke;
+        return new ForwardingAudioSink(sink) {
+            private long mOffsetUs;
+            private boolean mNewBuffer = true;
+
+            @Override
+            public void setOutputStreamOffsetUs(long outputStreamOffsetUs) {
+                mOffsetUs = outputStreamOffsetUs;
+                super.setOutputStreamOffsetUs(outputStreamOffsetUs);
+            }
+
+            @Override
+            public boolean handleBuffer(ByteBuffer buffer, long presentationTimeUs, int encodedAccessUnitCount)
+                    throws InitializationException, WriteException {
+                // Each buffer is offered until taken; the sink flushes its processors only before a new one.
+                if (mNewBuffer) processor.mBufferStartUs = presentationTimeUs - mOffsetUs;
+                mNewBuffer = super.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount);
+                return mNewBuffer;
+            }
+
+            @Override
+            public void flush() {
+                mNewBuffer = true;
+                super.flush();
+            }
+
+            @Override
+            public void reset() {
+                mNewBuffer = true;
+                super.reset();
+            }
+        };
+    }
+
     interface EngineFactory {
         KaraokeEngine create(KaraokeModel model, int rate, int leadFrames, Consumer<Throwable> onError);
     }
@@ -128,14 +172,25 @@ public final class MeeTuneKaraoke {
         private boolean mSeparating;
         private boolean mPreparing;
         private int mEnableGeneration;
+        // The song's separated instrumental, kept across seeks and engines. Frames are song frames.
+        private final KaraokeEngine.Cache mCache = new KaraokeEngine.Cache();
+        /** Song time of the newest buffer the sink took, from {@link #withSongPosition}. */
+        volatile long mBufferStartUs = C.TIME_UNSET;
+        /** Song frame of the next input frame, or -1 until the first buffer after a flush says. */
+        private long mNextFrame = -1;
+        private int mCacheRate;
+        private LoadedModel mCacheModel;
 
         Processor(EngineFactory engineFactory) {
             mEngineFactory = engineFactory;
         }
 
+        private long mPrepareStartNs;
+
         private void setPreparing(boolean preparing) {
             if (mPreparing == preparing) return;
             mPreparing = preparing;
+            if (preparing) mPrepareStartNs = System.nanoTime();
             synchronized (MeeTuneKaraoke.class) {
                 boolean wasPreparing = isPreparing();
                 sPreparingProcessors += preparing ? 1 : -1;
@@ -148,6 +203,10 @@ public final class MeeTuneKaraoke {
             if (format.channelCount != 2
                     || (format.encoding != C.ENCODING_PCM_16BIT && format.encoding != C.ENCODING_PCM_FLOAT)) {
                 return AudioFormat.NOT_SET;
+            }
+            if (format.sampleRate != mCacheRate) {
+                mCache.clear();
+                mCacheRate = format.sampleRate;
             }
             return format;
         }
@@ -173,6 +232,10 @@ public final class MeeTuneKaraoke {
                     ? mEngineModel : null;
             LoadedModel next = bind(this, reusable);
             if (next == null) return false;
+            if (next != mCacheModel) { // another model's instrumental never plays as this one's
+                mCache.clear();
+                mCacheModel = next;
+            }
             if (next == reusable) {
                 if (flush) mEngine.reset();
                 else mEngine.restartAtReadPosition();
@@ -188,8 +251,10 @@ public final class MeeTuneKaraoke {
                 if (mEngine != null) {
                     // A quick off/on can leave original PCM at the read cursor. Only a flush discards it.
                     if (!flush) mEngine.moveUnreadInputTo(replacement);
+                    else if (mNextFrame >= 0) replacement.startAt(mNextFrame, mCache);
                     stopWorker();
                 }
+                if (mEngine == null && mNextFrame >= 0) replacement.startAt(mNextFrame, mCache);
                 mEngine = replacement;
                 mEngineModel = next;
             }
@@ -208,6 +273,12 @@ public final class MeeTuneKaraoke {
             if (frames == 0) {
                 return;
             }
+            if (mNextFrame < 0 && mBufferStartUs != C.TIME_UNSET && mBufferStartUs >= 0) {
+                // The first input since the flush: the buffer the sink just took starts here in the song.
+                mNextFrame = (mBufferStartUs * inputAudioFormat.sampleRate + 500_000) / 1_000_000;
+                if (mEngine != null) mEngine.startAt(mNextFrame, mCache);
+                Log.d("MeeTuneKaraoke", "input at song frame " + mNextFrame + (mEngine != null ? ", separating" : ""));
+            }
             updateMode(true);
             if (!mSeparating && mEngine != null) return; // Drain accepted frames before passthrough.
             if (mEngine == null) {
@@ -216,6 +287,7 @@ public final class MeeTuneKaraoke {
                 ByteBuffer output = replaceOutputBuffer(input.remaining());
                 output.put(input).flip();
                 input.limit(limit);
+                if (mNextFrame >= 0) mNextFrame += frames;
                 return;
             }
 
@@ -235,6 +307,7 @@ public final class MeeTuneKaraoke {
                 }
             }
             mEngine.write(mSamples, frames);
+            if (mNextFrame >= 0) mNextFrame += frames;
             if (!mPreparing) {
                 // The sink exhausts pending output before offering more input. Returning one
                 // frame per new frame keeps the worker's head start until the stream ends.
@@ -255,11 +328,14 @@ public final class MeeTuneKaraoke {
             if (mPreparing) {
                 int buffered = mEngine.bufferedInputFrames();
                 int rate = inputAudioFormat.sampleRate;
-                boolean inputReady = ended || buffered >= mEngine.prepareInputFrames();
                 long target = PREPARE_READY_SECONDS * rate;
+                // Cached frames need no head start of input for the model.
+                boolean inputReady = ended || buffered >= mEngine.prepareInputFrames() || mEngine.playsFromCache();
                 if ((!inputReady || mEngine.readyFrames() < Math.min(target, buffered)) && !mEngine.hasFailed()) {
                     return EMPTY_BUFFER;
                 }
+                System.out.println("MeeTuneKaraoke ready in " + (System.nanoTime() - mPrepareStartNs) / 1_000_000 + " ms"
+                        + (mEngine.playsFromCache() ? " from the cache" : ""));
                 setPreparing(false);
                 produceOutput(BLOCK);
             } else if (ended || !mSeparating) {
@@ -303,6 +379,7 @@ public final class MeeTuneKaraoke {
 
         @Override
         protected void onFlush() {
+            mNextFrame = -1;
             if (mEngine != null && (!isActive() || !startEngine(true))) {
                 releaseEngine();
             }
@@ -310,6 +387,8 @@ public final class MeeTuneKaraoke {
 
         @Override
         protected void onReset() {
+            mCache.clear();
+            mBufferStartUs = C.TIME_UNSET;
             releaseEngine();
         }
 

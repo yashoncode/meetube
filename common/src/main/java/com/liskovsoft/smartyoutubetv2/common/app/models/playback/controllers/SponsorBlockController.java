@@ -41,6 +41,10 @@ public class SponsorBlockController extends BasePlayerController {
     private Disposable mSegmentsAction;
     private Observable<List<SponsorSegment>> mCachedSegmentsAction;
     private String mVideoId;
+    // MEETUNE(sponsorblock): the segments as they arrive, for startAfterSkip.
+    private String mKnownId;
+    private List<SponsorSegment> mKnown;
+    private Disposable mPrefetch;
 
     public static class SegmentAction {
         public String segmentCategory;
@@ -90,6 +94,39 @@ public class SponsorBlockController extends BasePlayerController {
         if (getPlayer() != null) {
             getPlayer().setSeekBarSegments(null); // reset colors
         }
+        // MEETUBE(sponsorblock): asked for now, beside /player, not once the stream has loaded: a song
+        // then knows in time to open past its skipped intro (startAfterSkip). The same cached request.
+        if (getSponsorBlockData().isSponsorBlockEnabled()) {
+            segmentsFor(item);
+        }
+    }
+
+    /**
+     * MEETUNE(sponsorblock): where a song opening at {@code positionMs} starts instead: past the
+     * segments that would be skipped there (or within the watcher's first 2 s), when they are known
+     * before its stream opens. Playing the intro's first second and then jumping was a glitch at a
+     * song's start, and its snackbar held the main thread ~300 ms.
+     */
+    public long startAfterSkip(Video item, long positionMs) {
+        SponsorBlockData data = getSponsorBlockData();
+        if (item == null || mKnown == null || !Helpers.equals(mKnownId, item.videoId) || !data.isSponsorBlockEnabled()
+                || !data.isActionsEnabled() || isChannelExcluded(item.channelId)) {
+            return positionMs;
+        }
+        boolean moved = true;
+        while (moved) { // segments back to back: past them all
+            moved = false;
+            for (SponsorSegment segment : mKnown) {
+                int action = data.getAction(segment.getCategory());
+                if ((action == SponsorBlockData.ACTION_SKIP_ONLY || action == SponsorBlockData.ACTION_SKIP_WITH_TOAST)
+                        && positionMs >= segment.getStartMs() - 2_000 && positionMs < segment.getEndMs()
+                        && segment.getEndMs() - positionMs >= data.getIgnoredDurationMs()) {
+                    positionMs = segment.getEndMs();
+                    moved = true;
+                }
+            }
+        }
+        return positionMs;
     }
 
     @Override
@@ -174,7 +211,23 @@ public class SponsorBlockController extends BasePlayerController {
             return;
         }
 
+        mSegmentsAction = segmentsFor(item)
+                .flatMap(this::startSponsorWatcher)
+                .subscribe(
+                        this::skipSegment,
+                        error -> Log.d(TAG, "It's ok. Nothing to block in this video. Error msg: %s", error.getMessage())
+                );
+    }
+
+    @androidx.annotation.Nullable
+    private Observable<List<SponsorSegment>> segmentsFor(Video item) {
+        if (item == null || item.videoId == null || item.isLive || getSponsorBlockData().getEnabledCategories().isEmpty()) {
+            return null;
+        }
         if (!Helpers.equals(mVideoId, item.videoId) || mCachedSegmentsAction == null) {
+            if (mMediaItemService == null) { // asked from onNewVideo: the first video comes before onInit
+                onInit();
+            }
             // NOTE: SponsorBlock (when happened java.net.SocketTimeoutException) could block whole application with Schedulers.io()
             // Because Schedulers.io() reuses blocked threads in RxJava 2: https://github.com/ReactiveX/RxJava/issues/6542
             // MEETUBE(issue #366): a downloaded video uses the segments saved with it, no request.
@@ -183,14 +236,15 @@ public class SponsorBlockController extends BasePlayerController {
                     : mMediaItemService.getSponsorSegmentsObserve(item.videoId, getSponsorBlockData().getEnabledCategories())
                     .cache();
             mVideoId = item.videoId;
+            String id = item.videoId;
+            mKnown = null;
+            RxHelper.disposeActions(mPrefetch);
+            mPrefetch = mCachedSegmentsAction.subscribe(segments -> {
+                mKnownId = id;
+                mKnown = segments;
+            }, error -> {});
         }
-
-        mSegmentsAction = mCachedSegmentsAction
-                .flatMap(this::startSponsorWatcher)
-                .subscribe(
-                        this::skipSegment,
-                        error -> Log.d(TAG, "It's ok. Nothing to block in this video. Error msg: %s", error.getMessage())
-                );
+        return mCachedSegmentsAction;
     }
 
     private Observable<Long> startSponsorWatcher(List<SponsorSegment> segments) {

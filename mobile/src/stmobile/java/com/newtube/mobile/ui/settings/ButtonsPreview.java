@@ -492,21 +492,31 @@ final class ButtonsPreview extends View {
                 h - 28, true, 0xFFFFFFFF);
     }
 
+    /** The speed button draws in the spot it took (Speed button setting). */
+    private int speedIcon(int icon, String key) {
+        return key.equals(WatchLook.speedReplaces(getContext())) ? R.drawable.ic_player_speed : icon;
+    }
+
+    private int speedLabel(int label, String key) {
+        return key.equals(WatchLook.speedReplaces(getContext())) ? R.string.mobile_player_speed : label;
+    }
+
     /** Minimize and audio on the left (with the title in full screen), cast, captions and settings on the right. */
     private void topBar(Canvas canvas, float w, float y, boolean full) {
         fixed(canvas, R.drawable.ic_player_minimize, full ? 68 : 24, y, 24, 20, "mobile_player_back");
-        button(canvas, R.drawable.ic_player_headphones, full ? 118 : 68, y, 24, 20, "mobile_player_audio",
-                R.string.mobile_player_audio_only, "mobile_player_audio");
+        button(canvas, speedIcon(R.drawable.ic_player_headphones, "mobile_player_audio"), full ? 118 : 68, y, 24, 20,
+                "mobile_player_audio", speedLabel(R.string.mobile_player_audio_only, "mobile_player_audio"), "mobile_player_audio");
         if (full) {
             bar(canvas, 149, y - 4, 120, 9, 0xE6FFFFFF);
         }
         float right = full ? w - 64 : w - 21;
         float step = full ? 51 : 42;
         fixed(canvas, R.drawable.ic_mobile_settings, right, y, 24, 20, "mobile_player_more");
-        button(canvas, R.drawable.ic_player_cc_off, right - step, y, 24, 20, "mobile_player_subtitles",
-                R.string.mobile_player_subtitles, "mobile_player_subtitles");
-        button(canvas, R.drawable.ic_mobile_cast, right - 2 * step, y, 24, 20, "mobile_player_cast",
-                R.string.mobile_cast_button, "mobile_player_cast");
+        button(canvas, speedIcon(R.drawable.ic_player_cc_off, "mobile_player_subtitles"), right - step, y, 24, 20,
+                "mobile_player_subtitles", speedLabel(R.string.mobile_player_subtitles, "mobile_player_subtitles"),
+                "mobile_player_subtitles");
+        button(canvas, speedIcon(R.drawable.ic_mobile_cast, "mobile_player_cast"), right - 2 * step, y, 24, 20,
+                "mobile_player_cast", speedLabel(R.string.mobile_cast_button, "mobile_player_cast"), "mobile_player_cast");
         if (!com.newtube.mobile.ui.meetune.MeeTune.off(getContext())) { // MeeTune off: no button to set
             button(canvas, R.drawable.ic_meetune_mark, right - 3 * step, y, 24, 20, "mobile_player_meetune",
                     R.string.mobile_player_open_meetune, "mobile_player_meetune"); // songs only (#417)

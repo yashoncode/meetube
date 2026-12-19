@@ -320,6 +320,7 @@ public class MobilePlaybackActivity extends MobileActivity
     // Casting (Route B scaffolding): cast button + the "Playing on TV" remote panel. The panel is
     // self-contained (own seek bar driven by CastEvents) so the local transport stays untouched.
     private ImageButton mCastButton;
+    private View mSpeedButton;
     private View mCastOverlay;
     private TextView mCastOverlayTitle;
     private ImageButton mCastPlayPause;
@@ -551,6 +552,8 @@ public class MobilePlaybackActivity extends MobileActivity
     private String mDescriptionDate;
     /** MEETUBE(exact counts): the likes as a whole number, -1 when YouTube sent only "144K". */
     private long mLikeCountExact = -1;
+    /** The same for the views; a TV client's /player reply has none, so this is /next's. */
+    private long mViewCountExact = -1;
 
     /**
      * Keep the portrait video box tied to the width the watch page actually receives. Display
@@ -1247,6 +1250,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mCastSeekBar = findViewById(R.id.mobile_cast_seekbar);
         mSubtitlesButton = findViewById(R.id.mobile_player_subtitles);
         mMoreButton = findViewById(R.id.mobile_player_more);
+        mSpeedButton = placeSpeedButton();
         mPrevButton = findViewById(R.id.mobile_player_previous);
         mNextButton = findViewById(R.id.mobile_player_next);
         // MEETUBE(glass): every control over the video sits on a see-through tinted disc (time: a
@@ -1256,9 +1260,11 @@ public class MobilePlaybackActivity extends MobileActivity
         com.newtube.mobile.ui.common.GlassSource videoGlass =
                 com.newtube.mobile.ui.common.Glass.isPlayerFrost(this) ? findViewById(R.id.mobile_player_glass) : null;
         for (View control : new View[] {mBackButton, mAudioButton, mMeeTuneButton, mCastButton, mSubtitlesButton, mMoreButton,
-                mPrevButton, mNextButton, mFullscreenButton, mActionsToggle}) {
+                mPrevButton, mNextButton, mFullscreenButton, mActionsToggle, mSpeedButton}) {
+            String key = control == mSpeedButton ? WatchLook.speedReplaces(this) // the glass of the spot it took
+                    : getResources().getResourceEntryName(control.getId());
             com.newtube.mobile.ui.common.GlassDrawable.applyButton(control, videoGlass, dp(4), true,
-                    !com.newtube.mobile.ui.common.Glass.buttonBubble(this, getResources().getResourceEntryName(control.getId())));
+                    !com.newtube.mobile.ui.common.Glass.buttonBubble(this, key));
         }
         // MEETUBE(toasts): the player's own message pills (zoom, 2x, brightness/volume, chapter,
         // notices, skip) frosted like the app's message pill: the video under them, blurred, always -
@@ -1287,7 +1293,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         if (videoGlass != null) {
             mGlassControls = new View[] {mBackButton, mAudioButton, mMeeTuneButton, mCastButton, mSubtitlesButton, mMoreButton,
-                    mPrevButton, mNextButton, mFullscreenButton, mActionsToggle, mPlayPauseButton, time, mActionsRow,
+                    mSpeedButton, mPrevButton, mNextButton, mFullscreenButton, mActionsToggle, mPlayPauseButton, time, mActionsRow,
                     mPlayerLock, mPlayerUnlock, mSpeedPill, mQualityPill, mAudioTrackPill, mVoicePill};
         }
         mDebugViewGroup = findViewById(R.id.mobile_player_debug);
@@ -1998,6 +2004,9 @@ public class MobilePlaybackActivity extends MobileActivity
                 touchPrefetchMs > 0 ? this::onRelatedPressed : null, touchPrefetchMs);
         mWatchRelated.setNestedScrollingEnabled(false);
         mWatchRelated.setHasFixedSize(false);
+        // MEETUBE: Android 8.1 and older give the first list that takes touch focus the focus when the
+        // page comes back (mini player, full screen), and the page then scrolled down to Up next.
+        mWatchRelated.setFocusableInTouchMode(false);
         // NEWTUBE(watch-jump): no add/remove fade. The rows' first frame was an alpha-0 fade-in
         // start drawn in the same pass that hid the skeleton, and on a busy main thread (binding a
         // dozen rows while the video starts) that empty frame stayed up ~1 s.
@@ -2013,6 +2022,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mQueueAdapter = new RelatedVideoAdapter(this::onRelatedClicked);
         mQueueList.setLayoutManager(new LinearLayoutManager(this));
         mQueueList.setHasFixedSize(false);
+        mQueueList.setFocusableInTouchMode(false); // as mWatchRelated above
         mQueueList.setAdapter(mQueueAdapter);
         mQueueList.setMaxHeight(Math.round(getResources().getDisplayMetrics().heightPixels * 0.5f));
         // MEETUBE(issue #338): the playlist arrives a page at a time; near its last row ask for the next
@@ -2168,12 +2178,13 @@ public class MobilePlaybackActivity extends MobileActivity
         int pad = compact ? dp(10) : dp(12);
         // Fullscreen keeps the size of the chevron beside it (issue #598): 40 dp everywhere, as in the layout.
         for (View button : new View[] {mBackButton, mAudioButton, mMeeTuneButton, mCastButton, mSubtitlesButton, mMoreButton,
-                mPrevButton, mNextButton}) {
+                mPrevButton, mNextButton, mSpeedButton}) {
             if (button != null) {
                 ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) button.getLayoutParams();
                 lp.width = icon;
                 lp.height = icon;
-                if (button == mAudioButton) {
+                if (button == mAudioButton
+                        || (button == mSpeedButton && "mobile_player_audio".equals(WatchLook.speedReplaces(this)))) {
                     lp.setMarginStart(dp(4) + icon); // beside the back button
                 }
                 button.setLayoutParams(lp);
@@ -4753,6 +4764,9 @@ public class MobilePlaybackActivity extends MobileActivity
                 mMeeTune.hide();
                 ViewCompat.requestApplyInsets(findViewById(android.R.id.content));
             }
+            if (mRelatedStale && item != null) {
+                renderRelatedList(); // MEETUBE: held while the song played
+            }
             if (item != null && mMeeTuneAudioOnly && mAudioOnly) {
                 setAudioOnly(false, false); // MeeTune turned it on; the video gets its picture back
             }
@@ -4895,6 +4909,10 @@ public class MobilePlaybackActivity extends MobileActivity
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_meetune_video, R.string.meetune_canvas,
                         () -> com.newtube.mobile.ui.meetune.MeeTuneSongMenu.canvas(this, video, mMeeTune.canvasIsLoop(),
                                 () -> mMeeTune.reloadCanvas(video))),
+                new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_meetune_appearance, R.string.meetune_player_appearance,
+                        () -> getString(R.string.meetune_player_appearance_summary),
+                        () -> com.newtube.mobile.ui.meetune.MeeTuneSongMenu.appearance(this,
+                                () -> updateMeeTune(getVideo()), this::showMeeTuneMenu)),
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_meetune_ambient, R.string.meetune_ambient,
                         () -> getString(com.newtube.mobile.ui.meetune.MeeTune.ambient(this) ? R.string.mobile_menu_on : R.string.mobile_menu_off),
                         () -> {
@@ -5946,7 +5964,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // MEETUBE(shorts): a short above its comments keeps only play / pause, the time and the bar;
         // minimize, audio, cast, captions, settings, previous / next and fullscreen are a video's.
         int videoOnly = mShorts != null && mShorts.isCommentsOpen() ? View.INVISIBLE : View.VISIBLE;
-        for (View control : new View[] {mBackButton, mAudioButton, mOptionsRow, mPrevButton, mNextButton, mFullscreenButton}) {
+        for (View control : new View[] {mBackButton, mAudioButton, mSpeedButton, mOptionsRow, mPrevButton, mNextButton, mFullscreenButton}) {
             if (control != null) {
                 control.setVisibility(videoOnly);
             }
@@ -12117,7 +12135,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mScrubChromeHidden = scrubbing;
         float alpha = scrubbing ? 0f : 1f;
         long duration = scrubbing ? Motion.FADE_OUT_MS : Motion.FADE_IN_MS;
-        for (View view : new View[] {mBackButton, mAudioButton, mTitleView, mPlayerAuthor, mOptionsRow, mTransport,
+        for (View view : new View[] {mBackButton, mAudioButton, mSpeedButton, mTitleView, mPlayerAuthor, mOptionsRow, mTransport,
                 mBottomRow, mActionsRow, mTopScrim}) {
             if (view != null) {
                 view.animate().cancel();
@@ -13103,6 +13121,28 @@ public class MobilePlaybackActivity extends MobileActivity
         showPlayerSheet(dialog);
     }
 
+    /** Settings > Player buttons > Speed button: the speed button moves into the spot of the button it
+     *  replaces (that one stays gone, PlayerButton), with its layout, so the bar reads the same. */
+    private View placeSpeedButton() {
+        View speed = findViewById(R.id.mobile_player_speed);
+        speed.setOnClickListener(v -> showSpeedSheet());
+        String speedFor = WatchLook.speedReplaces(this);
+        View replaced = speedFor.isEmpty() ? null
+                : findViewById(getResources().getIdentifier(speedFor, "id", getPackageName()));
+        if (replaced != null && replaced.getParent() instanceof ViewGroup && speed.getParent() instanceof ViewGroup) {
+            ViewGroup.LayoutParams lp = replaced.getLayoutParams();
+            ViewGroup.LayoutParams copy = lp instanceof android.widget.FrameLayout.LayoutParams
+                    ? new android.widget.FrameLayout.LayoutParams((android.widget.FrameLayout.LayoutParams) lp)
+                    : lp instanceof android.widget.LinearLayout.LayoutParams
+                    ? new android.widget.LinearLayout.LayoutParams((android.widget.LinearLayout.LayoutParams) lp)
+                    : new ViewGroup.MarginLayoutParams(lp);
+            ViewGroup parent = (ViewGroup) replaced.getParent();
+            ((ViewGroup) speed.getParent()).removeView(speed);
+            parent.addView(speed, parent.indexOfChild(replaced), copy);
+        }
+        return speed;
+    }
+
     private void showSpeedSheet() {
         cancelAutoHide();
 
@@ -13811,6 +13851,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mDescriptionViews = null;
         mDescriptionDate = null;
         mLikeCountExact = -1;
+        mViewCountExact = -1;
         mWatchMeta.setText(null);
         mWatchLikeCount.setText(R.string.mobile_watch_count_placeholder);
         mLikeCountRaw = null;
@@ -13977,6 +14018,7 @@ public class MobilePlaybackActivity extends MobileActivity
             if (isCountUnset(mWatchLikeCount) && !TextUtils.isEmpty(metadata.getLikeCount())) {
                 mLikeCountRaw = metadata.getLikeCount();
             }
+            mViewCountExact = metadata.getViewCountNumber();
             mLikeCountExact = metadata.getLikeCountNumber(); // counted with mLikedInRaw's like, as below
             // NEWTUBE(ryd-opt-in): metadata's dislike count is only an estimate from the likes.
             if (showsDislikeCount() && isCountUnset(mWatchDislikeCount)
@@ -14105,7 +14147,8 @@ public class MobilePlaybackActivity extends MobileActivity
             extras.durationMs = getDurationMs();
         }
         // MEETUBE(exact counts): Video details in whole numbers - the likes moved by the person's
-        // own tap like the short count (showLikeCount), the views from this video's /player reply.
+        // own tap like the short count (showLikeCount), the views from this video's /player reply,
+        // or from /next when that has none.
         if (mLikeCountExact > 0 && mLikedInRaw != -1) {
             int likedNow = getButtonState(R.id.action_thumbs_up) == BUTTON_ON ? 1 : 0;
             extras.likes = mLikeCountExact + likedNow - mLikedInRaw;
@@ -14114,6 +14157,7 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mCaptionInfo != null && video != null && Helpers.equals(video.videoId, mCaptionInfo.getVideoId())) {
             extras.views = Helpers.parseLong(mCaptionInfo.getViewCount());
         }
+        if (extras.views <= 0) extras.views = mViewCountExact;
         // MEETUBE(description-panel): portrait lives under the video, so its seek dot draws over the edge.
         if (canShowSidePanel()) {
             if (!prepareSidePanel(descriptionPanel())) {
@@ -15080,6 +15124,13 @@ public class MobilePlaybackActivity extends MobileActivity
             mRelatedStale = true;
             return;
         }
+        Video song = getVideo();
+        if (song != null && com.newtube.mobile.ui.meetune.MeeTune.isMusic(song)
+                && com.newtube.mobile.ui.meetune.MeeTune.musicPlayer(this)) {
+            // MEETUNE: nor under the music player; its cards measured ~800 ms (debug) as a song began.
+            mRelatedStale = true;
+            return;
+        }
         mRelatedStale = false;
         Video current = getVideo();
         String currentId = current != null ? current.videoId : null;
@@ -15796,7 +15847,12 @@ public class MobilePlaybackActivity extends MobileActivity
 
     @Override
     public void setPitch(float pitch) {
-        if (meeTuneSong()) pitch = com.newtube.mobile.ui.meetune.MeeTuneSlowed.pitch(this, pitch); // MEETUNE: Slowed + reverb, songs only
+        if (meeTuneSong()) {
+            // MEETUNE: with Natural voice off the pitch is the speed (withSpeed). The saved pitch used to play
+            // over a song's first half second, until the next setSpeed dropped it
+            if (!PlayerTweaksData.instance(this).isAudioTimeStretchingEnabled()) pitch = com.newtube.mobile.ui.meetune.MeeTune.speed(this);
+            pitch = com.newtube.mobile.ui.meetune.MeeTuneSlowed.pitch(this, pitch); // Slowed + reverb, songs only
+        }
         mExoPlayerController.setPitch(pitch);
     }
 

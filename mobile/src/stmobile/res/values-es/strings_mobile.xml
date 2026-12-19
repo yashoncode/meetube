@@ -289,6 +289,17 @@
     <!-- Search -->
     <string name="mobile_search_button">Buscar</string>
     <string name="mobile_search_voice">Búsqueda por voz</string>
+    <string name="mobile_search_hum">Tararea para buscar una canción</string>
+    <string name="mobile_search_hum_listening">Escuchando… tararea, silba o canta la melodía</string>
+    <string name="mobile_search_hum_searching">Buscando la canción…</string>
+    <string name="mobile_search_hum_none">Ninguna canción coincide. Prueba a tararear un poco más.</string>
+    <string name="mobile_search_hum_error">No se pudo conectar con la búsqueda de canciones. Revisa tu conexión.</string>
+    <string name="mobile_search_hum_mic">La búsqueda por tarareo necesita el micrófono</string>
+    <string name="mobile_settings_hum_search">Tararear para buscar</string>
+    <string name="mobile_settings_hum_search_summary">Una nota musical en Buscar encuentra la canción que tarareas, silbas o cantas. El micrófono solo se usa mientras escucha.</string>
+    <string name="mobile_settings_speed_button">Botón de velocidad</string>
+    <string name="mobile_settings_speed_button_off">Desactivado</string>
+    <string name="mobile_settings_speed_button_instead">En lugar de %1$s</string>
     <string name="mobile_search_insert">Afinar esta búsqueda</string>
     <string name="mobile_search_clear">Borrar la búsqueda</string>
     <string name="mobile_search_filters">Filtros de búsqueda</string>

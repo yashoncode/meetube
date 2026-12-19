@@ -137,7 +137,15 @@ public final class StreamFetcher {
                     throw new UrlRefusedException(code);
                 }
                 if (code == 416) {
-                    // Past the end: the file already holds everything (length was unknown).
+                    // Past the end only means complete when the file really holds the whole
+                    // stream; short of a known total it is an error, not a finished download.
+                    long knownTotal = total;
+                    if (knownTotal <= 0 && shift == 0) {
+                        knownTotal = totalFromContentRange(response.header("Content-Range"));
+                    }
+                    if (knownTotal > 0 && position < knownTotal) {
+                        throw new IOException("range not satisfiable at " + position + "/" + knownTotal);
+                    }
                     return position;
                 }
                 if (code != 206 && code != 200) {
@@ -153,6 +161,14 @@ public final class StreamFetcher {
                         throw new IOException("cannot reset part file");
                     }
                     position = 0;
+                }
+
+                if (code == 206) {
+                    long rangeStart = startFromContentRange(response.header("Content-Range"));
+                    if (rangeStart >= 0 && rangeStart != position + shift) {
+                        // Appending bytes from another offset would splice the file corrupt.
+                        throw new IOException("range start " + rangeStart + " != " + (position + shift));
+                    }
                 }
 
                 long announcedTotal = shift != 0 ? -1 : totalFromContentRange(response.header("Content-Range"));
@@ -185,6 +201,12 @@ public final class StreamFetcher {
                             }
                         }
                     }
+                }
+
+                if (code == 206 && chunkBytes == 0 && total > 0 && position < total) {
+                    // An empty chunk short of a known total made no progress: it must spend the
+                    // failure budget, or a server answering empty 206s loops here forever.
+                    throw new IOException("empty chunk at " + position + "/" + total);
                 }
 
                 attempt = 0; // a chunk landed: the link is alive, reset the failure budget
@@ -265,6 +287,23 @@ public final class StreamFetcher {
             //noinspection ResultOfMethodCallIgnored
             target.delete();
             return null;
+        }
+    }
+
+    /** "bytes 1000-1999/12345" -> 1000; -1 when absent or unparseable (e.g. a 416's "bytes *&#47;12345"). */
+    static long startFromContentRange(@Nullable String header) {
+        if (header == null) {
+            return -1;
+        }
+        int space = header.indexOf(' ');
+        int dash = space < 0 ? -1 : header.indexOf('-', space + 1);
+        if (dash < 0) {
+            return -1;
+        }
+        try {
+            return Long.parseLong(header.substring(space + 1, dash).trim());
+        } catch (NumberFormatException e) {
+            return -1;
         }
     }
 

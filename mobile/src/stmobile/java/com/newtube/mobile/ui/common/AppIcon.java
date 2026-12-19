@@ -184,6 +184,7 @@ public final class AppIcon {
             return;
         }
         prefs(context).edit().remove(KEY_PENDING).apply();
+        sEnabled = icon;
         PackageManager pm = context.getPackageManager();
         pm.setComponentEnabledSetting(component(context, icon),
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
@@ -203,6 +204,7 @@ public final class AppIcon {
             return;
         }
         prefs(context).edit().remove(KEY_PENDING).apply();
+        sEnabled = icon;
         context.getPackageManager().setComponentEnabledSetting(component(context, icon),
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
         disableOthers(context, icon);
@@ -261,16 +263,25 @@ public final class AppIcon {
         return alias;
     }
 
+    /**
+     * MEETUBE: the enabled alias, asked once per process. Each ask was a binder call per alias, ~200 ms
+     * of the main thread in every activity's onCreate (the player's too, as a song opened).
+     */
+    private static volatile String sEnabled;
+
     private static String enabled(Context context) {
+        if (sEnabled != null) {
+            return sEnabled;
+        }
         PackageManager pm = context.getPackageManager();
         for (String icon : ALIASES) {
             int state = pm.getComponentEnabledSetting(component(context, icon));
             if (state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT ? DEFAULT.equals(icon)
                     : state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
-                return icon;
+                return sEnabled = icon;
             }
         }
-        return DEFAULT;
+        return sEnabled = DEFAULT;
     }
 
     private static SharedPreferences prefs(Context context) {

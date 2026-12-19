@@ -206,6 +206,17 @@
     <string name="mobile_search_hint">Pesquisar vídeos</string>
     <string name="mobile_search_button">Pesquisar</string>
     <string name="mobile_search_voice">Pesquisa por voz</string>
+    <string name="mobile_search_hum">Cantarole para pesquisar uma música</string>
+    <string name="mobile_search_hum_listening">Ouvindo… cantarole, assobie ou cante a melodia</string>
+    <string name="mobile_search_hum_searching">Procurando a música…</string>
+    <string name="mobile_search_hum_none">Nenhuma música encontrada. Tente cantarolar um pouco mais.</string>
+    <string name="mobile_search_hum_error">Não foi possível acessar a busca de músicas. Verifique sua conexão.</string>
+    <string name="mobile_search_hum_mic">A busca por cantarolar precisa do microfone</string>
+    <string name="mobile_settings_hum_search">Cantarolar para pesquisar</string>
+    <string name="mobile_settings_hum_search_summary">Uma nota musical na Pesquisa encontra a música que você cantarola, assobia ou canta. O microfone só é usado enquanto ouve.</string>
+    <string name="mobile_settings_speed_button">Botão de velocidade</string>
+    <string name="mobile_settings_speed_button_off">Desativado</string>
+    <string name="mobile_settings_speed_button_instead">No lugar de %1$s</string>
     <string name="mobile_search_insert">Refinar esta pesquisa</string>
     <string name="mobile_search_clear">Limpar pesquisa</string>
     <string name="mobile_search_filters">Filtros de pesquisa</string>

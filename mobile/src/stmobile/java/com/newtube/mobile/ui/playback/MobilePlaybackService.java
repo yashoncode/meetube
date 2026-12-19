@@ -780,6 +780,8 @@ public class MobilePlaybackService extends Service {
                 .asBitmap()
                 .load(url)
                 .override(ART_SIZE_PX, ART_SIZE_PX)
+                // MEETUBE: a hardware bitmap's copy below is a GPU readback, ~250 ms of the main thread.
+                .disallowHardwareConfig()
                 .into(mArtTarget);
 
         return null;

@@ -111,6 +111,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     @Override
     protected void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
+        MeeTuneSongCache.warmUp(this);
         setContentView(R.layout.activity_meetune);
         com.newtube.mobile.ui.common.Motion.frostIn(findViewById(android.R.id.content)); // comes in out of MeeTube's blur
         // The mini card reorders its last host through ViewManager; Back from here is MeeTube.
@@ -226,6 +227,12 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         clear.setOnClickListener(v -> { // clear the query, keep typing, as MeeTube's Search
             mSearchField.setText(null);
             typeSearch();
+        });
+        View hum = findViewById(R.id.meetune_search_hum); // MeeTube's hum to search, and its switch
+        hum.setVisibility(com.newtube.mobile.ui.search.HumSearch.isEnabled(this) ? View.VISIBLE : View.GONE);
+        hum.setOnClickListener(v -> {
+            if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) humSearch();
+            else requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, REQUEST_HUM);
         });
         mSuggestions = findViewById(R.id.meetune_suggestions);
         mTagAdapter = new com.newtube.mobile.ui.search.SearchTagAdapter(tag -> {
@@ -556,12 +563,19 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
 
     // ----------------------------------------------------------------------------- pages
 
+    /** Only Home pulls to refresh. */
+    private void syncPull() {
+        mSwipe.setEnabled(mStack.isEmpty() && mTab == HOME);
+    }
+
+    private final Runnable mSyncPull = this::syncPull;
+
     private void show(Page page, boolean reload) {
         mGeneration++; // a load still out for the page before lands nowhere (Home's rows came in under Settings)
         if (!reload && activeSelection() != null) activeSelection().stop(); // another page: not the picked rows
         if (mPill != null) mPill.unfold(); // a new page: the bar comes back
         boolean pushed = !mStack.isEmpty();
-        mSwipe.setEnabled(!pushed && page.tab == HOME); // only Home pulls to refresh
+        syncPull();
         if (!reload) mSwipe.setRefreshing(false);
         boolean search = !pushed && page.tab == SEARCH;
         mBack.setVisibility(pushed ? View.VISIBLE : View.GONE);
@@ -859,6 +873,16 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         if (id.startsWith("MPSP")) return 3;
         if (id.startsWith("VL") || id.startsWith("PL") || MeeTuneLibrary.isPlaylist(id) || MeeTuneLibrary.NEW.equals(id)) return 0;
         return -1;
+    }
+
+    private static final int REQUEST_HUM = 384;
+
+    private void humSearch() {
+        closeSuggestions(); // the dialog over the page, not half under the keyboard
+        com.newtube.mobile.ui.search.HumSearch.start(this, song -> {
+            mSearchField.setText(song);
+            search(song);
+        });
     }
 
     private void search(String query) {
@@ -1807,6 +1831,11 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == REQUEST_HUM) {
+            if (results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) humSearch();
+            else android.widget.Toast.makeText(this, R.string.mobile_search_hum_mic, android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
         if (requestCode != MeeTuneLocal.REQUEST || mAskedLocal == null) return;
         MusicApi.Item card = mAskedLocal;
         open(card, java.util.Collections.emptyList());
@@ -2123,6 +2152,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         MiniPlayerBridge.registerMiniHost(this);
         if (mOfflineWatch == null) mOfflineWatch = new com.newtube.mobile.ui.common.OfflineWatch(this, this::syncOffline);
         mOfflineWatch.start();
+        mSwipe.postDelayed(mSyncPull, 1000); // off since onPause
         placeMiniCard();
         syncMini();
         mNavBar.syncLabels(); // MeeTube's Settings > Tabs may have changed while away
@@ -2159,6 +2189,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     protected void onPause() {
         if (mMiniPlayer != null) mMiniPlayer.onHostPause();
         if (mOfflineWatch != null) mOfflineWatch.stop();
+        // A second swipe down right after the one that closed the player landed here and reloaded Home.
+        mSwipe.removeCallbacks(mSyncPull);
+        if (!mSwipe.isRefreshing()) mSwipe.setEnabled(false);
         ((com.newtube.mobile.ui.common.HomeEffect) findViewById(R.id.meetune_home_effect)).setPaused(true); // still under the music player
         super.onPause();
     }

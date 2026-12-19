@@ -598,15 +598,25 @@ public final class DownloadJob {
         if (all == null) {
             return null;
         }
-        int w = all.getWidth();
-        int h = w * 3 == all.getHeight() * 4 ? w * 9 / 16 : all.getHeight();
-        if (square) {
-            w = h = Math.min(w, h);
+        try {
+            int w = all.getWidth();
+            int h = w * 3 == all.getHeight() * 4 ? w * 9 / 16 : all.getHeight();
+            if (square) {
+                w = h = Math.min(w, h);
+            }
+            java.io.ByteArrayOutputStream jpeg = new java.io.ByteArrayOutputStream();
+            Bitmap cropped = Bitmap.createBitmap(all, (all.getWidth() - w) / 2, (all.getHeight() - h) / 2, w, h);
+            try {
+                cropped.compress(Bitmap.CompressFormat.JPEG, 90, jpeg);
+            } finally {
+                if (cropped != all) { // a full-size crop may be the source bitmap itself
+                    cropped.recycle();
+                }
+            }
+            return jpeg.toByteArray();
+        } finally {
+            all.recycle();
         }
-        java.io.ByteArrayOutputStream jpeg = new java.io.ByteArrayOutputStream();
-        Bitmap.createBitmap(all, (all.getWidth() - w) / 2, (all.getHeight() - h) / 2, w, h)
-                .compress(Bitmap.CompressFormat.JPEG, 90, jpeg);
-        return jpeg.toByteArray();
     }
 
     /** {@link FastJoin} into the target; -1, with nothing written, when the parts need the muxer. */

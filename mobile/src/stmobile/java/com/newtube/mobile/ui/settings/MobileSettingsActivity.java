@@ -4,10 +4,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.transition.Transition;
 
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.newtube.mobile.ui.browse.AccountsSheet;
@@ -58,6 +60,7 @@ public class MobileSettingsActivity extends MobileActivity {
         registerBackHandler(this::finish, () -> true);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_mobile_settings);
+        getOnBackPressedDispatcher().addCallback(this, mWaitForPage); // after the fragments' own: goes first
 
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
@@ -105,6 +108,71 @@ public class MobileSettingsActivity extends MobileActivity {
      * replaced it, or while that page frosts in over it, finds {@code from} no longer on top and is
      * dropped: a double tap opens one page, not two.
      */
+    /**
+     * Pages still sliding. A second Back while one slides (two quick swipes, or a phone that sends
+     * them close together) popped the page behind too, and the first page stayed on screen as a
+     * frozen picture over the real one, taking no taps. So a Back then waits for the slide to end.
+     */
+    private final java.util.Set<Transition> mMoving = new java.util.HashSet<>();
+    private boolean mBackWaiting;
+    private final OnBackPressedCallback mWaitForPage = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            if (!mBackWaiting) {
+                mBackWaiting = true;
+                // ponytail: a slide that never reports its end must not hold Back forever
+                getWindow().getDecorView().postDelayed(() -> {
+                    if (mBackWaiting) {
+                        moved(null);
+                    }
+                }, 1000);
+            }
+        }
+    };
+    private final Transition.TransitionListener mMotion = new androidx.transition.TransitionListenerAdapter() {
+        @Override
+        public void onTransitionStart(@NonNull Transition transition) {
+            mMoving.add(transition);
+            mWaitForPage.setEnabled(true);
+        }
+
+        @Override
+        public void onTransitionEnd(@NonNull Transition transition) {
+            moved(transition);
+        }
+
+        @Override
+        public void onTransitionCancel(@NonNull Transition transition) {
+            moved(transition);
+        }
+    };
+
+    /** {@code transition} stopped, or null: stop waiting for any. */
+    private void moved(@Nullable Transition transition) {
+        if (transition == null) {
+            mMoving.clear();
+        } else {
+            mMoving.remove(transition);
+        }
+        if (!mMoving.isEmpty() || !mWaitForPage.isEnabled()) {
+            return;
+        }
+        mWaitForPage.setEnabled(false);
+        if (mBackWaiting) {
+            mBackWaiting = false;
+            // next frame: a Back sent from inside a Back's handling is dropped by the dispatcher
+            getWindow().getDecorView().post(() -> {
+                if (!isFinishing()) {
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            });
+        }
+    }
+
+    private Transition frost(boolean back) {
+        return new FrostTransition(back).addListener(mMotion);
+    }
+
     private void push(@Nullable Fragment from, @NonNull Fragment next, @NonNull String name, boolean animate) {
         FragmentManager fragments = getSupportFragmentManager();
         if (fragments.isStateSaved()) {
@@ -116,14 +184,14 @@ public class MobileSettingsActivity extends MobileActivity {
             return;
         }
         if (animate) {
-            next.setEnterTransition(new FrostTransition(false));
+            next.setEnterTransition(frost(false));
             if (current != null) {
-                current.setExitTransition(new FrostTransition(false));
+                current.setExitTransition(frost(false));
             }
         }
-        next.setReturnTransition(new FrostTransition(true));
+        next.setReturnTransition(frost(true));
         if (current != null) {
-            current.setReenterTransition(new FrostTransition(true));
+            current.setReenterTransition(frost(true));
         }
         fragments.beginTransaction()
                 .setReorderingAllowed(true)

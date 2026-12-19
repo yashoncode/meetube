@@ -328,7 +328,7 @@ final class TranscriptSheet {
         rows.setOrientation(LinearLayout.VERTICAL);
         rows.setPadding(0, Math.round(6 * density), 0, Math.round(6 * density));
         ScrollView scroll = new ScrollView(context);
-        scroll.setBackgroundResource(R.drawable.bg_comments_menu);
+        scroll.setBackground(com.newtube.mobile.ui.common.SheetGlass.menuSurface(context));
         scroll.setClipToOutline(true); // the rows' ripples inside the rounded corners
         scroll.addView(rows);
         int width = Math.round(240 * density);

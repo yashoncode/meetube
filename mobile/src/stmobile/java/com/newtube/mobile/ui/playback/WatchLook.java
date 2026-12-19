@@ -29,6 +29,19 @@ public final class WatchLook {
         prefs(context).edit().putBoolean(KEY_CLASSIC, classic).apply();
     }
 
+    /** Settings > Player buttons > Speed button: the top bar button a speed button takes the place
+     *  of ("mobile_player_cast", "mobile_player_subtitles" or "mobile_player_audio"), or "" for none. */
+    public static String speedReplaces(Context context) {
+        return prefs(context).getString("speed_button_for", "");
+    }
+
+    public static void setSpeedReplaces(Context context, String button) {
+        prefs(context).edit().putString("speed_button_for", button).apply();
+        if (!button.isEmpty()) {
+            setShown(context, button, true); // picking a hidden spot would show nothing
+        }
+    }
+
     /** {@code button} is the layout id's name ("mobile_player_cast"). */
     public static boolean isShown(Context context, String button) {
         // the Yandex voice button starts hidden: the viewer turns it on in Player buttons

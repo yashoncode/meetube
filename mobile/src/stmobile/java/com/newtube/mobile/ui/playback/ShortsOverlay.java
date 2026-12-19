@@ -1229,7 +1229,13 @@ final class ShortsOverlay {
             int decimals = sep >= 0 && num.length() - sep - 1 != 3 ? num.length() - sep - 1 : 0;
             char point = decimals > 0 ? num.charAt(sep) : '.';
             char group = decimals == 0 && sep >= 0 ? num.charAt(sep) : point == '.' ? ',' : '.';
-            double target = Double.parseDouble(num.replace(String.valueOf(group), "").replace(point, '.'));
+            double target;
+            try {
+                target = Double.parseDouble(num.replace(String.valueOf(group), "").replace(point, '.'));
+            } catch (NumberFormatException e) { // "1.2.3", "1,234.567": not a number after all
+                mView.setText(text);
+                return;
+            }
             String format = (num.indexOf(group) >= 0 ? "%,." : "%.") + decimals + "f";
             CharSequence before = text.subSequence(0, m.start());
             CharSequence after = text.subSequence(m.end(), text.length());

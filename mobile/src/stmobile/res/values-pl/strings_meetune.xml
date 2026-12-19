@@ -225,6 +225,9 @@
     <string name="meetune_karaoke_on_snack">Włączono MeeTune AI Karaoke. Trwa usuwanie wokalu. Utwór zacznie się za chwilę</string>
     <string name="meetune_karaoke_preparing">Usuwanie wokalu…</string>
     <string name="meetune_karaoke_off_snack">Wyłączono karaoke</string>
+    <string name="meetune_karaoke_off_title">Wyłączyć karaoke?</string>
+    <string name="meetune_karaoke_off_message">Utwór znów zagra z wokalem.</string>
+    <string name="meetune_karaoke_off_action">Wyłącz</string>
     <string name="meetune_karaoke_download">Pobierz (%1$d MB)</string>
     <string name="meetune_karaoke_download_message">Aby usunąć wokal, MeeTune jednorazowo pobierze YkAI Model (%1$d MB). Model działa na telefonie i niczego nie wysyła. MeeTune AI Karaoke jest w wersji beta i nie zawsze usuwa wszystkie głosy.\n\nYkAI Model możesz w każdej chwili usunąć w ustawieniach MeeTune.</string>
     <string name="meetune_karaoke_downloading_snack">Pobieranie MeeTune AI Karaoke</string>
@@ -283,8 +286,6 @@
     <string name="meetune_speed_dial">Szybki wybór</string>
     <string name="meetune_cover_glow">Poświata za okładką</string>
     <string name="meetune_cover_glow_summary">Delikatna poświata za każdą okładką. Wyłącz ją, aby przewijanie było płynniejsze</string>
-    <string name="meetune_cover_card">Okładka jako karta</string>
-    <string name="meetune_cover_card_summary">W stylach Glacier okładka to zaokrąglona karta z poświatą w jej kolorze, jak w Reels. Wyłączone: wypełnia górę od krawędzi do krawędzi</string>
     <string name="meetune_lyrics_font">Czcionka tekstu</string>
     <string name="meetune_lyrics_motion">Animacja tekstu</string>
     <string-array name="meetune_lyrics_fonts">
@@ -497,4 +498,24 @@
         <item quantity="many">%1$d utworów zachowanych, %2$s</item>
         <item quantity="other">%1$d utworów zachowanych, %2$s</item>
     </plurals>
+    <string name="meetune_player_style_minimal">Styl Minimal</string>
+    <string name="meetune_player_appearance">Wygląd odtwarzacza</string>
+    <string name="meetune_player_appearance_summary">Motyw, pasek i układ odtwarzacza</string>
+    <string name="meetune_back_to_menu">Wróć do menu utworu</string>
+    <string name="meetune_min_theme">Motyw odtwarzacza</string>
+    <string name="meetune_cover_style">Styl okładki</string>
+    <string name="meetune_min_seek">Styl paska</string>
+    <string name="meetune_min_default">Domyślny</string>
+    <string name="meetune_min_legacy">Klasyczny</string>
+    <string name="meetune_min_simple">Prosty</string>
+    <string name="meetune_cover_immersive">Na całą szerokość</string>
+    <string name="meetune_cover_vinyl">Winyl</string>
+    <string name="meetune_cover_vinyl_legacy">Klasyczny winyl</string>
+    <string name="meetune_cover_card">Karta</string>
+    <string name="meetune_min_capsule">Kapsuła</string>
+    <string name="meetune_min_waveform">Fala dźwięku</string>
+    <string name="meetune_min_tall">Okładka 4:3</string>
+    <string name="meetune_min_total">Pokaż całkowity czas</string>
+    <string name="meetune_min_no_volume">Ukryj pasek głośności</string>
+    <string name="meetune_min_no_handle">Ukryj uchwyt odtwarzacza</string>
 </resources>

@@ -570,9 +570,15 @@ final class LyricsSources {
                 case "apos": value = "'"; break;
                 case "nbsp": value = " "; break;
                 default:
-                    int code = name.startsWith("#x") ? Integer.parseInt(name.substring(2), 16)
-                            : Integer.parseInt(name.substring(1));
-                    value = new String(Character.toChars(code));
+                    try {
+                        int code = name.startsWith("#x") ? Integer.parseInt(name.substring(2), 16)
+                                : Integer.parseInt(name.substring(1));
+                        value = Character.isValidCodePoint(code)
+                                ? new String(Character.toChars(code)) : entity.group();
+                    } catch (NumberFormatException e) { // overflow: leave the raw entity as written
+                        value = entity.group();
+                    }
+                    break;
             }
             entity.appendReplacement(out, Matcher.quoteReplacement(value));
         }

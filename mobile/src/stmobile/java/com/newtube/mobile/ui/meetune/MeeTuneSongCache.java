@@ -166,6 +166,11 @@ public final class MeeTuneSongCache {
         return Media3PlayerCache.getCacheKeyFactory().buildCacheKey(new DataSpec(Uri.parse(url)));
     }
 
+    /** Starts reading the kept songs, so the first tap on play doesn't wait for the file. */
+    static void warmUp(Context context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
     /** The link a song whole in the cache plays from, or null (not noted, or some of it gone). */
     @Nullable
     static String cachedUri(Context context, String videoId) {

@@ -1336,6 +1336,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         }
         View content = LayoutInflater.from(mActivity).inflate(R.layout.mobile_comments_sort_menu,
                 (ViewGroup) mLayout, false);
+        content.setBackground(com.newtube.mobile.ui.common.SheetGlass.menuSurface(mActivity));
         int[] rows = {R.id.comments_sort_top, R.id.comments_sort_newest, R.id.comments_sort_timed};
         int[] checks = {R.id.comments_sort_top_check, R.id.comments_sort_newest_check, R.id.comments_sort_timed_check};
         for (int mode = 0; mode < rows.length; mode++) {
@@ -2350,6 +2351,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         dismissSortMenu(false);
         View content = LayoutInflater.from(mActivity).inflate(R.layout.mobile_comment_menu,
                 (ViewGroup) mLayout, false);
+        content.setBackground(com.newtube.mobile.ui.common.SheetGlass.menuSurface(mActivity));
         content.findViewById(R.id.comment_menu_delete).setOnClickListener(v -> {
             dismissCommentMenu();
             onDeleteClicked(entry);

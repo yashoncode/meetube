@@ -74,6 +74,12 @@ public final class AppPages {
                 context.getString(R.string.mobile_settings_voice_search_summary),
                 searchData::isInstantVoiceSearchEnabled, searchData::setInstantVoiceSearchEnabled));
 
+        // MEETUBE(issue #637): the music note in Search; off, MeeTube never opens the mic.
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_hum_search),
+                context.getString(R.string.mobile_settings_hum_search_summary),
+                () -> com.newtube.mobile.ui.search.HumSearch.isEnabled(context),
+                on -> com.newtube.mobile.ui.search.HumSearch.setEnabled(context, on)));
+
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_24_hour),
                 context.getString(R.string.mobile_settings_24_hour_summary),
                 generalData::is24HourLocaleEnabled, generalData::set24HourLocaleEnabled).needsRestart());
@@ -811,12 +817,12 @@ public final class AppPages {
 
         // MEETUBE(issue #188): the floating mini player's type (a pinch on the Default card sizes it).
         rows.add(Tiles.of(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_mini_type))
-                .option(context.getString(R.string.mobile_settings_mini_type_pill),
-                        context.getString(R.string.mobile_settings_mini_type_pill_desc),
-                        com.newtube.mobile.ui.playback.MiniSize.PILL) // MEETUBE(issue #543)
                 .option(context.getString(R.string.mobile_settings_mini_type_default),
                         context.getString(R.string.mobile_settings_mini_type_default_desc),
                         com.newtube.mobile.ui.playback.MiniSize.DEFAULT)
+                .option(context.getString(R.string.mobile_settings_mini_type_pill),
+                        context.getString(R.string.mobile_settings_mini_type_pill_desc),
+                        com.newtube.mobile.ui.playback.MiniSize.PILL) // MEETUBE(issue #543)
                 .option(context.getString(R.string.mobile_settings_mini_type_minimal), null,
                         com.newtube.mobile.ui.playback.MiniSize.MINIMAL)
                 .option(context.getString(R.string.mobile_settings_mini_type_minimal2), null,
@@ -826,7 +832,7 @@ public final class AppPages {
                         com.newtube.mobile.ui.playback.MiniSize.DISABLED)
                 .bind(() -> com.newtube.mobile.ui.playback.MiniSize.type(context),
                         v -> com.newtube.mobile.ui.playback.MiniSize.setType(context, v)),
-                72, Tiles.MINI_PILL, Tiles.MINI_DEFAULT, Tiles.MINI_MINIMAL, Tiles.MINI_MINIMAL2, Tiles.MINI_OFF));
+                72, Tiles.MINI_DEFAULT, Tiles.MINI_PILL, Tiles.MINI_MINIMAL, Tiles.MINI_MINIMAL2, Tiles.MINI_OFF));
 
         // MEETUBE(issue #528): the Default card's corners, size and shadow; the other types are
         // bars with a fixed shape, so these show only for Default.
@@ -1133,6 +1139,17 @@ public final class AppPages {
                         context.getString(R.string.mobile_settings_player_pills_icons_desc), true)
                 .bind(() -> com.newtube.mobile.ui.playback.WatchLook.iconPills(context),
                         icons -> com.newtube.mobile.ui.playback.WatchLook.setIconPills(context, icons)));
+        // a speed button in the spot of Cast, Subtitles or Audio only (PlayerButton, placeSpeedButton)
+        rows.add(SettingsRow.<String>choice(context.getString(R.string.mobile_settings_speed_button))
+                .option(context.getString(R.string.mobile_settings_speed_button_off), "")
+                .option(context.getString(R.string.mobile_settings_speed_button_instead,
+                        context.getString(R.string.mobile_cast_button)), "mobile_player_cast")
+                .option(context.getString(R.string.mobile_settings_speed_button_instead,
+                        context.getString(R.string.mobile_player_subtitles)), "mobile_player_subtitles")
+                .option(context.getString(R.string.mobile_settings_speed_button_instead,
+                        context.getString(R.string.mobile_player_audio_only)), "mobile_player_audio")
+                .bind(() -> com.newtube.mobile.ui.playback.WatchLook.speedReplaces(context),
+                        key -> com.newtube.mobile.ui.playback.WatchLook.setSpeedReplaces(context, key)));
         // the order lists (#393) sit in ButtonsPreview, under the picture of their own tab
         rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_player_buttons_note)));
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_player_buttons), rows);

@@ -18,14 +18,11 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 
 /**
  * A cover's foreground: while its song is the one MeeTune plays, a light veil and a small round glass
- * with three thin bars breathing from the middle (eased to rest while paused). It asks the player
+ * with three thin bars moving to its sound (eased to rest while paused). It asks the player
  * itself, so a list never has to be rebound when the song changes; for any other song it draws
  * nothing and looks again in a second.
  */
 final class MeeTunePlaying extends Drawable {
-    // Two slow waves a bar, never through zero: no bounce off the floor, which read as a stutter.
-    private static final float[] SPEED = {2.3f, 3.1f, 2.7f};
-    private static final float[] PHASE = {0f, 2.1f, 4.2f};
     private static final float REST = 0.35f;
 
     private final Context mContext;
@@ -36,6 +33,7 @@ final class MeeTunePlaying extends Drawable {
     private final Paint mBar = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mRect = new RectF();
     private final float[] mLevel = {REST, REST, REST};
+    private final MeeTuneBars mBars = new MeeTuneBars(3);
     private long mLast;
     private final Runnable mTick = this::invalidateSelf;
 
@@ -64,12 +62,11 @@ final class MeeTunePlaying extends Drawable {
         boolean playing = current && player.isPlaying();
         long now = SystemClock.uptimeMillis();
         boolean settling = false;
-        float t = now / 1000f;
-        float ease = Math.min(1f, (now - mLast) / 120f); // frame-rate free: about 120 ms to catch up
+        if (playing) mBars.update(); // eased already; only a pause is eased here
+        float ease = playing ? 1f : Math.min(1f, (now - mLast) / 120f);
         mLast = now;
         for (int i = 0; i < 3; i++) {
-            float target = playing ? 0.55f + 0.25f * (float) Math.sin(t * SPEED[i] + PHASE[i])
-                    + 0.2f * (float) Math.sin(t * SPEED[i] * 1.7f + PHASE[i] * 0.6f) : REST;
+            float target = playing ? 0.25f + 0.75f * mBars.level[i] : REST;
             mLevel[i] += (target - mLevel[i]) * ease;
             settling |= Math.abs(target - mLevel[i]) > 0.005f;
         }

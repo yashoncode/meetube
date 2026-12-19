@@ -195,6 +195,8 @@ public final class MeeTuneSpotify {
     static String canvas(Context context, String title, String artist, long durationMs) {
         if (!signedIn()) return null;
         try {
+            // The first token starts a browser engine: not while the first song opens.
+            if (sToken == null) Thread.sleep(4_000);
             String token = token(context);
             if (token == null) {
                 android.util.Log.w("MeeTuneSpotify", "canvas: no token from the web player");

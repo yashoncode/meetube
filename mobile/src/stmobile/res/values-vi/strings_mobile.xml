@@ -228,6 +228,17 @@
     <string name="mobile_search_hint">Tìm kiếm video</string>
     <string name="mobile_search_button">Tìm kiếm</string>
     <string name="mobile_search_voice">Tìm kiếm bằng giọng nói</string>
+    <string name="mobile_search_hum">Ngân nga để tìm bài hát</string>
+    <string name="mobile_search_hum_listening">Đang nghe… hãy ngân nga, huýt sáo hoặc hát giai điệu</string>
+    <string name="mobile_search_hum_searching">Đang tìm bài hát…</string>
+    <string name="mobile_search_hum_none">Không tìm thấy bài hát. Hãy thử ngân nga lâu hơn một chút.</string>
+    <string name="mobile_search_hum_error">Không kết nối được với tìm bài hát. Kiểm tra kết nối của bạn.</string>
+    <string name="mobile_search_hum_mic">Tìm bằng ngân nga cần micrô</string>
+    <string name="mobile_settings_hum_search">Ngân nga để tìm</string>
+    <string name="mobile_settings_hum_search_summary">Nút nốt nhạc trong Tìm kiếm tìm bài hát bạn ngân nga, huýt sáo hoặc hát. Micrô chỉ được dùng khi đang nghe.</string>
+    <string name="mobile_settings_speed_button">Nút tốc độ</string>
+    <string name="mobile_settings_speed_button_off">Tắt</string>
+    <string name="mobile_settings_speed_button_instead">Thay cho %1$s</string>
     <!-- The NW arrow on a suggestion row: puts the text into the field without searching. -->
     <string name="mobile_search_insert">Chỉnh sửa từ khóa này</string>
     <string name="mobile_search_clear">Xóa tìm kiếm</string>

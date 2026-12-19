@@ -93,6 +93,73 @@ public class KaraokeEngineTest {
     }
 
     @Test
+    public void seekBackPlaysTheCacheAndAnotherSongIsSeparatedAgain() throws Exception {
+        AtomicInteger calls = new AtomicInteger();
+        engine = new KaraokeEngine((input, t) -> {
+            calls.incrementAndGet();
+            return new float[input.length]; // zero vocals: the instrumental is the input
+        }, RATE, 0, unexpected::set);
+        KaraokeEngine.Cache cache = new KaraokeEngine.Cache();
+        int frames = 469 * KaraokeEngine.Cache.BLOCK;
+        float[] song = randomSamples(2 * frames);
+        Random loudness = new Random(9662);
+        float level = 1;
+        for (int i = 0; i < song.length; i++) { // music gets louder and softer: a seek's shift can be found
+            if (i % 512 == 0) level = 0.05f + 0.9f * loudness.nextFloat();
+            song[i] *= level;
+        }
+        engine.startAt(0, cache);
+        engine.write(song, frames);
+        engine.endOfStream();
+        awaitInstrumental(frames);
+        drain(frames);
+        assertEquals(2, calls.get());
+
+        int seek = 2 * RATE; // mid-block
+        engine.reset();
+        engine.startAt(seek - 3528, cache); // the decoder's first frame after a seek lands off the first pass
+        float[] again = Arrays.copyOfRange(song, 2 * seek, song.length);
+        for (int i = 0; i < 2 * 3840; i++) again[i] *= 0.8f; // and needs 80 ms until it sounds like the first pass
+        engine.write(again, frames - seek);
+        engine.endOfStream();
+        awaitInstrumental(frames - seek);
+        assertArrayEquals(Arrays.copyOfRange(song, 2 * seek, song.length), drain(frames - seek), 1e-4f);
+        assertEquals("the seek back ran the model", 2, calls.get());
+
+        float[] other = new float[2 * frames];
+        Random random = new Random(637);
+        for (int i = 0; i < other.length; i++) other[i] = 2 * random.nextFloat() - 1;
+        engine.reset();
+        engine.startAt(0, cache);
+        engine.write(other, frames);
+        engine.endOfStream();
+        awaitInstrumental(frames);
+        assertArrayEquals(other, drain(frames), 1e-4f);
+        assertEquals(4, calls.get());
+    }
+
+    @Test
+    public void seekToTheExactSpotTheCacheBeginsPlaysIt() throws Exception {
+        AtomicInteger calls = new AtomicInteger();
+        engine = new KaraokeEngine((input, t) -> {
+            calls.incrementAndGet();
+            return new float[input.length];
+        }, RATE, 0, unexpected::set);
+        KaraokeEngine.Cache cache = new KaraokeEngine.Cache();
+        int frames = 100 * KaraokeEngine.Cache.BLOCK - 1008; // ends on a block
+        float[] song = randomSamples(2 * frames);
+        for (int pass = 0; pass < 2; pass++) {
+            engine.reset();
+            engine.startAt(1008, cache); // mid-block
+            engine.write(song, frames);
+            engine.endOfStream();
+            awaitInstrumental(frames);
+            assertArrayEquals(song, drain(frames), 1e-4f);
+        }
+        assertEquals("the second pass ran the model", 1, calls.get());
+    }
+
+    @Test
     public void identityVocalsCancelInBandStereoAcrossChunkBoundary() throws Exception {
         AtomicInteger calls = new AtomicInteger();
         engine = new KaraokeEngine((input, t) -> {

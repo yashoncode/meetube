@@ -643,6 +643,29 @@ public class Media3PlayerController implements Player.Listener {
         }));
     }
 
+    /** MEETUNE: where the song openMediaSource starts begins, else 0. Cleared by the resume it replaces. */
+    private long mSongStartMs;
+    /** MEETUNE: the saved position VideoStateController's resume will seek the song to (0: none). */
+    private long mSongSavedMs;
+
+    /**
+     * MEETUNE: where a MeeTune song opens, else 0: its saved position, past a skipped SponsorBlock
+     * segment it would open in (a music video's non-music intro).
+     */
+    private long songStartMs() {
+        mSongSavedMs = 0;
+        Video video = getVideo();
+        if (video == null || video.isLive || video.pendingPosMs > 0 || !MeeTune.isMusic(video)) return 0;
+        com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State state =
+                com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService
+                        .instance(mContext).getByVideoId(video.videoId);
+        mSongSavedMs = state != null ? Math.max(0, state.positionMs) : 0;
+        com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SponsorBlockController sponsor =
+                com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter.instance(mContext).getController(
+                        com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SponsorBlockController.class);
+        return sponsor != null ? sponsor.startAfterSkip(video, mSongSavedMs) : mSongSavedMs;
+    }
+
     private void openMediaSource(@Nullable MediaSource mediaSource, String netPathType) {
         if (mPlayer == null) {
             // Nothing downstream reports this, so without a line here the open simply evaporates:
@@ -689,7 +712,11 @@ public class Media3PlayerController implements Player.Listener {
         // value only lands once the renderer reads it (posted to main), so a loud video used to start
         // at full volume for a moment, or at the previous video's gain.
         updateLoudnessGain(null);
-        mPlayer.setMediaSource(mediaSource);
+        // MEETUNE: a song opens at its saved spot. The resume seek waits for the tracks to reach the
+        // main thread, by then the song had played its first second from 0:00, so it started, cut and jumped.
+        mSongStartMs = songStartMs();
+        if (mSongStartMs > 0) mPlayer.setMediaSource(mediaSource, mSongStartMs);
+        else mPlayer.setMediaSource(mediaSource);
         mPlayer.prepare();
         sendFirstFrameFence();
         if (mNextPreloader != null) {
@@ -885,6 +912,10 @@ public class Media3PlayerController implements Player.Listener {
      */
     public void seekToResumePosition(long positionMs) {
         if (mPlayer == null || positionMs < 0) {
+            return;
+        }
+        if (mSongStartMs > 0 && positionMs == mSongSavedMs) { // MEETUNE: the song already opened there (or past its intro)
+            mSongStartMs = 0;
             return;
         }
         boolean live = mPlayer.isCurrentMediaItemLive()

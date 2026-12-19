@@ -311,6 +311,17 @@
     <string name="mobile_channel_search_close">Close search</string>
     <string name="mobile_search_button">Search</string>
     <string name="mobile_search_voice">Voice search</string>
+    <string name="mobile_search_hum">Hum to search a song</string>
+    <string name="mobile_search_hum_listening">Listening… hum, whistle or sing the tune</string>
+    <string name="mobile_search_hum_searching">Finding the song…</string>
+    <string name="mobile_search_hum_none">No song matched. Try humming a little longer.</string>
+    <string name="mobile_search_hum_error">Couldn\'t reach song search. Check your connection.</string>
+    <string name="mobile_search_hum_mic">Hum search needs the microphone</string>
+    <string name="mobile_settings_hum_search">Hum to search</string>
+    <string name="mobile_settings_hum_search_summary">A music note in Search finds a song you hum, whistle or sing. The microphone is used only while it listens.</string>
+    <string name="mobile_settings_speed_button">Speed button</string>
+    <string name="mobile_settings_speed_button_off">Off</string>
+    <string name="mobile_settings_speed_button_instead">In place of %1$s</string>
     <!-- The NW arrow on a suggestion row: puts the text into the field without searching. -->
     <string name="mobile_search_insert">Refine this search</string>
     <string name="mobile_search_clear">Clear search</string>

@@ -198,6 +198,17 @@
     <string name="mobile_search_hint">Szukaj filmów</string>
     <string name="mobile_search_button">Szukaj</string>
     <string name="mobile_search_voice">Wyszukiwanie głosowe</string>
+    <string name="mobile_search_hum">Zanuć, aby wyszukać utwór</string>
+    <string name="mobile_search_hum_listening">Słucham… zanuć, zagwiżdż lub zaśpiewaj melodię</string>
+    <string name="mobile_search_hum_searching">Szukam utworu…</string>
+    <string name="mobile_search_hum_none">Nie znaleziono utworu. Spróbuj nucić trochę dłużej.</string>
+    <string name="mobile_search_hum_error">Nie można połączyć się z wyszukiwaniem utworów. Sprawdź połączenie.</string>
+    <string name="mobile_search_hum_mic">Wyszukiwanie przez nucenie wymaga mikrofonu</string>
+    <string name="mobile_settings_hum_search">Nucenie, aby wyszukać</string>
+    <string name="mobile_settings_hum_search_summary">Nutka w wyszukiwaniu znajduje utwór, który nucisz, gwiżdżesz lub śpiewasz. Mikrofon działa tylko podczas słuchania.</string>
+    <string name="mobile_settings_speed_button">Przycisk prędkości</string>
+    <string name="mobile_settings_speed_button_off">Wyłączony</string>
+    <string name="mobile_settings_speed_button_instead">Zamiast: %1$s</string>
     <string name="mobile_search_insert">Doprecyzuj to wyszukiwanie</string>
     <string name="mobile_search_clear">Wyczyść wyszukiwanie</string>
     <string name="mobile_search_filters">Filtry wyszukiwania</string>

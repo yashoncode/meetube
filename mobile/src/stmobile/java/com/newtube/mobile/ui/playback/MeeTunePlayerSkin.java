@@ -150,8 +150,20 @@ public final class MeeTunePlayerSkin {
     private final boolean mGlacier;
     /** Glastic Glacier: Glacier's layout with see-through glass in place of its solid fills. */
     private final boolean mGlastic;
-    /** A Glacier style with its cover as a rounded card (Customize's Cover as a card), not edge to edge. */
+    /** The cover a rounded card (Customize's Cover as a card, or Minimal's Plain) or a record, not edge to edge. */
     private final boolean mCard;
+    /** Minimal: the cover full screen wide, plain icons with no glass, its own Player appearance options. */
+    private final boolean mMinimal;
+    /** The Cover style (MeeTune.ART_*), and Minimal's Player theme (MeeTune.THEME_*). */
+    private final int mArtStyle, mTheme;
+    /** Minimal's 4:3 cover art: the full-screen cover taller than wide. */
+    private final boolean mTall;
+    /** Show total duration: the song's length in the countdown's place. */
+    private final boolean mTotalRest;
+    /** Minimal's Legacy theme: slow blobs in the cover's colours behind the page. */
+    @Nullable private Blobs mBlobs;
+    /** What the page was built from (MeeTune.playerLook). */
+    private final String mLook;
     /** The card's glow in its cover's colour (Cover glow on), behind it in the glass source. */
     @Nullable private CardGlow mCardGlow;
     private final int mStyle;
@@ -218,9 +230,16 @@ public final class MeeTunePlayerSkin {
         mControls = controls;
         Context context = parent.getContext();
         mStyle = MeeTune.playerStyle(context);
-        mGlacier = mStyle != MeeTune.STYLE_MEETUNE;
+        mLook = MeeTune.playerLook(context);
+        mMinimal = mStyle == MeeTune.STYLE_MINIMAL;
+        mGlacier = MeeTune.glacierPlayer(context);
         mGlastic = mStyle == MeeTune.STYLE_GLASTIC;
-        mCard = mGlacier && MeeTune.glacierCard(context);
+        mArtStyle = MeeTune.coverStyle(context);
+        mTheme = mMinimal ? MeeTune.minimal(context, MeeTune.MIN_THEME) : MeeTune.THEME_SIMPLE;
+        mCard = mArtStyle != MeeTune.ART_IMMERSIVE;
+        mTall = mMinimal && !mCard && MeeTune.minimal(context, MeeTune.MIN_TALL) == 1;
+        mTotalRest = MeeTune.totalTime(context);
+        mTotalShown = mTotalRest;
         mRoot = LayoutInflater.from(context).inflate(R.layout.meetune_player, parent, false);
         parent.addView(mRoot);
         mRoot.setElevation(100f); // over the watch page and its controls
@@ -277,23 +296,28 @@ public final class MeeTunePlayerSkin {
 
         mBg.setScaleX(1.3f);
         mBg.setScaleY(1.3f);
-        // A wide cover centres in the space above the controls: fitted again once they are laid out
-        // (or move), not only when the cover comes in, when they may not be placed yet.
+        // The cover centres in the space above the controls: fitted again whenever they are laid out, not
+        // only when the cover comes in. In the layout, never posted: by then a fold's transition (setFocus)
+        // has put the column back at its old place to animate it, and the cover stayed up there. Here it
+        // glides with the fold.
         mRoot.findViewById(R.id.meetune_player_controls).addOnLayoutChangeListener(
-                (v, l, t, r, b, ol, ot, or, ob) -> { if (t != ot) v.post(this::fitArt); });
+                (v, l, t, r, b, ol, ot, or, ob) -> fitArt());
         applyAmbient();
         mArt.setOutlineProvider(new android.view.ViewOutlineProvider() { // round as it lands on the pill
             @Override
             public void getOutline(View view, android.graphics.Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), Math.max(mArtCorner, mArtRest));
+                float half = view.getHeight() / 2f; // a record: round, until it flies and firms up into the pill's tile
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(),
+                        disc() ? mArtCorner > 0f ? mArtCorner : half : Math.max(mArtCorner, mArtRest));
             }
         });
         mArt.setClipToOutline(true);
-        ((FadeImage) mArt).setFeather(!mCard);
+        ((FadeImage) mArt).setFeather(!mCard && !mMinimal);
+        ((FadeImage) mArt).setDisc(disc() ? mArtStyle : 0);
         if (mCard) {
             ((FadeImage) mArt).setFade(0f);
             mArtRest = 20 * mRoot.getResources().getDisplayMetrics().density;
-            if (MeeTune.coverGlow(context)) {
+            if (!mMinimal && MeeTune.coverGlow(context)) {
                 mCardGlow = new CardGlow(context);
                 ViewGroup source = (ViewGroup) mArt.getParent();
                 source.addView(mCardGlow, source.indexOfChild(mArt), new ViewGroup.LayoutParams(0, 0));
@@ -306,9 +330,6 @@ public final class MeeTunePlayerSkin {
         // The art at the top, full width, as tall as its own shape: a square cover square, a wide
         // video still whole (never cropped to its middle).
         mArt.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> fitArt());
-        mRoot.findViewById(R.id.meetune_player_controls).addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> v.post(this::fitArt)); // the pill went: a moving cover grows into its place
-        mRoot.findViewById(R.id.meetune_player_controls).addOnLayoutChangeListener(
-                (v, l, t, r, b, ol, ot, or, ob) -> { if (t != ot) mArt.post(this::fitArt); }); // a wide cover's middle
         frostButtons(mRoot.findViewById(R.id.meetune_player_controls), mRoot.findViewById(R.id.meetune_player_source));
         frostButtons(mRoot.findViewById(R.id.meetune_player_head), mRoot.findViewById(R.id.meetune_player_source));
         // The name's box clips again: unclipped, the scrolling title ran out past its left edge.
@@ -336,6 +357,8 @@ public final class MeeTunePlayerSkin {
             mRoot.getLocationOnScreen(at);
             int below = Math.max(0, top - (at[1] - Math.round(mRoot.getTranslationY())));
             handle.setTranslationY(below);
+            View bestPart = mRoot.findViewById(R.id.meetune_player_best_part);
+            if (mCard && mGlacier) bestPart.setTranslationY(below); // beside it
             mQueueClose.setTranslationY(below);
             padPageTop();
         });
@@ -347,6 +370,7 @@ public final class MeeTunePlayerSkin {
         mRoot.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             applyLand();
             if (mLand) mRoot.post(this::fitArt); // the handle may have moved (status bar): the card stays under it
+            else if (mCard) fitArt();
         });
         mRoot.getViewTreeObserver().addOnPreDrawListener(() -> {
             footLyrics();
@@ -525,6 +549,19 @@ public final class MeeTunePlayerSkin {
             }
         }
         if (mGlacier) applyGlacier();
+        if (mMinimal) applyMinimal();
+    }
+
+    /** The cover is a record now: one of the Vinyl cover styles, unless the song's own video plays in its place. */
+    private boolean disc() {
+        return !mVideoSong && (mArtStyle == MeeTune.ART_VINYL || mArtStyle == MeeTune.ART_VINYL_LEGACY);
+    }
+
+    /** The showing art's height over its width: never taller than square, but for Minimal's 4:3. */
+    private float artShape(int w, int h) {
+        if (mVideoSong || disc()) return 1f;
+        if (mMinimal && !mCard) return mTall ? 4f / 3f : 1f; // full screen wide, a wide thumbnail cropped to its middle
+        return w > 0 && h > 0 ? Math.min(1f, h / (float) w) : 1f;
     }
 
     // ----------------------------------------------------------------------------- moving cover
@@ -586,10 +623,12 @@ public final class MeeTunePlayerSkin {
         mCanvas.setAlpha(resting ? mArt.getAlpha() * mCanvasLevel : 0f);
         // Round a whole moving cover the blurred backdrop shows, not the cover (back as a tile on the pill).
         if (!mVideoSong) mArt.setImageAlpha(resting ? Math.round(255 * (1f - mCanvasLevel)) : 255);
+        else placeVideo();
     }
 
     /** Play {@code clip} muted and looping over the cover; it fades in with its first frame. */
     private void startCanvas(com.newtube.mobile.ui.meetune.MeeTuneCanvas.Clip clip) {
+        if (disc()) return; // a record spins its cover
         mCanvasClip = clip;
         // Battery saver, a hot phone or Reduce motion: the still cover (asked again with the next song or show).
         if (!com.newtube.mobile.ui.meetune.MeeTuneCanvas.mayMove(mRoot.getContext())) return;
@@ -652,6 +691,8 @@ public final class MeeTunePlayerSkin {
         if (player == null) return;
         stopCanvas();
         mVideoSong = true;
+        ((FadeImage) mArt).setDisc(0);
+        mArt.invalidateOutline();
         mCanvasVideo.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT);
         mCanvasVideo.setPlayer(player);
         fitVideo(player);
@@ -685,19 +726,19 @@ public final class MeeTunePlayerSkin {
             frame.setAspectRatio(size.width * size.pixelWidthHeightRatio / size.height);
         }
         videoAtFoot(true);
+        if (mCard || mLand) fitArt(); // the card takes the video's shape
     }
 
     /** The video song's picture sits at the square's foot, just over the song's name (a loop: centred). */
     private void videoAtFoot(boolean foot) {
-        if (mCard) foot = false; // the card holds it, centred
+        if (mCard || mLand) foot = false; // the card holds it, centred (sideways there is no name under it)
+        boolean round = foot || mVideoSong;
         View frame = mCanvasVideo.findViewById(androidx.media3.ui.R.id.exo_content_frame);
         if (frame == null || !(frame.getLayoutParams() instanceof android.widget.FrameLayout.LayoutParams)) return;
         android.widget.FrameLayout.LayoutParams params = (android.widget.FrameLayout.LayoutParams) frame.getLayoutParams();
         int gravity = foot ? android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL : android.view.Gravity.CENTER;
-        mCanvasVideo.removeOnLayoutChangeListener(mFootFit);
-        if (foot) mCanvasVideo.addOnLayoutChangeListener(mFootFit);
-        else frame.setTranslationY(0f);
-        if (foot && !frame.getClipToOutline()) { // a card, its corners rounded
+        if (!foot) frame.setTranslationY(0f);
+        if (round && !frame.getClipToOutline()) { // a card, its corners rounded
             float radius = 16 * mRoot.getResources().getDisplayMetrics().density;
             frame.setOutlineProvider(new android.view.ViewOutlineProvider() {
                 @Override
@@ -706,21 +747,20 @@ public final class MeeTunePlayerSkin {
                 }
             });
         }
-        frame.setClipToOutline(foot);
+        frame.setClipToOutline(round);
         if (params.gravity != gravity) {
             params.gravity = gravity;
             frame.setLayoutParams(params);
         }
-        frame.post(this::placeVideo);
     }
 
-    private final View.OnLayoutChangeListener mFootFit = (v, l, t, r, b, ol, ot, or, ob) -> placeVideo();
-
-    /** Up from the square's foot (which reaches behind the name) to just over the Best part pill and the name. */
+    /**
+     * Up from the square's foot (which reaches behind the name) to just over the Best part pill and the name,
+     * every frame (followArt): turned back upright, the name and the cover settle in later passes. Whole pixels, so it rests. */
     private void placeVideo() {
         View frame = mCanvasVideo.findViewById(androidx.media3.ui.R.id.exo_content_frame);
         View title = mRoot.findViewById(R.id.meetune_player_title_row);
-        if (!mVideoSong || frame == null || title == null || frame.getHeight() == 0) return;
+        if (!mVideoSong || mCard || mLand || frame == null || title == null || frame.getHeight() == 0) return;
         if (mCanvas.getTranslationY() != 0f || mCanvas.getScaleY() != 1f) return; // mid-flight: placed at rest
         int[] at = new int[2], name = new int[2];
         frame.getLocationInWindow(at);
@@ -729,7 +769,7 @@ public final class MeeTunePlayerSkin {
         float foot = at[1] - frame.getTranslationY() + frame.getHeight(); // its untranslated foot
         float room = mCanvasVideo.getHeight() - frame.getHeight();
         float shift = name[1] - 44 * density - foot; // the pill (28dp + 10dp) and a 6dp gap over the name
-        frame.setTranslationY(Math.max(-room, Math.min(0f, shift)));
+        frame.setTranslationY(Math.round(Math.max(-room, Math.min(0f, shift))));
     }
 
     /** Back on screen (from MeeTune's pill, which showed the picture meanwhile): the picture comes back here. */
@@ -782,13 +822,15 @@ public final class MeeTunePlayerSkin {
     void dropVideo() {
         if (!mVideoSong) return;
         mVideoSong = false;
+        ((FadeImage) mArt).setDisc(disc() ? mArtStyle : 0);
+        mArt.invalidateOutline();
         mCanvasVideo.setPlayer(mCanvasPlayer); // lets go of the main player's picture
         mCanvasVideo.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
         videoAtFoot(false);
         mArt.setImageAlpha(255);
         android.graphics.drawable.Drawable art = mArt.getDrawable(); // the cover's own shape again (video: a square)
         if (art != null && art.getIntrinsicWidth() > 0 && art.getIntrinsicHeight() > 0) {
-            mArtShape = Math.min(1f, art.getIntrinsicHeight() / (float) art.getIntrinsicWidth());
+            mArtShape = artShape(art.getIntrinsicWidth(), art.getIntrinsicHeight());
             fitArt();
         }
         mControls.videoBack();
@@ -1146,10 +1188,9 @@ public final class MeeTunePlayerSkin {
     /** How much of a cover one hue must colour (in votes per pixel) to be its accent. */
     static final float MIN_COLOUR_SHARE = 0.06f;
 
-    /** Five bars glowing in the cover's colour, dancing while the song plays, resting low while it is paused. */
+    /** Five bars glowing in the cover's colour, moving to the song's own sound, resting low while it is paused. */
     public static final class EqBars extends View {
-        private static final float[] SPEED = {6.3f, 8.9f, 7.4f, 9.7f, 5.8f};
-        private static final float[] PHASE = {0.4f, 1.9f, 0f, 2.7f, 1.2f};
+        private final com.newtube.mobile.ui.meetune.MeeTuneBars mBars = new com.newtube.mobile.ui.meetune.MeeTuneBars(5);
         private static final float[] REST = {0.3f, 0.55f, 0.8f, 0.55f, 0.3f};
         private final Paint mBar = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.RectF mRect = new android.graphics.RectF();
@@ -1206,9 +1247,9 @@ public final class MeeTunePlayerSkin {
             canvas.translate(getPaddingLeft(), getPaddingTop());
             float w = getWidth() - getPaddingLeft() - getPaddingRight(), h = getHeight() - getPaddingTop() - getPaddingBottom();
             float bar = w / 9f, gap = (w - 5 * bar) / 4f;
-            float t = android.os.SystemClock.uptimeMillis() / 1000f;
+            if (moving) mBars.update();
             for (int i = 0; i < 5; i++) {
-                float dance = 0.2f + 0.8f * Math.abs((float) Math.sin(t * SPEED[i] / 2 + PHASE[i]));
+                float dance = 0.15f + 0.85f * mBars.level[i];
                 float level = REST[i] + (dance - REST[i]) * mMotion;
                 float tall = Math.max(bar, h * 0.8f * level);
                 float left = i * (bar + gap);
@@ -1403,7 +1444,9 @@ public final class MeeTunePlayerSkin {
         float fill = Math.max((float) w / iw, (float) h / ih);
         int dw = Math.round(iw * fill), dh = Math.round(ih * fill);
         art.setBounds((w - dw) / 2, (h - dh) / 2, (w - dw) / 2 + dw, (h - dh) / 2 + dh);
-        art.draw(new android.graphics.Canvas(small));
+        Canvas canvas = new Canvas(small);
+        art.draw(canvas);
+        if (mTheme == MeeTune.THEME_DEFAULT && !mVideoSong && mCanvasClip == null && !mLand) carryOn(art, canvas, w, h);
         art.setBounds(bounds);
         com.newtube.mobile.ui.common.SheetGlass.blur(small, 5);
         android.graphics.drawable.Drawable bg = new android.graphics.drawable.BitmapDrawable(mBg.getResources(), small);
@@ -1420,6 +1463,31 @@ public final class MeeTunePlayerSkin {
         melt.setCrossFadeEnabled(true);
         mBg.setImageDrawable(melt);
         melt.startTransition(meltMs);
+    }
+
+    /**
+     * Minimal's Default theme: the cover where it sits at the top, then its own reflection on down the page, so
+     * under the blur its foot's colours simply carry on, darker toward the buttons.
+     */
+    private void carryOn(android.graphics.drawable.Drawable art, Canvas canvas, int w, int h) {
+        float zoom = 1.3f; // the backdrop's own scale: this maps the screen onto what shows of it
+        float cw = w / zoom, left = (w - cw) / 2f, top = (h - h / zoom) / 2f;
+        float ch = cw * artShape(art.getIntrinsicWidth(), art.getIntrinsicHeight());
+        float fill = Math.max(cw / art.getIntrinsicWidth(), ch / art.getIntrinsicHeight());
+        int dw = Math.round(art.getIntrinsicWidth() * fill), dh = Math.round(art.getIntrinsicHeight() * fill);
+        art.setBounds(-dw / 2, -dh / 2, dw - dw / 2, dh - dh / 2);
+        boolean flip = false;
+        for (float y = top; y < h; y += ch, flip = !flip) {
+            int save = canvas.save();
+            canvas.clipRect(0, y, w, y + ch);
+            canvas.translate(left + cw / 2f, y + ch / 2f);
+            if (flip) canvas.scale(1f, -1f);
+            art.draw(canvas);
+            canvas.restoreToCount(save);
+        }
+        Paint shade = new Paint();
+        shade.setShader(new LinearGradient(0, top + ch * 0.8f, 0, h, 0, 0x99000000, Shader.TileMode.CLAMP));
+        canvas.drawRect(0, 0, w, h, shade);
     }
 
     /** The showing art's height over its width (1: square). */
@@ -1534,12 +1602,17 @@ public final class MeeTunePlayerSkin {
             ((ViewGroup.MarginLayoutParams) mButtonRow.getLayoutParams()).topMargin = Math.round((land ? 10 : 16) * dp);
             if (mGlacier) sizeGlacier(land);
             mButtonRow.requestLayout();
-            ((FadeImage) mArt).setFeather(!land && !mCard);
+            ((FadeImage) mArt).setFeather(!land && !mCard && !mMinimal);
             ((FadeImage) mArt).setFade(land || mCard ? 0f : 1f);
+            ((FadeFrame) mCanvas).plain = land || mCard; // a card sideways: nothing fades into the page
+            mCanvas.invalidate();
+            if (mVideoSong || mCanvasClip != null) videoAtFoot(!canvasTall());
             mArtRest = land || mCard ? 20 * dp : 0f;
             mArt.invalidateOutline();
             if (!land) {
                 mRoot.findViewById(R.id.meetune_player_handle).setTranslationX(0f);
+                mRoot.findViewById(R.id.meetune_player_best_part).setTranslationX(0f);
+                if (mGlacier) ((View) mRoot.findViewById(R.id.meetune_player_more).getParent()).setTranslationX(0f);
                 ViewGroup.MarginLayoutParams art = (ViewGroup.MarginLayoutParams) mArt.getLayoutParams();
                 art.width = ViewGroup.LayoutParams.MATCH_PARENT;
                 art.leftMargin = 0;
@@ -1567,7 +1640,8 @@ public final class MeeTunePlayerSkin {
     private void fitLandColumn() {
         int height = mControlsColumn.getHeight();
         Insets bars = bars();
-        int room = mRoot.getHeight() - bars.top - bars.bottom;
+        // 8dp off the screen's top and foot: the Best part pill touched the edge
+        int room = mRoot.getHeight() - bars.top - bars.bottom - Math.round(16 * mRoot.getResources().getDisplayMetrics().density);
         float scale = mLand && height > room && room > 0 ? (float) room / height : 1f;
         mControlsColumn.setPivotX(mControlsColumn.getWidth() / 2f);
         mControlsColumn.setPivotY(height / 2f);
@@ -1590,19 +1664,32 @@ public final class MeeTunePlayerSkin {
                 compat.getInsets(WindowInsetsCompat.Type.displayCutout()));
     }
 
-    /** Portrait, a Glacier card: the cover in the middle of the room between the handle and the song's name. */
+    /** The card's height over its width: the video song's or the moving cover's own shape while one plays, so all of it shows, else the cover's. */
+    private float cardShape() {
+        if (!mVideoSong && (mCanvasClip == null || disc())) return mArtShape;
+        androidx.media3.exoplayer.ExoPlayer player = mVideoSong ? mControls.player() : mCanvasPlayer;
+        androidx.media3.common.VideoSize size = player == null ? androidx.media3.common.VideoSize.UNKNOWN : player.getVideoSize();
+        if (size.width > 0 && size.height > 0) return size.height / (size.width * size.pixelWidthHeightRatio);
+        return mVideoSong ? 9f / 16f : mArtShape; // until its first frame
+    }
+
+    /** Portrait, a card or a record: the cover in the middle of the room between the top's buttons and the song's name. */
     private void fitCardArt() {
         int width = mRoot.getWidth();
         View controls = mRoot.findViewById(R.id.meetune_player_controls);
         if (width == 0 || controls.getTop() == 0) return;
         float dp = mRoot.getResources().getDisplayMetrics().density;
-        // Over the song's name, which stays put (the column grows up from the bottom), less a fixed room for the
-        // Best part and Lyrics pills: their coming and going between songs no longer moves the card.
-        int under = bars().top + Math.round(40 * dp); // clear of the bar and the handle
-        int room = controls.getTop() + mTitleRow.getTop() - Math.round(100 * dp) - under;
+        // Midway between the round buttons and the song's name, which stays put (the column grows up from the
+        // bottom). The gap on both sides always holds the sung line or the Lyrics pill (46dp): their coming and
+        // going between songs doesn't move the card.
+        View minimize = mRoot.findViewById(R.id.meetune_player_handle);
+        int gap = Math.round(50 * dp);
+        int under = Math.round(minimize.getBottom() + minimize.getTranslationY()) + gap;
+        int room = controls.getTop() + mTitleRow.getTop() - gap - under;
         if (room <= 0) return;
-        int side = Math.min(Math.round(width * 0.84f), Math.round(room / mArtShape)); // a wide video still whole
-        int artHeight = Math.round(side * mArtShape);
+        float shape = cardShape();
+        int side = Math.min(Math.round(width * 0.84f), Math.round(room / shape)); // a wide video still whole, a tall clip too
+        int artHeight = Math.round(side * shape);
         ViewGroup.MarginLayoutParams art = (ViewGroup.MarginLayoutParams) mArt.getLayoutParams();
         int x = (width - side) / 2, y = under + (room - artHeight) / 2;
         if (art.width != side || art.height != artHeight || art.leftMargin != x || art.topMargin != y) {
@@ -1626,6 +1713,7 @@ public final class MeeTunePlayerSkin {
             glow.setLayoutParams(params);
         }
         glow.setVisibility(mArt.getVisibility());
+        glow.setRound(disc());
         glow.setTranslationX(mArt.getLeft() + mArt.getTranslationX() - pad);
         glow.setTranslationY(mArt.getTop() + mArt.getTranslationY() - pad);
         glow.setPivotX(pad + mArt.getPivotX());
@@ -1643,6 +1731,7 @@ public final class MeeTunePlayerSkin {
         final int pad;
         private final float mBlur;
         private final float mRadius;
+        private boolean mRound; // under a record
         private final Paint mPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
         @Nullable private android.graphics.Bitmap mMask;
 
@@ -1653,6 +1742,13 @@ public final class MeeTunePlayerSkin {
             mRadius = 20 * dp;
             pad = (int) Math.ceil(2 * mBlur);
             setColor(0xFFF2F2F2);
+        }
+
+        void setRound(boolean round) {
+            if (round == mRound) return;
+            mRound = round;
+            mMask = null;
+            invalidate();
         }
 
         void setColor(int accent) {
@@ -1680,7 +1776,8 @@ public final class MeeTunePlayerSkin {
                 mMask = android.graphics.Bitmap.createBitmap(gw + 2 * pad, gh + 2 * pad, android.graphics.Bitmap.Config.ALPHA_8);
                 Paint blur = new Paint(Paint.ANTI_ALIAS_FLAG);
                 blur.setMaskFilter(new BlurMaskFilter(mBlur, BlurMaskFilter.Blur.NORMAL));
-                new Canvas(mMask).drawRoundRect(pad, pad, pad + gw, pad + gh, mRadius, mRadius, blur);
+                float radius = mRound ? Math.min(gw, gh) / 2f : mRadius;
+                new Canvas(mMask).drawRoundRect(pad, pad, pad + gw, pad + gh, radius, radius, blur);
             }
             canvas.drawBitmap(mMask, inset, inset * 2f, mPaint);
         }
@@ -1699,11 +1796,19 @@ public final class MeeTunePlayerSkin {
         View handle = mRoot.findViewById(R.id.meetune_player_handle);
         int top = handle.getTop() + Math.round(handle.getTranslationY()) + handle.getHeight() + Math.round(14 * dp);
         int bottom = bars.bottom + Math.round(12 * dp);
-        int side = Math.max(0, Math.min(height - top - bottom, half - Math.round(56 * dp)));
-        int artHeight = Math.round(side * mArtShape); // a wide video still whole
+        int box = Math.max(0, Math.min(height - top - bottom, half - Math.round(56 * dp)));
+        float shape = cardShape();
+        int side = Math.round(box / Math.max(1f, shape)), artHeight = Math.round(box * Math.min(1f, shape)); // whole, wide or tall
         int y = top + Math.max(0, (height - top - bottom - artHeight) / 2);
-        int x = left + (half - side) / 2;
-        handle.setTranslationX(x + side / 2f - (handle.getLeft() + handle.getWidth() / 2f));
+        int x = left + (half - side) / 2, boxX = left + (half - box) / 2; // the buttons keep the square's width
+        if (mGlacier) { // Minimize, Best part and More over the cover as upright: at the screen's end More met the heart
+            View more = (View) mRoot.findViewById(R.id.meetune_player_more).getParent();
+            handle.setTranslationX(boxX - handle.getLeft());
+            more.setTranslationX(boxX + box - more.getRight());
+            if (mCard) mRoot.findViewById(R.id.meetune_player_best_part).setTranslationX(x + side / 2f - width / 2f);
+        } else {
+            handle.setTranslationX(x + side / 2f - (handle.getLeft() + handle.getWidth() / 2f));
+        }
         ViewGroup.MarginLayoutParams art = (ViewGroup.MarginLayoutParams) mArt.getLayoutParams();
         if (art.width != side || art.height != artHeight || art.leftMargin != x || art.topMargin != y) {
             art.width = side;
@@ -1745,6 +1850,7 @@ public final class MeeTunePlayerSkin {
     public void applyAmbient() {
         int shown = MeeTune.ambient(mRoot.getContext()) ? View.VISIBLE : View.INVISIBLE;
         mBg.setVisibility(shown);
+        if (mBlobs != null) mBlobs.setVisibility(shown);
         mRoot.findViewById(R.id.meetune_player_scrim).setVisibility(shown);
     }
 
@@ -1773,7 +1879,7 @@ public final class MeeTunePlayerSkin {
         int w = art.getIntrinsicWidth(), h = art.getIntrinsicHeight();
         // taller than square: a square, cropped a little. A video song: always the square, its picture
         // centred in it (a wide thumbnail's short box pinned the video to the top).
-        mArtShape = !mVideoSong && w > 0 && h > 0 ? Math.min(1f, h / (float) w) : 1f;
+        mArtShape = artShape(w, h);
         mArt.setScaleType(ImageView.ScaleType.CENTER_CROP);
         mArt.setImageDrawable(art);
         fitArt();
@@ -1786,6 +1892,7 @@ public final class MeeTunePlayerSkin {
         if (mGamesPage != null) mGamesPage.setAccent(accent);
         tintInfoPill(accent);
         if (mGlacier) tintGlacier(accent);
+        if (mBlobs != null) mBlobs.setCover(art, accent);
         if (mCardGlow != null) mCardGlow.setColor(accent);
         Float at = SWUNG.get(mArt);
         if (at != null && Math.abs(at) >= 0.99f) { // it left: come in from the other side
@@ -1831,6 +1938,7 @@ public final class MeeTunePlayerSkin {
             Float gone = SWUNG.get(mArt); // a swiped cover is already on its way out: no second wait
             swing(mArt, -dir, gone != null && Math.abs(gone) >= 0.99f ? 16 : 240, artDist(), 24f, () -> {
                 mArtLeaving = false;
+                ((FadeImage) mArt).rewind(); // a new record from its start
                 android.graphics.drawable.Drawable art = mPendingArt;
                 mPendingArt = null;
                 showArt(art);
@@ -3123,7 +3231,7 @@ public final class MeeTunePlayerSkin {
     /** The Player style it was built in (MeeTune.STYLE_*): the activity rebuilds when Customize's differs. */
     /** Customize changed the player's style or its card since this page was built: build it again. */
     boolean stale(Context context) {
-        return mStyle != MeeTune.playerStyle(context) || mCard != (mGlacier && MeeTune.glacierCard(context));
+        return !mLook.equals(MeeTune.playerLook(context));
     }
 
     /** Off the screen for good (the style changed): the video song's picture back, the clip let go. */
@@ -3131,6 +3239,136 @@ public final class MeeTunePlayerSkin {
         dropVideo();
         hide();
         ((ViewGroup) mRoot.getParent()).removeView(mRoot); // detached: the clip's player is released
+    }
+
+    /**
+     * MEETUNE(player style): Minimal. The cover full screen wide from the very top (or a card, or a record),
+     * a bold name, and every button a plain icon: no glass, no circles, no glow.
+     */
+    private void applyMinimal() {
+        Context context = mRoot.getContext();
+        float dp = context.getResources().getDisplayMetrics().density;
+        mTitle.setTextSize(25);
+        mTitle.setTypeface(mTitle.getTypeface(), android.graphics.Typeface.BOLD);
+        mArtist.setTextSize(17);
+        plainGlass(mControlsColumn);
+        plainGlass(mRoot.findViewById(R.id.meetune_player_head));
+        for (int id : new int[] {R.id.meetune_player_best_part, R.id.meetune_player_plain_hint}) { // words need an edge to tap
+            mRoot.findViewById(id).setBackground(rounded(0x26FFFFFF, 999 * dp));
+        }
+        // Like and More: bigger without their circles, the end one level with the bar's end.
+        for (View button : new View[] {mLike, mRoot.findViewById(R.id.meetune_player_more)}) {
+            View cell = (View) button.getParent();
+            sizeView(cell, Math.round(42 * dp));
+            ((ViewGroup.MarginLayoutParams) cell.getLayoutParams()).setMarginStart(Math.round(4 * dp));
+        }
+        ((ViewGroup.MarginLayoutParams) mTitleRow.getLayoutParams()).setMarginEnd(-Math.round(9 * dp));
+        for (int id : new int[] {R.id.meetune_player_previous, R.id.meetune_player_next, R.id.meetune_player_play}) {
+            ((GlowIcon) mRoot.findViewById(id)).setPlain(true);
+        }
+        ((GlowSeek) mSeek).setBar(MeeTune.minimal(context, MeeTune.MIN_SEEK) == MeeTune.SEEK_WAVEFORM
+                ? GlowSeek.WAVEFORM : GlowSeek.CAPSULE);
+        mLyricsOn = rounded(0x33FFFFFF, 999 * dp);
+        if (MeeTune.minimal(context, MeeTune.MIN_HIDE_HANDLE) == 1) {
+            mRoot.findViewById(R.id.meetune_player_handle).setBackground(null); // swipe down and Back still minimize
+        }
+        if (mTheme == MeeTune.THEME_LEGACY) {
+            mBlobs = new Blobs(context);
+            ViewGroup source = (ViewGroup) mBg.getParent();
+            source.addView(mBlobs, source.indexOfChild(mBg) + 1, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            applyAmbient();
+        }
+    }
+
+    /** Every glass under {@code view} without its glass: the icon or words alone. */
+    private static void plainGlass(View view) {
+        if (view instanceof GlassView) ((GlassView) view).setGlassShown(false);
+        if (!(view instanceof ViewGroup)) return;
+        for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) plainGlass(((ViewGroup) view).getChildAt(i));
+    }
+
+    /** Minimal's Legacy theme: four soft blobs in the cover's colours, drifting slowly while the song plays. */
+    private static final class Blobs extends View {
+        private static final float[][] REST = {{0.2f, 0.2f}, {0.85f, 0.3f}, {0.25f, 0.75f}, {0.8f, 0.85f}};
+        private final int[] mColors = new int[4];
+        private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+        private final Shader[] mShaders = new Shader[4];
+        private final android.graphics.Matrix mAt = new android.graphics.Matrix();
+        private boolean mMoving;
+        private float mTime; // seconds drifted
+        private long mLast;
+
+        Blobs(Context context) {
+            super(context);
+        }
+
+        /** Its corners' colours, livened up; a grey cover stays grey. */
+        void setCover(android.graphics.drawable.Drawable art, int accent) {
+            android.graphics.Bitmap tiny = android.graphics.Bitmap.createBitmap(16, 16, android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Rect bounds = art.copyBounds();
+            art.setBounds(0, 0, 16, 16);
+            art.draw(new Canvas(tiny));
+            art.setBounds(bounds);
+            float[] hsv = new float[3];
+            for (int i = 0; i < 4; i++) {
+                long red = 0, green = 0, blue = 0;
+                for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) {
+                    int p = tiny.getPixel(x + (i % 2) * 8, y + (i / 2) * 8);
+                    red += Color.red(p);
+                    green += Color.green(p);
+                    blue += Color.blue(p);
+                }
+                Color.RGBToHSV((int) (red / 64), (int) (green / 64), (int) (blue / 64), hsv);
+                if (hsv[1] > 0.1f) hsv[1] = Math.min(1f, hsv[1] * 1.5f);
+                hsv[2] = Math.max(0.35f, Math.min(0.75f, hsv[2] * 1.2f));
+                mColors[i] = Color.HSVToColor(hsv);
+            }
+            tiny.recycle();
+            if (accent != 0xFFF2F2F2) mColors[1] = accent;
+            for (int i = 0; i < 4; i++) {
+                mShaders[i] = new android.graphics.RadialGradient(0, 0, 1f, mColors[i], mColors[i] & 0x00FFFFFF, Shader.TileMode.CLAMP);
+            }
+            invalidate();
+        }
+
+        void setMoving(boolean moving) {
+            if (moving == mMoving) return;
+            mMoving = moving;
+            mLast = 0;
+            invalidate();
+        }
+
+        @Override
+        public void onWindowFocusChanged(boolean hasFocus) {
+            super.onWindowFocusChanged(hasFocus);
+            invalidate(); // a menu closed: they drift on
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            if (mShaders[0] == null) return;
+            if (mMoving && hasWindowFocus()) {
+                long now = android.os.SystemClock.uptimeMillis();
+                if (mLast != 0) mTime += Math.min(100, now - mLast) / 1000f;
+                mLast = now;
+                postInvalidateDelayed(33); // slow colours: 30 frames a second are plenty
+            } else {
+                mLast = 0;
+            }
+            int w = getWidth(), h = getHeight();
+            canvas.drawColor(0xFF101014);
+            float r = Math.max(w, h) * 0.55f;
+            for (int i = 0; i < 4; i++) {
+                float x = w * (REST[i][0] + 0.22f * (float) Math.sin(mTime * (0.17f + 0.04f * i) + i * 1.7f));
+                float y = h * (REST[i][1] + 0.14f * (float) Math.cos(mTime * (0.13f + 0.03f * i) + i * 2.3f));
+                mAt.setScale(r, r);
+                mAt.postTranslate(x, y);
+                mShaders[i].setLocalMatrix(mAt);
+                mPaint.setShader(mShaders[i]);
+                canvas.drawRect(0, 0, w, h, mPaint);
+            }
+        }
     }
 
     /**
@@ -3181,7 +3419,7 @@ public final class MeeTunePlayerSkin {
         mLike.setBackground(ripple(fill(0xFFFFFFFF, 0x38FFFFFF, 25 * dp, dp)));
         mLike.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFE8336B));
         // More: top right, Minimize's mirror (its size, its circle, its margins). It follows the
-        // handle's lift under the status bar, its fade and its hiding on the lyrics and queue pages.
+        // handle's lift under the status bar, its fade; the other pages have their own, by the song's name.
         ImageView more = mRoot.findViewById(R.id.meetune_player_more);
         GlassView moreGlass = (GlassView) more.getParent();
         moreGlass.setGlassShown(false);
@@ -3198,13 +3436,21 @@ public final class MeeTunePlayerSkin {
         mRoot.getViewTreeObserver().addOnPreDrawListener(() -> {
             moreGlass.setTranslationY(handle.getTranslationY());
             moreGlass.setAlpha(handle.getAlpha());
-            moreGlass.setVisibility(handle.getVisibility());
+            moreGlass.setVisibility(mMode == NORMAL ? handle.getVisibility() : View.GONE);
             return true;
         });
         // Best part: a pill like the other buttons here.
         GlassView bestPart = mRoot.findViewById(R.id.meetune_player_best_part);
         bestPart.setGlassShown(false);
         bestPart.getChildAt(0).setBackground(ripple(fill(0x33FFFFFF, 0x2EFFFFFF, 999 * dp, dp)));
+        if (mCard) { // between the two round buttons: over the name it lay on the centred cover's foot
+            ((ViewGroup) bestPart.getParent()).removeView(bestPart);
+            android.widget.FrameLayout.LayoutParams bp = new android.widget.FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                    android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
+            bp.topMargin = Math.round(14 * dp); // 28dp tall, level with the 44dp buttons at 6dp
+            ((ViewGroup) handle.getParent()).addView(bestPart, bp);
+        }
         // The lyrics hint and the song's pill (format, device) look the same. Their glass's own
         // background, not their content's: the song's pill blurs its content when it changes.
         for (int id : new int[] {R.id.meetune_player_plain_hint, R.id.meetune_player_info}) {
@@ -3391,6 +3637,8 @@ public final class MeeTunePlayerSkin {
         // Card corners at once (a quarter of the way), easing to the pill's 8dp as it lands.
         float corner = clamped < 0.25f ? 20 * clamped / 0.25f : 20 - 12 * (clamped - 0.25f) / 0.75f;
         mArtCorner = corner * density / scale;
+        if (disc()) mArtCorner = mArt.getHeight() / 2f * (1f - clamped) + 8 * density / scale * clamped;
+        ((FadeImage) mArt).straighten(clamped); // a record turns upright on its way
         mArt.invalidateOutline();
         ((FadeImage) mArt).setFade(mLand || mCard ? 0f : 1f - clamped); // its melting foot firms up into a tile
         if (mFrom != null) { // out of a card: the cover grows from it, the name fades in with the page
@@ -3439,6 +3687,8 @@ public final class MeeTunePlayerSkin {
             child.setTranslationX(72 * density * (1f - gone));
         }
         mRoot.findViewById(R.id.meetune_player_handle).setAlpha(gone);
+        View bestPart = mRoot.findViewById(R.id.meetune_player_best_part);
+        if (mCard && mGlacier) bestPart.setAlpha(gone);
         ground(Math.max(0f, 1f - 1.5f * f));
     }
 
@@ -3470,6 +3720,7 @@ public final class MeeTunePlayerSkin {
         mArtCorner = 0f;
         mArt.invalidateOutline();
         ((FadeImage) mArt).setFade(mLand || mCard ? 0f : 1f);
+        ((FadeImage) mArt).straighten(0f);
         mArt.setAlpha(1f);
         View text = (View) mTitle.getParent();
         text.setAlpha(1f);
@@ -3842,6 +4093,8 @@ public final class MeeTunePlayerSkin {
         boolean playing = mControls.playing();
         mPlay.setImageResource(playing ? R.drawable.ic_meetune_pause : R.drawable.ic_meetune_play);
         if (mGlacier) ((GlowSeek) mSeek).setMoving(playing);
+        ((FadeImage) mArt).setSpinning(playing && disc());
+        if (mBlobs != null) mBlobs.setMoving(playing);
         if (mWasPlaying != null && mWasPlaying != playing) popTitle(playing);
         mWasPlaying = playing;
         if (mCanvasPlayer != null && mCanvasPlayer.getPlayWhenReady() != playing) {
@@ -3935,7 +4188,7 @@ public final class MeeTunePlayerSkin {
 
     private void showTimes(long position, long duration) {
         mElapsed.setText(time(Math.max(0, position)));
-        boolean total = android.os.SystemClock.uptimeMillis() < mShowTotalUntil;
+        boolean total = android.os.SystemClock.uptimeMillis() < mShowTotalUntil != mTotalRest; // a tap shows the other one
         String text = duration <= 0 ? "" : total ? time(duration) : "-" + time(Math.max(0, duration - position));
         if (total != mTotalShown) { // countdown <-> whole length: the old one rolls up and out, the new one in
             mTotalShown = total;
@@ -4129,8 +4382,89 @@ public final class MeeTunePlayerSkin {
             invalidate();
         }
 
+        /** A turn of the record, in ms: slow enough to look at the cover. */
+        private static final float TURN_MS = 20_000f;
+        private int mDisc; // MeeTune.ART_VINYL, ART_VINYL_LEGACY, or 0: no record
+        private boolean mSpinning;
+        private float mAngle;
+        private float mStraight; // 1: upright, whatever the angle
+        private long mSpunAt;
+        private final Paint mRecord = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        void setDisc(int disc) {
+            mDisc = disc;
+            invalidate();
+        }
+
+        /** The cover turns inside its round outline; each drawn frame asks for the next, so unseen it costs nothing. */
+        void setSpinning(boolean spinning) {
+            if (spinning == mSpinning) return;
+            mSpinning = spinning;
+            mSpunAt = 0;
+            invalidate();
+        }
+
+        void rewind() {
+            mAngle = 0f;
+            invalidate();
+        }
+
+        void straighten(float straight) {
+            if (straight == mStraight) return;
+            mStraight = straight;
+            invalidate();
+        }
+
+        @Override
+        public void onWindowFocusChanged(boolean hasFocus) {
+            super.onWindowFocusChanged(hasFocus);
+            if (mDisc != 0) invalidate(); // a menu closed: it turns on
+        }
+
+        private void drawDisc(Canvas canvas) {
+            if (mSpinning && hasWindowFocus() && mStraight == 0f) {
+                long now = android.os.SystemClock.uptimeMillis();
+                if (mSpunAt != 0) mAngle = (mAngle + (now - mSpunAt) * 360f / TURN_MS) % 360f;
+                mSpunAt = now;
+                postInvalidateOnAnimation();
+            } else {
+                mSpunAt = 0;
+            }
+            float cx = getWidth() / 2f, cy = getHeight() / 2f, r = Math.min(cx, cy);
+            float angle = mAngle > 180f ? mAngle - 360f : mAngle; // upright again the short way round
+            int save = canvas.save();
+            canvas.rotate(angle * Math.max(0f, 1f - 2f * mStraight), cx, cy);
+            super.onDraw(canvas);
+            canvas.restoreToCount(save);
+            if (getImageAlpha() == 0) return;
+            int shown = Math.round(255 * Math.max(0f, 1f - 2f * mStraight)); // the record's own parts go as it lands
+            float dp = getResources().getDisplayMetrics().density;
+            if (mDisc == MeeTune.ART_VINYL) {
+                ring(canvas, cx, cy, r - 0.75f * dp, 1.5f * dp, 0x29FFFFFF, shown);
+                ring(canvas, cx, cy, r * 0.065f / 2f, r * 0.065f, 0xE60A0A0D, shown);
+                return;
+            }
+            ring(canvas, cx, cy, r * 0.9f, r * 0.2f, 0xE0141418, shown); // the black rim, its grooves
+            for (float groove = 0.83f; groove < 0.99f; groove += 0.045f) ring(canvas, cx, cy, r * groove, 0.75f * dp, 0x1FFFFFFF, shown);
+            ring(canvas, cx, cy, r * 0.135f / 2f, r * 0.135f, 0x42FFFFFF, shown); // the collar, the spindle's hole
+            ring(canvas, cx, cy, r * 0.085f / 2f, r * 0.085f, 0xFF0A0A0D, shown);
+        }
+
+        /** A circle line {@code wide} across; wide as twice its radius, a filled circle. */
+        private void ring(Canvas canvas, float cx, float cy, float r, float wide, int color, int alpha) {
+            mRecord.setStyle(Paint.Style.STROKE);
+            mRecord.setStrokeWidth(wide);
+            mRecord.setColor(color);
+            mRecord.setAlpha((color >>> 24) * alpha / 255);
+            canvas.drawCircle(cx, cy, r, mRecord);
+        }
+
         @Override
         protected void onDraw(Canvas canvas) {
+            if (mDisc != 0) {
+                drawDisc(canvas);
+                return;
+            }
             int layer = canvas.saveLayer(0, 0, getWidth(), getHeight(), null);
             super.onDraw(canvas);
             canvas.drawRect(0, 0, getWidth(), getHeight(), mMask);
@@ -4347,8 +4681,58 @@ public final class MeeTunePlayerSkin {
             canvas.drawCircle(x, cy, r - 3.5f * mDensity, mFill);
         }
 
+        /** Minimal's bars: a thick capsule with no knob, or the song as a row of sound bars. */
+        static final int CAPSULE = 1, WAVEFORM = 2;
+        private int mBar;
+        private final android.graphics.Path mCapsule = new android.graphics.Path();
+
+        void setBar(int bar) {
+            mBar = bar;
+            invalidate();
+        }
+
+        private void drawBar(Canvas canvas) {
+            float w = getWidth(), cy = getHeight() / 2f;
+            float x = getMax() > 0 ? w * getProgress() / getMax() : 0f;
+            mFill.setStyle(Paint.Style.FILL);
+            if (mBar == CAPSULE) {
+                float half = 3.5f * mDensity * (1f + 0.7f * mPop);
+                mCapsule.rewind(); // the played part ends straight inside the rounded track
+                mCapsule.addRoundRect(0, cy - half, w, cy + half, half, half, android.graphics.Path.Direction.CW);
+                int save = canvas.save();
+                canvas.clipPath(mCapsule);
+                mFill.setColor(0x47FFFFFF);
+                canvas.drawRect(0, cy - half, w, cy + half, mFill);
+                mFill.setColor(0xF2FFFFFF);
+                canvas.drawRect(0, cy - half, x, cy + half, mFill);
+                canvas.restoreToCount(save);
+            } else {
+                // ponytail: a drawn pattern, the same for every song: YouTube gives no waveform to show.
+                float bar = 3 * mDensity, step = 5.5f * mDensity;
+                int count = (int) ((w + step - bar) / step);
+                float lead = (w - (count * step - (step - bar))) / 2f;
+                for (int i = 0; i < count; i++) {
+                    float left = lead + i * step;
+                    double level = 0.5 + 0.28 * Math.sin(i * 0.55) + 0.22 * Math.sin(i * 1.9 + 1);
+                    float half = (float) (2 + 9 * level) * mDensity * (1f + 0.15f * mPop);
+                    mFill.setColor(0x47FFFFFF);
+                    canvas.drawRoundRect(left, cy - half, left + bar, cy + half, bar / 2f, bar / 2f, mFill);
+                    float done = Math.max(0f, Math.min(1f, (x - left) / bar)); // the bar being played fills up
+                    if (done > 0f) {
+                        mFill.setColor(Math.round(0xF2 * done) << 24 | 0x00FFFFFF);
+                        canvas.drawRoundRect(left, cy - half, left + bar, cy + half, bar / 2f, bar / 2f, mFill);
+                    }
+                }
+            }
+            if (mPicture != null) drawPicture(canvas, x, cy);
+        }
+
         @Override
         protected synchronized void onDraw(Canvas canvas) {
+            if (mBar != 0) {
+                drawBar(canvas);
+                return;
+            }
             if (mWavy) {
                 drawWave(canvas);
                 return;

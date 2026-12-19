@@ -117,16 +117,15 @@ public final class DiscordPresence {
         String pending = sPending;
         if (pending == null ? sSent == null : pending.equals(sSent)) return;
         if (pending == null) {
+            if (sPresence != null && !invoke("clear")) return; // keep sSent: a later update retries
             sSent = null;
-            if (sPresence != null) invoke("clear");
             MAIN.removeCallbacks(IDLE_CLOSE);
             MAIN.postDelayed(IDLE_CLOSE, IDLE_CLOSE_MS); // a paused app keeps no socket open for long
             return;
         }
         MAIN.removeCallbacks(IDLE_CLOSE);
         if (sPresence == null && !open()) return;
-        sSent = pending;
-        invoke("publish", pending);
+        if (invoke("publish", pending)) sSent = pending; // only on success, else a later update retries
     }
 
     private static boolean open() {
@@ -149,13 +148,16 @@ public final class DiscordPresence {
         sSent = null;
     }
 
-    private static void invoke(String method, String... args) {
+    /** True when the add-on call went through (its boolean result, when it returns one). */
+    private static boolean invoke(String method, String... args) {
         try {
             Class<?>[] types = new Class<?>[args.length];
             java.util.Arrays.fill(types, String.class);
-            sPresence.getClass().getMethod(method, types).invoke(sPresence, (Object[]) args);
+            Object result = sPresence.getClass().getMethod(method, types).invoke(sPresence, (Object[]) args);
+            return !(result instanceof Boolean) || (Boolean) result;
         } catch (Exception | LinkageError e) {
             Log.e(TAG, method + " failed", e);
+            return false;
         }
     }
 }
