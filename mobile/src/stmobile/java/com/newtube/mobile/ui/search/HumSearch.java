@@ -82,7 +82,7 @@ public final class HumSearch {
         context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE).edit().putBoolean("hum_search", on).apply();
     }
 
-    static void start(Activity activity, Consumer<String> onQuery) {
+    public static void start(Activity activity, Consumer<String> onQuery) {
         new HumSearch(activity, onQuery);
     }
 

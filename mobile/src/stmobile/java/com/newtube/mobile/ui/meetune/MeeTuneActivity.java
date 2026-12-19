@@ -227,6 +227,12 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             mSearchField.setText(null);
             typeSearch();
         });
+        View hum = findViewById(R.id.meetune_search_hum); // MeeTube's hum to search, and its switch
+        hum.setVisibility(com.newtube.mobile.ui.search.HumSearch.isEnabled(this) ? View.VISIBLE : View.GONE);
+        hum.setOnClickListener(v -> {
+            if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) humSearch();
+            else requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, REQUEST_HUM);
+        });
         mSuggestions = findViewById(R.id.meetune_suggestions);
         mTagAdapter = new com.newtube.mobile.ui.search.SearchTagAdapter(tag -> {
             mSearchField.setText(tag.tag);
@@ -859,6 +865,16 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         if (id.startsWith("MPSP")) return 3;
         if (id.startsWith("VL") || id.startsWith("PL") || MeeTuneLibrary.isPlaylist(id) || MeeTuneLibrary.NEW.equals(id)) return 0;
         return -1;
+    }
+
+    private static final int REQUEST_HUM = 384;
+
+    private void humSearch() {
+        closeSuggestions(); // the dialog over the page, not half under the keyboard
+        com.newtube.mobile.ui.search.HumSearch.start(this, song -> {
+            mSearchField.setText(song);
+            search(song);
+        });
     }
 
     private void search(String query) {
@@ -1807,6 +1823,11 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == REQUEST_HUM) {
+            if (results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) humSearch();
+            else android.widget.Toast.makeText(this, R.string.mobile_search_hum_mic, android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
         if (requestCode != MeeTuneLocal.REQUEST || mAskedLocal == null) return;
         MusicApi.Item card = mAskedLocal;
         open(card, java.util.Collections.emptyList());
