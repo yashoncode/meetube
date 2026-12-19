@@ -18,9 +18,12 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import okhttp3.OkHttpClient;
@@ -70,6 +73,9 @@ public class CastProxyServer {
 
     /** Manifest + audio + video arrive concurrently; a few spare for ranged retries. */
     private static final int POOL_SIZE = 6;
+    /** Bounded backlog: excess LAN connections are refused, not queued without limit. */
+    private static final int QUEUE_SIZE = 32;
+    private static final int MAX_HEADERS = 64;
     private static final int SOCKET_TIMEOUT_MS = 15_000;
     private static final int COPY_BUFFER_BYTES = 64 * 1024;
     private static final int MAX_REQUEST_LINE_BYTES = 8192;
@@ -137,11 +143,12 @@ public class CastProxyServer {
         }
         mStopped = false;
         mServerSocket = new ServerSocket(0);
-        mPool = Executors.newFixedThreadPool(POOL_SIZE, runnable -> {
-            Thread thread = new Thread(runnable, "CastProxyWorker-" + mThreadIndex.incrementAndGet());
-            thread.setDaemon(true);
-            return thread;
-        });
+        mPool = new ThreadPoolExecutor(POOL_SIZE, POOL_SIZE, 0L, TimeUnit.MILLISECONDS,
+                new ArrayBlockingQueue<>(QUEUE_SIZE), runnable -> {
+                    Thread thread = new Thread(runnable, "CastProxyWorker-" + mThreadIndex.incrementAndGet());
+                    thread.setDaemon(true);
+                    return thread;
+                }, new ThreadPoolExecutor.AbortPolicy());
         mAcceptThread = new Thread(this::acceptLoop, "CastProxyAccept");
         mAcceptThread.setDaemon(true);
         mAcceptThread.start();
@@ -254,7 +261,12 @@ public class CastProxyServer {
                     closeQuietly(socket);
                     break;
                 }
-                pool.execute(() -> handleConnection(socket));
+                try {
+                    pool.execute(() -> handleConnection(socket));
+                } catch (RejectedExecutionException e) {
+                    ProxyLog.e(TAG, "worker queue full, refusing connection");
+                    closeQuietly(socket);
+                }
             } catch (IOException e) {
                 if (!mStopped) {
                     ProxyLog.e(TAG, "accept failed: " + e);
@@ -486,12 +498,13 @@ public class CastProxyServer {
     private static Map<String, String> readHeaders(InputStream in) throws IOException {
         Map<String, String> headers = new HashMap<>();
         String line;
+        int count = 0;
         while ((line = readLine(in)) != null) {
             if (line.isEmpty()) {
                 return headers;
             }
             int colon = line.indexOf(':');
-            if (colon <= 0) {
+            if (colon <= 0 || ++count > MAX_HEADERS) { // count lines: duplicates don't grow the map
                 return null;
             }
             headers.put(line.substring(0, colon).trim().toLowerCase(Locale.US),
@@ -518,6 +531,10 @@ public class CastProxyServer {
 
     /** CORS preflight answer: allow any origin, GET/HEAD, and whatever headers were requested. */
     private static void writePreflightResponse(OutputStream out, @Nullable String requestedHeaders) {
+        // Never reflect a value carrying CR/LF into a response header (header injection).
+        if (requestedHeaders != null && (requestedHeaders.indexOf('\r') >= 0 || requestedHeaders.indexOf('\n') >= 0)) {
+            requestedHeaders = null;
+        }
         try {
             String head = "HTTP/1.1 204 No Content\r\n"
                     + "Access-Control-Allow-Origin: *\r\n"

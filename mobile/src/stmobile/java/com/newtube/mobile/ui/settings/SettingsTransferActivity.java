@@ -179,47 +179,46 @@ public final class SettingsTransferActivity extends LocalizedPickerActivity {
         if (out == null) {
             throw new IOException("no output");
         }
-        JSONObject root = new JSONObject().put("format", FORMAT).put("version", 1);
-        if (scope != SCOPE_MEETUBE) {
-            JSONObject meetune = new JSONObject();
-            for (Map.Entry<String, ?> entry : context.getSharedPreferences(MEETUNE, Context.MODE_PRIVATE).getAll().entrySet()) {
-                if (travels(entry.getKey())) {
-                    putTyped(meetune, entry.getKey(), entry.getValue());
+        // Own the stream from here: JSON building throwing must not leak it.
+        try (OutputStream o = out) {
+            JSONObject root = new JSONObject().put("format", FORMAT).put("version", 1);
+            if (scope != SCOPE_MEETUBE) {
+                JSONObject meetune = new JSONObject();
+                for (Map.Entry<String, ?> entry : context.getSharedPreferences(MEETUNE, Context.MODE_PRIVATE).getAll().entrySet()) {
+                    if (travels(entry.getKey())) {
+                        putTyped(meetune, entry.getKey(), entry.getValue());
+                    }
+                }
+                root.put(MEETUNE, meetune);
+            }
+            if (scope == SCOPE_MEETUNE) {
+                o.write(root.toString(2).getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            JSONObject data = new JSONObject();
+            for (String key : DATA) {
+                String value = contents(dataFile(context, key, true));
+                if (value == null) {
+                    value = contents(dataFile(context, key, false));
+                }
+                if (value != null) {
+                    data.put(key, "general_data".equals(key) ? withPasswords(value, null) : value);
                 }
             }
-            root.put(MEETUNE, meetune);
-        }
-        if (scope == SCOPE_MEETUNE) {
-            try (OutputStream o = out) {
-                o.write(root.toString(2).getBytes(StandardCharsets.UTF_8));
+            root.put("data", data);
+            JSONObject prefs = new JSONObject();
+            for (String name : PREFS) {
+                JSONObject values = new JSONObject();
+                for (Map.Entry<String, ?> entry : context.getSharedPreferences(name, Context.MODE_PRIVATE).getAll().entrySet()) {
+                    putTyped(values, entry.getKey(), entry.getValue());
+                }
+                if (values.length() > 0) {
+                    prefs.put(name, values);
+                }
             }
-            return;
-        }
-        JSONObject data = new JSONObject();
-        for (String key : DATA) {
-            String value = contents(dataFile(context, key, true));
-            if (value == null) {
-                value = contents(dataFile(context, key, false));
-            }
-            if (value != null) {
-                data.put(key, "general_data".equals(key) ? withPasswords(value, null) : value);
-            }
-        }
-        root.put("data", data);
-        JSONObject prefs = new JSONObject();
-        for (String name : PREFS) {
-            JSONObject values = new JSONObject();
-            for (Map.Entry<String, ?> entry : context.getSharedPreferences(name, Context.MODE_PRIVATE).getAll().entrySet()) {
-                putTyped(values, entry.getKey(), entry.getValue());
-            }
-            if (values.length() > 0) {
-                prefs.put(name, values);
-            }
-        }
-        root.put("prefs", prefs);
-        root.put("app_icon", AppIcon.current(context));
-        root.put("app_icon_background", AppIcon.background(context));
-        try (OutputStream o = out) {
+            root.put("prefs", prefs);
+            root.put("app_icon", AppIcon.current(context));
+            root.put("app_icon_background", AppIcon.background(context));
             o.write(root.toString(2).getBytes(StandardCharsets.UTF_8));
         }
     }

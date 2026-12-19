@@ -588,7 +588,7 @@ public final class MeeTune {
                 android.util.Log.w("MeeTune", "continueAsSong: no song for " + video.videoId + ": " + e);
             }
             long from = at;
-            MAIN.post(() -> play(context, song, from));
+            MAIN.post(() -> play(app, song, from)); // app, not the Activity: it may be gone by now
         });
     }
 

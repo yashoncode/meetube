@@ -463,6 +463,11 @@ public final class MiniPip {
         return new RemoteAction(Icon.createWithResource(mHost, R.drawable.ic_player_headphones), label, label, intent);
     }
 
+    /** Host destroyed, possibly still in PiP where onModeChanged(false) never came: drop the receiver. */
+    public void release() {
+        watchAudio(false);
+    }
+
     private void watchAudio(boolean on) {
         if (on && mAudioReceiver == null) {
             mAudioReceiver = new BroadcastReceiver() {

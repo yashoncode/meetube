@@ -216,7 +216,7 @@ public class CastSessionService extends Service implements CastSessionManager.Li
             if (wifi != null) {
                 mWifiLock = wifi.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "MeeTube:CastWifi");
                 mWifiLock.setReferenceCounted(false);
-                mWifiLock.acquire();
+                mWifiLock.acquire(6 * 60 * 60 * 1000L); // bounded, like the download service
             }
         } catch (Exception e) {
             Log.e(TAG, "WifiLock acquire failed: " + e);
@@ -226,7 +226,7 @@ public class CastSessionService extends Service implements CastSessionManager.Li
             if (power != null) {
                 mWakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MeeTube:CastSession");
                 mWakeLock.setReferenceCounted(false);
-                mWakeLock.acquire();
+                mWakeLock.acquire(6 * 60 * 60 * 1000L);
             }
         } catch (Exception e) {
             Log.e(TAG, "WakeLock acquire failed: " + e);

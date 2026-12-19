@@ -6,6 +6,8 @@ import android.media.AudioManager;
 import android.media.audiofx.AudioEffect;
 import android.media.audiofx.Equalizer;
 import android.media.audiofx.LoudnessEnhancer;
+import android.media.audiofx.DynamicsProcessing;
+import android.os.Build;
 
 import androidx.annotation.Nullable;
 
@@ -22,6 +24,7 @@ public final class AudioEffects {
     private final Consumer<Float> mSetPlayerVolume;
     @Nullable private Equalizer mEqualizer;
     @Nullable private LoudnessEnhancer mEnhancer;
+    @Nullable private DynamicsProcessing mLimiter;
     private int mSessionId;
     private float mVolume = 1f;
     /** MEETUNE(crossfade, issue #444): the fade over {@link #mVolume}; the boost fades with it. */
@@ -30,6 +33,7 @@ public final class AudioEffects {
     @Nullable private static androidx.media3.exoplayer.ExoPlayer sTail;
     @Nullable private static LoudnessEnhancer sTailBoost;
     private static float sTailVolume = 1f;
+    private static int sTailBoosterMb;
     /** MEETUBE(issue #485): the audio session every main player of this process plays on. */
     private static int sSharedSessionId;
 
@@ -60,6 +64,15 @@ public final class AudioEffects {
         } catch (RuntimeException e) {
             Log.w(TAG, "Volume boost unavailable: " + e);
         }
+        if (Build.VERSION.SDK_INT >= 28) {
+            try {
+                DynamicsProcessing.Config config = new DynamicsProcessing.Config.Builder(
+                        DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION, 2, false, 0, false, 0, false, 0, true)
+                        .setLimiterAllChannelsTo(new DynamicsProcessing.Limiter(true, true, 0, 2f, 60f, 10f, -1f, 0f))
+                        .build();
+                mLimiter = new DynamicsProcessing(0, sessionId, config);
+            } catch (RuntimeException e) { Log.w(TAG, "Limiter unavailable: " + e); }
+        }
         applyEqualizer(mContext, mEqualizer, AudioPreferences.isEqualizerEnabled(mContext));
         setVolume(mVolume);
     }
@@ -83,8 +96,10 @@ public final class AudioEffects {
             try {
                 // MEETUBE(issue #272): +10 dB per doubling (200% = +10 dB), what the ear hears as twice as loud;
                 // the amplitude's +6 dB was hardly heard once the effect's limiter met loud music.
-                mEnhancer.setTargetGain(boostMb(mVolume * mFade));
-                mEnhancer.setEnabled(boosts(mVolume));
+                int gain = boostMb(mVolume * mFade) + Math.round(boosterMb(mContext) * Math.max(0f, Math.min(1f, mFade)));
+                mEnhancer.setTargetGain(Math.min(gain, 1800));
+                mEnhancer.setEnabled(gain > 0);
+                if (mLimiter != null) mLimiter.setEnabled(gain > 0);
             } catch (RuntimeException e) {
                 Log.w(TAG, "Can't apply volume boost: " + e);
             }
@@ -101,6 +116,11 @@ public final class AudioEffects {
 
     private static boolean boosts(float volume) {
         return boostMb(volume) > 0;
+    }
+
+    /** Sound Booster slider (0-100%) as millibels, +12 dB at full. */
+    private static int boosterMb(Context context) {
+        return AudioPreferences.getSoundBooster(context) * 12;
     }
 
     /**
@@ -124,10 +144,11 @@ public final class AudioEffects {
                 Log.w(TAG, "Tail equalizer unavailable: " + e);
             }
         }
-        if (boosts(current.mVolume)) {
+        int tailGain = boostMb(current.mVolume) + boosterMb(context);
+        if (tailGain > 0) {
             try {
                 enhancer = new LoudnessEnhancer(sessionId);
-                enhancer.setTargetGain(boostMb(current.mVolume));
+                enhancer.setTargetGain(Math.min(tailGain, 1800));
                 enhancer.setEnabled(true);
             } catch (RuntimeException e) {
                 Log.w(TAG, "Tail volume boost unavailable: " + e);
@@ -138,6 +159,7 @@ public final class AudioEffects {
         sTail = tail;
         sTailBoost = enhancer;
         sTailVolume = current.mVolume;
+        sTailBoosterMb = boosterMb(context);
         tail.addAnalyticsListener(new androidx.media3.exoplayer.analytics.AnalyticsListener() {
             @Override
             public void onPlayerReleased(@androidx.annotation.NonNull EventTime eventTime) {
@@ -171,7 +193,7 @@ public final class AudioEffects {
         LoudnessEnhancer boost = tail == sTail ? sTailBoost : null;
         if (boost != null) {
             try {
-                boost.setTargetGain(boostMb(volume * fade));
+                boost.setTargetGain(Math.min(1800, boostMb(volume * fade) + Math.round(sTailBoosterMb * Math.max(0f, Math.min(1f, fade)))));
             } catch (RuntimeException e) {
                 Log.w(TAG, "Can't fade tail volume boost: " + e);
             }
@@ -186,6 +208,7 @@ public final class AudioEffects {
         }
     }
 
+    public static void reapplyBooster() { if (sCurrent != null) sCurrent.applyBoost(); }
     public static void reapplyEqualizer() {
         AudioEffects current = sCurrent;
         if (current != null) {
@@ -368,13 +391,14 @@ public final class AudioEffects {
      */
     static int tailSessionId(Context context) {
         AudioEffects current = sCurrent;
-        if (current == null || AudioPreferences.isEqualizerEnabled(context) || boosts(current.mVolume)) {
+        if (current == null || AudioPreferences.isEqualizerEnabled(context) || boosts(current.mVolume) || boosterMb(context) > 0) {
             return 0;
         }
         return current.mSessionId;
     }
 
     private void releaseEffects() {
+        if (mLimiter != null) { try { mLimiter.setEnabled(false); mLimiter.release(); } catch (RuntimeException ignored) {} mLimiter = null; }
         releaseEqualizer(mEqualizer);
         mEqualizer = null;
         if (mEnhancer != null) {

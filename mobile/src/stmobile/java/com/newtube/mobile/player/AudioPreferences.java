@@ -19,6 +19,14 @@ public final class AudioPreferences {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    /** Sound Booster: extra gain 0-100% on top of player volume. */
+    public static int getSoundBooster(Context context) {
+        return Math.max(0, Math.min(100, prefs(context).getInt("sound_booster", 0)));
+    }
+    public static void setSoundBooster(Context context, int percent) {
+        prefs(context).edit().putInt("sound_booster", Math.max(0, Math.min(100, percent))).apply();
+        AudioEffects.reapplyBooster();
+    }
     public static boolean isStableVolumeEnabled(Context context) {
         return prefs(context).getBoolean("stable_volume", false);
     }

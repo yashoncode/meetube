@@ -22,6 +22,8 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
 import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -55,6 +57,8 @@ public final class DiscordAddon {
 
     public static final Executor WORKER = Executors.newSingleThreadExecutor(r -> new Thread(r, TAG));
     private static final AtomicBoolean sDownloading = new AtomicBoolean();
+    /** Every caller's callback, so joining an in-flight download still gets its answer. */
+    private static final List<Consumer<Boolean>> sDoneCallbacks = new ArrayList<>();
     private static Class<?> sEntry;
 
     private DiscordAddon() {
@@ -78,7 +82,10 @@ public final class DiscordAddon {
 
     /** {@code done} on the main thread with whether it worked. */
     public static void download(Context context, Consumer<Boolean> done) {
-        if (!sDownloading.compareAndSet(false, true)) return;
+        synchronized (sDoneCallbacks) {
+            sDoneCallbacks.add(done);
+            if (!sDownloading.compareAndSet(false, true)) return; // in flight: queued above
+        }
         Context app = context.getApplicationContext();
         WORKER.execute(() -> {
             boolean ok = false;
@@ -95,9 +102,16 @@ public final class DiscordAddon {
                 Log.e(TAG, "download failed", e);
                 part.delete();
             } finally {
-                sDownloading.set(false);
+                List<Consumer<Boolean>> callbacks;
+                synchronized (sDoneCallbacks) {
+                    callbacks = new ArrayList<>(sDoneCallbacks);
+                    sDoneCallbacks.clear();
+                    sDownloading.set(false);
+                }
                 boolean result = ok;
-                new Handler(Looper.getMainLooper()).post(() -> done.accept(result));
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    for (Consumer<Boolean> callback : callbacks) callback.accept(result);
+                });
             }
         });
     }

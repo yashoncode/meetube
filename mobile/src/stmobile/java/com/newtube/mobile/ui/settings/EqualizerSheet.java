@@ -60,6 +60,25 @@ public final class EqualizerSheet {
         enabled.setOnCheckedChangeListener((button, on) -> AudioPreferences.setEqualizerEnabled(context, on));
         content.findViewById(R.id.equalizer_enabled_row).setOnClickListener(v -> enabled.toggle());
 
+        // Sound Booster slider 0-100%
+        LinearLayout boosterRow = new LinearLayout(context);
+        boosterRow.setOrientation(LinearLayout.VERTICAL);
+        TextView boosterLabel = new TextView(context);
+        boosterLabel.setTextSize(15);
+        SeekBar booster = new SeekBar(context);
+        booster.setMax(100);
+        booster.setProgress(AudioPreferences.getSoundBooster(context));
+        Runnable showBooster = () -> boosterLabel.setText("Sound Booster: " + booster.getProgress() + "%");
+        showBooster.run();
+        booster.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar b, int v, boolean u) { showBooster.run(); if (u) AudioPreferences.setSoundBooster(context, v); }
+            public void onStartTrackingTouch(SeekBar b) {}
+            public void onStopTrackingTouch(SeekBar b) {}
+        });
+        boosterRow.addView(boosterLabel); boosterRow.addView(booster);
+        ViewGroup parent = (ViewGroup) content.findViewById(R.id.equalizer_enabled_row).getParent();
+        parent.addView(boosterRow, parent.indexOfChild(content.findViewById(R.id.equalizer_enabled_row)) + 1);
+
         TextView autoEq = content.findViewById(R.id.equalizer_autoeq_summary);
         Runnable showAutoEq = () -> {
             String name = HeadphoneEq.name(context);

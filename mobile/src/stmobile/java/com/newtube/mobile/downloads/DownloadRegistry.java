@@ -303,23 +303,41 @@ public final class DownloadRegistry {
             String text = readAll(file);
             JSONArray array = new JSONObject(text).optJSONArray("items");
             if (array == null) {
+                Log.e(TAG, "registry has no items array, starting empty");
+                backupUnreadable(file);
                 return false;
             }
             for (int i = 0; i < array.length(); i++) {
-                DownloadItem item = DownloadItem.fromJson(array.getJSONObject(i));
-                if (item.state == DownloadItem.STATE_DOWNLOADING || item.state == DownloadItem.STATE_PROCESSING
-                        || item.state == DownloadItem.STATE_QUEUED) {
-                    // Interrupted by a process death: nothing is running it any more. Back in the queue.
-                    item.state = DownloadItem.STATE_QUEUED;
-                    item.error = null;
-                    requeued = true;
+                // One corrupt item must not wipe the rest: skip it, keep every valid item.
+                try {
+                    DownloadItem item = DownloadItem.fromJson(array.getJSONObject(i));
+                    if (item.state == DownloadItem.STATE_DOWNLOADING || item.state == DownloadItem.STATE_PROCESSING
+                            || item.state == DownloadItem.STATE_QUEUED) {
+                        // Interrupted by a process death: nothing is running it any more. Back in the queue.
+                        item.state = DownloadItem.STATE_QUEUED;
+                        item.error = null;
+                        requeued = true;
+                    }
+                    mItems.add(item);
+                } catch (JSONException | RuntimeException e) {
+                    Log.e(TAG, "registry item " + i + " unreadable, skipped: " + e);
                 }
-                mItems.add(item);
             }
         } catch (IOException | JSONException | RuntimeException e) {
             Log.e(TAG, "registry unreadable, starting empty: " + e);
+            backupUnreadable(file);
         }
         return requeued;
+    }
+
+    /** Keeps an unreadable registry aside instead of letting the next persist overwrite it. */
+    private static void backupUnreadable(File file) {
+        File bak = new File(file.getParentFile(), FILE_NAME + ".bak");
+        //noinspection ResultOfMethodCallIgnored
+        bak.delete();
+        if (!file.renameTo(bak)) {
+            Log.e(TAG, "registry backup failed");
+        }
     }
 
     private static String readAll(File file) throws IOException {

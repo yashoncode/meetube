@@ -39,15 +39,21 @@ public final class NotifyHistory {
     public static synchronized List<Entry> all(Context context) {
         List<Entry> entries = new ArrayList<>();
         long cutoff = System.currentTimeMillis() - KEEP_MS;
+        JSONArray array;
         try {
-            JSONArray array = new JSONArray(prefs(context).getString("entries", "[]"));
-            for (int i = 0; i < array.length(); i++) {
+            array = new JSONArray(prefs(context).getString("entries", "[]"));
+        } catch (Exception ignored) {
+            return entries; // A wholly damaged list reads as empty.
+        }
+        for (int i = 0; i < array.length(); i++) {
+            // Skip a damaged entry and keep parsing the rest: returning a partial list here
+            // would make add/remove save it back and drop every entry after the bad one.
+            try {
                 JSONObject item = array.getJSONObject(i);
                 long at = item.getLong("at");
                 if (at >= cutoff) entries.add(new Entry(item.getString("id"), item.optString("channel"), item.optString("title"), at));
+            } catch (Exception ignored) {
             }
-        } catch (Exception ignored) {
-            // A damaged list reads as empty.
         }
         return entries;
     }

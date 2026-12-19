@@ -87,6 +87,7 @@ public class MobileSignInActivity extends MobileActivity implements SignInView {
     private State mState = State.LOADING;
     private boolean mResumed;
     private boolean mFinishScheduled;
+    private final Runnable mFinishRunnable = this::finish;
 
     private String mUserCode;
     private String mSignInUrl;
@@ -175,6 +176,7 @@ public class MobileSignInActivity extends MobileActivity implements SignInView {
 
     @Override
     protected void onDestroy() {
+        Utils.removeCallbacks(mFinishRunnable); // a destroyed screen must not be finished (or held) later
         MobileSignInKeepaliveService.stop(this);
 
         if (mSignInPresenter != null && mSignInPresenter.getView() == this) {
@@ -289,7 +291,7 @@ public class MobileSignInActivity extends MobileActivity implements SignInView {
         }
         mFinishScheduled = true;
 
-        Utils.postDelayed(this::finish, SUCCESS_LINGER_MS);
+        Utils.postDelayed(mFinishRunnable, SUCCESS_LINGER_MS);
     }
 
     /**
