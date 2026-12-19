@@ -216,7 +216,7 @@ public class CastSessionService extends Service implements CastSessionManager.Li
             if (wifi != null) {
                 mWifiLock = wifi.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "MeeTube:CastWifi");
                 mWifiLock.setReferenceCounted(false);
-                mWifiLock.acquire(6 * 60 * 60 * 1000L); // bounded, like the download service
+                mWifiLock.acquire(); // WifiLock has no timed acquire(); released in releaseLocks() when the session ends (the WakeLock below carries the 6h bound)
             }
         } catch (Exception e) {
             Log.e(TAG, "WifiLock acquire failed: " + e);
