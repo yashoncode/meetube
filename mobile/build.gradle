@@ -401,6 +401,9 @@ dependencies {
     // Touch UI (stmobile flavor): spring physics for the magnetic drags (ui/common/MagneticDrag).
     // Material already brings this exact version in; named here because we call it directly.
     implementation 'androidx.dynamicanimation:dynamicanimation:1.1.0'
+    // MEETUBE(back peek): Material brings 1.5.0, where a settings page swiped back too quickly stayed
+    // on screen for good: its slide ended before it was ready to start. Fixed in 1.5.1.
+    implementation 'androidx.transition:transition:1.5.1'
 
     implementation 'com.github.bumptech.glide:glide:' + glideVersion
     implementation 'com.github.bumptech.glide:annotations:' + glideVersion

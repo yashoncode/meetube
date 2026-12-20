@@ -59,8 +59,14 @@ public final class FrostTransition extends Visibility {
                     BackPeek.reset(view);
                 }
             });
-        } else { // ends where its value leaves it: gone, or untouched after a swipe let go
+        } else { // gone at its end; a swipe let go leaves it a hair (1 ms) off its place
             animator.addUpdateListener(a -> BackPeek.top(view, (float) a.getAnimatedValue()));
+            animator.addListener(new AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationCancel(Animator animation) {
+                    BackPeek.reset(view);
+                }
+            });
         }
         return animator;
     }
