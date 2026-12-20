@@ -532,7 +532,6 @@
   <string name="old_home_look">Päämenun vanha ulkoasu</string>
   <string name="hide_shorts_everywhere">Piilota Shorts-videot kaikkialta</string>
   <string name="update_found">Päivitä</string>
-  <string name="volume_boost_warning">Kaikki rajan ylittävät asetukset voivat mahdollisesti vahingoittaa kaiuttimia</string>
   <string name="play_video_incognito">Toista tuntemattomana</string>
   <string name="header_kids_home">Lapset</string>
   <string name="live_stream_fix_4k_desc">Varoitus, tämä poistaa kelaamisen käytöstä. Parantaa merkittävästi suoratoiston suorituskykyä. Maksimiresoluutio on 4K.</string>

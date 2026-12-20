@@ -538,7 +538,6 @@
   <string name="old_home_look">ظاهر قدیمی بخش صفحه اصلی</string>
   <string name="hide_shorts_everywhere">پنهان کردن کوته ویدیوها در همه جا</string>
   <string name="update_found">بروزرسانی</string>
-  <string name="volume_boost_warning">تجاوز از حد مجاز ممکن است به بلندگوها آسیب برساند</string>
   <string name="play_video_incognito">پخش در حالت ناشناس</string>
   <string name="header_kids_home">کودکان</string>
   <string name="player_section_playlist">استفاده از محتوای بخش فعلی به عنوان فهرست پخش</string>

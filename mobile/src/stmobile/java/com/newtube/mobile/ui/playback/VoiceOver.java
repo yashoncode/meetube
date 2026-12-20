@@ -494,6 +494,7 @@ final class VoiceOver {
         long at = video != null ? video.getCurrentPosition() : 0;
         if (mVoice == null) {
             mVoice = new ExoPlayer.Builder(mContext).build();
+            com.newtube.mobile.player.AudioEffects.boost(mContext, mVoice); // as the original's, or it would drown the voice
             // never takes audio focus: it rides on the video's, and the video's pauses pause it (tick)
             mVoice.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)

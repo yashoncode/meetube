@@ -11,19 +11,18 @@ import androidx.annotation.Nullable;
 
 import com.liskovsoft.sharedutils.mylogger.Log;
 
-import java.util.function.Consumer;
-
 /** MEETUBE(issue #177): optional effects on the main player's session; failures never stop audio. */
 public final class AudioEffects {
     private static final String TAG = AudioEffects.class.getSimpleName();
     @Nullable private static AudioEffects sCurrent;
 
     private final Context mContext;
-    private final Consumer<Float> mSetPlayerVolume;
     @Nullable private Equalizer mEqualizer;
     @Nullable private LoudnessEnhancer mEnhancer;
     private int mSessionId;
-    private float mVolume = 1f;
+    /** MEETUBE(issue #653): everything plays boosted; 1 is the untouched sound. */
+    static final float FULL_VOLUME = com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController.FULL_VOLUME;
+    private float mVolume = FULL_VOLUME;
     /** MEETUNE(crossfade, issue #444): the fade over {@link #mVolume}; the boost fades with it. */
     private float mFade = 1f;
     /** The crossfade tail's boost and the volume it was set for (see {@link #fadeTail}). */
@@ -33,9 +32,8 @@ public final class AudioEffects {
     /** MEETUBE(issue #485): the audio session every main player of this process plays on. */
     private static int sSharedSessionId;
 
-    AudioEffects(Context context, Consumer<Float> setPlayerVolume) {
+    AudioEffects(Context context) {
         mContext = context.getApplicationContext();
-        mSetPlayerVolume = setPlayerVolume;
         sCurrent = this;
     }
 
@@ -72,7 +70,7 @@ public final class AudioEffects {
 
     /**
      * MEETUNE(crossfade, issue #444): the player's own volume goes in BEFORE the boost's limiter, so
-     * at 200% a song faded to a third still came out as loud: the fade has to take the boost down too.
+     * boosted, a song faded to a third still came out as loud: the fade has to take the boost down too.
      */
     void setFade(float fade) {
         mFade = fade;
@@ -91,7 +89,7 @@ public final class AudioEffects {
             if (key == mBoostMb) return;
             mBoostMb = key;
             try {
-                // MEETUBE(issue #272): +10 dB per doubling (200% = +10 dB), what the ear hears as twice as loud;
+                // MEETUBE(issue #272): +10 dB per doubling (2 = +10 dB), what the ear hears as twice as loud;
                 // the amplitude's +6 dB was hardly heard once the effect's limiter met loud music.
                 mEnhancer.setTargetGain(boostMb(mVolume * mFade));
                 mEnhancer.setEnabled(boosts(mVolume));
@@ -101,11 +99,8 @@ public final class AudioEffects {
         }
     }
 
-    /** MEETUBE(issue #629): 100% plays as loud as 150% did; YouTube's audio is mastered quiet. */
-    private static final float BASE_GAIN = 1.5f;
-
-    private static int boostMb(float volume) {
-        volume *= BASE_GAIN;
+    @androidx.annotation.VisibleForTesting
+    static int boostMb(float volume) {
         return volume > 1f ? (int) Math.round(1000 * Math.log(volume) / Math.log(2)) : 0;
     }
 
@@ -120,8 +115,8 @@ public final class AudioEffects {
      */
     static void attachTail(Context context, androidx.media3.exoplayer.ExoPlayer tail) {
         AudioEffects current = sCurrent;
-        int sessionId = tail.getAudioSessionId();
-        if (current == null || sessionId <= 0) {
+        int sessionId = current != null ? newSession(context, tail) : 0;
+        if (sessionId <= 0) {
             return;
         }
         Equalizer equalizer = null;
@@ -167,6 +162,44 @@ public final class AudioEffects {
         });
     }
 
+    /** A session id of {@code player}'s own, known now: a new player's reads 0 until media3 makes one in the background. */
+    private static int newSession(Context context, androidx.media3.exoplayer.ExoPlayer player) {
+        AudioManager manager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+        int id = manager != null ? manager.generateAudioSessionId() : 0;
+        if (id > 0) {
+            player.setAudioSessionId(id);
+        }
+        return Math.max(0, id);
+    }
+
+    /**
+     * MEETUBE(issue #653): the same boost on a player of its own (Home's previews, the translated
+     * voice, Android Auto), so all sound is equally loud. Call it before the player plays.
+     */
+    public static void boost(Context context, androidx.media3.exoplayer.ExoPlayer player) {
+        int sessionId = newSession(context, player);
+        if (sessionId <= 0) {
+            return;
+        }
+        try {
+            LoudnessEnhancer enhancer = new LoudnessEnhancer(sessionId);
+            player.addAnalyticsListener(new androidx.media3.exoplayer.analytics.AnalyticsListener() {
+                @Override
+                public void onPlayerReleased(@androidx.annotation.NonNull EventTime eventTime) {
+                    try {
+                        enhancer.release();
+                    } catch (RuntimeException e) {
+                        Log.w(TAG, "Can't release volume boost: " + e);
+                    }
+                }
+            });
+            enhancer.setTargetGain(boostMb(FULL_VOLUME));
+            enhancer.setEnabled(true);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Volume boost unavailable: " + e);
+        }
+    }
+
     /**
      * MEETUNE(crossfade, issue #444): the outgoing song at {@code fade} of {@code base} (its volume
      * before any fade), its boost faded with it as the main player's ({@link #setFade}).
@@ -185,14 +218,6 @@ public final class AudioEffects {
             } catch (RuntimeException e) {
                 Log.w(TAG, "Can't fade tail volume boost: " + e);
             }
-        }
-    }
-
-    /** The volume row also updates media3's base volume, including values below 100%. */
-    public static void applyPlayerVolume(float volume) {
-        AudioEffects current = sCurrent;
-        if (current != null) {
-            current.mSetPlayerVolume.accept(volume);
         }
     }
 

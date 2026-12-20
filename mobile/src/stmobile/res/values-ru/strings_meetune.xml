@@ -357,8 +357,6 @@
     <string name="meetune_head_tracking_summary">Звук остаётся на месте, когда вы поворачиваете голову, в наушниках с такой функцией. Начнёт работать со следующей песни</string>
     <string name="meetune_head_tracking_summary_none">Нужен пространственный звук этого телефона: наденьте наушники с его поддержкой и включите его в их настройках Bluetooth</string>
     <string name="meetune_crossfade">Плавный переход</string>
-    <string name="meetune_volume">Громкость</string>
-    <string name="meetune_volume_note" formatted="false">Только для песен, у MeeTube своя громкость плеера. Больше 100% усиливает тихие песни и тихие телефоны. Очень высокий уровень может искажать звук или повредить динамики</string>
     <string name="meetune_crossfade_off">Выкл.</string>
     <string name="meetune_crossfade_seconds">%1$d с</string>
     <string name="meetune_automix">MeeTuneMix</string>

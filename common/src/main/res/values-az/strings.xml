@@ -578,7 +578,6 @@
     <string name="old_channel_look">Kanal səhifəsinin köhnə görünüşü</string>
     <string name="hide_shorts_everywhere">Shortları hər yerdə gizlədin</string>
     <string name="update_found">Yeniləmə</string>
-    <string name="volume_boost_warning">Həddini aşan hər hansı parametrlər dinamikləri zədələyə bilər</string>
     <string name="play_video_incognito">Gizli oxudun</string>
     <string name="header_kids_home">Uşaqlar</string>
     <string name="player_section_playlist">Cari bölmə məzmununu pleylist kimi istifadə edin</string>

@@ -539,7 +539,6 @@
   <string name="old_home_look">المظهر القديم لقسم الصفحة الرئيسية</string>
   <string name="hide_shorts_everywhere">إخفاء فيديوهات Shorts في كل مكان</string>
   <string name="update_found">تحديث</string>
-  <string name="volume_boost_warning">قد يؤدي تجاوز الحد المسموح به إلى إتلاف مكبرات الصوت</string>
   <string name="play_video_incognito">التشغيل بوضع التصفّح المتخفي</string>
   <string name="header_kids_home">أطفال</string>
   <string name="player_section_playlist">استخدم محتويات القسم الحالي كقائمة تشغيل</string>

@@ -136,6 +136,7 @@ public final class CarMediaService extends MediaLibraryService {
                 .setHandleAudioBecomingNoisy(true)
                 .setWakeMode(C.WAKE_MODE_NETWORK)
                 .build();
+        com.newtube.mobile.player.AudioEffects.boost(this, mPlayer);
         mPlayer.addListener(new Player.Listener() {
             @Override
             public void onPlayerError(@NonNull PlaybackException error) {

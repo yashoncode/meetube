@@ -51,7 +51,7 @@ public class VideoStateControllerPositionTest {
         Context context = RuntimeEnvironment.getApplication();
         video.videoId = "timestamp-video";
         PlayerData prefs = PlayerData.instance(context);
-        prefs.setPlayerVolume(0.6f);
+        prefs.setPlayerVolume(0.6f); // an old setting: ignored
         prefs.setPitch(1.1f);
         prefs.setSpeedPerVideoEnabled(true);
         PlayerTweaksData tweaks = PlayerTweaksData.instance(context);
@@ -105,7 +105,7 @@ public class VideoStateControllerPositionTest {
         assertEquals(0, video.pendingPosMs);
         assertSame(saved, states.getByVideoId(video.videoId));
         assertEquals(1.5f, restoredSpeed, 0.001f);
-        assertEquals(0.6f, restoredVolume, 0.001f);
+        assertEquals(VideoStateController.FULL_VOLUME, restoredVolume, 0.001f);
         assertEquals(1.1f, restoredPitch, 0.001f);
         assertEquals(List.of(true), playWrites);
         assertFalse(overlayShown);
@@ -198,7 +198,7 @@ public class VideoStateControllerPositionTest {
         controller.onVideoLoaded(video);
         assertEquals(List.of(1_000L), seeks);
         assertTrue(playWrites.isEmpty());
-        assertEquals(0.6f, restoredVolume, 0.001f);
+        assertEquals(VideoStateController.FULL_VOLUME, restoredVolume, 0.001f);
         assertEquals(1.1f, restoredPitch, 0.001f);
     }
 

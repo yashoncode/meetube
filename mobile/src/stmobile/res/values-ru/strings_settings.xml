@@ -333,7 +333,6 @@
     <string name="mobile_settings_hdr_summary">Воспроизводит HDR-видео с более яркими и насыщенными цветами. Расходует больше трафика. Применяется к следующему открытому видео</string>
     <string name="mobile_settings_loudness">Выравнивать громкость</string>
     <string name="mobile_settings_loudness_summary">Снижает громкость слишком громких видео до обычного уровня YouTube</string>
-    <string name="mobile_settings_player_volume">Громкость плеера</string>
     <string name="mobile_settings_quality_data_saver_note">При системной экономии трафика MeeTube уменьшает буфер в мобильной сети.</string>
 
     <!-- Captions -->

@@ -261,8 +261,6 @@
     <string name="meetune_head_tracking_summary">Dźwięk pozostaje w miejscu, gdy obracasz głowę. Wymaga słuchawek ze śledzeniem ruchów głowy. Działa od następnego utworu</string>
     <string name="meetune_head_tracking_summary_none">Wymaga systemowej funkcji dźwięku przestrzennego. Załóż zgodne słuchawki i włącz tę funkcję w ich ustawieniach Bluetooth</string>
     <string name="meetune_crossfade">Przenikanie utworów</string>
-    <string name="meetune_volume">Głośność</string>
-    <string name="meetune_volume_note" formatted="false">Dotyczy tylko utworów. MeeTube ma osobne ustawienie głośności odtwarzacza. Poziom powyżej 100% wzmacnia dźwięk cichych nagrań i telefonów z cichymi głośnikami. Bardzo duża głośność może zniekształcić dźwięk lub uszkodzić głośniki</string>
     <string name="meetune_crossfade_off">Wyłączone</string>
     <string name="meetune_crossfade_seconds">%1$d s</string>
     <string name="meetune_automix">MeeTuneMix</string>

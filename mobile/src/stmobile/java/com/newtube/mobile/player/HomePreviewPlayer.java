@@ -326,6 +326,7 @@ public final class HomePreviewPlayer {
                     .setLoadControl(new DefaultLoadControl.Builder()
                             .setBufferDurationsMs(5000, 15000, 1000, 1500).build())
                     .build();
+            AudioEffects.boost(mContext, mPlayer);
             if (mView.getSurfaceTexture() != null) {
                 useTexture(mView.getSurfaceTexture());
             }

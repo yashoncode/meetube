@@ -433,7 +433,6 @@
     <string name="mobile_settings_hdr_summary">Phát video HDR ở chuẩn HDR, sáng hơn và màu sắc rực rỡ hơn. Tốn nhiều dữ liệu hơn. Áp dụng từ video tiếp theo</string>
     <string name="mobile_settings_loudness">Cân bằng độ lớn âm lượng</string>
     <string name="mobile_settings_loudness_summary">Giảm âm lượng các video quá to về mức chuẩn của YouTube</string>
-    <string name="mobile_settings_player_volume">Âm lượng trình phát</string>
     <string name="mobile_settings_quality_data_saver_note">Khi bật Trình tiết kiệm dữ liệu của Android, MeeTube sẽ tải trước ít hơn trên mạng di động.</string>
 
     <!-- Captions -->

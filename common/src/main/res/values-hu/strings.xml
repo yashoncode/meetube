@@ -535,7 +535,6 @@
   <string name="old_home_look">A Kezdőlap régi megjelenése</string>
   <string name="hide_shorts_everywhere">Rövid klipek elrejtése mindenhol</string>
   <string name="update_found">Frissítés</string>
-  <string name="volume_boost_warning">A határértéket meghaladó beállítások károsíthatják a hangszórókat</string>
   <string name="play_video_incognito">Lejátszás inkognitó módban</string>
   <string name="header_kids_home">Gyermekvideók</string>
   <string name="player_section_playlist">Az aktuális kategória tartalmának használata lejátszási listaként</string>

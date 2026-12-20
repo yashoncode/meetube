@@ -421,7 +421,6 @@
     <string name="mobile_settings_hdr_summary">HDR videoları daha parlak ve daha zengin renklerle HDR olarak oynatır. Daha fazla veri kullanır. Açacağınız sonraki videodan itibaren geçerlidir.</string>
     <string name="mobile_settings_loudness">Ses düzeyini dengele</string>
     <string name="mobile_settings_loudness_summary">Yüksek sesli videoları YouTube’un normal ses düzeyine indirir</string>
-    <string name="mobile_settings_player_volume">Oynatıcı ses düzeyi</string>
     <string name="mobile_settings_quality_data_saver_note">Android’in Veri Tasarrufu açıkken MeeTube, mobil veri kullanırken videonun daha kısa bir bölümünü önceden yükler.</string>
 
     <string name="mobile_settings_caption_style">Stil</string>

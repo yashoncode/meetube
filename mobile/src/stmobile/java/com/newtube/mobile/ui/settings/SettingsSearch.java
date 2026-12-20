@@ -114,7 +114,6 @@ final class SettingsSearch {
             {R.string.mobile_settings_stable_volume, R.string.mobile_settings_search_kw_stable_volume},
             {R.string.meetune_spatial, R.string.mobile_settings_search_kw_spatial},
             {R.string.mobile_settings_equalizer, R.string.mobile_settings_search_kw_equalizer},
-            {R.string.mobile_settings_player_volume, R.string.mobile_settings_search_kw_player_volume},
             {R.string.mobile_settings_captions, R.string.mobile_settings_search_kw_captions},
             {R.string.content_block_provider, R.string.mobile_settings_search_kw_sponsorblock},
             {R.string.dearrow_provider, R.string.mobile_settings_search_kw_dearrow},

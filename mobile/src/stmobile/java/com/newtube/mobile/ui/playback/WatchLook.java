@@ -65,7 +65,7 @@ public final class WatchLook {
     // switch, so the sheet is never empty.
     public static final int[] VIDEO_MENU = {R.string.mobile_player_quality, R.string.mobile_player_audio_track,
             R.string.mobile_player_subtitles, R.string.mobile_transcript, R.string.mobile_ask_title,
-            R.string.mobile_player_speed, R.string.mobile_settings_equalizer, R.string.mobile_settings_player_volume,
+            R.string.mobile_player_speed, R.string.mobile_settings_equalizer,
             R.string.mobile_player_autoplay, R.string.mobile_player_sleep_timer, R.string.mobile_player_pip,
             R.string.mobile_settings_ambient};
     /** Shorts have all of those, and these. */

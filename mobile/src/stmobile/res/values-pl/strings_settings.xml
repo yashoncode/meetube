@@ -372,7 +372,6 @@
     <string name="mobile_settings_hdr_summary">Odtwarza filmy HDR w HDR, jaśniej i z bogatszymi kolorami. Zużywa więcej danych. Dotyczy następnego otwartego filmu</string>
     <string name="mobile_settings_loudness">Wyrównuj głośność</string>
     <string name="mobile_settings_loudness_summary">Ścisza głośne filmy do normalnego poziomu YouTube</string>
-    <string name="mobile_settings_player_volume">Głośność odtwarzacza</string>
     <string name="mobile_settings_quality_data_saver_note">Gdy Oszczędzanie danych w Androidzie jest włączone, MeeTube buforuje mniej na danych komórkowych.</string>
     <string name="mobile_settings_caption_style">Styl</string>
     <string name="mobile_settings_caption_size">Rozmiar</string>

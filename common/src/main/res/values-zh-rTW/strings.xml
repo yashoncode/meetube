@@ -526,7 +526,6 @@
   <string name="old_home_look">舊版首頁區塊外觀</string>
   <string name="hide_shorts_everywhere">在所有地方隱藏 Shorts</string>
   <string name="update_found">有更新</string>
-  <string name="volume_boost_warning">超出限制的任何設定可能會損壞喇叭</string>
   <string name="play_video_incognito">無痕播放</string>
   <string name="header_kids_home">兒童</string>
   <string name="player_section_playlist">將目前區塊內容用作播放清單</string>

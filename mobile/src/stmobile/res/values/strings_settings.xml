@@ -619,7 +619,6 @@
     <string name="mobile_settings_hdr_summary">Plays HDR videos in HDR, brighter and with richer colour. Uses more data. Applies to the next video you open</string>
     <string name="mobile_settings_loudness">Even out loudness</string>
     <string name="mobile_settings_loudness_summary">Turns loud videos down to YouTube\'s normal level</string>
-    <string name="mobile_settings_player_volume">Player volume</string>
     <string name="mobile_settings_quality_data_saver_note">With Android\'s Data Saver on, MeeTube buffers less on mobile data.</string>
 
     <!-- Captions -->

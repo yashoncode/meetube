@@ -87,7 +87,7 @@ public final class MeeTune {
         com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController.sStartOver =
                 video -> MeeTune.sApp != null && isMusic(video) && startOver(MeeTune.sApp); // issue #497
         com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController.sOwnVolume =
-                (context, video) -> isMusic(video) ? volume(context) : null; // issue #272
+                (context, video) -> isMusic(video) && MeeTuneBitPerfect.isActive(context) ? 1f : null; // untouched, no boost
         // Automix analyzes the next song's opening before the blend: fetch it a minute ahead, not 20 s.
         com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController.sPrefetchLeadMs =
                 (context, video) -> context != null && isMusic(video) && automix(context) ? 60_000 : 0;
@@ -1646,15 +1646,6 @@ public final class MeeTune {
     }
 
     /** Crossfade between songs, 0 (off: gapless, each song to its end) to 12 seconds. */
-    /** MEETUNE(issue #272): songs' own player volume, 0.1 to 2.0 (200%: the volume boost). */
-    public static float volume(Context context) {
-        return Math.max(0.1f, Math.min(2f, prefs(context).getFloat("volume", 1f)));
-    }
-
-    public static void setVolume(Context context, float volume) {
-        prefs(context).edit().putFloat("volume", Math.max(0.1f, Math.min(2f, volume))).apply();
-    }
-
     public static int crossfadeSeconds(Context context) {
         return Math.max(0, Math.min(12, prefs(context).getInt("crossfade_s", 0)));
     }

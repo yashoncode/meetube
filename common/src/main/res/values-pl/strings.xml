@@ -568,7 +568,6 @@
   <string name="old_channel_look">Poprzedni wygląd sekcji Kanały</string>
   <string name="hide_shorts_everywhere">Ukryj Shorts we wszystkich sekcjach</string>
   <string name="update_found">Aktualizacja jest dostępna</string>
-  <string name="volume_boost_warning">Wszelkie ustawienia powyżej limitu mogą uszkodzić głośniki</string>
   <string name="play_video_incognito">Odtwarzaj w trybie incognito</string>
   <string name="header_kids_home">Dla dzieci</string>
   <string name="player_section_playlist">Użyj bieżącej zawartości jako listy odtwarzania</string>

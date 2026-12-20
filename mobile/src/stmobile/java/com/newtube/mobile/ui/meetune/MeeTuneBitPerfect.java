@@ -24,7 +24,7 @@ import androidx.media3.exoplayer.audio.ForwardingAudioSink;
  * is asked for the DAC's BIT_PERFECT mixer in exactly that format (AudioManager
  * setPreferredMixerAttributes), so the system mixer neither resamples nor mixes it. MeeTube videos,
  * a DAC that doesn't offer that format, and the switch off all clear the request (the shared mixer
- * as usual). The equalizer, Spatial sound and a volume other than 100% still shape the samples.
+ * as usual). The volume boost stays off for it; the equalizer and Spatial sound still shape the samples.
  */
 public final class MeeTuneBitPerfect {
     private static final String TAG = "MeeTuneBitPerfect";
@@ -43,6 +43,11 @@ public final class MeeTuneBitPerfect {
 
     public static boolean isEnabled(Context context) {
         return supported() && MeeTune.prefs(context).getBoolean("bit_perfect", false);
+    }
+
+    /** On with a DAC plugged in: songs play without the volume boost, which would change every sample. */
+    static boolean isActive(Context context) {
+        return isEnabled(context) && usbDac(context) != null;
     }
 
     static void setEnabled(Context context, boolean enabled) {

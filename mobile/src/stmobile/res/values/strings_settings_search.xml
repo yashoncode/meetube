@@ -27,7 +27,6 @@
     <string name="mobile_settings_search_kw_app_icon">launcher logo home screen old classic fantasy white glass heart ruby play dark blaze fire</string>
     <string name="mobile_settings_search_kw_quality">resolution 4k 1080p 720p hd data saver mobile data</string>
     <string name="mobile_settings_search_kw_loudness">volume normalization auto volume quiet loud</string>
-    <string name="mobile_settings_search_kw_player_volume">quiet loud sound boost gain amplify 125 150 175 200</string>
     <string name="mobile_settings_search_kw_captions">subtitles cc closed captions</string>
     <string name="mobile_settings_search_kw_sponsorblock">skip sponsors ads segments intros</string>
     <string name="mobile_settings_search_kw_dearrow">clickbait titles thumbnails</string>

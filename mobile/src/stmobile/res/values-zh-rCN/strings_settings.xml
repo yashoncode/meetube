@@ -516,7 +516,6 @@
     <string name="mobile_settings_hdr_summary">以 HDR 播放 HDR 视频，更亮、色彩更丰富。会用更多流量。对下一个打开的视频生效</string>
     <string name="mobile_settings_loudness">音量均衡</string>
     <string name="mobile_settings_loudness_summary">把过响的视频降到 YouTube 的正常音量</string>
-    <string name="mobile_settings_player_volume">播放器音量</string>
     <string name="mobile_settings_quality_data_saver_note">开启 Android 的流量节省程序时，MeeTube 在移动数据下缓冲更少。</string>
     <string name="mobile_settings_caption_style">样式</string>
     <string name="mobile_settings_caption_size">大小</string>

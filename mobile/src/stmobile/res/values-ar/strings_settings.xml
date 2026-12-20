@@ -304,7 +304,6 @@
     <string name="mobile_settings_hdr_summary">تشغيل فيديوهات HDR بتقنية HDR لسطوع أعلى وألوان أغنى. يستهلك بيانات أكثر. يسري على الفيديو التالي الذي تفتحه</string>
     <string name="mobile_settings_loudness">توحيد مستوى الصوت</string>
     <string name="mobile_settings_loudness_summary">خفض صوت الفيديوهات المرتفعة إلى المستوى المعتاد في YouTube</string>
-    <string name="mobile_settings_player_volume">مستوى صوت المشغّل</string>
     <string name="mobile_settings_quality_data_saver_note">عند تفعيل «توفير البيانات» في Android، يقلّل MeeTube التخزين المؤقت عبر بيانات الجوّال.</string>
     <string name="mobile_settings_caption_style">النمط</string>
     <string name="mobile_settings_caption_size">الحجم</string>

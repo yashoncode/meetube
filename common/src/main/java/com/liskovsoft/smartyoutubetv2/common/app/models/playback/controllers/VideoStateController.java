@@ -710,12 +710,19 @@ public class VideoStateController extends BasePlayerController {
         // normalization now, applied by the engine on top of this so it can follow audio track
         // switches (Media3PlayerController). The inherited formula halved every track, and the
         // Shorts halving on top had no YouTube counterpart (issue #15).
-        // MEETUBE(issue #177): the phone player applies values above 1 through its audio effect.
+        // MEETUBE(issue #653): always the full boost. The volume settings are gone, and a level one of
+        // them saved is ignored: nothing could bring it back up.
         Float own = sOwnVolume != null ? sOwnVolume.apply(getContext(), getVideo()) : null;
-        getPlayer().setVolume(own != null ? own : getPlayerData().getPlayerVolume());
+        getPlayer().setVolume(own != null ? own : FULL_VOLUME);
     }
 
-    /** MEETUNE: a MeeTune song plays at MeeTune's own volume (null: MeeTube's Player volume). */
+    /**
+     * MEETUBE(issue #653): how loud everything plays, what Player volume's 200% was: +16 dB. 1 is the
+     * untouched sound; the phone player applies the rest through its audio effect (AudioEffects).
+     */
+    public static final float FULL_VOLUME = 3f;
+
+    /** MEETUNE: a song's own volume (null: {@link #FULL_VOLUME}, like everything else). */
     @androidx.annotation.Nullable
     public static java.util.function.BiFunction<android.content.Context, Video, Float> sOwnVolume;
 

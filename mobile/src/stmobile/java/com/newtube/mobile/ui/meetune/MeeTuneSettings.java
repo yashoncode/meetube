@@ -1438,60 +1438,6 @@ final class MeeTuneSettings {
         LinearLayout mix = card();
         tip(mix, R.drawable.ic_badge_mix, getString(R.string.meetune_automix), getString(R.string.meetune_automix_summary),
                 MeeTune.automix(mActivity), false, v -> MeeTune.setAutomix(mActivity, !MeeTune.automix(mActivity)));
-        volume();
-    }
-
-    /** MEETUNE(issue #272): songs' own volume, 10% to 200%; over 100% the volume boost. */
-    private void volume() {
-        LinearLayout card = card();
-        card.setPadding(dp(16), dp(16), dp(16), dp(16));
-        LinearLayout top = new LinearLayout(mActivity);
-        top.setPadding(dp(8), 0, dp(8), 0);
-        TextView title = text(17, R.color.mobile_color_on_surface);
-        title.setText(R.string.meetune_volume);
-        mLastHeader = title; // its note goes behind an i beside it, not on the Playback header
-        top.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        com.newtube.mobile.ui.common.VolumeFace face = com.newtube.mobile.ui.common.VolumeFace.create(mActivity);
-        top.addView(face);
-        TextView value = text(17, R.color.mobile_color_on_surface_secondary);
-        top.addView(value);
-        top.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        card.addView(top);
-        GlassSlider slider = new GlassSlider(mActivity);
-        slider.setMax(38); // (p + 2) * 5 percent: 10..200
-        slider.setProgress(Math.max(0, Math.min(38, Math.round(MeeTune.volume(mActivity) * 20) - 2)));
-        slider.setContentDescription(getString(R.string.meetune_volume));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.topMargin = dp(6);
-        card.addView(slider, params);
-        Runnable show = () -> value.setText((slider.getProgress() + 2) * 5 + "%");
-        show.run();
-        face.set((slider.getProgress() + 2) * 5, false);
-        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar s, int progress, boolean fromUser) {
-                if (!fromUser) return;
-                Haptics.tick(s);
-                show.run();
-                face.set((progress + 2) * 5, true);
-                float volume = (progress + 2) * 0.05f;
-                MeeTune.setVolume(mActivity, volume);
-                if (MeeTune.isMusic(com.newtube.mobile.ui.playback.MiniPlayerBridge.getVideo())) {
-                    com.newtube.mobile.player.AudioEffects.applyPlayerVolume(volume); // live, to judge by ear
-                }
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar s) {
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar s) {
-                face.release();
-            }
-        });
-        note(R.string.meetune_volume_note);
     }
 
     private void balance() {

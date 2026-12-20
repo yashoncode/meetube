@@ -153,7 +153,7 @@ public class Media3PlayerController implements Player.Listener {
      * gain; AudioEffects supplies any boost. Separate so a
      * caller that saves and restores the volume never bakes one track's normalization into the next.
      */
-    private float mUserVolume = 1f;
+    private float mUserVolume = AudioEffects.FULL_VOLUME;
     private float mLoudnessGain = 1f;
     /** MEETUBE(voice-over): the original sound's level under a Yandex voice translation (1 = untouched). */
     private float mOriginalGain = 1f;
@@ -1238,7 +1238,7 @@ public class Media3PlayerController implements Player.Listener {
         mPlayer = player;
         sCurrent = this;
         mKeepCodecSuspended = false; // a new player starts with its builder's foreground mode
-        mUserVolume = 1f; // a new player starts at full volume
+        mUserVolume = AudioEffects.FULL_VOLUME; // a new player starts at full volume
         mLoudnessGain = 1f;
         player.addListener(this);
         player.addAnalyticsListener(mOpenPhaseLog);
@@ -1249,7 +1249,7 @@ public class Media3PlayerController implements Player.Listener {
         if (mAudioEffects != null) {
             mAudioEffects.release();
         }
-        mAudioEffects = new AudioEffects(mContext, this::setVolume);
+        mAudioEffects = new AudioEffects(mContext);
         mAudioEffects.attach(player.getAudioSessionId());
     }
 
@@ -1752,9 +1752,9 @@ public class Media3PlayerController implements Player.Listener {
     }
 
     /**
-     * media3's volume: the user's (at most 100%, the session effect boosts past it) times loudness.
+     * media3's volume: the user's (at most 1, the session effect boosts past it) times loudness.
      * MEETUNE(crossfade, issue #444): a fade comes off the boost first ({@link AudioEffects#setFade}),
-     * then this - at 200% the first half of a fade only takes the boost down.
+     * then this - the first two thirds of a fade only take the boost down.
      */
     private float playerVolume() {
         return Math.min(mUserVolume * mFadeGain, 1f) * mLoudnessGain * mOriginalGain;

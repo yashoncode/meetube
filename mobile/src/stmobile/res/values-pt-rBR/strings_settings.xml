@@ -362,7 +362,6 @@
     <string name="mobile_settings_hdr_summary">Reproduz vídeos HDR em HDR, mais brilhantes e com cores mais ricas. Usa mais dados. Vale para o próximo vídeo que você abrir</string>
     <string name="mobile_settings_loudness">Equalizar o volume</string>
     <string name="mobile_settings_loudness_summary">Reduz os vídeos altos para o nível normal do YouTube</string>
-    <string name="mobile_settings_player_volume">Volume do player</string>
     <string name="mobile_settings_quality_data_saver_note">Com a Economia de dados do Android ligada, o MeeTube armazena menos em buffer nos dados móveis.</string>
 
     <string name="mobile_settings_caption_style">Estilo</string>

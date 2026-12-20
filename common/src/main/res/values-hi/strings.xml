@@ -555,7 +555,6 @@
   <string name="player_screen_off_timeout">स्क्रीन बंद का समय</string>
   <string name="header_trending">ट्रेंडिंग</string>
   <string name="player_section_playlist">प्लेलिस्ट के रूप में वर्तमान अनुभाग का उपयोग करें</string>
-  <string name="volume_boost_warning">सीमा से अधिक की कोई भी सेटिंग संभावित रूप से स्पीकर को नुकसान पहुंचा सकती है</string>
   <string name="update_found">अद्यतन</string>
   <string name="hide_shorts_everywhere">शॉर्ट्स को हर जगह छुपाएं</string>
   <string name="old_home_look">होम अनुभाग का पुराना स्वरुप</string>

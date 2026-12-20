@@ -76,7 +76,7 @@ The compact watch page puts the actions beside Subscribe and the top comments ri
 <td width="50%">
 
 ### Synced lyrics and an equalizer
-Music videos get live, line-by-line lyrics from the provider you pick. The **equalizer** sits in the player menu, with presets or your own bands applied live, original audio and volume up to 200%.
+Music videos get live, line-by-line lyrics from the provider you pick. The **equalizer** sits in the player menu, with presets or your own bands applied live, original audio, and everything plays loud without a setting to find.
 
 </td>
 </tr>

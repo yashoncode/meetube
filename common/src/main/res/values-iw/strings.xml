@@ -587,7 +587,6 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="old_channel_look">מראה ישן של דף הערוץ</string>
     <string name="hide_shorts_everywhere">הסתרת Shorts בכל מקום</string>
     <string name="update_found">עדכון</string>
-    <string name="volume_boost_warning">כל הגדרה מעבר למגבלה עלולה באופן פוטנציאלי לגרום נזק לרמקולים</string>
     <string name="play_video_incognito">הפעלה בסתר</string>
     <string name="play_from_start">הפעלה מהתחלה</string>
     <string name="header_kids_home">ילדים</string>

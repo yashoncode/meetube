@@ -581,7 +581,6 @@
     <string name="old_channel_look">Gammelt utseende for Kanalsiden</string>
     <string name="hide_shorts_everywhere">Skjul Shorts overalt</string>
     <string name="update_found">Oppdatering</string>
-    <string name="volume_boost_warning">Alle innstillinger over grensen kan potensielt skade høyttalerne</string>
     <string name="play_video_incognito">Spill av inkognito</string>
     <string name="header_kids_home">Barn</string>
     <string name="player_section_playlist">Bruk innholdet i gjeldende seksjon som en spilleliste</string>
