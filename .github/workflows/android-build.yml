@@ -1,44 +1,59 @@
+
 name: MeeTube Android Build
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read
 
 jobs:
   build:
+    name: Build MeeTube APK
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
     steps:
+      # 1. Tải mã nguồn và các submodule
       - name: Checkout source
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
+      # 2. Cài Java 17
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
+      # 3. Cài Android SDK
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
+      # 4. Cài Android SDK Platform và NDK
       - name: Install Android SDK and NDK
         run: |
           sdkmanager --install \
             "platforms;android-37" \
             "ndk;21.0.6113669"
 
+      # 5. Kiểm tra môi trường
+      - name: Check Android SDK
+        run: |
+          java -version
+          sdkmanager --list_installed
+
+      # 6. Build APK MeeTube
       - name: Build APK
         run: |
           chmod +x gradlew
           ./gradlew :mobile:assembleStmobileDebug --no-daemon
 
+      # 7. Xuất APK
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
