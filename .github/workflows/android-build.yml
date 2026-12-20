@@ -17,43 +17,48 @@ jobs:
     timeout-minutes: 90
 
     steps:
-      # 1. Tải mã nguồn và các submodule
+      # 1. Checkout source
       - name: Checkout source
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      # 2. Cài Java 17
+      # 2. Setup Java
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      # 3. Cài Android SDK
+      # 3. Setup Android SDK
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      # 4. Cài Android SDK Platform và NDK
+      # 4. Kiểm tra Android SDK Platform
+      - name: Check available Android platforms
+        run: |
+          sdkmanager --list
+          echo "Checking Android platform packages..."
+          sdkmanager --list | grep -E "platforms;android-[0-9]+" || true
+
+      # 5. Install Android SDK and NDK
       - name: Install Android SDK and NDK
         run: |
           sdkmanager --install \
             "platforms;android-37" \
             "ndk;21.0.6113669"
 
-      # 5. Kiểm tra môi trường
-      - name: Check Android SDK
-        run: |
-          java -version
-          sdkmanager --list_installed
+      # 6. Accept Android licenses
+      - name: Accept Android licenses
+        run: yes | sdkmanager --licenses || true
 
-      # 6. Build APK MeeTube
+      # 7. Build APK
       - name: Build APK
         run: |
           chmod +x gradlew
           ./gradlew :mobile:assembleStmobileDebug --no-daemon
 
-      # 7. Xuất APK
+      # 8. Upload APK
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
