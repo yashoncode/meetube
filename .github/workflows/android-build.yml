@@ -17,13 +17,13 @@ jobs:
     timeout-minutes: 90
 
     steps:
-      # 1. Checkout source
+      # 1. Download source code
       - name: Checkout source
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      # 2. Setup Java
+      # 2. Setup Java 17
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -34,31 +34,37 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      # 4. Kiểm tra Android SDK Platform
-      - name: Check available Android platforms
+      # 4. Show available SDK packages
+      - name: Check Android SDK packages
         run: |
-          sdkmanager --list
-          echo "Checking Android platform packages..."
-          sdkmanager --list | grep -E "platforms;android-[0-9]+" || true
+          echo "===== AVAILABLE ANDROID PLATFORMS ====="
+          sdkmanager --list --channel=0
 
       # 5. Install Android SDK and NDK
       - name: Install Android SDK and NDK
         run: |
           sdkmanager --install \
-            "platforms;android-37" \
+            "platforms;android-36" \
             "ndk;21.0.6113669"
 
       # 6. Accept Android licenses
       - name: Accept Android licenses
-        run: yes | sdkmanager --licenses || true
+        run: |
+          yes | sdkmanager --licenses || true
 
-      # 7. Build APK
+      # 7. Check Gradle
+      - name: Check Gradle
+        run: |
+          java -version
+          chmod +x gradlew
+          ./gradlew --version
+
+      # 8. Build MeeTube APK
       - name: Build APK
         run: |
-          chmod +x gradlew
           ./gradlew :mobile:assembleStmobileDebug --no-daemon
 
-      # 8. Upload APK
+      # 9. Upload APK
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
