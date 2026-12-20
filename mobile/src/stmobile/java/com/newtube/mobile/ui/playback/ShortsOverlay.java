@@ -174,6 +174,9 @@ final class ShortsOverlay {
     /** The paged-to short whose first frame the peek still shows, until the player's own lands. */
     @Nullable
     private String mPeekCoverId;
+    /** The paged-to short whose own picture came up while the old one was still sliding away. */
+    @Nullable
+    private String mPictureUpId;
     private final Runnable mUncover = this::uncover;
     /** Where the peek's frame waits while unused: far off screen, but laid out and drawn. */
     private static final float PARKED = 100_000f;
@@ -362,8 +365,16 @@ final class ShortsOverlay {
     /**
      * The player's own first frame of {@code videoId} is on screen: the peek's stand-in goes.
      * True when it stood in (the caller drops its thumbnail at once, not in a fade over the video).
+     *
+     * <p>A preloaded short gets here before the slide is over, under the old one's frozen frame. The
+     * peek must not cover it then: it stood paused over the playing short for ~400 ms (until the next
+     * peek was prepared), then the picture jumped.
      */
     boolean onPictureVisible(@Nullable String videoId) {
+        if (mPaging && mPagedOpen && mPeekVideo != null && mPeekVideo.videoId.equals(videoId)) {
+            mPictureUpId = videoId;
+            return true;
+        }
         if (mPeekCoverId != null && mPeekCoverId.equals(videoId)) {
             uncover();
             return true;
@@ -864,7 +875,10 @@ final class ShortsOverlay {
         // MEETUBE(shorts peek): a real frame that came in with the swipe stays over the paged-to
         // short until the player's own first frame of it (onPictureVisible). A frame still standing
         // in for the LAST paged-to short (a swipe inside its open) is not this one: park it.
-        boolean frame = mPeekCoverId == null && mPeekVideo != null && mPeekFrame.getTranslationY() != PARKED;
+        boolean frame = mPeekCoverId == null && mPeekVideo != null && mPeekFrame.getTranslationY() != PARKED
+                && needsCover(mPeekVideo.videoId, mPictureUpId);
+        com.liskovsoft.smartyoutubetv2.common.misc.NetPath.log("shorts-paged cover=" + (frame ? "peek" : mPictureUpId != null ? "none" : "thumb"));
+        mPictureUpId = null;
         mOverlay.removeCallbacks(mUncover);
         mPeekCoverId = frame ? mPeekVideo.videoId : null;
         mPeekFrame.setTranslationY(frame ? 0f : PARKED);
@@ -882,6 +896,11 @@ final class ShortsOverlay {
             // Its still (or already its video) has been under the frozen frame since the open.
             hidePeek();
         }
+    }
+
+    /** The paged-to short needs the peek over it only until its own picture is up. */
+    static boolean needsCover(@Nullable String pagedTo, @Nullable String pictureUp) {
+        return pagedTo != null && !pagedTo.equals(pictureUp);
     }
 
     /**
