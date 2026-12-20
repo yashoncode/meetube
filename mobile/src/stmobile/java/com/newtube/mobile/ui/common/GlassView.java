@@ -41,26 +41,25 @@ import java.util.Random;
  * drawn with plain RenderNodes, with these numbers:
  *
  * <ol>
- *   <li>API 31+: the source's live RenderNode, saturated 1.5x and lightly blurred (8dp), so what
+ *   <li>API 31+: the source's live RenderNode, moderately saturated (1.25x) and softly blurred (6dp), so what
  *       is under the glass stays readable and the lens below visibly bends it;</li>
- *   <li>API 33+: Kyant's backdrop lens - a circle-profile refraction 24dp deep along the rim with
- *       a depth bulge and seven-band chromatic dispersion;</li>
- *   <li>a #121212 tint at 40%, fine grain, and the specular rim: white at 50%, additive, lit along
- *       a 45 degree normal.</li>
+ *   <li>API 33+: a restrained backdrop lens with a soft rim, depth bulge and chromatic dispersion;</li>
+ *   <li>a dark translucent tint, subtle fine grain, and a restrained specular rim.</li>
  * </ol>
  *
  * Below API 31 there is nothing to sample, so the glass falls back to a near-opaque tint.
  * Children draw on top, unrefracted. Wire it with {@link #setSource}.
  */
 public class GlassView extends FrameLayout {
-    private static final float BLUR_DP = 8f;
+    // Balanced profile: enough separation to read as glass without making scrolling surfaces muddy.
+    private static final float BLUR_DP = 6f;
     /** How far past an edge {@link #setBlurReach} looks: the blur's whole kernel. */
     public static final float BLUR_REACH_DP = 2 * BLUR_DP;
-    private static final float SATURATION = 1.5f;
-    private static final float REFRACTION_HEIGHT_DP = 24f;
-    private static final float REFRACTION_AMOUNT_DP = 24f;
-    private static final float HIGHLIGHT_ANGLE = 45f;
-    private static final int NOISE_ALPHA = 10; // ~4% grain
+    private static final float SATURATION = 1.25f;
+    private static final float REFRACTION_HEIGHT_DP = 16f;
+    private static final float REFRACTION_AMOUNT_DP = 15f;
+    private static final float HIGHLIGHT_ANGLE = 42f;
+    private static final int NOISE_ALPHA = 6; // subtle grain, ~2.4% alpha
     private static final int FALLBACK_ALPHA = 0xEB;
 
     /*
