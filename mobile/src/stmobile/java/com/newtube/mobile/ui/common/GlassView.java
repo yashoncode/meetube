@@ -175,6 +175,9 @@ public class GlassView extends FrameLayout {
     private final Paint mTintPaint = new Paint();
     private final Paint mNoisePaint = new Paint();
     private final Paint mRimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    // iOS-inspired multi-band specular reflections.
+    private final Paint mReflectionPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mReflectionSecondaryPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mRimRect = new RectF();
     private final int[] mLoc = new int[2];
     private final int[] mSourceLoc = new int[2];
@@ -489,6 +492,24 @@ public class GlassView extends FrameLayout {
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
         mRimRect.set(0, 0, w, h);
+        if (w > 0 && h > 0) {
+            mReflectionPaint.setShader(new LinearGradient(
+                    0, 0, w, h,
+                    new int[] {
+                            0x18FFFFFF, 0x00FFFFFF, 0x0CFFFFFF,
+                            0x00FFFFFF, 0x12FFFFFF
+                    },
+                    new float[] {0f, 0.22f, 0.50f, 0.78f, 1f},
+                    Shader.TileMode.CLAMP));
+            mReflectionSecondaryPaint.setShader(new LinearGradient(
+                    w, 0, 0, h,
+                    new int[] {
+                            0x00FFFFFF, 0x0AFFFFFF,
+                            0x00FFFFFF, 0x08FFFFFF, 0x00FFFFFF
+                    },
+                    new float[] {0f, 0.25f, 0.50f, 0.76f, 1f},
+                    Shader.TileMode.CLAMP));
+        }
         // MEETUNE(fold): the mini pill and its two circles resize every frame while the bar folds;
         // compiling a fresh AGSL shader per frame (rim and lens) stuttered. One each, new uniforms.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -531,6 +552,11 @@ public class GlassView extends FrameLayout {
         if (mLiquid) {
             // MEETUBE(amoled): only the floating glass is grainy - the flat top bar stays true black.
             canvas.drawRect(0, 0, getWidth(), getHeight(), mNoisePaint);
+            float reflectionRadius = radius(getWidth(), getHeight());
+            canvas.drawRoundRect(mRimRect, reflectionRadius, reflectionRadius,
+                    mReflectionPaint);
+            canvas.drawRoundRect(mRimRect, reflectionRadius, reflectionRadius,
+                    mReflectionSecondaryPaint);
             if (mRimOn) {
                 float r = radius(getWidth(), getHeight());
                 canvas.drawRoundRect(mRimRect, r, r, mRimPaint);
