@@ -1,12 +1,22 @@
 {
   "package": {
-    "downloadUrl": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.0/MeeTubeTV_2.1.0_with_legacy.apk",
-    "downloadUrl_standard": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.0/MeeTubeTV_2.1.0_standard.apk",
-    "downloadUrl_with_legacy": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.0/MeeTubeTV_2.1.0_with_legacy.apk",
-    "downloadUrlList_armeabi-v7a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.0/MeeTubeTV_2.1.0_with_legacy.apk"],
-    "downloadUrlList_arm64-v8a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.0/MeeTubeTV_2.1.0_with_legacy.apk"],
-    "meetuneVersion": "1.0.0",
-    "downloadUrl_meetune": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.0/MeeTune_1.0.0.apk"
+    "downloadUrl": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.1/MeeTubeTV_2.1.1_with_legacy.apk",
+    "downloadUrl_standard": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.1/MeeTubeTV_2.1.1_standard.apk",
+    "downloadUrl_with_legacy": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.1/MeeTubeTV_2.1.1_with_legacy.apk",
+    "downloadUrlList_armeabi-v7a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.1/MeeTubeTV_2.1.1_with_legacy.apk"],
+    "downloadUrlList_arm64-v8a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.1/MeeTubeTV_2.1.1_with_legacy.apk"],
+    "meetuneVersion": "1.0.1",
+    "downloadUrl_meetune": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.1/MeeTune_1.0.1.apk"
+  },
+  "2.1.1": {
+    "versionCode": 20101,
+    "changelog": [
+      "Live streams with rewind turned off play again, church services among them, and live goes back up to 4K after a stall.",
+      "The clock is back in the top corner of the player. Settings can move it, keep it on or turn it off.",
+      "Volume boost: videos and music play louder, without distortion. On by default, change it in Settings.",
+      "New in Settings: Player buttons, Auto frame rate, Buffer size and Back twice to leave.",
+      "Quicker Shorts and next videos, and smoother rows."
+    ]
   },
   "2.1.0": {
     "versionCode": 20100,
