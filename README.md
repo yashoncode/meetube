@@ -189,7 +189,7 @@ If you don't, maybe buy me a tea? 🍵
 
 No pressure, though. I built this with love, not expectations. ❤️
 
-<p align="center"><a href="https://buymeacoffee.com/yashwynth"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000000" alt="Buy me a coffee"></a></p>
+<p align="center"><a href="https://buymeacoffee.com/yashwynth"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000000" alt="Buy me a coffee"></a> <a href="https://ko-fi.com/yashwynth"><img src="https://img.shields.io/badge/Ko--fi-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white" alt="Support me on Ko-fi"></a></p>
 
 In India? Scan to send a coffee (or a chai) over UPI (`yashwynth@slc`):
 
