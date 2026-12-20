@@ -71,6 +71,9 @@ separately from their code, and MeeTube uses it under those terms:
 - **MIT KEMAR HRTF measurements** (compact set): © 1994 MIT Media Laboratory,
   Bill Gardner and Keith Martin; free to use with credit. MeeTune's Spatial sound
   head model (`MeeTuneHrtf.java`, made by `tools/kemar_hrtf.py`) is derived from it.
+- **BitChord add-on protocol**: MeeTune's music sources speak the protocol of
+  BitChord's add-ons (github.com/kushagrasinghx/BitChord). The client
+  (`MeeTuneAddons.java`) is MeeTube's own; no add-on is bundled.
 
 ## Upstream
 

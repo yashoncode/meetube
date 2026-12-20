@@ -252,7 +252,8 @@ final class MeeTuneCrossfade {
         if (!out && mInProbe != null) mInProbe.release();
         controller.buildSourceAsync(info, source -> {
             if (source == null || !mRunning || !id.equals(out ? mOutGridId : mInGridId)) return;
-            MeeTuneBeats.Probe probe = new MeeTuneBeats.Probe(mContext, source, fromMs, lengthMs,
+            MeeTuneBeats.Probe probe = new MeeTuneBeats.Probe(mContext,
+                    com.newtube.mobile.ui.meetune.MeeTuneAddons.same(mContext, id, source), fromMs, lengthMs,
                     (out ? "out " : "in ") + id, done);
             if (out) mOutProbe = probe; else mInProbe = probe;
         });
@@ -419,7 +420,7 @@ final class MeeTuneCrossfade {
             }
             mTailBass = new BassSwap();
             mTail = Media3PlayerInitializer.createTailPlayer(mContext, mHost.maxAudioBitrate(), mTailBass);
-            mTail.setMediaSource(source, handoff);
+            mTail.setMediaSource(com.newtube.mobile.ui.meetune.MeeTuneAddons.same(mContext, id, source), handoff);
             mTail.setPlayWhenReady(false);
             mTail.prepare();
         });

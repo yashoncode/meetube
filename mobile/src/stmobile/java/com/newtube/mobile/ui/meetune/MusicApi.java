@@ -490,7 +490,7 @@ final class MusicApi {
 
     /** "Artist • Album • 3:45" -> "3:45". */
     @Nullable
-    private static String lastTime(@Nullable String subtitle) {
+    static String lastTime(@Nullable String subtitle) {
         if (subtitle == null) return null;
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+(:\\d{2}){1,2})\\s*$").matcher(subtitle);
         return m.find() ? m.group(1) : null;

@@ -37,12 +37,14 @@ final class MeeTuneLocal {
     private MeeTuneLocal() {
     }
 
+    /** A song YouTube Music knows nothing of: one on the phone, or one only an add-on has. */
     static boolean is(@Nullable String videoId) {
-        return videoId != null && videoId.startsWith(PREFIX);
+        return videoId != null && videoId.startsWith(PREFIX) || MeeTuneAddons.is(videoId);
     }
 
-    /** The file of a {@code local:} song. */
+    /** The file of a {@code local:} song; an add-on's song is opened by its id. */
     static String uri(String videoId) {
+        if (MeeTuneAddons.is(videoId)) return videoId;
         return ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                 Long.parseLong(videoId.substring(PREFIX.length()))).toString();
     }

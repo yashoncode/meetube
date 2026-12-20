@@ -700,6 +700,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             if (pushed && MeeTune.CACHED.equals(page.browseId)) {
                 return MeeTuneAdapter.rows(MeeTuneSongCache.songs(this), true, false);
             }
+            if (pushed && MeeTuneAddons.isPage(page.browseId)) {
+                return MeeTuneAdapter.rows(MeeTuneAddons.page(this, page.browseId), true, false);
+            }
             if (pushed && MeeTuneLocal.PAGE.equals(page.browseId)) {
                 return MeeTuneAdapter.rows(MeeTuneLocal.songs(this), true, false);
             }
@@ -909,7 +912,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
 
     @Nullable
     private String mQuery;
-    /** Search's chip: an index of {@link MusicApi#FILTERS}. */
+    /** Search's chip: an index of {@link MusicApi#FILTERS}, or the one after them, Add-ons. */
     private int mFilter;
     @Nullable
     private com.newtube.mobile.ui.common.GlassChipTrack mFilters;
@@ -1028,19 +1031,22 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         if (current() == page) mAdapter.append(rows);
     };
 
-    /** All, Songs, Videos, Albums, Artists, Playlists: MeeTube's glass segment over the results. */
+    /** All, Songs, Videos, Albums, Artists, Playlists (and Add-ons, with one on): MeeTube's glass segment over the results. */
     private View filterRow() {
-        if (mFilterRow == null) {
+        Boolean addons = MeeTuneAddons.on(this);
+        if (mFilterRow == null || !addons.equals(mFilterRow.getTag())) {
             android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
             frame.setPadding(MeeTuneAdapter.dp(this, 14), MeeTuneAdapter.dp(this, 4), MeeTuneAdapter.dp(this, 14),
                     MeeTuneAdapter.dp(this, 8));
             frame.setClipToPadding(false); // the track swells as the pill runs: never cut flat
             mFilters = new com.newtube.mobile.ui.common.GlassChipTrack(this);
             mFilters.setGlassSource(null);
-            mFilters.setChips(java.util.Arrays.asList(getString(R.string.meetune_filter_all),
+            List<String> chips = new ArrayList<>(java.util.Arrays.asList(getString(R.string.meetune_filter_all),
                     getString(R.string.meetune_filter_songs), getString(R.string.meetune_filter_videos),
                     getString(R.string.meetune_filter_albums), getString(R.string.meetune_filter_artists),
                     getString(R.string.meetune_filter_playlists)));
+            if (addons) chips.add(getString(R.string.meetune_filter_addons));
+            mFilters.setChips(chips);
             mFilters.setSelected(mFilter);
             // Each search re-lists the results, taking this row off screen for a moment: the track stops
             // its pill wherever it was. Back on screen, the pill runs on to the picked chip.
@@ -1063,6 +1069,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             });
             frame.addView(mFilters, new android.widget.FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, MeeTuneAdapter.dp(this, 44)));
+            frame.setTag(addons);
             mFilterRow = frame;
         }
         return mFilterRow;
@@ -1070,6 +1077,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
 
     private void runSearch(String query) {
         closeSuggestions();
+        if (mFilter == MusicApi.FILTERS.length && !MeeTuneAddons.on(this)) mFilter = 0; // turned off since
         Page page = mTabs[SEARCH];
         int generation = ++mGeneration;
         List<MeeTuneAdapter.Row> waiting = new ArrayList<>();
@@ -1077,8 +1085,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         mAdapter.setRows(waiting);
         mMessage.setVisibility(View.GONE);
         mProgress.setVisibility(View.VISIBLE);
-        String filter = MusicApi.FILTERS[mFilter];
-        MeeTune.run(this, () -> MeeTuneAdapter.searchRows(MusicApi.search(this, query, filter)), (rows, error) -> {
+        int filter = mFilter;
+        MeeTune.run(this, () -> MeeTuneAdapter.searchRows(filter == MusicApi.FILTERS.length
+                ? MeeTuneAddons.search(this, query) : MusicApi.search(this, query, MusicApi.FILTERS[filter])), (rows, error) -> {
             if (generation != mGeneration) return;
             mProgress.setVisibility(View.GONE);
             if (rows == null) {
@@ -1558,9 +1567,11 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         java.util.Set<String> wanted = new java.util.HashSet<>(ids);
         for (MeeTuneAdapter.Row row : page.rows) {
             if (row.type == MeeTuneAdapter.SONG && row.item != null && wanted.remove(row.item.videoId)) {
-                videos.add(MeeTune.video(row.item));
+                if (MeeTuneAddons.is(row.item.videoId)) MeeTuneSongMenu.downloadAddon(this, row.item);
+                else videos.add(MeeTune.video(row.item));
             }
         }
+        if (videos.isEmpty()) return;
         com.newtube.mobile.downloads.PlaylistDownloads.enqueue(this, videos, MeeTune.downloadQuality(this), true, (queued, unavailable) -> {
             if (isFinishing()) return;
             com.newtube.mobile.ui.common.MobileSnackbar.show(this, unavailable == 0 ? getString(R.string.meetune_download_all_queued, queued)
@@ -1860,8 +1871,8 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             Page here = current();
             List<MusicApi.Item> then = new java.util.ArrayList<>();
             String id = here.browseId;
-            if (id != null && (MeeTune.CACHED.equals(id) || MeeTune.DOWNLOADS.equals(id) || MeeTuneLocal.PAGE.equals(id)
-                    || MeeTuneLibrary.isPlaylist(id) || id.startsWith("VL") || id.startsWith("MPRE")) // albums, playlists (#394)
+            if ((MeeTuneAddons.is(item.videoId) || id != null && (MeeTune.CACHED.equals(id) || MeeTune.DOWNLOADS.equals(id) || MeeTuneLocal.PAGE.equals(id)
+                    || MeeTuneLibrary.isPlaylist(id) || id.startsWith("VL") || id.startsWith("MPRE"))) // albums, playlists (#394)
                     && siblings != null) { // the songs after it on the page play on, in the order shown
                 // The tapped row's own list: a playlist's song rows carry no shelf, so scanning rows for
                 // shelves found nothing on an untitled list and the player fell back to radio.

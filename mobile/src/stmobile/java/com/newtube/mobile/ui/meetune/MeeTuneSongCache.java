@@ -57,6 +57,7 @@ public final class MeeTuneSongCache {
         sTarget = videoId;
         WORKER.execute(() -> {
             try {
+                if (MeeTuneAddons.has(app, videoId)) return; // plays from its add-on, found by now
                 cache(app, videoId, formatId);
             } catch (Exception e) {
                 Log.d(TAG, "next song " + videoId + " not cached: " + e);

@@ -559,6 +559,11 @@ public class Media3PlayerController implements Player.Listener {
             openMediaSource(com.newtube.mobile.downloads.PartialPlay.source(mContext, urlList.get(0)), "progressive");
             return;
         }
+        if (urlList != null && urlList.size() == 1 && com.newtube.mobile.ui.meetune.MeeTuneAddons.is(urlList.get(0))) {
+            // MEETUNE(add-ons): a song only an add-on has
+            openMediaSource(com.newtube.mobile.ui.meetune.MeeTuneAddons.source(mContext, urlList.get(0)), "progressive");
+            return;
+        }
         // MEETUBE(subtitles): a downloaded video's saved track rides along, shown from the start.
         java.io.File subtitle = urlList != null && urlList.size() == 1 && !urlList.get(0).startsWith("http")
                 ? com.newtube.mobile.downloads.DownloadSubtitles.find(mContext, getVideoId()) : null;
@@ -645,6 +650,8 @@ public class Media3PlayerController implements Player.Listener {
 
     /** MEETUNE: where the song openMediaSource starts begins, else 0. Cleared by the resume it replaces. */
     private long mSongStartMs;
+    /** MEETUNE(add-ons): YouTube Music's sound of the song that is open through MeeTuneAddons, else null. */
+    @Nullable private MediaSource mSongSource;
     /** MEETUNE: the saved position VideoStateController's resume will seek the song to (0: none). */
     private long mSongSavedMs;
 
@@ -715,8 +722,11 @@ public class Media3PlayerController implements Player.Listener {
         // MEETUNE: a song opens at its saved spot. The resume seek waits for the tracks to reach the
         // main thread, by then the song had played its first second from 0:00, so it started, cut and jumped.
         mSongStartMs = songStartMs();
-        if (mSongStartMs > 0) mPlayer.setMediaSource(mediaSource, mSongStartMs);
-        else mPlayer.setMediaSource(mediaSource);
+        // MEETUNE(add-ons): a MeeTune song plays from the listener's add-on when one has it; anything else is mediaSource itself.
+        MediaSource playing = com.newtube.mobile.ui.meetune.MeeTuneAddons.over(mContext, getVideo(), mediaSource);
+        mSongSource = playing != mediaSource ? mediaSource : null;
+        if (mSongStartMs > 0) mPlayer.setMediaSource(playing, mSongStartMs);
+        else mPlayer.setMediaSource(playing);
         mPlayer.prepare();
         sendFirstFrameFence();
         if (mNextPreloader != null) {
@@ -2054,6 +2064,13 @@ public class Media3PlayerController implements Player.Listener {
             // release into this error. Nothing was playing and nothing failed to load, so it
             // must not reach the reload/quarantine machinery (see onBackgroundAudio).
             NetPath.log(NetPath.context() + " codec-keep release-timeout ignored");
+            return;
+        }
+        // MEETUNE(add-ons): the add-on's sound broke off: YouTube Music's goes on from the same spot.
+        if (mSongSource != null && mPlayer != null && com.newtube.mobile.ui.meetune.MeeTuneAddons.failed(getVideoId())) {
+            mPlayer.setMediaSource(mSongSource, mPlayer.getCurrentPosition());
+            mSongSource = null;
+            mPlayer.prepare();
             return;
         }
         if (mNextPreloader != null) {

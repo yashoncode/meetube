@@ -611,6 +611,7 @@ public final class MeeTune {
         if (item.art != null) ART.put(item.videoId, item.art);
         Video video = video(item);
         offline(context, video);
+        if (video.localUri == null) MeeTuneAddons.warm(context, item);
         sPlaylistId = video.playlistId;
         sVideoId = item.videoId;
         SONGS.add(item.videoId);
@@ -855,7 +856,9 @@ public final class MeeTune {
         }
         video.localUri = com.newtube.mobile.downloads.DownloadsBridge.instance(context).localSongUri(video.videoId);
         // Else a song whole in the cache (Library's Cached songs) plays from it: no network needed.
-        if (video.localUri == null) video.localUri = MeeTuneSongCache.cachedUri(context, video.videoId);
+        // With an add-on on, only when offline: the cached sound is YouTube Music's.
+        if (video.localUri == null && !(MeeTuneAddons.on(context)
+                && com.liskovsoft.smartyoutubetv2.common.utils.LoadFailure.hasValidatedNetwork(context))) video.localUri = MeeTuneSongCache.cachedUri(context, video.videoId);
     }
 
     /** What MeeTune knows of a song (title, artist, cover), or null. */
@@ -1222,7 +1225,7 @@ public final class MeeTune {
         if (videoId.equals(sLastRemembered)) return;
         sLastRemembered = videoId;
         // Issue #340: YouTube Music's History is the account's YouTube History, so Settings' "Don't save" stops it too.
-        if (syncingHistory(context) && com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData.instance(context).isHistorySaved()) { // as music.youtube.com does
+        if (!MeeTuneLocal.is(videoId) && syncingHistory(context) && com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData.instance(context).isHistorySaved()) { // as music.youtube.com does
             Context app = context.getApplicationContext();
             WORKER.execute(() -> {
                 try {
@@ -1643,6 +1646,7 @@ public final class MeeTune {
 
     static void setStreamQuality(Context context, int quality) {
         prefs(context).edit().putInt("stream_quality", quality).apply();
+        MeeTuneAddons.forget();
     }
 
     /** Crossfade between songs, 0 (off: gapless, each song to its end) to 12 seconds. */

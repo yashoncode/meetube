@@ -1135,7 +1135,8 @@ public final class MeeTunePlayerSkin {
         if (format.channelCount == 1) specs.add("Mono");
         else if (format.channelCount == 2) specs.add("Stereo");
         else if (format.channelCount > 2) specs.add(format.channelCount == 6 ? "5.1" : format.channelCount == 8 ? "7.1" : format.channelCount + " ch");
-        if (mVideo != null && mVideo.localUri != null && !mVideoSong) specs.add("On phone"); // a video song streams
+        if (mVideo != null && mVideo.localUri != null && !mVideoSong
+                && !com.newtube.mobile.ui.meetune.MeeTuneAddons.is(mVideo.localUri)) specs.add("On phone"); // a video song streams
         sub.setText(android.text.TextUtils.join("  ·  ", specs));
     }
 
@@ -2038,13 +2039,40 @@ public final class MeeTunePlayerSkin {
             return;
         }
         showLyrics();
-        Lyrics.fetch(id, video.getTitle() != null ? video.getTitle() : "",
-                video.getAuthor() != null ? video.getAuthor() : "", song -> {
-                    if (!id.equals(mVideoId)) return; // an answer for the song before
-                    mLyricsAsked = true;
-                    mLyrics = song != null ? song.lyrics(song.shown) : null;
-                    showLyrics();
-                });
+        fetchLyrics(mRoot.getContext(), id, video.getTitle(), video.getAuthor(), lyrics -> {
+            if (!id.equals(mVideoId)) return; // an answer for the song before
+            mLyricsAsked = true;
+            mLyrics = lyrics;
+            showLyrics();
+        });
+    }
+
+    /** MEETUNE(add-ons): the song's lyrics from an add-on that has them, else from the usual sources; null: none. */
+    private static void fetchLyrics(Context context, String id, @Nullable String name, @Nullable String author,
+                                    androidx.core.util.Consumer<Lyrics> result) {
+        Context app = context.getApplicationContext();
+        String title = name != null ? name : "", artist = author != null ? author : "";
+        Runnable usual = () -> Lyrics.fetch(id, title, artist,
+                song -> result.accept(song != null ? song.lyrics(song.shown) : null));
+        if (!com.newtube.mobile.ui.meetune.MeeTuneAddons.hasLyrics(app)) {
+            usual.run();
+            return;
+        }
+        android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+        Lyrics.POOL.execute(() -> {
+            String[] sent = com.newtube.mobile.ui.meetune.MeeTuneAddons.lyrics(app, id, title, artist);
+            Lyrics found = null;
+            if (sent != null) {
+                found = Lyrics.parseLrc(sent[0], title, artist, sent[1]);
+                if (found.lines.isEmpty()) { // no times in it: the words alone
+                    found = new Lyrics(title, artist, java.util.Arrays.asList(sent[0].trim().split("\\r?\\n")), null, sent[1]);
+                }
+            }
+            Lyrics lyrics = found;
+            main.post(() -> {
+                if (lyrics != null) result.accept(lyrics); else usual.run();
+            });
+        });
     }
 
     /** A song's lyrics for MeeTune Reels' flipped cover: its lines (null: none found) and, when timed, their starts. */
@@ -2054,8 +2082,7 @@ public final class MeeTunePlayerSkin {
 
     /** The player's own lyrics search (same sources and cache), answered on the main thread. */
     public static void findLyrics(Context context, String videoId, @Nullable String title, @Nullable String artist, LyricsResult result) {
-        Lyrics.fetch(videoId, title != null ? title : "", artist != null ? artist : "", song -> {
-            Lyrics lyrics = song != null ? song.lyrics(song.shown) : null;
+        fetchLyrics(context, videoId, title, artist, lyrics -> {
             boolean any = lyrics != null && !lyrics.lines.isEmpty();
             java.util.List<CharSequence> lines = new java.util.ArrayList<>();
             for (int i = 0; any && i < lyrics.lines.size(); i++) lines.add(lyrics.text(i, MeeTune.romanizedLyrics(context)));
@@ -2074,9 +2101,7 @@ public final class MeeTunePlayerSkin {
     public static void keepLyrics(Context context, Video video) {
         if (video == null || video.videoId == null) return;
         java.io.File file = lyricsFile(context.getApplicationContext(), video.videoId);
-        Lyrics.fetch(video.videoId, video.getTitle() != null ? video.getTitle() : "",
-                video.getAuthor() != null ? video.getAuthor() : "", song -> {
-                    Lyrics lyrics = song != null ? song.lyrics(song.shown) : null;
+        fetchLyrics(context, video.videoId, video.getTitle(), video.getAuthor(), lyrics -> {
                     if (lyrics == null || lyrics.lines.isEmpty()) return;
                     StringBuilder out = new StringBuilder(lyrics.times != null ? "T" : "U")
                             .append(lyrics.source != null ? lyrics.source : "").append('\n');

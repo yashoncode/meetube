@@ -384,20 +384,25 @@ public final class MeeTuneLibrary {
 
     /** The playlist name box: {@code done} with a name that is not blank. */
     static void askName(Activity a, @Nullable String current, Consumer<String> done) {
+        askText(a, a.getString(current == null ? R.string.meetune_new_playlist : R.string.meetune_rename), a.getString(R.string.meetune_playlist_name),
+                current, current == null ? R.string.meetune_create : R.string.meetune_rename, done);
+    }
+
+    /** A box for one line of text: {@code done} with it when it is not blank. */
+    static void askText(Activity a, String title, String hint, @Nullable String current, int action, Consumer<String> done) {
         EditText field = new EditText(a);
         field.setSingleLine(true);
-        field.setHint(R.string.meetune_playlist_name);
+        field.setHint(hint);
         if (current != null) field.setText(current);
         int pad = MeeTuneAdapter.dp(a, 20);
         LinearLayout box = new LinearLayout(a);
         box.setPadding(pad, MeeTuneAdapter.dp(a, 8), pad, 0);
         box.addView(field, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         LinearLayout content = new LinearLayout(a);
-        PopupWindow popup = MeeTuneSongMenu.glassPrompt(a, content,
-                a.getString(current == null ? R.string.meetune_new_playlist : R.string.meetune_rename), null, android.R.string.cancel);
+        PopupWindow popup = MeeTuneSongMenu.glassPrompt(a, content, title, null, android.R.string.cancel);
         content.addView(box, 2); // under the title and the (hidden) message, above the buttons
         android.widget.TextView create = content.findViewById(android.R.id.button1);
-        create.setText(current == null ? R.string.meetune_create : R.string.meetune_rename);
+        create.setText(action);
         create.setVisibility(View.VISIBLE);
         create.setOnClickListener(v -> {
             String name = field.getText().toString().trim();

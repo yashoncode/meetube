@@ -90,6 +90,9 @@ public final class CarMediaSource extends CompositeMediaSource<Void> {
                     }
                     return mCached.createMediaSource(item);
                 }
+                if ("addon".equals(scheme)) { // MEETUNE(add-ons): a song only an add-on has
+                    return com.newtube.mobile.ui.meetune.MeeTuneAddons.source(mContext, item.localConfiguration.uri.toString());
+                }
                 return mFiles.createMediaSource(item); // a download on the phone
             }
             if (mDash == null) {

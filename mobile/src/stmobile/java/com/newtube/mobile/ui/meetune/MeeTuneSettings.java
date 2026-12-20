@@ -43,8 +43,11 @@ import com.newtube.mobile.ui.common.MobileSnackbar;
 import com.newtube.mobile.ui.common.Motion;
 import com.newtube.mobile.ui.common.NavLens;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * MEETUNE: MeeTune's settings and its Equalizer ({@link MeeTuneEq}), as pages of MeeTune's own screen,
@@ -634,6 +637,138 @@ final class MeeTuneSettings {
                 null, true, v -> mActivity.startActivity(com.newtube.mobile.ui.settings.MobileSettingsActivity.intent(mActivity,
                         com.newtube.mobile.ui.settings.SettingsPages.DISCORD)));
         note(R.string.meetune_addons_note);
+        sources();
+    }
+
+    // MEETUNE(add-ons): the music sources the listener added by link (MeeTuneAddons), in the order they are asked.
+    private void sources() {
+        header(R.string.meetune_sources);
+        LinearLayout card = card();
+        for (MeeTuneAddons.Addon addon : MeeTuneAddons.list(mActivity)) {
+            row(card, R.drawable.ic_meetune_addon, addon.name, sourceSummary(addon), null, true, v -> sourceMenu(v, addon));
+            card.addView(divider());
+        }
+        row(card, R.drawable.ic_mobile_add, getString(R.string.meetune_source_add),
+                getString(R.string.meetune_source_add_summary), null, true, v -> MeeTuneLibrary.askText(mActivity,
+                        getString(R.string.meetune_source_add), getString(R.string.meetune_source_hint), null, R.string.meetune_source_add_button,
+                        link -> checkSource(link, null)));
+        note(R.string.meetune_sources_note);
+    }
+
+    /** "On", what it gives, and where it is. */
+    private String sourceSummary(MeeTuneAddons.Addon addon) {
+        List<String> gives = new ArrayList<>();
+        if (addon.plays()) gives.add(getString(R.string.meetune_source_songs));
+        if (addon.has("lyrics")) gives.add(getString(R.string.meetune_source_lyrics));
+        if (addon.has("metadata")) gives.add(getString(R.string.meetune_song_info));
+        return getString(addon.on ? R.string.meetune_source_on : R.string.meetune_source_off) + " \u2022 "
+                + android.text.TextUtils.join(", ", gives) + " \u2022 " + addon.host();
+    }
+
+    /** One of the add-on's own settings, as it declares it: a list, a switch, or a box to type in. */
+    private void sourceSetting(LinearLayout content, android.widget.PopupWindow popup, List<MeeTuneAddons.Addon> all,
+                               MeeTuneAddons.Addon addon, org.json.JSONObject setting) {
+        String label = setting.optString("label", setting.optString("key"));
+        String value = MeeTuneAddons.value(addon, setting);
+        int type = MeeTuneAddons.type(setting);
+        Map<String, String> options = MeeTuneAddons.options(setting, "label");
+        boolean on = value.matches("(?i)true|1|on|yes");
+        String shown = type == MeeTuneAddons.TOGGLE ? getString(on ? R.string.meetune_source_on : R.string.meetune_source_off)
+                : options.containsKey(value) ? options.get(value) : value;
+        java.util.function.Consumer<String> pick = picked -> {
+            MeeTuneAddons.pick(addon, setting, picked);
+            saveSources(all);
+        };
+        MeeTuneSongMenu.row(content, R.drawable.ic_mobile_tune, label, shown, () -> {
+            popup.dismiss();
+            if (type == MeeTuneAddons.TOGGLE) {
+                // said back in the words of its own default: 1/0 for an add-on that counts, else true/false
+                boolean digits = setting.optString("default").matches("[01]");
+                pick.accept(digits ? (on ? "0" : "1") : String.valueOf(!on));
+            } else if (type == MeeTuneAddons.SELECT) {
+                List<String> values = new ArrayList<>(options.keySet());
+                Map<String, String> about = MeeTuneAddons.options(setting, "description");
+                boolean described = !new ArrayList<>(about.values()).equals(values); // none given: the values themselves
+                choose(label, options.values().toArray(new String[0]), described ? about.values().toArray(new String[0]) : null,
+                        values.indexOf(value), picked -> pick.accept(values.get(picked)));
+            } else {
+                MeeTuneLibrary.askText(mActivity, label, setting.optString("hint", setting.optString("description")), value,
+                        R.string.meetune_source_save, pick);
+            }
+        });
+    }
+
+    private void sourceMenu(View anchor, MeeTuneAddons.Addon addon) {
+        List<MeeTuneAddons.Addon> all = new ArrayList<>(MeeTuneAddons.list(mActivity));
+        LinearLayout content = new LinearLayout(mActivity);
+        android.widget.PopupWindow popup = MeeTuneSongMenu.glassPopup(mActivity, content, 250, 28);
+        MeeTuneSongMenu.row(content, R.drawable.ic_meetune_addon, getString(addon.on ? R.string.meetune_source_turn_off
+                : R.string.meetune_source_turn_on), null, () -> {
+            popup.dismiss();
+            addon.on = !addon.on;
+            saveSources(all);
+        });
+        Map<String, String> qualities = MeeTuneAddons.qualities(addon);
+        if (qualities.size() > 1) {
+            List<String> values = new ArrayList<>(qualities.keySet());
+            MeeTuneSongMenu.row(content, R.drawable.ic_player_quality, getString(R.string.meetune_source_quality), null, () -> {
+                popup.dismiss();
+                choose(getString(R.string.meetune_source_quality), qualities.values().toArray(new String[0]), null,
+                        Math.max(0, values.indexOf(addon.quality)), picked -> {
+                            addon.quality = values.get(picked);
+                            MeeTuneAddons.save(mActivity, all);
+                        });
+            });
+        }
+        for (org.json.JSONObject setting : MeeTuneAddons.settings(addon)) sourceSetting(content, popup, all, addon, setting);
+        if (all.indexOf(addon) > 0) {
+            MeeTuneSongMenu.row(content, R.drawable.ic_menu_arrow_up, getString(R.string.meetune_source_first), null, () -> {
+                popup.dismiss();
+                all.remove(addon);
+                all.add(0, addon);
+                saveSources(all);
+            });
+        }
+        MeeTuneSongMenu.row(content, R.drawable.ic_menu_refresh, getString(R.string.meetune_source_check), null, () -> {
+            popup.dismiss();
+            checkSource(addon.url, addon);
+        });
+        MeeTuneSongMenu.row(content, R.drawable.ic_meetune_delete, getString(R.string.meetune_source_remove), null, () -> {
+            popup.dismiss();
+            all.remove(addon);
+            saveSources(all);
+        });
+        MeeTuneSongMenu.place(mActivity, popup, anchor, false);
+    }
+
+    private void saveSources(List<MeeTuneAddons.Addon> all) {
+        MeeTuneAddons.save(mActivity, all);
+        rebuild();
+    }
+
+    /** Adds the add-on behind {@code link}, or reads {@code known}'s name and qualities again. */
+    private void checkSource(String link, @Nullable MeeTuneAddons.Addon known) {
+        MobileSnackbar.show(mActivity, R.string.meetune_source_checking);
+        MeeTune.run(mActivity, () -> MeeTuneAddons.identify(link), (found, error) -> {
+            if (found == null) {
+                MobileSnackbar.show(mActivity, error instanceof MeeTuneAddons.Refused
+                        ? ((MeeTuneAddons.Refused) error).message : R.string.meetune_source_unreachable);
+                return;
+            }
+            List<MeeTuneAddons.Addon> all = new ArrayList<>(MeeTuneAddons.list(mActivity));
+            MeeTuneAddons.Addon same = known;
+            for (MeeTuneAddons.Addon addon : all) if (addon.key.equals(found.key)) same = addon;
+            if (same != null) {
+                same.name = found.name;
+                same.settings = found.settings;
+                same.resources = found.resources;
+                same.downloads = found.downloads;
+            } else {
+                all.add(found);
+            }
+            saveSources(all);
+            MobileSnackbar.show(mActivity, same != null ? R.string.meetune_source_works : R.string.meetune_source_added);
+        });
     }
 
     private void karaoke() {

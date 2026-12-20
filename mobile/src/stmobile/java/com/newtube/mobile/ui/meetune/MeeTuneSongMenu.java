@@ -467,8 +467,12 @@ public final class MeeTuneSongMenu {
                 MobileSnackbar.show(a, R.string.meetune_download_deleted);
                 if (a instanceof MeeTuneActivity) ((MeeTuneActivity) a).downloadsChanged();
             });
-        } else row(content, R.drawable.ic_meetune_download, a.getString(R.string.meetune_download), null, () -> {
+        } else if (!MeeTuneAddons.is(item.videoId) || MeeTuneAddons.keeps(a, item.videoId)) row(content, R.drawable.ic_meetune_download, a.getString(R.string.meetune_download), null, () -> {
             popup.dismiss();
+            if (MeeTuneAddons.is(item.videoId)) {
+                downloadAddon(a, item);
+                return;
+            }
             com.newtube.mobile.downloads.DownloadPicker.show(a, MeeTune.video(item), MeeTune.downloadQuality(a));
             if (MeeTune.downloadLyrics(a)) {
                 com.newtube.mobile.ui.playback.MeeTunePlayerSkin.keepLyrics(a, MeeTune.video(item));
@@ -838,6 +842,21 @@ public final class MeeTuneSongMenu {
         songInfo(a, MeeTune.item(video), audio);
     }
 
+    /** MEETUNE(add-ons): a song only an add-on has, kept in the phone's Music folder (Phone music lists it). */
+    static void downloadAddon(Activity a, MusicApi.Item item) {
+        String write = android.Manifest.permission.WRITE_EXTERNAL_STORAGE;
+        if (android.os.Build.VERSION.SDK_INT < 29
+                && a.checkSelfPermission(write) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            a.requestPermissions(new String[]{write}, 0); // Android 9 and older: allowed, the next tap saves it
+            return;
+        }
+        MeeTune.run(a, () -> {
+            MeeTuneAddons.download(a.getApplicationContext(), item);
+            return true;
+        }, (ok, error) -> MobileSnackbar.show(a, ok != null ? R.string.meetune_source_downloading
+                : error instanceof MeeTuneAddons.Refused ? ((MeeTuneAddons.Refused) error).message : R.string.meetune_source_unreachable));
+    }
+
     /** Song info: its title, artist, album and length (and audio, from the player) on the same frosted glass. */
     private static void songInfo(Activity a, MusicApi.Item item, @Nullable String audio) {
         LinearLayout content = new LinearLayout(a);
@@ -848,6 +867,16 @@ public final class MeeTuneSongMenu {
         infoLine(content, R.string.meetune_info_length, item.duration);
         infoLine(content, R.string.meetune_info_audio, audio);
         place(a, popup, null, true);
+        if (!MeeTuneAddons.hasInfo(a)) return;
+        MeeTune.run(a, () -> MeeTuneAddons.info(a, item), (more, error) -> { // what an add-on knows of it, under that
+            if (more == null || more.isEmpty() || !popup.isShowing()) return;
+            for (java.util.Map.Entry<Integer, String> line : more.entrySet()) infoLine(content, line.getKey(), line.getValue());
+            View glass = popup.getContentView(), decor = a.getWindow().getDecorView();
+            glass.measure(View.MeasureSpec.makeMeasureSpec(popup.getWidth(), View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            int height = Math.min(glass.getMeasuredHeight(), decor.getHeight() - MeeTuneAdapter.dp(a, 120)); // clear of the bars
+            popup.update((decor.getWidth() - popup.getWidth()) / 2, (decor.getHeight() - height) / 2, popup.getWidth(), height);
+        });
     }
 
     private static void infoLine(ViewGroup parent, int label, @Nullable String value) {
