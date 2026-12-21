@@ -61,7 +61,7 @@ import java.util.concurrent.Executors;
  * a song in that page (so a tap queues the page's songs from there), {@code dl} the downloads,
  * {@code mix} Made for you, {@code rec} Recents (MeeTune's History), {@code r|<videoId>} a song's radio.
  */
-public final class CarMediaService extends MediaLibraryService {
+public class CarMediaService extends MediaLibraryService {
     private static final String ROOT = "root";
     private static final String LIBRARY = "lib";
     private static final String DOWNLOADS = "dl";
@@ -993,5 +993,46 @@ public final class CarMediaService extends MediaLibraryService {
             builder.setUri(local); // a download, or a song whole in the cache: played from the phone
         }
         return builder.build();
+    }
+
+    /*
+     * The car shows this service's manifest icon, which can't change at run time. So each app icon
+     * but the default has a copy of the service with that icon, and AppIcon enables the one that
+     * matches the pick (the default keeps MeeTune's own icon).
+     */
+    public static final class Classic extends CarMediaService {
+    }
+
+    public static final class Fantasy extends CarMediaService {
+    }
+
+    public static final class GlassHeart extends CarMediaService {
+    }
+
+    public static final class Ruby extends CarMediaService {
+    }
+
+    public static final class Play extends CarMediaService {
+    }
+
+    public static final class PlayDark extends CarMediaService {
+    }
+
+    public static final class Blaze extends CarMediaService {
+    }
+
+    public static final class RedCrt extends CarMediaService {
+    }
+
+    public static final class Chrome extends CarMediaService {
+    }
+
+    public static final class PixelPlay extends CarMediaService {
+    }
+
+    public static final class StarryNight extends CarMediaService {
+    }
+
+    public static final class ViceCity extends CarMediaService {
     }
 }
