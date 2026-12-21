@@ -545,6 +545,7 @@
     <string name="mobile_settings_natural_voice">Natural voice at other speeds</string>
     <string name="mobile_settings_natural_voice_summary">Keeps voices at their normal pitch when you speed up or slow down</string>
     <string name="mobile_settings_sleep_timer">Sleep timer</string>
+    <string name="mobile_settings_pause_dim">Dim the screen when paused</string>
     <string name="mobile_settings_sleep_timer_summary">Pauses %1$s after you open a video</string>
     <string name="mobile_settings_audio_focus">Pause for other sounds</string>
     <string name="mobile_settings_audio_focus_summary">Pauses for calls and other apps\' audio. Applies to the next video you open</string>

@@ -2806,6 +2806,75 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mPlayerView != null && mPlayerView.getKeepScreenOn()) {
             mPlayerView.setKeepScreenOn(false); // never a second, view-level holder
         }
+        updatePauseDim(!on && !mIsStopped && !isInPipModeNow());
+    }
+
+    /**
+     * MEETUBE(issue #641): paused for the minutes set in Settings, the screen dims under a black
+     * layer, for TV boxes and screens that never time out on their own. A touch or a key lifts it
+     * (that touch does nothing else), playing takes it away.
+     */
+    private View mPauseDim;
+    private boolean mPauseDimShown;
+    private boolean mPauseDimPending;
+    private final Runnable mShowPauseDim = () -> {
+        mPauseDimPending = false;
+        if (mIsStopped || isInPipModeNow() || isActivelyPlaying()) {
+            return;
+        }
+        if (mPauseDim == null) {
+            mPauseDim = new View(this);
+            mPauseDim.setBackgroundColor(0xFF000000);
+            ((ViewGroup) getWindow().getDecorView()).addView(mPauseDim,
+                    new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+        mPauseDimShown = true;
+        mPauseDim.bringToFront();
+        mPauseDim.animate().cancel();
+        mPauseDim.setAlpha(0f);
+        mPauseDim.setVisibility(View.VISIBLE);
+        mPauseDim.animate().alpha(0.85f).setDuration(1500).start();
+    };
+
+    private void updatePauseDim(boolean paused) {
+        View decor = getWindow() != null ? getWindow().getDecorView() : null;
+        if (decor == null) {
+            return;
+        }
+        if (!paused) {
+            decor.removeCallbacks(mShowPauseDim);
+            mPauseDimPending = false;
+            hidePauseDim();
+            return;
+        }
+        int minutes = com.newtube.mobile.ui.settings.PlayerPages.pauseDimMinutes(this);
+        if (mPauseDimShown || mPauseDimPending || minutes <= 0) {
+            return;
+        }
+        mPauseDimPending = true;
+        decor.postDelayed(mShowPauseDim, minutes * 60_000L);
+    }
+
+    private void hidePauseDim() {
+        if (!mPauseDimShown) {
+            return;
+        }
+        mPauseDimShown = false;
+        View dim = mPauseDim;
+        dim.animate().cancel();
+        dim.animate().alpha(0f).setDuration(200).withEndAction(() -> dim.setVisibility(View.GONE)).start();
+    }
+
+    /** A touch or key on the dimmed screen only lifts the dim, and the wait starts over. */
+    private boolean liftPauseDim(boolean lift) {
+        if (!mPauseDimShown) {
+            return false;
+        }
+        if (lift) {
+            hidePauseDim();
+            updatePauseDim(!isActivelyPlaying() && !mIsStopped && !isInPipModeNow());
+        }
+        return true;
     }
 
     @Override
@@ -5404,6 +5473,11 @@ public class MobilePlaybackActivity extends MobileActivity
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (CastVolumeKeys.onDispatchKeyEvent(this, event)) {
             return true;
+        }
+        int code = event.getKeyCode();
+        if (code != KeyEvent.KEYCODE_VOLUME_UP && code != KeyEvent.KEYCODE_VOLUME_DOWN && code != KeyEvent.KEYCODE_VOLUME_MUTE
+                && liftPauseDim(event.getAction() == KeyEvent.ACTION_UP)) {
+            return true; // MEETUBE(issue #641)
         }
         if (com.newtube.mobile.ui.common.FocusRing.isTv(this) && onRemoteKey(event)) {
             return true;
@@ -8852,6 +8926,9 @@ public class MobilePlaybackActivity extends MobileActivity
     @Override
     public boolean dispatchTouchEvent(android.view.MotionEvent event) {
         int action = event.getActionMasked();
+        if (liftPauseDim(action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL)) {
+            return true; // MEETUBE(issue #641): the whole touch only lifts the dim
+        }
         if (mPlayerLocked) {
             // MEETUBE(lock, issue #98): a locked player answers only its unlock button - no swipe,
             // tap, pinch or double tap reaches it. A tap anywhere else shows the button.

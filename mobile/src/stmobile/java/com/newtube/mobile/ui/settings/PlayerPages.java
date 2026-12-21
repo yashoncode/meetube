@@ -190,6 +190,7 @@ public final class PlayerPages {
                 tweaks::isAudioTimeStretchingEnabled, tweaks::setAudioTimeStretchingEnabled));
 
         rows.add(sleepTimer(context, playerData));
+        rows.add(pauseDim(context));
         // MEETUBE(background): OEM battery managers kill an optimized app's screen-off audio.
         rows.add(SettingsRow.action(0, context.getString(R.string.mobile_settings_screen_off),
                 () -> context.getString(com.newtube.mobile.ui.playback.BackgroundPlay.isExempt(context)
@@ -366,6 +367,26 @@ public final class PlayerPages {
                     return value <= 0 ? context.getString(R.string.mobile_settings_off)
                             : context.getString(R.string.mobile_settings_sleep_timer_summary, sleepLabel(context, value));
                 });
+    }
+
+    private static final String KEY_PAUSE_DIM = "pause_dim_minutes";
+
+    /** MEETUBE(issue #641): minutes paused before the player dims the screen; 0 never. */
+    @SuppressWarnings("deprecation")
+    public static int pauseDimMinutes(Context context) {
+        return android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .getInt(KEY_PAUSE_DIM, 0);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static SettingsRow pauseDim(Context context) {
+        SettingsRow.Choice<Integer> choice = SettingsRow.choice(context.getString(R.string.mobile_settings_pause_dim));
+        for (int minutes : new int[] {0, 1, 3, 5, 10, 15}) {
+            choice.option(minutes == 0 ? context.getString(R.string.mobile_settings_off)
+                    : context.getResources().getQuantityString(R.plurals.mobile_settings_minutes, minutes, minutes), minutes);
+        }
+        return choice.bind(() -> pauseDimMinutes(context), minutes -> android.preference.PreferenceManager
+                .getDefaultSharedPreferences(context.getApplicationContext()).edit().putInt(KEY_PAUSE_DIM, minutes).apply());
     }
 
     private static String sleepLabel(Context context, float hours) {

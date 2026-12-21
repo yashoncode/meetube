@@ -386,6 +386,7 @@
     <string name="mobile_settings_natural_voice">Farklı hızlarda doğal ses</string>
     <string name="mobile_settings_natural_voice_summary">Oynatma hızını değiştirdiğinizde konuşma seslerinin normal perdesini korur</string>
     <string name="mobile_settings_sleep_timer">Uyku zamanlayıcısı</string>
+    <string name="mobile_settings_pause_dim">Duraklatınca ekranı karart</string>
     <string name="mobile_settings_sleep_timer_summary">Videoyu açtıktan %1$s sonra oynatmayı duraklatır</string>
     <string name="mobile_settings_audio_focus">Diğer sesler için duraklat</string>
     <string name="mobile_settings_audio_focus_summary">Arama geldiğinde veya başka bir uygulama ses çaldığında oynatmayı duraklatır. Açacağınız sonraki videodan itibaren geçerlidir.</string>

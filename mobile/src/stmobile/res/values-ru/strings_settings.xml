@@ -293,6 +293,7 @@
     <string name="mobile_settings_natural_voice">Сохранять естественный голос при другой скорости</string>
     <string name="mobile_settings_natural_voice_summary">Сохраняет обычную высоту голоса при ускорении или замедлении видео</string>
     <string name="mobile_settings_sleep_timer">Таймер сна</string>
+    <string name="mobile_settings_pause_dim">Затемнять экран на паузе</string>
     <string name="mobile_settings_sleep_timer_summary">Приостанавливает воспроизведение через %1$s после открытия видео</string>
     <string name="mobile_settings_audio_focus">Приостанавливать при других звуках</string>
     <string name="mobile_settings_audio_focus_summary">Пауза при звонках и звуке из других приложений. Действует для следующего видео.</string>

@@ -268,6 +268,7 @@
     <string name="mobile_settings_natural_voice">صوت طبيعي عند تغيير السرعة</string>
     <string name="mobile_settings_natural_voice_summary">الحفاظ على طبقة الصوت الطبيعية عند زيادة السرعة أو خفضها</string>
     <string name="mobile_settings_sleep_timer">مؤقّت النوم</string>
+    <string name="mobile_settings_pause_dim">تعتيم الشاشة عند الإيقاف المؤقت</string>
     <string name="mobile_settings_sleep_timer_summary">إيقاف التشغيل مؤقتًا بعد %1$s من فتح الفيديو</string>
     <string name="mobile_settings_audio_focus">الإيقاف المؤقت للأصوات الأخرى</string>
     <string name="mobile_settings_audio_focus_summary">إيقاف التشغيل مؤقتًا عند المكالمات وأصوات التطبيقات الأخرى. يسري على الفيديو التالي الذي تفتحه</string>

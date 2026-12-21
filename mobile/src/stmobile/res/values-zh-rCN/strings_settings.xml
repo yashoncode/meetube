@@ -444,6 +444,7 @@
     <string name="mobile_settings_natural_voice">其他速度下保持自然人声</string>
     <string name="mobile_settings_natural_voice_summary">加速或减速时保持人声的正常音调</string>
     <string name="mobile_settings_sleep_timer">睡眠定时器</string>
+    <string name="mobile_settings_pause_dim">暂停时调暗屏幕</string>
     <string name="mobile_settings_sleep_timer_summary">打开视频 %1$s 后暂停</string>
     <string name="mobile_settings_audio_focus">为其他声音暂停</string>
     <string name="mobile_settings_audio_focus_summary">来电和其他应用播放音频时暂停。从下一个打开的视频开始生效</string>
