@@ -1726,7 +1726,12 @@ public class MobilePlaybackActivity extends MobileActivity
         mSeekFilmstrip = findViewById(R.id.mobile_player_seek_filmstrip);
         mShortsFilmstrip = findViewById(R.id.mobile_shorts_seek_filmstrip);
         mChapterButton = findViewById(R.id.mobile_player_chapter);
-        mChapterButton.setOnClickListener(v -> showChaptersSheet());
+        mChapterButton.setOnClickListener(v -> {
+            float controlsAlpha = mControlsRoot != null ? mControlsRoot.getAlpha() : 1f;
+            if (canOpenChaptersOnTap(mControlsVisible, mScrubChromeHidden, mScrubbing, controlsAlpha)) {
+                showChaptersSheet();
+            }
+        });
     }
 
     private void setupControls() {
@@ -4275,7 +4280,9 @@ public class MobilePlaybackActivity extends MobileActivity
             }
             float windowX = down.getX() + mRootAt[0];
             float windowY = down.getY() + mRootAt[1];
-            return !isOn(mFullscreenButton, windowX, windowY) && !isOn(mChapterButton, windowX, windowY)
+            boolean chapterActive = mControlsVisible && !mScrubChromeHidden && !mScrubbing;
+            return !isOn(mFullscreenButton, windowX, windowY)
+                    && !(chapterActive && isOn(mChapterButton, windowX, windowY))
                     && !isOn(mLiveChip, windowX, windowY) && !isOn(mActionsToggle, windowX, windowY)
                     && !isOn(mSpeedPill, windowX, windowY) && !isOn(mQualityPill, windowX, windowY)
                     && !isOn(mAudioTrackPill, windowX, windowY) && !isOn(mVoicePill, windowX, windowY);
@@ -6114,6 +6121,9 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mScrubChromeHidden && !mScrubbing) {
             setScrubChrome(false); // a drag that ended while hidden must not leave them invisible
         }
+        if (mChapterButton != null) {
+            mChapterButton.setClickable(!mScrubChromeHidden && !mScrubbing);
+        }
         setLockedChrome(mPlayerLocked);
         mTimeBar.setShown(true, animate);
         placeSkipSegment(animate);
@@ -6137,6 +6147,9 @@ public class MobilePlaybackActivity extends MobileActivity
 
         mControlsVisible = false;
         cancelAutoHide();
+        if (mChapterButton != null) {
+            mChapterButton.setClickable(false);
+        }
         // NEWTUBE(perf): controls hidden -> the progress loop stops; in portrait the seek bar's line
         // keeps a slower one (startProgressUpdates picks).
         startProgressUpdates();
@@ -12334,6 +12347,15 @@ public class MobilePlaybackActivity extends MobileActivity
             }
             fadePill(mSeekFilmstrip, scrubbing);
         }
+        if (mChapterButton != null) {
+            mChapterButton.setClickable(!scrubbing && mControlsVisible);
+        }
+    }
+
+    /** Only allow chapter sheet opens while controls are visibly settled and not hidden for scrub. */
+    static boolean canOpenChaptersOnTap(boolean controlsVisible, boolean scrubChromeHidden,
+            boolean scrubbing, float controlsAlpha) {
+        return controlsVisible && !scrubChromeHidden && !scrubbing && controlsAlpha >= 0.9f;
     }
 
     /** The pill over the top of the video ({@code null} hides it). */
