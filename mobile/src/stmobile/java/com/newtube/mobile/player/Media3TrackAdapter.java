@@ -15,6 +15,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.TrackFormat;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -783,6 +784,7 @@ public class Media3TrackAdapter {
         }
         String targetId = item.getFormatId();
         TrackLocation fallback = null;
+        TrackLocation partialIdMatch = null;
         boolean video = rendererIndex == TrackSelectorManager.RENDERER_INDEX_VIDEO;
         int targetClass = video ? VideoRung.classHeight(item.getWidth(), item.getHeight()) : 0;
         TrackLocation nearest = null;
@@ -812,6 +814,19 @@ public class Media3TrackAdapter {
                 if (targetId != null && targetId.equals(format.id) && (!video && !subtitle || loose)) {
                     return new TrackLocation(group, i);
                 }
+                // An HLS variant can arrive without its size, frame rate or codec, which no loose
+                // match accepts. Its id still counts unless a known attribute disagrees, and a fully
+                // described variant with that id wins over one still missing metadata.
+                if (video && targetId != null && targetId.equals(format.id)
+                        && compatibleVideoId(item.getTrack() != null ? item.getTrack().format : null, format)) {
+                    if (format.height > 0 && format.width > 0 && format.frameRate > 0
+                            && !TextUtils.isEmpty(format.codecs)) {
+                        return new TrackLocation(group, i);
+                    }
+                    if (partialIdMatch == null) {
+                        partialIdMatch = new TrackLocation(group, i);
+                    }
+                }
                 if (beyond) {
                     continue;
                 }
@@ -831,7 +846,30 @@ public class Media3TrackAdapter {
         // MEETUBE(issue #58): a pick carried to a video without that stream (another codec or
         // frame rate, or no such rung) plays the nearest rung at or below it. Leaving Auto in
         // place opened at 240p while the Quality row kept reading the pick.
+        if (partialIdMatch != null) {
+            return partialIdMatch;
+        }
         return fallback != null ? fallback : nearest;
+    }
+
+    /** An id names this track unless the two disagree on a known rung, frame rate band or codec family. */
+    private static boolean compatibleVideoId(@Nullable TrackFormat target, androidx.media3.common.Format format) {
+        if (target == null) {
+            return false;
+        }
+        if (target.height > 0 && format.height > 0) {
+            boolean sameRung = target.width > 0 && format.width > 0
+                    ? VideoRung.classHeight(target.width, target.height) == VideoRung.classHeight(format.width, format.height)
+                    : target.height == format.height;
+            if (!sameRung) {
+                return false;
+            }
+        }
+        // The picker groups 25 and 30 fps together. Read the raw rate: the item shows an unknown
+        // rate as 30 fps.
+        return (target.frameRate <= 0 || format.frameRate <= 0 || (target.frameRate > 40) == (format.frameRate > 40))
+                && (TextUtils.isEmpty(target.codecs) || TextUtils.isEmpty(format.codecs)
+                        || codecFamilyEquals(target.codecs, format.codecs));
     }
 
     /** Whether {@code candidate} is closer to the picked rung than {@code best}: class, frame rate, codec, bitrate. */
