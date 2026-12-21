@@ -200,6 +200,29 @@ public class Media3PlayerController implements Player.Listener {
                     if (mAudioEffects != null) {
                         mAudioEffects.onSoundStarted(); // MEETUBE(issue #655)
                     }
+                    mUnderruns = 0;
+                    NetPath.log("audio-track rate=" + audioTrackConfig.sampleRate + " enc=" + audioTrackConfig.encoding
+                            + " ch=" + audioTrackConfig.channelConfig + " buf=" + audioTrackConfig.bufferSize
+                            + " offload=" + audioTrackConfig.offload + " session=" + (mPlayer != null ? mPlayer.getAudioSessionId() : -1)
+                            + " vol=" + playerVolume() + " user=" + mUserVolume + " fade=" + mFadeGain
+                            + " loud=" + mLoudnessGain + " orig=" + mOriginalGain);
+                }
+
+                /** Sound reports in the release log: "no sound" and crackle reports come from phones we don't have. */
+                private int mUnderruns;
+
+                @Override
+                public void onAudioUnderrun(EventTime eventTime, int bufferSize, long bufferSizeMs,
+                        long elapsedSinceLastFeedMs) {
+                    if (++mUnderruns <= 5 || mUnderruns % 50 == 0) {
+                        NetPath.log("audio-underrun n=" + mUnderruns + " bufMs=" + bufferSizeMs
+                                + " sinceFeedMs=" + elapsedSinceLastFeedMs);
+                    }
+                }
+
+                @Override
+                public void onAudioSinkError(EventTime eventTime, Exception audioSinkError) {
+                    NetPath.log("audio-sink-error " + NetPath.trunc(String.valueOf(audioSinkError), 160));
                 }
 
                 @Override

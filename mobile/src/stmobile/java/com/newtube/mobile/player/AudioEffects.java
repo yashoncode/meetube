@@ -52,20 +52,24 @@ public final class AudioEffects {
             return; // Never attach effects to the deprecated global output session (0).
         }
         announce(AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION, sessionId);
-        try {
-            mEqualizer = new Equalizer(0, sessionId);
-        } catch (RuntimeException e) {
-            Log.w(TAG, "Equalizer unavailable: " + e);
-        }
+        // Each effect only once its switch is on, as on the crossfade tail. Since #655 the session is
+        // the one heard, and an always-on flat equalizer silenced or broke up the sound on some phones.
+        ensureEqualizer();
         applyStable(); // after the curve, before the boost's limiter
-        try {
-            mEnhancer = new LoudnessEnhancer(sessionId);
-            mBoostMb = -1; // a new effect: the next apply sets it
-        } catch (RuntimeException e) {
-            Log.w(TAG, "Volume boost unavailable: " + e);
-        }
         applyEqualizer(mContext, mEqualizer, AudioPreferences.isEqualizerEnabled(mContext));
         setVolume(mVolume);
+        com.liskovsoft.smartyoutubetv2.common.misc.NetPath.log("audio-fx session=" + sessionId
+                + " eq=" + (mEqualizer != null) + " stable=" + (mStable != null) + " boost=" + (mEnhancer != null));
+    }
+
+    private void ensureEqualizer() {
+        if (mEqualizer == null && mSessionId > 0 && AudioPreferences.isEqualizerEnabled(mContext)) {
+            try {
+                mEqualizer = new Equalizer(0, mSessionId);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Equalizer unavailable: " + e);
+            }
+        }
     }
 
     void setVolume(float volume) {
@@ -88,6 +92,14 @@ public final class AudioEffects {
     private int mBoostMb = -1;
 
     private void applyBoost() {
+        if (mEnhancer == null && mSessionId > 0 && boosts(mVolume)) {
+            try {
+                mEnhancer = new LoudnessEnhancer(mSessionId);
+                mBoostMb = -1; // a new effect: the next apply sets it
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Volume boost unavailable: " + e);
+            }
+        }
         if (mEnhancer != null) {
             int mb = boostMb(mVolume * mFade);
             int key = boosts(mVolume) ? mb : -2 - mb;
@@ -307,6 +319,7 @@ public final class AudioEffects {
     public static void reapplyEqualizer() {
         AudioEffects current = sCurrent;
         if (current != null) {
+            current.ensureEqualizer();
             applyEqualizer(current.mContext, current.mEqualizer,
                     AudioPreferences.isEqualizerEnabled(current.mContext));
         }
