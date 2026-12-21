@@ -409,7 +409,7 @@ public final class MiniPlayerBridge {
      * mini bar's PlayerView first so the surface is free.
      */
     public static void expand(Context context) {
-        // #184: before Android 11 the application-context launch (NEW_TASK) can stack a
+        // Before Android 11 the application-context launch (NEW_TASK) can stack a
         // second player above Browse and restart playback. Reorder within the live player's
         // own task, as for system PiP, but only when expanding an existing docked session.
         if (Build.VERSION.SDK_INT < 30 && isActive()) {
