@@ -69,6 +69,7 @@ public class FeedCacheTest {
         FeedCache.init(RuntimeEnvironment.getApplication());
 
         FeedCache.activateAccountIdentity("account-a");
+        long accountAGeneration = FeedCache.accountGeneration();
         Video accountA = new Video();
         accountA.videoId = "account-a-video";
         FeedCache.put(SECTION, java.util.Collections.singletonList(accountA));
@@ -79,6 +80,8 @@ public class FeedCacheTest {
                 accountAWritten.await(5, TimeUnit.SECONDS));
 
         FeedCache.activateAccountIdentity("account-b");
+        assertTrue("an account switch must invalidate older work",
+                FeedCache.accountGeneration() > accountAGeneration);
         assertNull("account B must not restore account A's snapshot", FeedCache.getOrRestore(SECTION));
 
         Video accountB = new Video();
