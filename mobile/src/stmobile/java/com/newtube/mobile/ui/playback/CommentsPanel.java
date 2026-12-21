@@ -377,6 +377,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         mComposeBar.setOnClickListener(v -> onComposeClicked(mThreadParent != null));
         setUpList(mList, mListAdapter);
         setUpList(mReplies, mRepliesAdapter);
+        mReplies.addItemDecoration(new ThreadLines(mReplies, mRepliesAdapter));
 
         layout.setCallback(this);
         layout.findViewById(R.id.comments_close).setOnClickListener(v -> close());
@@ -527,6 +528,9 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         RecyclerView list = adapter == mRepliesAdapter ? mReplies : mList;
         if (list.getItemAnimator() instanceof RowAnimator) {
             ((RowAnimator) list.getItemAnimator()).skipNextLayout();
+        }
+        if (adapter == mRepliesAdapter) {
+            adapter.setThreaded(ThreadLines.isOn(mActivity));
         }
         adapter.setContent(parent, label, items, skeletons, footer);
     }

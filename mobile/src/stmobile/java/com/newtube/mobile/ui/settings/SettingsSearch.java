@@ -96,6 +96,7 @@ final class SettingsSearch {
             {R.string.mobile_settings_app_icon, R.string.mobile_settings_search_kw_app_icon},
             {R.string.mobile_settings_loader, R.string.mobile_settings_search_kw_loader},
             {R.string.mobile_settings_watched_bar, R.string.mobile_settings_search_kw_watched_bar},
+            {R.string.mobile_settings_thread_lines, R.string.mobile_settings_search_kw_thread_lines},
             {R.string.mobile_settings_badge_icons, R.string.mobile_settings_search_kw_badge_icons},
             {R.string.mobile_settings_seek_pill, R.string.mobile_settings_search_kw_seek_pill},
             {R.string.mobile_settings_home_chips, R.string.mobile_settings_search_kw_home_chips},

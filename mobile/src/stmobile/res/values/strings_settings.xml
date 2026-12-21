@@ -460,6 +460,8 @@
     <!-- MEETUBE(performance) -->
     <string name="mobile_settings_performance">Performance</string>
     <!-- MEETUBE(issue #426) -->
+    <string name="mobile_settings_thread_lines">Thread lines in replies</string>
+    <string name="mobile_settings_thread_lines_summary">Lines join each reply to the comment it answers, so you can see who is talking to whom</string>
     <string name="mobile_settings_message_pills">Pop-up messages</string>
     <string name="mobile_settings_message_pills_summary">The short message at the bottom after you like, save or download something. Off hides them everywhere</string>
     <string name="mobile_settings_high_refresh">High performance mode</string>

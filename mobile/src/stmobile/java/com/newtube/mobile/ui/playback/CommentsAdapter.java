@@ -176,6 +176,12 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private CharSequence mParentLabel;
     private int mSkeletons;
     private final List<Entry> mItems = new ArrayList<>();
+    /** MEETUBE(threads): the rows as they came; {@link #mItems} is them in thread order. */
+    private final List<Entry> mSource = new ArrayList<>();
+    private int[] mDepths = new int[0];
+    private boolean[] mRootsAfter = new boolean[0];
+    private boolean[] mBranchGoesOn = new boolean[0];
+    private boolean mThreaded;
     private int mFooter = FOOTER_NONE;
     @Nullable
     private String mCreatorHandle;
@@ -194,8 +200,10 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     int skeletons, int footer) {
         mParent = parent;
         mParentLabel = parentLabel;
+        mSource.clear();
+        mSource.addAll(items);
         mItems.clear();
-        mItems.addAll(items);
+        mItems.addAll(thread());
         mSkeletons = items.isEmpty() ? skeletons : 0;
         mFooter = footer;
         notifyDataSetChanged();
@@ -214,15 +222,19 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             mItems.clear();
             notifyItemRangeRemoved(start, oldItems);
         }
-        mItems.addAll(items);
+        mSource.clear();
+        mSource.addAll(items);
+        mItems.addAll(thread());
         notifyItemRangeInserted(start, items.size());
         setFooter(footer);
     }
 
     /** MEETUBE(timed): the rows in a new order, a page merged in by time. Ids are stable. */
     void replaceAll(List<Entry> items, int footer) {
+        mSource.clear();
+        mSource.addAll(items);
         mItems.clear();
-        mItems.addAll(items);
+        mItems.addAll(thread());
         mSkeletons = 0;
         mFooter = footer;
         notifyDataSetChanged();
@@ -231,7 +243,18 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     /** A further page: rows go on after the last one. */
     void append(List<Entry> more, int footer) {
         int start = headerCount() + mSkeletons + mItems.size();
-        mItems.addAll(more);
+        mSource.addAll(more);
+        List<Entry> now = thread();
+        if (!now.subList(0, mItems.size()).equals(mItems)) {
+            // MEETUBE(threads): a new reply answers one higher up and goes under it.
+            mItems.clear();
+            mItems.addAll(now);
+            mFooter = footer;
+            notifyDataSetChanged();
+            return;
+        }
+        mItems.clear();
+        mItems.addAll(now);
         // The footer is replaced first, so the new rows arrive where the loading rows were.
         int oldFooter = footerCount();
         mFooter = FOOTER_NONE;
@@ -287,8 +310,16 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     /** A comment the person just posted: first, under the header rows. */
     void insertAtTop(Entry entry) {
-        mItems.add(0, entry);
-        notifyItemInserted(headerCount() + mSkeletons);
+        mSource.add(0, entry);
+        List<Entry> now = thread();
+        boolean onTop = now.get(0) == entry && now.subList(1, now.size()).equals(mItems);
+        mItems.clear();
+        mItems.addAll(now);
+        if (onTop) {
+            notifyItemInserted(headerCount() + mSkeletons);
+        } else {
+            notifyDataSetChanged();
+        }
     }
 
     /** A deleted comment leaves (every row showing it: the same comment may be two entries). */
@@ -302,6 +333,113 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 notifyItemRemoved(headerCount() + mSkeletons + i);
             }
         }
+        for (int i = mSource.size() - 1; i >= 0; i--) {
+            if (commentId.equals(mSource.get(i).item.getId())) {
+                mSource.remove(i);
+            }
+        }
+        List<Entry> now = thread();
+        if (!now.equals(mItems)) { // its answers move up a level
+            mItems.clear();
+            mItems.addAll(now);
+            notifyDataSetChanged();
+        }
+    }
+
+    // ---------------------------------------------------------------------------------
+    // MEETUBE(threads): who answers whom on a replies page
+    // ---------------------------------------------------------------------------------
+
+    private static final Pattern MENTION = Pattern.compile("^@([\\p{L}\\p{N}._-]+)");
+
+    /**
+     * The rows in thread order, and each one's depth: on a replies page a reply that opens with
+     * the "@handle" of someone who replied before it goes under that reply (one level: an answer
+     * to an answer joins the same branch); every other reply hangs off the page's own comment.
+     * Elsewhere the rows stay as they came, at depth 0.
+     */
+    private List<Entry> thread() {
+        int count = mSource.size();
+        mDepths = new int[count];
+        mRootsAfter = new boolean[count];
+        mBranchGoesOn = new boolean[count];
+        if (mParent == null || !mThreaded) {
+            return new ArrayList<>(mSource);
+        }
+        String op = handle(mParent.item.getAuthorName());
+        List<Entry> roots = new ArrayList<>();
+        java.util.Map<Entry, List<Entry>> answers = new java.util.HashMap<>();
+        java.util.Map<String, Entry> branchOf = new java.util.HashMap<>();
+        for (Entry entry : mSource) {
+            String message = entry.item.getMessage();
+            Matcher mention = MENTION.matcher(message != null ? message.trim() : "");
+            String to = mention.find() ? mention.group(1).toLowerCase(java.util.Locale.ROOT) : null;
+            Entry root = to != null && !to.equals(op) ? branchOf.get(to) : null;
+            if (root == null) {
+                roots.add(entry);
+                answers.put(entry, new ArrayList<>());
+            } else {
+                answers.get(root).add(entry);
+            }
+            String author = handle(entry.item.getAuthorName());
+            if (author != null) {
+                branchOf.put(author, root != null ? root : entry);
+            }
+        }
+        List<Entry> ordered = new ArrayList<>(count);
+        for (Entry root : roots) {
+            mDepths[ordered.size()] = 1;
+            ordered.add(root);
+            for (Entry answer : answers.get(root)) {
+                mDepths[ordered.size()] = 2;
+                ordered.add(answer);
+            }
+        }
+        boolean rootLater = false;
+        for (int i = count - 1; i >= 0; i--) {
+            mRootsAfter[i] = rootLater;
+            rootLater |= mDepths[i] == 1;
+            mBranchGoesOn[i] = i + 1 < count && mDepths[i + 1] == 2;
+        }
+        return ordered;
+    }
+
+    @Nullable
+    private static String handle(@Nullable String author) {
+        if (author == null) {
+            return null;
+        }
+        String name = author.trim();
+        while (name.startsWith("@")) {
+            name = name.substring(1);
+        }
+        return name.isEmpty() ? null : name.toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /** Settings' "Thread lines in replies"; read as a replies page opens. */
+    void setThreaded(boolean threaded) {
+        mThreaded = threaded;
+    }
+
+    /** 0 off a replies page or on a row that is not a reply; 1 a reply; 2 an answer to one. */
+    int threadDepth(int position) {
+        int index = position - headerCount() - mSkeletons;
+        return mParent != null && mThreaded && index >= 0 && index < mDepths.length ? mDepths[index] : 0;
+    }
+
+    /** Another reply (depth 1) comes below this row: the page comment's line runs on through it. */
+    boolean threadRootsAfter(int position) {
+        int index = position - headerCount() - mSkeletons;
+        if (mParent == null || !mThreaded || index >= mDepths.length) {
+            return false;
+        }
+        return index < 0 ? mDepths.length > 0 : mRootsAfter[index];
+    }
+
+    /** The next row answers this branch: a line runs on down from this row. */
+    boolean threadBranchGoesOn(int position) {
+        int index = position - headerCount() - mSkeletons;
+        return mParent != null && mThreaded && index >= 0 && index < mDepths.length && mBranchGoesOn[index];
     }
 
     void setCreatorHandle(@Nullable String handle) {
@@ -432,6 +570,14 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 comment.bindMessage();
             } else {
                 comment.bind(entry, mCreatorHandle);
+            }
+            if (position > 0 || mParent == null) {
+                // MEETUBE(threads): replies step in under the line that joins them (ThreadLines).
+                View row = holder.itemView;
+                int start = dp(row.getContext(), 12 + ThreadLines.INDENT_DP * threadDepth(position));
+                if (row.getPaddingStart() != start) {
+                    row.setPaddingRelative(start, row.getPaddingTop(), row.getPaddingEnd(), row.getPaddingBottom());
+                }
             }
         } else if (getItemViewType(position) == TYPE_LABEL) {
             ((TextView) holder.itemView).setText(mParentLabel);
