@@ -558,6 +558,7 @@ public class MobileBrowseActivity extends MobileActivity
                 findViewById(R.id.mobile_blur_target));
         mSearchFab = findViewById(R.id.mobile_search_fab);
         com.newtube.mobile.ui.common.Stretch.attach(findViewById(R.id.mobile_brand_glass)); // MEETUBE(stretch, #489)
+        mSnowCap = com.newtube.mobile.ui.common.SnowCap.install(findViewById(R.id.mobile_brand_glass));
         com.newtube.mobile.ui.common.Glass.blur(mSearchFab, findViewById(R.id.mobile_blur_target));
         com.newtube.mobile.ui.common.Glass.blur(findViewById(R.id.mobile_tab_fab), findViewById(R.id.mobile_blur_target));
         // The pill floats above the system bar (content is already inset), so the bar must not
@@ -2806,11 +2807,16 @@ public class MobileBrowseActivity extends MobileActivity
      * Home (and its chips) only when Settings says so; never in Shorts. Under You it shows through
      * the panel, whose opaque page would hide it, and the feed it covers isn't drawn meanwhile.
      */
+    /** MEETUBE(issue #471): snow on the brand pill while it snows. */
+    private com.newtube.mobile.ui.common.SnowCap mSnowCap;
+
     private void syncHomeEffect() {
         boolean home = !mYouShowing && isHomeChip(mCurrentSectionId);
         boolean shown = com.newtube.mobile.ui.common.HomeEffect.homeOnly(this) ? home
                 : mYouShowing || mCurrentSectionId != MediaGroup.TYPE_SHORTS;
-        ((com.newtube.mobile.ui.common.HomeEffect) findViewById(R.id.mobile_home_effect)).setHome(shown);
+        com.newtube.mobile.ui.common.HomeEffect effect = findViewById(R.id.mobile_home_effect);
+        effect.setHome(shown);
+        if (mSnowCap != null) mSnowCap.setSnowing(effect.isSnowing());
         boolean throughYou = shown && mYouShowing && com.newtube.mobile.ui.common.HomeEffect.running(this);
         mYouPanel.setBackgroundColor(throughYou ? 0
                 : androidx.core.content.ContextCompat.getColor(this, R.color.mobile_color_background));

@@ -201,6 +201,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         });
         View brand = findViewById(R.id.meetune_brand);
         com.newtube.mobile.ui.common.Stretch.attach(brand); // MEETUBE(stretch, #489): pulled, it stretches
+        mSnowCap = com.newtube.mobile.ui.common.SnowCap.install(brand);
         brand.setOnClickListener(v -> { // Home's brand pill: back to MeeTube
             Haptics.click(v);
             com.newtube.mobile.ui.common.Motion.nudge(v);
@@ -1107,9 +1108,14 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
      * there but paints the page colour over the top of the screen, so it steps aside meanwhile.
      */
     /** MEETUBE(issue #471): on every tab's own page (not an album's, with its cover), or Home only if picked so. */
+    /** MEETUBE(issue #471): snow on the brand pill while it snows. */
+    private com.newtube.mobile.ui.common.SnowCap mSnowCap;
+
     private void syncHomeEffect(boolean root, boolean home) {
         boolean shown = com.newtube.mobile.ui.common.HomeEffect.homeOnly(this) ? home : root;
-        ((com.newtube.mobile.ui.common.HomeEffect) findViewById(R.id.meetune_home_effect)).setHome(shown);
+        com.newtube.mobile.ui.common.HomeEffect effect = findViewById(R.id.meetune_home_effect);
+        effect.setHome(shown);
+        if (mSnowCap != null) mSnowCap.setSnowing(effect.isSnowing());
         findViewById(R.id.meetune_cover_source).setVisibility(
                 shown && com.newtube.mobile.ui.common.HomeEffect.running(this) ? View.INVISIBLE : View.VISIBLE);
     }

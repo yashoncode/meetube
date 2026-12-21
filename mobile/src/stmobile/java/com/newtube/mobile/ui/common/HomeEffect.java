@@ -199,6 +199,11 @@ public final class HomeEffect extends View {
         invalidate();
     }
 
+    /** Snow falls now (SnowCap puts some on the brand pill). */
+    public boolean isSnowing() {
+        return mEffect == SNOW;
+    }
+
     /**
      * Held still while the page is paused: under the opening player it redrew every 30 ms and
      * re-blurred the glass bar each time, on the render thread the player's open animation needs.
