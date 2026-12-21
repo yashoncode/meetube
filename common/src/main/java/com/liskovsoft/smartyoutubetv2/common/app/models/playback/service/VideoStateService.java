@@ -12,9 +12,12 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListene
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Set;
 
 public class VideoStateService implements ProfileChangeListener {
     @SuppressLint("StaticFieldLeak")
@@ -79,8 +82,16 @@ public class VideoStateService implements ProfileChangeListener {
 
     public void removeByVideoId(String videoId) {
         // MEETUBE: one pass. Helpers.removeIf's removeAll compared every state with every match by
-        // Video.hashCode, ~300 x 300 hashes on the main thread as a song opened.
-        if (mStates.removeIf(state -> Helpers.equals(state.video.videoId, videoId))) {
+        // Video.hashCode, ~300 x 300 hashes on the main thread as a song opened. Not removeIf either:
+        // Android 7's CopyOnWriteArrayList has no removeIf, the Collection default calls the
+        // iterator's remove() and crashed every Shorts swipe. Identity set = no hashCode.
+        Set<State> matches = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (State state : mStates) {
+            if (Helpers.equals(state.video.videoId, videoId)) {
+                matches.add(state);
+            }
+        }
+        if (!matches.isEmpty() && mStates.removeAll(matches)) {
             persistState();
         }
     }
