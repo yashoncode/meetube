@@ -473,6 +473,16 @@
     <string name="mobile_settings_smart_no_limit">Sin límite</string>
     <string name="mobile_settings_smart_mobile_data">Usar datos móviles</string>
     <string name="mobile_settings_smart_mobile_data_summary">Desactivado, espera al Wi-Fi</string>
+    <string name="mobile_settings_smart_when">Cuándo descargar</string>
+    <string name="mobile_settings_smart_when_start">El nuevo lote empieza</string>
+    <string name="mobile_settings_smart_when_any">En cualquier momento</string>
+    <string name="mobile_settings_smart_when_any_desc">En cuanto se acaba el anterior</string>
+    <string name="mobile_settings_smart_when_night">De noche</string>
+    <string name="mobile_settings_smart_when_night_desc">Espera a las horas de abajo</string>
+    <string name="mobile_settings_smart_night_from">La noche empieza</string>
+    <string name="mobile_settings_smart_night_until">La noche termina</string>
+    <string name="mobile_settings_smart_charging">Solo mientras carga</string>
+    <string name="mobile_settings_smart_charging_summary">Espera a que el teléfono esté enchufado</string>
     <string name="mobile_settings_smart_note">Guardar un vídeo nunca cuenta como visualización. Un vídeo cuenta como visto cuando lo reproduces entero, un Short cuando lo reproduces. Se omite un vídeo sin nada igual o por debajo de la calidad elegida. Los vídeos sin ver nunca se borran para hacer espacio.</string>
     <plurals name="mobile_offline_saved_batch">
         <item quantity="one">SIN CONEXIÓN: tu %d vídeo guardado de Smart Offline</item>

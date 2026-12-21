@@ -153,6 +153,65 @@ public final class SmartOffline {
         prefs(context).edit().putBoolean("so_mobile", on).apply();
     }
 
+    /** MEETUBE(issue #635): a new batch starts only in the night hours. */
+    public static boolean night(Context context) {
+        return prefs(context).getBoolean("so_night", false);
+    }
+
+    public static void setNight(Context context, boolean on) {
+        prefs(context).edit().putBoolean("so_night", on).apply();
+        reschedule(context);
+    }
+
+    /** The hour the night starts, 0-23. */
+    public static int nightFrom(Context context) {
+        return prefs(context).getInt("so_night_from", 1);
+    }
+
+    public static void setNightFrom(Context context, int hour) {
+        prefs(context).edit().putInt("so_night_from", hour).apply();
+        reschedule(context);
+    }
+
+    /** The hour the night ends, 0-23. */
+    public static int nightUntil(Context context) {
+        return prefs(context).getInt("so_night_until", 6);
+    }
+
+    public static void setNightUntil(Context context, int hour) {
+        prefs(context).edit().putInt("so_night_until", hour).apply();
+        reschedule(context);
+    }
+
+    /** MEETUBE(issue #635): a new batch starts only with the phone plugged in. */
+    public static boolean charging(Context context) {
+        return prefs(context).getBoolean("so_charging", false);
+    }
+
+    public static void setCharging(Context context, boolean on) {
+        prefs(context).edit().putBoolean("so_charging", on).apply();
+        reschedule(context);
+    }
+
+    private static void reschedule(Context context) {
+        if (enabled(context)) fill(context, false);
+    }
+
+    /** How long until the night hours start, 0 when they are on now or not asked for. */
+    static long untilNight(Context context, java.util.Calendar now) {
+        if (!night(context)) return 0;
+        int from = nightFrom(context), until = nightUntil(context), hour = now.get(java.util.Calendar.HOUR_OF_DAY);
+        boolean in = from < until ? hour >= from && hour < until : hour >= from || hour < until;
+        if (in || from == until) return 0;
+        java.util.Calendar start = (java.util.Calendar) now.clone();
+        start.set(java.util.Calendar.HOUR_OF_DAY, from);
+        start.set(java.util.Calendar.MINUTE, 0);
+        start.set(java.util.Calendar.SECOND, 0);
+        start.set(java.util.Calendar.MILLISECOND, 0);
+        if (!start.after(now)) start.add(java.util.Calendar.DAY_OF_MONTH, 1);
+        return start.getTimeInMillis() - now.getTimeInMillis();
+    }
+
     /** What the last batch fill did: {saved, bytes, 1 if it stopped at the storage limit}, or null. */
     public static long[] status(Context context) {
         String[] parts = prefs(context).getString(KEY_STATUS, "").split(",");
@@ -174,16 +233,20 @@ public final class SmartOffline {
 
     /**
      * Gets a new batch when this one is used up ({@code fresh}: now, replacing it), then lets the
-     * queue drain. Wi-Fi only unless mobile data is allowed.
+     * queue drain. Wi-Fi only unless mobile data is allowed. Unless asked for now ({@code fresh}), it
+     * waits for the night hours and the charger when those are set (#635).
      */
     public static void fill(Context context, boolean fresh) {
         WorkManager.getInstance(context).enqueueUniqueWork(WORK, ExistingWorkPolicy.REPLACE,
                 new OneTimeWorkRequest.Builder(Job.class)
                         .setInputData(new Data.Builder().putBoolean(FRESH, fresh).build())
+                        .setInitialDelay(fresh ? 0 : untilNight(context, java.util.Calendar.getInstance()),
+                                java.util.concurrent.TimeUnit.MILLISECONDS)
                         .setConstraints(new Constraints.Builder()
                                 .setRequiredNetworkType(mobileData(context) && !AutoDownload.wifiOnlyAll(context)
                                         ? NetworkType.CONNECTED : NetworkType.UNMETERED)
                                 .setRequiresStorageNotLow(true)
+                                .setRequiresCharging(!fresh && charging(context))
                                 .build())
                         .build());
     }
@@ -388,7 +451,12 @@ public final class SmartOffline {
         @NonNull
         @Override
         public Result doWork() {
-            build(getApplicationContext(), getInputData().getBoolean(FRESH, false));
+            boolean fresh = getInputData().getBoolean(FRESH, false);
+            if (!fresh && untilNight(getApplicationContext(), java.util.Calendar.getInstance()) > 0) {
+                fill(getApplicationContext(), false); // Wi-Fi or the charger came after the night: next night
+                return Result.success();
+            }
+            build(getApplicationContext(), fresh);
             MobileDownloadService.startOrDrain(getApplicationContext(), this::isStopped);
             return Result.success();
         }

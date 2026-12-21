@@ -74,6 +74,16 @@
     <string name="mobile_settings_smart_no_limit">无限制</string>
     <string name="mobile_settings_smart_mobile_data">使用移动数据</string>
     <string name="mobile_settings_smart_mobile_data_summary">关闭时等待 Wi-Fi</string>
+    <string name="mobile_settings_smart_when">何时下载</string>
+    <string name="mobile_settings_smart_when_start">新一批开始于</string>
+    <string name="mobile_settings_smart_when_any">任何时间</string>
+    <string name="mobile_settings_smart_when_any_desc">上一批用完后立即开始</string>
+    <string name="mobile_settings_smart_when_night">夜间</string>
+    <string name="mobile_settings_smart_when_night_desc">等到下面的时段</string>
+    <string name="mobile_settings_smart_night_from">夜间开始</string>
+    <string name="mobile_settings_smart_night_until">夜间结束</string>
+    <string name="mobile_settings_smart_charging">仅在充电时</string>
+    <string name="mobile_settings_smart_charging_summary">等手机接上充电器</string>
     <string name="mobile_settings_smart_note">保存视频永不计为观看。视频完整播放后计为已看，Short 播放后即计为已看。没有等于或低于设定画质的视频会被跳过。未看的视频永不会为了腾空间被删除。</string>
     <string name="mobile_settings_playback">播放</string>
     <string name="mobile_settings_playback_summary">自动播放、后台播放、速度</string>

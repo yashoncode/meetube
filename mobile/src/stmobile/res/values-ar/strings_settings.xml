@@ -519,6 +519,16 @@
     <string name="mobile_settings_smart_no_limit">بلا حد</string>
     <string name="mobile_settings_smart_mobile_data">استخدام بيانات الجوال</string>
     <string name="mobile_settings_smart_mobile_data_summary">متوقف، تنتظر Wi-Fi</string>
+    <string name="mobile_settings_smart_when">وقت التنزيل</string>
+    <string name="mobile_settings_smart_when_start">بدء الدفعة الجديدة</string>
+    <string name="mobile_settings_smart_when_any">في أي وقت</string>
+    <string name="mobile_settings_smart_when_any_desc">فور انتهاء الدفعة السابقة</string>
+    <string name="mobile_settings_smart_when_night">ليلًا</string>
+    <string name="mobile_settings_smart_when_night_desc">تنتظر الساعات أدناه</string>
+    <string name="mobile_settings_smart_night_from">بداية الليل</string>
+    <string name="mobile_settings_smart_night_until">نهاية الليل</string>
+    <string name="mobile_settings_smart_charging">أثناء الشحن فقط</string>
+    <string name="mobile_settings_smart_charging_summary">تنتظر توصيل الهاتف بالشاحن</string>
     <string name="mobile_settings_smart_note">حفظ الفيديو لا يُحسب مشاهدةً أبدًا. يُحسب الفيديو مشاهدًا عندما تشغله حتى النهاية، وShort عندما تشغله. يُتخطى الفيديو الذي لا يتوفر بجودة مساوية أو أقل من المختارة. لا تُحذف الفيديوهات غير المشاهدة أبدًا لتوفير مساحة.</string>
     <plurals name="mobile_offline_saved_batch">
         <item quantity="zero">دون اتصال: %d فيديو محفوظ من Smart Offline</item>

@@ -806,6 +806,16 @@
     <string name="mobile_settings_smart_no_limit">Без лимита</string>
     <string name="mobile_settings_smart_mobile_data">Мобильный интернет</string>
     <string name="mobile_settings_smart_mobile_data_summary">Выкл., ждёт Wi-Fi</string>
+    <string name="mobile_settings_smart_when">Когда скачивать</string>
+    <string name="mobile_settings_smart_when_start">Новая подборка начинается</string>
+    <string name="mobile_settings_smart_when_any">В любое время</string>
+    <string name="mobile_settings_smart_when_any_desc">Как только закончится прошлая</string>
+    <string name="mobile_settings_smart_when_night">Ночью</string>
+    <string name="mobile_settings_smart_when_night_desc">Ждёт часов ниже</string>
+    <string name="mobile_settings_smart_night_from">Ночь начинается</string>
+    <string name="mobile_settings_smart_night_until">Ночь заканчивается</string>
+    <string name="mobile_settings_smart_charging">Только при зарядке</string>
+    <string name="mobile_settings_smart_charging_summary">Ждёт, пока телефон подключат к зарядке</string>
     <string name="mobile_settings_smart_note">Сохранение видео никогда не считается просмотром. Видео считается просмотренным, когда вы досмотрите его, Short — когда вы его включите. Видео без качества не выше заданного пропускается. Непросмотренные видео никогда не удаляются ради места.</string>
     <plurals name="mobile_offline_saved_batch">
         <item quantity="one">ОФЛАЙН: %d сохранённое видео Smart Offline</item>

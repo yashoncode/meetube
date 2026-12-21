@@ -812,6 +812,16 @@
     <string name="mobile_settings_smart_no_limit">Không giới hạn</string>
     <string name="mobile_settings_smart_mobile_data">Dùng dữ liệu di động</string>
     <string name="mobile_settings_smart_mobile_data_summary">Tắt, chờ Wi-Fi</string>
+    <string name="mobile_settings_smart_when">Khi nào tải</string>
+    <string name="mobile_settings_smart_when_start">Đợt mới bắt đầu</string>
+    <string name="mobile_settings_smart_when_any">Bất cứ lúc nào</string>
+    <string name="mobile_settings_smart_when_any_desc">Ngay khi đợt trước hết</string>
+    <string name="mobile_settings_smart_when_night">Ban đêm</string>
+    <string name="mobile_settings_smart_when_night_desc">Chờ đến khung giờ bên dưới</string>
+    <string name="mobile_settings_smart_night_from">Đêm bắt đầu</string>
+    <string name="mobile_settings_smart_night_until">Đêm kết thúc</string>
+    <string name="mobile_settings_smart_charging">Chỉ khi đang sạc</string>
+    <string name="mobile_settings_smart_charging_summary">Chờ đến khi điện thoại được cắm sạc</string>
     <string name="mobile_settings_smart_note">Lưu video không bao giờ được tính là lượt xem. Video được tính là đã xem khi bạn xem hết, Short khi bạn phát nó. Video không có bản nào bằng hoặc thấp hơn chất lượng đã chọn sẽ bị bỏ qua. Video chưa xem không bao giờ bị xóa để lấy chỗ.</string>
     <plurals name="mobile_offline_saved_batch">
         <item quantity="other">NGOẠI TUYẾN: %d video Smart Offline đã lưu của bạn</item>

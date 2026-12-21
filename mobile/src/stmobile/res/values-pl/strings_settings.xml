@@ -881,6 +881,16 @@
     <string name="mobile_settings_smart_no_limit">Bez limitu</string>
     <string name="mobile_settings_smart_mobile_data">Używaj danych komórkowych</string>
     <string name="mobile_settings_smart_mobile_data_summary">Wył., czeka na Wi-Fi</string>
+    <string name="mobile_settings_smart_when">Kiedy pobierać</string>
+    <string name="mobile_settings_smart_when_start">Nowa partia zaczyna się</string>
+    <string name="mobile_settings_smart_when_any">W dowolnej chwili</string>
+    <string name="mobile_settings_smart_when_any_desc">Gdy tylko poprzednia się skończy</string>
+    <string name="mobile_settings_smart_when_night">W nocy</string>
+    <string name="mobile_settings_smart_when_night_desc">Czeka na godziny poniżej</string>
+    <string name="mobile_settings_smart_night_from">Noc zaczyna się</string>
+    <string name="mobile_settings_smart_night_until">Noc kończy się</string>
+    <string name="mobile_settings_smart_charging">Tylko podczas ładowania</string>
+    <string name="mobile_settings_smart_charging_summary">Czeka, aż telefon będzie podłączony</string>
     <string name="mobile_settings_smart_note">Zapisanie filmu nigdy nie liczy się jako wyświetlenie. Film liczy się jako obejrzany, gdy obejrzysz go do końca, Short, gdy go odtworzysz. Film bez jakości równej lub niższej od ustawionej jest pomijany. Nieobejrzane filmy nigdy nie są usuwane, by zrobić miejsce.</string>
     <plurals name="mobile_offline_saved_batch">
         <item quantity="one">OFFLINE: %d zapisany film Smart Offline</item>

@@ -699,6 +699,16 @@
     <string name="mobile_settings_smart_no_limit">Sem limite</string>
     <string name="mobile_settings_smart_mobile_data">Usar dados móveis</string>
     <string name="mobile_settings_smart_mobile_data_summary">Desativado, espera o Wi-Fi</string>
+    <string name="mobile_settings_smart_when">Quando baixar</string>
+    <string name="mobile_settings_smart_when_start">O novo lote começa</string>
+    <string name="mobile_settings_smart_when_any">A qualquer hora</string>
+    <string name="mobile_settings_smart_when_any_desc">Assim que o anterior acaba</string>
+    <string name="mobile_settings_smart_when_night">À noite</string>
+    <string name="mobile_settings_smart_when_night_desc">Espera os horários abaixo</string>
+    <string name="mobile_settings_smart_night_from">A noite começa</string>
+    <string name="mobile_settings_smart_night_until">A noite termina</string>
+    <string name="mobile_settings_smart_charging">Só carregando</string>
+    <string name="mobile_settings_smart_charging_summary">Espera o celular estar na tomada</string>
     <string name="mobile_settings_smart_note">Salvar um vídeo nunca conta como visualização. Um vídeo conta como assistido quando você o assiste até o fim, um Short quando você o reproduz. Um vídeo sem nada igual ou abaixo da qualidade escolhida é pulado. Vídeos não assistidos nunca são apagados para liberar espaço.</string>
     <plurals name="mobile_offline_saved_batch">
         <item quantity="one">OFFLINE: seu %d vídeo salvo do Smart Offline</item>

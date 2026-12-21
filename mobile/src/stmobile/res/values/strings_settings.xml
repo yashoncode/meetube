@@ -87,6 +87,16 @@
     <string name="mobile_settings_smart_no_limit">No limit</string>
     <string name="mobile_settings_smart_mobile_data">Use mobile data</string>
     <string name="mobile_settings_smart_mobile_data_summary">Off, it waits for Wi-Fi</string>
+    <string name="mobile_settings_smart_when">When to download</string>
+    <string name="mobile_settings_smart_when_start">New batch starts</string>
+    <string name="mobile_settings_smart_when_any">Any time</string>
+    <string name="mobile_settings_smart_when_any_desc">As soon as the last one is used up</string>
+    <string name="mobile_settings_smart_when_night">At night</string>
+    <string name="mobile_settings_smart_when_night_desc">Waits for the hours below</string>
+    <string name="mobile_settings_smart_night_from">Night starts</string>
+    <string name="mobile_settings_smart_night_until">Night ends</string>
+    <string name="mobile_settings_smart_charging">Only while charging</string>
+    <string name="mobile_settings_smart_charging_summary">Waits until the phone is plugged in</string>
     <string name="mobile_settings_smart_note">Saving a video never counts as a view. A video counts as watched once you play it through, a Short once you play it. A video with nothing at or under the set quality is skipped. Unwatched videos are never deleted to make room.</string>
     <plurals name="mobile_offline_saved_batch">
         <item quantity="one">OFFLINE: your %d saved Smart Offline video</item>
