@@ -5720,7 +5720,12 @@ public class MobileBrowseActivity extends MobileActivity
             return;
         }
 
+        // Reject an old account's update if it was queued before the account-change event.
+        final long accountGeneration = FeedCache.accountGeneration();
         runOnUiThread(() -> {
+            if (accountGeneration != FeedCache.accountGeneration()) {
+                return;
+            }
             if (group.getAction() == VideoGroup.ACTION_REMOVE) {
                 dropFromYouHistory(group.getVideos()); // issue #355: the You page's row too, not only the grid
             }
