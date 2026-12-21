@@ -1050,6 +1050,12 @@ public class MobilePlaybackActivity extends MobileActivity
                 if (savedInstanceState.getBoolean(STATE_MUSIC)) {
                     com.newtube.mobile.ui.meetune.MeeTune.keep(restored);
                 }
+                // MEETUBE(issue #673): toString() keeps no Shorts mark either; without it a short the
+                // phone killed in the background came back in the normal player.
+                if (savedInstanceState.getBoolean(STATE_SHORTS)) {
+                    restored.isShorts = true;
+                    restored.markShorts();
+                }
                 mPresenter.onNewVideo(restored); // loads now, or pends until the engine initializes
                 return;
             }
@@ -1083,6 +1089,7 @@ public class MobilePlaybackActivity extends MobileActivity
     private static final String STATE_VIDEO = "meetube.playback.video";
     private static final String STATE_POSITION_MS = "meetube.playback.positionMs";
     private static final String STATE_MUSIC = "meetube.playback.music";
+    private static final String STATE_SHORTS = "meetube.playback.shorts";
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
@@ -1093,6 +1100,7 @@ public class MobilePlaybackActivity extends MobileActivity
             outState.putString(STATE_VIDEO, video.toString());
             outState.putLong(STATE_POSITION_MS, getPositionMs());
             outState.putBoolean(STATE_MUSIC, com.newtube.mobile.ui.meetune.MeeTune.isMusic(video));
+            outState.putBoolean(STATE_SHORTS, isShortsMode());
         }
     }
 
