@@ -527,6 +527,8 @@
     <string name="mobile_settings_mini_reset_summary">Rounded corners, the shadow and the usual size</string>
     <string name="mobile_settings_auto_pip">Picture-in-picture</string>
     <string name="mobile_settings_auto_pip_summary">Leaving the app with a video playing shrinks it into a small window</string>
+    <string name="mobile_settings_shorts_edge">Edge to edge</string>
+    <string name="mobile_settings_shorts_edge_summary">A tall short fills the whole screen, under the status bar too, its sides cropped as needed</string>
     <string name="mobile_settings_shorts_pip">Picture-in-picture</string>
     <string name="mobile_settings_shorts_pip_summary">Leaving the app with a short playing shrinks it into a small window</string>
     <string name="mobile_settings_shorts_background">Background play</string>

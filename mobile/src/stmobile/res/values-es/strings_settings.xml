@@ -219,6 +219,8 @@
     <string name="mobile_settings_sleep_timer_summary">Pausa %1$s después de abrir un vídeo</string>
     <string name="mobile_settings_auto_pip">Imagen en imagen</string>
     <string name="mobile_settings_auto_pip_summary">Al salir de la app con un video en reproducción, se reduce a una ventana pequeña</string>
+    <string name="mobile_settings_shorts_edge">De borde a borde</string>
+    <string name="mobile_settings_shorts_edge_summary">Un Short vertical llena toda la pantalla, también bajo la barra de estado, recortando los lados si hace falta</string>
     <string name="mobile_settings_shorts_pip">Imagen en imagen</string>
     <string name="mobile_settings_shorts_pip_summary">Al salir de la app con un Short en reproducción, se reduce a una ventana pequeña</string>
     <string name="mobile_settings_shorts_background">Reproducción en segundo plano</string>

@@ -1549,18 +1549,23 @@ public class MobilePlaybackActivity extends MobileActivity
             // takes the bars' strips, the video keeps crisp rounded edges on it.
             View glass = findViewById(R.id.mobile_player_glass); // the video's box (MEETUBE(glass))
             FrameLayout.LayoutParams video = (FrameLayout.LayoutParams) glass.getLayoutParams();
-            if (video.topMargin != bars.top || video.bottomMargin != bars.bottom + navSpace) {
-                video.topMargin = bars.top;
-                video.bottomMargin = bars.bottom + navSpace;
+            // MEETUBE(issue #672): edge to edge, the box takes the status bar too and, without the
+            // tab bar, the gesture area; setResizeMode crops a tall short to fill it.
+            boolean edge = shortsEdgeToEdge();
+            int videoTop = edge ? 0 : bars.top;
+            int videoBottom = edge && !nav ? 0 : bars.bottom + navSpace;
+            if (video.topMargin != videoTop || video.bottomMargin != videoBottom) {
+                video.topMargin = videoTop;
+                video.bottomMargin = videoBottom;
                 glass.setLayoutParams(video);
             }
             if (mShorts != null) {
-                mShorts.alignPeek(bars.top, bars.bottom + navSpace);
+                mShorts.alignPeek(videoTop, videoBottom);
             }
             // MEETUBE(issue #265): sideways the whole short has crisp left and right edges on the blur.
             // MEETUBE(shorts-pip): none in PiP - the short fills the little window, and its faded,
             // rounded ends there showed as blurred corners.
-            mVideoArea.setEdgeFade(isShortsMode() && !isLandscape() && !mIsInPip ? glass : null,
+            mVideoArea.setEdgeFade(isShortsMode() && !isLandscape() && !mIsInPip && !edge ? glass : null,
                     mPlayerView != null ? mPlayerView.getContentFrame() : null,
                     dp(24));
             return insets;
@@ -2983,6 +2988,10 @@ public class MobilePlaybackActivity extends MobileActivity
 
         mIsResumed = true;
         applyAmbientSetting(); // MEETUBE(ambient): the Settings switch, read on every resume
+        if (isShortsMode()) { // MEETUBE(issue #672): back from Settings with edge to edge switched
+            ViewCompat.requestApplyInsets(findViewById(R.id.mobile_shorts_overlay));
+            setResizeMode(PlayerData.instance(this).getResizeMode());
+        }
         if (mControlsVisible && !isPlayerSheetShown()) {
             // NEWTUBE(sheet-landscape): back from a picker screen (Repeat, Zoom...) that held the
             // controls up. It only paused this screen, so onStart's countdown does not run.
@@ -15935,6 +15944,8 @@ public class MobilePlaybackActivity extends MobileActivity
                 // MEETUBE(issue #265): sideways the zoom setting cropped a short to a band of its
                 // middle; it shows whole, 9:16 in the centre, the ambient glow blurred in the sides.
                 mode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT;
+            } else if (shortsEdgeToEdge()) {
+                mode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM; // issue #672: fill, cropped
             }
         } else if (mPortraitFull && !isLandscape() || mCommentsSide || mChatSide
                 || mShorts != null && mShorts.isCommentsOpen()) {
@@ -15948,6 +15959,12 @@ public class MobilePlaybackActivity extends MobileActivity
             mPlayerView.setResizeMode(mode);
         }
         applyControlsInsets(); // fill/zoom: the controls span the width (controlsStrip)
+    }
+
+    /** MEETUBE(issue #672): Settings' edge to edge Shorts, upright on a phone, outside PiP. */
+    private boolean shortsEdgeToEdge() {
+        return isShortsMode() && !isLandscape() && !mIsInPip && ShortsOverlay.fillsScreen(this)
+                && com.newtube.mobile.ui.settings.PlayerPages.shortsEdgeToEdge(this);
     }
 
     /**

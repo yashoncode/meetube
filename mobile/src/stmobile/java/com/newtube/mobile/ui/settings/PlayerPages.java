@@ -221,6 +221,10 @@ public final class PlayerPages {
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_smooth),
                 context.getString(R.string.mobile_settings_shorts_smooth_summary),
                 () -> smoothShorts(context), on -> setSmoothShorts(context, on)));
+        // MEETUBE(issue #672): a tall short cropped to fill the whole screen, under the status bar too.
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_edge),
+                context.getString(R.string.mobile_settings_shorts_edge_summary),
+                () -> shortsEdgeToEdge(context), on -> setShortsEdgeToEdge(context, on)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_pip),
                 context.getString(R.string.mobile_settings_shorts_pip_summary),
                 () -> shortsPip(context), on -> setShortsPip(context, on)));
@@ -522,6 +526,18 @@ public final class PlayerPages {
 
     /** MEETUBE(issue #438): Shorts may float in PiP. On by default. */
     @SuppressWarnings("deprecation")
+    private static final String KEY_SHORTS_EDGE = "shorts_edge_to_edge";
+
+    public static boolean shortsEdgeToEdge(Context context) {
+        return android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .getBoolean(KEY_SHORTS_EDGE, false);
+    }
+
+    private static void setShortsEdgeToEdge(Context context, boolean on) {
+        android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .edit().putBoolean(KEY_SHORTS_EDGE, on).apply();
+    }
+
     public static boolean shortsPip(Context context) {
         return android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
                 .getBoolean(KEY_SHORTS_PIP, true);

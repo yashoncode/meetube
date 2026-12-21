@@ -367,6 +367,8 @@
     <string name="mobile_settings_mini_type_disabled_desc">Vuốt trình phát xuống sẽ đóng luôn video thay vì thu nhỏ</string>
     <string name="mobile_settings_auto_pip">Hình trong hình (PiP)</string>
     <string name="mobile_settings_auto_pip_summary">Khi rời ứng dụng lúc đang phát video, video sẽ thu nhỏ thành cửa sổ nổi</string>
+    <string name="mobile_settings_shorts_edge">Tràn viền</string>
+    <string name="mobile_settings_shorts_edge_summary">Short dọc lấp đầy cả màn hình, kể cả dưới thanh trạng thái, cắt bớt hai bên khi cần</string>
     <string name="mobile_settings_shorts_pip">Hình trong hình (PiP)</string>
     <string name="mobile_settings_shorts_pip_summary">Khi rời ứng dụng lúc đang phát Short, Short sẽ thu nhỏ thành cửa sổ nổi</string>
     <string name="mobile_settings_shorts_background">Phát trong nền</string>

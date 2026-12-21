@@ -263,6 +263,8 @@
     <string name="mobile_settings_screen_off_off">Режим энергосбережения может остановить звук. Нажмите, чтобы разрешить MeeTube работать в фоне</string>
     <string name="mobile_settings_auto_pip">Картинка в картинке</string>
     <string name="mobile_settings_auto_pip_summary">При выходе из приложения во время видео оно сворачивается в небольшое окно</string>
+    <string name="mobile_settings_shorts_edge">От края до края</string>
+    <string name="mobile_settings_shorts_edge_summary">Вертикальный Short заполняет весь экран, в том числе под строкой состояния, обрезая края при необходимости</string>
     <string name="mobile_settings_shorts_pip">Картинка в картинке</string>
     <string name="mobile_settings_shorts_pip_summary">При выходе из приложения во время Short он сворачивается в небольшое окно</string>
     <string name="mobile_settings_shorts_background">Фоновое воспроизведение</string>

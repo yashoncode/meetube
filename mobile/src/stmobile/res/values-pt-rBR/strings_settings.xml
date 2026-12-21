@@ -299,6 +299,8 @@
     <string name="mobile_settings_mini_type_disabled_desc">Arrastar o player para baixo fecha o vídeo em vez de reduzi-lo</string>
     <string name="mobile_settings_auto_pip">Picture-in-picture</string>
     <string name="mobile_settings_auto_pip_summary">Sair do app com um vídeo tocando o encolhe em uma janela pequena</string>
+    <string name="mobile_settings_shorts_edge">De ponta a ponta</string>
+    <string name="mobile_settings_shorts_edge_summary">Um Short vertical preenche a tela toda, também sob a barra de status, cortando as laterais quando preciso</string>
     <string name="mobile_settings_shorts_pip">Picture-in-picture</string>
     <string name="mobile_settings_shorts_pip_summary">Sair do app com um Short tocando o encolhe em uma janela pequena</string>
     <string name="mobile_settings_shorts_background">Reprodução em segundo plano</string>
