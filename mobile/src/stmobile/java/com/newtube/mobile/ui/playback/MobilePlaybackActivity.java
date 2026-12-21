@@ -914,36 +914,83 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     /**
-     * MEETUBE(issue #440): the whole window fades, the video's surface too, as the window's own
-     * alpha, which the system composes: nothing here redraws for it. A slide drawn by the app
-     * shared the render thread with the tab opening beneath and stuttered; a window animation was
-     * skipped on some phones (vivo, Android 16). Fading, the bar over the short melts into the
-     * tab's identical one, so it holds still.
+     * MEETUBE(issue #440): the short closes over the tab that opened beneath it. Not a window
+     * animation, which some phones skip (vivo, Android 16), and no longer a fade of the whole
+     * window: the short showed through the tab's thumbnails, a muddy double picture, and the blur
+     * that hid it redrew the screen every frame.
+     *
+     * <p>Now the short drops down off the screen as a card (a little smaller, rounded corners) while
+     * the black around it lifts off the tab like a scrim. Its buttons and text go first, and the
+     * bar, the same as the tab's own beneath it, holds still and hands over to it at the very end.
+     * Only view properties change (translation, scale, an outline, alphas): the frames are composed,
+     * never drawn again. The tab is already open beneath (shortsClosing), so nothing else runs then.
      */
     private void fadeWindowOut(Runnable done) {
-        android.animation.ValueAnimator fade = android.animation.ValueAnimator.ofFloat(1f, 0f);
-        fade.setDuration(240);
-        // The short blurs away as it fades (Android 12+; the video is a TextureView, so it blurs too).
-        View content = findViewById(android.R.id.content);
-        float blur = 28 * getResources().getDisplayMetrics().density;
-        fade.addUpdateListener(a -> {
-            float alpha = (float) a.getAnimatedValue();
-            WindowManager.LayoutParams lp = getWindow().getAttributes();
-            lp.alpha = alpha;
-            getWindow().setAttributes(lp);
-            float r = blur * (1f - alpha);
-            if (android.os.Build.VERSION.SDK_INT >= 31 && content != null && r >= 0.5f) {
-                content.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(
-                        r, r, android.graphics.Shader.TileMode.CLAMP));
+        android.animation.ValueAnimator close = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        close.setDuration(340);
+        close.setInterpolator(new android.view.animation.LinearInterpolator()); // each part eases its own way
+        android.view.animation.Interpolator drop = android.view.animation.AnimationUtils.loadInterpolator(
+                this, R.interpolator.meetube_emphasized_accelerate);
+        android.view.animation.Interpolator settle = new android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f);
+        View video = findViewById(R.id.mobile_player_glass);
+        float corner = 28 * getResources().getDisplayMetrics().density;
+        float[] radius = {0f};
+        if (video != null) {
+            video.setPivotX(video.getWidth() / 2f);
+            video.setPivotY(video.getHeight() / 2f);
+            video.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, android.graphics.Outline outline) {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius[0]);
+                }
+            });
+            video.setClipToOutline(true);
+        }
+        // The buttons, title, seek line and the frosted foot fade; the bar is handed over last.
+        List<View> chrome = new ArrayList<>();
+        List<Float> chromeFrom = new ArrayList<>(); // the like heart and play mark sit hidden at 0: they stay so
+        View bar = findViewById(R.id.mobile_shorts_nav_glass);
+        ViewGroup chromeGroup = findViewById(R.id.mobile_shorts_chrome);
+        for (int i = 0; chromeGroup != null && i < chromeGroup.getChildCount(); i++) {
+            View child = chromeGroup.getChildAt(i);
+            if (child != bar && child.getVisibility() == View.VISIBLE) {
+                chrome.add(child);
+                chromeFrom.add(child.getAlpha());
+            }
+        }
+        setBackdropAlpha(0); // the tab shows where the area's black lifts
+        android.graphics.drawable.Drawable scrim = mVideoArea.getBackground() != null
+                ? mVideoArea.getBackground().mutate() : null;
+        float height = Math.max(getWindow().getDecorView().getHeight(), getResources().getDisplayMetrics().heightPixels);
+        close.addUpdateListener(a -> {
+            float t = (float) a.getAnimatedValue();
+            float s = settle.getInterpolation(t);
+            if (video != null) {
+                float scale = 1f - 0.06f * s;
+                video.setScaleX(scale);
+                video.setScaleY(scale);
+                video.setTranslationY(height * drop.getInterpolation(t));
+                radius[0] = corner * s;
+                video.invalidateOutline();
+            }
+            float chromeAlpha = Math.max(0f, 1f - t * 3f);
+            for (int i = 0; i < chrome.size(); i++) {
+                chrome.get(i).setAlpha(chromeFrom.get(i) * chromeAlpha);
+            }
+            if (bar != null) {
+                bar.setAlpha(1f - Math.max(0f, (t - 0.6f) / 0.4f));
+            }
+            if (scrim != null) {
+                scrim.setAlpha(Math.round(255 * (1f - s)));
             }
         });
-        fade.addListener(new android.animation.AnimatorListenerAdapter() {
+        close.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(android.animation.Animator animation) {
                 done.run();
             }
         });
-        fade.start();
+        close.start();
     }
 
     private void setBackdropAlpha(int alpha) {
