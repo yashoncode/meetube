@@ -3,6 +3,7 @@ package com.newtube.mobile.ui.search;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.os.Build;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
 import android.text.Editable;
@@ -741,15 +742,11 @@ public class MobileSearchActivity extends MobileActivity
                 + " chars=" + normalized.length()
                 + " hadFocus=" + (mSearchInput.hasFocus() ? "y" : "n"));
 
-        mSearchInput.removeCallbacks(mSuggestReload); // a pending suggest reload is moot now
-        mSuggestGeneration++;                         // and any in-flight response is stale
         mSubmittedQuery = normalized;
         sKeptQuery = normalized;
         mPendingFailure = -1;
         mSearchMessage.setVisibility(View.GONE);
-        hideKeyboard();
-        mSearchInput.clearFocus();
-        mSuggestions.setVisibility(View.GONE);
+        dismissSuggestions();
         mTagAdapter.clearTags();
         (segmentChips() ? mChipTrack : (View) mChips.getParent()).setVisibility(View.VISIBLE);
         syncChips();
@@ -1100,13 +1097,31 @@ public class MobileSearchActivity extends MobileActivity
 
     private void handleBack() {
         if (coversResults()) {
-            hideKeyboard();
-            mSearchInput.clearFocus();
-            mSuggestions.setVisibility(View.GONE);
+            dismissSuggestions();
             return;
         }
         sKeptQuery = null; // closed by hand
         finish();
+    }
+
+    private void dismissSuggestions() {
+        mSearchInput.removeCallbacks(mSuggestReload); // a pending suggest reload is moot now
+        mSuggestGeneration++;                         // and any in-flight response is stale
+        hideKeyboard();
+        clearSearchFocus(mSearchInput, findViewById(R.id.mobile_search_root));
+        mSuggestions.setVisibility(View.GONE);
+    }
+
+    static void clearSearchFocus(EditText input, View root) {
+        // Before Android 9, clearFocus in touch mode may refocus the first eligible view (this
+        // input) right away, which asks for fresh suggestions over the results.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P && input.isInTouchMode() && input.hasFocus()) {
+            root.setFocusableInTouchMode(true);
+            if (root.requestFocus()) {
+                return;
+            }
+        }
+        input.clearFocus();
     }
 
     /**
@@ -1512,9 +1527,7 @@ public class MobileSearchActivity extends MobileActivity
             mResultGroups.add(group);
         }
         mSearchShorts.putAll((java.util.Map<String, Video>) kept[3]);
-        hideKeyboard();
-        mSearchInput.clearFocus();
-        mSuggestions.setVisibility(View.GONE);
+        dismissSuggestions();
         mSearchMessage.setVisibility(View.GONE);
         setSkeletonVisible(false);
         mAdapter.submitList(gridItems(), () -> mLayoutManager.onRestoreInstanceState((android.os.Parcelable) kept[4]));
