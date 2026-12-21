@@ -389,6 +389,8 @@
     <string name="mobile_settings_transfer_failed">No se pudo guardar el archivo de ajustes</string>
     <string name="mobile_settings_transfer_not_settings">Ese no es un archivo de ajustes de MeeTube</string>
     <!-- MEETUBE(issue #177): phone player audio. -->
+    <string name="mobile_settings_volume_boost">Amplificar volumen</string>
+    <string name="mobile_settings_volume_boost_summary">Reproduce todo más alto de lo grabado. Desactívalo si incluso los niveles de volumen más bajos suenan demasiado fuerte</string>
     <string name="mobile_settings_stable_volume">Volumen estable</string>
     <string name="mobile_settings_stable_volume_summary">Iguala las partes fuertes y suaves de vídeos y canciones</string>
     <string name="mobile_settings_stable_volume_summary_none">Requiere Android 9 o posterior, este teléfono no puede igualar el volumen</string>

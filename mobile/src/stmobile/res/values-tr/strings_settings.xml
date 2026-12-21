@@ -610,6 +610,8 @@
     <string name="mobile_settings_transfer_failed">Ayar dosyası kaydedilemedi</string>
     <string name="mobile_settings_transfer_not_settings">Bu bir MeeTube ayar dosyası değil</string>
 
+    <string name="mobile_settings_volume_boost">Ses yükseltme</string>
+    <string name="mobile_settings_volume_boost_summary">Her şeyi kaydedildiğinden daha yüksek sesle çalar. En düşük ses seviyeleri bile çok yüksekse kapatın</string>
     <string name="mobile_settings_stable_volume">Sabit ses düzeyi</string>
     <string name="mobile_settings_stable_volume_summary">Videolardaki ve şarkılardaki yüksek ve alçak sesleri dengeler</string>
     <string name="mobile_settings_stable_volume_summary_none">Android 9 veya üstü gerekir, bu telefon sesi dengeleyemez</string>

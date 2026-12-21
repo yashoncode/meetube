@@ -831,6 +831,8 @@
     <string name="mobile_settings_transfer_not_settings">That isn\'t a MeeTube settings file</string>
     <!-- MEETUBE(issue #177): phone player audio. -->
     <string name="mobile_settings_spatial_off_desc">Videos as they were recorded</string>
+    <string name="mobile_settings_volume_boost">Volume boost</string>
+    <string name="mobile_settings_volume_boost_summary">Plays everything louder than recorded. Turn it off if even the lowest volume steps are too loud</string>
     <string name="mobile_settings_stable_volume">Stable volume</string>
     <string name="mobile_settings_stable_volume_summary">Evens out loud and quiet parts of videos and songs</string>
     <string name="mobile_settings_stable_volume_summary_none">Needs Android 9 or newer, this phone can\'t even out the volume</string>

@@ -438,6 +438,8 @@
     <string name="mobile_settings_transfer_imported">تم استيراد الإعدادات. جارٍ إعادة تشغيل MeeTube</string>
     <string name="mobile_settings_transfer_failed">تعذّر حفظ ملف الإعدادات</string>
     <string name="mobile_settings_transfer_not_settings">هذا ليس ملف إعدادات MeeTube</string>
+    <string name="mobile_settings_volume_boost">تعزيز مستوى الصوت</string>
+    <string name="mobile_settings_volume_boost_summary">يشغّل كل شيء بصوت أعلى من المسجّل. أوقفه إذا كانت أدنى درجات الصوت عالية جدًا</string>
     <string name="mobile_settings_stable_volume">مستوى صوت ثابت</string>
     <string name="mobile_settings_stable_volume_summary">يوازن بين الأجزاء المرتفعة والمنخفضة الصوت في الفيديوهات والأغاني</string>
     <string name="mobile_settings_stable_volume_summary_none">يتطلب Android 9 أو أحدث، لا يمكن لهذا الهاتف موازنة مستوى الصوت</string>

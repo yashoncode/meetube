@@ -28,6 +28,15 @@ public final class AudioPreferences {
         AudioEffects.reapplyStable();
     }
 
+    /** MEETUBE: off, nothing is boosted (VideoStateController.fullVolume reads the same key). */
+    public static boolean isVolumeBoostEnabled(Context context) {
+        return prefs(context).getBoolean("volume_boost", true);
+    }
+
+    public static void setVolumeBoostEnabled(Context context, boolean enabled) {
+        prefs(context).edit().putBoolean("volume_boost", enabled).apply();
+    }
+
     /** Spatial sound on videos, a MeeTuneSpatial level: Wide by default, as on MeeTune songs. */
     public static int getSpatialLevel(Context context) {
         return prefs(context).getInt("spatial", com.newtube.mobile.ui.meetune.MeeTuneSpatial.WIDE);

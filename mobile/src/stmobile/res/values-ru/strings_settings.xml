@@ -480,6 +480,8 @@
     <string name="mobile_settings_transfer_failed">Не удалось сохранить файл настроек</string>
     <string name="mobile_settings_transfer_not_settings">Это не файл настроек MeeTube</string>
     <!-- MEETUBE(issue #177): phone player audio. -->
+    <string name="mobile_settings_volume_boost">Усиление громкости</string>
+    <string name="mobile_settings_volume_boost_summary">Всё звучит громче, чем записано. Отключите, если даже самые низкие уровни громкости слишком громкие</string>
     <string name="mobile_settings_stable_volume">Стабильная громкость</string>
     <string name="mobile_settings_stable_volume_summary">Выравнивает громкие и тихие моменты в видео и песнях</string>
     <string name="mobile_settings_stable_volume_summary_none">Нужен Android 9 или новее, этот телефон не может выровнять громкость</string>

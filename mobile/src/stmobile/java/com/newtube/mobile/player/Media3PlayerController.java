@@ -1256,7 +1256,8 @@ public class Media3PlayerController implements Player.Listener {
         mPlayer = player;
         sCurrent = this;
         mKeepCodecSuspended = false; // a new player starts with its builder's foreground mode
-        mUserVolume = AudioEffects.FULL_VOLUME; // a new player starts at full volume
+        mUserVolume = com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController
+                .fullVolume(mContext); // a new player starts at full volume
         mLoudnessGain = 1f;
         player.addListener(this);
         player.addAnalyticsListener(mOpenPhaseLog);

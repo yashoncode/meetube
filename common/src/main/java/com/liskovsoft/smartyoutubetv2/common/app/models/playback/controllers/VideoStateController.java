@@ -713,7 +713,7 @@ public class VideoStateController extends BasePlayerController {
         // MEETUBE(issue #653): always the full boost. The volume settings are gone, and a level one of
         // them saved is ignored: nothing could bring it back up.
         Float own = sOwnVolume != null ? sOwnVolume.apply(getContext(), getVideo()) : null;
-        getPlayer().setVolume(own != null ? own : FULL_VOLUME);
+        getPlayer().setVolume(own != null ? own : fullVolume(getContext()));
     }
 
     /**
@@ -721,6 +721,15 @@ public class VideoStateController extends BasePlayerController {
      * untouched sound; the phone player applies the rest through its audio effect (AudioEffects).
      */
     public static final float FULL_VOLUME = 3f;
+
+    /**
+     * MEETUBE: Settings > Audio > Volume boost (on by default). Off, everything plays as recorded,
+     * so the phone's lowest volume steps stay quiet. Key shared with the phone's AudioPreferences.
+     */
+    public static float fullVolume(android.content.Context context) {
+        return context.getSharedPreferences("meetube_audio", android.content.Context.MODE_PRIVATE)
+                .getBoolean("volume_boost", true) ? FULL_VOLUME : 1f;
+    }
 
     /** MEETUNE: a song's own volume (null: {@link #FULL_VOLUME}, like everything else). */
     @androidx.annotation.Nullable

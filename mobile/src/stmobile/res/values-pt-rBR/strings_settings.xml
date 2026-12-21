@@ -525,6 +525,8 @@
     <string name="mobile_settings_transfer_imported">Configurações importadas. O MeeTube está reiniciando</string>
     <string name="mobile_settings_transfer_failed">Não foi possível salvar o arquivo de configurações</string>
     <string name="mobile_settings_transfer_not_settings">Este não é um arquivo de configurações do MeeTube</string>
+    <string name="mobile_settings_volume_boost">Amplificar volume</string>
+    <string name="mobile_settings_volume_boost_summary">Reproduz tudo mais alto que o original. Desative se até os níveis de volume mais baixos estiverem altos demais</string>
     <string name="mobile_settings_stable_volume">Volume estável</string>
     <string name="mobile_settings_stable_volume_summary">Equilibra as partes altas e baixas de vídeos e músicas</string>
     <string name="mobile_settings_stable_volume_summary_none">Requer Android 9 ou mais recente, este celular não consegue equilibrar o volume</string>

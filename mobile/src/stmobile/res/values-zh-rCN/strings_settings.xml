@@ -711,6 +711,8 @@
     <string name="mobile_settings_transfer_failed">无法保存设置文件</string>
     <string name="mobile_settings_transfer_not_settings">这不是 MeeTube 设置文件</string>
     <string name="mobile_settings_spatial_off_desc">视频原始录制效果</string>
+    <string name="mobile_settings_volume_boost">音量增强</string>
+    <string name="mobile_settings_volume_boost_summary">让所有内容比原始录音更响。如果连最低的几档音量都太响，请关闭</string>
     <string name="mobile_settings_stable_volume">音量稳定</string>
     <string name="mobile_settings_stable_volume_summary">平衡视频和歌曲中的响亮与安静部分</string>
     <string name="mobile_settings_stable_volume_summary_none">需要 Android 9 或更高版本，此手机无法平衡音量</string>

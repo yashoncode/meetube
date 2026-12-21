@@ -37,6 +37,7 @@ public final class AudioEffects {
 
     AudioEffects(Context context) {
         mContext = context.getApplicationContext();
+        mVolume = com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController.fullVolume(mContext);
         sCurrent = this;
     }
 
@@ -217,6 +218,9 @@ public final class AudioEffects {
      * voice, Android Auto), so all sound is equally loud. Call it before the player plays.
      */
     public static void boost(Context context, androidx.media3.exoplayer.ExoPlayer player) {
+        if (!AudioPreferences.isVolumeBoostEnabled(context)) {
+            return; // Volume boost off: as recorded, like the main player
+        }
         int sessionId = newSession(context, player);
         if (sessionId <= 0) {
             return;

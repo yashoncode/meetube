@@ -622,6 +622,8 @@
     <string name="mobile_settings_transfer_failed">Không thể lưu tệp cài đặt</string>
     <string name="mobile_settings_transfer_not_settings">Đó không phải là tệp cài đặt của MeeTube</string>
     <!-- MEETUBE(issue #177): phone player audio. -->
+    <string name="mobile_settings_volume_boost">Tăng âm lượng</string>
+    <string name="mobile_settings_volume_boost_summary">Phát mọi thứ to hơn bản gốc. Tắt nếu ngay cả mức âm lượng thấp nhất vẫn quá to</string>
     <string name="mobile_settings_stable_volume">Âm lượng ổn định</string>
     <string name="mobile_settings_stable_volume_summary">Cân bằng phần to và nhỏ trong video và bài hát</string>
     <string name="mobile_settings_stable_volume_summary_none">Cần Android 9 trở lên, điện thoại này không thể cân bằng âm lượng</string>
