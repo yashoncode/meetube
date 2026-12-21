@@ -1121,6 +1121,9 @@ final class ShortsOverlay {
             return;
         }
         // MEETUBE(issue #227): a Home shelf's queue grows from the Shorts feed; Home itself has no page for it.
+        if (queue.size() == 1) {
+            com.newtube.mobile.ui.common.ShortsFeedTail.arm(); // a lone short (a /shorts/ link): the feed follows it
+        }
         if (!com.newtube.mobile.ui.common.ShortsFeedTail.extend() && last != mPagedFrom) {
             mPagedFrom = last; // one request per page
             BrowsePresenter.instance(mOverlay.getContext().getApplicationContext()).onScrollEnd(last);

@@ -283,6 +283,13 @@ public class IntentExtractor {
         return Helpers.runMultiMatcher(data.toString(), voiceQueryPattern);
     }
 
+    /** MEETUBE(shorts): https://youtube.com/shorts/ID, the link YouTube's Share gives for a Short. */
+    public static boolean isShortsUrl(Intent intent) {
+        Uri uri = isEmptyIntent(intent) ? null : extractUri(intent);
+        String path = uri != null ? uri.getPath() : null;
+        return path != null && path.startsWith("/shorts/");
+    }
+
     private static boolean isEmptyIntent(Intent intent) {
         return intent == null || (!Intent.ACTION_VIEW.equals(intent.getAction()) && !Intent.ACTION_SEND.equals(intent.getAction())) || extractUri(intent) == null;
     }

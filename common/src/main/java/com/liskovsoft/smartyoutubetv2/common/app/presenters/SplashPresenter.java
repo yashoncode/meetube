@@ -12,6 +12,7 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
@@ -308,7 +309,20 @@ public class SplashPresenter extends BasePresenter<SplashView> {
                 PlaybackPresenter playbackPresenter = PlaybackPresenter.instance(getContext());
                 boolean finishOnEnded = IntentExtractor.hasFinishOnEndedFlag(intent);
                 boolean incognito = IntentExtractor.isIncognitoIntent(intent);
-                playbackPresenter.openVideo(videoId, finishOnEnded, timeMs, incognito);
+                // MEETUBE(shorts): a /shorts/ link opens the Shorts player, the Shorts feed after it
+                // (ShortsOverlay), unless Settings > Advanced turned Shorts off (the phone's ShortsFilter.off).
+                if (IntentExtractor.isShortsUrl(intent) && !getContext()
+                        .getSharedPreferences("meetube_shorts", Context.MODE_PRIVATE).getBoolean("off", false)) {
+                    Video video = Video.from(videoId);
+                    video.isShorts = true;
+                    video.markShorts();
+                    video.pendingPosMs = timeMs;
+                    video.incognito = incognito;
+                    Playlist.instance().clear(); // the Short starts its own queue, as a tapped one does
+                    playbackPresenter.openVideo(video);
+                } else {
+                    playbackPresenter.openVideo(videoId, finishOnEnded, timeMs, incognito);
+                }
 
                 enablePlayerOnlyModeIfNeeded(intent);
 
