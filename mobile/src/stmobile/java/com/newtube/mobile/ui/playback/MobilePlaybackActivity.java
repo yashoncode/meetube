@@ -8194,6 +8194,16 @@ public class MobilePlaybackActivity extends MobileActivity
     private final TextureView.SurfaceTextureListener mVideoTextureListener = new TextureView.SurfaceTextureListener() {
         @Override
         public void onSurfaceTextureAvailable(SurfaceTexture texture, int width, int height) {
+            if (mSessionTexture != null && !MiniPlayerBridge.isUsable(mSessionTexture)) {
+                // The session texture was released behind our back. Adopting it would throw and
+                // the codec's surface is dead anyway: start a new session on this texture instead.
+                logPip("surface-available session-released: new session texture");
+                if (mSessionSurface != null) {
+                    mSessionSurface.release();
+                    mSessionSurface = null;
+                }
+                mSessionTexture = null;
+            }
             if (mSessionTexture == null) {
                 // Very first availability: adopt this texture for the whole session.
                 mSessionTexture = texture;

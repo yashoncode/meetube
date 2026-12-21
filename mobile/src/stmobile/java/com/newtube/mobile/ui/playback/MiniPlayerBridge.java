@@ -267,7 +267,15 @@ public final class MiniPlayerBridge {
      */
     @Nullable
     public static SurfaceTexture getSessionTexture() {
-        return isActive() ? sActivity.get().getSessionTexture() : null;
+        SurfaceTexture texture = isActive() ? sActivity.get().getSessionTexture() : null;
+        // Never hand out a released texture: TextureView#setSurfaceTexture throws "Cannot
+        // setSurfaceTexture to a released SurfaceTexture". The card then keeps its own texture.
+        return isUsable(texture) ? texture : null;
+    }
+
+    /** A texture a TextureView may adopt: not null and, where Android can tell, not released. */
+    static boolean isUsable(@Nullable SurfaceTexture texture) {
+        return texture != null && (Build.VERSION.SDK_INT < 26 || !texture.isReleased());
     }
 
     /** Last card frame, captured by Browse when it detaches; shown by the expanding player. */
