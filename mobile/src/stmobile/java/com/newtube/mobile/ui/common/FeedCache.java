@@ -38,9 +38,9 @@ import java.util.Set;
  * (Video.group is a WeakReference that serialization can't capture), so a restored
  * snapshot is DISPLAY-ONLY until the cold-start refetch replaces it — which always
  * happens, because the presenter's browse TTL is in-memory and empty on a fresh process.
- * The snapshots implicitly belong to the signed-in account: {@link #clear()} (wired to
- * the account-change listener) wipes memory AND disk, so whatever is on disk was written
- * by the currently selected account.
+ * Each signed-in account has a hashed disk namespace. Switching accounts clears the active
+ * in-memory maps and selects that account's disk namespace; persistence captures the namespace
+ * and account generation so an old writer cannot publish into a newer account's cache.
  */
 public final class FeedCache {
     private static final String TAG = FeedCache.class.getSimpleName();
@@ -257,7 +257,7 @@ public final class FeedCache {
         return sFromLastSession.contains(sectionId);
     }
 
-    /** Drops everything - call when the signed-in account changes (feeds are per-account). */
+    /** Drops every account's in-memory and disk snapshots; normal account switches use a scoped namespace. */
     public static synchronized void clear() {
         sAccountGeneration++;
         clearMemory();
