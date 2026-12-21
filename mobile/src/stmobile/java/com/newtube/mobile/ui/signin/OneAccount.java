@@ -4,12 +4,12 @@ import android.content.Context;
 
 import androidx.annotation.Nullable;
 
-import java.util.List;
-import java.util.Locale;
-
 import com.liskovsoft.googlecommon.service.oauth.YouTubeAccount;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+
+import java.util.List;
+import java.util.Locale;
 
 /**
  * MEETUBE(one sign-in): one account everywhere. Every sign-in signs in both ways at once (the
