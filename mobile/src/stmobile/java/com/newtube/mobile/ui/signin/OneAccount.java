@@ -4,6 +4,9 @@ import android.content.Context;
 
 import androidx.annotation.Nullable;
 
+import java.util.List;
+import java.util.Locale;
+
 import com.liskovsoft.googlecommon.service.oauth.YouTubeAccount;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
@@ -39,8 +42,13 @@ public final class OneAccount {
         // #600: a brand account carries its channel's name; the web sign-in is its owner's, the
         // account that came in with the same sign-in (same refresh token, no page id).
         if (web == null && account instanceof YouTubeAccount && ((YouTubeAccount) account).getPageIdToken() != null) {
-            String token = ((YouTubeAccount) account).getRefreshToken();
-            for (Account owner : accounts()) {
+            List<Account> storedAccounts = accounts();
+            YouTubeAccount brand = (YouTubeAccount) account;
+            // #668: startup storage sync can discover a brand channel without its owner's refresh
+            // token. Recover it only from a matching owner email or one unambiguous owner token.
+            recoverMissingBrandRefreshToken(brand, storedAccounts);
+            String token = brand.getRefreshToken();
+            for (Account owner : storedAccounts) {
                 if (owner instanceof YouTubeAccount && ((YouTubeAccount) owner).getPageIdToken() == null
                         && token != null && token.equals(((YouTubeAccount) owner).getRefreshToken())) {
                     return webNamed(context, owner.getName());
@@ -48,6 +56,81 @@ public final class OneAccount {
             }
         }
         return web;
+    }
+
+    /**
+     * Repairs a brand profile discovered by YouTubeAccountManager.syncStorage(). That path can
+     * create a YouTubeAccount from AccountInt without assigning the selected owner's refresh
+     * token; the account then survives in memory but cannot be mapped back to its web sign-in.
+     *
+     * Prefer a matching owner email. When the email is unavailable (or no owner exposes it), only
+     * accept a token if every token-bearing owner profile resolves to the same value. Never guess
+     * between multiple Google accounts. The normal account-selection path persists this repair.
+     */
+    static void recoverMissingBrandRefreshToken(YouTubeAccount brand, List<Account> storedAccounts) {
+        if (brand == null || brand.getPageIdToken() == null || hasText(brand.getRefreshToken())
+                || storedAccounts == null || storedAccounts.isEmpty()) {
+            return;
+        }
+
+        String brandEmail = normalizeEmail(brand.getEmail());
+        String matchingOwnerToken = null;
+        boolean matchingOwnerFound = false;
+        boolean matchingOwnerAmbiguous = false;
+
+        if (brandEmail != null) {
+            for (Account candidate : storedAccounts) {
+                if (!(candidate instanceof YouTubeAccount)) continue;
+                YouTubeAccount owner = (YouTubeAccount) candidate;
+                if (owner.getPageIdToken() != null || !brandEmail.equals(normalizeEmail(owner.getEmail()))) continue;
+
+                matchingOwnerFound = true;
+                String token = owner.getRefreshToken();
+                if (!hasText(token)) continue;
+                if (matchingOwnerToken == null) {
+                    matchingOwnerToken = token;
+                } else if (!matchingOwnerToken.equals(token)) {
+                    matchingOwnerAmbiguous = true;
+                    break;
+                }
+            }
+
+            if (matchingOwnerFound) {
+                if (!matchingOwnerAmbiguous && hasText(matchingOwnerToken)) {
+                    brand.setRefreshToken(matchingOwnerToken);
+                }
+                return;
+            }
+        }
+
+        String onlyOwnerToken = null;
+        boolean ambiguous = false;
+        for (Account candidate : storedAccounts) {
+            if (!(candidate instanceof YouTubeAccount)) continue;
+            YouTubeAccount owner = (YouTubeAccount) candidate;
+            String token = owner.getRefreshToken();
+            if (owner.getPageIdToken() != null || !hasText(token)) continue;
+            if (onlyOwnerToken == null) {
+                onlyOwnerToken = token;
+            } else if (!onlyOwnerToken.equals(token)) {
+                ambiguous = true;
+                break;
+            }
+        }
+
+        if (!ambiguous && hasText(onlyOwnerToken)) {
+            brand.setRefreshToken(onlyOwnerToken);
+        }
+    }
+
+    @Nullable
+    private static String normalizeEmail(@Nullable String email) {
+        if (!hasText(email)) return null;
+        return email.trim().toLowerCase(Locale.US);
+    }
+
+    private static boolean hasText(@Nullable String value) {
+        return value != null && !value.trim().isEmpty();
     }
 
     @Nullable
