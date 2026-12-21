@@ -2,6 +2,8 @@ package com.newtube.mobile.ui.common;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
 
@@ -12,11 +14,14 @@ import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.ConscryptMode;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 /** A section repainted within its TTL is the current content: all of it, not its first 120 cards. */
 @RunWith(RobolectricTestRunner.class)
@@ -57,6 +62,40 @@ public class FeedCacheTest {
         grid.clear(); // the grid moves on (a refresh clears it)
 
         assertEquals(1, FeedCache.get(SECTION).size());
+    }
+
+    @Test
+    public void persistedSnapshotsStayIsolatedAcrossAccountSwitches() throws InterruptedException {
+        FeedCache.init(RuntimeEnvironment.getApplication());
+
+        FeedCache.activateAccountIdentity("account-a");
+        Video accountA = new Video();
+        accountA.videoId = "account-a-video";
+        FeedCache.put(SECTION, java.util.Collections.singletonList(accountA));
+
+        CountDownLatch accountAWritten = new CountDownLatch(1);
+        FeedCache.persist(accountAWritten::countDown);
+        assertTrue("account A snapshot should finish writing",
+                accountAWritten.await(5, TimeUnit.SECONDS));
+
+        FeedCache.activateAccountIdentity("account-b");
+        assertNull("account B must not restore account A's snapshot", FeedCache.getOrRestore(SECTION));
+
+        Video accountB = new Video();
+        accountB.videoId = "account-b-video";
+        FeedCache.put(SECTION, java.util.Collections.singletonList(accountB));
+        CountDownLatch accountBWritten = new CountDownLatch(1);
+        FeedCache.persist(accountBWritten::countDown);
+        assertTrue("account B snapshot should finish writing",
+                accountBWritten.await(5, TimeUnit.SECONDS));
+
+        FeedCache.activateAccountIdentity("account-a");
+        List<Video> restoredA = FeedCache.getOrRestore(SECTION);
+        assertEquals("account-a-video", restoredA.get(0).videoId);
+
+        FeedCache.activateAccountIdentity("account-b");
+        List<Video> restoredB = FeedCache.getOrRestore(SECTION);
+        assertEquals("account-b-video", restoredB.get(0).videoId);
     }
 
     @Test
