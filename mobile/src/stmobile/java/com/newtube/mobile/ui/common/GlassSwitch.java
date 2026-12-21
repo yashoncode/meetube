@@ -32,6 +32,8 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  */
 public class GlassSwitch extends SwitchMaterial {
     private static final float TRACK_W = 64f;
+    /** A menu row's switch: 46x20dp, a sheet row's size; Settings keeps the full 64x28dp. */
+    private static final float MENU_SCALE = 0.72f;
     private static final float TRACK_H = 28f;
     /** The lens at full size; the knob at rest is this at REST_SCALE. */
     static final float LENS_W = 58f;
@@ -91,8 +93,13 @@ public class GlassSwitch extends SwitchMaterial {
     }
 
     public GlassSwitch(Context context, AttributeSet attrs) {
+        this(context, attrs, 1f);
+    }
+
+    /** {@code scale}: the whole switch, drawing and drag alike, at that size (menu rows: {@link #MENU_SCALE}). */
+    private GlassSwitch(Context context, AttributeSet attrs, float scale) {
         super(context, attrs);
-        mDp = getResources().getDisplayMetrics().density;
+        mDp = getResources().getDisplayMetrics().density * scale;
         mSimple = NavLens.lowEnd(context);
         mSlop = ViewConfiguration.get(context).getScaledTouchSlop();
         mOn = ContextCompat.getColor(context, R.color.meetube_accent);
@@ -107,6 +114,39 @@ public class GlassSwitch extends SwitchMaterial {
         mLiftSpring = newSpring(mLift, 0f, false);
         mColorSpring = newSpring(mColor, on, false);
         mJellySpring = newSpring(mStretch, 0f, false);
+    }
+
+    /**
+     * MEETUBE: an on/off menu row's switch, at its end. The row keeps its height (the 52dp box hangs
+     * into the row's padding) and the track's end sits {@code trackEndPx} in from the row's edge, on
+     * the chevrons' line. The row stays the one control: it does the flip, and TalkBack reads it as a switch.
+     */
+    public static GlassSwitch addToRow(android.widget.LinearLayout row, boolean on, int trackEndPx) {
+        GlassSwitch knob = new GlassSwitch(row.getContext(), null, MENU_SCALE);
+        knob.setChecked(on);
+        knob.setClickable(false);
+        knob.setFocusable(false);
+        knob.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        float dp = row.getResources().getDisplayMetrics().density;
+        int hang = Math.round((52 * knob.mDp - 22 * dp) / 2); // the box down to a 22dp line
+        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = -hang;
+        lp.bottomMargin = -hang;
+        lp.setMarginStart(Math.round(12 * dp) - Math.round(SIDE_ROOM * knob.mDp));
+        lp.setMarginEnd(trackEndPx - Math.round(SIDE_ROOM * knob.mDp) - row.getPaddingEnd());
+        row.addView(knob, lp);
+        row.setClipToPadding(false); // the box hangs into the padding: clipped there, the pill drew flat
+        row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(android.widget.Switch.class.getName());
+                info.setCheckable(true);
+                info.setChecked(knob.isChecked());
+            }
+        });
+        return knob;
     }
 
     private SpringAnimation newSpring(FloatValueHolder holder, float rest, boolean feedsJelly) {

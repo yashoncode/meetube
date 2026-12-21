@@ -5040,15 +5040,17 @@ public class MobilePlaybackActivity extends MobileActivity
                         () -> getString(R.string.meetune_player_appearance_summary),
                         () -> com.newtube.mobile.ui.meetune.MeeTuneSongMenu.appearance(this,
                                 () -> updateMeeTune(getVideo()), this::showMeeTuneMenu)),
+                new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_player_volume_up, R.string.mobile_settings_volume_boost,
+                        this::toggleVolumeBoost).switchOn(() -> com.newtube.mobile.player.AudioPreferences.isVolumeBoostEnabled(this)),
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_meetune_ambient, R.string.meetune_ambient,
-                        () -> getString(com.newtube.mobile.ui.meetune.MeeTune.ambient(this) ? R.string.mobile_menu_on : R.string.mobile_menu_off),
                         () -> {
                             com.newtube.mobile.ui.meetune.MeeTune.setAmbient(this, !com.newtube.mobile.ui.meetune.MeeTune.ambient(this));
                             mMeeTune.applyAmbient();
-                        }).onLongPress(() -> showGlowSpeedSheet(true)),
+                        }).onLongPress(() -> showGlowSpeedSheet(true))
+                        .switchOn(() -> com.newtube.mobile.ui.meetune.MeeTune.ambient(this)),
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_meetune_pulse, R.string.meetune_beat_pulse,
-                        () -> getString(com.newtube.mobile.ui.meetune.MeeTune.beatPulse(this) ? R.string.mobile_menu_on : R.string.mobile_menu_off),
-                        () -> com.newtube.mobile.ui.meetune.MeeTune.setBeatPulse(this, !com.newtube.mobile.ui.meetune.MeeTune.beatPulse(this))),
+                        () -> com.newtube.mobile.ui.meetune.MeeTune.setBeatPulse(this, !com.newtube.mobile.ui.meetune.MeeTune.beatPulse(this)))
+                        .switchOn(() -> com.newtube.mobile.ui.meetune.MeeTune.beatPulse(this)),
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_mobile_tune, R.string.meetune_lyrics_offset,
                         () -> com.newtube.mobile.ui.meetune.MeeTuneSongMenu.lyricsOffset(this,
                                 mMeeTune::lyricsOffset, mMeeTune::setLyricsOffset)),
@@ -6697,8 +6699,11 @@ public class MobilePlaybackActivity extends MobileActivity
         addGearRow(content, sheet, R.drawable.ic_player_equalizer, R.string.mobile_settings_equalizer,
                 com.newtube.mobile.ui.settings.EqualizerSheet.summary(this).toString(), true,
                 () -> showPlayerSheet(com.newtube.mobile.ui.settings.EqualizerSheet.create(this)));
-        addGearRow(content, sheet, R.drawable.ic_player_autoplay, R.string.mobile_player_autoplay,
-                stateLabel(isAutoplayOn()), false, this::toggleAutoplay);
+        // Settings > Audio's Volume boost, here too: louder than recorded, or as recorded.
+        addGearSwitchRow(content, sheet, R.drawable.ic_player_volume_up, R.string.mobile_settings_volume_boost,
+                com.newtube.mobile.player.AudioPreferences.isVolumeBoostEnabled(this), this::toggleVolumeBoost);
+        addGearSwitchRow(content, sheet, R.drawable.ic_player_autoplay, R.string.mobile_player_autoplay,
+                isAutoplayOn(), this::toggleAutoplay);
         addGearRow(content, sheet, R.drawable.ic_player_sleep_timer, R.string.mobile_player_sleep_timer,
                 sleepTimerLabel(), true, this::showSleepTimerSheet);
         if (Helpers.isPictureInPictureSupported(this) && !noShortsPip()) {
@@ -6707,8 +6712,8 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         // MEETUBE(ambient): the video's colours around it - on unless turned off here or in Settings.
         // Long press: how fast the glow follows the picture (issue #367).
-        View ambient = addGearRow(content, sheet, R.drawable.ic_player_brightness_high, R.string.mobile_settings_ambient,
-                stateLabel(AmbientGlow.isOn(this, isShortsMode())), false, this::toggleAmbient);
+        View ambient = addGearSwitchRow(content, sheet, R.drawable.ic_player_brightness_high, R.string.mobile_settings_ambient,
+                AmbientGlow.isOn(this, isShortsMode()), this::toggleAmbient);
         if (ambient != null) {
             ambient.setOnLongClickListener(v -> {
                 Haptics.longPress(v);
@@ -6724,8 +6729,8 @@ public class MobilePlaybackActivity extends MobileActivity
             addGearRow(content, sheet, R.drawable.ic_player_fullscreen, R.string.mobile_menu_watch_regular,
                     null, false, this::openShortAsVideo);
             // MEETUBE(issue #134): Settings > Playback > When a short ends, here too.
-            addGearRow(content, sheet, R.drawable.ic_player_autoplay, R.string.mobile_shorts_autoscroll,
-                    stateLabel(!PlayerTweaksData.instance(this).isLoopShortsEnabled()), false, this::toggleShortsAutoscroll);
+            addGearSwitchRow(content, sheet, R.drawable.ic_player_autoplay, R.string.mobile_shorts_autoscroll,
+                    !PlayerTweaksData.instance(this).isLoopShortsEnabled(), this::toggleShortsAutoscroll);
             // MEETUBE(issue #496): the feeds' Not interested / Don't recommend channel, for the playing Short.
             addShortFeedbackRow(content, sheet, false, R.drawable.ic_menu_block, R.string.not_interested);
             addShortFeedbackRow(content, sheet, true, R.drawable.ic_menu_remove, R.string.not_recommend_channel);
@@ -6827,6 +6832,20 @@ public class MobilePlaybackActivity extends MobileActivity
         tweaks.setLoopShortsEnabled(!tweaks.isLoopShortsEnabled());
     }
 
+    /**
+     * MEETUBE: Volume boost from a player menu. The playing sound follows at once: the player's volume
+     * goes to what it would start at now (a song's own, like bit-perfect's, wins as it does there).
+     */
+    private void toggleVolumeBoost() {
+        com.newtube.mobile.player.AudioPreferences.setVolumeBoostEnabled(this,
+                !com.newtube.mobile.player.AudioPreferences.isVolumeBoostEnabled(this));
+        if (mExoPlayerController == null) {
+            return;
+        }
+        Float own = VideoStateController.sOwnVolume != null ? VideoStateController.sOwnVolume.apply(this, getVideo()) : null;
+        mExoPlayerController.setVolume(own != null ? own : VideoStateController.fullVolume(this));
+    }
+
     private void toggleAmbient() {
         AmbientGlow.setOn(this, isShortsMode(), !AmbientGlow.isOn(this, isShortsMode()));
         applyAmbientSetting();
@@ -6854,8 +6873,8 @@ public class MobilePlaybackActivity extends MobileActivity
         addMenuRow(content, sheet, R.drawable.ic_player_repeat, R.string.mobile_menu_repeat,
                 null, true, () -> openPlayerOption(R.id.action_repeat, true));
         // Dedicated Shuffle toggle (SHUFFLE <-> ALL) for quick access.
-        addMenuRow(content, sheet, R.drawable.ic_player_shuffle, R.string.mobile_menu_shuffle,
-                stateLabel(shuffleOn), false, this::toggleShuffleMode);
+        addSwitchRow(content, sheet, R.drawable.ic_player_shuffle, R.string.mobile_menu_shuffle,
+                shuffleOn, this::toggleShuffleMode);
         // Video zoom: how the picture fills the player (PlayerUIController.onVideoZoom).
         addMenuRow(content, sheet, R.drawable.ic_player_zoom, R.string.mobile_menu_zoom,
                 zoomLabel(), true, () -> openPlayerOption(R.id.action_video_zoom, false));
@@ -6873,8 +6892,8 @@ public class MobilePlaybackActivity extends MobileActivity
         addMenuRow(content, sheet, R.drawable.ic_player_queue, R.string.mobile_menu_queue,
                 null, true, () -> openPlayerOption(R.id.action_playback_queue, false));
         // Stats for nerds (debug overlay) toggle.
-        addMenuRow(content, sheet, R.drawable.ic_player_stats, R.string.mobile_menu_stats,
-                stateLabel(statsOn), false, () -> openPlayerOption(R.id.action_video_stats, false));
+        addSwitchRow(content, sheet, R.drawable.ic_player_stats, R.string.mobile_menu_stats,
+                statsOn, () -> openPlayerOption(R.id.action_video_stats, false));
 
         sheet.setContentView(sheetRoot(content));
         showPlayerSheet(sheet);
@@ -7232,6 +7251,31 @@ public class MobilePlaybackActivity extends MobileActivity
                 ? addMenuRow(container, sheet, iconRes, labelRes, trailing, chevron, action) : null;
     }
 
+    private View addGearSwitchRow(LinearLayout container, BottomSheetDialog sheet, int iconRes,
+                                  int labelRes, boolean on, Runnable toggle) {
+        boolean shorts = mShorts != null && mShorts.isActive();
+        return WatchLook.isShown(this, WatchLook.menuKey(this, shorts, labelRes))
+                ? addSwitchRow(container, sheet, iconRes, labelRes, on, toggle) : null;
+    }
+
+    /**
+     * An on/off gear-sheet row: the app's switch where the other rows' chevrons end, flipped in
+     * place; the sheet stays, so the change is seen and can be undone with a second tap.
+     */
+    private View addSwitchRow(LinearLayout container, BottomSheetDialog sheet, int iconRes,
+                              int labelRes, boolean on, Runnable toggle) {
+        LinearLayout row = (LinearLayout) addMenuRow(container, sheet, iconRes, labelRes, null, false, toggle);
+        com.newtube.mobile.ui.common.GlassSwitch knob = com.newtube.mobile.ui.common.GlassSwitch.addToRow(row, on, dp(23));
+        row.setOnClickListener(v -> {
+            if (mSheetHandingOff == sheet) {
+                return;
+            }
+            toggle.run();
+            knob.setChecked(!knob.isChecked());
+        });
+        return row;
+    }
+
     /**
      * One gear-sheet row, official-app anatomy: leading icon, label, then (optionally) the
      * current value in secondary color and a chevron when the row opens a sub-picker.
@@ -7347,10 +7391,6 @@ public class MobilePlaybackActivity extends MobileActivity
         };
         MobileSheets.setCoveringSheetListener(leave);
         Utils.postDelayed(leave, SHEET_HAND_OFF_TIMEOUT_MS);
-    }
-
-    private String stateLabel(boolean on) {
-        return getString(on ? R.string.mobile_menu_on : R.string.mobile_menu_off);
     }
 
     private int resolveSelectableItemBackground() {

@@ -35,6 +35,8 @@ public final class MeeTuneSongMenu {
         final Runnable run;
         /** Optional: a long press runs this instead (Ambient blur's long press picks its speed). */
         @Nullable Runnable longPress;
+        /** Optional: an on/off row, drawn with a switch that its tap flips in place (the menu stays). */
+        @Nullable java.util.function.BooleanSupplier on;
 
         public Row(int icon, int label, Runnable run) {
             this(icon, label, null, run);
@@ -49,6 +51,11 @@ public final class MeeTuneSongMenu {
 
         public Row onLongPress(Runnable longPress) {
             this.longPress = longPress;
+            return this;
+        }
+
+        public Row switchOn(java.util.function.BooleanSupplier on) {
+            this.on = on;
             return this;
         }
     }
@@ -399,7 +406,10 @@ public final class MeeTuneSongMenu {
     private static PopupWindow build(Activity a, MusicApi.Item item, Consumer<String> openBrowse,
                                      @Nullable Row car, @Nullable Row upgrade, Row... tail) {
         LinearLayout content = new LinearLayout(a);
-        PopupWindow popup = glassPopup(a, content, 264, 28);
+        boolean switches = false;
+        for (Row r : tail) switches |= r != null && r.on != null;
+        // a switch takes 58dp of the row: wider, "Pulse to the beat" still fits beside it
+        PopupWindow popup = glassPopup(a, content, switches ? 280 : 264, 28);
         LinearLayout top = new LinearLayout(a);
         top.setPadding(MeeTuneAdapter.dp(a, 8), MeeTuneAdapter.dp(a, 6), MeeTuneAdapter.dp(a, 8), MeeTuneAdapter.dp(a, 2));
         content.addView(top);
@@ -506,6 +516,10 @@ public final class MeeTuneSongMenu {
             content.addView(divider(a));
             for (Row extra : tail) {
                 if (extra == null) continue;
+                if (extra.on != null) {
+                    switchRow(content, popup, extra);
+                    continue;
+                }
                 String label = a.getString(extra.label);
                 String detail = extra.detail != null ? extra.detail.get() : null;
                 TextView view = row(content, extra.icon, label, detail, () -> {
@@ -524,6 +538,42 @@ public final class MeeTuneSongMenu {
             }
         }
         return popup;
+    }
+
+    /** An on/off row: its name, and the switch at the end where the menu's padding ends. */
+    private static void switchRow(ViewGroup parent, PopupWindow popup, Row r) {
+        android.content.Context c = parent.getContext();
+        LinearLayout line = new LinearLayout(c);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        parent.addView(line, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        TextView text = row(line, r.icon, c.getString(r.label), null, () -> { });
+        text.setClickable(false);
+        text.setBackground(null);
+        text.setMaxLines(2); // a long translation wraps rather than losing its end to the switch
+        android.graphics.drawable.Drawable icon = text.getCompoundDrawablesRelative()[0];
+        int size = MeeTuneAdapter.dp(c, 24); // the other rows' icon size, whatever the drawable's own
+        icon.setBounds(0, 0, size, size);
+        text.setCompoundDrawablesRelative(icon, null, null, null);
+        text.setPaddingRelative(text.getPaddingStart(), text.getPaddingTop(), 0, text.getPaddingBottom());
+        text.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        com.newtube.mobile.ui.common.GlassSwitch knob = com.newtube.mobile.ui.common.GlassSwitch.addToRow(
+                line, r.on.getAsBoolean(), MeeTuneAdapter.dp(c, 22));
+        android.util.TypedValue ripple = new android.util.TypedValue();
+        c.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
+        line.setBackgroundResource(ripple.resourceId);
+        line.setOnClickListener(x -> {
+            Haptics.click(x);
+            r.run.run();
+            knob.setChecked(r.on.getAsBoolean());
+        });
+        if (r.longPress != null) {
+            line.setOnLongClickListener(x -> {
+                Haptics.longPress(x);
+                popup.dismiss();
+                r.longPress.run();
+                return true;
+            });
+        }
     }
 
     private static void refreshDetail(PopupWindow popup, TextView view, String label,
