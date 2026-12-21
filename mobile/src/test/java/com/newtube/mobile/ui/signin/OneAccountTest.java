@@ -16,7 +16,6 @@ import org.robolectric.annotation.ConscryptMode;
 
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.List;
 
 /** Regression coverage for brand profiles whose startup metadata omitted the owner refresh token. */
 @RunWith(RobolectricTestRunner.class)
@@ -51,6 +50,18 @@ public class OneAccountTest {
         YouTubeAccount ownerB = account("Primary B", "b@example.com", null, "refresh-b");
 
         OneAccount.recoverMissingBrandRefreshToken(brand, Arrays.<Account>asList(brand, ownerA, ownerB));
+
+        assertNull(brand.getRefreshToken());
+    }
+
+    @Test
+    public void aTokenlessSecondOwnerMakesTheNoEmailFallbackAmbiguous() {
+        YouTubeAccount brand = account("Secondary channel", null, "page-token", null);
+        YouTubeAccount knownOwner = account("Primary A", "a@example.com", null, "refresh-a");
+        YouTubeAccount unknownOwner = account("Primary B", "b@example.com", null, null);
+
+        OneAccount.recoverMissingBrandRefreshToken(brand,
+                Arrays.<Account>asList(brand, knownOwner, unknownOwner));
 
         assertNull(brand.getRefreshToken());
     }
