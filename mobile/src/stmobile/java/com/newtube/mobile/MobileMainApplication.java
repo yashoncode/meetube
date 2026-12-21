@@ -1035,8 +1035,8 @@ public class MobileMainApplication extends MainApplication {
         // while the presenters refetch (see FeedCache), and since round 2 the last session's
         // feeds also persist to disk so even a COLD start paints cards immediately (display-only
         // until the refetch lands — a disk-restored Video has no live VideoGroup to paginate).
-        // Feeds are per-account, so an account switch must drop every snapshot (memory + disk)
-        // or the next repaint shows the previous user's feed.
+        // Feeds are per-account: switches select a hashed disk namespace and invalidate the
+        // active in-memory snapshots, so another account can never repaint the previous feed.
         FeedCache.init(this, MediaServiceManager.instance().getSelectedAccount());
         // MEETUBE: music.youtube.com links (opened or shared) go to MeeTune.
         com.liskovsoft.smartyoutubetv2.common.app.presenters.SplashPresenter.sMusicLink =
