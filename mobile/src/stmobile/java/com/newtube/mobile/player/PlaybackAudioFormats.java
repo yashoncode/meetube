@@ -10,7 +10,9 @@ import com.liskovsoft.youtubeapi.service.data.YouTubeMediaItemFormatInfo;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import io.reactivex.rxjava3.core.Observable;
 
@@ -26,27 +28,33 @@ final class PlaybackAudioFormats implements MediaItemFormatInfo {
         stableVolume = stable;
         List<MediaFormat> formats = info.getAdaptiveFormats();
         boolean originalAudio = false;
-        boolean drcAudio = false;
-        if (!stable && formats != null) {
+        Set<String> drcTwins = new HashSet<>();
+        if (formats != null) {
             for (MediaFormat format : formats) {
                 if (isAudio(format)) {
                     originalAudio |= !format.isDrc();
-                    drcAudio |= format.isDrc();
+                    if (format.isDrc()) drcTwins.add(twinKey(format));
                 }
             }
         }
-        mFiltered = originalAudio && drcAudio;
-        if (mFiltered) {
-            List<MediaFormat> selected = new ArrayList<>();
+        // OFF: no DRC audio while a normal one is offered. ON, MEETUBE(issue #663): a normal stream
+        // goes when its DRC twin (same itag and track) is there. ON used to keep both, the player took
+        // the normal one, and the switch changed nothing. A track with no DRC twin still plays.
+        List<MediaFormat> selected = new ArrayList<>();
+        if (formats != null && originalAudio && !drcTwins.isEmpty()) {
             for (MediaFormat format : formats) {
-                if (!isAudio(format) || !format.isDrc()) {
-                    selected.add(format);
-                }
+                boolean drop = isAudio(format) && (stable
+                        ? !format.isDrc() && drcTwins.contains(twinKey(format))
+                        : format.isDrc());
+                if (!drop) selected.add(format);
             }
-            mFormats = Collections.unmodifiableList(selected);
-        } else {
-            mFormats = formats; // Keep DRC-only audio; ON exposes exactly the service's formats.
         }
+        mFiltered = formats != null && !selected.isEmpty() && selected.size() < formats.size();
+        mFormats = mFiltered ? Collections.unmodifiableList(selected) : formats;
+    }
+
+    private static String twinKey(MediaFormat format) {
+        return format.getITag() + '|' + format.getAudioTrackId() + '|' + format.getLanguage();
     }
 
     static PlaybackAudioFormats select(MediaItemFormatInfo info, boolean stable) {
