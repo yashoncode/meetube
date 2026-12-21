@@ -517,6 +517,8 @@
     <string name="mobile_settings_shorts_pip_summary">Leaving the app with a short playing shrinks it into a small window</string>
     <string name="mobile_settings_shorts_background">Background play</string>
     <string name="mobile_settings_shorts_background_summary">The sound keeps playing when you leave MeeTube or lock the screen, and Audio only carries on into Shorts. Off, a short pauses and plays again when you come back</string>
+    <string name="mobile_settings_shorts_smooth">Smoother scrolling</string>
+    <string name="mobile_settings_shorts_smooth_summary">Turns off what slows a swipe down: Ambient mode on Shorts, the glass behind their buttons and the faded top and bottom. Off puts them back as they were</string>
     <string name="mobile_settings_group_videos">Videos</string>
     <string name="mobile_settings_group_shorts">Shorts</string>
     <string name="mobile_settings_video_ends">When a video ends</string>

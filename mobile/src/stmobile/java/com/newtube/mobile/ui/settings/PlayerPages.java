@@ -217,6 +217,9 @@ public final class PlayerPages {
         rows.add(seekPreviewRow(context, false));
 
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_group_shorts)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_smooth),
+                context.getString(R.string.mobile_settings_shorts_smooth_summary),
+                () -> smoothShorts(context), on -> setSmoothShorts(context, on)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_pip),
                 context.getString(R.string.mobile_settings_shorts_pip_summary),
                 () -> shortsPip(context), on -> setShortsPip(context, on)));
@@ -447,6 +450,49 @@ public final class PlayerPages {
     private static void setBackgroundPlay(Context context, boolean on) {
         android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
                 .edit().putBoolean(KEY_BACKGROUND_PLAY, on).apply();
+    }
+
+    /**
+     * MEETUBE(smooth shorts): one switch for Shorts' lightest look. It turns off what redraws work on
+     * every frame of a short - Ambient mode on Shorts (copies and blurs video frames), the glass behind
+     * its buttons (blurs the moving video under each one) and the faded top and bottom (one more pass
+     * over the whole picture: Sharp top and bottom instead). Off puts back what those were before.
+     */
+    private static final String SMOOTH_PREFS = "meetube_shorts_smooth";
+
+    static boolean smoothShorts(Context context) {
+        return context.getSharedPreferences(SMOOTH_PREFS, Context.MODE_PRIVATE).getBoolean("on", false);
+    }
+
+    static void setSmoothShorts(Context context, boolean on) {
+        android.content.SharedPreferences saved = context.getSharedPreferences(SMOOTH_PREFS, Context.MODE_PRIVATE);
+        if (on == saved.getBoolean("on", false)) {
+            return;
+        }
+        if (on) {
+            android.content.SharedPreferences.Editor edit = saved.edit().clear().putBoolean("on", true)
+                    .putBoolean("ambient", AmbientGlow.isOnShorts(context))
+                    .putBoolean("sharp_ends", AmbientGlow.isShortsSharpEnds(context));
+            for (java.util.Map.Entry<String, Boolean> glass
+                    : com.newtube.mobile.ui.common.Glass.shortsGlass(context).entrySet()) {
+                edit.putBoolean("glass:" + glass.getKey(), glass.getValue());
+            }
+            edit.apply();
+            AmbientGlow.setOnShorts(context, false);
+            AmbientGlow.setShortsSharpEnds(context, true);
+            com.newtube.mobile.ui.common.Glass.setAllBubbles(context, true, false);
+        } else {
+            AmbientGlow.setOnShorts(context, saved.getBoolean("ambient", AmbientGlow.isOnShorts(context)));
+            AmbientGlow.setShortsSharpEnds(context, saved.getBoolean("sharp_ends", false));
+            java.util.Map<String, Boolean> glass = new java.util.HashMap<>();
+            for (java.util.Map.Entry<String, ?> entry : saved.getAll().entrySet()) {
+                if (entry.getKey().startsWith("glass:") && entry.getValue() instanceof Boolean) {
+                    glass.put(entry.getKey().substring(6), (Boolean) entry.getValue());
+                }
+            }
+            com.newtube.mobile.ui.common.Glass.setShortsGlass(context, glass);
+            saved.edit().clear().apply();
+        }
     }
 
     /** The key from #438's one switch, PiP and background together: its value is Shorts' PiP now. */

@@ -358,6 +358,8 @@
     <string name="mobile_settings_shorts_pip_summary">Short oynarken uygulamadan çıkınca küçük bir pencereye küçülür</string>
     <string name="mobile_settings_shorts_background">Arka planda oynatma</string>
     <string name="mobile_settings_shorts_background_summary">MeeTube\'dan çıkınca veya ekranı kilitleyince ses çalmaya devam eder ve yalnızca ses Shorts\'ta da sürer. Kapalıysa Short duraklar ve geri döndüğünüzde devam eder</string>
+    <string name="mobile_settings_shorts_smooth">Daha akıcı kaydırma</string>
+    <string name="mobile_settings_shorts_smooth_summary">Kaydırmayı yavaşlatanları kapatır: Shorts\'ta ambiyans modu, düğmelerin arkasındaki cam ve soluk üst ve alt kenarlar. Kapalıyken eski hallerine döner</string>
     <string name="mobile_settings_group_videos">Videolar</string>
     <string name="mobile_settings_group_shorts">Shorts</string>
     <string name="mobile_settings_video_ends">Video bittiğinde</string>

@@ -92,6 +92,32 @@ public final class Glass {
         edit.apply();
     }
 
+    /** MEETUBE(smooth shorts): the Shorts buttons' glass as set now (the all-buttons switch, then each button's own). */
+    public static java.util.Map<String, Boolean> shortsGlass(android.content.Context context) {
+        java.util.Map<String, Boolean> state = new java.util.HashMap<>();
+        state.put("shorts_bubbles", shortsBubbles(context));
+        for (java.util.Map.Entry<String, ?> entry
+                : context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getAll().entrySet()) {
+            if (entry.getKey().startsWith("bubble_mobile_shorts_") && entry.getValue() instanceof Boolean) {
+                state.put(entry.getKey(), (Boolean) entry.getValue());
+            }
+        }
+        return state;
+    }
+
+    /** Puts back what {@link #shortsGlass} read. */
+    public static void setShortsGlass(android.content.Context context, java.util.Map<String, Boolean> state) {
+        setAllBubbles(context, true, !Boolean.FALSE.equals(state.get("shorts_bubbles")));
+        android.content.SharedPreferences.Editor edit =
+                context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit();
+        for (java.util.Map.Entry<String, Boolean> entry : state.entrySet()) {
+            if (entry.getKey().startsWith("bubble_mobile_shorts_")) {
+                edit.putBoolean(entry.getKey(), entry.getValue());
+            }
+        }
+        edit.apply();
+    }
+
     public static void setShortsBubbles(android.content.Context context, boolean on) {
         context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean("shorts_bubbles", on).apply();
     }
