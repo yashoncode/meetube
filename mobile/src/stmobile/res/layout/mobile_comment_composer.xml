@@ -52,7 +52,7 @@
                 android:layout_weight="1"
                 android:background="@null"
                 android:hint="@string/mobile_comments_add_hint"
-                android:imeOptions="flagNoExtractUi"
+                android:imeOptions="flagNoExtractUi|flagNoFullscreen"
                 android:importantForAutofill="no"
                 android:inputType="textCapSentences|textMultiLine"
                 android:maxLines="6"

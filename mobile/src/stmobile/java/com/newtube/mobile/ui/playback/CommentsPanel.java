@@ -1988,7 +1988,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         mComposer = new CommentComposer(mActivity, mActivity.getString(parent == null
                 ? R.string.mobile_comments_add_hint : R.string.mobile_comments_reply_hint),
                 draft != null ? draft : prefill, prefill, mMyPhoto, this);
-        mComposer.show();
+        mComposer.alignTo(mComposeBar).show();
         setComposeRowsHidden(true);
     }
 

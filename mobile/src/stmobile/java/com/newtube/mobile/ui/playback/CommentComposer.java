@@ -182,6 +182,35 @@ final class CommentComposer {
         return this;
     }
 
+    /**
+     * MEETUBE: sideways the panel is a side card, and the bar spans that card, not the whole
+     * screen. A column as wide as the screen (upright) leaves the bar as it is.
+     */
+    CommentComposer alignTo(@Nullable View column) {
+        if (column == null) {
+            return this;
+        }
+        View screen = (View) mRoot.getParent();
+        screen.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (column.getWidth() > v.getWidth() * 0.7f) {
+                return;
+            }
+            int[] at = new int[2];
+            int[] origin = new int[2];
+            column.getLocationOnScreen(at);
+            v.getLocationOnScreen(origin);
+            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) mRoot.getLayoutParams();
+            int left = at[0] - origin[0];
+            if (params.width != column.getWidth() || params.leftMargin != left) {
+                params.width = column.getWidth();
+                params.leftMargin = left;
+                params.gravity = Gravity.BOTTOM | Gravity.START;
+                mRoot.setLayoutParams(params);
+            }
+        });
+        return this;
+    }
+
     boolean isShowing() {
         return mDialog.isShowing();
     }
@@ -246,7 +275,10 @@ final class CommentComposer {
         mInput.post(() -> {
             InputMethodManager imm = (InputMethodManager) mInput.getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
             if (imm != null) {
-                imm.showSoftInput(mInput, InputMethodManager.SHOW_IMPLICIT);
+                // MEETUBE: an explicit request - the person tapped the field. Sideways a keyboard on
+                // Android's default fullscreen rule refuses SHOW_IMPLICIT, and the bar sat there with
+                // a cursor and no keyboard until Back.
+                imm.showSoftInput(mInput, 0);
             }
         });
     }

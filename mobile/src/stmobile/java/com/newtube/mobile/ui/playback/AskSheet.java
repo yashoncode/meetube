@@ -269,7 +269,9 @@ public final class AskSheet {
                         if (draft != null) chat.input.setText(draft.trim().isEmpty() ? null : draft);
                         pill.animate().alpha(1f).scaleX(1f).setDuration(180).start();
                     }
-                }).withoutAvatar().show();
+                }).withoutAvatar()
+                .alignTo(chat.input.getRootView().findViewById(com.google.android.material.R.id.design_bottom_sheet))
+                .show();
     }
 
     private static void send(Chat chat) {
