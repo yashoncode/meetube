@@ -1037,11 +1037,11 @@ public class MobileMainApplication extends MainApplication {
         // until the refetch lands — a disk-restored Video has no live VideoGroup to paginate).
         // Feeds are per-account, so an account switch must drop every snapshot (memory + disk)
         // or the next repaint shows the previous user's feed.
-        FeedCache.init(this);
+        FeedCache.init(this, MediaServiceManager.instance().getSelectedAccount());
         // MEETUBE: music.youtube.com links (opened or shared) go to MeeTune.
         com.liskovsoft.smartyoutubetv2.common.app.presenters.SplashPresenter.sMusicLink =
                 com.newtube.mobile.ui.meetune.MeeTune::openLink;
-        MediaServiceManager.instance().addAccountListener(account -> FeedCache.clear());
+        MediaServiceManager.instance().addAccountListener(FeedCache::onAccountChanged);
 
         // API PRECONNECT (mobile-only): warm the www.youtube.com TLS/H2 session the instant the
         // process starts. RetrofitOkHttpHelper's InnerTube client is built via newBuilder() off
