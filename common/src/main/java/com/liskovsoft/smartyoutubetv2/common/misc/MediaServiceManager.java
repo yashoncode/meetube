@@ -59,7 +59,8 @@ public class MediaServiceManager implements OnAccountChange {
     private String mSpeculativeVideoId;
     private Disposable mPlaylistGroupAction;
     private Disposable mPlaylistInfosAction;
-    private Disposable mHistoryAction;
+    private final HistoryUpdateQueue mHistoryUpdates =
+            new HistoryUpdateQueue(this::getSelectedAccount, this::sendHistoryUpdate, this::setHistoryBroken);
     private static final int MIN_GRID_GROUP_SIZE = 13;
     private static final int MIN_ROW_GROUP_SIZE = 5;
     private static final int MIN_SCALED_GRID_GROUP_SIZE = 35;
@@ -503,12 +504,16 @@ public class MediaServiceManager implements OnAccountChange {
     public void enableHistory(boolean enable) {
         // Signed in, a pause would stop history on the account's other devices too. Signed out (issue #340) the
         // history is this phone's own, and YouTube records it from /player itself, so only a pause keeps it out.
+        if (!enable) {
+            mHistoryUpdates.clear();
+        }
         if (enable || getSelectedAccount() == null) {
             RxHelper.runAsyncUser(() -> mContentService.enableHistory(enable));
         }
     }
 
     public void clearHistory(Context context, Runnable onFinish) {
+        mHistoryUpdates.clear();
         RxHelper.runAsyncUser(mContentService::clearHistory, onFinish);
         VideoStateService.instance(context).clear(); // even for the logged users this needed too
     }
@@ -522,21 +527,27 @@ public class MediaServiceManager implements OnAccountChange {
     }
 
     public void updateHistory(Video video, long positionMs) {
-        if (video == null || RxHelper.isAnyActionRunning(mHistoryAction)) {
+        if (video == null) {
             return;
         }
 
-        RxHelper.disposeActions(mHistoryAction);
-
-        Observable<Void> historyObservable;
-
-        if (video.mediaItem != null) {
-            historyObservable = mItemService.updateHistoryPositionObserve(video.mediaItem, positionMs / 1_000f);
-        } else { // video launched form ATV channels
-            historyObservable = mItemService.updateHistoryPositionObserve(video.videoId, positionMs / 1_000f);
+        // One update runs at a time; positions that arrive meanwhile are kept per video and sent
+        // next, so the next video's first update no longer gets dropped while the last one runs.
+        String videoId = video.mediaItem != null ? video.mediaItem.getVideoId() : video.videoId;
+        if (videoId != null) {
+            mHistoryUpdates.offer(videoId, positionMs);
         }
+    }
 
-        mHistoryAction = RxHelper.execute(historyObservable, error -> setHistoryBroken(true), () -> setHistoryBroken(false));
+    private void sendHistoryUpdate(HistoryUpdateQueue.Update update) {
+        // Check the account on the worker too: the selection can change after scheduling the work
+        // and before the service starts it, even before our account-change listener runs.
+        Observable<Void> history = RxHelper.fromRunnable(() -> {
+            if (update.isCurrent()) {
+                mItemService.updateHistoryPosition(update.videoId, update.positionMs / 1_000f);
+            }
+        });
+        RxHelper.execute(history, error -> update.finish(true), () -> update.finish(false));
     }
 
     public void hideNotification(Video item) {
@@ -608,6 +619,7 @@ public class MediaServiceManager implements OnAccountChange {
 
     @Override
     public void onAccountChanged(Account account) {
+        mHistoryUpdates.clear();
         for (AccountChangeListener listener : mAccountListeners) {
             listener.onAccountChanged(account);
         }
