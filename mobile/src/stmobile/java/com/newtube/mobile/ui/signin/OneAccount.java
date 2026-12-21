@@ -104,21 +104,25 @@ public final class OneAccount {
         }
 
         String onlyOwnerToken = null;
-        boolean ambiguous = false;
+        int ownerProfiles = 0;
         for (Account candidate : storedAccounts) {
             if (!(candidate instanceof YouTubeAccount)) continue;
             YouTubeAccount owner = (YouTubeAccount) candidate;
+            if (owner.getPageIdToken() != null) continue;
+            ownerProfiles++;
             String token = owner.getRefreshToken();
-            if (owner.getPageIdToken() != null || !hasText(token)) continue;
-            if (onlyOwnerToken == null) {
-                onlyOwnerToken = token;
-            } else if (!onlyOwnerToken.equals(token)) {
-                ambiguous = true;
-                break;
+            if (hasText(token)) {
+                if (onlyOwnerToken == null) {
+                    onlyOwnerToken = token;
+                } else if (!onlyOwnerToken.equals(token)) {
+                    return;
+                }
             }
         }
 
-        if (!ambiguous && hasText(onlyOwnerToken)) {
+        // A single token among several owner profiles is not proof: another owner may itself be
+        // missing its token. Without an email match, recover only when there is exactly one owner.
+        if (ownerProfiles == 1 && hasText(onlyOwnerToken)) {
             brand.setRefreshToken(onlyOwnerToken);
         }
     }
