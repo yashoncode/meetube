@@ -25,6 +25,7 @@ public final class AudioPreferences {
 
     public static void setStableVolumeEnabled(Context context, boolean enabled) {
         prefs(context).edit().putBoolean("stable_volume", enabled).apply();
+        AudioEffects.reapplyStable();
     }
 
     /** Spatial sound on videos, a MeeTuneSpatial level: Wide by default, as on MeeTune songs. */

@@ -606,7 +606,8 @@
     <string name="mobile_settings_transfer_not_settings">Bu bir MeeTube ayar dosyası değil</string>
 
     <string name="mobile_settings_stable_volume">Sabit ses düzeyi</string>
-    <string name="mobile_settings_stable_volume_summary">YouTube’un sıkıştırılmış sesiyle yüksek ve düşük sesler arasındaki farkı azaltır. Açacağınız sonraki videodan itibaren geçerlidir.</string>
+    <string name="mobile_settings_stable_volume_summary">Videolardaki ve şarkılardaki yüksek ve alçak sesleri dengeler</string>
+    <string name="mobile_settings_stable_volume_summary_none">Android 9 veya üstü gerekir, bu telefon sesi dengeleyemez</string>
     <string name="mobile_settings_audio_language">Ses dili</string>
     <string name="mobile_settings_audio_language_original">Orijinal</string>
     <string name="mobile_settings_audio_language_original_desc">Videonun orijinal dili</string>

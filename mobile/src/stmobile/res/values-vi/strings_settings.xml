@@ -618,7 +618,8 @@
     <string name="mobile_settings_transfer_not_settings">Đó không phải là tệp cài đặt của MeeTube</string>
     <!-- MEETUBE(issue #177): phone player audio. -->
     <string name="mobile_settings_stable_volume">Âm lượng ổn định</string>
-    <string name="mobile_settings_stable_volume_summary">Cho phép nén âm thanh của YouTube làm dịu bớt các đoạn quá to hoặc quá nhỏ. Áp dụng từ video tiếp theo</string>
+    <string name="mobile_settings_stable_volume_summary">Cân bằng phần to và nhỏ trong video và bài hát</string>
+    <string name="mobile_settings_stable_volume_summary_none">Cần Android 9 trở lên, điện thoại này không thể cân bằng âm lượng</string>
     <string name="mobile_settings_audio_language">Ngôn ngữ âm thanh</string>
     <string name="mobile_settings_audio_language_original">Bản gốc</string>
     <string name="mobile_settings_audio_language_original_desc">Ngôn ngữ gốc của video</string>

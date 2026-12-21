@@ -526,7 +526,8 @@
     <string name="mobile_settings_transfer_failed">Nie udało się zapisać pliku ustawień</string>
     <string name="mobile_settings_transfer_not_settings">To nie jest plik ustawień MeeTube</string>
     <string name="mobile_settings_stable_volume">Stabilna głośność</string>
-    <string name="mobile_settings_stable_volume_summary">Pozwól, by skompresowany dźwięk YouTube łagodził głośne i ciche fragmenty. Dotyczy następnego otwartego filmu</string>
+    <string name="mobile_settings_stable_volume_summary">Wyrównuje głośne i ciche fragmenty filmów i utworów</string>
+    <string name="mobile_settings_stable_volume_summary_none">Wymaga Androida 9 lub nowszego, ten telefon nie może wyrównać głośności</string>
     <string name="mobile_settings_audio_language">Język dźwięku</string>
     <string name="mobile_settings_audio_language_original">Oryginalny</string>
     <string name="mobile_settings_audio_language_original_desc">Własny język filmu</string>
