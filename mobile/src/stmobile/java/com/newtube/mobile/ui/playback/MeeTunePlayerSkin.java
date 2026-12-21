@@ -1686,7 +1686,13 @@ public final class MeeTunePlayerSkin {
         View minimize = mRoot.findViewById(R.id.meetune_player_handle);
         int gap = Math.round(50 * dp);
         int under = Math.round(minimize.getBottom() + minimize.getTranslationY()) + gap;
-        int room = controls.getTop() + mTitleRow.getTop() - gap - under;
+        int foot = controls.getTop() + mTitleRow.getTop() - gap;
+        // Focus (or the bare page): the sung line's row is weighted and grows up into that gap and past it,
+        // big; the card ends over the row, not over the title, or the words land on the cover.
+        if (mLineRow.getVisibility() != View.GONE && ((android.widget.LinearLayout.LayoutParams) mLineRow.getLayoutParams()).weight > 0) {
+            foot = Math.min(foot, controls.getTop() + mLineRow.getTop());
+        }
+        int room = foot - under;
         if (room <= 0) return;
         float shape = cardShape();
         int side = Math.min(Math.round(width * 0.84f), Math.round(room / shape)); // a wide video still whole, a tall clip too
