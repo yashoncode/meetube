@@ -2,6 +2,7 @@ package com.newtube.mobile.ui.common;
 
 import android.content.Context;
 
+import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -13,6 +14,8 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -61,13 +64,87 @@ public final class FeedCache {
     /** One disk attempt per section per process — a missing/corrupt file shouldn't be re-read. */
     private static final Set<Integer> sDiskRestoreTried = new HashSet<>();
     private static volatile Context sAppContext;
+    /** The in-memory maps always belong to this account; disk snapshots have their own namespace. */
+    private static final String SIGNED_OUT_SCOPE = scopeForIdentity("signed-out");
+    private static String sActiveAccountScope = SIGNED_OUT_SCOPE;
+    /** Invalidates persistence and UI work that was queued before an account switch. */
+    private static long sAccountGeneration;
 
     private FeedCache() {
     }
 
     /** Call once from Application.onCreate — the disk layer needs a context for filesDir. */
-    public static void init(Context context) {
+    public static synchronized void init(Context context) {
         sAppContext = context.getApplicationContext();
+    }
+
+    /** Initialise the cache against the account already selected by the sign-in service. */
+    public static synchronized void init(Context context, Account account) {
+        init(context);
+        switchAccountScope(accountScope(account));
+    }
+
+    /** Called by MediaServiceManager before the Browse presenter processes the same account event. */
+    public static synchronized void onAccountChanged(Account account) {
+        switchAccountScope(accountScope(account));
+    }
+
+    /**
+     * Account-identity entry point shared with tests. It deliberately accepts an opaque identity,
+     * not a display name; production passes Account.getId() plus the account name (brand accounts
+     * can share an owner id).
+     */
+    static synchronized void activateAccountIdentity(String identity) {
+        switchAccountScope(scopeForIdentity(identity));
+    }
+
+    /** Captured by the mobile grid before posting an update to the UI thread. */
+    public static synchronized long accountGeneration() {
+        return sAccountGeneration;
+    }
+
+    private static void switchAccountScope(String accountScope) {
+        if (accountScope.equals(sActiveAccountScope)) {
+            return;
+        }
+        sActiveAccountScope = accountScope;
+        sAccountGeneration++;
+        clearMemory();
+    }
+
+    private static String accountScope(Account account) {
+        if (account == null) {
+            return SIGNED_OUT_SCOPE;
+        }
+        String name = account.getName();
+        String email = account.getEmail();
+        String identity = String.valueOf(account.getId()) + "|"
+                + (name != null ? name : email != null ? email : "");
+        return scopeForIdentity(identity);
+    }
+
+    /** Hash identities before using them as directory names; no account PII is written to disk. */
+    static String scopeForIdentity(String identity) {
+        String value = identity == null || identity.isEmpty() ? "signed-out" : identity;
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
+            final char[] hex = "0123456789abcdef".toCharArray();
+            StringBuilder result = new StringBuilder(digest.length * 2);
+            for (byte item : digest) {
+                result.append(hex[(item >>> 4) & 0x0f]);
+                result.append(hex[item & 0x0f]);
+            }
+            return result.toString();
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is unavailable", e);
+        }
+    }
+
+    private static void clearMemory() {
+        sSnapshots.clear();
+        sFromLastSession.clear();
+        sSnapshotGroups.clear();
+        sDiskRestoreTried.clear();
     }
 
     public static synchronized void put(int sectionId, List<Video> videos) {
@@ -115,7 +192,7 @@ public final class FeedCache {
         if (sAppContext == null || !sDiskRestoreTried.add(sectionId)) {
             return null;
         }
-        List<Video> restored = readSnapshotFile(sectionId);
+        List<Video> restored = readSnapshotFile(sectionId, sActiveAccountScope);
         if (restored == null || restored.isEmpty()) {
             return null;
         }
@@ -132,11 +209,21 @@ public final class FeedCache {
      * benign (plain strings/ints, and the videos are no longer being mutated by a load).
      */
     public static void persist() {
+        persist(null);
+    }
+
+    /** Package-private completion hook keeps the disk-isolation regression test deterministic. */
+    static void persist(Runnable completion) {
         if (sAppContext == null) {
+            if (completion != null) completion.run();
             return;
         }
         final Map<Integer, List<Video>> work = new HashMap<>();
+        final String accountScope;
+        final long generation;
         synchronized (FeedCache.class) {
+            accountScope = sActiveAccountScope;
+            generation = sAccountGeneration;
             for (Map.Entry<Integer, List<Video>> entry : sSnapshots.entrySet()) {
                 List<Video> videos = entry.getValue();
                 int count = Math.min(videos.size(), MAX_PERSISTED_PER_SECTION);
@@ -144,11 +231,16 @@ public final class FeedCache {
             }
         }
         if (work.isEmpty()) {
+            if (completion != null) completion.run();
             return;
         }
         Thread writer = new Thread(() -> {
-            for (Map.Entry<Integer, List<Video>> entry : work.entrySet()) {
-                writeSnapshotFile(entry.getKey(), entry.getValue());
+            try {
+                for (Map.Entry<Integer, List<Video>> entry : work.entrySet()) {
+                    writeSnapshotFile(accountScope, generation, entry.getKey(), entry.getValue());
+                }
+            } finally {
+                if (completion != null) completion.run();
             }
         }, "FeedSnapshotWriter");
         writer.setDaemon(true);
@@ -167,37 +259,39 @@ public final class FeedCache {
 
     /** Drops everything - call when the signed-in account changes (feeds are per-account). */
     public static synchronized void clear() {
-        sSnapshots.clear();
-        sFromLastSession.clear();
-        sSnapshotGroups.clear();
-        sDiskRestoreTried.clear();
+        sAccountGeneration++;
+        clearMemory();
         final Context context = sAppContext;
         if (context == null) {
             return;
         }
-        Thread cleaner = new Thread(() -> {
-            File[] files = snapshotDir(context).listFiles();
-            if (files != null) {
-                for (File file : files) {
-                    //noinspection ResultOfMethodCallIgnored
-                    file.delete();
-                }
-            }
-        }, "FeedSnapshotCleaner");
+        Thread cleaner = new Thread(() -> deleteRecursively(snapshotRoot(context)), "FeedSnapshotCleaner");
         cleaner.setDaemon(true);
         cleaner.start();
     }
 
-    private static void writeSnapshotFile(int sectionId, List<Video> videos) {
-        Context context = sAppContext;
+    private static boolean isCurrentAccountLocked(String accountScope, long generation) {
+        return generation == sAccountGeneration && accountScope.equals(sActiveAccountScope);
+    }
+
+    private static void writeSnapshotFile(String accountScope, long generation,
+                                          int sectionId, List<Video> videos) {
+        final Context context;
+        synchronized (FeedCache.class) {
+            if (!isCurrentAccountLocked(accountScope, generation)) {
+                return;
+            }
+            context = sAppContext;
+        }
         if (context == null || videos.isEmpty()) {
             return;
         }
-        File dir = snapshotDir(context);
+        File dir = snapshotDir(context, accountScope);
         if (!dir.isDirectory() && !dir.mkdirs()) {
             return;
         }
-        File tmp = new File(dir, sectionId + ".tmp");
+        // A unique temporary file prevents overlapping background snapshots from sharing a .tmp.
+        File tmp = new File(dir, sectionId + "." + Thread.currentThread().getId() + ".tmp");
         File target = new File(dir, sectionId + ".snap");
         try (Writer out = new OutputStreamWriter(new FileOutputStream(tmp), StandardCharsets.UTF_8)) {
             out.write(Helpers.mergeList(videos)); // one Video.toString per item, %AR%-joined
@@ -207,18 +301,26 @@ public final class FeedCache {
             tmp.delete();
             return;
         }
-        if (!tmp.renameTo(target)) {
-            //noinspection ResultOfMethodCallIgnored
-            tmp.delete();
+        // Serialize the final generation check with account changes. A stale writer cannot publish.
+        synchronized (FeedCache.class) {
+            if (!isCurrentAccountLocked(accountScope, generation)) {
+                //noinspection ResultOfMethodCallIgnored
+                tmp.delete();
+                return;
+            }
+            if (!tmp.renameTo(target)) {
+                //noinspection ResultOfMethodCallIgnored
+                tmp.delete();
+            }
         }
     }
 
-    private static List<Video> readSnapshotFile(int sectionId) {
+    private static List<Video> readSnapshotFile(int sectionId, String accountScope) {
         Context context = sAppContext;
         if (context == null) {
             return null;
         }
-        File file = new File(snapshotDir(context), sectionId + ".snap");
+        File file = new File(snapshotDir(context, accountScope), sectionId + ".snap");
         if (!file.isFile()) {
             return null;
         }
@@ -252,7 +354,27 @@ public final class FeedCache {
         }
     }
 
-    private static File snapshotDir(Context context) {
+    private static File snapshotRoot(Context context) {
         return new File(context.getFilesDir(), SNAPSHOT_DIR);
+    }
+
+    private static File snapshotDir(Context context, String accountScope) {
+        return new File(snapshotRoot(context), accountScope);
+    }
+
+    private static void deleteRecursively(File file) {
+        if (file == null || !file.exists()) {
+            return;
+        }
+        if (file.isDirectory()) {
+            File[] children = file.listFiles();
+            if (children != null) {
+                for (File child : children) {
+                    deleteRecursively(child);
+                }
+            }
+        }
+        //noinspection ResultOfMethodCallIgnored
+        file.delete();
     }
 }
