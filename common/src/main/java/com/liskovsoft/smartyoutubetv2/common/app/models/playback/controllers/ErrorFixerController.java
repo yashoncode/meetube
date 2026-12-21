@@ -459,8 +459,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // circuit-break (switchNextFormat) would also reset the PO-token cache and begin the
             // recovery walk on a slower web client. The FIRST such failure therefore only mints
             // fresh URLs from the same client; a repeat escalates through the normal ring below.
-            boolean transportOnly = !gvsForbidden && mConsecutiveAutoFixCount <= 1
-                    && MediaStartupTimeoutException.isInChain(error);
+            // MEETUBE: the phone itself was offline (Wi-Fi off, no signal) is no verdict on the client
+            // either. Blamed, the reload went to a web client's single-language HLS and the video's
+            // audio language was lost on every reconnect.
+            boolean transportOnly = !gvsForbidden && (isOffline(error) || mConsecutiveAutoFixCount <= 1
+                    && MediaStartupTimeoutException.isInChain(error));
             if (isGeneralError && isSubtitlesEnabled()) {
                 disableSubtitles(); // Response code: 429
             } else if (isGeneralError && getPlayerTweaksData().isHighBitrateFormatsEnabled()) {
@@ -1042,6 +1045,17 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         Network active = cm.getActiveNetwork();
         NetworkCapabilities caps = active != null ? cm.getNetworkCapabilities(active) : null;
         return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+    }
+
+    /** The device had no internet at all, as opposed to a host or route that did not answer. */
+    private static boolean isOffline(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof UnknownHostException || Helpers.containsAny(cause.getMessage(),
+                    "ERR_INTERNET_DISCONNECTED", "ERR_NETWORK_CHANGED", "ERR_NAME_NOT_RESOLVED")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean hasConnectivityMarker(Throwable error) {
