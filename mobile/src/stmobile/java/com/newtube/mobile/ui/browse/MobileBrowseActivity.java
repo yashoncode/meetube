@@ -6664,6 +6664,7 @@ public class MobileBrowseActivity extends MobileActivity
             mLastSessionFallback = null;
             setSkeletonVisible(false);
             mContentSwipe.setRefreshing(false);
+            maybeLaunchShorts(); // no fetch is coming: a Shorts tab spinning for its feed plays from these
         });
     }
     @Override
