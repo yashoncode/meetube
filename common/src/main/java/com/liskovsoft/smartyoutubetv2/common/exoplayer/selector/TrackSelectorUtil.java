@@ -2,10 +2,12 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
 import android.text.TextUtils;
 import android.util.Pair;
-import java.util.Locale;
+
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.TrackFormat;
+
+import java.util.Locale;
 
 /**
  * Track-format helpers on the engine-neutral {@link TrackFormat} DTO. Stripped to the surface the
