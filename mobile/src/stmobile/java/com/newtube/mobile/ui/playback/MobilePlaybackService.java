@@ -664,13 +664,13 @@ public class MobilePlaybackService extends Service {
             return;
         }
         NowPlayingWidget.show(getApplicationContext(), Helpers.toString(video.getTitleFull()), video.getAuthor(),
-                mArtwork.get(artworkUrl(video)), playing, mContentIntent);
+                art(artworkUrl(video)), playing, mContentIntent);
         // MEETUNE(resume, widgets): a MeeTune song is kept with where it is, for after the app closes.
         if (com.newtube.mobile.ui.meetune.MeeTune.isMusic(video)) {
             com.newtube.mobile.ui.meetune.MeeTune.saveResume(getApplicationContext(), video,
                     mPlayer.getCurrentPosition(), mPlayer.getDuration(), playing);
             com.newtube.mobile.ui.meetune.MeeTuneWidget.show(getApplicationContext(), Helpers.toString(video.getTitleFull()),
-                    video.getAuthor(), mArtwork.get(artworkUrl(video)), playing, mContentIntent);
+                    video.getAuthor(), art(artworkUrl(video)), playing, mContentIntent);
         } else {
             com.newtube.mobile.ui.meetune.MeeTuneWidget.idle(getApplicationContext());
         }
@@ -680,7 +680,7 @@ public class MobilePlaybackService extends Service {
         Video video = mPresenter != null ? mPresenter.getVideo() : null;
         return video == null ? "" : video.videoId + '|' + video.getTitleFull() + '|' + video.getAuthor() + '|'
                 + video.getSecondTitleFull() + '|' + video.getCardImageUrl() + '|'
-                + System.identityHashCode(mArtwork.get(artworkUrl(video))) + '|' + (mPlayer != null ? mPlayer.getDuration() : 0);
+                + System.identityHashCode(art(artworkUrl(video))) + '|' + (mPlayer != null ? mPlayer.getDuration() : 0);
     }
 
     private MediaMetadataCompat buildMetadata() {
@@ -696,7 +696,7 @@ public class MobilePlaybackService extends Service {
         builder.putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE,
                 Helpers.toString(video.getSecondTitleFull()));
         builder.putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI, video.getCardImageUrl());
-        Bitmap art = mArtwork.get(artworkUrl(video));
+        Bitmap art = art(artworkUrl(video));
         if (art != null) {
             builder.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, art);
         }
@@ -707,6 +707,17 @@ public class MobilePlaybackService extends Service {
             builder.putLong(MediaMetadataCompat.METADATA_KEY_DURATION, durationMs);
         }
         return builder.build();
+    }
+
+    /** The cover loaded for url, or null. A recycled one is dropped, so it loads again (#660). */
+    @Nullable
+    private Bitmap art(String url) {
+        Bitmap art = mArtwork.get(url);
+        if (art != null && art.isRecycled()) {
+            mArtwork.clear();
+            return null;
+        }
+        return art;
     }
 
     /** Load the current video thumbnail as the notification/lock-screen large icon (async, cached). */
@@ -725,14 +736,19 @@ public class MobilePlaybackService extends Service {
         }
 
         // Serve the cached bitmap synchronously for the same video.
-        Bitmap art = mArtwork.get(url);
+        Bitmap art = art(url);
         if (art != null) {
             return art;
         }
 
         // Each notification update supplies a new callback (older ones can be ignored by Media3).
         // Keep the latest callback while the same URL is loading instead of restarting its request.
-        final long request = mArtwork.request(url, callback::onBitmap);
+        // MEETUBE(issue #660): not callback.onBitmap. Media3 builds from that bitmap later, in a posted
+        // message, and some phones crashed there on a recycled one ("Can't copy a recycled bitmap").
+        // A rebuild asks getCurrentLargeIcon again, and art() checks the cover at that very moment.
+        final long request = mArtwork.request(url, bitmap -> {
+            if (mNotificationManager != null) mNotificationManager.invalidate();
+        });
         if (request == 0) {
             return null;
         }
