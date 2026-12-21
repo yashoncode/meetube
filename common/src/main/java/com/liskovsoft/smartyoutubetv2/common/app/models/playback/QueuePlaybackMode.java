@@ -11,8 +11,10 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerC
  * which is PERSISTED: one tap on one playlist left every later video shuffling until the user
  * went looking for the repeat picker and turned it back. The toast on that button existed only to
  * warn about the side effect. YouTube scopes shuffle to the queue you started it from, and that is
- * what this holds - an override read on top of the stored mode, alive only while the playing video
- * still belongs to the playlist that armed it, and never written to disk.</p>
+ * what this holds - an override read on top of the stored mode. Manually queued videos
+ * temporarily carry the playlist id that armed the shuffle, so they can play between playlist
+ * entries without ending the shuffle; an ordinary open outside that playlist still disarms it.
+ * The override is never written to disk.</p>
  *
  * <p>Deliberately static and transient: it describes the playback session in front of the user, so
  * a process restart should drop it, and every reader ({@code VideoLoaderController}) already
@@ -47,23 +49,33 @@ public final class QueuePlaybackMode {
      */
     public static boolean coversQueueOf(Video video) {
         return sPlaylistId != null && video != null
-                && Helpers.equals(sPlaylistId, video.getPlaylistId());
+                && (Helpers.equals(sPlaylistId, video.getPlaylistId())
+                || Helpers.equals(sPlaylistId, video.queuePlaybackPlaylistId));
     }
 
     /**
-     * Playback moved to {@code video} - drop the override if that video is outside the armed
-     * playlist. This is the ONLY thing that disarms by navigation, so no screen has to remember to
-     * call {@link #clear()} when the user simply walks off to an unrelated video.
+     * Playback moved to {@code video}. A manually queued item receives a transient marker for
+     * this playlist; a normal open outside the playlist drops the override. This is the ONLY thing
+     * that disarms by navigation, so no screen has to remember to call {@link #clear()} when the
+     * user simply walks off to an unrelated video.
      *
      * <p>Deliberately not folded into {@link #apply}: that one is read from a prefetch tick and
      * from menus, and a video can momentarily carry no playlist id while it is being resolved.
      * A read that disarmed would end the shuffle on a passing glance rather than on a decision.</p>
      */
     public static void onNewVideo(Video video) {
-        if (sPlaylistId != null && video != null
-                && !Helpers.equals(sPlaylistId, video.getPlaylistId())) {
-            sPlaylistId = null;
+        if (sPlaylistId == null || video == null || coversQueueOf(video)) {
+            return;
         }
+
+        if (video.fromQueue) {
+            // A manually inserted queue item temporarily sits between playlist entries. Keep the
+            // shuffle with that item so the original playlist resumes in shuffle mode afterwards.
+            video.queuePlaybackPlaylistId = sPlaylistId;
+            return;
+        }
+
+        sPlaylistId = null;
     }
 
     /**
