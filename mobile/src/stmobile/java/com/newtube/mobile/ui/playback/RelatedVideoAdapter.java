@@ -88,7 +88,7 @@ public class RelatedVideoAdapter extends ListAdapter<Video, RelatedVideoAdapter.
     }
 
     /**
-     * #129: repaint the rows of videos that were changed in place (DeArrow title/thumbnail, set
+     * Repaint the rows of videos that were changed in place (DeArrow title/thumbnail, set
      * on the same {@link Video} objects this list holds). {@link #DIFF_CALLBACK} treats the same
      * instance as unchanged, so a resubmitted list never rebound them: Up next kept YouTube's
      * title and thumbnail unless a row happened to be bound after DeArrow answered.
