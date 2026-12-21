@@ -15,6 +15,30 @@
     <string name="mobile_player_quality">Kalite</string>
     <!-- Gear-sheet row and sheet title for choosing the audio language (dubbed videos only). -->
     <string name="mobile_player_audio_track">Ses parçası</string>
+    <string name="mobile_player_voice">Sesli çeviri</string>
+    <string name="mobile_voice_translate">Sesi çevir</string>
+    <string name="mobile_voice_stop">Çeviriyi durdur</string>
+    <string name="mobile_voice_from">Video dili</string>
+    <string name="mobile_voice_to">Hedef dil</string>
+    <string name="mobile_voice_language_auto">Otomatik algıla</string>
+    <string name="mobile_voice_language_auto_found">Otomatik algıla (%1$s)</string>
+    <string name="mobile_voice_volume">Çevirinin ses düzeyi</string>
+    <string name="mobile_voice_original_volume">Orijinal ses düzeyi</string>
+    <string name="mobile_voice_note">Seslendirmeyi Yandex sağlar. MeeTube, açık kaynaklı vot.js aracılığıyla Yandex Browser ile aynı hizmeti kullanır. Yandex bu hizmeti değiştirirse sesli çeviri çalışmayabilir. Videonun adresi ve sesi Yandex\'e gönderilir.</string>
+    <string name="mobile_voice_status_off">Kapalı</string>
+    <string name="mobile_voice_status_asking">Yandex\'e istek gönderiliyor…</string>
+    <string name="mobile_voice_status_sending">Videonun sesi Yandex\'e gönderiliyor, %%%1$d</string>
+    <string name="mobile_voice_status_translating">Çevriliyor. Yeni bir videonun çevirisi birkaç dakika sürer</string>
+    <string name="mobile_voice_status_translating_eta">Çevriliyor, yaklaşık %1$d dk kaldı</string>
+    <string name="mobile_voice_status_playing">Çeviri oynatılıyor</string>
+    <string name="mobile_voice_status_part">İlk bölüm oynatılıyor, kalanı çevriliyor</string>
+    <string name="mobile_voice_error_generic">Çeviri durdu</string>
+    <string name="mobile_voice_error_live">Canlı yayınlar çevrilemiyor</string>
+    <string name="mobile_voice_error_same">Videonun dili zaten %1$s. Başka bir dil seçin</string>
+    <string name="mobile_voice_error_account">Yandex bu video için oturum açmanızı istiyor</string>
+    <string name="mobile_voice_error_refused">Yandex bu videoyu çeviremedi</string>
+    <string name="mobile_voice_error_slow">Yandex uzun süredir yanıt vermiyor. Daha sonra tekrar deneyin</string>
+    <string name="mobile_voice_error_network">Yandex\'e ulaşılamadı. Tekrar denemek için Sesi çevir düğmesine dokunun</string>
     <string name="mobile_player_subtitles">Altyazılar</string>
     <string name="mobile_player_speed">Oynatma hızı</string>
     <!-- MEETUBE(sleep-timer): gear-sheet row + sheet title, and its states. -->
@@ -255,6 +279,15 @@
     <string name="mobile_live_chat_entry">Canlı sohbet</string>
     <string name="mobile_live_chat_title">Canlı sohbet</string>
     <string name="mobile_live_chat_empty">Mesajlar bekleniyor…</string>
+    <string name="mobile_live_chat_filter">Sohbet filtresi</string>
+    <string name="mobile_live_chat_top">Öne çıkan mesajlar</string>
+    <string name="mobile_live_chat_top_summary">Spam olabilecek mesajları gizler, diğerlerini gösterir</string>
+    <string name="mobile_live_chat_all">Tüm mesajlar</string>
+    <string name="mobile_live_chat_all_summary">Spam olabilecekler dahil tüm mesajları gösterir</string>
+    <string name="mobile_live_chat_gift">Hediye gönderdi</string>
+    <string name="mobile_live_chat_name_copied">%1$s kopyalandı</string>
+    <string name="mobile_live_chat_latest">En yeni mesaja git</string>
+    <string name="mobile_live_chat_pin_hide">Sabitlenmiş mesajı gizle</string>
 
     <string name="mobile_sheet_close">Kapat</string>
 
@@ -369,6 +402,7 @@
 
     <!-- Speed sheet (sheet_mobile_speed / showSpeedSheet) -->
     <string name="mobile_speed_normal">Normal</string>
+    <string name="mobile_player_pitch">Ses perdesi</string>
     <string name="mobile_speed_more">Diğer hızlar</string>
     <string name="mobile_speed_toast">Oynatma hızı: %1$s</string>
     <string name="mobile_frost_off_toast">Bu videoda düğmelerin arkasına bulanıklık uygulanamıyor, bu yüzden şeffaf görünecekler</string>
@@ -470,6 +504,10 @@
     <string name="mobile_settings_gesture_volume_summary">Tam ekranda videonun sağında yukarı veya aşağı kaydırın</string>
     <string name="mobile_settings_gesture_seek">Kaydırarak ileri veya geri sar</string>
     <string name="mobile_settings_gesture_seek_summary">Videoda sağa veya sola kaydırın</string>
+    <string name="mobile_settings_gesture_hold_speed">2 kat hız için basılı tut</string>
+    <string name="mobile_settings_gesture_hold_speed_summary">Daha hızlı oynatmak için videoya basılı tutun</string>
+    <string name="mobile_settings_auto_fullscreen">Videoları tam ekranda aç</string>
+    <string name="mobile_settings_auto_fullscreen_summary">Geniş ekranlı bir video başladığında ekran yatay konuma geçer</string>
     <string name="mobile_settings_double_tap_seek">Çift dokunarak ileri veya geri sar</string>
     <!-- Default-locale twins of the values-es overrides below (lint ExtraTranslation). -->
     <string name="subscribed_to_channel">Abone olundu</string>
@@ -633,6 +671,7 @@
     <string name="mobile_download_cancel">İndirmeyi iptal et</string>
     <string name="mobile_download_delete">İndirilen dosyayı sil</string>
     <string name="mobile_download_delete_all">İndirilenlerin tümünü sil</string>
+    <string name="mobile_download_play_part">İndirilen kısmı oynat</string>
     <string name="mobile_download_delete_all_title">İndirilenlerin tümü silinsin mi (%1$d)?</string>
     <string name="mobile_download_delete_all_body">Video dosyaları bu cihazdan silinecek. Bu işlem geri alınamaz.</string>
     <string name="mobile_download_delete_all_button">Tümünü sil</string>
@@ -699,6 +738,7 @@
         <item quantity="one">Bugün %d yeni video</item>
         <item quantity="other">Bugün %d yeni video</item>
     </plurals>
+    <string name="mobile_subs_on_phone">Telefonda</string>
     <!-- MEETUBE(issue #239): the bell beside Subscribed on a channel page -->
     <string name="mobile_channel_bell">Bu kanalın bildirimleri</string>
     <string name="mobile_channel_bell_on">Bu kanalın bildirimleri açık</string>
@@ -922,4 +962,5 @@
     <string name="mobile_notifications_history_empty">Kaçırılmış bildirim yok. MeeTube’un bildirdiği yeni videolar burada bir gün kalır.</string>
     <string name="mobile_notifications_history_deleted">Geçmişten kaldırıldı</string>
     <string name="mobile_mini_needs_keep_activities">Mini oynatıcı için Geliştirici seçeneklerinde Etkinlikleri saklama kapalı olmalı</string>
+    <string name="mobile_search_no_voice">Bu telefonda sesle giriş uygulaması yok. Sesli arama için Google uygulamasını veya sesle yazmayı destekleyen başka bir uygulamayı yükleyin.</string>
 </resources>

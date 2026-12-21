@@ -49,4 +49,5 @@
     <string name="mobile_settings_search_kw_stable_volume">sabit ses düzeyi drc sıkıştırma dinamik aralık yüksek düşük</string>
     <string name="mobile_settings_search_kw_equalizer">ekolayzır ekolayzer eq bas tiz frekans bant hazır ayar özel ses</string>
     <string name="mobile_settings_search_web_signin">canlı sohbet google giriş çerez hesap oturum mesaj gönder</string>
+    <string name="mobile_settings_search_kw_spatial">uzamsal ses çevresel ses geniş stereo 3d kulaklık sinema</string>
 </resources>
