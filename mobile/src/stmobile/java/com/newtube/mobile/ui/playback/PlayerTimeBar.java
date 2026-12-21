@@ -184,6 +184,7 @@ public class PlayerTimeBar extends View implements TimeBar {
     private boolean mDotHidden;
     /** MEETUBE(seek thumb): the user's picture in place of the dot, or null. */
     @Nullable private android.graphics.drawable.Drawable mThumb;
+    private boolean mThumbMoving = true;
     private long mScrubPosition;
     /** Where playback was when the drag began: the cancel spot. */
     private long mScrubOrigin;
@@ -1131,7 +1132,14 @@ public class PlayerTimeBar extends View implements TimeBar {
         mThumb = SeekThumb.load(getContext()); // picked up again each time the player opens
         if (mThumb != null) {
             mThumb.setCallback(this);
+            SeekThumb.setMoving(mThumb, mThumbMoving);
         }
+    }
+
+    /** The picture thumb follows play and pause (a GIF stands still while paused). */
+    public void setPlaying(boolean playing) {
+        mThumbMoving = playing;
+        SeekThumb.setMoving(mThumb, playing);
     }
 
     @Override

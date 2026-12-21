@@ -4124,6 +4124,7 @@ public final class MeeTunePlayerSkin {
         boolean playing = mControls.playing();
         mPlay.setImageResource(playing ? R.drawable.ic_meetune_pause : R.drawable.ic_meetune_play);
         if (mGlacier) ((GlowSeek) mSeek).setMoving(playing);
+        ((GlowSeek) mSeek).setPicturePlaying(playing);
         ((FadeImage) mArt).setSpinning(playing && disc());
         if (mBlobs != null) mBlobs.setMoving(playing);
         if (mWasPlaying != null && mWasPlaying != playing) popTitle(playing);
@@ -4568,7 +4569,16 @@ public final class MeeTunePlayerSkin {
         private void loadPicture() {
             mPicture = mPictureOn ? SeekThumb.load(getContext(), true) : null; // picked up again each time the player opens
             if (mPicture != null) mPicture.setCallback(this);
+            SeekThumb.setMoving(mPicture, mPicturePlaying);
             invalidate();
+        }
+
+        private boolean mPicturePlaying = true;
+
+        /** The picture follows play and pause (a GIF stands still while paused). */
+        void setPicturePlaying(boolean playing) {
+            mPicturePlaying = playing;
+            SeekThumb.setMoving(mPicture, playing);
         }
 
         private void dropPicture() {

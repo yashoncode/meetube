@@ -103,6 +103,13 @@ public final class SeekThumb extends LocalizedPickerActivity {
         }
     }
 
+    /** A GIF moves while the video or song plays; paused, it rests on the frame it is on. */
+    public static void setMoving(@Nullable Drawable d, boolean moving) {
+        if (d instanceof Animatable && ((Animatable) d).isRunning() != moving) {
+            if (moving) ((Animatable) d).start(); else ((Animatable) d).stop();
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

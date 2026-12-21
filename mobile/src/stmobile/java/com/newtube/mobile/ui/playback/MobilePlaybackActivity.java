@@ -7265,6 +7265,9 @@ public class MobilePlaybackActivity extends MobileActivity
      * and for replay, the glyph is simply set.
      */
     private void updatePlayPauseIcon() {
+        if (mTimeBar != null) {
+            mTimeBar.setPlaying(!mIsEnded && mExoPlayerController != null && mExoPlayerController.getPlayWhenReady());
+        }
         if (mPlayPauseButton == null) {
             return;
         }
