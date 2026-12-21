@@ -985,9 +985,18 @@ final class ShortsOverlay {
         // Issue #604: with the buttons on the left the text is mirrored too, the avatar at the far edge
         // and Subscribe next to the buttons.
         ((android.widget.LinearLayout) info).setGravity(mActionsLeft ? Gravity.END : Gravity.START);
-        boolean rtl = context.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-        ((View) mAvatar.getParent()).setLayoutDirection(!mActionsLeft ? View.LAYOUT_DIRECTION_INHERIT
-                : rtl ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
+        // Issue #647: the row is reordered, not set to RTL; the app has no supportsRtl, so an RTL
+        // layout direction is ignored and the row stayed avatar, name, Subscribe.
+        ViewGroup row = (ViewGroup) mAvatar.getParent();
+        View channel = row.findViewById(R.id.mobile_shorts_channel);
+        View subscribe = row.findViewById(R.id.mobile_shorts_subscribe);
+        View[] order = mActionsLeft ? new View[] {subscribe, channel, mAvatar} : new View[] {mAvatar, channel, subscribe};
+        int[] gaps = mActionsLeft ? new int[] {0, 10, 8} : new int[] {0, 8, 10};
+        row.removeAllViews();
+        for (int i = 0; i < order.length; i++) {
+            ((ViewGroup.MarginLayoutParams) order[i].getLayoutParams()).setMarginStart(Math.round(gaps[i] * dp));
+            row.addView(order[i]);
+        }
         int gap = Math.round(WatchLook.shortsGap(context) * dp);
         boolean first = true;
         for (int i = 0; i < actions.getChildCount(); i++) {
