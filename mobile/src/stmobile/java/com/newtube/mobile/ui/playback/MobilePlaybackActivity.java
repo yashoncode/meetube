@@ -1134,6 +1134,29 @@ public class MobilePlaybackActivity extends MobileActivity
      */
     private boolean mRoutedInWhileLeaving;
     private int mRoutedInRestoreAttempts;
+
+    /** MEETUBE(link-while-playing): paused with auto-enter armed, PiP not landed yet. */
+    private boolean mLeavingToAutoPip;
+
+    /**
+     * MEETUBE(link-while-playing): the router routes a link here while the system pins us. Any
+     * start of this activity during that entry (the router's own, or Browse's launcher restore)
+     * left it unfocusable behind Home, so nothing is started: the entry lands and
+     * onPictureInPictureModeChanged expands it (mRoutedInWhileLeaving), or onStop brings us back
+     * when the PiP never came.
+     */
+    @Override
+    public boolean takeRoutedOpen() {
+        // Still resumed too: the router can be created before our pause reaches us (vivo).
+        boolean pinning = mLeavingToAutoPip
+                || (mIsResumed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && shouldAutoEnterPip());
+        if (!pinning || mIsInPip || isFinishing()) {
+            return false;
+        }
+        mRoutedInWhileLeaving = true;
+        logPip("routed-in while-leaving start=skipped");
+        return true;
+    }
     private final Runnable mRoutedInRestore = this::restoreRoutedInPip;
 
     /**
@@ -1178,7 +1201,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
     /** Pinned as far as the launcher restore is concerned (see {@link #mPipStateStale}). */
     boolean isPinnedForRestore() {
-        boolean entering = mPipEnterPending
+        boolean entering = mPipEnterPending || mRoutedInWhileLeaving // the player expands itself then
                 || android.os.SystemClock.uptimeMillis() - mPipEnteredAt < PIP_HANDOFF_MS;
         return pinnedForRestore(isInPipModeNow(), mPipStateStale, entering);
     }
@@ -3046,6 +3069,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mPipToAudio = false;
         mPipLayoutHold = mIsInPip || mPipEnterPending; // the real window's config is in now
         mRoutedInWhileLeaving = false; // NEWTUBE(link-while-playing): the routed-in open is in front
+        mLeavingToAutoPip = false;
         // Re-enable the video track BEFORE any texture reattach below, so the first frame comes
         // back promptly (true background audio-only mode dropped the whole video renderer).
         setBackgroundAudioMode(false);
@@ -3182,6 +3206,8 @@ public class MobilePlaybackActivity extends MobileActivity
             mPresenter.onViewPaused();
         }
 
+        // MEETUBE(link-while-playing): auto-enter armed, so the system is pinning us now
+        mLeavingToAutoPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && shouldAutoEnterPip();
         mIsResumed = false;
         if (mAmbient != null) {
             mAmbient.stop();
@@ -3221,6 +3247,16 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mPipDismissPending) {
             mPipDismissPending = false;
             finishFromPipDismiss();
+            return;
+        }
+
+        // MEETUBE(link-while-playing): the link's PiP entry never landed. On vivo the router's
+        // finish hands focus to Home mid-entry and the PiP is dropped, so we stop behind Home with
+        // the new video loaded. Bring our task back instead of going to the background.
+        if (mRoutedInWhileLeaving && !mIsInPip && !isFinishing()) {
+            mRoutedInWhileLeaving = false;
+            logPip("restore reason=routed-in-stopped");
+            SystemPipBridge.restore(this);
             return;
         }
 
@@ -5280,6 +5316,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mPipStateStale = false;
         mPipLayoutHold = true; // entering, or on the way out until onResume
         mPipEnterPending = false;
+        mLeavingToAutoPip = false;
         logPip("mode-changed inPip=" + (isInPictureInPictureMode ? "y" : "n")
                 + " stopped=" + (mIsStopped ? "y" : "n"));
 

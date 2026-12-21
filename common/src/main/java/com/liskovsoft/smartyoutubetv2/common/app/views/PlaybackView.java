@@ -74,4 +74,9 @@ public interface PlaybackView extends PlayerManager {
 
     /** MEETUBE(sponsorblock): take the skip pill down (skipped, or the segment is over). */
     default void hideSkipSegment() {}
+
+    /** MEETUBE(link-while-playing): the router's open is taken by the player itself, so no start. */
+    default boolean takeRoutedOpen() {
+        return false;
+    }
 }

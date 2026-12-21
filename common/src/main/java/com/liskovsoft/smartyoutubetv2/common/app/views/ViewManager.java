@@ -106,6 +106,18 @@ public class ViewManager {
         }
     }
 
+    /**
+     * MEETUBE(link-while-playing): the external-intent router is routing (its onCreate). Its task
+     * switch put the playing player on its way into PiP, and a start during that entry left the
+     * player unfocusable for good (Android 16: mWaitForEnteringPinnedMode never cleared), behind
+     * Home. The player then takes the open itself (PlaybackView.takeRoutedOpen).
+     */
+    private static boolean sRouting;
+
+    public static void setRouting(boolean routing) {
+        sRouting = routing;
+    }
+
     public void register(Class<?> viewClass, Class<? extends Activity> activityClass) {
         register(viewClass, activityClass, null);
     }
@@ -252,6 +264,10 @@ public class ViewManager {
         boolean playerInTask = playerTarget && foreground != null && player instanceof Activity
                 && !((Activity) player).isFinishing()
                 && ((Activity) player).getTaskId() == foreground.getTaskId();
+
+        if (sRouting && playerTarget && player instanceof PlaybackView && ((PlaybackView) player).takeRoutedOpen()) {
+            return; // MEETUBE(link-while-playing): see sRouting
+        }
 
         if (foreground != null && !foreground.isFinishing() && (!playerTarget || playerInTask)) {
             Intent intent = new Intent(foreground, activityClass);
