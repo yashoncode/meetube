@@ -195,6 +195,14 @@ public class Media3PlayerController implements Player.Listener {
                 }
 
                 @Override
+                public void onAudioTrackInitialized(EventTime eventTime,
+                        androidx.media3.exoplayer.audio.AudioSink.AudioTrackConfig audioTrackConfig) {
+                    if (mAudioEffects != null) {
+                        mAudioEffects.onSoundStarted(); // MEETUBE(issue #655)
+                    }
+                }
+
+                @Override
                 public void onAudioSessionIdChanged(EventTime eventTime, int audioSessionId) {
                     if (mAudioEffects != null) {
                         mAudioEffects.attach(audioSessionId);

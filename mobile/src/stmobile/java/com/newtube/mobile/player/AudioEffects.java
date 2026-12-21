@@ -167,9 +167,42 @@ public final class AudioEffects {
         AudioManager manager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
         int id = manager != null ? manager.generateAudioSessionId() : 0;
         if (id > 0) {
-            player.setAudioSessionId(id);
+            useSession(player, id);
         }
         return Math.max(0, id);
+    }
+
+    /**
+     * MEETUBE(issue #655): media3 1.10 makes a new player's own session on a background thread. Set
+     * before that lands, ours was kept as the player's id while the renderers got media3's, so the
+     * sound played on a session with no equalizer or boost on it. Set once media3's is in.
+     */
+    public static void useSession(androidx.media3.exoplayer.ExoPlayer player, int id) {
+        if (player.getAudioSessionId() != androidx.media3.common.C.AUDIO_SESSION_ID_UNSET) {
+            player.setAudioSessionId(id);
+            return;
+        }
+        player.addListener(new androidx.media3.common.Player.Listener() {
+            @Override
+            public void onAudioSessionIdChanged(int generated) {
+                player.removeListener(this);
+                player.setAudioSessionId(id);
+            }
+        });
+    }
+
+    /**
+     * MEETUBE(issue #655): the equalizer switched on before its session had any sound stayed off on
+     * the phone (getEnabled() false, never processed); switched on again once the sound plays.
+     */
+    void onSoundStarted() {
+        try {
+            if (mEqualizer != null && !mEqualizer.getEnabled()) {
+                mEqualizer.setEnabled(true);
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Can't enable equalizer: " + e);
+        }
     }
 
     /**
