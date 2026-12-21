@@ -1046,7 +1046,10 @@ public class MobileMainApplication extends MainApplication {
         // MEETUBE: music.youtube.com links (opened or shared) go to MeeTune.
         com.liskovsoft.smartyoutubetv2.common.app.presenters.SplashPresenter.sMusicLink =
                 com.newtube.mobile.ui.meetune.MeeTune::openLink;
-        MediaServiceManager.instance().addAccountListener(account -> FeedCache.clear());
+        MediaServiceManager.instance().addAccountListener(account -> {
+            FeedCache.clear();
+            getSharedPreferences(HOME_PREFS, MODE_PRIVATE).edit().clear().apply(); // issue #678: the old account's Home page
+        });
 
         // API PRECONNECT (mobile-only): warm the www.youtube.com TLS/H2 session the instant the
         // process starts. RetrofitOkHttpHelper's InnerTube client is built via newBuilder() off

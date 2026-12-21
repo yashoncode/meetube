@@ -269,6 +269,11 @@ public class MobileBrowseActivity extends MobileActivity
 
     private void onAccountSwitched() {
         updateAccountRow();
+        // MEETUBE(issue #678): the old account's channels and RSS Shorts, and any still on their way
+        com.liskovsoft.sharedutils.rx.RxHelper.disposeActions(mSubsChannelsAction, mRssShortsAction);
+        mRssShorts = null;
+        mRssShortsAt = -10 * 60_000;
+        mSeenOnRefresh.clear();
         mSubsChannels = null; // the other account's
         if (mCurrentSectionId == MediaGroup.TYPE_SUBSCRIPTIONS) {
             clearSubsChannel();
@@ -6137,12 +6142,31 @@ public class MobileBrowseActivity extends MobileActivity
                 mCurrentVideos.add(video);
             }
         }
-        if (skipped && mCurrentVideos.isEmpty()) {
+        if (skipped && mCurrentVideos.isEmpty() && mSeenFallback == null) {
             // A topic with a short, fixed page (Gaming): all of it was seen - start over, never an empty feed.
-            seen.clear();
-            appendNew(videos);
+            // MEETUBE(issue #644): judged once the page's other shelves are in. A seen first shelf (the
+            // same 5 videos every load) used to clear the seen ones and come back on top of every refresh.
+            mSeenFallback = videos;
+            mSeenFallbackSection = mCurrentSectionId;
+            mNavHandler.post(mSeenFallbackCheck);
         }
     }
+
+    @Nullable private List<Video> mSeenFallback;
+    private int mSeenFallbackSection;
+    private final Runnable mSeenFallbackCheck = () -> {
+        List<Video> videos = mSeenFallback;
+        mSeenFallback = null;
+        if (isDestroyed() || videos == null || mSeenFallbackSection != mCurrentSectionId || !mCurrentVideos.isEmpty()) {
+            return;
+        }
+        seenOnRefresh().clear();
+        appendNew(videos);
+        submitFeed(false);
+        if (!mCurrentVideos.isEmpty()) {
+            setSkeletonVisible(false);
+        }
+    };
 
     /**
      * Browse sections are video feeds, not discovery results. YouTube occasionally injects a
