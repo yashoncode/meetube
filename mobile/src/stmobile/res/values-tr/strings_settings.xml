@@ -38,6 +38,10 @@
     <string name="mobile_settings_privacy_summary">İzleme ve arama geçmişi</string>
     <string name="mobile_settings_downloads_summary">Klasör, kalite ve otomatik indirme</string>
     <string name="mobile_settings_download_quality">İndirme kalitesi</string>
+    <string name="mobile_settings_download_audio_format">İndirilen ses biçimi</string>
+    <string name="mobile_settings_download_audio_m4a">M4A (YouTube\'un kendisi)</string>
+    <string name="mobile_settings_download_audio_m4a_desc">YouTube\'un gönderdiği gibi kaydedilir, kayıp yok, hemen hazır</string>
+    <string name="mobile_settings_download_audio_mp3_desc">İndirmeden sonra telefonda dönüştürülür, her oynatıcıda çalar. YouTube sesi genelde 128 kbps\'dir; daha yüksek bit hızı onu daha iyi korur ama ayrıntı ekleyemez</string>
     <string name="mobile_settings_download_ask">Her seferinde sor</string>
     <string name="mobile_settings_download_best">Mevcut en yüksek kalite</string>
     <string name="mobile_settings_auto_download">Otomatik indirme</string>

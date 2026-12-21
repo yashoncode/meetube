@@ -56,6 +56,15 @@ public final class DownloadFolder {
         prefs(context).edit().putBoolean("embed_cover", on).apply();
     }
 
+    /** MEETUBE(issue #665): the MP3 bitrate audio downloads are saved in; 0 keeps YouTube's own M4A. */
+    public static int mp3Kbps(Context context) {
+        return prefs(context).getInt("mp3_kbps", 0);
+    }
+
+    public static void setMp3Kbps(Context context, int kbps) {
+        prefs(context).edit().putInt("mp3_kbps", kbps).apply();
+    }
+
     @Nullable
     static Uri get(Context context, boolean audio) {
         SharedPreferences prefs = prefs(context);

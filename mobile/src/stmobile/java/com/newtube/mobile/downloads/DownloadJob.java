@@ -537,14 +537,16 @@ public final class DownloadJob {
 
         // MEETUBE(4k-download): VP9 + Opus parts (1440p and up) can only go into WebM.
         boolean webm = DownloadOptions.isWebmFile(videoPart);
+        // MEETUBE(issue #665): MeeTube's audio downloads in MP3 when Settings ask for it; MeeTune's songs stay M4A.
+        int mp3Kbps = mItem.isAudioOnly() && !mItem.song && audioPart != null ? DownloadFolder.mp3Kbps(mContext) : 0;
         String fileName = DownloadOptions.fileNameFor(mItem.isClip() ? mItem.title + " ("
                         + DownloadOptions.clipLabel(mItem.clipStartMs, mItem.clipEndMs).replace(':', '.') + ")"
                         : mItem.title, mItem.videoId,
-                mItem.isAudioOnly() ? "m4a" : webm ? "webm" : "mp4");
+                mp3Kbps > 0 ? "mp3" : mItem.isAudioOnly() ? "m4a" : webm ? "webm" : "mp4");
         DownloadStorage.Target target = mStorage.create(fileName, mItem.isAudioOnly(), mimeOf(fileName));
         MediaMuxer muxer = null;
         try {
-            long durationMs = fastJoin(videoPart, audioPart, webm, target);
+            long durationMs = mp3Kbps > 0 ? mp3(audioPart, mp3Kbps, target) : fastJoin(videoPart, audioPart, webm, target);
             if (durationMs < 0) {
                 muxer = mStorage.openMuxer(target, webm);
                 durationMs = MediaMuxHelper.mux(videoPart, audioPart, muxer,
@@ -619,6 +621,28 @@ public final class DownloadJob {
         }
     }
 
+    /** The audio part re-encoded as MP3 into the target, with the tags {@link #tags()} would give an M4A. */
+    private long mp3(File audioPart, int kbps, DownloadStorage.Target target) throws IOException {
+        // Not closed for a descriptor: the stream does not own it, commit() closes the pfd.
+        FileOutputStream stream = target.pfd != null
+                ? new FileOutputStream(target.pfd.getFileDescriptor()) : new FileOutputStream(target.file);
+        try {
+            java.io.BufferedOutputStream out = new java.io.BufferedOutputStream(stream, 64 * 1024);
+            boolean tags = DownloadFolder.embedsCover(mContext);
+            String artist = mItem.author != null ? mItem.author.replaceFirst(" - Topic$", "") : null;
+            long durationMs = Mp3Encoder.encode(audioPart, mItem.clipStartMs * 1000, mItem.clipEndMs * 1000,
+                    mAudioPartStartMs * 1000, kbps, tags ? mItem.title : null, tags ? artist : null,
+                    tags ? cover(mItem.thumbPath, mItem.author != null && mItem.author.endsWith(" - Topic")) : null,
+                    out, (timeUs, durationUs) -> !mItem.cancelRequested);
+            stream.getChannel().force(false);
+            return durationMs;
+        } finally {
+            if (target.pfd == null) {
+                stream.close();
+            }
+        }
+    }
+
     /** {@link FastJoin} into the target; -1, with nothing written, when the parts need the muxer. */
     private long fastJoin(@Nullable File videoPart, @Nullable File audioPart, boolean webm,
                           DownloadStorage.Target target) throws IOException {
@@ -644,6 +668,9 @@ public final class DownloadJob {
     static String mimeOf(@Nullable String fileName) {
         if (fileName != null && fileName.endsWith(".webm")) {
             return "video/webm";
+        }
+        if (fileName != null && fileName.endsWith(".mp3")) {
+            return "audio/mpeg";
         }
         return fileName != null && fileName.endsWith(".m4a") ? "audio/mp4" : "video/mp4";
     }

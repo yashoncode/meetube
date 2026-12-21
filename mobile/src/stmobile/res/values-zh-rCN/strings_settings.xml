@@ -29,6 +29,10 @@
     <string name="mobile_settings_privacy_summary">观看和搜索历史记录</string>
     <string name="mobile_settings_downloads_summary">文件夹、画质、自动下载</string>
     <string name="mobile_settings_download_quality">下载画质</string>
+    <string name="mobile_settings_download_audio_format">音频下载格式</string>
+    <string name="mobile_settings_download_audio_m4a">M4A（YouTube 原始格式）</string>
+    <string name="mobile_settings_download_audio_m4a_desc">按 YouTube 发送的原样保存，无损失，下载完即可用</string>
+    <string name="mobile_settings_download_audio_mp3_desc">下载后在手机上转换，任何播放器都能播放。YouTube 的音频通常为 128 kbps，更高的码率能保留更多原音，但无法增加细节</string>
     <string name="mobile_settings_download_ask">每次询问</string>
     <string name="mobile_settings_download_best">最佳可用</string>
     <string name="mobile_settings_auto_download">自动下载</string>

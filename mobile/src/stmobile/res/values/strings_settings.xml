@@ -42,6 +42,10 @@
     <string name="mobile_settings_privacy_summary">Watch and search history</string>
     <string name="mobile_settings_downloads_summary">Folder, quality, auto download</string>
     <string name="mobile_settings_download_quality">Download quality</string>
+    <string name="mobile_settings_download_audio_format">Audio download format</string>
+    <string name="mobile_settings_download_audio_m4a">M4A (YouTube\'s own)</string>
+    <string name="mobile_settings_download_audio_m4a_desc">Saved as YouTube sends it, nothing lost, ready right away</string>
+    <string name="mobile_settings_download_audio_mp3_desc">Converted on the phone after the download, plays in any player. YouTube\'s audio is usually 128 kbps, so a higher bitrate keeps more of it but can\'t add detail</string>
     <string name="mobile_settings_download_ask">Ask each time</string>
     <string name="mobile_settings_download_best">Best available</string>
     <string name="mobile_settings_auto_download">Auto download</string>

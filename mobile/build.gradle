@@ -428,6 +428,8 @@ dependencies {
     // (EXTENSION_RENDERER_MODE_ON), so it only plays what the phone can't. Built against media3
     // 1.9.0; its renderer implements every abstract method 1.10.1 has. Bump with media3.
     stmobileImplementation 'org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1'
+    // MEETUBE(issue #665): MP3 audio downloads. LAME ported to Java (LGPL), no native code; Android has no MP3 encoder.
+    stmobileImplementation 'de.sciss:jump3r:1.0.5'
     // MEETUBE(android auto, issue #253): CarMediaService's library session for the car.
     stmobileImplementation 'androidx.media3:media3-session:' + media3Version
     // Cronet leaf transport for the media path (H2/QUIC, like the legacy engine had): our copy of

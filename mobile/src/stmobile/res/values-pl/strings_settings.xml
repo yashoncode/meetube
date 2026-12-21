@@ -41,6 +41,10 @@
     <string name="mobile_settings_privacy_summary">Historia oglądania i wyszukiwania</string>
     <string name="mobile_settings_downloads_summary">Folder, jakość, automatyczne pobieranie</string>
     <string name="mobile_settings_download_quality">Jakość pobierania</string>
+    <string name="mobile_settings_download_audio_format">Format pobieranego dźwięku</string>
+    <string name="mobile_settings_download_audio_m4a">M4A (oryginał z YouTube)</string>
+    <string name="mobile_settings_download_audio_m4a_desc">Zapisany tak, jak wysyła go YouTube, bez strat i od razu gotowy</string>
+    <string name="mobile_settings_download_audio_mp3_desc">Konwertowany na telefonie po pobraniu, działa w każdym odtwarzaczu. Dźwięk z YouTube ma zwykle 128 kb/s, więc wyższa przepływność zachowuje go wierniej, ale nie doda szczegółów</string>
     <string name="mobile_settings_download_ask">Pytaj za każdym razem</string>
     <string name="mobile_settings_download_best">Najlepsza dostępna</string>
     <string name="mobile_settings_auto_download">Automatyczne pobieranie</string>

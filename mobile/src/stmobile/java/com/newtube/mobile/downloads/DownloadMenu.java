@@ -102,7 +102,8 @@ public final class DownloadMenu {
             return;
         }
         Intent intent = new Intent(Intent.ACTION_SEND)
-                .setType(item.isAudioOnly() ? "audio/mp4" : DownloadJob.mimeOf(item.fileName))
+                .setType(item.isAudioOnly() && !"audio/mpeg".equals(DownloadJob.mimeOf(item.fileName))
+                        ? "audio/mp4" : DownloadJob.mimeOf(item.fileName))
                 .putExtra(Intent.EXTRA_STREAM, uri)
                 .putExtra(Intent.EXTRA_SUBJECT, item.title)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);

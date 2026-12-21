@@ -159,7 +159,7 @@ final class MediaMuxHelper {
         return bLive ? b : null;
     }
 
-    private static final class Track {
+    static final class Track {
         final MediaExtractor extractor;
         final MediaFormat format;
         final ByteBuffer buffer;

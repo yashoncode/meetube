@@ -48,6 +48,15 @@ final class DownloadPages {
                 () -> DownloadFolder.embedsCover(context), on -> DownloadFolder.setEmbedsCover(context, on)));
         rows.add(quality(context, context.getString(R.string.mobile_settings_download_quality), true,
                 AutoDownload.defaultQuality(context), q -> AutoDownload.setDefaultQuality(context, q)));
+        // MEETUBE(issue #665): audio downloads as MP3 too, re-encoded on the phone.
+        SettingsRow.Choice<Integer> audioFormat = SettingsRow.choice(context.getString(R.string.mobile_settings_download_audio_format));
+        audioFormat.option(context.getString(R.string.mobile_settings_download_audio_m4a),
+                context.getString(R.string.mobile_settings_download_audio_m4a_desc), 0);
+        for (int kbps : new int[] {128, 192, 320}) {
+            audioFormat.option("MP3 " + kbps + " kbps",
+                    context.getString(R.string.mobile_settings_download_audio_mp3_desc), kbps);
+        }
+        rows.add(audioFormat.bind(() -> DownloadFolder.mp3Kbps(context), kbps -> DownloadFolder.setMp3Kbps(context, kbps)));
         // MEETUBE(issue #318): every download waits for Wi-Fi, and a running one pauses off it.
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_download_wifi),
                 context.getString(R.string.mobile_settings_download_wifi_summary),

@@ -42,6 +42,10 @@
     <string name="mobile_settings_privacy_summary">Lịch sử xem và tìm kiếm</string>
     <string name="mobile_settings_downloads_summary">Thư mục, chất lượng, tự động tải</string>
     <string name="mobile_settings_download_quality">Chất lượng tải xuống</string>
+    <string name="mobile_settings_download_audio_format">Định dạng âm thanh tải xuống</string>
+    <string name="mobile_settings_download_audio_m4a">M4A (bản gốc của YouTube)</string>
+    <string name="mobile_settings_download_audio_m4a_desc">Lưu đúng như YouTube gửi, không mất chất lượng, có ngay</string>
+    <string name="mobile_settings_download_audio_mp3_desc">Chuyển đổi trên điện thoại sau khi tải xong, phát được trên mọi trình phát. Âm thanh YouTube thường là 128 kbps, nên bitrate cao hơn giữ được nhiều hơn nhưng không thêm chi tiết</string>
     <string name="mobile_settings_download_ask">Hỏi mỗi lần</string>
     <string name="mobile_settings_download_best">Cao nhất hiện có</string>
     <string name="mobile_settings_auto_download">Tự động tải xuống</string>

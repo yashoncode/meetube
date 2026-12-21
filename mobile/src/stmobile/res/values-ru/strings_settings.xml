@@ -500,6 +500,10 @@
     <!-- Russian translations for the latest MeeTube additions. -->
     <string name="mobile_settings_downloads_summary">Папка, качество, автозагрузка</string>
     <string name="mobile_settings_download_quality">Качество загрузки</string>
+    <string name="mobile_settings_download_audio_format">Формат скачанного аудио</string>
+    <string name="mobile_settings_download_audio_m4a">M4A (оригинал YouTube)</string>
+    <string name="mobile_settings_download_audio_m4a_desc">Сохраняется как его отдаёт YouTube, без потерь и сразу готов</string>
+    <string name="mobile_settings_download_audio_mp3_desc">Конвертируется на телефоне после скачивания, играет в любом плеере. Звук YouTube обычно 128 кбит/с, поэтому битрейт выше сохраняет его точнее, но не добавит деталей</string>
     <string name="mobile_settings_download_ask">Спрашивать каждый раз</string>
     <string name="mobile_settings_download_best">Наилучшее доступное</string>
     <string name="mobile_settings_auto_download">Автозагрузка</string>

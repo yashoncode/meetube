@@ -160,6 +160,12 @@ public final class DownloadPicker {
             long bytes = clip && !option.isWebm() ? partBytes(option.totalBytes, lengthMs, clipStartMs, clipEndMs)
                     : option.totalBytes;
             String size = DownloadOptions.formatBytes(bytes);
+            int mp3Kbps = option.isAudioOnly() ? DownloadFolder.mp3Kbps(context) : 0;
+            if (mp3Kbps > 0) { // MEETUBE(issue #665): the MP3 it is saved as, and that file's size
+                format = "MP3" + MetaSeparator.DOT + mp3Kbps + " kbps";
+                long ms = clip ? clipEndMs - clipStartMs : lengthMs;
+                size = ms > 0 ? DownloadOptions.formatBytes(mp3Kbps * ms / 8) : "";
+            }
             String description = size.isEmpty() ? format : format + MetaSeparator.DOT + size;
 
             DownloadItem existing = clip ? null : registry.findKept(video.videoId, option.kind);
