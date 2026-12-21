@@ -10,6 +10,7 @@ Every MeeTube release, newest first.<br>
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**3.8.3** Bytes](#383-bytes) | 2026-12-21 | Hum it |
 | [**3.8.2** Boop](#382-boop) | 2026-12-19 | Loud and clear |
 | [**3.8.0** Mirror](#380-mirror) | 2026-12-16 | Your way |
 | [**3.7.8** HotCake](#378-hotcake) | 2026-12-10 | Smooth |
@@ -60,6 +61,81 @@ Every MeeTube release, newest first.<br>
 | [**2.0.0**](#200) | 2026-10-07 | Liquid Glass |
 | [**1.5.0**](#150) | 2026-10-07 | Shorts |
 | [**1.0.0**](#100) | 2026-10-07 | Floating Glass |
+
+
+## 3.8.3 Bytes
+
+> **Hum it**<br>
+> 📅 2026-12-21 · closes #635, #637, #646, #647, #653, #655, #656, #660, #663, #665, #672, #673 and #677
+
+### ✨ Highlights
+
+- **Hum to search:** hum, whistle or sing a tune from the search bar and MeeTube finds the song, in MeeTube and MeeTune. An equalizer moves while it listens, and Try again is there when nothing matched (#637).
+- **MeeTune add-ons:** add music add-ons by link, the ones made for BitChord work. They can bring songs, lyrics, song info, album and artist pages, Dolby Atmos and their own settings, and their songs can be downloaded to your Music folder.
+- **A new MeeTune player:** a Minimal player style and a Player appearance page, with the cover as Immersive, Card, Vinyl or Vinyl Legacy in every style. The equalizer bars move with the real music.
+- **Volume boost, your call:** a Volume boost switch in Settings > Audio, and a quick switch in the player menu, the Shorts menu and MeeTune's song menu. It's off by default, so videos play as recorded and the lowest volume steps stay quiet (#653).
+- **MP3 downloads:** audio downloads can be saved as MP3 at 128, 192 or 320 kbps in Settings > Downloads (#665).
+- **Edge to edge Shorts:** a new option lets a Short fill the whole screen, behind the status bar too (#672).
+- **Dim when paused:** after the minutes you pick, a paused video dims the screen. A touch or any key brings it back (#641).
+- **Smarter Smart Offline:** it can wait for the night hours you pick and for the charger before it starts a new batch (#635).
+- Android Auto shows the app icon you picked in Settings (#677).
+- A Smoother scrolling switch for Shorts turns off the glow, the button glass and the faded edges.
+- A speed button can take the place of Cast, Subtitles or Audio only in Customization > Player buttons.
+- On and off rows in the player menus are small switches now, and flip without closing the menu.
+- Video details shows the exact view count, not just 738K.
+- DeArrow titles and thumbnails show in Up next too.
+- The app is fully in Turkish, MeeTune included.
+
+### Changed
+
+- Stable volume evens out loud and quiet parts itself, in videos and songs, and switching it works right away. On Android 8 and older it's greyed out with a note (#663).
+- With the Shorts buttons on the left, Subscribe sits right next to them and the channel at the right edge (#647).
+- Closing a Short drops it off the screen as a card while the page beneath comes back.
+- A youtube.com/shorts/ link opens in the Shorts player, and you can keep swiping from there.
+- A link opened while a video plays opens in the player instead of dropping to the home screen.
+- A quality you pick by hand stays when the same video reloads or the player restarts.
+- Card is the default mini player again. Pill is still in Settings.
+- The small menus are black on AMOLED instead of grey.
+- Snow settles on top of the MeeTube and MeeTune pills when the snow effect is on.
+- MeeTune covers are no longer cropped, and Glacier's cover sits in the center.
+- Karaoke keeps the parts it already did, so going back in a song doesn't process them again.
+
+### Fixed
+
+- The equalizer works again (#655).
+- Home keeps loading new videos when YouTube's feed runs out, and opening the app again goes on from where you were (#656).
+- Home no longer comes up empty with only its topics showing (#646).
+- Switching accounts no longer mixes the two accounts' feeds, and refreshing Home doesn't bring back videos you already saw.
+- A Short closed in the background comes back in the Shorts player, not the normal one (#673).
+- Fixed a crash in the media notification (#660).
+- Fixed a crash when coming back to a video from the mini player.
+- The Shorts tab no longer spins forever, and Shorts no longer freeze on a still picture after a swipe.
+- The next Short shows while you scroll with the buttons hidden, not black.
+- Fixed the app closing on every Shorts swipe on Android 7.
+- Videos can be removed from playlists kept only on the phone again.
+- Losing the internet and getting it back no longer changes the video's audio language.
+- Live streams that ended a few hours ago play from the start again.
+- Watch history no longer skips the next video's first update, and a video you finished elsewhere stays at 100%.
+- Quality picks find the right stream on HLS videos.
+- The chapter button ignores taps while the controls are hidden.
+- Search suggestions no longer pop back over the results on older Android.
+- Android 10 and older reuse the docked player instead of opening a second one.
+- Home pills open their videos again after a refresh.
+- Casting keeps the phone awake past 6 hours.
+- The watch page no longer jumps down to Up next after the mini player or full screen on Android 8.1 and older.
+- A settings page no longer freezes on screen after a very quick back swipe.
+- A GIF seekbar thumb stops moving when you pause.
+- In Focus the sung line no longer sits on top of the cover.
+- MeeTune's first song no longer lags when it starts, and refreshing Home again and again no longer crashes the app.
+- Fixes for downloads, Android Auto covers, casting, Discord, sign in, Shorts and lyrics, sent in by @zakmijo2-dotcom (#651).
+
+### 🧪 Beta builds
+
+Want the new stuff before it ships? I post beta builds between releases on Telegram, join [t.me/meetubebeta](https://t.me/meetubebeta) to try them first and tell me what breaks.
+
+### Thanks
+
+Thank you to everyone using MeeTube, and to my Community members for every bug report and idea. This release thanks @zakmijo2-dotcom for sending fixes, and github reporters @bahaeddinelayate-dot, @hassansaruf0-droid, @contaspitwo13-tech, @Sanyam-Singh-SSS, @Venko1970, @MoRDekai1364, @Walidba00, @wkharposh1966, @mujeebchathamangalam-byte, @aq0u0ba and @ntquartex for reporting. I'd love your help to keep MeeTube going: send a fix or a translation, share it with a friend, or [buy me a coffee](https://buymeacoffee.com/yashwynth). Come say hi at [t.me/meetubecom](https://t.me/meetubecom).
 
 
 ## 3.8.2 Boop
