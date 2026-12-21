@@ -730,12 +730,12 @@ public class VideoStateController extends BasePlayerController {
     public static final float FULL_VOLUME = 3f;
 
     /**
-     * MEETUBE: Settings > Audio > Volume boost (on by default). Off, everything plays as recorded,
+     * MEETUBE: Settings > Audio > Volume boost (off by default). Off, everything plays as recorded,
      * so the phone's lowest volume steps stay quiet. Key shared with the phone's AudioPreferences.
      */
     public static float fullVolume(android.content.Context context) {
         return context.getSharedPreferences("meetube_audio", android.content.Context.MODE_PRIVATE)
-                .getBoolean("volume_boost", true) ? FULL_VOLUME : 1f;
+                .getBoolean("volume_boost", false) ? FULL_VOLUME : 1f;
     }
 
     /** MEETUNE: a song's own volume (null: {@link #FULL_VOLUME}, like everything else). */

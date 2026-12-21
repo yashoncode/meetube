@@ -30,7 +30,7 @@ public final class AudioPreferences {
 
     /** MEETUBE: off, nothing is boosted (VideoStateController.fullVolume reads the same key). */
     public static boolean isVolumeBoostEnabled(Context context) {
-        return prefs(context).getBoolean("volume_boost", true);
+        return prefs(context).getBoolean("volume_boost", false);
     }
 
     public static void setVolumeBoostEnabled(Context context, boolean enabled) {
