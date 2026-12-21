@@ -9519,6 +9519,16 @@ public class MobilePlaybackActivity extends MobileActivity
         WindowInsetsCompat now = overlay != null ? ViewCompat.getRootWindowInsets(overlay) : null;
         if (now != null) {
             ViewCompat.dispatchApplyWindowInsets(overlay, now);
+        } else if (overlay != null) {
+            // Not attached yet (a short opening): Android 11+ sends the insets on attach, but up to
+            // Android 10 the fitted window keeps them, so the tab bar stayed hidden under the short
+            // until the comments' pass. A post runs once attached.
+            overlay.post(() -> {
+                WindowInsetsCompat attached = ViewCompat.getRootWindowInsets(overlay);
+                if (attached != null) {
+                    ViewCompat.dispatchApplyWindowInsets(overlay, attached);
+                }
+            });
         }
         applyWatchLayoutForOrientation(layoutOrientation());
         setResizeMode(PlayerData.instance(this).getResizeMode());
