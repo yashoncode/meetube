@@ -1,4 +1,4 @@
-<h1><a href="https://github.com/yashoncode/meetube/releases/latest"><img src=".github/assets/meetube/readme/hero.webp" width="100%" alt="MeeTube. Just press play."></a></h1>
+<h3><a href="https://github.com/yashoncode/meetube/releases/latest"><img src=".github/assets/meetube/readme/hero.webp" width="100%" alt="MeeTube. Just press play."></a></h3>
 
 <p align="center">YouTube and music in one Android app. No ads.</p>
 
@@ -21,9 +21,9 @@
 
 <p><img src=".github/assets/meetube/readme/keep.webp" width="100%" alt="Keep. No signal, still playing. Save up to 4K, and new uploads can download themselves."></p>
 
-<h2 id="meetube-tv"><a href="https://github.com/yashoncode/meetube-tv"><img src=".github/assets/meetube/readme/tv.webp" width="100%" alt="Now on the big screen. MeeTube TV, for Android TV and Google TV. Same glass, made for the couch. Get MeeTube TV."></a></h2>
+<h3 id="meetube-tv"><a href="https://github.com/yashoncode/meetube-tv"><img src=".github/assets/meetube/readme/tv.webp" width="100%" alt="Now on the big screen. MeeTube TV, for Android TV and Google TV. Same glass, made for the couch. Get MeeTube TV."></a></h3>
 
-<h2 id="community"><a href="https://t.me/meetubecommunity"><img src=".github/assets/meetube/readme/community.webp" width="100%" alt="Come say hi. Help, ideas and new releases first. Join us on Telegram."></a></h2>
+<h3 id="community"><a href="https://t.me/meetubecommunity"><img src=".github/assets/meetube/readme/community.webp" width="100%" alt="Come say hi. Help, ideas and new releases first. Join us on Telegram."></a></h3>
 
 <details>
 <summary><b>Which file do I pick?</b></summary>
@@ -153,7 +153,7 @@ More in [BUILDING.md](docs/BUILDING.md) and [CLAUDE.md](CLAUDE.md). Want it in y
 
 <br>
 
-<h2 id="support-meetube"><a href="https://buymeacoffee.com/yashwynth"><img src=".github/assets/meetube/readme/support.webp" width="100%" alt="Skipped the ads? Buy me a coffee. No ads means no ad money. Your coffee keeps MeeTube going. QR code to the Buy Me a Coffee page."></a></h2>
+<h3 id="support-meetube"><a href="https://buymeacoffee.com/yashwynth"><img src=".github/assets/meetube/readme/support.webp" width="100%" alt="Skipped the ads? Buy me a coffee. No ads means no ad money. Your coffee keeps MeeTube going. QR code to the Buy Me a Coffee page."></a></h3>
 
 <p align="center">
 <a href="https://buymeacoffee.com/yashwynth"><img src=".github/assets/meetube/readme/coffee.webp" height="52" alt="Buy me a coffee"></a>
