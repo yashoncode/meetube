@@ -770,6 +770,10 @@ final class ShortsOverlay {
             showPeek(dir);
         }
         mVideo.animate().cancel();
+        // Issue #686: that cancel also stops the swell back from closed comments halfway; left
+        // there, every short after it played in that smaller box.
+        mVideo.setScaleX(1f);
+        mVideo.setScaleY(1f);
         mVideo.setTranslationY(mPeekVideo != null ? dy : dy * RUBBER_BAND);
     }
 
