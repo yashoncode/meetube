@@ -1292,6 +1292,11 @@ public final class MeeTune {
     /** Songs liked from the music player this run (YouTube Music's like, or signed out the phone's Liked music). */
     private static final java.util.Set<String> LIKED = new java.util.HashSet<>();
 
+    private static void notifyPillLike() {
+        MeeTuneMiniPill pill = sPill != null ? sPill.get() : null;
+        if (pill != null) pill.refreshLike();
+    }
+
     /** The song just opened: whether the account likes it on YouTube Music, signed out the phone's Liked music. */
     public static void checkLike(Activity a, @Nullable String videoId, Runnable changed) {
         if (videoId == null) return;
@@ -1299,6 +1304,7 @@ public final class MeeTune {
             if (liked == null) return;
             if (liked) LIKED.add(videoId); else LIKED.remove(videoId);
             changed.run();
+            notifyPillLike();
         });
     }
 
@@ -1320,6 +1326,7 @@ public final class MeeTune {
         boolean like = !LIKED.contains(videoId);
         if (like) LIKED.add(videoId); else LIKED.remove(videoId);
         changed.run();
+        notifyPillLike();
         run(a, () -> {
             CarMusic.like(a, videoId, song.title, song.artist != null ? song.artist : artist(song.subtitle), song.art, like);
             return true;
@@ -1327,6 +1334,7 @@ public final class MeeTune {
             if (ok == null) { // back as it was
                 if (like) LIKED.remove(videoId); else LIKED.add(videoId);
                 changed.run();
+                notifyPillLike();
             }
             com.newtube.mobile.ui.common.MobileSnackbar.show(a, ok == null ? R.string.meetune_rate_failed
                     : like ? R.string.meetune_liked_done : R.string.meetune_unliked);
