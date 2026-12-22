@@ -27,8 +27,12 @@ import androidx.annotation.Nullable;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.RequestBuilder;
+import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.DecodeFormat;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
+import com.bumptech.glide.load.engine.GlideException;
+import com.bumptech.glide.request.RequestListener;
+import com.bumptech.glide.request.target.Target;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -89,8 +93,11 @@ final class ShortsOverlay {
         /** Mutes the shorts (or unmutes them); true when they are now muted. */
         boolean toggleShortsMute();
 
-        /** The player crops the short to fill its box (the zoom setting), rather than showing it whole. */
-        boolean shortFillsBox();
+        /**
+         * The player crops a short of this shape (width / height, 0 when unknown) to fill its box,
+         * rather than showing it whole.
+         */
+        boolean shortFillsBox(float aspect);
 
         void openShortsSearch();
     }
@@ -307,6 +314,49 @@ final class ShortsOverlay {
                 : mComments.getContext().getString(R.string.mobile_comments_title), currentId()));
         mirror(watch.meta, text -> meta.show(text, currentId()));
         mirror(watch.subscribeLabel, mSubscribe::setText);
+    }
+
+    /**
+     * Loads a short's still, framed exactly as the player will frame that short, or the framing
+     * snapped when the video replaced it. By the still's own shape (oar2 is the short's): the short
+     * on screen before it may be square and this one tall.
+     */
+    static void showStill(@NonNull RequestBuilder<Drawable> still, @NonNull ImageView view, @NonNull Host host) {
+        frameStill(view, 0f, host);
+        still.listener(new RequestListener<Drawable>() {
+            @Override
+            public boolean onLoadFailed(@Nullable GlideException e, @Nullable Object model,
+                    @NonNull Target<Drawable> target, boolean first) {
+                return false;
+            }
+
+            @Override
+            public boolean onResourceReady(@NonNull Drawable picture, @NonNull Object model,
+                    Target<Drawable> target, @NonNull DataSource source, boolean first) {
+                if (picture.getIntrinsicHeight() > 0) {
+                    frameStill(view, (float) picture.getIntrinsicWidth() / picture.getIntrinsicHeight(), host);
+                }
+                return false;
+            }
+        }).into(view);
+    }
+
+    private static void frameStill(ImageView view, float aspect, Host host) {
+        view.setScaleType(host.shortFillsBox(aspect) ? ImageView.ScaleType.CENTER_CROP
+                : pinnedTop(view, aspect) ? ImageView.ScaleType.FIT_START : ImageView.ScaleType.FIT_CENTER);
+    }
+
+    private static boolean pinnedTop(View box, float aspect) {
+        return box.getResources().getConfiguration().orientation != Configuration.ORIENTATION_LANDSCAPE
+                && pinnedTop(box.getWidth(), box.getHeight(), aspect);
+    }
+
+    /**
+     * A whole short upright sits at the top of its box only when it (nearly) fills it, a shorter one
+     * is centred (MobilePlaybackActivity.pinShortTop). A shape not known yet counts as tall.
+     */
+    static boolean pinnedTop(int width, int height, float aspect) {
+        return aspect <= 0 || width <= 0 || height <= 0 || height - width / aspect < height * 0.12f;
     }
 
     /** The portrait still of a short - one request shape for the peek, its preload and the host's still. */
@@ -1060,24 +1110,10 @@ final class ShortsOverlay {
             return;
         }
         mOverlay.removeCallbacks(mHidePeek);
-        // Framed exactly as the player frames the short, or the framing snapped when the video
-        // replaced the peek: cropped only when the player crops (the zoom setting), and whole one
-        // pinned to the top upright (MobilePlaybackActivity.pinShortTop), centred sideways.
-        boolean fill = mHost.shortFillsBox();
-        boolean top = mPeek.getResources().getConfiguration().orientation != Configuration.ORIENTATION_LANDSCAPE;
-        android.graphics.drawable.Drawable still = mPeek.getDrawable();
-        if (top && still != null && still.getIntrinsicWidth() > 0 && mPeek.getWidth() > 0 && mPeek.getHeight() > 0) {
-            // As pinShortTop: only a (nearly) full-height short sits at the top, a shorter one centred.
-            float shown = (float) mPeek.getWidth() * still.getIntrinsicHeight() / still.getIntrinsicWidth();
-            top = mPeek.getHeight() - shown < mPeek.getHeight() * 0.12f;
-        }
-        mPeek.setScaleType(fill ? ImageView.ScaleType.CENTER_CROP
-                : top ? ImageView.ScaleType.FIT_START : ImageView.ScaleType.FIT_CENTER);
-        mPeekPlayer.setCrop(fill, top);
         float height = mVideo.getHeight();
         mPeek.setTranslationY(dir > 0 ? height : -height);
         mPeek.setVisibility(View.VISIBLE);
-        portrait(mPeek.getContext(), mPeekVideo.videoId).into(mPeek);
+        showStill(portrait(mPeek.getContext(), mPeekVideo.videoId), mPeek, mHost);
         syncPeekFrame();
     }
 
@@ -1087,6 +1123,10 @@ final class ShortsOverlay {
             return; // still standing in for the short on screen (the same picture as under it)
         }
         boolean show = mPeekVideo != null && mPeekPlayer.hasFrame(mPeekVideo.videoId);
+        if (show) {
+            float aspect = mPeekPlayer.aspect();
+            mPeekPlayer.setCrop(mHost.shortFillsBox(aspect), pinnedTop(mPeekFrame, aspect));
+        }
         mPeekFrame.setTranslationY(show ? mPeek.getTranslationY() : PARKED);
     }
 
@@ -1261,6 +1301,11 @@ final class ShortsOverlay {
                 return;
             }
             mShownFor = videoId;
+            if (!com.newtube.mobile.ui.settings.PlayerPages.shortsCountUp(mView.getContext())) {
+                mView.setText(text);
+                com.newtube.mobile.ui.common.Motion.frostInTogether(mView); // Settings: blurs in instead
+                return;
+            }
             String num = m.group();
             // the last separator is a decimal mark unless three digits follow it ("1,234" vs "2,7")
             int sep = Math.max(num.lastIndexOf('.'), num.lastIndexOf(','));

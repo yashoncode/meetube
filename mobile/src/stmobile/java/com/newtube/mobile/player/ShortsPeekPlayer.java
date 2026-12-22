@@ -88,6 +88,11 @@ public final class ShortsPeekPlayer {
         return mHasFrame && videoId != null && videoId.equals(mVideoId);
     }
 
+    /** Width / height of the frame it holds, 0 when not known yet. */
+    public float aspect() {
+        return mVideoH > 0 ? (float) mVideoW / mVideoH : 0f;
+    }
+
     /** Crop to fill, or fit whole - at the top of the box when {@code top}, as the player pins an upright short. */
     public void setCrop(boolean crop, boolean top) {
         if (mCrop != crop || mTop != top) {
@@ -167,5 +172,8 @@ public final class ShortsPeekPlayer {
         Matrix matrix = new Matrix();
         matrix.setScale(mVideoW * scale / w, mVideoH * scale / h, w / 2f, mTop ? 0f : h / 2f);
         mView.setTransform(matrix);
+        // setTransform redraws the parent only. The peek is paused on one frame, so when that frame
+        // was drawn first the crop never showed: the short swiped in squashed, then snapped.
+        mView.invalidate();
     }
 }

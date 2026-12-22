@@ -2171,7 +2171,13 @@ public class MobileBrowseActivity extends MobileActivity
         // back to the tab you were on (onResume).
         boolean shorts = itemId == toMenuItemId(MediaGroup.TYPE_SHORTS);
         mShortsLaunchPending = shorts;
+        if (shorts && mCurrentSectionId != MediaGroup.TYPE_SHORTS) {
+            holdPage();
+        }
         if (!shorts) {
+            if (itemId != mHeldTab || mAway == 0f) {
+                dropPage(false); // another tab than the one pictured, or no short came
+            }
             mLastNonShortsNavItem = itemId;
             holdNav(false); // You never passes through showShortsTab
         }
@@ -2269,6 +2275,9 @@ public class MobileBrowseActivity extends MobileActivity
     private void launchShort(Video video) {
         mShortsLaunchPending = false;
         mShortsLaunchPages = 0;
+        findViewById(R.id.mobile_blur_target).removeCallbacks(mDropHeldLate);
+        findViewById(R.id.mobile_blur_target).removeCallbacks(mSpinHeld);
+        com.newtube.mobile.ui.playback.MobilePlaybackActivity.preloadShort(this, video);
         // The player covers the tab now (its window is translucent, so this one keeps
         // drawing): a spinner left turning here redrew this window ~100 times a second
         // under every short, GPU time taken from the player's own swipes.
@@ -2314,63 +2323,136 @@ public class MobileBrowseActivity extends MobileActivity
     @Nullable
     private static java.lang.ref.WeakReference<MobileBrowseActivity> sUnderShorts;
 
-    /** MEETUBE(shorts veil): a short is opening over this page, which blurs and fades away under it. */
+    /** MEETUBE(shorts veil): a short took over a player already up, so no move brought it: just fade. */
     public static void shortsOpening() {
-        MobileBrowseActivity browse = sUnderShorts != null ? sUnderShorts.get() : null;
-        if (browse != null && !browse.isFinishing() && !browse.isDestroyed()) {
-            browse.veil(true);
+        MobileBrowseActivity browse = underShorts();
+        if (browse == null || browse.mAway > 0f) {
+            return;
+        }
+        browse.mVeil = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        browse.mVeil.setDuration(380);
+        browse.mVeil.addUpdateListener(a -> browse.pose((float) a.getAnimatedValue()));
+        browse.mVeil.start();
+    }
+
+    /**
+     * MEETUBE(shorts veil): the page beneath as the player moves a short over it, frame by frame:
+     * 0 in its place, 1 gone, shrunk up and away from the short that rises.
+     */
+    public static void poseUnderShort(float away) {
+        MobileBrowseActivity browse = underShorts();
+        if (browse != null) {
+            if (browse.mVeil != null) {
+                browse.mVeil.cancel();
+            }
+            browse.pose(away);
         }
     }
 
-    private android.animation.ValueAnimator mVeil;
-    /** 0: the page as it is; 1: blurred, shrunk a touch and faded out under a short. */
-    private float mVeiled;
+    @Nullable
+    private static MobileBrowseActivity underShorts() {
+        MobileBrowseActivity browse = sUnderShorts != null ? sUnderShorts.get() : null;
+        return browse == null || browse.isFinishing() || browse.isDestroyed() ? null : browse;
+    }
 
-    /** The page under a short: away, it blurs and fades out; back, it pops in sharp. The bars stay. */
-    private void veil(boolean away) {
-        View page = findViewById(R.id.mobile_blur_target);
-        float to = away ? 1f : 0f;
-        if (mVeil != null) {
-            mVeil.cancel();
-        }
-        if (page == null || mVeiled == to) {
+    @Nullable
+    private android.animation.ValueAnimator mVeil;
+    private float mAway;
+    private static final int[] BARS_OVER_PAGE = {R.id.mobile_you_top_fade, R.id.mobile_top_frost,
+            R.id.mobile_top_glass, R.id.mobile_chip_row, R.id.mobile_chip_track};
+
+    /**
+     * MEETUBE(shorts slide): a picture of the tab the Shorts tab was tapped on, over the emptied page
+     * until the short has risen, and again as it sinks: the tab came back card by card under it.
+     */
+    @Nullable
+    private ImageView mHeldPage;
+    private int mHeldTab;
+    private final Runnable mDropHeldLate = () -> dropPage(true);
+    private final Runnable mSpinHeld = () -> findViewById(R.id.mobile_shorts_loading).setTransitionAlpha(1f);
+
+    private void holdPage() {
+        dropPage(false);
+        com.newtube.mobile.ui.common.GlassSource page = findViewById(R.id.mobile_blur_target);
+        if (com.newtube.mobile.ui.common.NavLens.lowEnd(this) || page.getWidth() == 0) {
             return;
         }
-        page.setVisibility(View.VISIBLE);
-        float blur = 28 * getResources().getDisplayMetrics().density;
-        android.animation.ValueAnimator veil = android.animation.ValueAnimator.ofFloat(mVeiled, to);
-        veil.setDuration(away ? 380 : 340);
-        veil.setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(this,
-                R.interpolator.meetube_emphasized_decelerate));
-        veil.addUpdateListener(a -> {
-            mVeiled = (float) a.getAnimatedValue();
-            float scale = 1f - 0.08f * mVeiled;
-            page.setScaleX(scale);
-            page.setScaleY(scale);
-            page.setAlpha(1f - mVeiled * mVeiled); // sharpens as it fades in
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                float r = blur * mVeiled;
-                page.setRenderEffect(r < 1f ? null
-                        : android.graphics.RenderEffect.createBlurEffect(r, r, android.graphics.Shader.TileMode.CLAMP));
-            }
-        });
-        veil.addListener(new android.animation.AnimatorListenerAdapter() {
-            private boolean mCancelled;
+        View[] bars = new View[BARS_OVER_PAGE.length];
+        for (int i = 0; i < bars.length; i++) {
+            bars[i] = findViewById(BARS_OVER_PAGE[i]);
+        }
+        android.graphics.Bitmap picture = page.picture(bars);
+        if (picture == null) {
+            return;
+        }
+        mHeldPage = new ImageView(this);
+        mHeldPage.setImageBitmap(picture);
+        mHeldTab = mLastNonShortsNavItem;
+        page.addView(mHeldPage, page.indexOfChild(findViewById(R.id.mobile_shorts_loading)),
+                new ViewGroup.LayoutParams(picture.getWidth(), picture.getHeight()));
+        mHeldPage.layout(0, 0, picture.getWidth(), picture.getHeight()); // on screen in the very next frame
+        showUnderPicture(0f);
+        page.postDelayed(mSpinHeld, 700); // a slow feed: show that it loads
+        page.postDelayed(mDropHeldLate, 5000); // it never came: whatever the tab has to say
+    }
 
-            @Override
-            public void onAnimationCancel(android.animation.Animator animation) {
-                mCancelled = true;
-            }
+    private void dropPage(boolean fade) {
+        View held = mHeldPage;
+        if (held == null) {
+            return;
+        }
+        mHeldPage = null;
+        ViewGroup page = findViewById(R.id.mobile_blur_target);
+        page.removeCallbacks(mDropHeldLate);
+        page.removeCallbacks(mSpinHeld);
+        showUnderPicture(1f);
+        if (fade) {
+            held.animate().alpha(0f).setDuration(160).withEndAction(() -> page.removeView(held)).start();
+        } else {
+            page.removeView(held);
+        }
+    }
 
-            @Override
-            public void onAnimationEnd(android.animation.Animator animation) {
-                if (!mCancelled && mVeiled == 1f) {
-                    page.setVisibility(View.INVISIBLE); // nothing to redraw under the short
-                }
+    /** The real page and its bars, seen or not; a background effect goes on behind the picture. */
+    @androidx.annotation.RequiresApi(29)
+    private void showUnderPicture(float alpha) {
+        ViewGroup page = findViewById(R.id.mobile_blur_target);
+        for (int i = 0; i < page.getChildCount(); i++) {
+            View child = page.getChildAt(i);
+            if (child != mHeldPage && child.getId() != R.id.mobile_home_effect) {
+                child.setTransitionAlpha(alpha);
             }
-        });
-        mVeil = veil;
-        veil.start();
+        }
+        for (int id : BARS_OVER_PAGE) {
+            findViewById(id).setTransitionAlpha(alpha);
+        }
+    }
+
+    private void pose(float away) {
+        View page = findViewById(R.id.mobile_blur_target);
+        if (page == null || away == mAway) {
+            return;
+        }
+        mAway = away;
+        float scale = 1f - 0.6f * away;
+        page.setPivotX(page.getWidth() / 2f);
+        page.setPivotY(-0.55f * page.getHeight()); // a point above the screen: it shrinks up and away
+        page.setScaleX(scale);
+        page.setScaleY(scale);
+        page.setAlpha(Math.max(0f, Math.min(1f, (0.85f - away) * 3f)));
+        page.setVisibility(away >= 0.85f ? View.INVISIBLE : View.VISIBLE); // nothing to redraw under the short
+        page.forceHasOverlappingRendering(away == 0f || mHeldPage == null); // the picture fades without a layer
+        if (mHeldPage == null && android.os.Build.VERSION.SDK_INT >= 29) { // else they are in the picture
+            for (int id : BARS_OVER_PAGE) {
+                findViewById(id).setTransitionAlpha(Math.max(0f, 1f - away * 2f));
+            }
+        }
+        if (mMiniPlayerBar != null && android.os.Build.VERSION.SDK_INT >= 29) {
+            mMiniPlayerBar.setTransitionAlpha(Math.max(0f, 1f - away * 2f)); // a docked card goes with the page
+        }
+        if (away == 0f) {
+            dropPage(true); // back in place: the real page takes over
+        }
     }
 
     /**
@@ -2381,8 +2463,8 @@ public class MobileBrowseActivity extends MobileActivity
      */
     public static void shortsClosing(Runnable slide) {
         sShortsClosed = true;
-        MobileBrowseActivity browse = sUnderShorts != null ? sUnderShorts.get() : null;
-        if (browse == null || browse.isFinishing() || browse.isDestroyed()) {
+        MobileBrowseActivity browse = underShorts();
+        if (browse == null) {
             slide.run();
             return;
         }
@@ -2395,7 +2477,6 @@ public class MobileBrowseActivity extends MobileActivity
         Runnable once = () -> {
             if (done[0]) return;
             done[0] = true;
-            browse.veil(false); // the page pops back in as the short leaves
             slide.run();
         };
         android.view.ViewTreeObserver.OnDrawListener drawn = new android.view.ViewTreeObserver.OnDrawListener() {
@@ -5032,8 +5113,8 @@ public class MobileBrowseActivity extends MobileActivity
     protected void onResume() {
         super.onResume();
         finishNavLens();
-        if (mVeiled > 0f && (mVeil == null || !mVeil.isRunning() || mVeiled == 1f)) {
-            veil(false); // MEETUBE(shorts veil): back from a short by any other way
+        if (mAway > 0f) {
+            poseUnderShort(0f); // MEETUBE(shorts veil): back from a short by any other way
         }
         mPreview.schedule();
         mStrip.syncRing(this);

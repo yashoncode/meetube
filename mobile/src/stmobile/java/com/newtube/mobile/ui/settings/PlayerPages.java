@@ -225,6 +225,9 @@ public final class PlayerPages {
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_edge),
                 context.getString(R.string.mobile_settings_shorts_edge_summary),
                 () -> shortsEdgeToEdge(context), on -> setShortsEdgeToEdge(context, on)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_count_up),
+                context.getString(R.string.mobile_settings_shorts_count_up_summary),
+                () -> shortsCountUp(context), on -> setShortsCountUp(context, on)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_pip),
                 context.getString(R.string.mobile_settings_shorts_pip_summary),
                 () -> shortsPip(context), on -> setShortsPip(context, on)));
@@ -541,6 +544,19 @@ public final class PlayerPages {
     private static void setShortsEdgeToEdge(Context context, boolean on) {
         android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
                 .edit().putBoolean(KEY_SHORTS_EDGE, on).apply();
+    }
+
+    /** A new short's likes, comments and views count up from zero; off, they blur in. */
+    @SuppressWarnings("deprecation")
+    public static boolean shortsCountUp(Context context) {
+        return android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .getBoolean("shorts_count_up", true);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void setShortsCountUp(Context context, boolean on) {
+        android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
+                .edit().putBoolean("shorts_count_up", on).apply();
     }
 
     public static boolean shortsPip(Context context) {
