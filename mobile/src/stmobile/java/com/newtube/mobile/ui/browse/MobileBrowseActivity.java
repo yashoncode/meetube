@@ -477,6 +477,7 @@ public class MobileBrowseActivity extends MobileActivity
         // The presenter just reported every section; build the bar ONCE, now, so the first
         // measure already has its tabs (see rebuildNavigation).
         flushNavRebuild();
+        restoreLastSession();
 
         // NEWTUBE(downloads): keep the Downloads grid live (progress badges, finished files)
         // while it is the section on screen; see onDownloadsChanged.
@@ -2173,6 +2174,7 @@ public class MobileBrowseActivity extends MobileActivity
         mShortsLaunchPending = shorts;
         if (!shorts) {
             mLastNonShortsNavItem = itemId;
+            com.newtube.mobile.ui.common.LastSession.saveMeeTubeTab(this, itemId);
             holdNav(false); // You never passes through showShortsTab
         }
         if (itemId == YOU_ITEM_ID) {
@@ -5028,9 +5030,44 @@ public class MobileBrowseActivity extends MobileActivity
     // Lifecycle
     // ---------------------------------------------------------------------------------
 
+    private boolean mRestoringMeeTune;
+
+    private void restoreLastSession() {
+        Intent intent = getIntent();
+        if (intent != null && intent.getAction() != null
+                && !Intent.ACTION_MAIN.equals(intent.getAction())) {
+            return; // deep link / share / shortcut owns this launch
+        }
+        if (!com.newtube.mobile.ui.common.LastSession.claimColdStartRestore(this)) {
+            return;
+        }
+        if (com.newtube.mobile.ui.common.LastSession.isMeeTune(this)
+                && !com.newtube.mobile.ui.meetune.MeeTune.off(this)) {
+            mRestoringMeeTune = true;
+            mBottomNav.post(() -> com.newtube.mobile.ui.meetune.MeeTune.openFromShortcut(this));
+            return;
+        }
+        int savedTab = com.newtube.mobile.ui.common.LastSession.meeTubeTab(this);
+        if (savedTab != -1 && mBottomNav.getMenu().findItem(savedTab) != null) {
+            mBottomNav.post(() -> {
+                if (!isDestroyed() && mBottomNav.getMenu().findItem(savedTab) != null) {
+                    mSuppressNavCallback = true;
+                    mBottomNav.setSelectedItemId(savedTab);
+                    mSuppressNavCallback = false;
+                    onNavItemChosen(savedTab);
+                }
+            });
+        }
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        if (!mRestoringMeeTune) {
+            com.newtube.mobile.ui.common.LastSession.saveMode(this, false);
+        } else {
+            mRestoringMeeTune = false;
+        }
         finishNavLens();
         if (mVeiled > 0f && (mVeil == null || !mVeil.isRunning() || mVeiled == 1f)) {
             veil(false); // MEETUBE(shorts veil): back from a short by any other way

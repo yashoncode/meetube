@@ -308,6 +308,20 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         View nav = findViewById(R.id.meetune_nav_glass);
         nav.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> placeMiniCard());
 
+        if (com.newtube.mobile.ui.common.LastSession.consumeMeeTuneRestore()) {
+            int savedTab = com.newtube.mobile.ui.common.LastSession.meeTuneTab(this);
+            if (savedTab >= HOME && savedTab <= SEARCH) {
+                mTab = savedTab;
+                mNavBar.select(savedTab);
+            }
+            String savedBrowseId = com.newtube.mobile.ui.common.LastSession.meeTuneBrowseId(this);
+            if (savedBrowseId != null && !savedBrowseId.isEmpty()) {
+                Page restored = new Page(mTab);
+                restored.browseId = savedBrowseId;
+                restored.title = com.newtube.mobile.ui.common.LastSession.meeTunePageTitle(this);
+                mStack.push(restored);
+            }
+        }
         show(current(), false);
         MeeTune.sHistoryChanged = mHistoryChanged;
         MeeTune.sHomeMore = mHomeMore;
@@ -576,6 +590,10 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         if (!reload && activeSelection() != null) activeSelection().stop(); // another page: not the picked rows
         if (mPill != null) mPill.unfold(); // a new page: the bar comes back
         boolean pushed = !mStack.isEmpty();
+        if (page.settings == 0) {
+            com.newtube.mobile.ui.common.LastSession.saveMeeTuneState(
+                    this, mTab, pushed ? page.browseId : null, pushed ? page.title : null);
+        }
         syncPull();
         if (!reload) mSwipe.setRefreshing(false);
         boolean search = !pushed && page.tab == SEARCH;
@@ -2166,6 +2184,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     @Override
     protected void onResume() {
         super.onResume();
+        com.newtube.mobile.ui.common.LastSession.saveMode(this, true);
         MiniPlayerBridge.registerMiniHost(this);
         if (mOfflineWatch == null) mOfflineWatch = new com.newtube.mobile.ui.common.OfflineWatch(this, this::syncOffline);
         mOfflineWatch.start();

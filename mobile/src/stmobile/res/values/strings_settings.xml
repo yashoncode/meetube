@@ -462,6 +462,8 @@
     <!-- MEETUBE(issue #426) -->
     <string name="mobile_settings_message_pills">Pop-up messages</string>
     <string name="mobile_settings_message_pills_summary">The short message at the bottom after you like, save or download something. Off hides them everywhere</string>
+    <string name="mobile_settings_restore_session">Restore last session</string>
+    <string name="mobile_settings_restore_session_summary">Reopen MeeTube or MeeTune on the last tab, playlist or Liked Music page you were using</string>
     <string name="mobile_settings_high_refresh">High performance mode</string>
     <string name="mobile_settings_high_refresh_summary">Keeps the app at %1$d Hz for the smoothest motion. Uses more battery; Android may lower it when the phone is hot or the battery saver is on</string>
     <!-- MEETUBE(nav lens, issue #46) -->
