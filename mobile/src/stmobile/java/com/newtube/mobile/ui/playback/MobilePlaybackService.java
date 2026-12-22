@@ -531,6 +531,23 @@ public class MobilePlaybackService extends Service {
         if (service != null && service.mNotificationManager != null) service.mNotificationManager.invalidate();
     }
 
+    /** Push current video metadata + notification immediately (song change or metadata update). */
+    public void syncMetadataNow() {
+        mDemoteHandler.removeCallbacks(mSyncSession);
+        mSyncPosted = false;
+        syncSession();
+        if (mNotificationManager != null) {
+            mNotificationManager.invalidate();
+        }
+    }
+
+    public static void syncNow() {
+        MobilePlaybackService service = sLive;
+        if (service != null) {
+            service.syncMetadataNow();
+        }
+    }
+
     public void detachPlayer() {
         releaseInternal(true);
     }
@@ -652,6 +669,9 @@ public class MobilePlaybackService extends Service {
         if (!key.equals(mMetadataKey)) {
             mMetadataKey = key;
             mMediaSession.setMetadata(buildMetadata());
+            if (mNotificationManager != null) {
+                mNotificationManager.invalidate();
+            }
         }
         syncWidget(sessionState == PlaybackStateCompat.STATE_PLAYING
                 || sessionState == PlaybackStateCompat.STATE_BUFFERING && mPlayer.getPlayWhenReady());
@@ -695,7 +715,10 @@ public class MobilePlaybackService extends Service {
         builder.putString(MediaMetadataCompat.METADATA_KEY_ARTIST, video.getAuthor());
         builder.putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE,
                 Helpers.toString(video.getSecondTitleFull()));
-        builder.putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI, video.getCardImageUrl());
+        String artUri = video.getCardImageUrl();
+        if (artUri != null && !artUri.startsWith("http://") && !artUri.startsWith("https://")) {
+            builder.putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI, artUri);
+        }
         Bitmap art = art(artworkUrl(video));
         if (art != null) {
             builder.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, art);
