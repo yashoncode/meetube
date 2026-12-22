@@ -42,6 +42,7 @@
 
             <TextView
                 android:id="@+id/lyrics_sheet_song"
+                android:textAlignment="viewStart"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="?attr/appFontMedium"
@@ -51,6 +52,7 @@
 
             <TextView
                 android:id="@+id/lyrics_sheet_artist"
+                android:textAlignment="viewStart"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"

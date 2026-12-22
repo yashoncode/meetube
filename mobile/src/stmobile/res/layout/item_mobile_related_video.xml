@@ -81,6 +81,7 @@
 
         <TextView
             android:id="@+id/related_title"
+            android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
@@ -96,6 +97,7 @@
              head of this line (see RelatedVideoAdapter.bind). -->
         <TextView
             android:id="@+id/related_subtitle"
+            android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"

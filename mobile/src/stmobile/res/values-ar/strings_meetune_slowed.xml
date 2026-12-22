@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">بطيء + صدى</string>
+    <string name="meetune_slowed_speed">السرعة</string>
+    <string name="meetune_slowed_reverb">الصدى</string>
+    <string name="meetune_slowed_bass">الجهير</string>
+    <string name="meetune_slowed_keep_pitch">الحفاظ على طبقة الصوت الأصلية</string>
+    <string name="meetune_slowed_preset">بطيء</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

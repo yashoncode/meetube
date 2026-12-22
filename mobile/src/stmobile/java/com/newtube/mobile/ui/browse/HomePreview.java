@@ -172,6 +172,7 @@ public final class HomePreview implements HomePreviewPlayer.Callback {
         mCaptions = prefs(mContext).getBoolean("home_preview_cc", false);
 
         mOverlay = new FrameLayout(mContext);
+        mOverlay.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); // a player's controls, placed from the left
         mTexture = new TextureView(mContext);
         mTexture.setAlpha(0f);
         mOverlay.addView(mTexture, new FrameLayout.LayoutParams(-1, -1));

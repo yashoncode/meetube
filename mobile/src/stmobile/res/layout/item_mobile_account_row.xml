@@ -29,6 +29,7 @@
 
         <TextView
             android:id="@+id/mobile_account_row_name"
+            android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
@@ -38,6 +39,7 @@
 
         <TextView
             android:id="@+id/mobile_account_row_email"
+            android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"

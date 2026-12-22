@@ -34,6 +34,7 @@
 
         <TextView
             android:id="@+id/notif_text"
+            android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
@@ -43,6 +44,7 @@
 
         <TextView
             android:id="@+id/notif_time"
+            android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"

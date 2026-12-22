@@ -207,7 +207,7 @@ final class CommentComposer {
             if (params.width != column.getWidth() || params.leftMargin != left) {
                 params.width = column.getWidth();
                 params.leftMargin = left;
-                params.gravity = Gravity.BOTTOM | Gravity.START;
+                params.gravity = Gravity.BOTTOM | Gravity.LEFT;
                 mRoot.setLayoutParams(params);
             }
         });

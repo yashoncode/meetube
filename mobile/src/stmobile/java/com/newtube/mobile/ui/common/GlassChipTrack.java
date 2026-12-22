@@ -445,10 +445,12 @@ public class GlassChipTrack extends HorizontalScrollView {
             return;
         }
         float x = mDragX + getScrollX();
+        // right to left, the first chip is the rightmost: walk them as they stand on screen
+        boolean rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
         int hover = 0;
         int before = 0; // the last chip whose centre is left of the finger
         for (int i = 0; i < count; i++) {
-            View chip = mRow.getChildAt(i);
+            View chip = mRow.getChildAt(rtl ? count - 1 - i : i);
             if (x >= chip.getLeft()) {
                 hover = i;
             }
@@ -457,20 +459,24 @@ public class GlassChipTrack extends HorizontalScrollView {
             }
         }
         // The lens grows or shrinks smoothly between two chips' widths as it crosses from one to the next.
-        View a = mRow.getChildAt(before);
-        View b = mRow.getChildAt(Math.min(before + 1, count - 1));
+        View a = mRow.getChildAt(rtl ? count - 1 - before : before);
+        int after = Math.min(before + 1, count - 1);
+        View b = mRow.getChildAt(rtl ? count - 1 - after : after);
         float ca = (a.getLeft() + a.getRight()) / 2f;
         float cb = (b.getLeft() + b.getRight()) / 2f;
         float t = cb > ca ? Math.max(0f, Math.min(1f, (x - ca) / (cb - ca))) : 0f;
         t = t * t * (3f - 2f * t);
         float width = a.getWidth() + (b.getWidth() - a.getWidth()) * t;
-        float min = mRow.getChildAt(0).getLeft();
-        float max = mRow.getChildAt(count - 1).getRight() - width;
+        float min = mRow.getChildAt(rtl ? count - 1 : 0).getLeft();
+        float max = mRow.getChildAt(rtl ? 0 : count - 1).getRight() - width;
         float left = Math.max(min, Math.min(max, x - width / 2f));
         // Under the finger both edges follow on one well-damped spring: the lead/trail glide is for
         // a pick, and re-aimed on every move (its lead flipping with each jitter) it wobbled.
         GlassSwitch.spring(mLeftSpring, left, GlassSwitch.DRAG);
         GlassSwitch.spring(mRightSpring, left + width, GlassSwitch.DRAG);
+        if (rtl) {
+            hover = count - 1 - hover;
+        }
         if (hover != mHover) {
             mHover = hover;
             Haptics.tick(this);

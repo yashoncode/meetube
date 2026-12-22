@@ -576,4 +576,5 @@
     <string name="meetune_source_not_addon">There is no music add-on at that link</string>
     <string name="meetune_source_locked">This add-on only answers the BitChord app, so it can\'t be used here</string>
     <string name="meetune_source_scripts">This is an old BitChord script module. Only add-ons with a server link work.</string>
+    <string name="meetune_artist_none">No artist page for this song</string>
 </resources>

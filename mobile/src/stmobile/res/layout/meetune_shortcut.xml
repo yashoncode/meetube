@@ -36,6 +36,7 @@
 
             <TextView
                 android:id="@+id/meetune_title"
+                android:textAlignment="viewStart"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
@@ -46,6 +47,7 @@
 
             <TextView
                 android:id="@+id/meetune_subtitle"
+                android:textAlignment="viewStart"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"

@@ -485,7 +485,7 @@
         android:id="@+id/meetune_mini_tab"
         android:layout_width="56dp"
         android:layout_height="56dp"
-        android:layout_gravity="bottom|start"
+        android:layout_gravity="bottom|left"
         android:alpha="0"
         android:contentDescription="@string/meetune_home"
         android:elevation="6dp"
@@ -508,7 +508,7 @@
         android:id="@+id/meetune_mini_search"
         android:layout_width="56dp"
         android:layout_height="56dp"
-        android:layout_gravity="bottom|end"
+        android:layout_gravity="bottom|right"
         android:alpha="0"
         android:contentDescription="@string/meetune_search"
         android:elevation="6dp"
@@ -530,6 +530,7 @@
 
     <com.newtube.mobile.ui.common.GlassView
         android:id="@+id/meetune_mini"
+        android:layoutDirection="ltr"
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:layout_gravity="bottom"

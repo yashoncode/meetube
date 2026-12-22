@@ -34,6 +34,7 @@ public class GlowProgressBar extends ProgressBar {
 
     public GlowProgressBar(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs, android.R.attr.progressBarStyleHorizontal);
+        setLayoutDirection(LAYOUT_DIRECTION_LTR); // the glow is drawn from the left, as video time runs
     }
 
     public static boolean enabled(Context context) {
@@ -69,6 +70,7 @@ public class GlowProgressBar extends ProgressBar {
 
         public Seek(Context context, @Nullable AttributeSet attrs) {
             super(context, attrs);
+            setLayoutDirection(LAYOUT_DIRECTION_LTR);
         }
 
         @Override

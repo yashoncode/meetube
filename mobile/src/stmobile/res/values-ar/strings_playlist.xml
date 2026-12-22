@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">بواسطة %1$s</string>
+    <string name="mobile_playlist_type">قائمة تشغيل</string>
+    <string name="mobile_playlist_download_all">تنزيل الكل</string>
+    <string name="mobile_playlist_download_quality">جودة التنزيل لكل الفيديوهات</string>
+    <string name="mobile_playlist_download_best">أفضل جودة متوفّرة</string>
+    <string name="mobile_playlist_download_queued">في انتظار التنزيل: %1$d فيديو</string>
+    <string name="mobile_playlist_download_skipped">في انتظار التنزيل: %1$d فيديو. غير المتوفّرة: %2$d.</string>
+    <string name="mobile_playlist_load_failed">تعذّر تحميل قائمة التشغيل كاملة. أعِد المحاولة.</string>
+    <string name="mobile_playlist_sort">الترتيب حسب</string>
+    <string name="mobile_playlist_sort_manual">يدوي</string>
+    <string name="mobile_playlist_sort_newest">تاريخ النشر (الأحدث)</string>
+    <string name="mobile_playlist_sort_oldest">تاريخ النشر (الأقدم)</string>
+    <string name="mobile_playlist_sort_popular">الأكثر رواجًا</string>
+    <string name="mobile_playlist_filter_all">الكل</string>
+    <string name="mobile_playlist_filter_videos">الفيديوهات</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">تحديد الكل</string>
+    <string name="mobile_playlist_selected">المحدّد: %1$d</string>
+    <string name="mobile_playlist_download_selected">تنزيل</string>
+    <string name="mobile_playlist_add_videos">إضافة فيديوهات</string>
+    <string name="mobile_playlist_add_hint">ابحث للإضافة إلى %1$s</string>
+    <string name="mobile_playlist_loading">جارٍ تحميل قائمة التشغيل</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="zero">لا فيديوهات (%d)</item>
+        <item quantity="one">فيديو واحد (%d)</item>
+        <item quantity="two">فيديوهان (%d)</item>
+        <item quantity="few">%d فيديوهات</item>
+        <item quantity="many">%d فيديو</item>
+        <item quantity="other">%d فيديو</item>
+    </plurals>
+</resources>

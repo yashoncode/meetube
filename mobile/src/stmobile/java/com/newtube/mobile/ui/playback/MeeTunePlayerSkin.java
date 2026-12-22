@@ -92,6 +92,9 @@ public final class MeeTunePlayerSkin {
 
         void more();
 
+        /** The song's artist page (issue #709). */
+        void openArtist();
+
         @Nullable
         Format audioFormat();
 
@@ -440,6 +443,8 @@ public final class MeeTunePlayerSkin {
         }
         bounce(mLike, this::like);
         bounce(mRoot.findViewById(R.id.meetune_player_more), mControls::more);
+        mArtist.setOnClickListener(v -> mControls.openArtist());
+        mRoot.findViewById(R.id.meetune_player_head_artist).setOnClickListener(v -> mControls.openArtist());
         bounce(mLyricsButton, () -> setMode(mMode == NORMAL ? LYRICS : NORMAL));
         bounce(mHeadLike, this::like);
         bounce(mHeadMore, () -> {
@@ -4608,6 +4613,7 @@ public final class MeeTunePlayerSkin {
 
         public GlowSeek(Context context, AttributeSet attrs) {
             super(context, attrs);
+            setLayoutDirection(LAYOUT_DIRECTION_LTR);
             mDensity = getResources().getDisplayMetrics().density;
             mFill.setColor(0xF2FFFFFF);
             mHalo.setColor(0x73FFFFFF);

@@ -425,4 +425,5 @@
     <string name="meetune_min_total">Hiện tổng thời lượng</string>
     <string name="meetune_min_no_volume">Ẩn thanh âm lượng</string>
     <string name="meetune_min_no_handle">Ẩn tay cầm trình phát</string>
+    <string name="meetune_artist_none">Bài hát này không có trang nghệ sĩ</string>
 </resources>

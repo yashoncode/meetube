@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">تسجيل الدخول إلى YouTube</string>
+    <string name="mobile_web_signin_privacy">هذه صفحة Google نفسها. لا يرى MeeTube كلمة مرورك أبدًا.</string>
+    <string name="mobile_web_signin_loading">جارٍ فتح Google</string>
+    <string name="mobile_web_signin_finishing">جارٍ إنهاء تسجيل الدخول</string>
+    <string name="mobile_web_signin_failed">تعذّر إنهاء تسجيل الدخول إلى YouTube. تحقّق من الاتصال وأعِد المحاولة.</string>
+    <string name="mobile_web_signin_retry">إعادة المحاولة</string>
+    <string name="mobile_web_signin_explain_title">تسجيل دخول إضافي</string>
+    <string name="mobile_web_signin_explain_need">يتطلب إرسال رسائل المحادثة المباشرة والإعجاب بالمنشورات تسجيل الدخول على صفحة YouTube نفسها. يستغرق ذلك دقيقة ولا تفعله إلا مرة واحدة.</string>
+    <string name="mobile_web_signin_explain_current">يبقى تسجيل دخولك الحالي كما هو ويواصل إدارة الفيديوهات والسجلّ والاشتراكات.</string>
+    <string name="mobile_web_signin_explain_risk">استخدم حساب Google نفسه. لا توافق Google على التطبيقات غير الرسمية، لذا هناك خطر بسيط على الحساب الذي تستخدمه.</string>
+    <string name="mobile_web_signin_google">تسجيل الدخول باستخدام Google</string>
+    <string name="mobile_web_signin_not_now">ليس الآن</string>
+    <string name="mobile_web_signin_sign_out">هل تريد تسجيل الخروج من YouTube على الويب؟</string>
+    <string name="mobile_web_signin_sign_out_confirm">ستحتاج إلى تسجيل الدخول مجددًا لإرسال رسائل المحادثة المباشرة. يبقى تسجيل دخولك الحالي إلى MeeTube كما هو.</string>
+    <string name="mobile_web_signin_sign_out_failed">تعذّر تسجيل الخروج. أعِد المحاولة.</string>
+    <string name="mobile_web_signin_signed_out">تم تسجيل الخروج من YouTube على الويب</string>
+    <string name="mobile_web_signin_add">إضافة حساب ويب</string>
+    <string name="mobile_web_signin_choose">المحادثة باسم</string>
+    <string name="mobile_web_signin_switch">تبديل حساب الويب</string>
+    <string name="mobile_web_signin_expired">انتهت صلاحية تسجيل دخولك إلى YouTube على الويب. سجّل الدخول مجددًا.</string>
+    <string name="mobile_chat_as">المحادثة باسم %1$s</string>
+    <string name="mobile_chat_hint">قل شيئًا</string>
+    <string name="mobile_chat_send">إرسال الرسالة</string>
+    <string name="mobile_chat_send_failed">تعذّر إرسال رسالتك. أعِد المحاولة.</string>
+    <string name="mobile_chat_not_ready">المحادثة ليست جاهزة بعد. أعِد المحاولة بعد لحظات.</string>
+    <string name="mobile_web_account_unnamed">حساب Google</string>
+</resources>

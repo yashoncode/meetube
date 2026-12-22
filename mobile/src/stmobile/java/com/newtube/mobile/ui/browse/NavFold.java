@@ -101,18 +101,19 @@ public final class NavFold implements NavHider.Morph {
     public boolean applySettings() {
         for (View fab : new View[] {mSearchFab, mTabFab}) {
             NavStyle.applyBubble((GlassView) fab);
-            boolean left = fabLeft(fab);
+            // Left on screen: that is the end side in a right-to-left language
+            boolean start = fabLeft(fab) != (fab.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL);
             ViewGroup.LayoutParams params = fab.getLayoutParams();
             if (params instanceof ConstraintLayout.LayoutParams) {
                 ConstraintLayout.LayoutParams c = (ConstraintLayout.LayoutParams) params;
-                if (left != (c.startToStart == ConstraintLayout.LayoutParams.PARENT_ID)) {
-                    c.startToStart = left ? ConstraintLayout.LayoutParams.PARENT_ID : ConstraintLayout.LayoutParams.UNSET;
-                    c.endToEnd = left ? ConstraintLayout.LayoutParams.UNSET : ConstraintLayout.LayoutParams.PARENT_ID;
+                if (start != (c.startToStart == ConstraintLayout.LayoutParams.PARENT_ID)) {
+                    c.startToStart = start ? ConstraintLayout.LayoutParams.PARENT_ID : ConstraintLayout.LayoutParams.UNSET;
+                    c.endToEnd = start ? ConstraintLayout.LayoutParams.UNSET : ConstraintLayout.LayoutParams.PARENT_ID;
                     fab.setLayoutParams(c);
                 }
             } else if (params instanceof FrameLayout.LayoutParams) {
                 FrameLayout.LayoutParams f = (FrameLayout.LayoutParams) params;
-                int gravity = android.view.Gravity.BOTTOM | (left ? android.view.Gravity.START : android.view.Gravity.END);
+                int gravity = android.view.Gravity.BOTTOM | (start ? android.view.Gravity.START : android.view.Gravity.END);
                 if (f.gravity != gravity) {
                     f.gravity = gravity;
                     fab.setLayoutParams(f);

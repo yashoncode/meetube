@@ -127,7 +127,9 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                             || mRows.get(at).type != SONG || mRows.get(at + 1).type != SONG) continue;
                     View text = (View) child.findViewById(R.id.meetune_subtitle).getParent();
                     float y = child.getBottom() + child.getTranslationY();
-                    canvas.drawLine(child.getLeft() + text.getLeft(), y, child.getRight() - end, y, paint);
+                    boolean rtl = parent.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+                    canvas.drawLine(child.getLeft() + (rtl ? end : text.getLeft()), y,
+                            rtl ? child.getLeft() + text.getRight() : child.getRight() - end, y, paint);
                 }
             }
         };
@@ -698,7 +700,7 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             text.setSpan(new android.text.style.RelativeSizeSpan(0.62f), percent.length(), text.length(), 0);
         }
         progress.setText(text);
-        bar.setPivotX(0);
+        bar.setPivotX(bar.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? bar.getWidth() : 0);
         bar.setScaleX(Math.max(0.02f, item.downloadPercent / 100f));
     }
 
@@ -798,7 +800,7 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 column.setLayoutParams(new RecyclerView.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT));
                 for (int i = 0; i < 4; i++) {
                     View song = inflater.inflate(R.layout.meetune_song_row, column, false);
-                    song.setPadding(dp(parent.getContext(), 10), 0, 0, 0); // the pill (6dp in) wraps the cover
+                    song.setPaddingRelative(dp(parent.getContext(), 10), 0, 0, 0); // the pill (6dp in) wraps the cover
                     column.addView(song);
                 }
                 view = column;

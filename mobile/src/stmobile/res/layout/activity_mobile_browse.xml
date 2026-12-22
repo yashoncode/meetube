@@ -694,7 +694,8 @@
 
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="match_parent"
+            android:layoutDirection="ltr">
 
             <!-- NEWTUBE(issue #9): an AspectRatioFrameLayout (FIT), given the video's shape by
                  MiniPlayerBridge.fitToVideo: other shapes are letterboxed, not stretched. -->

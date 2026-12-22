@@ -108,6 +108,7 @@
          player re-colours its watch page in place so the video never stops. -->
     <application
         android:name="com.newtube.mobile.MobileMainApplication"
+        android:supportsRtl="true"
         android:enableOnBackInvokedCallback="true"
         tools:targetApi="33"
         android:banner="@drawable/meetube_tv_banner"

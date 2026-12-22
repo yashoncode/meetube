@@ -2655,7 +2655,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
                         row.setTextColor(color);
                         row.setButtonTintList(android.content.res.ColorStateList.valueOf(color));
                         row.setMinHeight(Math.round(48 * mDensity));
-                        row.setPadding(Math.round(12 * mDensity), 0, 0, 0);
+                        row.setPaddingRelative(Math.round(12 * mDensity), 0, 0, 0);
                         reasons.addView(row, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                     }
                     reasons.setOnCheckedChangeListener((group, id) -> {

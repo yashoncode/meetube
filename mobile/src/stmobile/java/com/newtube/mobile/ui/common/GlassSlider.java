@@ -55,6 +55,7 @@ public class GlassSlider extends SeekBar {
 
     public GlassSlider(Context context, AttributeSet attrs) {
         super(context, attrs);
+        setLayoutDirection(LAYOUT_DIRECTION_LTR); // drawn by hand from the left; its touches must agree
         mDp = getResources().getDisplayMetrics().density;
         mSimple = NavLens.lowEnd(context);
         mRail = ContextCompat.getColor(context, R.color.meetube_switch_off);

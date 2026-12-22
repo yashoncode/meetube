@@ -34,6 +34,7 @@
 
     <TextView
         android:id="@+id/mobile_you_row_label"
+        android:textAlignment="viewStart"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"

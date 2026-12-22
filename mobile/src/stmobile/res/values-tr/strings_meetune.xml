@@ -568,4 +568,5 @@
     <string name="meetune_source_not_addon">Bu bağlantıda bir müzik eklentisi yok</string>
     <string name="meetune_source_locked">Bu eklenti yalnızca BitChord uygulamasına yanıt veriyor, bu yüzden burada kullanılamaz</string>
     <string name="meetune_source_scripts">Bu eski bir BitChord betik modülü. Yalnızca sunucu bağlantısı olan eklentiler çalışır.</string>
+    <string name="meetune_artist_none">Bu şarkının sanatçı sayfası yok</string>
 </resources>

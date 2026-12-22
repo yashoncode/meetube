@@ -475,4 +475,5 @@
     <string name="meetune_min_total">显示总时长</string>
     <string name="meetune_min_no_volume">隐藏音量条</string>
     <string name="meetune_min_no_handle">隐藏播放器手柄</string>
+    <string name="meetune_artist_none">这首歌没有艺人页面</string>
 </resources>

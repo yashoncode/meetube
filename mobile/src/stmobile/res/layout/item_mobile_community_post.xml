@@ -38,6 +38,7 @@
 
                 <TextView
                     android:id="@+id/mobile_post_author"
+                    android:textAlignment="viewStart"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="?attr/appFontMedium"
@@ -46,6 +47,7 @@
 
                 <TextView
                     android:id="@+id/mobile_post_time"
+                    android:textAlignment="viewStart"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/mobile_color_on_surface_secondary"

@@ -548,4 +548,5 @@
     <string name="meetune_min_total">Показывать общую длину</string>
     <string name="meetune_min_no_volume">Скрыть полосу громкости</string>
     <string name="meetune_min_no_handle">Скрыть ручку плеера</string>
+    <string name="meetune_artist_none">У этой песни нет страницы исполнителя</string>
 </resources>

@@ -271,6 +271,7 @@ public final class MiniSize {
             params.gravity = bar ? Gravity.END | Gravity.CENTER_VERTICAL : Gravity.TOP | Gravity.START;
             // MEETUBE(issue #233): small corner controls; the bars keep their original placement.
             params.setMargins(bar ? 0 : margin, bar ? 0 : margin, bar ? Math.round(48 * dp) : margin, bar ? 0 : margin);
+            setEndMargin(params, params.rightMargin); // pillEnd's end margin would win over the right one
             pause.setLayoutParams(params);
             int icon = pill ? Math.round(12 * dp) : pad;
             pause.setPadding(icon, icon, icon, icon);
@@ -324,8 +325,8 @@ public final class MiniSize {
     }
 
     /**
-     * The app declares no RTL support, so once a view has a right margin (setMargins, as MiniPip
-     * and the buttons here use) Android ignores setMarginEnd alone: set both.
+     * An end margin wins over a right one (the layout direction resolves it), and code here reads
+     * both: set both.
      */
     public static void setEndMargin(ViewGroup.MarginLayoutParams params, int end) {
         params.rightMargin = end;

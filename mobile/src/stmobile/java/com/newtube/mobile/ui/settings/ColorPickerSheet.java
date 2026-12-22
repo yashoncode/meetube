@@ -126,7 +126,7 @@ final class ColorPickerSheet {
         use.setInsetTop(0);
         use.setInsetBottom(0);
         LinearLayout.LayoutParams useLp = new LinearLayout.LayoutParams(0, px(dp, 48), 1);
-        useLp.leftMargin = px(dp, 12);
+        useLp.setMarginStart(px(dp, 12));
         row.addView(use, useLp);
 
         boolean[] typing = {false};

@@ -131,6 +131,7 @@ public final class MeeTubeSongPill {
             mActivity = activity;
             mPlayer = player;
             mDp = activity.getResources().getDisplayMetrics().density;
+            setLayoutDirection(LAYOUT_DIRECTION_LTR); // the pill is placed from the left
             setWillNotDraw(false);
             setClipChildren(false);
 

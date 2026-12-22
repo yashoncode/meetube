@@ -43,4 +43,11 @@
     <string name="mobile_settings_search_kw_short_ends">Shorts حلقة تكرار تمرير تلقائي تالي سحب</string>
     <string name="mobile_settings_search_kw_stable_volume">ثبات مستوى صوت drc ضغط نطاق ديناميكي مرتفع منخفض</string>
     <string name="mobile_settings_search_kw_equalizer">معادل eq صوت جهير حاد ترددات نطاقات إعدادات مسبقة مخصص</string>
+    <string name="mobile_settings_search_kw_badge_icons">مزيج موسيقى نغمة رمز أيقونة كبسولة شارة مدة وقت</string>
+    <string name="mobile_settings_search_kw_seek_pill">نقر مزدوج تخطي تقديم ترجيع 10 ثوان حركة تموج كبسولة</string>
+    <string name="mobile_settings_search_kw_thread_lines">تعليقات ردود خطوط سلسلة رد محادثة متداخلة</string>
+    <string name="mobile_settings_search_kw_home_chips">شرائح مواضيع فئات تصفية الرئيسية إخفاء إظهار</string>
+    <string name="mobile_settings_search_kw_haptics">اهتزاز لمس نقرة استجابة إيقاف</string>
+    <string name="mobile_settings_search_kw_spatial">صوت مكاني محيطي عريض ستيريو ثلاثي الأبعاد سماعات سينما</string>
+    <string name="mobile_settings_search_web_signin">محادثة جوجل تسجيل دخول كوكيز حساب جلسة إرسال رسالة</string>
 </resources>

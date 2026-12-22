@@ -1567,6 +1567,7 @@ public final class MeeTune {
         });
         com.newtube.mobile.ui.common.Glass.blur(hint, blurSource);
         float gap = 8 * activity.getResources().getDisplayMetrics().density;
+        boolean rtl = hint.getLayoutDirection() == android.view.View.LAYOUT_DIRECTION_RTL;
         int[] at = new int[2];
         int[] home = new int[2];
         hint.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
@@ -1578,7 +1579,8 @@ public final class MeeTune {
                 }
                 brand.getLocationInWindow(at);
                 ((android.view.View) hint.getParent()).getLocationInWindow(home);
-                float x = at[0] - home[0] - hint.getLeft();
+                float x = at[0] - home[0] - hint.getLeft()
+                        + (rtl ? brand.getWidth() * brand.getScaleX() - hint.getWidth() : 0); // under its start
                 float y = at[1] - home[1] + brand.getHeight() * brand.getScaleY() + gap - hint.getTop();
                 if (hint.getTranslationX() != x || hint.getTranslationY() != y) {
                     hint.setTranslationX(x);
@@ -1587,7 +1589,7 @@ public final class MeeTune {
                 return true;
             }
         });
-        hint.setPivotX(0);
+        hint.setPivotX(rtl ? hint.getWidth() : 0);
         hint.setPivotY(0);
         hint.setAlpha(0f);
         hint.setScaleX(0.8f);

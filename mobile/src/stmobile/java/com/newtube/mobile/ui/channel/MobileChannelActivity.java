@@ -967,7 +967,7 @@ public class MobileChannelActivity extends MobileActivity
                     case MotionEvent.ACTION_CANCEL:
                         mVelocity.computeCurrentVelocity(1000);
                         float vx = e.getActionMasked() == MotionEvent.ACTION_UP ? mVelocity.getXVelocity() : 0;
-                        int target = mTabs.getSelectedTabPosition() + (dx < 0 ? 1 : -1);
+                        int target = mTabs.getSelectedTabPosition() + (toNextTab(dx) ? 1 : -1);
                         boolean fling = Math.abs(vx) > minFling && (vx < 0) == (dx < 0);
                         boolean commit = dx != 0 && target >= 0 && target < mTabs.getTabCount()
                                 && (fling || Math.abs(dx) > rv.getWidth() / 4f);
@@ -983,7 +983,7 @@ public class MobileChannelActivity extends MobileActivity
     private void setSwipeOffset(float dx) {
         int width = mGrid.getWidth();
         int current = mTabs.getSelectedTabPosition();
-        int target = current + (dx < 0 ? 1 : -1);
+        int target = current + (toNextTab(dx) ? 1 : -1);
         if (dx == 0 || width == 0 || target < 0 || target >= mTabs.getTabCount()) {
             mGrid.setTranslationX(dx / 4); // rubber band at the ends
             mPeek.setVisibility(View.GONE);
@@ -1009,7 +1009,13 @@ public class MobileChannelActivity extends MobileActivity
         mGrid.setTranslationX(dx);
         mPeek.setTranslationX(dx < 0 ? dx + width : dx - width);
         float fraction = Math.abs(dx) / width;
-        mTabs.setScrollPosition(dx < 0 ? current : target, dx < 0 ? fraction : 1 - fraction, false);
+        boolean next = toNextTab(dx);
+        mTabs.setScrollPosition(next ? current : target, next ? fraction : 1 - fraction, false);
+    }
+
+    /** The next tab waits on the right, or on the left in a right-to-left language. */
+    private boolean toNextTab(float dx) {
+        return (dx < 0) != (mTabs.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL);
     }
 
     /**

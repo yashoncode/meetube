@@ -43,6 +43,7 @@
              with the (themed) pages are tinted mobile_player_on_video. -->
         <com.newtube.mobile.ui.playback.PinchZoomLayout
             android:id="@+id/mobile_video_area"
+            android:layoutDirection="ltr"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:background="@android:color/black"
@@ -1169,6 +1170,7 @@
 
                             <TextView
                                 android:id="@+id/mobile_watch_queue_title"
+                                android:textAlignment="viewStart"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:ellipsize="end"
@@ -1180,6 +1182,7 @@
 
                             <TextView
                                 android:id="@+id/mobile_watch_queue_subtitle"
+                                android:textAlignment="viewStart"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="1dp"

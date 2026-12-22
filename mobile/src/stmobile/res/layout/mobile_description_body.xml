@@ -17,6 +17,7 @@
 
         <TextView
             android:id="@+id/description_sheet_title"
+            android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="?attr/appFontMedium"
@@ -120,6 +121,7 @@
 
                     <TextView
                         android:id="@+id/description_sheet_channel_name"
+                        android:textAlignment="viewStart"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
@@ -131,6 +133,7 @@
 
                     <TextView
                         android:id="@+id/description_sheet_channel_subs"
+                        android:textAlignment="viewStart"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"

@@ -253,7 +253,7 @@ final class TvInstall {
         if (all && animate) {
             progress.setScaleX(0.8f);
             progress.setScaleY(0.8f);
-            progress.setPivotX(0f);
+            progress.setPivotX(progress.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? progress.getWidth() : 0f);
             progress.animate().scaleX(1f).scaleY(1f).setInterpolator(new OvershootInterpolator(4f)).setDuration(450).start();
             progress.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
             wave();

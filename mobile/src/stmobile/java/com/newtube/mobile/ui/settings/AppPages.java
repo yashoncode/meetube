@@ -489,6 +489,7 @@ public final class AppPages {
             screenBg.setCornerRadius(18 * dp);
             screen.setBackground(screenBg);
             screen.setClipToOutline(true);
+            screen.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_LTR); // a picture, drawn from the left
             // The feed under the card: a thumbnail and its title lines, in the theme's placeholder grey.
             int placeholder = ContextCompat.getColor(ui, R.color.mobile_color_placeholder);
             int[][] blocks = {{12, 12, 12, 104}, {12, 126, 120, 10}, {12, 142, 180, 8}};
@@ -862,6 +863,10 @@ public final class AppPages {
                 context.getString(R.string.mobile_settings_home_chips_summary),
                 () -> com.newtube.mobile.ui.common.HomeBar.chipsShown(context),
                 on -> com.newtube.mobile.ui.common.HomeBar.setChipsShown(context, on)), Tiles.FX_TOP_BAR));
+        rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_subs_strip),
+                context.getString(R.string.mobile_settings_subs_strip_summary),
+                () -> com.newtube.mobile.ui.common.HomeBar.subsStripShown(context),
+                on -> com.newtube.mobile.ui.common.HomeBar.setSubsStripShown(context, on)), Tiles.FX_TOP_BAR));
 
         // MEETUBE(fixed bars): the top bar and the nav bar stay put while a list scrolls.
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_fixed_top),

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">المنشورات</string>
+    <string name="mobile_channel_sort">ترتيب</string>
+    <string name="mobile_posts_title">منشورات %1$s</string>
+    <string name="mobile_posts_empty">لا توجد منشورات بعد</string>
+    <string name="mobile_posts_image">صورة المنشور</string>
+    <string name="mobile_posts_likes">%1$s إعجاب</string>
+    <string name="mobile_posts_replies">%1$s رد</string>
+    <string name="mobile_posts_like">الإعجاب بهذا المنشور</string>
+    <string name="mobile_posts_like_failed">تعذّر الإعجاب بهذا المنشور. أعِد المحاولة.</string>
+    <string name="mobile_posts_comments_read_only">لا يتوفّر بعد الإعجاب بتعليقات المنشورات أو الرد عليها</string>
+    <string name="mobile_comments_just_now">الآن</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="zero">لا صور (%1$d)</item>
+        <item quantity="one">صورة واحدة (%1$d)</item>
+        <item quantity="two">صورتان (%1$d)</item>
+        <item quantity="few">%1$d صور</item>
+        <item quantity="many">%1$d صورة</item>
+        <item quantity="other">%1$d صورة</item>
+    </plurals>
+</resources>

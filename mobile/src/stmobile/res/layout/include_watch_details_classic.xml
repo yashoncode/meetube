@@ -23,6 +23,7 @@
     <!-- Title -->
     <TextView
         android:id="@+id/mobile_watch_title"
+        android:textAlignment="viewStart"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:contentDescription="@null"
@@ -47,6 +48,7 @@
 
         <TextView
             android:id="@+id/mobile_watch_meta"
+            android:textAlignment="viewStart"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -381,6 +383,7 @@
 
             <TextView
                 android:id="@+id/mobile_watch_channel_name"
+                android:textAlignment="viewStart"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
@@ -392,6 +395,7 @@
 
             <TextView
                 android:id="@+id/mobile_watch_subs"
+                android:textAlignment="viewStart"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"

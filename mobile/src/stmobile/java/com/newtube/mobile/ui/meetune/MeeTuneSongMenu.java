@@ -85,12 +85,37 @@ public final class MeeTuneSongMenu {
                 }
             });
         }
-        PopupWindow popup = build(activity, item, browseId -> {
-            MeeTune.openOnReturn(browseId);
-            minimize.run();
-            showMeeTune(activity);
-        }, car, upgrade, withEqualizer(activity, tail, minimize));
+        PopupWindow popup = build(activity, item, browseId -> openFromPlayer(activity, browseId, minimize), car, upgrade, withEqualizer(activity, tail, minimize));
         place(activity, popup, anchor, false);
+    }
+
+    private static void openFromPlayer(Activity activity, String browseId, Runnable minimize) {
+        MeeTune.openOnReturn(browseId);
+        minimize.run();
+        showMeeTune(activity);
+    }
+
+    /** The player's artist name (issue #709). A song that came without its artist's page is looked up first. */
+    public static void openArtist(Activity activity, Video video, Runnable minimize) {
+        MusicApi.Item item = MeeTune.item(video);
+        if (item.artistId != null) {
+            openFromPlayer(activity, item.artistId, minimize);
+            return;
+        }
+        String id = video.videoId;
+        if (id == null || MeeTuneLocal.is(id)) {
+            MobileSnackbar.show(activity, R.string.meetune_artist_none);
+            return;
+        }
+        MeeTune.run(activity, () -> MusicApi.radio(activity, id, "RDAMVM" + id), (songs, error) -> {
+            for (MusicApi.Item song : songs != null ? songs : java.util.Collections.<MusicApi.Item>emptyList()) {
+                if (id.equals(song.videoId) && song.artistId != null) {
+                    openFromPlayer(activity, song.artistId, minimize);
+                    return;
+                }
+            }
+            MobileSnackbar.show(activity, R.string.meetune_artist_none);
+        });
     }
 
     /** The player's menu alone: MeeTune's Equalizer, opened in MeeTune with the song minimized. */
@@ -844,6 +869,7 @@ public final class MeeTuneSongMenu {
         int maxBottom = screenH - barBottom - margin;
         int height = Math.min(glass.getMeasuredHeight(), maxBottom - minY);
         popup.setHeight(height);
+        boolean rtl = decor.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
         int x;
         int y;
         float pivotX;
@@ -851,22 +877,23 @@ public final class MeeTuneSongMenu {
         if (anchor != null) {
             int[] at = new int[2];
             anchor.getLocationInWindow(at);
-            x = Math.max(margin, Math.min(at[0] + anchor.getWidth() - width, screenW - width - margin));
+            x = Math.max(margin, Math.min(rtl ? at[0] : at[0] + anchor.getWidth() - width, screenW - width - margin));
             y = at[1] + anchor.getHeight();
             if (y + height > maxBottom) y = at[1] - height; // no room below: open upwards
             y = Math.max(minY, Math.min(y, maxBottom - height));
             pivotX = at[0] + anchor.getWidth() / 2f - x;
             pivotY = at[1] + anchor.getHeight() / 2f - y;
         } else {
-            x = center ? (screenW - width) / 2 : screenW - width - MeeTuneAdapter.dp(a, 16);
+            int side = MeeTuneAdapter.dp(a, 16);
+            x = center ? (screenW - width) / 2 : rtl ? side : screenW - width - side;
             y = minY + (maxBottom - minY - height) / 2;
-            pivotX = center ? width / 2f : width;
+            pivotX = center ? width / 2f : rtl ? 0 : width;
             pivotY = height / 2f;
         }
         sMenu = new java.lang.ref.WeakReference<>(popup);
         menuMoved();
         popup.setAnimationStyle(0); // the pop below instead of the window's fade
-        popup.showAtLocation(decor, Gravity.TOP | Gravity.START, x, y);
+        popup.showAtLocation(decor, Gravity.TOP | Gravity.LEFT, x, y);
         glass.setPivotX(Math.max(0, Math.min(pivotX, width)));
         glass.setPivotY(Math.max(0, Math.min(pivotY, height)));
         // a bubble blown out of where it was asked for: from a dot, a soft overshoot, settles

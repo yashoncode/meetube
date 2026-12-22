@@ -2677,7 +2677,7 @@ public class MobileBrowseActivity extends MobileActivity
 
     /** MEETUBE(you page): a quick springy pop of the touched text, nothing else. */
     private void popText(View text) {
-        text.setPivotX(0f); // grows from its start, so it stays lined up with the avatar
+        text.setPivotX(text.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? text.getWidth() : 0f); // grows from its start, so it stays lined up with the avatar
         text.setPivotY(text.getHeight() / 2f);
         text.animate().cancel();
         text.animate().scaleX(1.12f).scaleY(1.12f).setDuration(110)
@@ -4069,6 +4069,12 @@ public class MobileBrowseActivity extends MobileActivity
         } else if (mCurrentSectionId == MediaGroup.TYPE_SUBSCRIPTIONS) {
             if (mSubsChannels == null) {
                 loadSubsChannels();
+            }
+            // Issue #708: hidden in Settings; a channel already picked keeps the row, to get back to All
+            if (mSubsChannel == null && !mPhoneSubs && !com.newtube.mobile.ui.common.HomeBar.subsStripShown(this)) {
+                mStrip.show(FeedStrip.MODE_NONE, null, 0);
+                updateChipRow();
+                return;
             }
             List<FeedStrip.Item> avatars = new ArrayList<>();
             List<Video> onPhone = isSignedIn() ? phoneChannels() : new ArrayList<>(); // signed out they are the page

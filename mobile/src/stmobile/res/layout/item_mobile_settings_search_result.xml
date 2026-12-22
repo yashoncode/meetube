@@ -33,6 +33,7 @@
 
         <TextView
             android:id="@+id/settings_result_title"
+            android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textColor="@color/mobile_color_on_surface"
@@ -41,6 +42,7 @@
 
         <TextView
             android:id="@+id/settings_result_path"
+            android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"

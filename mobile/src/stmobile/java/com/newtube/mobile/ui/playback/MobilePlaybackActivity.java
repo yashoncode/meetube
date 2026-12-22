@@ -5119,6 +5119,12 @@ public class MobilePlaybackActivity extends MobileActivity
             @Override public void more() {
                 showMeeTuneMenu();
             }
+            @Override public void openArtist() {
+                if (getVideo() != null) {
+                    com.newtube.mobile.ui.meetune.MeeTuneSongMenu.openArtist(MobilePlaybackActivity.this, getVideo(),
+                            () -> getOnBackPressedDispatcher().onBackPressed());
+                }
+            }
             @Nullable @Override public androidx.media3.common.Format audioFormat() {
                 return mExoPlayerController != null ? mExoPlayerController.getPlayingAudioFormat() : null;
             }

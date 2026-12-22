@@ -10,6 +10,7 @@
 
     <TextView
         android:id="@+id/transcript_track_name"
+        android:textAlignment="viewStart"
         style="@style/MobileCommentsSortTitle"
         android:layout_width="0dp"
         android:layout_weight="1" />

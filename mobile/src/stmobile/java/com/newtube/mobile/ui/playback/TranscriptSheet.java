@@ -710,7 +710,7 @@ final class TranscriptSheet {
         if (top < Math.round(48 * dp)) {
             top = wordTop + Math.round(36 * dp);
         }
-        popup.showAtLocation(text, android.view.Gravity.TOP | android.view.Gravity.START, left, top);
+        popup.showAtLocation(text, android.view.Gravity.TOP | android.view.Gravity.LEFT, left, top);
 
         Handler main = new Handler(Looper.getMainLooper());
         Lyrics.POOL.execute(() -> {

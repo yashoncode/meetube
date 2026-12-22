@@ -596,6 +596,8 @@
     <string name="mobile_settings_home_cast">Nút Truyền phát</string>
     <string name="mobile_settings_home_chips">Thẻ chủ đề Trang chủ</string>
     <string name="mobile_settings_home_chips_summary">Hiện các thẻ chủ đề bên dưới thanh trên của Trang chủ</string>
+    <string name="mobile_settings_subs_strip">Kênh trong Kênh đăng ký</string>
+    <string name="mobile_settings_subs_strip_summary">Hiện hàng ảnh kênh ở đầu trang Kênh đăng ký</string>
     <string name="mobile_settings_haptics">Rung phản hồi</string>
     <string name="mobile_settings_haptics_summary">Rung nhẹ khi chạm, kéo hoặc nhấn giữ</string>
     <string name="mobile_settings_haptics_strength">Cường độ</string>
