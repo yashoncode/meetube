@@ -712,13 +712,10 @@ public final class PlayerPages {
                 context.getString(R.string.mobile_settings_volume_boost_summary),
                 () -> AudioPreferences.isVolumeBoostEnabled(context),
                 enabled -> AudioPreferences.setVolumeBoostEnabled(context, enabled)));
-        boolean compressor = android.os.Build.VERSION.SDK_INT >= 28; // MEETUBE(issue #663): Android's compressor
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_stable_volume),
-                context.getString(compressor ? R.string.mobile_settings_stable_volume_summary
-                        : R.string.mobile_settings_stable_volume_summary_none),
-                () -> compressor && AudioPreferences.isStableVolumeEnabled(context),
-                enabled -> AudioPreferences.setStableVolumeEnabled(context, enabled))
-                .enabledWhen(() -> compressor)); // greyed out: Android 8 and older have no compressor
+                context.getString(R.string.mobile_settings_stable_volume_summary),
+                () -> AudioPreferences.isStableVolumeEnabled(context),
+                enabled -> AudioPreferences.setStableVolumeEnabled(context, enabled)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_dolby),
                 context.getString(AudioPreferences.decodesDolby() ? R.string.mobile_settings_dolby_summary
                         : R.string.mobile_settings_dolby_summary_none),

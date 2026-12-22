@@ -586,7 +586,8 @@ public class Media3PlayerInitializer {
                             // MEETUNE(issue #262): Spatial sound, after the equalizer, MeeTune songs only
                             com.newtube.mobile.ui.meetune.MeeTuneSpatial.processor(context),
                             com.newtube.mobile.ui.meetune.MeeTuneSlowed.processor(context), // MEETUNE: Slowed + reverb, songs only
-                            mBassSwap.processor()}) // MEETUNE(automix)
+                            mBassSwap.processor(), // MEETUNE(automix)
+                            StableVolume.processor(context)}) // MEETUBE(issue #663): last, it levels what is heard
                     .build())));
         }
 

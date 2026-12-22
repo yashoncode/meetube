@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.media.AudioManager;
 import android.media.audiofx.AudioEffect;
-import android.media.audiofx.DynamicsProcessing;
 import android.media.audiofx.Equalizer;
 import android.media.audiofx.LoudnessEnhancer;
 
@@ -20,8 +19,6 @@ public final class AudioEffects {
     private final Context mContext;
     @Nullable private Equalizer mEqualizer;
     @Nullable private LoudnessEnhancer mEnhancer;
-    /** MEETUBE(issue #663): Stable volume, our own compressor (YouTube's stable audio never reaches the phone's clients). */
-    @Nullable private DynamicsProcessing mStable;
     private int mSessionId;
     /** MEETUBE(issue #653): everything plays boosted; 1 is the untouched sound. */
     static final float FULL_VOLUME = com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController.FULL_VOLUME;
@@ -55,11 +52,10 @@ public final class AudioEffects {
         // Each effect only once its switch is on, as on the crossfade tail. Since #655 the session is
         // the one heard, and an always-on flat equalizer silenced or broke up the sound on some phones.
         ensureEqualizer();
-        applyStable(); // after the curve, before the boost's limiter
         applyEqualizer(mContext, mEqualizer, AudioPreferences.isEqualizerEnabled(mContext));
         setVolume(mVolume);
         com.liskovsoft.smartyoutubetv2.common.misc.NetPath.log("audio-fx session=" + sessionId
-                + " eq=" + (mEqualizer != null) + " stable=" + (mStable != null) + " boost=" + (mEnhancer != null));
+                + " eq=" + (mEqualizer != null) + " boost=" + (mEnhancer != null));
     }
 
     private void ensureEqualizer() {
@@ -217,9 +213,6 @@ public final class AudioEffects {
             if (mEqualizer != null && !mEqualizer.getEnabled()) {
                 mEqualizer.setEnabled(true);
             }
-            if (mStable != null && mStable.getEnabled() != AudioPreferences.isStableVolumeEnabled(mContext)) {
-                mStable.setEnabled(!mStable.getEnabled());
-            }
         } catch (RuntimeException e) {
             Log.w(TAG, "Can't enable equalizer: " + e);
         }
@@ -274,45 +267,6 @@ public final class AudioEffects {
             } catch (RuntimeException e) {
                 Log.w(TAG, "Can't fade tail volume boost: " + e);
             }
-        }
-    }
-
-    /** MEETUBE(issue #663): the Stable volume switch, heard at once. */
-    public static void reapplyStable() {
-        AudioEffects current = sCurrent;
-        if (current != null) {
-            current.applyStable();
-        }
-    }
-
-    /**
-     * MEETUBE(issue #663): Stable volume as YouTube's does it, loud parts brought down and quiet ones
-     * up: one slow full-band compressor over the whole sound, made up so speech sits where it was.
-     */
-    private void applyStable() {
-        if (android.os.Build.VERSION.SDK_INT < 28 || mSessionId <= 0) {
-            return;
-        }
-        boolean on = AudioPreferences.isStableVolumeEnabled(mContext);
-        try {
-            if (on && mStable == null) {
-                // The time-resolution variant is refused by some phones ("bad parameter value").
-                DynamicsProcessing.Config config = new DynamicsProcessing.Config.Builder(
-                        DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION, 2,
-                        false, 0, true, 1, false, 0, false).setPreferredFrameDuration(10).build();
-                // ponytail: one fixed curve, tuned by ear on speech and music; per-band if it pumps
-                DynamicsProcessing.MbcBand band = new DynamicsProcessing.MbcBand(true, 20000f,
-                        /* attack ms */ 15f, /* release ms */ 400f, /* ratio */ 3f, /* threshold dB */ -30f,
-                        /* knee dB */ 8f, /* noise gate dB */ -90f, /* expander ratio */ 1f,
-                        /* pre gain */ 0f, /* makeup dB */ 8f);
-                mStable = new DynamicsProcessing(0, mSessionId, config);
-                mStable.setMbcBandAllChannelsTo(0, band);
-            }
-            if (mStable != null) {
-                mStable.setEnabled(on);
-            }
-        } catch (RuntimeException e) {
-            Log.w(TAG, "Stable volume unavailable: " + e);
         }
     }
 
@@ -508,14 +462,6 @@ public final class AudioEffects {
     private void releaseEffects() {
         releaseEqualizer(mEqualizer);
         mEqualizer = null;
-        if (mStable != null) {
-            try {
-                mStable.release();
-            } catch (RuntimeException e) {
-                Log.w(TAG, "Can't release stable volume: " + e);
-            }
-            mStable = null;
-        }
         if (mEnhancer != null) {
             try {
                 mEnhancer.release();

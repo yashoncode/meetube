@@ -25,7 +25,7 @@ public final class AudioPreferences {
 
     public static void setStableVolumeEnabled(Context context, boolean enabled) {
         prefs(context).edit().putBoolean("stable_volume", enabled).apply();
-        AudioEffects.reapplyStable();
+        StableVolume.setEnabled(enabled);
     }
 
     /** MEETUBE: off, nothing is boosted (VideoStateController.fullVolume reads the same key). */
