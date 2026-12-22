@@ -274,6 +274,13 @@ public class SuggestionsController extends BasePlayerController {
             NetPath.log(NetPath.context() + " suggest reopen page=" + (livePage ? "same-other-context" : "new"));
         }
 
+        // #639: leaving a playlist for a queued video. Its rows are dropped below, so keep what it
+        // would have played next (the shuffle's pick, the page's order) for when the queue is done.
+        Playlist playlist = Playlist.instance();
+        if (playlist.isAtQueueContinuationSource() && video != null && !video.equals(playlist.getCurrent())) {
+            playlist.holdQueueContinuation(getNextFromList());
+        }
+
         // Remote control fix. Slow network fix. Suggestions may still be loading.
         // This could lead to changing current video info (title, id etc) to wrong one.
         disposeActions();
@@ -766,6 +773,9 @@ public class SuggestionsController extends BasePlayerController {
 
         Video result = null;
         Video next = Playlist.instance().getNext();
+        if (next == null) {
+            next = Playlist.instance().getQueueContinuation(); // #639: the queue is done, back to the playlist
+        }
 
         Video download;
         if (next != null) {
@@ -773,11 +783,8 @@ public class SuggestionsController extends BasePlayerController {
             result = next;
         } else if ((download = nextDownload(getVideo())) != null) {
             result = download; // MEETUBE(#353): from the downloads, the next download, offline too
-        } else if (com.liskovsoft.smartyoutubetv2.common.app.models.playback.QueuePlaybackMode.coversQueueOf(getVideo())
-                && getPlayer().shuffledNext() != null) {
-            result = getPlayer().shuffledNext(); // MEETUBE(#345): the card's shuffle, any playlist size
-        } else if (mNextSectionVideo != null && !getVideo().isShuffled) {
-            result = mNextSectionVideo;
+        } else if (getNextFromList() != null) {
+            result = getNextFromList();
         } else if (!getVideo().hasPlaylist() && getPlayer().firstUpNext() != null) {
             result = getPlayer().firstUpNext(); // MEETUBE: what Up next shows first, not YouTube's hidden pick
         } else if (getVideo().nextMediaItem != null) {
@@ -790,6 +797,20 @@ public class SuggestionsController extends BasePlayerController {
         }
 
         return result;
+    }
+
+    /** The next of the list the video plays from (the card's shuffle, or the page's order), or null. */
+    private Video getNextFromList() {
+        if (getPlayer() == null || getVideo() == null) {
+            return null;
+        }
+        if (com.liskovsoft.smartyoutubetv2.common.app.models.playback.QueuePlaybackMode.coversQueueOf(getVideo())) {
+            Video shuffled = getPlayer().shuffledNext(); // MEETUBE(#345): the card's shuffle, any playlist size
+            if (shuffled != null) {
+                return shuffled;
+            }
+        }
+        return getVideo().isShuffled ? null : mNextSectionVideo;
     }
 
     /** MEETUBE(shorts): the short two swipes ahead in the Shorts queue, or null outside Shorts. */

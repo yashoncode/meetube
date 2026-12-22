@@ -150,8 +150,10 @@ public class VideoLoaderController extends BasePlayerController {
 
         // A deliberate non-queue open abandons any playlist continuation held behind the
         // manually queued items. Engine/error reloads and queued transitions keep it.
-        if (!mReloadDispatching && !item.fromQueue && !mPlaylist.contains(item)) {
+        if (!mReloadDispatching && !item.fromQueue && !item.equals(mPlaylist.getCurrent())
+                && !mPlaylist.containsAfterCurrent(item)) {
             mPlaylist.clearQueueContinuation();
+            item.queuePlaybackPlaylistId = null;
         }
 
         item.isShuffled = false;
@@ -943,7 +945,7 @@ public class VideoLoaderController extends BasePlayerController {
                 break;
             case PlayerConstants.PLAYBACK_MODE_LIST:
                 // if video has a playlist load next or restart playlist
-                if (video.hasNextPlaylist() || mPlaylist.getNext() != null) {
+                if (video.hasNextPlaylist() || mPlaylist.getNext() != null || mPlaylist.getQueueContinuation() != null) {
                     autoNext();
                 } else {
                     //restartPlaylistIfNeeded();

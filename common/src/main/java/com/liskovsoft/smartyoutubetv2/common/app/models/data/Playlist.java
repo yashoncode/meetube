@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.data;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
@@ -19,6 +20,8 @@ public class Playlist {
     private int mCurrentIndex;
     /** The active playlist item's next entry, held behind manually queued videos. */
     private Video mQueueContinuationSource;
+    /** What would have played after the source, as picked when it was left (shuffle, the page's order). */
+    private Video mQueueContinuation;
     private static Playlist sInstance;
 
     private Playlist() {
@@ -42,7 +45,7 @@ public class Playlist {
     public void clear() {
         mPlaylist.clear();
         mCurrentIndex = -1;
-        mQueueContinuationSource = null;
+        clearQueueContinuation();
     }
 
     /**
@@ -60,23 +63,32 @@ public class Playlist {
     /** A new user-selected video outside the queue abandons the old playlist continuation. */
     public void clearQueueContinuation() {
         mQueueContinuationSource = null;
+        mQueueContinuation = null;
     }
 
-    private boolean isQueueContinuation(Video video) {
-        if (video == null || video.videoId == null || mQueueContinuationSource == null) {
-            return false;
-        }
-        MediaItem next = mQueueContinuationSource.nextMediaItem;
-        String playlistId = mQueueContinuationSource.getPlaylistId();
-        return next != null && playlistId != null
-                && playlistId.equals(next.getPlaylistId())
-                && video.videoId.equals(next.getVideoId());
+    /** The interrupted playlist's video is the one playing: its own next is still the player's to pick. */
+    public boolean isAtQueueContinuationSource() {
+        return mQueueContinuationSource != null && mQueueContinuationSource.equals(getCurrent());
     }
 
-    private Video getQueueContinuation() {
+    /** The player's pick for after the source, taken as the source is left; other playlists' are ignored. */
+    public void holdQueueContinuation(Video next) {
+        mQueueContinuation = next != null && next.videoId != null && mQueueContinuationSource != null
+                && Helpers.equals(mQueueContinuationSource.getPlaylistId(), next.getPlaylistId()) ? next : null;
+    }
+
+    /**
+     * Where the interrupted playlist resumes once the manually queued videos have run, or null.
+     * Not part of {@link #getNext()}: that is the real queue, which plays on with Autoplay off
+     * and fills the Queue row.
+     */
+    public Video getQueueContinuation() {
         Video source = mQueueContinuationSource;
-        if (source == null) {
+        if (source == null || isAtQueueContinuationSource()) {
             return null;
+        }
+        if (mQueueContinuation != null) {
+            return mQueueContinuation;
         }
         MediaItem next = source.nextMediaItem;
         String playlistId = source.getPlaylistId();
@@ -237,9 +249,7 @@ public class Playlist {
             return mPlaylist.get(mCurrentIndex + 1);
         }
 
-        // Manually queued videos run first. Once they drain, resume the playlist that was
-        // interrupted by the first insertion (including a shuffled next entry).
-        return getQueueContinuation();
+        return null;
     }
 
     /**
@@ -262,7 +272,7 @@ public class Playlist {
         }
 
         int currentPosition = mPlaylist.indexOf(video);
-        boolean isContinuation = isQueueContinuation(video);
+        Video continuation = getQueueContinuation();
 
         if (currentPosition >= 0) {
             mCurrentIndex = currentPosition;
@@ -271,8 +281,8 @@ public class Playlist {
             mCurrentIndex = mPlaylist.size() - 1;
         }
 
-        if (isContinuation) {
-            mQueueContinuationSource = null;
+        if (continuation != null && continuation.videoId.equals(video.videoId)) {
+            clearQueueContinuation();
         }
     }
 

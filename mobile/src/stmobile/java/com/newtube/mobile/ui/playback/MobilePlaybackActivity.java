@@ -15773,8 +15773,11 @@ public class MobilePlaybackActivity extends MobileActivity
             }
         }
         List<Video> pool = fresh.isEmpty() ? others : fresh;
+        if (pool.isEmpty()) {
+            return null; // the card isn't in yet: not remembered, or this video's next falls back to list order
+        }
         mShuffledFor = current.videoId;
-        mShuffledNext = pool.isEmpty() ? null : pool.get(new java.util.Random().nextInt(pool.size()));
+        mShuffledNext = pool.get(new java.util.Random().nextInt(pool.size()));
         return mShuffledNext;
     }
 

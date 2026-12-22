@@ -1,7 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.data;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
 
@@ -44,6 +46,59 @@ public class PlaylistQueueContinuationTest {
         return SimpleMediaItem.from(video(id, playlistId));
     }
 
+    /** What the player asks: the queue first, then the interrupted playlist. */
+    private Video next() {
+        Video queued = playlist.getNext();
+        return queued != null ? queued : playlist.getQueueContinuation();
+    }
+
+    /** The Queue row and Autoplay off read these: a playlist to go back to is not a queued video. */
+    @Test
+    public void continuationIsNotPartOfTheQueue() {
+        playQueuedAfterPlaylist();
+
+        assertFalse(playlist.hasNext());
+        assertNull(playlist.getNext());
+        assertNull(playlist.getAllAfterCurrent());
+        assertEquals("playlist-next", playlist.getQueueContinuation().videoId);
+    }
+
+    @Test
+    public void heldPickWinsOverTheListOrder() {
+        Video current = video("current", "PL1");
+        current.nextMediaItem = mediaItem("playlist-next", "PL1");
+        playlist.setCurrent(current);
+        playlist.preserveCurrentNextForQueue();
+        Video queued = video("manual-next", null);
+        playlist.next(queued);
+        assertTrue(playlist.isAtQueueContinuationSource());
+        playlist.holdQueueContinuation(video("shuffled", "PL1"));
+        playlist.setCurrent(queued);
+
+        assertEquals("shuffled", next().videoId);
+        playlist.setCurrent(next());
+        assertNull(playlist.getQueueContinuation());
+    }
+
+    @Test
+    public void aPickOfAnotherPlaylistIsNotHeld() {
+        playQueuedAfterPlaylist();
+        playlist.holdQueueContinuation(video("other", "PL2"));
+
+        assertEquals("playlist-next", next().videoId);
+    }
+
+    private Video playQueuedAfterPlaylist() {
+        Video current = video("current", "PL1");
+        current.nextMediaItem = mediaItem("playlist-next", "PL1");
+        playlist.setCurrent(current);
+        playlist.preserveCurrentNextForQueue();
+        Video queued = video("manual-next", null);
+        playlist.next(queued);
+        playlist.setCurrent(queued);
+        return queued;
+    }
+
     @Test
     public void playNextRunsBeforeTheInterruptedPlaylistEntry() {
         Video current = video("current", "PL1");
@@ -55,15 +110,15 @@ public class PlaylistQueueContinuationTest {
         Video queued = video("manual-next", null);
         playlist.next(queued);
 
-        assertEquals("manual-next", playlist.getNext().videoId);
+        assertEquals("manual-next", next().videoId);
 
         playlist.setCurrent(queued);
-        assertEquals("playlist-next", playlist.getNext().videoId);
+        assertEquals("playlist-next", next().videoId);
 
-        Video continuation = playlist.getNext();
+        Video continuation = next();
         playlist.setCurrent(continuation);
         assertEquals("playlist-next", playlist.getCurrent().videoId);
-        assertNull(playlist.getNext());
+        assertNull(next());
     }
 
     @Test
@@ -77,11 +132,11 @@ public class PlaylistQueueContinuationTest {
         playlist.next(queued);
         playlist.setCurrent(queued);
 
-        assertNull(playlist.getNext());
+        assertNull(next());
 
         // Suggestions metadata may still be in flight when the user taps Play next.
         current.nextMediaItem = mediaItem("late-playlist-next", "PL1");
-        assertEquals("late-playlist-next", playlist.getNext().videoId);
+        assertEquals("late-playlist-next", next().videoId);
     }
 
     @Test
@@ -101,10 +156,10 @@ public class PlaylistQueueContinuationTest {
         // An Add to queue action after Play next goes behind it, but ahead of the playlist.
         Video addToQueue = video("add-to-queue", null);
         playlist.add(addToQueue);
-        assertEquals("add-to-queue", playlist.getNext().videoId);
+        assertEquals("add-to-queue", next().videoId);
 
         playlist.setCurrent(addToQueue);
-        assertEquals("playlist-next", playlist.getNext().videoId);
+        assertEquals("playlist-next", next().videoId);
     }
 
     @Test
@@ -119,7 +174,7 @@ public class PlaylistQueueContinuationTest {
         playlist.next(queued);
         playlist.setCurrent(queued);
 
-        assertNull(playlist.getNext());
+        assertNull(next());
     }
 
     @Test
@@ -133,6 +188,6 @@ public class PlaylistQueueContinuationTest {
 
         playlist.clear();
 
-        assertNull(playlist.getNext());
+        assertNull(next());
     }
 }

@@ -52,6 +52,8 @@ public class VideoStateControllerPositionTest {
         video.videoId = "timestamp-video";
         PlayerData prefs = PlayerData.instance(context);
         prefs.setPlayerVolume(0.6f); // an old setting: ignored
+        // Volume boost is off by default; on, the volume put back is FULL_VOLUME.
+        context.getSharedPreferences("meetube_audio", Context.MODE_PRIVATE).edit().putBoolean("volume_boost", true).commit();
         prefs.setPitch(1.1f);
         prefs.setSpeedPerVideoEnabled(true);
         PlayerTweaksData tweaks = PlayerTweaksData.instance(context);
