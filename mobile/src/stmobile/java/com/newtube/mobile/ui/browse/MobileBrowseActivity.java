@@ -5033,13 +5033,9 @@ public class MobileBrowseActivity extends MobileActivity
     private boolean mRestoringMeeTune;
 
     private void restoreLastSession(@Nullable Bundle savedInstanceState) {
-        Intent intent = getIntent();
-        boolean launcher = intent != null
-                && Intent.ACTION_MAIN.equals(intent.getAction())
-                && intent.hasCategory(Intent.CATEGORY_LAUNCHER);
-        if (savedInstanceState != null || !launcher) {
+        if (savedInstanceState != null) {
             com.newtube.mobile.ui.common.LastSession.markColdStartHandled();
-            return; // recreated instance, deep link, share, shortcut, or internal navigation
+            return; // recreated instance, not a cold launcher start
         }
         if (!com.newtube.mobile.ui.common.LastSession.claimColdStartRestore(this)) {
             return;

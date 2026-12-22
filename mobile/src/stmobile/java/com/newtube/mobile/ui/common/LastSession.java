@@ -18,6 +18,7 @@ public final class LastSession {
     private static final String KEY_MEETUNE_BROWSE_ID = "meetune_browse_id";
     private static final String KEY_MEETUNE_PAGE_TITLE = "meetune_page_title";
 
+    private static boolean sColdStartAllowed;
     private static boolean sColdStartHandled;
     private static boolean sRestoreMeeTunePending;
 
@@ -83,11 +84,19 @@ public final class LastSession {
         editor.apply();
     }
 
+    /** Called by SplashActivity only when the process was opened from the launcher icon. */
+    public static void allowColdStartRestore() {
+        if (!sColdStartHandled) {
+            sColdStartAllowed = true;
+        }
+    }
+
     /** Returns true once per process cold start if session restore should run now. */
     public static boolean claimColdStartRestore(Context context) {
-        if (sColdStartHandled) {
+        if (sColdStartHandled || !sColdStartAllowed) {
             return false;
         }
+        sColdStartAllowed = false;
         sColdStartHandled = true;
         if (!isEnabled(context)) {
             return false;
@@ -100,6 +109,7 @@ public final class LastSession {
 
     /** Marks cold-start restore handled so later Activity creation never redirects unexpectedly. */
     public static void markColdStartHandled() {
+        sColdStartAllowed = false;
         sColdStartHandled = true;
         sRestoreMeeTunePending = false;
     }

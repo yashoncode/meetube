@@ -18,6 +18,13 @@ public class SplashActivity extends MotherActivity implements SplashView {
         com.liskovsoft.smartyoutubetv2.common.misc.NetPath.log(
                 "splash onCreate data=" + (getIntent() != null ? getIntent().getDataString() : null));
         mNewIntent = getIntent();
+        if (mNewIntent != null
+                && Intent.ACTION_MAIN.equals(mNewIntent.getAction())
+                && mNewIntent.hasCategory(Intent.CATEGORY_LAUNCHER)) {
+            com.newtube.mobile.ui.common.LastSession.allowColdStartRestore();
+        } else {
+            com.newtube.mobile.ui.common.LastSession.markColdStartHandled();
+        }
         com.newtube.mobile.ui.common.AppShortcuts.fromIntent(mNewIntent); // issue #378
 
         if (restorePictureInPictureIfLauncherIntent(mNewIntent)) {
