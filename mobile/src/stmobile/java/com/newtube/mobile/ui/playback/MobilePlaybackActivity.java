@@ -14233,6 +14233,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 setChatEntryVisible(true);
             }
         }
+        MobilePlaybackService.syncNow();
     }
 
     /**
@@ -16201,6 +16202,7 @@ public class MobilePlaybackActivity extends MobileActivity
             showAudioCover(item); // MEETUBE(audio-only): the next video's thumbnail
             updateMusicPill(item);
             updateMeeTune(item);
+            MobilePlaybackService.syncNow();
         });
 
         // LOADING SKELETON: a new video is being set on the view and its related feed hasn't landed
