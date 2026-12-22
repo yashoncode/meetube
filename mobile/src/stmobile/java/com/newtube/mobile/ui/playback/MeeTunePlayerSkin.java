@@ -1022,6 +1022,7 @@ public final class MeeTunePlayerSkin {
     private void stopCanvas() {
         mCanvasClip = null;
         if (mCanvasPlayer != null) mCanvasPlayer.stop();
+        if (mCanvasFade != null) mCanvasFade.cancel(); // run on, it showed this clip's last frame over the next song
         mCanvasLevel = 0f;
         mCanvas.setAlpha(0f);
         mCanvas.setVisibility(View.GONE);
@@ -1034,12 +1035,16 @@ public final class MeeTunePlayerSkin {
         fitArt();
     }
 
+    @Nullable private android.animation.ValueAnimator mCanvasFade;
+
     private void fadeCanvas(float to, long ms) {
+        if (mCanvasFade != null) mCanvasFade.cancel();
         android.animation.ValueAnimator fade = android.animation.ValueAnimator.ofFloat(mCanvasLevel, to).setDuration(ms);
         fade.addUpdateListener(a -> {
             mCanvasLevel = (float) a.getAnimatedValue();
             followArt();
         });
+        mCanvasFade = fade;
         fade.start();
     }
 
@@ -1384,8 +1389,11 @@ public final class MeeTunePlayerSkin {
         float from = now != null ? now : 0f;
         android.animation.ValueAnimator swing = android.animation.ValueAnimator.ofFloat(from, to);
         swing.setDuration(ms);
+        // Out from rest it gathers speed; out from where a finger or another swing had it, it carries on:
+        // started from a standstill again, a swiped cover hung half faded.
         swing.setInterpolator(to == 0f ? new android.view.animation.OvershootInterpolator(1.1f)
-                : new android.view.animation.AccelerateInterpolator(1.4f));
+                : from == 0f ? new android.view.animation.AccelerateInterpolator(1.4f)
+                : new android.view.animation.LinearInterpolator());
         swing.addUpdateListener(a -> place(view, (float) a.getAnimatedValue(), dist, turn));
         swing.addListener(new android.animation.AnimatorListenerAdapter() {
             private boolean mCancelled;
@@ -1407,6 +1415,12 @@ public final class MeeTunePlayerSkin {
         });
         SWINGS.put(view, swing);
         swing.start();
+    }
+
+    /** Swung all the way out (a swipe took it there before the song changed): no second wait. */
+    private static boolean isOut(View view) {
+        Float at = SWUNG.get(view);
+        return at != null && Math.abs(at) >= 0.99f;
     }
 
     private float artDist() {
@@ -1700,12 +1714,14 @@ public final class MeeTunePlayerSkin {
         if (width == 0 || controls.getTop() == 0) return;
         float dp = mRoot.getResources().getDisplayMetrics().density;
         // Midway between the round buttons and the song's name, which stays put (the column grows up from the
-        // bottom). The gap on both sides always holds the sung line or the Lyrics pill (46dp): their coming and
+        // bottom). The gap always holds the sung line or the Lyrics pill (46dp): their coming and
         // going between songs doesn't move the card.
         View minimize = mRoot.findViewById(R.id.meetune_player_handle);
         int gap = Math.round(50 * dp);
-        int under = Math.round(minimize.getBottom() + minimize.getTranslationY()) + gap;
-        int foot = controls.getTop() + mTitleRow.getTop() - gap;
+        int under = Math.round(minimize.getBottom() + minimize.getTranslationY() + 14 * dp); // only the glow's room: the rest is the cover's
+        // Two sung lines need more than that under the card, by the lyrics' own font: they touched it.
+        int lines = 2 * mLine.getLineHeight() + Math.round(26 * dp);
+        int foot = controls.getTop() + mTitleRow.getTop() - Math.max(gap, lines);
         // Focus (or the bare page): the sung line's row is weighted and grows up into that gap and past it,
         // big; the card ends over the row, not over the title, or the words land on the cover.
         if (mLineRow.getVisibility() != View.GONE && ((android.widget.LinearLayout.LayoutParams) mLineRow.getLayoutParams()).weight > 0) {
@@ -1737,6 +1753,7 @@ public final class MeeTunePlayerSkin {
             params.width = mArt.getWidth() + 2 * pad;
             params.height = mArt.getHeight() + 2 * pad;
             glow.setLayoutParams(params);
+            glow.layout(0, 0, params.width, params.height); // in this frame too: a frame late, the old card's glow stood beside the new one
         }
         glow.setVisibility(mArt.getVisibility());
         glow.setRound(disc());
@@ -1920,8 +1937,7 @@ public final class MeeTunePlayerSkin {
         if (mGlacier) tintGlacier(accent);
         if (mBlobs != null) mBlobs.setCover(art, accent);
         if (mCardGlow != null) mCardGlow.setColor(accent);
-        Float at = SWUNG.get(mArt);
-        if (at != null && Math.abs(at) >= 0.99f) { // it left: come in from the other side
+        if (isOut(mArt)) { // it left: come in from the other side
             place(mArt, mDir, artDist(), 24f);
             swing(mArt, 0f, 440, artDist(), 24f, null);
         }
@@ -1952,7 +1968,7 @@ public final class MeeTunePlayerSkin {
             int dir = mDir;
             mDir = 1;
             float nameDist = mRoot.getWidth() * 0.3f;
-            swing(nameBlock, -dir, 200, nameDist, 0f, () -> {
+            swing(nameBlock, -dir, isOut(nameBlock) ? 16 : 200, nameDist, 0f, () -> {
                 names.run();
                 place(nameBlock, dir, nameDist, 0f);
                 swing(nameBlock, 0f, 560, nameDist, 0f, null);
@@ -1961,8 +1977,7 @@ public final class MeeTunePlayerSkin {
             mArtLeaving = true;
             mPendingArt = null;
             mDir = dir; // showArt reads it until the cover is in
-            Float gone = SWUNG.get(mArt); // a swiped cover is already on its way out: no second wait
-            swing(mArt, -dir, gone != null && Math.abs(gone) >= 0.99f ? 16 : 240, artDist(), 24f, () -> {
+            swing(mArt, -dir, isOut(mArt) ? 16 : 240, artDist(), 24f, () -> {
                 mArtLeaving = false;
                 ((FadeImage) mArt).rewind(); // a new record from its start
                 android.graphics.drawable.Drawable art = mPendingArt;
@@ -2560,6 +2575,7 @@ public final class MeeTunePlayerSkin {
         float shift = 10 * mRoot.getResources().getDisplayMetrics().density;
         boolean lit = mLine.getAlpha() > 0f && mLine.length() > 0;
         boolean tappable = words.length() != 0;
+        if (tappable && !mLineRow.isClickable()) mLineRow.setPressed(false); // the page's press, from a swipe under way
         mLineRow.setClickable(tappable);
         // Not tappable, it takes the page's pressed state: its splash lit up as a grey box under the
         // Lyrics available pill at the start of every swipe down.
@@ -3828,12 +3844,19 @@ public final class MeeTunePlayerSkin {
      * quick second swipe used to land beside it and do nothing.
      */
     private boolean onCover(float rawX, float rawY) {
-        if (mMode != NORMAL || mArt.getVisibility() != View.VISIBLE) return false;
         int[] at = new int[2];
         ((View) mArt.getParent()).getLocationOnScreen(at);
         float left = at[0] + mArt.getLeft();
+        return rawX >= left && rawX <= left + mArt.getWidth() && besideCover(rawY);
+    }
+
+    /** As {@link #onCover}, beside it too: a tall moving cover is a narrow card, and a swipe often starts next to it. */
+    private boolean besideCover(float rawY) {
+        if (mMode != NORMAL || mArt.getVisibility() != View.VISIBLE) return false;
+        int[] at = new int[2];
+        ((View) mArt.getParent()).getLocationOnScreen(at);
         float top = at[1] + mArt.getTop();
-        return rawX >= left && rawX <= left + mArt.getWidth() && rawY >= top && rawY <= top + mArt.getHeight();
+        return rawY >= top && rawY <= top + mArt.getHeight();
     }
 
     /** Where a touch that began on the cover went down (raw px), or null. */
@@ -3841,6 +3864,8 @@ public final class MeeTunePlayerSkin {
     @Nullable private android.view.VelocityTracker mSwipeVelocity;
     /** The cover is following the finger (a sideways drag that began on it at rest). */
     private boolean mCoverDragging;
+    /** The travel that began the drag: the cover moves from there, or it jumped by it. */
+    private float mCoverFrom;
 
     /**
      * MEETUBE(issue #413): a swipe across the cover changes the song. Sideways drags reach the page:
@@ -3851,7 +3876,7 @@ public final class MeeTunePlayerSkin {
     private void swipeCover(android.view.MotionEvent event) {
         switch (event.getActionMasked()) {
             case android.view.MotionEvent.ACTION_DOWN:
-                mSwipeDown = onCover(event.getRawX(), event.getRawY())
+                mSwipeDown = (mLand ? onCover(event.getRawX(), event.getRawY()) : besideCover(event.getRawY()))
                         ? new float[] {event.getRawX(), event.getRawY()} : null;
                 if (mSwipeVelocity != null) mSwipeVelocity.clear();
                 else mSwipeVelocity = android.view.VelocityTracker.obtain();
@@ -3864,16 +3889,17 @@ public final class MeeTunePlayerSkin {
                 if (!mCoverDragging && Math.abs(dx) > android.view.ViewConfiguration.get(mRoot.getContext()).getScaledTouchSlop()
                         && Math.abs(dx) > Math.abs(event.getRawY() - mSwipeDown[1]) * 1.5f
                         && !mArtLeaving && SWINGS.get(mArt) == null) {
+                    mCoverFrom = dx;
                     mCoverDragging = true; // not while a song change swings it: that swing owns it
                 }
                 // The cover rides the finger the way a song change swings it: turning, shrinking and
                 // fading as it goes, so letting go just carries on the same motion.
-                if (mCoverDragging) place(mArt, Math.max(-1f, Math.min(1f, dx / artDist())), artDist(), 24f);
+                if (mCoverDragging) place(mArt, Math.max(-1f, Math.min(1f, (dx - mCoverFrom) / artDist())), artDist(), 24f);
                 break;
             case android.view.MotionEvent.ACTION_POINTER_DOWN:
             case android.view.MotionEvent.ACTION_CANCEL:
                 mSwipeDown = null; // a pinch, or the container took the drag down to minimize
-                settleCover(0);
+                settleCover(0, 0f);
                 break;
             case android.view.MotionEvent.ACTION_UP:
                 float[] down = mSwipeDown;
@@ -3883,34 +3909,49 @@ public final class MeeTunePlayerSkin {
                 mSwipeVelocity.computeCurrentVelocity(1000);
                 int swipe = coverSwipe(event.getRawX() - down[0], event.getRawY() - down[1],
                         mSwipeVelocity.getXVelocity(), mArt.getWidth(), mRoot.getResources().getDisplayMetrics().density);
-                settleCover(swipe);
+                if (swipe > 0 && !MiniPlayerBridge.hasPrevious()) { // Previous only restarts this song: the cover stays
+                    settleCover(0, 0f);
+                    Haptics.nav(mRoot, 22, 255);
+                    playPrevious();
+                    break;
+                }
+                long out = settleCover(swipe, mSwipeVelocity.getXVelocity());
                 if (swipe == 0) break;
                 Haptics.nav(mRoot, 22, 255); // a firm buzz the song changed (the platform click went unfelt)
-                if (swipe < 0) playNext();
-                else playPrevious();
+                // Once the cover is out: changing the song holds the screen up for some frames, and a
+                // cover half way out stood still for them.
+                mRoot.postDelayed(swipe < 0 ? this::playNext : this::playPrevious, out);
                 break;
         }
     }
 
     /**
      * A dragged cover let go: back to rest on its spring (no swipe), or on out to the side it was
-     * pulled to; the song change then carries it from there. A song that never changes (no next
-     * one) brings it back.
+     * pulled to at the finger's {@code speed} (px a second), the song's name with it; the new song
+     * comes in once they are out. A song that never changes (no next one) brings both back.
+     * Returns how long the way out takes.
      */
-    private void settleCover(int swipe) {
-        if (!mCoverDragging) return;
+    private long settleCover(int swipe, float speed) {
+        if (!mCoverDragging) return 0;
         mCoverDragging = false;
         if (swipe == 0) {
             swing(mArt, 0f, 320, artDist(), 24f, null);
-            return;
+            return 0;
         }
         String id = mVideoId;
-        swing(mArt, swipe, 200, artDist(), 24f, null);
+        View names = (View) mTitle.getParent();
+        float nameDist = mRoot.getWidth() * 0.3f;
+        Float at = SWUNG.get(mArt);
+        float left = artDist() * (1f - Math.min(1f, Math.abs(at != null ? at : 0f)));
+        long ms = Math.max(90, Math.min(180, Math.round(left / Math.max(1f, Math.abs(speed)) * 1000)));
+        swing(mArt, swipe, ms, artDist(), 24f, null);
+        swing(names, swipe, ms, nameDist, 0f, null);
         mRoot.postDelayed(() -> {
-            if (java.util.Objects.equals(id, mVideoId) && !mArtLeaving && SWINGS.get(mArt) == null) {
-                swing(mArt, 0f, 440, artDist(), 24f, null);
-            }
+            if (!java.util.Objects.equals(id, mVideoId) || mArtLeaving) return;
+            if (SWINGS.get(mArt) == null) swing(mArt, 0f, 440, artDist(), 24f, null);
+            if (SWINGS.get(names) == null) swing(names, 0f, 440, nameDist, 0f, null);
         }, 1500);
+        return ms;
     }
 
     /**
