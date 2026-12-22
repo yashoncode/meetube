@@ -12438,7 +12438,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
     /**
      * A still finger on the video passed the long-press timeout: play at 2x until it lifts. Only
-     * over local, non-live playback that is playing and slower than that; the controls step aside
+     * over local playback (live only behind its edge) that is playing and slower than that; the controls step aside
      * like YouTube's and a pill says what is happening.
      */
     private boolean beginHoldSpeed() {
@@ -12446,7 +12446,9 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mExoPlayerController == null || mPlayer == null || mIsEnded || mIsInPip || mScrubbing
                 || !PlayerGesturePrefs.isHoldSpeedOn(this) // Settings > Gestures can turn it off
                 || (mCastSessionManager != null && mCastSessionManager.isConnected())
-                || (video != null && video.isLive)
+                // Issue #687: a live stream too once rewound; at its edge there is nothing ahead.
+                || (video != null && video.isLive
+                        && getDurationMs() - mExoPlayerController.getPositionMs() <= LIVE_EDGE_THRESHOLD_MS)
                 || !mExoPlayerController.getPlayWhenReady()
                 || mExoPlayerController.getSpeed() >= HOLD_SPEED) {
             return false;
