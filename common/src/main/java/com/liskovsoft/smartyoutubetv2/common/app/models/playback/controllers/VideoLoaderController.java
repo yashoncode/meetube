@@ -1021,7 +1021,7 @@ public class VideoLoaderController extends BasePlayerController {
      * Told by the format links, the MPD builder's own live test. A processed VOD's links are
      * plain and keep the generated MPD.
      */
-    private static boolean isPostLiveDvr(MediaItemFormatInfo formatInfo) {
+    public static boolean isPostLiveDvr(MediaItemFormatInfo formatInfo) {
         if (formatInfo.isLive() || !formatInfo.containsDashFormats()) {
             return false;
         }

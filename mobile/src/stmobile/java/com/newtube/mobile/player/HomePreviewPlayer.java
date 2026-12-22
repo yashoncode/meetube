@@ -43,7 +43,7 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
  * height Settings > Autoplay previews picks (up to 4K).
  * Muted by default; captions off by default, drawn by the caller from {@link Callback#onCues}.
  *
- * <p>ponytail: a failure (a 403, SABR-only, a past stream's replay) just leaves the thumbnail; nothing
+ * <p>ponytail: a failure (a 403, SABR-only) just leaves the thumbnail; nothing
  * retries the same link.
  */
 public final class HomePreviewPlayer {
@@ -164,9 +164,11 @@ public final class HomePreviewPlayer {
         if (generation != mGeneration) {
             return;
         }
-        // a live stream plays at its live edge over HLS; a past stream's replay is still left out
-        boolean live = info != null && info.isLive() && info.getHlsManifestUrl() != null;
-        if (info == null || info.isUnplayable() || (!live && (info.isLive() || info.isLiveContent()))) {
+        // A live stream, or one that just ended, plays from its manifest link as in the main player;
+        // an older ended stream is a normal video.
+        boolean live = info != null && (info.isLive() || com.liskovsoft.smartyoutubetv2.common.app.models.playback
+                .controllers.VideoLoaderController.isPostLiveDvr(info));
+        if (info == null || info.isUnplayable() || (live && !info.containsHlsUrl() && !info.containsDashUrl())) {
             fail(generation, null);
             return;
         }
@@ -177,7 +179,8 @@ public final class HomePreviewPlayer {
         BUILD.execute(() -> {
             MediaSource source = null;
             try {
-                source = live ? factory.fromHlsPlaylist(info.getHlsManifestUrl())
+                source = live ? info.containsHlsUrl() ? factory.fromHlsPlaylist(info.getHlsManifestUrl())
+                        : factory.fromDashManifestUrl(info.getDashManifestUrl())
                         : SabrSourcePreference.isPreferred(mContext) ? null : factory.fromDashFormatInfo(info);
             } catch (Throwable e) { // never kill the build thread
                 NetPath.log("home-preview build failed: " + e);
