@@ -2,9 +2,12 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
 import android.text.TextUtils;
 import android.util.Pair;
+
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.TrackFormat;
+
+import java.util.Locale;
 
 /**
  * Track-format helpers on the engine-neutral {@link TrackFormat} DTO. Stripped to the surface the
@@ -20,6 +23,7 @@ public class TrackSelectorUtil {
     private static final String CODEC_PREFIX_MP4A = "mp4a";
     private static final String CODEC_PREFIX_VORBIS = "vorbis";
     private static final String CODEC_PREFIX_VP9_HDR = "vp9.2";
+    private static final String CODEC_PREFIX_VP09_HDR = "vp09.02";
     private static final String CODEC_SUFFIX_AV1_HDR = "10.0.110.09.18.09.0";
     private static final String CODEC_SUFFIX_AV1_HDR2 = "10.0.110.09.16.09.0";
     private static final String CODEC_SHORT_AV1 = "av1";
@@ -123,7 +127,9 @@ public class TrackSelectorUtil {
     }
 
     public static boolean isHdrFormat(String id, String codecs) {
-        return id != null ? isHdrFormat(id) : isHdrCodec(codecs);
+        // Some source types (notably HLS) use non-itag ids such as "1:". Prefer either signal:
+        // a known HDR itag, or an HDR codec profile. A non-null id must not hide codec metadata.
+        return isHdrFormat(id) || isHdrCodec(codecs);
     }
 
     private static boolean isHdrCodec(String codec) {
@@ -131,7 +137,17 @@ public class TrackSelectorUtil {
             return false;
         }
 
-        return codec.equals(CODEC_PREFIX_VP9_HDR) || Helpers.endsWithAny(codec, CODEC_SUFFIX_AV1_HDR, CODEC_SUFFIX_AV1_HDR2, HDR_PROFILE_ENDING);
+        // Media3 reports VP9 Profile 2 as vp09.02...; older paths may still say vp9.2.
+        // HLS CODECS attributes can contain more than one comma-separated codec.
+        for (String part : codec.toLowerCase(Locale.ROOT).split(",")) {
+            String value = part.trim();
+            if (value.startsWith(CODEC_PREFIX_VP9_HDR)
+                    || value.startsWith(CODEC_PREFIX_VP09_HDR)
+                    || Helpers.endsWithAny(value, CODEC_SUFFIX_AV1_HDR, CODEC_SUFFIX_AV1_HDR2, HDR_PROFILE_ENDING)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean isHdrFormat(String id) {
