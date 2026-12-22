@@ -2607,6 +2607,20 @@ public class MobileBrowseActivity extends MobileActivity
         com.newtube.mobile.ui.common.Haptics.tick(text);
     }
 
+    private static final long RECENT_HISTORY_REMOVAL_MS = 15_000L;
+    private final Map<String, Long> mRecentlyRemovedHistory = new java.util.HashMap<>();
+
+    private void stripRecentlyRemovedHistory(@Nullable List<Video> videos) {
+        if (videos == null || videos.isEmpty() || mRecentlyRemovedHistory.isEmpty()) {
+            return;
+        }
+        long now = android.os.SystemClock.elapsedRealtime();
+        mRecentlyRemovedHistory.entrySet().removeIf(e -> now - e.getValue() > RECENT_HISTORY_REMOVAL_MS);
+        if (!mRecentlyRemovedHistory.isEmpty()) {
+            videos.removeIf(v -> v != null && v.videoId != null && mRecentlyRemovedHistory.containsKey(v.videoId));
+        }
+    }
+
     /** MEETUBE(you page): History's videos for its row - the last ones seen at once, then fresh ones. */
     private void loadYouHistory() {
         BrowseSection history = null;
@@ -2635,6 +2649,10 @@ public class MobileBrowseActivity extends MobileActivity
             return;
         }
         List<Video> cached = FeedCache.getOrRestore(MediaGroup.TYPE_HISTORY); // last session's, at once
+        if (cached != null) {
+            cached = new ArrayList<>(cached);
+            stripRecentlyRemovedHistory(cached);
+        }
         if (cached != null || mYouHistoryAdapter.getItemCount() == 0) {
             showYouHistory(cached);
         }
@@ -2667,6 +2685,7 @@ public class MobileBrowseActivity extends MobileActivity
                     return videos;
                 }),
                 videos -> runOnUiThread(() -> {
+                    stripRecentlyRemovedHistory(videos);
                     if (!videos.isEmpty()) {
                         FeedCache.put(MediaGroup.TYPE_HISTORY, videos); // the next visit and launch show these first
                     }
@@ -2680,18 +2699,26 @@ public class MobileBrowseActivity extends MobileActivity
      * once. It stayed until another tab, and came back from the cache on the next visit.
      */
     private void dropFromYouHistory(@Nullable List<Video> removed) {
-        if (removed == null || removed.isEmpty() || mYouHistoryAdapter == null) {
+        if (removed == null || removed.isEmpty()) {
             return;
         }
+        long now = android.os.SystemClock.elapsedRealtime();
         java.util.Set<String> ids = new java.util.HashSet<>();
         for (Video video : removed) {
             if (video != null && video.videoId != null) {
                 ids.add(video.videoId);
+                mRecentlyRemovedHistory.put(video.videoId, now);
             }
         }
-        List<Video> shown = new ArrayList<>(mYouHistoryAdapter.getCurrentList());
-        if (shown.removeIf(video -> ids.contains(video.videoId))) {
-            showYouHistory(shown);
+        // Drop any in-flight history fetch started before this removal finished on YouTube.
+        if (!ids.isEmpty()) {
+            com.liskovsoft.sharedutils.rx.RxHelper.disposeActions(mYouHistoryAction);
+        }
+        if (mYouHistoryAdapter != null) {
+            List<Video> shown = new ArrayList<>(mYouHistoryAdapter.getCurrentList());
+            if (shown.removeIf(video -> ids.contains(video.videoId))) {
+                showYouHistory(shown);
+            }
         }
         List<Video> cached = FeedCache.get(MediaGroup.TYPE_HISTORY);
         if (cached != null && cached.removeIf(video -> ids.contains(video.videoId))) {
@@ -5740,6 +5767,7 @@ public class MobileBrowseActivity extends MobileActivity
                 dropFromYouHistory(group.getVideos()); // issue #355: the You page's row too, not only the grid
             }
             if ((mSubsChannel != null || mHistoryQuery != null) && group.getAction() != VideoGroup.ACTION_SYNC
+                    && group.getAction() != VideoGroup.ACTION_REMOVE
                     && group.getAction() != VideoGroup.ACTION_REMOVE_AUTHOR) {
                 return; // MEETUBE(feed-strip): the all-channels feed; "All" brings it back
             }
@@ -5796,9 +5824,22 @@ public class MobileBrowseActivity extends MobileActivity
                 case VideoGroup.ACTION_PREPEND:
                     mCurrentVideos.addAll(0, visibleFeedItems(withShortsShelf(group.getVideos())));
                     break;
-                case VideoGroup.ACTION_REMOVE:
-                    mCurrentVideos.removeAll(group.getVideos());
+                case VideoGroup.ACTION_REMOVE: {
+                    List<Video> removed = group.getVideos();
+                    if (removed != null && !removed.isEmpty()) {
+                        mCurrentVideos.removeAll(removed);
+                        java.util.Set<String> ids = new java.util.HashSet<>();
+                        for (Video video : removed) {
+                            if (video != null && video.videoId != null) {
+                                ids.add(video.videoId);
+                            }
+                        }
+                        if (!ids.isEmpty()) {
+                            mCurrentVideos.removeIf(video -> video != null && ids.contains(video.videoId));
+                        }
+                    }
                     break;
+                }
                 case VideoGroup.ACTION_REMOVE_AUTHOR:
                     removeByAuthor(group.getVideos());
                     // MEETUBE(issue #87): an unsubscribed strip channel leaves the strip as well as the feed.
@@ -5831,6 +5872,9 @@ public class MobileBrowseActivity extends MobileActivity
 
             mLastPaginationTriggerCount = -1; // allow pagination to trigger again on the new size
             mLastNearEndTriggerCount = -1;
+            if (mCurrentSectionId == MediaGroup.TYPE_HISTORY) {
+                stripRecentlyRemovedHistory(mCurrentVideos);
+            }
             // Grid growth per update (how deep a feed scrolls, and which pages added nothing).
             com.liskovsoft.smartyoutubetv2.common.misc.NetPath.log("feed-grid section=" + mCurrentSectionId
                     + " action=" + group.getAction() + " in=" + (group.getVideos() != null ? group.getVideos().size() : 0)
