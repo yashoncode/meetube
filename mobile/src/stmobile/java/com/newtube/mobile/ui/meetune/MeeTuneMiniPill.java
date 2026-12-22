@@ -332,14 +332,18 @@ public final class MeeTuneMiniPill {
                 ? R.drawable.ic_meetune_heart_filled : R.drawable.ic_meetune_heart);
     }
 
+    void refreshLike() {
+        showLike();
+    }
+
     private void fill(Video video, boolean playing) {
         if (!Objects.equals(video.videoId, mVideoId)) {
             if (mVideoId != null && mPill.isShown()) mRing.lap();
             mVideoId = video.videoId;
             mVideo = video;
-            showLike();
             if (MeeTune.miniLike(mActivity)) MeeTune.checkLike(mActivity, mVideoId, this::showLike);
         }
+        showLike();
         if (MeeTune.miniLike(mActivity) == (mNext.getVisibility() == View.GONE)) place(); // the switch in Settings flipped
         boolean changed = !android.text.TextUtils.equals(mTitle.getText(), video.title);
         mTitle.setText(video.title);
