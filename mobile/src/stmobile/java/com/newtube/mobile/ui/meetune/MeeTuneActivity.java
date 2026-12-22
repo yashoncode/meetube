@@ -308,7 +308,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         View nav = findViewById(R.id.meetune_nav_glass);
         nav.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> placeMiniCard());
 
-        if (com.newtube.mobile.ui.common.LastSession.consumeMeeTuneRestore()) {
+        boolean restorePending = com.newtube.mobile.ui.common.LastSession.consumeMeeTuneRestore();
+        com.newtube.mobile.ui.common.LastSession.markColdStartHandled();
+        if (state == null && restorePending) {
             int savedTab = com.newtube.mobile.ui.common.LastSession.meeTuneTab(this);
             if (savedTab >= HOME && savedTab <= SEARCH) {
                 mTab = savedTab;

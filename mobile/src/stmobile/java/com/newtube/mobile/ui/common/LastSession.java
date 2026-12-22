@@ -98,6 +98,12 @@ public final class LastSession {
         return true;
     }
 
+    /** Marks cold-start restore handled so later Activity creation never redirects unexpectedly. */
+    public static void markColdStartHandled() {
+        sColdStartHandled = true;
+        sRestoreMeeTunePending = false;
+    }
+
     /** Returns true once when MeeTuneActivity opens as part of cold-start session restore. */
     public static boolean consumeMeeTuneRestore() {
         if (!sRestoreMeeTunePending) {

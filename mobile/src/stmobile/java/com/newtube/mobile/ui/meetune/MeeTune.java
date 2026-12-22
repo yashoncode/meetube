@@ -223,6 +223,8 @@ public final class MeeTune {
     /** MeeTune back to MeeTube, the same way round: MeeTune blurs away, MeeTube comes back into focus. */
     static void leave(Activity meetune) {
         // a playing song plays on into MeeTube, in its pill there (MeeTubeSongPill, from MiniPlayerBridge.claim)
+        com.newtube.mobile.ui.common.LastSession.markColdStartHandled();
+        com.newtube.mobile.ui.common.LastSession.saveMode(meetune, false);
         closeMeeTubeHint(meetune); // switched back once: its hint has done its job
         blurAway(meetune, () -> {
             // Like issue #171's way back to Browse: the player MeeTune expanded sits between Browse and

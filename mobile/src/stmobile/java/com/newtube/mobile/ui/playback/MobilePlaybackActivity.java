@@ -754,6 +754,8 @@ public class MobilePlaybackActivity extends MobileActivity
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // External links / shares can enter directly into playback; Back must not redirect to MeeTune.
+        com.newtube.mobile.ui.common.LastSession.markColdStartHandled();
         // The window's format follows the decor background whenever the decor gets a new drawable:
         // setBackgroundColor(BLACK) over the light theme's WatchBackdropDrawable made it OPAQUE, the
         // screen beneath counted as covered, and a minimize over MeeTune faded to black (vivo).

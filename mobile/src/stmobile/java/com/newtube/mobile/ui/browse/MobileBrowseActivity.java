@@ -477,7 +477,7 @@ public class MobileBrowseActivity extends MobileActivity
         // The presenter just reported every section; build the bar ONCE, now, so the first
         // measure already has its tabs (see rebuildNavigation).
         flushNavRebuild();
-        restoreLastSession();
+        restoreLastSession(savedInstanceState);
 
         // NEWTUBE(downloads): keep the Downloads grid live (progress badges, finished files)
         // while it is the section on screen; see onDownloadsChanged.
@@ -5032,11 +5032,14 @@ public class MobileBrowseActivity extends MobileActivity
 
     private boolean mRestoringMeeTune;
 
-    private void restoreLastSession() {
+    private void restoreLastSession(@Nullable Bundle savedInstanceState) {
         Intent intent = getIntent();
-        if (intent != null && intent.getAction() != null
-                && !Intent.ACTION_MAIN.equals(intent.getAction())) {
-            return; // deep link / share / shortcut owns this launch
+        boolean launcher = intent != null
+                && Intent.ACTION_MAIN.equals(intent.getAction())
+                && intent.hasCategory(Intent.CATEGORY_LAUNCHER);
+        if (savedInstanceState != null || !launcher) {
+            com.newtube.mobile.ui.common.LastSession.markColdStartHandled();
+            return; // recreated instance, deep link, share, shortcut, or internal navigation
         }
         if (!com.newtube.mobile.ui.common.LastSession.claimColdStartRestore(this)) {
             return;
