@@ -16,11 +16,13 @@ import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
 import android.text.TextUtils;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.ServiceCompat;
 import androidx.core.content.ContextCompat;
 import androidx.media3.common.ForwardingPlayer;
 import androidx.media3.common.Player;
+import androidx.media3.common.Timeline;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.ui.PlayerNotificationManager;
 
@@ -111,6 +113,8 @@ public class MobilePlaybackService extends Service {
     };
     /** What the session's metadata last said: unchanged, it is not sent again. */
     @Nullable private String mMetadataKey;
+    /** The video the player's media was loaded for; null while it holds none. */
+    @Nullable private String mMediaVideoId;
     /** MEETUBE(issue #235): the last pause came from a media key and nothing has played since. */
     private boolean mKeyPaused;
     private long mPauseKeyAtMs = -10_000;
@@ -402,7 +406,16 @@ public class MobilePlaybackService extends Service {
 
         // Media3 batches callbacks into one event set. Sync once for that set, rather than rebuilding
         // and sending identical metadata/album-art parcels for each callback during an open or seek.
+        mMediaVideoId = player.getCurrentTimeline().isEmpty() ? null : currentVideoId();
         mSessionSyncListener = new Player.Listener() {
+            @Override
+            public void onTimelineChanged(@NonNull Timeline timeline, int reason) {
+                // Not a SOURCE_UPDATE: the last video's media can send one after the next was picked.
+                if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) {
+                    mMediaVideoId = timeline.isEmpty() ? null : currentVideoId();
+                }
+            }
+
             @Override
             public void onEvents(Player player, Player.Events events) {
                 if (events.contains(Player.EVENT_PLAY_WHEN_READY_CHANGED)) {
@@ -543,7 +556,13 @@ public class MobilePlaybackService extends Service {
 
     public static void syncNow() {
         MobilePlaybackService service = sLive;
-        if (service != null) {
+        if (service == null) {
+            return;
+        }
+        Video video = service.mPresenter != null ? service.mPresenter.getVideo() : null;
+        if (video != null && video.belongsToShorts()) {
+            service.postSyncSession(); // a swipe: still one sync per burst (see SYNC_COALESCE_MS)
+        } else {
             service.syncMetadataNow();
         }
     }
@@ -636,6 +655,29 @@ public class MobilePlaybackService extends Service {
         }
     }
 
+    @Nullable
+    private String currentVideoId() {
+        Video video = mPresenter != null ? mPresenter.getVideo() : null;
+        return video != null ? video.videoId : null;
+    }
+
+    /**
+     * The player still holds the video before this one: a new one's title is set at once, its media only
+     * when it opens, and a MeeTune song first fades out. Its position and length aren't the new video's.
+     */
+    private boolean holdsPrevious() {
+        return holdsPrevious(mMediaVideoId, currentVideoId());
+    }
+
+    static boolean holdsPrevious(@Nullable String mediaVideoId, @Nullable String videoId) {
+        return mediaVideoId != null && !mediaVideoId.equals(videoId);
+    }
+
+    /** This video's length, or 0 until it is known. */
+    private long durationMs() {
+        return mPlayer == null || holdsPrevious() ? 0 : Math.max(0, mPlayer.getDuration());
+    }
+
     /** Push the current player state + metadata into the (lock-screen) media session. */
     private void syncSession() {
         if (mMediaSession == null || mPlayer == null) {
@@ -659,11 +701,16 @@ public class MobilePlaybackService extends Service {
                 sessionState = PlaybackStateCompat.STATE_NONE;
                 break;
         }
+        boolean previous = holdsPrevious();
+        if (previous) { // the new video is on its way: at its start, not where the last one was
+            sessionState = mPlayer.getPlayWhenReady()
+                    ? PlaybackStateCompat.STATE_BUFFERING : PlaybackStateCompat.STATE_PAUSED;
+        }
 
         mMediaSession.setPlaybackState(new PlaybackStateCompat.Builder()
                 .setActions(SESSION_ACTIONS)
-                .setState(sessionState, mPlayer.getCurrentPosition(), mPlayer.getPlaybackParameters().speed)
-                .setBufferedPosition(mPlayer.getBufferedPosition())
+                .setState(sessionState, previous ? 0 : mPlayer.getCurrentPosition(), mPlayer.getPlaybackParameters().speed)
+                .setBufferedPosition(previous ? 0 : mPlayer.getBufferedPosition())
                 .build());
         String key = metadataKey();
         if (!key.equals(mMetadataKey)) {
@@ -687,8 +734,11 @@ public class MobilePlaybackService extends Service {
                 art(artworkUrl(video)), playing, mContentIntent);
         // MEETUNE(resume, widgets): a MeeTune song is kept with where it is, for after the app closes.
         if (com.newtube.mobile.ui.meetune.MeeTune.isMusic(video)) {
-            com.newtube.mobile.ui.meetune.MeeTune.saveResume(getApplicationContext(), video,
-                    mPlayer.getCurrentPosition(), mPlayer.getDuration(), playing);
+            // Only once the player holds this song: before, its position is the last song's, or 0.
+            if (video.videoId != null && video.videoId.equals(mMediaVideoId)) {
+                com.newtube.mobile.ui.meetune.MeeTune.saveResume(getApplicationContext(), video,
+                        mPlayer.getCurrentPosition(), mPlayer.getDuration(), playing);
+            }
             com.newtube.mobile.ui.meetune.MeeTuneWidget.show(getApplicationContext(), Helpers.toString(video.getTitleFull()),
                     video.getAuthor(), art(artworkUrl(video)), playing, mContentIntent);
         } else {
@@ -700,7 +750,7 @@ public class MobilePlaybackService extends Service {
         Video video = mPresenter != null ? mPresenter.getVideo() : null;
         return video == null ? "" : video.videoId + '|' + video.getTitleFull() + '|' + video.getAuthor() + '|'
                 + video.getSecondTitleFull() + '|' + video.getCardImageUrl() + '|'
-                + System.identityHashCode(art(artworkUrl(video))) + '|' + (mPlayer != null ? mPlayer.getDuration() : 0);
+                + System.identityHashCode(art(artworkUrl(video))) + '|' + durationMs();
     }
 
     private MediaMetadataCompat buildMetadata() {
@@ -725,7 +775,7 @@ public class MobilePlaybackService extends Service {
         }
         // Duration for the lock-screen / media-control scrubber. The player returns C.TIME_UNSET
         // (negative) until the timeline is known, so only publish a real positive duration.
-        long durationMs = mPlayer != null ? mPlayer.getDuration() : 0;
+        long durationMs = durationMs();
         if (durationMs > 0) {
             builder.putLong(MediaMetadataCompat.METADATA_KEY_DURATION, durationMs);
         }
