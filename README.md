@@ -21,6 +21,10 @@
 
 <p><img src=".github/assets/meetube/readme/keep.webp" width="100%" alt="Keep. No signal, still playing. Save up to 4K, and new uploads can download themselves."></p>
 
+<h2 id="meetube-tv"><a href="https://github.com/yashoncode/meetube-tv"><img src=".github/assets/meetube/readme/tv.webp" width="100%" alt="Now on the big screen. MeeTube TV, for Android TV and Google TV. Same glass, made for the couch. Get MeeTube TV."></a></h2>
+
+<h2 id="community"><a href="https://t.me/meetubecommunity"><img src=".github/assets/meetube/readme/community.webp" width="100%" alt="Come say hi. Help, ideas and new releases first. Join us on Telegram."></a></h2>
+
 <details>
 <summary><b>Which file do I pick?</b></summary>
 <br>
