@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.data;
 
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
@@ -16,6 +17,8 @@ public class Playlist {
     private final List<Video> mPlaylist;
     private final List<Video> mSyncedItems;
     private int mCurrentIndex;
+    /** The active playlist item's next entry, held behind manually queued videos. */
+    private Video mQueueContinuationSource;
     private static Playlist sInstance;
 
     private Playlist() {
@@ -39,6 +42,49 @@ public class Playlist {
     public void clear() {
         mPlaylist.clear();
         mCurrentIndex = -1;
+        mQueueContinuationSource = null;
+    }
+
+    /**
+     * Hold the current playlist item's next entry behind videos manually added to the queue.
+     * Keep the source Video, rather than just its current nextMediaItem, so an in-flight metadata
+     * response can still supply the continuation after the queued video starts.
+     */
+    public void preserveCurrentNextForQueue() {
+        Video current = getCurrent();
+        if (mQueueContinuationSource == null && current != null && current.hasPlaylist()) {
+            mQueueContinuationSource = current;
+        }
+    }
+
+    /** A new user-selected video outside the queue abandons the old playlist continuation. */
+    public void clearQueueContinuation() {
+        mQueueContinuationSource = null;
+    }
+
+    private boolean isQueueContinuation(Video video) {
+        if (video == null || video.videoId == null || mQueueContinuationSource == null) {
+            return false;
+        }
+        MediaItem next = mQueueContinuationSource.nextMediaItem;
+        String playlistId = mQueueContinuationSource.getPlaylistId();
+        return next != null && playlistId != null
+                && playlistId.equals(next.getPlaylistId())
+                && video.videoId.equals(next.getVideoId());
+    }
+
+    private Video getQueueContinuation() {
+        Video source = mQueueContinuationSource;
+        if (source == null) {
+            return null;
+        }
+        MediaItem next = source.nextMediaItem;
+        String playlistId = source.getPlaylistId();
+        if (next == null || playlistId == null || !playlistId.equals(next.getPlaylistId())
+                || next.getVideoId() == null) {
+            return null;
+        }
+        return Video.from(next);
     }
 
     public void clearPosition() {
@@ -191,7 +237,9 @@ public class Playlist {
             return mPlaylist.get(mCurrentIndex + 1);
         }
 
-        return null;
+        // Manually queued videos run first. Once they drain, resume the playlist that was
+        // interrupted by the first insertion (including a shuffled next entry).
+        return getQueueContinuation();
     }
 
     /**
@@ -214,12 +262,17 @@ public class Playlist {
         }
 
         int currentPosition = mPlaylist.indexOf(video);
+        boolean isContinuation = isQueueContinuation(video);
 
         if (currentPosition >= 0) {
             mCurrentIndex = currentPosition;
         } else {
             add(video);
             mCurrentIndex = mPlaylist.size() - 1;
+        }
+
+        if (isContinuation) {
+            mQueueContinuationSource = null;
         }
     }
 
@@ -305,8 +358,11 @@ public class Playlist {
         if (prevPosition < mPlaylist.size() && prevPosition >= 0) {
             Video prevItem = mPlaylist.get(prevPosition);
             if (prevItem != null) {
-                //prevItem.mediaItem = null; // Don't remove: stores feedback tokens
-                prevItem.nextMediaItem = null;
+                // Don't remove: stores feedback tokens. A source held as the queue continuation
+                // must keep its next item until the manually queued videos have drained.
+                if (prevItem != mQueueContinuationSource) {
+                    prevItem.nextMediaItem = null;
+                }
                 prevItem.shuffleMediaItem = null;
             }
         }
@@ -317,6 +373,9 @@ public class Playlist {
 
         if (index != -1) {
             mPlaylist.set(index, newItem);
+            if (origin == mQueueContinuationSource) {
+                mQueueContinuationSource = newItem;
+            }
         }
     }
 

@@ -65,6 +65,46 @@ public class QueuePlaybackModeTest {
         assertFalse(QueuePlaybackMode.isArmed());
     }
 
+    @Test public void aManuallyQueuedVideoInheritsThePlaylistShuffleUntilItResumes() {
+        QueuePlaybackMode.shuffle("PL1");
+        Video queued = new Video();
+        queued.fromQueue = true;
+
+        QueuePlaybackMode.onNewVideo(queued);
+
+        assertTrue("The temporary queue item must not end the playlist shuffle",
+                QueuePlaybackMode.isArmed());
+        assertEquals(PlayerConstants.PLAYBACK_MODE_SHUFFLE,
+                QueuePlaybackMode.apply(queued, STORED));
+
+        // VideoLoaderController consumes fromQueue after it has opened the queued item.
+        queued.fromQueue = false;
+        assertEquals(PlayerConstants.PLAYBACK_MODE_SHUFFLE,
+                QueuePlaybackMode.apply(queued, STORED));
+        assertEquals("A copied queue item keeps its shuffle ownership",
+                PlayerConstants.PLAYBACK_MODE_SHUFFLE,
+                QueuePlaybackMode.apply(queued.copy(), STORED));
+
+        Video playlistNext = inPlaylist("PL1");
+        QueuePlaybackMode.onNewVideo(playlistNext);
+        assertTrue(QueuePlaybackMode.isArmed());
+        assertEquals(PlayerConstants.PLAYBACK_MODE_SHUFFLE,
+                QueuePlaybackMode.apply(playlistNext, STORED));
+    }
+
+    @Test public void aNormalUserOpenAfterTheQueuedItemEndsTheOldShuffle() {
+        QueuePlaybackMode.shuffle("PL1");
+        Video queued = new Video();
+        queued.fromQueue = true;
+        QueuePlaybackMode.onNewVideo(queued);
+        queued.fromQueue = false;
+
+        QueuePlaybackMode.onNewVideo(new Video());
+
+        assertFalse(QueuePlaybackMode.isArmed());
+    }
+
+
     @Test public void advancingWITHINTheQueueKeepsShuffling() {
         QueuePlaybackMode.shuffle("PL1");
         QueuePlaybackMode.onNewVideo(inPlaylist("PL1"));
