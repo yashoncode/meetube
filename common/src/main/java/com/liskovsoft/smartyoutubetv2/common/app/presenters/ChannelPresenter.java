@@ -219,6 +219,11 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
         disposeActions();
 
+        // MEETUBE: opened by id or @handle (a commenter, a link): the card of the channel opened
+        // before this one would answer getChannelId() with its own.
+        if (mChannel != null && mChannel.channelId != null && !mChannel.channelId.equals(channelId)) {
+            mChannel = null;
+        }
         mChannelId = channelId;
 
         if (getView() != null) {

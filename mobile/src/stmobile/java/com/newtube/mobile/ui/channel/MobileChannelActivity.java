@@ -375,6 +375,13 @@ public class MobileChannelActivity extends MobileActivity
     /** Videos whose watch data named another channel (collabs), for {@link #mSubscribeStateFor}. */
     private final java.util.Set<String> mSubscribeTried = new java.util.HashSet<>();
     private static final int SUBSCRIBE_STATE_TRIES = 3;
+    /** MEETUBE: the page came back with no video (a commenter's channel, mostly). */
+    private boolean mNoVideos;
+
+    private void onNoVideos() {
+        mNoVideos = true;
+        loadSubscribeState(null);
+    }
 
     /**
      * The header's data (anonymous) has no subscribed state, but a video's watch data does. Opened
@@ -405,6 +412,19 @@ public class MobileChannelActivity extends MobileActivity
             videoId = mSubscribeTried.contains(candidate) ? null : candidate;
         }
         if (videoId == null) {
+            if (mNoVideos) {
+                mSubscribeStateFor = id;
+                ChannelHeader.fetchSubscribed(id, subscribed -> {
+                    if (isDestroyed() || !id.equals(mHeaderChannelId)) {
+                        return;
+                    }
+                    if (subscribed != null) {
+                        showSubscribed(subscribed);
+                    } else {
+                        mSubscribeStateFor = null;
+                    }
+                });
+            }
             return;
         }
         mSubscribeStateFor = id;
@@ -1725,6 +1745,7 @@ public class MobileChannelActivity extends MobileActivity
             mSections.clear();
             mPendingScroll = null;
             mShortsEmptied = false;
+            mNoVideos = false;
             mActiveSectionId = -1;
             mLastPaginationTriggerCount = -1;
             mLoadMoreFailedSectionId = -1;
@@ -1772,6 +1793,7 @@ public class MobileChannelActivity extends MobileActivity
         if (mShortsEmptied && !hasContent() && !mLoadState.isShowing()) {
             mGrid.setVisibility(View.GONE);
             mLoadState.show(LoadFailure.EMPTY);
+            onNoVideos();
         }
     }
 
@@ -1797,6 +1819,9 @@ public class MobileChannelActivity extends MobileActivity
 
             mGrid.setVisibility(View.GONE);
             mLoadState.show(state);
+            if (state == LoadFailure.EMPTY) {
+                onNoVideos();
+            }
         });
     }
 

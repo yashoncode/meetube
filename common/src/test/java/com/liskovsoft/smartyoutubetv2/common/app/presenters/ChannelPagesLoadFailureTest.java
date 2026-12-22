@@ -94,6 +94,20 @@ public class ChannelPagesLoadFailureTest {
     // ---------------------------------------------------------------------------------------
 
     @Test
+    public void channelOpenedByHandleForgetsTheCardOpenedBefore() {
+        ChannelPresenter presenter = new ChannelPresenter(RuntimeEnvironment.getApplication());
+        Video card = new Video();
+        card.channelId = "UCbefore";
+        presenter.setChannel(card);
+
+        presenter.openChannel("UCbefore");
+        assertEquals(card, presenter.getChannel());
+
+        presenter.openChannel("@next");
+        assertEquals("@next", presenter.getChannelId());
+    }
+
+    @Test
     public void channelTransportFailureShowsNoConnectionInsteadOfABlankPage() {
         FakeChannelView view = openChannel(true);
 

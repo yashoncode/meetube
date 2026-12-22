@@ -34,4 +34,16 @@ public class ChannelHeaderTest {
         assertTrue(info.bannerUrl.contains("=w1138"));
         assertNull(ChannelHeader.parse(new JSONObject("{}")));
     }
+
+    @Test
+    public void subscribedStateIsTheAskedChannelsOwn() throws Exception {
+        String other = android.util.Base64.encodeToString("\u0012\u0018UCother 3(\u0001".getBytes(), android.util.Base64.URL_SAFE);
+        String mine = android.util.Base64.encodeToString("\u0012\u0018UCmine 3(\u0001".getBytes(), android.util.Base64.URL_SAFE);
+        org.json.JSONObject page = new org.json.JSONObject("{\"frameworkUpdates\":{\"entityBatchUpdate\":{\"mutations\":["
+                + "{\"payload\":{\"subscriptionStateEntity\":{\"key\":\"" + android.net.Uri.encode(other.trim()) + "\",\"subscribed\":false}}},"
+                + "{\"payload\":{\"subscriptionStateEntity\":{\"key\":\"" + android.net.Uri.encode(mine.trim()) + "\",\"subscribed\":true}}}]}}}");
+        org.junit.Assert.assertEquals(Boolean.TRUE, ChannelHeader.parseSubscribed(page, "UCmine"));
+        org.junit.Assert.assertEquals(Boolean.FALSE, ChannelHeader.parseSubscribed(page, "UCother"));
+        org.junit.Assert.assertNull(ChannelHeader.parseSubscribed(page, "UCnobody"));
+    }
 }

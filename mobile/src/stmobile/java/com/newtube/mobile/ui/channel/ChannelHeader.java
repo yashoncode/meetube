@@ -175,6 +175,44 @@ final class ChannelHeader {
         return null;
     }
 
+    interface SubscribedCallback {
+        void onSubscribed(@Nullable Boolean subscribed);
+    }
+
+    /**
+     * MEETUBE: whether the web sign-in's account is subscribed, from the channel page itself: for a
+     * channel with no video to ask. Main thread; {@code callback} on it, null when not known.
+     */
+    static void fetchSubscribed(String channelId, SubscribedCallback callback) {
+        sFetcher.execute(() -> {
+            Boolean subscribed = null;
+            try {
+                subscribed = parseSubscribed(com.liskovsoft.youtubeapi.web.WebSession.post("browse",
+                        new JSONObject().put("browseId", channelId)), channelId);
+            } catch (Exception ignored) {
+                // signed out of the web or offline: not known
+            }
+            Boolean result = subscribed;
+            sMain.post(() -> callback.onSubscribed(result));
+        });
+    }
+
+    /** The page may hold other channels' states too: each one's key names its channel. */
+    @Nullable
+    static Boolean parseSubscribed(JSONObject response, String channelId) {
+        JSONObject update = path(response, "frameworkUpdates", "entityBatchUpdate");
+        JSONArray mutations = update != null ? update.optJSONArray("mutations") : null;
+        for (int i = 0; mutations != null && i < mutations.length(); i++) {
+            JSONObject state = path(mutations.optJSONObject(i), "payload", "subscriptionStateEntity");
+            if (state != null && state.has("subscribed") && new String(android.util.Base64.decode(
+                    android.net.Uri.decode(state.optString("key")), android.util.Base64.URL_SAFE),
+                    java.nio.charset.StandardCharsets.ISO_8859_1).contains(channelId)) {
+                return state.optBoolean("subscribed");
+            }
+        }
+        return null;
+    }
+
     interface ViewsCallback {
         void onViews(Map<String, String> views);
     }
