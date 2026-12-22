@@ -278,6 +278,10 @@
     <string name="mobile_comments_edit">Edit</string>
     <string name="mobile_comments_edited">Comment edited</string>
     <string name="mobile_comments_edit_failed">Couldn\'t edit the comment</string>
+    <string name="mobile_comments_report">Report</string>
+    <string name="mobile_comments_report_title">Report comment</string>
+    <string name="mobile_comments_reported">Report sent</string>
+    <string name="mobile_comments_report_failed">Couldn\'t report the comment</string>
     <string name="mobile_comments_delete_failed">Couldn\'t delete the comment</string>
     <plurals name="mobile_comments_replies">
         <item quantity="one">%1$d reply</item>

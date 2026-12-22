@@ -39,8 +39,10 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadFailure;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.youtubeapi.community.CommentReport;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.service.YouTubeSignInService;
+import com.liskovsoft.youtubeapi.web.WebSessionException;
 import com.newtube.mobile.ui.common.MobileSnackbar;
 
 import java.util.ArrayList;
@@ -86,6 +88,9 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
 
         /** A link in a comment to another video. */
         void onCommentVideoLink(String videoId);
+
+        /** A commenter's avatar or "Open channel": {@code handle} is their "@handle". */
+        void onCommentAuthor(String handle);
 
         /** The panel now covers (true) or uncovers the watch page. */
         void onCommentsPanelShown(boolean shown);
@@ -290,7 +295,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
     /** Comments deleted on this video: a page that arrives later must not bring them back. */
     private final Set<String> mDeletedIds = new HashSet<>();
     @Nullable
-    private androidx.appcompat.app.AlertDialog mDeleteDialog;
+    private androidx.appcompat.app.AlertDialog mDeleteDialog; // Delete's, or Report's
     /** The signed-in account's handle without the "@", lower case; null = unknown or signed out. */
     @Nullable
     private String mMyHandle;
@@ -1741,30 +1746,69 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
 
     @Override
     public void onLikeClicked(CommentsAdapter.Entry entry) {
-        if (mReadOnly) {
-            MobileSnackbar.show(mActivity, R.string.mobile_posts_comments_read_only);
+        if (!canVote()) {
             return;
         }
-        if (WatchActionFeedback.blockIfSignedOut(mActivity, R.string.mobile_comments_sign_in_to_like)) {
-            return;
-        }
-        // NEWTUBE(haptics): the like takes effect - the watch page's like clicks the same way.
-        com.newtube.mobile.ui.common.Haptics.click(mActivity.getWindow().getDecorView());
-        boolean liked = !entry.liked;
-        entry.liked = liked;
-        String count = entry.likeCount;
-        if (TextUtils.isEmpty(count)) {
-            count = "0";
-        }
-        if (Helpers.isInteger(count)) {
-            int value = Helpers.parseInt(count) + (liked ? 1 : -1);
-            entry.likeCount = value > 0 ? String.valueOf(value) : null;
-        }
+        setLiked(entry, !entry.liked);
+        entry.disliked = false;
         notifyEntry(entry, CommentsAdapter.PAYLOAD_LIKE);
         String key = entry.item.getNestedCommentsKey();
         if (key != null && mService != null) {
             RxHelper.execute(mService.toggleLikeObserve(key));
         }
+    }
+
+    /** MEETUBE(comment-dislike): takes the like back, as on YouTube; dislikes have no count. */
+    @Override
+    public void onDislikeClicked(CommentsAdapter.Entry entry) {
+        if (!canVote()) {
+            return;
+        }
+        entry.disliked = !entry.disliked;
+        setLiked(entry, false);
+        notifyEntry(entry, CommentsAdapter.PAYLOAD_LIKE);
+        String key = entry.item.getNestedCommentsKey();
+        if (key != null && mService != null) {
+            RxHelper.execute(mService.toggleDislikeObserve(key));
+        }
+    }
+
+    private boolean canVote() {
+        if (mReadOnly) {
+            MobileSnackbar.show(mActivity, R.string.mobile_posts_comments_read_only);
+            return false;
+        }
+        if (WatchActionFeedback.blockIfSignedOut(mActivity, R.string.mobile_comments_sign_in_to_like)) {
+            return false;
+        }
+        // NEWTUBE(haptics): the vote takes effect - the watch page's like clicks the same way.
+        com.newtube.mobile.ui.common.Haptics.click(mActivity.getWindow().getDecorView());
+        return true;
+    }
+
+    private static void setLiked(CommentsAdapter.Entry entry, boolean liked) {
+        if (entry.liked == liked) {
+            return;
+        }
+        entry.liked = liked;
+        String count = TextUtils.isEmpty(entry.likeCount) ? "0" : entry.likeCount;
+        if (Helpers.isInteger(count)) {
+            int value = Helpers.parseInt(count) + (liked ? 1 : -1);
+            entry.likeCount = value > 0 ? String.valueOf(value) : null;
+        }
+    }
+
+    @Override
+    public void onAuthorClicked(CommentsAdapter.Entry entry) {
+        if (hasHandle(entry)) {
+            mHost.onCommentAuthor(entry.item.getAuthorName().trim());
+        }
+    }
+
+    /** YouTube names a commenter by handle only, and a handle is enough to open the channel. */
+    private static boolean hasHandle(CommentsAdapter.Entry entry) {
+        String name = entry.item.getAuthorName();
+        return name != null && name.trim().startsWith("@");
     }
 
     private void notifyEntry(CommentsAdapter.Entry entry, Object payload) {
@@ -1974,8 +2018,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         }
         refreshAccount();
         if (mReadOnly && !mSignedIn) {
-            com.newtube.mobile.ui.signin.WebSignInSheet.show(mActivity, () -> mActivity.startActivity(
-                    new android.content.Intent(mActivity, com.newtube.mobile.ui.signin.MobileWebSignInActivity.class)));
+            askWebSignIn();
             return;
         }
         if (!mReadOnly && !mUiTest && WatchActionFeedback.blockIfSignedOut(mActivity, R.string.mobile_comments_sign_in_to_comment)) {
@@ -2285,6 +2328,7 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         }
         @Nullable @Override public String getNestedCommentsKey() { return mBefore.getNestedCommentsKey(); }
         @Override public boolean isLiked() { return mBefore.isLiked(); }
+        @Override public boolean isDisliked() { return mBefore.isDisliked(); }
         @Nullable @Override public String getLikeCount() { return mBefore.getLikeCount(); }
         @Nullable @Override public String getReplyCount() { return mBefore.getReplyCount(); }
         @Override public boolean isEmpty() { return mBefore.isEmpty(); }
@@ -2346,26 +2390,47 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         return removed;
     }
 
-    /** The ⋮ of the person's own comment: Edit and Delete, growing from under the button. */
+    /** A comment's ⋮: its channel, copy, Report, and on the person's own Edit and Delete; grows from under the button. */
     @Override
     public void onMoreClicked(CommentsAdapter.Entry entry, View anchor) {
-        if (mCommentMenu != null || mReleased || mPageTransition || !isOwnComment(entry)) {
+        if (mCommentMenu != null || mReleased || mPageTransition) {
             return;
         }
         dismissSortMenu(false);
         View content = LayoutInflater.from(mActivity).inflate(R.layout.mobile_comment_menu,
                 (ViewGroup) mLayout, false);
         content.setBackground(com.newtube.mobile.ui.common.SheetGlass.menuSurface(mActivity));
-        content.findViewById(R.id.comment_menu_delete).setOnClickListener(v -> {
+        boolean own = isOwnComment(entry);
+        View channelRow = content.findViewById(R.id.comment_menu_channel);
+        channelRow.setVisibility(hasHandle(entry) ? View.VISIBLE : View.GONE);
+        channelRow.setOnClickListener(v -> {
+            dismissCommentMenu();
+            onAuthorClicked(entry);
+        });
+        View copyRow = content.findViewById(R.id.comment_menu_copy);
+        copyRow.setVisibility(TextUtils.isEmpty(entry.item.getMessage()) ? View.GONE : View.VISIBLE);
+        copyRow.setOnClickListener(v -> {
+            dismissCommentMenu();
+            onCopy(entry);
+        });
+        View deleteRow = content.findViewById(R.id.comment_menu_delete);
+        deleteRow.setVisibility(own ? View.VISIBLE : View.GONE);
+        deleteRow.setOnClickListener(v -> {
             dismissCommentMenu();
             onDeleteClicked(entry);
         });
         // MEETUBE(issue #483): a video's comments only; a post's are written through the web sign-in.
         View editRow = content.findViewById(R.id.comment_menu_edit);
-        editRow.setVisibility(mReadOnly || entry.item.getId() == null ? View.GONE : View.VISIBLE);
+        editRow.setVisibility(!own || mReadOnly || entry.item.getId() == null ? View.GONE : View.VISIBLE);
         editRow.setOnClickListener(v -> {
             dismissCommentMenu();
             compose(null, entry.item.getMessage(), entry);
+        });
+        View reportRow = content.findViewById(R.id.comment_menu_report);
+        reportRow.setVisibility(own || entry.item.getId() == null ? View.GONE : View.VISIBLE);
+        reportRow.setOnClickListener(v -> {
+            dismissCommentMenu();
+            onReportClicked(entry);
         });
         content.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         frostMenu(content);
@@ -2530,6 +2595,117 @@ public final class CommentsPanel implements CommentsAdapter.Listener, CommentsPa
         });
         mDeleteDialog = dialog;
         dialog.show();
+    }
+
+    /**
+     * MEETUBE: Report, as the web sign-in's account (the TV sign-in has none for comments): YouTube's
+     * own reasons, and one tap on Report files it. The dialog closes with the video, as Delete's does.
+     */
+    private void onReportClicked(CommentsAdapter.Entry entry) {
+        String commentId = entry.item.getId();
+        if (mReleased || mDeleteDialog != null || mVideoId == null || commentId == null) {
+            return;
+        }
+        if (!com.newtube.mobile.ui.signin.WebSignInState.isSignedIn(mActivity)) {
+            askWebSignIn();
+            return;
+        }
+        String videoId = mReadOnly ? null : mVideoId; // a post's comments came with what a report needs
+        boolean uiTest = mUiTest;
+        CommentReport.Form[] form = new CommentReport.Form[1];
+        View body = LayoutInflater.from(mActivity).inflate(R.layout.mobile_comment_report, null);
+        android.widget.RadioGroup reasons = body.findViewById(R.id.comment_report_reasons);
+        androidx.appcompat.app.AlertDialog dialog = com.newtube.mobile.ui.common.Haptics.watch(new MaterialAlertDialogBuilder(mActivity, R.style.MobileAlertDialog)
+                .setTitle(R.string.mobile_comments_report_title)
+                .setView(body)
+                .setNegativeButton(R.string.mobile_comments_delete_cancel, null)
+                .setPositiveButton(R.string.mobile_comments_report, (d, which) -> {
+                    int chosen = reasons.getCheckedRadioButtonId();
+                    if (form[0] == null || chosen < 0) {
+                        return;
+                    }
+                    if (uiTest || mUiTest) { // the DEBUG UI check never reaches YouTube
+                        MobileSnackbar.show(mActivity, R.string.mobile_comments_report_failed);
+                        return;
+                    }
+                    report(form[0], form[0].reasons.get(chosen));
+                })
+                .create());
+        mDeleteDialog = dialog;
+        dialog.show();
+        android.widget.Button send = dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE);
+        send.setEnabled(false);
+        send.setAlpha(0.4f);
+        Disposable request = RxHelper.execute(RxHelper.fromCallable(() -> CommentReport.open(videoId, commentId)),
+                loaded -> mActivity.runOnUiThread(() -> {
+                    if (!dialog.isShowing()) {
+                        return;
+                    }
+                    form[0] = loaded;
+                    body.findViewById(R.id.comment_report_progress).setVisibility(View.GONE);
+                    TextView note = body.findViewById(R.id.comment_report_note);
+                    note.setText(loaded.note);
+                    note.setVisibility(loaded.note.isEmpty() ? View.GONE : View.VISIBLE);
+                    int color = mActivity.getResources().getColor(R.color.mobile_color_on_surface);
+                    for (int i = 0; i < loaded.reasons.size(); i++) {
+                        android.widget.RadioButton row = new androidx.appcompat.widget.AppCompatRadioButton(dialog.getContext());
+                        row.setId(i);
+                        row.setText(loaded.reasons.get(i).text);
+                        row.setTextSize(16);
+                        row.setTextColor(color);
+                        row.setButtonTintList(android.content.res.ColorStateList.valueOf(color));
+                        row.setMinHeight(Math.round(48 * mDensity));
+                        row.setPadding(Math.round(12 * mDensity), 0, 0, 0);
+                        reasons.addView(row, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    }
+                    reasons.setOnCheckedChangeListener((group, id) -> {
+                        send.setEnabled(id >= 0);
+                        send.setAlpha(id >= 0 ? 1f : 0.4f);
+                    });
+                }),
+                error -> mActivity.runOnUiThread(() -> {
+                    if (dialog.isShowing()) {
+                        dialog.dismiss();
+                        onReportFailed(error);
+                    }
+                }));
+        dialog.setOnDismissListener(d -> {
+            request.dispose();
+            if (mDeleteDialog == d) {
+                mDeleteDialog = null;
+            }
+        });
+    }
+
+    /** Not cancelled with the panel: what was sent is sent, only its answer has nowhere to show. */
+    private void report(CommentReport.Form form, CommentReport.Reason reason) {
+        RxHelper.execute(RxHelper.fromCallable(() -> form.send(reason)),
+                said -> mActivity.runOnUiThread(() -> {
+                    if (!mReleased) {
+                        MobileSnackbar.show(mActivity, said.isEmpty()
+                                ? mActivity.getString(R.string.mobile_comments_reported) : said);
+                    }
+                }),
+                error -> mActivity.runOnUiThread(() -> onReportFailed(error)));
+    }
+
+    private void onReportFailed(Throwable error) {
+        if (mReleased) {
+            return;
+        }
+        if (error instanceof WebSessionException
+                && ((WebSessionException) error).getKind() != WebSessionException.Kind.FAILED) {
+            askWebSignIn(); // the web session ended
+            return;
+        }
+        String said = error instanceof CommentReport.Refused ? error.getMessage() : null;
+        MobileSnackbar.show(mActivity, TextUtils.isEmpty(said)
+                ? mActivity.getString(R.string.mobile_comments_report_failed) : said);
+    }
+
+    private void askWebSignIn() {
+        com.newtube.mobile.ui.signin.WebSignInSheet.show(mActivity, () -> mActivity.startActivity(
+                new android.content.Intent(mActivity, com.newtube.mobile.ui.signin.MobileWebSignInActivity.class)));
     }
 
     private void dismissDeleteDialog() {

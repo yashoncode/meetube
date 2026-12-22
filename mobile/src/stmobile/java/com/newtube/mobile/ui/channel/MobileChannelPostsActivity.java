@@ -186,6 +186,9 @@ public class MobileChannelPostsActivity extends MobileActivity implements MiniPl
             @Override public void onCommentVideoLink(String videoId) {
                 PlaybackPresenter.instance(MobileChannelPostsActivity.this).openVideo(videoId);
             }
+            @Override public void onCommentAuthor(String handle) {
+                ChannelPresenter.instance(MobileChannelPostsActivity.this).openChannel(handle);
+            }
             @Override public void onCommentsPanelShown(boolean shown) { }
             @Override public void onCommentsCountChanged(String count) {
                 if (mCommentsPost != null) mAdapter.setReplies(mCommentsPost, count);

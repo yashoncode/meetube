@@ -58,12 +58,15 @@ import java.util.regex.Pattern;
  *
  * <p>NEWTUBE(write-comments): an "Add a comment…" / "Add a reply…" row heads each page (after the
  * replies page's comment and label), every comment but the replies page's own has a Reply
- * button, and the person's own comments a ⋮ with Delete.</p>
+ * button, and a ⋮ that on the person's own comments has Edit and Delete.</p>
  */
 final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     interface Listener {
         void onLikeClicked(Entry entry);
+        void onDislikeClicked(Entry entry);
+        /** The avatar: the commenter's channel. */
+        void onAuthorClicked(Entry entry);
         void onRepliesClicked(Entry entry);
         void onLinkClicked(CommentItem.Span span);
         void onCopy(Entry entry);
@@ -77,7 +80,7 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         void onTranslateClicked(Entry entry);
         /** Find out, off the main thread, whether {@link Entry#foreign}; rebind with PAYLOAD_TRANSLATE if so. */
         void onDetectLanguage(Entry entry);
-        /** The signed-in person wrote it: its ⋮ has Delete. */
+        /** The signed-in person wrote it: its ⋮ has Edit and Delete. */
         boolean isOwnComment(Entry entry);
     }
 
@@ -90,6 +93,7 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         CommentItem item;
         final boolean isReply;
         boolean liked;
+        boolean disliked;
         @Nullable
         String likeCount;
         boolean expanded;
@@ -112,6 +116,7 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             this.item = item;
             this.isReply = isReply;
             this.liked = item.isLiked();
+            this.disliked = item.isDisliked();
             this.likeCount = item.getLikeCount();
         }
 
@@ -676,6 +681,8 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         private final View mLikeCountBox;
         private final TextView mLikeCount;
         private final TextView mLikeCountNext;
+        private final View mDislike;
+        private final ImageView mDislikeIcon;
         private final View mReplies;
         private final TextView mRepliesLabel;
         private final View mReply;
@@ -707,6 +714,8 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             mLikeCountBox = itemView.findViewById(R.id.comment_like_count_box);
             mLikeCount = itemView.findViewById(R.id.comment_like_count);
             mLikeCountNext = itemView.findViewById(R.id.comment_like_count_next);
+            mDislike = itemView.findViewById(R.id.comment_dislike);
+            mDislikeIcon = itemView.findViewById(R.id.comment_dislike_icon);
             mReplies = itemView.findViewById(R.id.comment_replies);
             mRepliesLabel = itemView.findViewById(R.id.comment_replies_label);
             mReply = itemView.findViewById(R.id.comment_reply);
@@ -733,6 +742,16 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             mLike.setOnClickListener(v -> {
                 if (mEntry != null) {
                     mListener.onLikeClicked(mEntry);
+                }
+            });
+            mDislike.setOnClickListener(v -> {
+                if (mEntry != null) {
+                    mListener.onDislikeClicked(mEntry);
+                }
+            });
+            mAvatar.setOnClickListener(v -> {
+                if (mEntry != null) {
+                    mListener.onAuthorClicked(mEntry);
                 }
             });
             mReplies.setOnClickListener(v -> {
@@ -812,7 +831,6 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             if (replies) {
                 mRepliesLabel.setText(entry.replyLabel(context));
             }
-            mMore.setVisibility(mListener.isOwnComment(entry) ? View.VISIBLE : View.GONE);
 
             loadAvatar(mAvatar, avatarUrl(item.getAuthorPhoto()), mAvatarPx);
         }
@@ -874,6 +892,11 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             mLikeIcon.setImageResource(entry.liked ? R.drawable.ic_watch_thumb_up : R.drawable.ic_watch_thumb_up_outline);
             mLikeIcon.setColorFilter(ContextCompat.getColor(context,
                     entry.liked ? R.color.mobile_color_on_surface : R.color.mobile_color_on_surface_secondary));
+            mDislikeIcon.setImageResource(entry.disliked
+                    ? R.drawable.ic_watch_thumb_down : R.drawable.ic_watch_thumb_down_outline);
+            mDislikeIcon.setColorFilter(ContextCompat.getColor(context,
+                    entry.disliked ? R.color.mobile_color_on_surface : R.color.mobile_color_on_surface_secondary));
+            mDislike.setSelected(entry.disliked);
             int countColor = ContextCompat.getColor(context,
                     entry.liked ? R.color.mobile_color_on_surface : R.color.mobile_color_on_surface_secondary);
             mLikeCount.setTextColor(countColor);
@@ -1074,6 +1097,10 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 Context context = host.getContext();
                 info.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.comment_like,
                         context.getString(entry.liked ? R.string.mobile_comments_unlike : R.string.mobile_comments_like)));
+                info.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.comment_dislike,
+                        context.getString(R.string.action_dislike)));
+                info.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.comment_avatar,
+                        context.getString(R.string.open_channel)));
                 if (!mIsParent) {
                     info.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.comment_reply,
                             context.getString(R.string.mobile_comments_reply)));
@@ -1105,6 +1132,12 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 if (entry != null) {
                     if (action == R.id.comment_like) {
                         mListener.onLikeClicked(entry);
+                        return true;
+                    } else if (action == R.id.comment_dislike) {
+                        mListener.onDislikeClicked(entry);
+                        return true;
+                    } else if (action == R.id.comment_avatar) {
+                        mListener.onAuthorClicked(entry);
                         return true;
                     } else if (action == R.id.comment_replies) {
                         mListener.onRepliesClicked(entry);

@@ -74,6 +74,9 @@ final class CommentComposer {
     private boolean mPosted;
     private boolean mClosedReported;
     private boolean mImeAnimating;
+    private boolean mImeShown;
+    /** MEETUBE: Back takes the keyboard first; the composer goes with it, so one Back leaves a reply. */
+    private final Runnable mCloseWithKeyboard = this::closeWithKeyboard;
 
     CommentComposer(Activity activity, CharSequence hint, @Nullable CharSequence text, @Nullable String prefill,
                     @Nullable String avatarUrl, Callback callback) {
@@ -289,6 +292,12 @@ final class CommentComposer {
      */
     private void installImeInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(mRoot, (v, insets) -> {
+            boolean ime = insets.isVisible(WindowInsetsCompat.Type.ime());
+            mRoot.removeCallbacks(mCloseWithKeyboard);
+            if (!ime && mImeShown) {
+                mRoot.postDelayed(mCloseWithKeyboard, 120); // one keyboard giving way to another is back by then
+            }
+            mImeShown |= ime;
             if (!mImeAnimating) {
                 applyInsets(insets);
             }
@@ -321,6 +330,15 @@ final class CommentComposer {
                         }
                     }
                 });
+    }
+
+    /** Not when another app or the keyboard picker took the screen: the text is still being written. */
+    private void closeWithKeyboard() {
+        WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(mRoot);
+        if (!mSending && mDialog.isShowing() && mRoot.hasWindowFocus()
+                && insets != null && !insets.isVisible(WindowInsetsCompat.Type.ime())) {
+            mDialog.cancel(); // the text stays a draft
+        }
     }
 
     private void applyInsets(WindowInsetsCompat insets) {

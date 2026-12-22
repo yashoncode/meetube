@@ -6,8 +6,8 @@
   top-level comment. The action row is 48dp tall to the finger (bg_comment_action draws the 36dp
   pill); its negative margins keep the 36dp look. The replies page's comment reuses this layout
   on a lighter ground (CommentsAdapter.TYPE_PARENT).
-  NEWTUBE(write-comments): a Reply button after the like, and a ⋮ at the end of the person's own
-  comments (Delete).
+  NEWTUBE(write-comments): a Reply button after the like and dislike, and a ⋮ at the end (open
+  channel, copy; Edit and Delete on the person's own). The avatar opens the channel.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -193,6 +193,25 @@
             </LinearLayout>
 
             <FrameLayout
+                android:id="@+id/comment_dislike"
+                android:layout_width="48dp"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_comment_action"
+                android:clickable="true"
+                android:contentDescription="@string/action_dislike"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/comment_dislike_icon"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_watch_thumb_down_outline" />
+
+            </FrameLayout>
+
+            <FrameLayout
                 android:id="@+id/comment_reply"
                 android:layout_width="48dp"
                 android:layout_height="match_parent"
@@ -259,8 +278,6 @@
         android:contentDescription="@string/mobile_comments_more"
         android:padding="10dp"
         android:scaleType="fitCenter"
-        android:src="@drawable/ic_mobile_more_vert"
-        android:visibility="gone"
-        tools:visibility="visible" />
+        android:src="@drawable/ic_mobile_more_vert" />
 
 </LinearLayout>

@@ -13710,6 +13710,14 @@ public class MobilePlaybackActivity extends MobileActivity
         }
 
         @Override
+        public void onCommentAuthor(String handle) {
+            if (!isShortsMode()) { // as openCurrentChannel: a short stays behind the channel
+                MiniPlayerBridge.prepareNavigation(MobilePlaybackActivity.this);
+            }
+            ChannelPresenter.instance(MobilePlaybackActivity.this).openChannel(handle);
+        }
+
+        @Override
         public void onCommentsPanelMoved(float gone) {
             // MEETUBE(issue #214): beside the video, the card's rim leaves with the panel.
             View area = mCommentsSide ? findViewById(R.id.mobile_watch_area) : null;

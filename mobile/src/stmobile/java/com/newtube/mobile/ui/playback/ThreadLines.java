@@ -20,6 +20,9 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  *
  * <p>Drawn over the rows, in the gutter left of the avatars where a row has nothing: the page's
  * comment sits on its own ground, which would hide a line drawn under it.</p>
+ *
+ * <p>The lines are see-through, so two strokes that touch show a darker smudge. Each row's lines are
+ * therefore one path, stroked once, and clipped to the row so its caps don't lap onto the next.</p>
  */
 public final class ThreadLines extends RecyclerView.ItemDecoration {
     /** Settings > Playback > Under the video: off, a replies page is the plain list it was. */
@@ -44,7 +47,7 @@ public final class ThreadLines extends RecyclerView.ItemDecoration {
         mAdapter = adapter;
         mDp = list.getResources().getDisplayMetrics().density;
         mPaint.setStyle(Paint.Style.STROKE);
-        mPaint.setStrokeWidth(1.5f * mDp);
+        mPaint.setStrokeWidth(Math.max(1, Math.round(1.5f * mDp))); // whole pixels: crisp edges
         mPaint.setStrokeCap(Paint.Cap.ROUND);
         mPaint.setColor(ContextCompat.getColor(list.getContext(), R.color.mobile_color_on_surface_secondary));
         mAlpha = Math.round(mPaint.getAlpha() * 0.45f);
@@ -55,7 +58,7 @@ public final class ThreadLines extends RecyclerView.ItemDecoration {
         boolean rtl = ViewCompat.getLayoutDirection(list) == ViewCompat.LAYOUT_DIRECTION_RTL;
         float half = list.getResources().getDimensionPixelSize(R.dimen.mobile_comment_avatar) / 2f;
         float gap = 4 * mDp;
-        float radius = 10 * mDp;
+        float radius = 12 * mDp;
         for (int i = 0; i < list.getChildCount(); i++) {
             View row = list.getChildAt(i);
             int position = list.getChildAdapterPosition(row);
@@ -74,37 +77,49 @@ public final class ThreadLines extends RecyclerView.ItemDecoration {
             // x of a line: the middle of the avatar at that level, measured from the row's start.
             float spine = x(row, rtl, 12 * mDp + half);
             float branch = x(row, rtl, (12 + INDENT_DP) * mDp + half);
+            mPath.reset();
             if (depth == 0) { // the page's comment, or its "N replies" line
-                float from = avatar != null ? top + avatar.getBottom() + gap : top;
-                canvas.drawLine(spine, from, spine, bottom, mPaint);
-                continue;
+                line(spine, avatar != null ? top + avatar.getBottom() + gap : top, bottom);
+            } else {
+                float middle = top + snap(avatar.getTop() + avatar.getHeight() / 2f);
+                float into = x(row, rtl, (12 + INDENT_DP * depth) * mDp - gap);
+                curve(depth == 1 ? spine : branch, top, middle, into, radius);
+                if (rootsAfter) {
+                    line(spine, top, bottom);
+                }
+                if (mAdapter.threadBranchGoesOn(position)) {
+                    line(branch, depth == 1 ? top + avatar.getBottom() + gap : top, bottom);
+                }
             }
-            float middle = top + avatar.getTop() + avatar.getHeight() / 2f;
-            float into = x(row, rtl, (12 + INDENT_DP * depth) * mDp - gap);
-            float from = depth == 1 ? spine : branch;
-            curve(canvas, from, top, middle, into, radius, rtl);
-            if (rootsAfter) {
-                canvas.drawLine(spine, depth == 1 ? middle - radius : top, spine, bottom, mPaint);
-            }
-            if (mAdapter.threadBranchGoesOn(position)) {
-                canvas.drawLine(branch, depth == 1 ? top + avatar.getBottom() + gap : middle - radius,
-                        branch, bottom, mPaint);
-            }
+            canvas.save();
+            canvas.clipRect(row.getLeft(), top, row.getRight(), bottom);
+            canvas.drawPath(mPath, mPaint);
+            canvas.restore();
         }
     }
 
-    /** Down from the row's top, then round into the avatar. */
-    private void curve(Canvas canvas, float x, float top, float y, float into, float radius, boolean rtl) {
-        float turn = rtl ? -radius : radius;
-        mPath.reset();
-        mPath.moveTo(x, top);
-        mPath.lineTo(x, y - radius);
-        mPath.quadTo(x, y, x + turn, y);
-        mPath.lineTo(into, y);
-        canvas.drawPath(mPath, mPaint);
+    private void line(float x, float from, float to) {
+        mPath.moveTo(x, from);
+        mPath.lineTo(x, to);
     }
 
-    private static float x(View row, boolean rtl, float fromStart) {
-        return rtl ? row.getRight() - fromStart : row.getLeft() + fromStart;
+    /** Down from the row's top, then a quarter circle round into the avatar. */
+    private void curve(float x, float top, float y, float into, float radius) {
+        float r = Math.min(radius, Math.abs(into - x));
+        float turn = into < x ? -r : r;
+        float k = 0.5523f; // a cubic's handle length for a quarter circle
+        mPath.moveTo(x, top);
+        mPath.lineTo(x, y - r);
+        mPath.cubicTo(x, y - r + r * k, x + turn - turn * k, y, x + turn, y);
+        mPath.lineTo(into, y);
+    }
+
+    /** The nearest place where the stroke covers whole pixels, for a sharp line. */
+    private float snap(float at) {
+        return mPaint.getStrokeWidth() % 2 == 0 ? Math.round(at) : (float) Math.floor(at) + 0.5f;
+    }
+
+    private float x(View row, boolean rtl, float fromStart) {
+        return snap(rtl ? row.getRight() - fromStart : row.getLeft() + fromStart);
     }
 }
