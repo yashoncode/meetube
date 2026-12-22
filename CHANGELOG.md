@@ -10,6 +10,7 @@ Every MeeTube release, newest first.<br>
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**3.8.4** SweetFix](#384-sweetfix) | 2026-12-22 | Sweet and steady |
 | [**3.8.3** Bytes](#383-bytes) | 2026-12-21 | Hum it |
 | [**3.8.2** Boop](#382-boop) | 2026-12-19 | Loud and clear |
 | [**3.8.0** Mirror](#380-mirror) | 2026-12-16 | Your way |
@@ -61,6 +62,43 @@ Every MeeTube release, newest first.<br>
 | [**2.0.0**](#200) | 2026-10-07 | Liquid Glass |
 | [**1.5.0**](#150) | 2026-10-07 | Shorts |
 | [**1.0.0**](#100) | 2026-10-07 | Floating Glass |
+
+
+## 3.8.4 SweetFix
+
+> **Sweet and steady**<br>
+> 📅 2026-12-22 · closes #668, #686 and #687
+
+### ✨ Highlights
+
+- **Live streams that start:** live streams, church services included, go straight to a source that can play them, and live streams made for kids play now.
+- **More in comments:** dislike a comment, or open its menu to visit the channel, copy the text or report it. Tapping a commenter's picture opens their channel.
+- **Thread lines in replies:** lines join each reply to the comment it answers, so you can see who is talking to whom. Turn them off in Settings > Playback.
+- **Stable volume on every phone:** it no longer cuts the sound or beeps on some phones, and it works on Android 8 and older too.
+- **Hold for 2x on live streams:** it works once you rewind behind live (#687).
+
+### Changed
+
+- Search no longer mixes your watch history into the results.
+- Back closes the reply box along with the keyboard, and your text stays as a draft.
+- The equalizer and volume boost stay out of the sound until you turn them on, so videos play as before if you never use them.
+- The diagnostic log now shows the audio track and volume, which helps me with sound reports.
+
+### Fixed
+
+- Picking another channel of the same Google account works again when its sign in was missing (#668).
+- Shorts no longer get stuck small when you swipe while the comments are still closing (#686).
+- Channels with only Shorts are no longer empty, and Subscribe shows on channels with no videos.
+- The tab bar shows under Shorts again on Android 10 and older.
+- In landscape the keyboard opens for Ask and comments, and the typing bar stays inside the side card.
+
+### 🧪 Beta builds
+
+Want the new stuff before it ships? I post beta builds between releases on Telegram, join [t.me/meetubebeta](https://t.me/meetubebeta) to try them first and tell me what breaks.
+
+### Thanks
+
+Thank you to everyone using MeeTube, and to my Community members for every bug report and idea. This release thanks @ErrorxCode for sending a fix, and github reporters @pankaj9654, @Sanyam-Singh-SSS and @bin243123-hue for reporting. I'd love your help to keep MeeTube going: send a fix or a translation, share it with a friend, or [buy me a coffee](https://buymeacoffee.com/yashwynth). Come say hi at [t.me/meetubecom](https://t.me/meetubecom).
 
 
 ## 3.8.3 Bytes
