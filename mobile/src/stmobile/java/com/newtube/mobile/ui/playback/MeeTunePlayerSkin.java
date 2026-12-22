@@ -199,18 +199,37 @@ public final class MeeTunePlayerSkin {
     /** Songs whose maxresdefault the next-song fetch found missing (a failed load isn't cached). */
     private static final java.util.Set<String> NO_MAXRES = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
 
+    /** The player may move: nothing is over it, or only a glass menu that is standing still. */
+    private static boolean awake(View view) {
+        return view.hasWindowFocus() || com.newtube.mobile.ui.meetune.MeeTuneSongMenu.resting();
+    }
+
+    private boolean mRested;
+
+    /** The menu over the player stands still again: what stopped drawing under it moves on. */
+    private void wake() {
+        mRested = false;
+        mSeek.invalidate();
+        mArt.invalidate();
+        mRoot.findViewById(R.id.meetune_player_eq).invalidate();
+        if (mBlobs != null) mBlobs.invalidate();
+        if (mQueueBars != null) mQueueBars.invalidate();
+    }
+
     private final Runnable mTick = new Runnable() {
         @Override
         public void run() {
-            // Issue #488: under a menu or sheet the player rests; each tick redrew it (glass and all)
+            // Issue #488: under a sheet or a moving menu the player rests; each tick redrew it (glass and all)
             // and the menu's scrolling hitched once a second. Split screen still shows it unfocused.
             android.content.Context c = mRoot.getContext();
-            if (!mRoot.hasWindowFocus() && !(Build.VERSION.SDK_INT >= 24 && c instanceof android.app.Activity
+            if (!awake(mRoot) && !(Build.VERSION.SDK_INT >= 24 && c instanceof android.app.Activity
                     && ((android.app.Activity) c).isInMultiWindowMode())) {
                 mPulse.setRunning(false);
+                mRested = true;
                 mRoot.postDelayed(this, TICK_MS);
                 return;
             }
+            if (mRested) wake();
             update();
             sweep(MeeTune.videoSongLoading());
             boolean moving = mVideoSong || (mCanvasClip != null && mCanvasLevel > 0f);
@@ -1240,8 +1259,8 @@ public final class MeeTunePlayerSkin {
 
         @Override
         protected void onDraw(android.graphics.Canvas canvas) {
-            // Under a menu or sheet the bars rest, so the player stops redrawing while it pops in.
-            boolean moving = mPlaying && hasWindowFocus();
+            // Under a sheet or a moving menu the bars rest, so the player stops redrawing while it pops in.
+            boolean moving = mPlaying && awake(this);
             mMotion = Math.max(0f, Math.min(1f, mMotion + (moving ? 0.08f : -0.06f)));
             // MEETUNE: drawn inside the padding, which holds the glow; at the edge it was cut square.
             canvas.save();
@@ -3379,7 +3398,7 @@ public final class MeeTunePlayerSkin {
         @Override
         protected void onDraw(Canvas canvas) {
             if (mShaders[0] == null) return;
-            if (mMoving && hasWindowFocus()) {
+            if (mMoving && awake(this)) {
                 long now = android.os.SystemClock.uptimeMillis();
                 if (mLast != 0) mTime += Math.min(100, now - mLast) / 1000f;
                 mLast = now;
@@ -4454,7 +4473,7 @@ public final class MeeTunePlayerSkin {
         }
 
         private void drawDisc(Canvas canvas) {
-            if (mSpinning && hasWindowFocus() && mStraight == 0f) {
+            if (mSpinning && awake(this) && mStraight == 0f) {
                 long now = android.os.SystemClock.uptimeMillis();
                 if (mSpunAt != 0) mAngle = (mAngle + (now - mSpunAt) * 360f / TURN_MS) % 360f;
                 mSpunAt = now;
@@ -4695,8 +4714,9 @@ public final class MeeTunePlayerSkin {
             if (mMoving) {
                 long now = android.os.SystemClock.uptimeMillis();
                 if (mPhaseAt != 0) mPhase = (mPhase + (now - mPhaseAt) * WAVE_SPEED) % (float) (2 * Math.PI);
-                mPhaseAt = now;
-                if (hasWindowFocus()) postInvalidateOnAnimation(); // under a menu the wave holds (issue #488)
+                boolean flowing = awake(this); // under a sheet or a moving menu the wave holds (issue #488)
+                mPhaseAt = flowing ? now : 0; // and flows on from there, without a jump
+                if (flowing) postInvalidateOnAnimation();
             } else {
                 mPhaseAt = 0;
             }

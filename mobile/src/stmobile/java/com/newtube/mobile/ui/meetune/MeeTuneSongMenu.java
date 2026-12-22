@@ -759,6 +759,22 @@ public final class MeeTuneSongMenu {
         place(a, popup, null, true);
     }
 
+    private static java.lang.ref.WeakReference<PopupWindow> sMenu = new java.lang.ref.WeakReference<>(null);
+    private static long sMenuMovedAt;
+
+    /**
+     * A glass menu is up and still: the player behind it moves on. While the menu pops in, scrolls or
+     * closes the player rests, as drawing both made the menu stutter (issue #488).
+     */
+    public static boolean resting() {
+        PopupWindow menu = sMenu.get();
+        return menu != null && menu.isShowing() && android.os.SystemClock.uptimeMillis() - sMenuMovedAt > 500;
+    }
+
+    private static void menuMoved() {
+        sMenuMovedAt = android.os.SystemClock.uptimeMillis();
+    }
+
     /** A frosted popup like MeeTube's: the page copied as it opens, blurred inside its corners; scrolls when taller than the screen. */
     static PopupWindow glassPopup(Activity a, LinearLayout content, int widthDp, int cornerDp) {
         content.setOrientation(LinearLayout.VERTICAL);
@@ -766,6 +782,7 @@ public final class MeeTuneSongMenu {
         content.setPadding(0, pad, 0, pad);
         android.widget.ScrollView scroll = new android.widget.ScrollView(a);
         scroll.setVerticalScrollBarEnabled(false);
+        scroll.getViewTreeObserver().addOnScrollChangedListener(MeeTuneSongMenu::menuMoved);
         // No fading edges (issue #488): the fade is an offscreen layer redrawn every scroll frame, half
         // the menu's slow frames on a mid-range phone.
         scroll.addView(content);
@@ -794,6 +811,7 @@ public final class MeeTuneSongMenu {
                     return;
                 }
                 mClosing = true;
+                menuMoved();
                 glass.animate().cancel();
                 glass.animate().setUpdateListener(null).scaleX(0.15f).scaleY(0.15f).alpha(0f).setDuration(220)
                         .setInterpolator(new android.view.animation.AnticipateInterpolator(0.8f))
@@ -845,6 +863,8 @@ public final class MeeTuneSongMenu {
             pivotX = center ? width / 2f : width;
             pivotY = height / 2f;
         }
+        sMenu = new java.lang.ref.WeakReference<>(popup);
+        menuMoved();
         popup.setAnimationStyle(0); // the pop below instead of the window's fade
         popup.showAtLocation(decor, Gravity.TOP | Gravity.START, x, y);
         glass.setPivotX(Math.max(0, Math.min(pivotX, width)));
