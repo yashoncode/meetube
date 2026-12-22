@@ -10,7 +10,7 @@
   A PLAYLIST also gets a header (cover, name, owner, count, Play all + Shuffle) like the
   YouTube playlist page - it is the grid's first full-span ITEM, see
   {@code item_mobile_playlist_header.xml}. Channel uploads have no playlist behind them, so
-  they show no header and keep the compact "Play all" button in the toolbar instead.
+  they show no header and "Play all" stays in the toolbar.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -136,33 +136,44 @@
             android:textStyle="bold"
             tools:text="Daily Top Music Videos" />
 
-        <com.google.android.material.button.MaterialButton
+    </LinearLayout>
+
+    </com.newtube.mobile.ui.common.GlassView>
+
+    <!-- MEETUBE(playlist page): Play all lives over both the header and the top bar, and glides from
+         one to the other (placePlayAll). Unclipped: the pill is drawn wider than the view. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false">
+
+        <com.newtube.mobile.ui.channel.PlayAllPill
             android:id="@+id/mobile_channel_uploads_play_all"
             style="@style/Widget.MaterialComponents.Button"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
+            android:layout_gravity="top|end"
             android:layout_marginEnd="12dp"
-            android:backgroundTint="@color/mobile_color_inverse_surface"
+            android:backgroundTint="@android:color/transparent"
             android:fontFamily="?attr/appFontMedium"
             android:insetTop="0dp"
             android:insetBottom="0dp"
+            android:minWidth="0dp"
             android:minHeight="40dp"
             android:paddingHorizontal="14dp"
             android:text="@string/mobile_playlist_play_all"
             android:textAllCaps="false"
             android:textColor="@color/mobile_color_on_inverse_surface"
-            android:textSize="14sp"
+            android:textSize="13sp"
             android:visibility="gone"
             app:cornerRadius="20dp"
             app:icon="@drawable/ic_player_play"
             app:iconGravity="textStart"
-            app:iconSize="18dp"
+            app:iconSize="17dp"
             app:iconTint="@color/mobile_color_on_inverse_surface"
             tools:visibility="visible" />
 
-    </LinearLayout>
-
-    </com.newtube.mobile.ui.common.GlassView>
+    </FrameLayout>
 
 </FrameLayout>
 

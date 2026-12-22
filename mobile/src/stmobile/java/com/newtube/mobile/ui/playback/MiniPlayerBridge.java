@@ -425,6 +425,10 @@ public final class MiniPlayerBridge {
             if (player != null) {
                 player.startActivity(new Intent(player, MobilePlaybackActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+                if (ViewManager.sTaskRootFix != null) {
+                    // MEETUBE: as in ViewManager, or Android 7 and 8 show the launcher behind the player.
+                    player.startActivity(new Intent(player, ViewManager.sTaskRootFix));
+                }
                 return;
             }
         }

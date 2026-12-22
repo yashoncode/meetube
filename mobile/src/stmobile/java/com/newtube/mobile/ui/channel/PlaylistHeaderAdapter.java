@@ -13,7 +13,6 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
-import com.google.android.material.button.MaterialButton;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.newtube.mobile.ui.common.ChannelAvatars;
@@ -28,7 +27,6 @@ import com.newtube.mobile.ui.common.ChannelAvatars;
  */
 class PlaylistHeaderAdapter extends RecyclerView.Adapter<PlaylistHeaderAdapter.HeaderHolder> {
     interface Callbacks {
-        void onPlayAll();
         void onShuffle();
         void onDownloadAll();
         void onSort();
@@ -52,6 +50,7 @@ class PlaylistHeaderAdapter extends RecyclerView.Adapter<PlaylistHeaderAdapter.H
     private int mSort;
     private int mVideoCount;
     private String mFirstCover;
+    private String mLoadedTitle;
     private int mFilter = FILTER_ALL;
     private boolean mHasShorts;
     private boolean mCanAdd;
@@ -68,6 +67,9 @@ class PlaylistHeaderAdapter extends RecyclerView.Adapter<PlaylistHeaderAdapter.H
     /** @param playlist the opener card, or {@code null} for "this destination has no header". */
     void setPlaylist(Video playlist) {
         boolean had = mPlaylist != null;
+        if (mPlaylist != playlist) { // back from the player it is the same one, and nothing loads again
+            mLoadedTitle = null;
+        }
         mPlaylist = playlist;
         mFirstCover = null;
 
@@ -103,6 +105,16 @@ class PlaylistHeaderAdapter extends RecyclerView.Adapter<PlaylistHeaderAdapter.H
         if (mVideoCount != count || !TextUtils.equals(mFirstCover, cover)) {
             mVideoCount = count;
             mFirstCover = cover;
+            if (hasHeader()) {
+                notifyItemChanged(0);
+            }
+        }
+    }
+
+    /** The name that came with the videos: a playlist opened from a link has none before them. */
+    void setLoadedTitle(String title) {
+        if (!TextUtils.isEmpty(title) && !title.equals(mLoadedTitle)) {
+            mLoadedTitle = title;
             if (hasHeader()) {
                 notifyItemChanged(0);
             }
@@ -173,7 +185,7 @@ class PlaylistHeaderAdapter extends RecyclerView.Adapter<PlaylistHeaderAdapter.H
 
     @Override
     public void onBindViewHolder(@NonNull HeaderHolder holder, int position) {
-        holder.bind(mPlaylist, mActionsEnabled, mBusy, mSort, mFirstCover, mVideoCount);
+        holder.bind(mPlaylist, mActionsEnabled, mBusy, mSort, mFirstCover, mVideoCount, mLoadedTitle);
         holder.bindFilter(mFilter, mHasShorts);
         holder.bindFind(this);
         holder.mAdd.setVisibility(mCanAdd ? View.VISIBLE : View.GONE);
@@ -189,7 +201,6 @@ class PlaylistHeaderAdapter extends RecyclerView.Adapter<PlaylistHeaderAdapter.H
         private final TextView mTitle;
         private final TextView mOwner;
         private final TextView mMeta;
-        private final MaterialButton mPlayAll;
         private final ImageButton mShuffle;
         private final ImageButton mAdd;
         private final ImageButton mSave;
@@ -212,7 +223,6 @@ class PlaylistHeaderAdapter extends RecyclerView.Adapter<PlaylistHeaderAdapter.H
             mTitle = itemView.findViewById(R.id.mobile_channel_uploads_header_title);
             mOwner = itemView.findViewById(R.id.mobile_channel_uploads_header_owner);
             mMeta = itemView.findViewById(R.id.mobile_channel_uploads_header_meta);
-            mPlayAll = itemView.findViewById(R.id.mobile_channel_uploads_header_play_all);
             mShuffle = itemView.findViewById(R.id.mobile_channel_uploads_shuffle);
             mAdd = itemView.findViewById(R.id.mobile_channel_uploads_add);
             mAdd.setOnClickListener(v -> callbacks.onAddVideos());
@@ -230,7 +240,6 @@ class PlaylistHeaderAdapter extends RecyclerView.Adapter<PlaylistHeaderAdapter.H
                     context.getString(R.string.mobile_playlist_filter_shorts)));
             mFilters.setOnPicked(callbacks::onFilter);
 
-            mPlayAll.setOnClickListener(v -> callbacks.onPlayAll());
             mShuffle.setOnClickListener(v -> callbacks.onShuffle());
             mDownload.setOnClickListener(v -> callbacks.onDownloadAll());
             mSort.setOnClickListener(v -> callbacks.onSort());
@@ -278,12 +287,15 @@ class PlaylistHeaderAdapter extends RecyclerView.Adapter<PlaylistHeaderAdapter.H
             });
         }
 
-        void bind(Video playlist, boolean actionsEnabled, boolean busy, int sort, String firstCover, int count) {
+        void bind(Video playlist, boolean actionsEnabled, boolean busy, int sort, String firstCover, int count,
+                  String loadedTitle) {
             if (playlist == null) {
                 return;
             }
 
-            mTitle.setText(playlist.getTitle());
+            String title = TextUtils.isEmpty(playlist.getTitle()) ? loadedTitle : playlist.getTitle();
+            mTitle.setText(title);
+            mTitle.setVisibility(TextUtils.isEmpty(title) ? View.GONE : View.VISIBLE);
 
             // MEETUBE(playlist page): getAuthor() can infer the playlist title when no owner was supplied.
             CharSequence owner = playlist.author;
@@ -314,7 +326,6 @@ class PlaylistHeaderAdapter extends RecyclerView.Adapter<PlaylistHeaderAdapter.H
             mMeta.setText(meta);
             mMeta.setVisibility(TextUtils.isEmpty(meta) ? View.GONE : View.VISIBLE);
 
-            mPlayAll.setEnabled(actionsEnabled);
             mShuffle.setEnabled(actionsEnabled);
             mDownload.setVisibility(canDownload(playlist) ? View.VISIBLE : View.GONE);
             mDownload.setEnabled(actionsEnabled && !busy);

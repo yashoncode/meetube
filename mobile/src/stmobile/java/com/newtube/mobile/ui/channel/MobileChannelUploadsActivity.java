@@ -17,7 +17,6 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
-import com.google.android.material.button.MaterialButton;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.QueuePlaybackMode;
@@ -92,7 +91,8 @@ public class MobileChannelUploadsActivity extends MobileActivity
     private ProgressBar mProgressBar;
     private TextView mTitleView;
     private ImageButton mBackButton;
-    private MaterialButton mPlayAllButton;
+    private PlayAllPill mPlayAllButton;
+    private boolean mCanPlayAll;
     private PlaylistBackdrop mBackdrop;
 
     /** Playlist header row (absent for plain channel uploads) - see {@link PlaylistHeaderAdapter}. */
@@ -161,6 +161,14 @@ public class MobileChannelUploadsActivity extends MobileActivity
 
         mBackButton.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         mPlayAllButton.setOnClickListener(v -> playAll());
+        mGrid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> placePlayAll());
+        mPlayAllButton.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            placePlayAll();
+            if (r - l != or - ol) { // the name ends before the button
+                int end = r - l + Math.round(24 * getResources().getDisplayMetrics().density);
+                mTitleView.post(() -> mTitleView.setPaddingRelative(0, 0, end, 0));
+            }
+        });
 
         mPresenter = ChannelUploadsPresenter.instance(this);
 
@@ -238,24 +246,62 @@ public class MobileChannelUploadsActivity extends MobileActivity
         if (!mHeaderAdapter.hasHeader() || mGrid.getVisibility() != View.VISIBLE) {
             mTitleView.setAlpha(1f);
             mBackdrop.follow(null, mGrid.getPaddingTop(), dy, false);
+            placePlayAll();
             return;
         }
 
-        View header = mLayoutManager.findViewByPosition(0);
-        float collapsed;
+        mBackdrop.follow(mLayoutManager.findViewByPosition(0), mGrid.getPaddingTop(), dy, true);
+        placePlayAll();
+    }
 
-        if (header == null) {
-            collapsed = 1f; // scrolled past it entirely
-        } else if (header.getHeight() <= 0) {
-            collapsed = 0f;
-        } else {
-            collapsed = Math.min(1f, Math.max(0f, -header.getTop() / (float) header.getHeight()));
+    /**
+     * MEETUBE(playlist page): Play all rides in the header's button row, then glides up beside the
+     * name in the top bar over the last stretch of scrolling, while the other buttons fade out and
+     * the name fades in. Driven by the scroll position alone, so it runs back the same way.
+     */
+    private void placePlayAll() {
+        boolean hasHeader = mHeaderAdapter.hasHeader();
+        boolean show = hasHeader ? mGrid.getVisibility() == View.VISIBLE : mCanPlayAll;
+        mPlayAllButton.setVisibility(show ? View.VISIBLE : View.GONE);
+        mPlayAllButton.setEnabled(mCanPlayAll);
+        if (!show || mPlayAllButton.getWidth() == 0 || mBackButton.getHeight() == 0) {
+            return; // placed once laid out
         }
 
-        // Hold at 0 until the header is mostly gone, then fade in over the last quarter.
-        float alpha = Math.max(0f, (collapsed - 0.75f) * 4f);
-        mTitleView.setAlpha(alpha);
-        mBackdrop.follow(header, mGrid.getPaddingTop(), dy, true);
+        android.view.ViewGroup root = findViewById(R.id.mobile_channel_uploads_root);
+        android.graphics.Rect rect = new android.graphics.Rect(0, 0, mBackButton.getWidth(), mBackButton.getHeight());
+        root.offsetDescendantRectToMyCoords(mBackButton, rect);
+        float dockY = rect.exactCenterY();
+        float dockX = mPlayAllButton.getLeft() + mPlayAllButton.getWidth() / 2f;
+        float width = mPlayAllButton.getWidth();
+        float height = mPlayAllButton.getHeight();
+
+        View header = hasHeader ? mLayoutManager.findViewByPosition(0) : null;
+        if (header == null) { // no header, or scrolled past it entirely
+            mTitleView.setAlpha(1f);
+            mPlayAllButton.place(dockX, dockY, width, height);
+            return;
+        }
+
+        View slot = header.findViewById(R.id.mobile_channel_uploads_header_play_all);
+        if (slot.getWidth() == 0) {
+            return;
+        }
+        rect.set(0, 0, slot.getWidth(), slot.getHeight());
+        root.offsetDescendantRectToMyCoords(slot, rect);
+        float distance = rect.exactCenterY() - dockY;
+        float atRest = distance - (header.getTop() - mGrid.getPaddingTop());
+        float glide = Math.max(1f, Math.min(atRest, 120 * getResources().getDisplayMetrics().density));
+        float left = Math.max(0f, distance / glide); // 1 and more: still riding along, 0: in the top bar
+        float t = 1f - Math.min(1f, left);
+        float ease = t * t * (3f - 2f * t);
+        // Leaves at the list's own speed and slows to a stop in the bar.
+        float y = left >= 1f ? distance : glide * left * left * (2f - left);
+
+        mPlayAllButton.place(rect.exactCenterX() + (dockX - rect.exactCenterX()) * ease, dockY + y,
+                rect.width() + (width - rect.width()) * ease, rect.height() + (height - rect.height()) * ease);
+        header.findViewById(R.id.mobile_channel_uploads_actions).setAlpha(Math.max(0f, 1f - t * 2.5f));
+        mTitleView.setAlpha(Math.max(0f, (t - 0.6f) / 0.4f));
     }
 
     private void bindViews() {
@@ -292,11 +338,6 @@ public class MobileChannelUploadsActivity extends MobileActivity
                 .setGridCards(com.newtube.mobile.ui.browse.HomeLayout.layoutOf(this, com.newtube.mobile.ui.browse.HomeLayout.PAGE_PLAYLISTS) == com.newtube.mobile.ui.browse.HomeLayout.GRID);
         mHeaderAdapter = new PlaylistHeaderAdapter(new PlaylistHeaderAdapter.Callbacks() {
             @Override
-            public void onPlayAll() {
-                playAll();
-            }
-
-            @Override
             public void onShuffle() {
                 shuffle();
             }
@@ -314,6 +355,8 @@ public class MobileChannelUploadsActivity extends MobileActivity
             @Override
             public void onCoverChanged(String url) {
                 mBackdrop.setCover(url);
+                // A refresh hid the backdrop (clear), and only a scroll would have brought it back.
+                mGrid.post(MobileChannelUploadsActivity.this::applyToolbarTitleAlpha);
             }
 
             @Override
@@ -748,9 +791,9 @@ public class MobileChannelUploadsActivity extends MobileActivity
         Video opener = mPresenter != null ? mPresenter.getChannel() : null;
         boolean hasContext = findFirstPlayableVideo() != null
                 && (hasPlaylistItem() || (opener != null && opener.getPlaylistId() != null));
-        boolean hasHeader = mHeaderAdapter.hasHeader();
 
-        mPlayAllButton.setVisibility(hasContext && !hasHeader ? View.VISIBLE : View.GONE);
+        mCanPlayAll = hasContext;
+        placePlayAll();
         mHeaderAdapter.setActionsEnabled(hasContext);
     }
 
@@ -1218,6 +1261,11 @@ public class MobileChannelUploadsActivity extends MobileActivity
             }
             if (group.getTitle() != null && !group.getTitle().isEmpty()) {
                 mTitleView.setText(group.getTitle());
+                boolean atTop = !mGrid.canScrollVertically(-1);
+                mHeaderAdapter.setLoadedTitle(group.getTitle());
+                if (atTop) {
+                    mGrid.scrollToPosition(0); // the header grew: grow down, not up under the bar
+                }
             }
 
             updatePlaylistVideos(group);
