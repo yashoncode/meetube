@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset=utf-8><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..800&display=block" rel=stylesheet>
+<style>body{margin:0;background:transparent}div{font-family:"Google Sans Flex","Segoe UI";font-weight:700;text-align:center;letter-spacing:-.02em}</style><div id=b></div><script>
+const [w,h,size,bg,ink,text]={
+ download:[620,128,46,'#ff453a','#fff','Download for Android'],
+ coffee:[500,120,44,'#ffdd00','#1d1a00','Buy me a coffee'],
+ tea:[500,120,44,'#ff453a','#fff','Buy me a tea'],
+}[location.hash.slice(1)];
+b.style.cssText=`width:${w}px;height:${h}px;line-height:${h}px;border-radius:${h/2}px;font-size:${size}px;background:${bg};color:${ink}`;b.textContent=text;
+</script>
