@@ -2784,15 +2784,17 @@ public class MobileBrowseActivity extends MobileActivity
             return;
         }
         long now = android.os.SystemClock.elapsedRealtime();
+        // Not interested on Home or a playlist's removal ends up here too, and those stay in History.
+        boolean fromHistory = mYouShowing || mCurrentSectionId == MediaGroup.TYPE_HISTORY;
         java.util.Set<String> ids = new java.util.HashSet<>();
         for (Video video : removed) {
             if (video != null && video.videoId != null) {
                 ids.add(video.videoId);
-                mRecentlyRemovedHistory.put(video.videoId, now);
+                if (fromHistory) mRecentlyRemovedHistory.put(video.videoId, now);
             }
         }
         // Drop any in-flight history fetch started before this removal finished on YouTube.
-        if (!ids.isEmpty()) {
+        if (fromHistory && !ids.isEmpty()) {
             com.liskovsoft.sharedutils.rx.RxHelper.disposeActions(mYouHistoryAction);
         }
         if (mYouHistoryAdapter != null) {
@@ -5990,7 +5992,9 @@ public class MobileBrowseActivity extends MobileActivity
                 mLastSessionFallback = null;
                 setSkeletonVisible(false);
                 com.newtube.mobile.LaunchMilestones.onFeedFreshBound(mCurrentSectionId, mCurrentVideos.size());
-                FeedCache.put(mCurrentSectionId, mCurrentVideos);
+                if (mSubsChannel == null && mHistoryQuery == null) { // a search or one channel isn't the section
+                    FeedCache.put(mCurrentSectionId, mCurrentVideos);
+                }
                 // First FRESH feed content is on screen -> the launch-critical /browse chain is
                 // done; now the heavy one-time session warmup can run without racing it.
                 SessionWarmup.start(this);
