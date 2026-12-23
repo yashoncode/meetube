@@ -277,6 +277,11 @@ public final class PlayerPages {
                 context.getString(R.string.mobile_settings_auto_fullscreen_summary),
                 () -> PlayerGesturePrefs.isAutoFullscreenOn(context),
                 on -> PlayerGesturePrefs.setAutoFullscreenOn(context, on)));
+        SettingsRow.Choice<Integer> pullDown = SettingsRow.choice(context.getString(R.string.mobile_settings_pull_down_action));
+        pullDown.option(context.getString(R.string.mobile_settings_pull_down_fullscreen), PlayerGesturePrefs.PULL_DOWN_FULLSCREEN);
+        pullDown.option(context.getString(R.string.mobile_settings_pull_down_minimize), PlayerGesturePrefs.PULL_DOWN_MINIMIZE);
+        rows.add(pullDown.bind(() -> PlayerGesturePrefs.pullDownAction(context),
+                action -> PlayerGesturePrefs.setPullDownAction(context, action)));
 
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_watch_page)));
         // MEETUBE(threads): the lines that show who answers whom on a replies page.

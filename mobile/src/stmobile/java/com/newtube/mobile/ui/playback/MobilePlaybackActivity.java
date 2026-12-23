@@ -9261,7 +9261,15 @@ public class MobilePlaybackActivity extends MobileActivity
                     boolean enter = event.getActionMasked() == android.view.MotionEvent.ACTION_UP
                             && pulled > PORTRAIT_FULL_PULL_DP * getResources().getDisplayMetrics().density;
                     if (enter) {
-                        setPortraitFull(true);
+                        if (PlayerGesturePrefs.pullDownAction(this) == PlayerGesturePrefs.PULL_DOWN_MINIMIZE) {
+                            settlePull();
+                            minimizeByBack();
+                        } else if (!isVerticalVideo()) {
+                            settlePull();
+                            toggleFullscreen(); // landscape video -> landscape fullscreen
+                        } else {
+                            setPortraitFull(true); // vertical video -> portrait fullscreen
+                        }
                     } else {
                         settlePull();
                     }
