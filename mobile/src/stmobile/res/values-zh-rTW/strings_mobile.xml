@@ -666,4 +666,9 @@
     <string name="mobile_shorts_mute">靜音</string>
     <string name="mobile_shorts_unmute">取消靜音</string>
     <string name="mobile_mini_needs_keep_activities">迷你播放器需要在開發人員選項中關閉「不要保留活動」</string>
+    <string name="mobile_incognito">無痕模式</string>
+    <string name="mobile_incognito_turn_on">開啟無痕模式</string>
+    <string name="mobile_incognito_turn_off">關閉無痕模式</string>
+    <string name="mobile_incognito_sub">不會儲存觀看和搜尋記錄</string>
+    <string name="mobile_incognito_summary">在您關閉之前，您觀看、播放和搜尋的內容不會儲存到這支手機或您的帳號</string>
 </resources>

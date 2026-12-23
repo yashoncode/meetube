@@ -964,4 +964,9 @@
     <string name="mobile_notifications_history_deleted">Geçmişten kaldırıldı</string>
     <string name="mobile_mini_needs_keep_activities">Mini oynatıcı için Geliştirici seçeneklerinde Etkinlikleri saklama kapalı olmalı</string>
     <string name="mobile_search_no_voice">Bu telefonda sesle giriş uygulaması yok. Sesli arama için Google uygulamasını veya sesle yazmayı destekleyen başka bir uygulamayı yükleyin.</string>
+    <string name="mobile_incognito">Gizli mod</string>
+    <string name="mobile_incognito_turn_on">Gizli modu aç</string>
+    <string name="mobile_incognito_turn_off">Gizli modu kapat</string>
+    <string name="mobile_incognito_sub">İzlemeler ve aramalar kaydedilmez</string>
+    <string name="mobile_incognito_summary">Siz kapatana kadar izledikleriniz, çaldıklarınız ve aramalarınız bu telefona da hesabınıza da kaydedilmez</string>
 </resources>

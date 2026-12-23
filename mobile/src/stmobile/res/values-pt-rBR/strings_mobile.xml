@@ -597,4 +597,9 @@
     <string name="mobile_shorts_clean_tip">Dica: pressione e segure um Short para ocultar os botões</string>
     <string name="mobile_player_most_replayed">Mais reproduzidos</string>
     <string name="mobile_mini_needs_keep_activities">O miniplayer precisa que Não manter atividades esteja desativado nas Opções do desenvolvedor</string>
+    <string name="mobile_incognito">Anônimo</string>
+    <string name="mobile_incognito_turn_on">Ativar modo anônimo</string>
+    <string name="mobile_incognito_turn_off">Desativar modo anônimo</string>
+    <string name="mobile_incognito_sub">O que você vê e busca não é salvo</string>
+    <string name="mobile_incognito_summary">O que você assiste, toca e busca não é salvo, nem neste celular nem na sua conta, até você desativar</string>
 </resources>

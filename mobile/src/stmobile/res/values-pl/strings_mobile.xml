@@ -867,4 +867,9 @@
     <string name="mobile_about_credit_signin">Poprawka logowania przez przeglądarkę w regionach odrzucanych przez YouTube (#422)</string>
     <string name="mobile_about_credit_storage">Mniejsza pamięć podręczna na telefonach z małą ilością miejsca lub pamięci (#434)</string>
     <string name="mobile_search_no_voice">Na tym telefonie nie ma aplikacji do wprowadzania głosowego. Zainstaluj Google lub inną aplikację do pisania głosem, aby wyszukiwać głosowo.</string>
+    <string name="mobile_incognito">Incognito</string>
+    <string name="mobile_incognito_turn_on">Włącz incognito</string>
+    <string name="mobile_incognito_turn_off">Wyłącz incognito</string>
+    <string name="mobile_incognito_sub">Odtwarzanie i wyszukiwania nie są zapisywane</string>
+    <string name="mobile_incognito_summary">To, co oglądasz, odtwarzasz i wyszukujesz, nie jest zapisywane na tym telefonie ani na koncie, dopóki tego nie wyłączysz</string>
 </resources>

@@ -98,6 +98,14 @@ public final class AccountsSheet {
             YTSignInPresenter.instance(activity).start();
         });
 
+        boolean incognito = com.liskovsoft.youtubeapi.app.Incognito.sOn;
+        addActionRow(activity, actions, R.drawable.ic_mobile_incognito,
+                incognito ? R.string.mobile_incognito_turn_off : R.string.mobile_incognito_turn_on, () -> {
+                    sheet.dismiss();
+                    com.newtube.mobile.PhoneOnlyPrefs.setIncognito(activity, !incognito);
+                    onAccountsChanged.run();
+                });
+
         if (selected != null) {
             Account selectedAccount = selected;
             addActionRow(activity, actions, R.drawable.ic_mobile_logout, R.string.mobile_accounts_sign_out,

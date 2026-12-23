@@ -459,6 +459,9 @@ public class VideoStateController extends BasePlayerController {
         if (mEndedIncognitoId != null && mEndedIncognitoId.equals(item.videoId)) {
             mEndedIncognitoId = null; // opened again: the menu decides anew
         }
+        if (com.liskovsoft.youtubeapi.app.Incognito.sOn) {
+            mEndedIncognitoId = item.videoId; // stays unsaved if the mode goes off while it plays
+        }
 
         // Enable incognito per session
         // Reset to default when player finished
@@ -470,8 +473,9 @@ public class VideoStateController extends BasePlayerController {
 
     /** True while nothing about this video may be remembered; MeeTune's songs keep their own history. */
     public boolean isIncognito(Video video) {
-        return video != null && (mIncognito || (mEndedIncognitoId != null && mEndedIncognitoId.equals(video.videoId)))
-                && (sOwnHistory == null || !sOwnHistory.test(video));
+        return video != null && (com.liskovsoft.youtubeapi.app.Incognito.sOn
+                || (mIncognito || (mEndedIncognitoId != null && mEndedIncognitoId.equals(video.videoId)))
+                && (sOwnHistory == null || !sOwnHistory.test(video)));
     }
 
     private void restoreVideoFormat() {
@@ -574,7 +578,7 @@ public class VideoStateController extends BasePlayerController {
 
         if (isIncognito(video)) {
             long incognitoMs = getPlayer().getHistoryPositionMs();
-            mIncognitoState = mIncognito && getPlayer().getDurationMs() - incognitoMs > 1_000
+            mIncognitoState = (mIncognito || com.liskovsoft.youtubeapi.app.Incognito.sOn) && getPlayer().getDurationMs() - incognitoMs > 1_000
                     ? new State(video, incognitoMs, getPlayer().getDurationMs(), getPlayer().getSpeed()) : null;
             return;
         }

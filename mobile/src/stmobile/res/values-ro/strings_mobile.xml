@@ -436,4 +436,9 @@
     <string name="mobile_shorts_mute">Dezactivează sunetul</string>
     <string name="mobile_shorts_unmute">Activează sunetul</string>
     <string name="mobile_mini_needs_keep_activities">Mini playerul are nevoie ca Nu păstra activitățile să fie dezactivat în Opțiuni dezvoltator</string>
+    <string name="mobile_incognito">Incognito</string>
+    <string name="mobile_incognito_turn_on">Activează incognito</string>
+    <string name="mobile_incognito_turn_off">Dezactivează incognito</string>
+    <string name="mobile_incognito_sub">Redările și căutările nu se salvează</string>
+    <string name="mobile_incognito_summary">Ce vizionezi, redai și cauți nu se salvează, nici pe acest telefon, nici în cont, până nu dezactivezi modul</string>
 </resources>

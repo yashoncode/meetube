@@ -48,6 +48,8 @@ public final class PhoneOnlyPrefs implements AppPrefs.ProfileChangeListener {
 
     /** Applies the values now and again on every profile change (keep a reference: listeners are weak). */
     void install() {
+        com.liskovsoft.youtubeapi.app.Incognito.sOn = mContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(INCOGNITO, false); // kept: a restart must not start saving behind the user's back
         apply();
         AppPrefs.instance(mContext).addListener(this);
     }
@@ -128,6 +130,7 @@ public final class PhoneOnlyPrefs implements AppPrefs.ProfileChangeListener {
     }
 
     private static final String PREFS = "phone_only_prefs";
+    private static final String INCOGNITO = "incognito";
     private static final String HIDE_HISTORY_SHORTS = "hide_history_shorts";
 
     /** Settings > History and privacy > Hide Shorts: the Shorts you watched stay out of History. Off by default. */
@@ -140,6 +143,13 @@ public final class PhoneOnlyPrefs implements AppPrefs.ProfileChangeListener {
     public static void setHidesMusic(Context context, boolean hide) {
         context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putBoolean("hide_music", hide).apply();
+    }
+
+    /** The app-wide incognito mode (the accounts sheet, Settings > History and privacy). */
+    public static void setIncognito(Context context, boolean on) {
+        com.liskovsoft.youtubeapi.app.Incognito.sOn = on;
+        context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putBoolean(INCOGNITO, on).apply();
     }
 
     public static boolean hidesHistoryShorts(Context context) {

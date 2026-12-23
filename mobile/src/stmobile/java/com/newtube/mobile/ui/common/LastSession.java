@@ -60,6 +60,11 @@ public final class LastSession {
         return prefs(context).getBoolean(KEY_ENABLED, false);
     }
 
+    /** Incognito leaves the last session as it was. */
+    private static boolean saves(Context context) {
+        return isEnabled(context) && !com.liskovsoft.youtubeapi.app.Incognito.sOn;
+    }
+
     public static void setEnabled(Context context, boolean enabled) {
         // Nothing is kept while it is off, and switching it off forgets what was.
         prefs(context).edit().clear().putBoolean(KEY_ENABLED, enabled).apply();
@@ -83,7 +88,7 @@ public final class LastSession {
     }
 
     public static void saveMode(Context context, String mode) {
-        if (!isEnabled(context)) return;
+        if (!saves(context)) return;
         prefs(context).edit()
                 .putString(KEY_MODE, mode)
                 .putBoolean(KEY_MODE_MEETUNE, MODE_MEETUNE.equals(mode))
@@ -99,7 +104,7 @@ public final class LastSession {
     }
 
     public static void saveMeeTubeTab(Context context, int navItemId, boolean clearSection) {
-        if (!isEnabled(context)) return;
+        if (!saves(context)) return;
         SharedPreferences.Editor editor = prefs(context).edit()
                 .putString(KEY_MODE, MODE_MEETUBE)
                 .putBoolean(KEY_MODE_MEETUNE, false)
@@ -115,7 +120,7 @@ public final class LastSession {
     }
 
     public static void saveMeeTubeSection(Context context, int sectionId) {
-        if (!isEnabled(context)) return;
+        if (!saves(context)) return;
         prefs(context).edit()
                 .putString(KEY_MODE, MODE_MEETUBE)
                 .putBoolean(KEY_MODE_MEETUNE, false)
@@ -124,7 +129,7 @@ public final class LastSession {
     }
 
     public static void savePlaylist(Context context, String playlistId, @Nullable String title) {
-        if (!isEnabled(context)) return;
+        if (!saves(context)) return;
         prefs(context).edit()
                 .putString(KEY_MODE, MODE_PLAYLIST)
                 .putBoolean(KEY_MODE_MEETUNE, false)
@@ -144,7 +149,7 @@ public final class LastSession {
     }
 
     public static void saveSearch(Context context, @Nullable String query) {
-        if (!isEnabled(context)) return;
+        if (!saves(context)) return;
         prefs(context).edit()
                 .putString(KEY_MODE, MODE_SEARCH)
                 .putBoolean(KEY_MODE_MEETUNE, false)
@@ -159,7 +164,7 @@ public final class LastSession {
 
     public static void onVideoOpened(Context context, String videoId, @Nullable String title,
             @Nullable String author) {
-        if (!isEnabled(context)) return;
+        if (!saves(context)) return;
         sDismissedVideoId = null;
         SharedPreferences p = prefs(context);
         long existingPos = videoId.equals(p.getString(KEY_VIDEO_ID, null))
@@ -177,7 +182,7 @@ public final class LastSession {
 
     public static void saveVideo(Context context, String videoId, @Nullable String title,
             @Nullable String author, long positionMs, boolean setAsMode) {
-        if (!isEnabled(context)) return;
+        if (!saves(context)) return;
         if (videoId.equals(sDismissedVideoId)) {
             return; // Ignore trailing onPause / onTaskRemoved after explicit X / swipe-away.
         }
@@ -199,7 +204,7 @@ public final class LastSession {
     }
 
     public static void markLastMediaSong(Context context) {
-        if (!isEnabled(context)) return;
+        if (!saves(context)) return;
         prefs(context).edit()
                 .putString(KEY_LAST_MEDIA, MEDIA_SONG)
                 .apply();
@@ -278,7 +283,7 @@ public final class LastSession {
     }
 
     public static void saveMeeTuneSearchQuery(Context context, @Nullable String query) {
-        if (!isEnabled(context)) return;
+        if (!saves(context)) return;
         prefs(context).edit()
                 .putString(KEY_MEETUNE_SEARCH_QUERY, query != null ? query : "")
                 .apply();
@@ -290,7 +295,7 @@ public final class LastSession {
 
     public static void saveMeeTuneState(Context context, int tab, @Nullable String browseId,
             @Nullable String title, @Nullable String params) {
-        if (!isEnabled(context)) return;
+        if (!saves(context)) return;
         SharedPreferences.Editor editor = prefs(context).edit()
                 .putString(KEY_MODE, MODE_MEETUNE)
                 .putBoolean(KEY_MODE_MEETUNE, true)

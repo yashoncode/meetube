@@ -877,4 +877,9 @@
     <string name="mobile_notifications_history_empty">لا توجد إشعارات فائتة. تبقى هنا لمدة يوم الفيديوهات الجديدة التي أشعرك بها MeeTube.</string>
     <string name="mobile_notifications_history_deleted">تمت الإزالة من السجلّ</string>
     <string name="mobile_search_no_voice">لا يوجد تطبيق إدخال صوتي في هذا الهاتف. ثبّت Google أو تطبيق كتابة صوتية آخر للبحث بالصوت.</string>
+    <string name="mobile_incognito">التصفح المتخفي</string>
+    <string name="mobile_incognito_turn_on">تفعيل التصفح المتخفي</string>
+    <string name="mobile_incognito_turn_off">إيقاف التصفح المتخفي</string>
+    <string name="mobile_incognito_sub">لا يتم حفظ المشاهدة والبحث</string>
+    <string name="mobile_incognito_summary">لا يُحفظ ما تشاهده أو تشغّله أو تبحث عنه، لا على هذا الهاتف ولا في حسابك، حتى توقف هذا الوضع</string>
 </resources>

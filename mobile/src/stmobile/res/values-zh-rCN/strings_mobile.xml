@@ -777,4 +777,9 @@
     <string name="mobile_notifications_history_clear_confirm">删除全部通知历史？</string>
     <string name="mobile_notifications_history_empty">没有错过的通知。MeeTube 通知过你的新上传会在这里保留一天。</string>
     <string name="mobile_notifications_history_deleted">已从历史中移除</string>
+    <string name="mobile_incognito">无痕模式</string>
+    <string name="mobile_incognito_turn_on">开启无痕模式</string>
+    <string name="mobile_incognito_turn_off">关闭无痕模式</string>
+    <string name="mobile_incognito_sub">不保存观看和搜索记录</string>
+    <string name="mobile_incognito_summary">在您关闭之前，您观看、播放和搜索的内容不会保存到此手机或您的账号</string>
 </resources>

@@ -5529,6 +5529,11 @@ public class MobileBrowseActivity extends MobileActivity
         if (mBottomNav == null) return;
         android.view.MenuItem you = mBottomNav.getMenu().findItem(YOU_ITEM_ID);
         if (you == null) return;
+        if (com.liskovsoft.youtubeapi.app.Incognito.sOn) { // seen from every tab
+            mNavAvatarUrl = null;
+            you.setIcon(R.drawable.ic_mobile_incognito);
+            return;
+        }
         Account account = MediaServiceManager.instance().getSelectedAccount();
         String url = account != null && isYouAvatarShown(this) ? account.getAvatarImageUrl() : null;
         if (url == null || url.isEmpty()) {
@@ -5593,6 +5598,13 @@ public class MobileBrowseActivity extends MobileActivity
             mYouAccountSub.setVisibility(View.GONE);
             findViewById(R.id.mobile_you_recap).setVisibility(View.GONE);
             mYouAvatar.setImageResource(R.drawable.ic_you_avatar);
+        }
+        if (com.liskovsoft.youtubeapi.app.Incognito.sOn) {
+            mYouAccountText.setText(R.string.mobile_incognito);
+            mYouAccountSub.setText(R.string.mobile_incognito_sub);
+            mYouAccountSub.setVisibility(View.VISIBLE);
+            com.bumptech.glide.Glide.with(this).clear(mYouAvatar); // or the account's photo lands over it
+            mYouAvatar.setImageResource(R.drawable.ic_you_incognito);
         }
     }
 

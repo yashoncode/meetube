@@ -995,4 +995,9 @@
     <string name="mobile_notifications_history_deleted">Removed from history</string>
     <string name="mobile_mini_needs_keep_activities">The mini player needs Don\'t keep activities turned off in Developer options</string>
     <string name="mobile_search_no_voice">No voice input app on this phone. Install Google or another voice typing app to search by voice.</string>
+    <string name="mobile_incognito">Incognito</string>
+    <string name="mobile_incognito_turn_on">Turn on incognito</string>
+    <string name="mobile_incognito_turn_off">Turn off incognito</string>
+    <string name="mobile_incognito_sub">Plays and searches aren\'t saved</string>
+    <string name="mobile_incognito_summary">What you watch, play and search isn\'t saved, on this phone or on your account, until you turn it off</string>
 </resources>

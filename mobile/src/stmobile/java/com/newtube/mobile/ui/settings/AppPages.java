@@ -1550,6 +1550,11 @@ public final class AppPages {
         SearchData searchData = SearchData.instance(context);
         boolean signedIn = MediaServiceManager.instance().getSelectedAccount() != null;
 
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_incognito),
+                context.getString(R.string.mobile_incognito_summary),
+                () -> com.liskovsoft.youtubeapi.app.Incognito.sOn,
+                on -> com.newtube.mobile.PhoneOnlyPrefs.setIncognito(context, on)));
+
         rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_watch_history))
                 .option(context.getString(R.string.mobile_settings_watch_history_auto),
                         context.getString(R.string.mobile_settings_watch_history_auto_desc), GeneralData.HISTORY_AUTO)

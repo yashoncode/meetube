@@ -798,4 +798,9 @@
     <string name="mobile_download_subtitles_off">Tắt</string>
     <string name="mobile_download_subtitles_current">Đã chọn</string>
     <string name="mobile_mini_needs_keep_activities">Trình phát mini cần tắt Không lưu hoạt động trong Tùy chọn cho nhà phát triển</string>
+    <string name="mobile_incognito">Ẩn danh</string>
+    <string name="mobile_incognito_turn_on">Bật ẩn danh</string>
+    <string name="mobile_incognito_turn_off">Tắt ẩn danh</string>
+    <string name="mobile_incognito_sub">Không lưu nội dung đã xem và tìm kiếm</string>
+    <string name="mobile_incognito_summary">Những gì bạn xem, phát và tìm kiếm không được lưu trên điện thoại này hay trong tài khoản cho đến khi bạn tắt</string>
 </resources>

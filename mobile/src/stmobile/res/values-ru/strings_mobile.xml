@@ -865,4 +865,9 @@
     <string name="mobile_notifications_history_empty">Пропущенных уведомлений нет. Новые видео, о которых сообщил MeeTube, хранятся здесь сутки.</string>
     <string name="mobile_notifications_history_deleted">Удалено из истории</string>
     <string name="mobile_search_no_voice">На телефоне нет приложения для голосового ввода. Установите Google или другое приложение голосового ввода, чтобы искать голосом.</string>
+    <string name="mobile_incognito">Инкогнито</string>
+    <string name="mobile_incognito_turn_on">Включить инкогнито</string>
+    <string name="mobile_incognito_turn_off">Выключить инкогнито</string>
+    <string name="mobile_incognito_sub">Просмотры и поиск не сохраняются</string>
+    <string name="mobile_incognito_summary">То, что вы смотрите, слушаете и ищете, не сохраняется ни на телефоне, ни в аккаунте, пока режим включён</string>
 </resources>

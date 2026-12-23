@@ -402,7 +402,7 @@ final class SettingsSearch {
     }
 
     static void remember(@NonNull Context context, @NonNull String query) {
-        if (!query.trim().isEmpty() && !SearchData.instance(context).isSearchHistoryDisabled()) {
+        if (!query.trim().isEmpty() && !com.liskovsoft.youtubeapi.app.Incognito.sOn && !SearchData.instance(context).isSearchHistoryDisabled()) {
             save(context, withNewest(recent(context), query));
         }
     }
