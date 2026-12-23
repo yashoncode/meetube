@@ -559,6 +559,7 @@
     <string name="mobile_about_contributors_code">Código y traducciones</string>
     <string name="mobile_about_contributors_built_on">Basado en</string>
     <string name="mobile_about_credit_zh_tw">Traducción al chino tradicional (#14)</string>
+    <string name="mobile_about_credit_history">Restaurar la última sesión y correcciones al quitar vídeos del historial, en los Me gusta de MeeTune, la notificación multimedia y los enlaces de Shorts (#693, #691, #690, #688, #716)</string>
     <string name="mobile_about_credit_smarttube">SmartTube: el reproductor y el backend de YouTube sobre los que funciona MeeTube</string>
     <string name="mobile_about_credit_newtube">NewTube: la app para teléfonos de la que nació MeeTube</string>
     <string name="mobile_about_credit_backdrop">Backdrop: la lente de vidrio líquido de las barras</string>

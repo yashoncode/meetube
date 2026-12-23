@@ -831,7 +831,7 @@
     <string name="mobile_about_credit_tr">Türkçe çeviri (#569)</string>
     <string name="mobile_about_credit_zh_cn">Basitleştirilmiş Çince çevirisi (#594)</string>
     <string name="mobile_about_credit_lyrics">Ekrana sığacak şekilde kaydırılan şarkı sözleri, indirme menüsü düzeltmesi (#584, #560)</string>
-    <string name="mobile_about_credit_history">Geçmişten kaldırma, MeeTune beğenileri ve medya bildirimi düzeltmeleri (#691, #690, #688)</string>
+    <string name="mobile_about_credit_history">Son oturumu geri yükleme ile geçmişten kaldırma, MeeTune beğenileri, medya bildirimi ve Shorts bağlantısı düzeltmeleri (#693, #691, #690, #688, #716)</string>
     <string name="mobile_about_credit_vi">Vietnamca çeviri ve sürüm notları (#315)</string>
     <string name="mobile_about_credit_signin">YouTube’un erişime izin vermediği bölgelerde web hesabı giriş düzeltmesi (#422)</string>
     <string name="mobile_about_credit_storage">Depolama alanı veya belleği az olan telefonlarda daha küçük önbellekler (#434)</string>

@@ -722,7 +722,7 @@
     <string name="mobile_about_credit_tr">Bản dịch tiếng Thổ Nhĩ Kỳ (#569)</string>
     <string name="mobile_about_credit_zh_cn">Bản dịch tiếng Trung giản thể (#594)</string>
     <string name="mobile_about_credit_lyrics">Lời bài hát tự xuống dòng vừa màn hình, sửa menu tải xuống (#584, #560)</string>
-    <string name="mobile_about_credit_history">Sửa lỗi xóa khỏi lịch sử, lượt thích trong MeeTune và thông báo phát media (#691, #690, #688)</string>
+    <string name="mobile_about_credit_history">Khôi phục phiên trước và sửa lỗi xóa khỏi lịch sử, lượt thích trong MeeTune, thông báo phát media và liên kết Shorts (#693, #691, #690, #688, #716)</string>
     <string name="mobile_about_credit_icons">Các biểu tượng Red CRT, Chrome Play, Pixel Play, Starry Night và GTA VI (#193)</string>
     <string name="mobile_about_credit_smarttube">SmartTube: trình phát và hệ thống YouTube mà MeeTube vận hành</string>
     <string name="mobile_about_credit_newtube">NewTube: ứng dụng điện thoại tiền thân của MeeTube</string>
