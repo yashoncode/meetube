@@ -3684,8 +3684,16 @@ public class MobilePlaybackActivity extends MobileActivity
                     mPresenter.onFinish();
                 }
                 if (coldRoot) {
-                    // External /shorts/ link cold start: no Browse underneath, so open Home instead of closing the app.
-                    getViewManager().startView(BrowseView.class);
+                    // External /shorts/ link cold start: no Browse underneath, so open Home (or tapped tab).
+                    int leaveTo = com.newtube.mobile.ui.browse.MobileBrowseActivity.sShortsLeaveTo;
+                    com.newtube.mobile.ui.browse.MobileBrowseActivity.sShortsLeaveTo = 0;
+                    if (leaveTo != 0) {
+                        startActivity(new android.content.Intent(this,
+                                com.newtube.mobile.ui.browse.MobileBrowseActivity.class)
+                                .putExtra(com.newtube.mobile.ui.browse.MobileBrowseActivity.EXTRA_NAV_TAB, leaveTo));
+                    } else {
+                        getViewManager().startView(BrowseView.class);
+                    }
                     finishReally(false);
                 } else {
                     finish();
@@ -9398,7 +9406,8 @@ public class MobilePlaybackActivity extends MobileActivity
         com.google.android.material.bottomnavigation.BottomNavigationView bar = findViewById(R.id.mobile_shorts_bottom_nav);
         View pill = findViewById(R.id.mobile_shorts_nav_glass);
         if (!com.newtube.mobile.ui.browse.NavTabs.shortsNav(this) // turned off: full screen, as before
-                || !com.newtube.mobile.ui.browse.MobileBrowseActivity.copyNavTabs(this, bar, false, () -> { })) {
+                || (!com.newtube.mobile.ui.browse.MobileBrowseActivity.copyNavTabs(this, bar, false, () -> { })
+                && !com.newtube.mobile.ui.browse.MobileBrowseActivity.populateColdStartShortsNav(this, bar))) {
             mShortsNav = null;
             pill.setVisibility(View.GONE);
             return;
