@@ -523,6 +523,9 @@ public final class ChannelAvatars {
 
         @Override
         protected void onBoundsChange(@NonNull Rect b) {
+            if (b.isEmpty()) { // right to left, a cross-fade lays it out before it has a size: a 0 radius throws
+                return;
+            }
             float cx = b.exactCenterX();
             float cy = b.exactCenterY();
             float r = Math.min(b.width(), b.height()) / 2f;
