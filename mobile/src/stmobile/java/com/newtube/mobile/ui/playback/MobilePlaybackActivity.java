@@ -3678,11 +3678,18 @@ public class MobilePlaybackActivity extends MobileActivity
             }
             mShortsSlidingOut = true;
             // the tab opens beneath and pops in as the short fades off it (issue #440)
+            final boolean coldRoot = isTaskRoot() || !getViewManager().hasParentView(this);
             com.newtube.mobile.ui.browse.MobileBrowseActivity.shortsClosing(() -> fadeWindowOut(() -> {
                 if (mPresenter != null) {
                     mPresenter.onFinish();
                 }
-                finish();
+                if (coldRoot) {
+                    // External /shorts/ link cold start: no Browse underneath, so open Home instead of closing the app.
+                    getViewManager().startView(BrowseView.class);
+                    finishReally(false);
+                } else {
+                    finish();
+                }
                 overridePendingTransition(0, 0);
             }));
             return;
