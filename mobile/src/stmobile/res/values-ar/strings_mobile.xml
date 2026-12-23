@@ -765,6 +765,8 @@
     <string name="mobile_about_tv_button">التثبيت على التلفزيون</string>
     <string name="mobile_about_tv_repo">⭐ أضِف نجمة على GitHub أو نزّل ملف APK بنفسك</string>
     <string name="mobile_about_tv_shot">الصفحة الرئيسية لـ MeeTube TV على تلفزيون</string>
+    <string name="mobile_about_desktop_text">MeeTube على حاسوبك، لأنظمة Windows وLinux وMac. ما زال نسخة تجريبية، فأخبرني بما لا يعمل.</string>
+    <string name="mobile_about_desktop_button">التنزيل على حاسوبي</string>
     <string name="mobile_about_credit_ru">الترجمة الروسية (#194)</string>
     <string name="mobile_about_credit_tr">الترجمة التركية (#569)</string>
     <string name="mobile_about_credit_zh_cn">الترجمة الصينية المبسّطة (#594)</string>

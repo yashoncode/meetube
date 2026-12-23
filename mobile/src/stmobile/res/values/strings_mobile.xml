@@ -847,6 +847,10 @@
     <string name="mobile_about_tv_repo">⭐ Star it on GitHub, or download the APK yourself</string>
     <string name="mobile_about_tv_repo_url" translatable="false">github.com/yashoncode/meetube-tv</string>
     <string name="mobile_about_tv_shot">MeeTube TV’s Home on a TV</string>
+    <string name="mobile_about_desktop_title" translatable="false">MeeTube Desktop</string>
+    <string name="mobile_about_desktop_url" translatable="false">github.com/yashoncode/meetube-desktop</string>
+    <string name="mobile_about_desktop_text">MeeTube on your computer, for Windows, Linux and Mac. It’s in beta, so tell me what breaks.</string>
+    <string name="mobile_about_desktop_button">Get it on my computer</string>
     <string name="mobile_about_reporters">Issue reporters</string>
     <string name="mobile_about_reporters_summary">Thanks to all issue reporters</string>
     <string name="mobile_about_reporters_note">Thank you to everyone who opened an issue. Every report and idea made MeeTube better.</string>

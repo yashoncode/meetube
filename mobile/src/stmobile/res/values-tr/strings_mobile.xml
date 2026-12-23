@@ -817,6 +817,8 @@
     <string name="mobile_about_tv_button">TV’me yükle</string>
     <string name="mobile_about_tv_repo">⭐ GitHub’da yıldız verin veya APK dosyasını kendiniz indirin</string>
     <string name="mobile_about_tv_shot">Televizyonda MeeTube TV ana sayfası</string>
+    <string name="mobile_about_desktop_text">MeeTube artık bilgisayarınızda; Windows, Linux ve Mac için. Henüz beta sürümünde, sorun yaşarsanız bana bildirin.</string>
+    <string name="mobile_about_desktop_button">Bilgisayarıma indir</string>
     <string name="mobile_about_reporters">Sorun bildirenler</string>
     <string name="mobile_about_reporters_summary">Sorun bildiren herkese teşekkürler</string>
     <string name="mobile_about_reporters_note">Sorun bildiren herkese teşekkür ederiz. Her bildirim ve fikir MeeTube’u daha iyi hâle getirdi.</string>

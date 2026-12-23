@@ -708,6 +708,8 @@
     <string name="mobile_about_tv_button">Cài đặt lên TV của tôi</string>
     <string name="mobile_about_tv_repo">⭐ Tặng sao trên GitHub hoặc tự tải tệp APK</string>
     <string name="mobile_about_tv_shot">Trang chủ MeeTube TV trên màn hình TV</string>
+    <string name="mobile_about_desktop_text">MeeTube trên máy tính của bạn, dành cho Windows, Linux và Mac. Đây là bản beta, nên hãy báo cho tôi nếu có lỗi.</string>
+    <string name="mobile_about_desktop_button">Tải về máy tính của tôi</string>
     <string name="mobile_about_reporters">Người báo lỗi</string>
     <string name="mobile_about_reporters_summary">Tri ân tất cả những người đã báo lỗi</string>
     <string name="mobile_about_reporters_note">Cảm ơn tất cả mọi người đã mở issue báo lỗi. Mọi góp ý và ý tưởng đều giúp MeeTube tốt hơn từng ngày.</string>

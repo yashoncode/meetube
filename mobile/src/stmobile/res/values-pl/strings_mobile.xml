@@ -574,6 +574,8 @@
     <string name="mobile_about_tv_button">Zainstaluj na moim telewizorze</string>
     <string name="mobile_about_tv_repo">⭐ Daj gwiazdkę na GitHubie albo pobierz APK samodzielnie</string>
     <string name="mobile_about_tv_shot">Strona główna MeeTube TV na telewizorze</string>
+    <string name="mobile_about_desktop_text">MeeTube na Twoim komputerze, na Windows, Linuksa i Maca. To wersja beta, więc daj mi znać, co nie działa.</string>
+    <string name="mobile_about_desktop_button">Pobierz na mój komputer</string>
     <string name="mobile_about_reporters">Zgłaszający problemy</string>
     <string name="mobile_about_reporters_summary">Dziękujemy wszystkim zgłaszającym problemy</string>
     <string name="mobile_about_reporters_note">Dziękujemy każdemu, kto zgłosił problem. Każde zgłoszenie i pomysł uczyniły MeeTube lepszym.</string>

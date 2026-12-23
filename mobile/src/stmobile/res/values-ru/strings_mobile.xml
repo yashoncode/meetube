@@ -639,6 +639,8 @@
     <string name="mobile_about_tv_button">Установить на телевизор</string>
     <string name="mobile_about_tv_repo">⭐ Поставьте звезду на GitHub или скачайте APK самостоятельно</string>
     <string name="mobile_about_tv_shot">Главная страница MeeTube TV на телевизоре</string>
+    <string name="mobile_about_desktop_text">MeeTube на вашем компьютере: для Windows, Linux и Mac. Это бета-версия, поэтому сообщайте мне, если что-то не работает.</string>
+    <string name="mobile_about_desktop_button">Скачать на компьютер</string>
     <string name="mobile_focus_idle">Таймер · %d мин.</string>
     <string name="mobile_focus_running">Таймер · %s</string>
     <string name="mobile_focus_start">Запустить таймер</string>

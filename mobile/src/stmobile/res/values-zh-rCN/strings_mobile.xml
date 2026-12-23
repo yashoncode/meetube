@@ -687,6 +687,8 @@
     <string name="mobile_about_tv_repo">⭐ 在 GitHub 上给它 Star，或自行下载 APK</string>
     <string name="mobile_about_tv_repo_url">github.com/yashoncode/meetube-tv</string>
     <string name="mobile_about_tv_shot">电视上的 MeeTube TV 首页</string>
+    <string name="mobile_about_desktop_text">在电脑上使用 MeeTube，支持 Windows、Linux 和 Mac。目前是测试版，遇到问题请告诉我。</string>
+    <string name="mobile_about_desktop_button">下载到我的电脑</string>
     <string name="mobile_about_reporters">问题反馈者</string>
     <string name="mobile_about_reporters_summary">感谢所有问题反馈者</string>
     <string name="mobile_about_reporters_note">感谢每一位提交问题的人。每条反馈和想法都让 MeeTube 变得更好。</string>

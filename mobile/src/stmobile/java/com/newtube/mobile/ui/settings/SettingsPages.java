@@ -283,6 +283,7 @@ public final class SettingsPages {
                 context.getString(R.string.about_license_name),
                 page -> Utils.openLinkExt(page.requireContext(), context.getString(R.string.about_license_url)))));
         rows.add(SettingsRow.custom(context.getString(R.string.mobile_about_tv_title), SettingsPages::tvTeaser));
+        rows.add(SettingsRow.custom(context.getString(R.string.mobile_about_desktop_title), SettingsPages::desktopTeaser));
 
         return new Page(context.getString(R.string.about_app, context.getString(R.string.app_name)), rows);
     }
@@ -305,6 +306,19 @@ public final class SettingsPages {
         card.findViewById(R.id.about_tv_repo).setOnClickListener(v ->
                 Utils.openLinkExt(context, "https://github.com/yashoncode/meetube-tv"));
         TiltParallax.attach((android.view.ViewGroup) card, 0.6f, card.findViewById(R.id.about_tv_shot));
+        return card;
+    }
+
+    /** MEETUBE(about): MeeTube Desktop's banner, under MeeTube TV's card. The button opens its downloads. */
+    private static android.view.View desktopTeaser(@NonNull android.view.ViewGroup parent, @NonNull SettingsAdapter.Listener page) {
+        Context context = parent.getContext();
+        android.view.View card = android.view.LayoutInflater.from(context).inflate(R.layout.item_mobile_about_desktop, parent, false);
+        card.findViewById(R.id.about_desktop_banner).setClipToOutline(true);
+        card.findViewById(R.id.about_desktop_banner).setOnClickListener(v ->
+                Utils.openLinkExt(context, "https://github.com/yashoncode/meetube-desktop"));
+        card.findViewById(R.id.about_desktop_get).setOnClickListener(v ->
+                Utils.openLinkExt(context, "https://github.com/yashoncode/meetube-desktop/releases/latest"));
+        TiltParallax.attach((android.view.ViewGroup) card, 0.6f);
         return card;
     }
 
