@@ -59,6 +59,16 @@ public final class NewUploads {
         }
     }
 
+    /** When each of the channels' last uploads came out, by video id. */
+    @NonNull
+    public static Map<String, Long> dates() {
+        Map<String, Long> dates = new HashMap<>();
+        for (Map<String, Long> channel : sUploads.values()) {
+            dates.putAll(channel);
+        }
+        return dates;
+    }
+
     /** New uploads of {@code channel}, 0 for none, {@link #SOME} when only YouTube's own mark is known. */
     public static int count(@NonNull Context context, @NonNull Video channel) {
         if (channel.channelId == null) {

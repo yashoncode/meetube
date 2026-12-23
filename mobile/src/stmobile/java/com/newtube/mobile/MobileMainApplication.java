@@ -827,6 +827,8 @@ public class MobileMainApplication extends MainApplication {
         // section twice (refreshSections tail + onViewInitialized tail), disposing the in-flight
         // load and resubscribing the same observable — skip the redundant refocus. TV never calls
         // these -> TV shelf fill + focus behavior unchanged.
+        com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.setSectionHider( // issue #706
+                (context, sectionId) -> com.newtube.mobile.ui.browse.NavTabs.setShownInYou(context, sectionId, false));
         com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.setRowPadContinuationsDisabled(true);
         com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.setSkipRedundantRefocusLoad(true);
 

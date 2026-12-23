@@ -134,6 +134,8 @@ public final class Video {
     /** MEETUBE(downloads): a shelf three tiles across the row; {@code shelfGridRow}: untitled, one row of a grid. */
     public boolean shelfOfThree;
     public boolean shelfGridRow;
+    /** MEETUBE(issue #662): the community post this card stands for, on Subscriptions; null on any other card. */
+    public com.liskovsoft.mediaserviceinterfaces.data.CommunityPost communityPost;
 
     public Video() {
        // NOP

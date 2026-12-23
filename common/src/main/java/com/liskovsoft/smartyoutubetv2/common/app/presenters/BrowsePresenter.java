@@ -197,6 +197,22 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         sHomeFeedOff = off;
     }
 
+    /** MEETUBE(issue #706): the phone's own way to hide a section from its menu; null, it is switched off. */
+    @Nullable
+    private static java.util.function.BiConsumer<Context, Integer> sSectionHider;
+
+    public static void setSectionHider(java.util.function.BiConsumer<Context, Integer> hider) {
+        sSectionHider = hider;
+    }
+
+    public void hideSection(int sectionId) {
+        if (sSectionHider != null) {
+            sSectionHider.accept(getContext(), sectionId);
+        } else {
+            enableSection(sectionId, false);
+        }
+    }
+
     public static boolean isHomeFeedOff() {
         return sHomeFeedOff;
     }

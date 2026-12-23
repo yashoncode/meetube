@@ -398,6 +398,7 @@ public final class NavStyle {
         private float mLensSize;
         private int mLensFrost;
         private int mLit;
+        private int mShortsIcon = ICONS[1];
         /** The lit marker's position in tabs (fractional mid-switch), and the switch's progress 0..1. */
         private float mAt;
         private float mMotion;
@@ -634,6 +635,11 @@ public final class NavStyle {
             mText.setTextSize(11 * scale * mDp);
             boolean names = com.newtube.mobile.ui.browse.NavTabs.showLabels(getContext());
             float nameH = names ? 14 * scale * mDp : 0f;
+            int shorts = com.newtube.mobile.ui.browse.NavTabs.shortsIcon(getContext()); // issue #645
+            if (shorts != mShortsIcon) {
+                mShortsIcon = shorts;
+                mIcons[1] = ContextCompat.getDrawable(getContext(), shorts).mutate();
+            }
             for (int i = 0; i < ICONS.length; i++) {
                 float x = bar.left + pad + tabW * (i + 0.5f);
                 boolean on = i == mLit;

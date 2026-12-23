@@ -434,7 +434,7 @@ final class BarEditor extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         return item == CAST ? HomeBar.castShown(mContext) : HomeBar.bellShown(mContext);
     }
 
-    private static int icon(int item) {
+    private int icon(int item) {
         switch (item) {
             case CAST:
                 return R.drawable.ic_mobile_cast;
@@ -447,7 +447,7 @@ final class BarEditor extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             case YOU:
                 return R.drawable.ic_nav_you;
             case MediaGroup.TYPE_SHORTS:
-                return R.drawable.ic_nav_shorts;
+                return NavTabs.shortsIcon(mContext);
             case MediaGroup.TYPE_SUBSCRIPTIONS:
                 return R.drawable.ic_nav_subscriptions;
             case VideoDownloads.SECTION_ID:

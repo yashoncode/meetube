@@ -74,7 +74,7 @@ final class YouSectionEditor extends RecyclerView.Adapter<RecyclerView.ViewHolde
                     int sectionId = Integer.parseInt(key);
                     for (Map.Entry<Integer, Integer> section : sections.entrySet()) {
                         if (section.getValue() == sectionId) {
-                            addSection(sidebar, section.getKey(), sectionId);
+                            addSection(section.getKey(), sectionId);
                             break;
                         }
                     }
@@ -89,7 +89,7 @@ final class YouSectionEditor extends RecyclerView.Adapter<RecyclerView.ViewHolde
                         || sectionId == MediaGroup.TYPE_HISTORY) {
                     continue;
                 }
-                addSection(sidebar, section.getKey(), sectionId);
+                addSection(section.getKey(), sectionId);
             }
             List<Integer> choices = new ArrayList<>();
             for (String key : mItems) {
@@ -101,10 +101,10 @@ final class YouSectionEditor extends RecyclerView.Adapter<RecyclerView.ViewHolde
         }
     }
 
-    private void addSection(SidebarService sidebar, int titleRes, int sectionId) {
+    private void addSection(int titleRes, int sectionId) {
         add(String.valueOf(sectionId), SettingsRow.toggle(mContext.getString(AppPages.sectionTitle(titleRes)), null,
-                () -> sidebar.isSectionPinned(sectionId),
-                on -> BrowsePresenter.instance(mContext).enableSection(sectionId, on)));
+                () -> NavTabs.isShownInYou(mContext, sectionId),
+                on -> NavTabs.setShownInYou(mContext, sectionId, on)));
     }
 
     private void add(String key, SettingsRow row) {

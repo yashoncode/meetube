@@ -46,6 +46,8 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
     private static final int VIEW_TYPE_SHORTS_SHELF = 4;
     /** Issue #575: a half-width Grid card, item_video_card with small text ({@link #compactForGrid}). */
     private static final int VIEW_TYPE_VIDEO_GRID = 5;
+    /** Issue #662: a community post between the videos ({@link Video#communityPost}), see {@link #setPosts}. */
+    private static final int VIEW_TYPE_POST = 6;
     /** A shelf tile's width: two and a bit show on a phone, so the row reads as one to swipe. */
     static final int SHELF_TILE_WIDTH_DP = 156;
 
@@ -77,6 +79,14 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
     public VideoCardAdapter showAvatars() {
         mShowAvatars = true;
         return this;
+    }
+
+    /** Draws the community posts' cards; null where there are none. */
+    @Nullable private com.newtube.mobile.ui.channel.CommunityPostAdapter mPosts;
+    private int mPostMargin;
+
+    public void setPosts(com.newtube.mobile.ui.channel.CommunityPostAdapter posts) {
+        mPosts = posts;
     }
 
     private boolean mShortsTiles;
@@ -180,6 +190,9 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
         // (videoId/playlistId null + a VL... channelId — the standard shape of the user
         // Playlists section): those must stay thumbnail cards, not round-avatar channel rows.
         Video item = getItem(position);
+        if (item.communityPost != null) {
+            return VIEW_TYPE_POST;
+        }
         if (item.shortsShelf != null) {
             return VIEW_TYPE_SHORTS_SHELF;
         }
@@ -202,7 +215,7 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             return false;
         }
         int type = getItemViewType(position);
-        return type == VIEW_TYPE_CHANNEL || type == VIEW_TYPE_SHORTS_SHELF;
+        return type == VIEW_TYPE_CHANNEL || type == VIEW_TYPE_SHORTS_SHELF || type == VIEW_TYPE_POST;
     }
 
     /**
@@ -240,6 +253,13 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             return new ShortTileHolder(inflater.inflate(R.layout.item_mobile_shorts_tile, parent, false),
                     mClickListener, mLongClickListener);
         }
+        if (viewType == VIEW_TYPE_POST) {
+            // A tablet's row is far wider than a post should be: 600dp at most, in the middle.
+            int room = parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight()
+                    - Math.round(600 * parent.getResources().getDisplayMetrics().density);
+            mPostMargin = Math.max(room / 2, parent.getResources().getDimensionPixelSize(R.dimen.mobile_card_spacing));
+            return mPosts.onCreateViewHolder(parent, 0);
+        }
         if (viewType == VIEW_TYPE_SHORTS_SHELF) {
             return new ShortsShelfHolder(parent.getContext(), mClickListener, mLongClickListener, shelfTilePool());
         }
@@ -260,6 +280,10 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             ((ShortTileHolder) holder).bind(getItem(position));
         } else if (holder instanceof ShortsShelfHolder) {
             ((ShortsShelfHolder) holder).bind(getItem(position));
+        } else if (holder instanceof com.newtube.mobile.ui.channel.CommunityPostAdapter.Holder) {
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) holder.itemView.getLayoutParams();
+            params.leftMargin = params.rightMargin = mPostMargin;
+            ((com.newtube.mobile.ui.channel.CommunityPostAdapter.Holder) holder).bind(getItem(position).communityPost);
         } else {
             ((VideoViewHolder) holder).bind(getItem(position), mLongClickListener);
             ((VideoViewHolder) holder).bindShortsColumn(shortsColumn(position));
@@ -276,6 +300,8 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             ((ChannelViewHolder) holder).unbind();
         } else if (holder instanceof ShortTileHolder) {
             ((ShortTileHolder) holder).unbind();
+        } else if (holder instanceof com.newtube.mobile.ui.channel.CommunityPostAdapter.Holder) {
+            mPosts.onViewRecycled((com.newtube.mobile.ui.channel.CommunityPostAdapter.Holder) holder);
         }
     }
 

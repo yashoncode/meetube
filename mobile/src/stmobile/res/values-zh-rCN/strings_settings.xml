@@ -190,6 +190,8 @@
     <string name="mobile_settings_brand_font_script">手写体</string>
     <string name="mobile_settings_brand_font_casual">随意体</string>
     <string name="mobile_settings_brand_font_caps">小型大写字母</string>
+    <string name="mobile_settings_shorts_icon">YouTube 的 Shorts 图标</string>
+    <string name="mobile_settings_shorts_icon_summary">Shorts 标签使用 YouTube 的倾斜图标</string>
     <string name="mobile_settings_shorts_nav">Shorts 导航栏</string>
     <string name="mobile_settings_shorts_nav_summary">在 Short 下方保留导航栏。关闭时 Shorts 全屏显示，导航栏滑走</string>
     <string name="mobile_settings_top_bar">始终显示顶栏</string>
@@ -686,6 +688,8 @@
     <string name="mobile_settings_home_chips_summary">在首页顶栏下方显示话题标签</string>
     <string name="mobile_settings_subs_strip">订阅页频道栏</string>
     <string name="mobile_settings_subs_strip_summary">在订阅页顶部显示频道头像栏</string>
+    <string name="mobile_settings_subs_posts">订阅页社区帖子</string>
+    <string name="mobile_settings_subs_posts_summary">在视频之间显示所订阅频道的最新帖子</string>
     <string name="mobile_settings_haptics">触感反馈</string>
     <string name="mobile_settings_haptics_summary">点按、拖动和长按时轻微震动</string>
     <string name="mobile_settings_haptics_shorts">Shorts 滑动</string>

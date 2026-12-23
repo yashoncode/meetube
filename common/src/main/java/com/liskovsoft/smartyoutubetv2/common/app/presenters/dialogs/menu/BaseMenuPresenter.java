@@ -233,7 +233,7 @@ public abstract class BaseMenuPresenter extends BasePresenter<Void> {
         getDialogPresenter().appendSingleButton(
                 UiOptionItem.from(getContext().getString(R.string.unpin_from_sidebar),
                         optionItem -> {
-                            BrowsePresenter.instance(getContext()).enableSection(section.getId(), false);
+                            BrowsePresenter.instance(getContext()).hideSection(section.getId());
                             closeDialog();
                         }));
     }

@@ -304,17 +304,22 @@ public class MobileChannelPostsActivity extends MobileActivity implements MiniPl
     }
 
     private void openLink(CommunityPost.TextRun run) {
+        openLink(this, run);
+    }
+
+    /** A video or channel opens here, anything else in its own app. */
+    public static void openLink(Context context, CommunityPost.TextRun run) {
         if (run.videoId != null) {
-            PlaybackPresenter.instance(this).openVideo(run.videoId);
+            PlaybackPresenter.instance(context).openVideo(run.videoId);
         } else if (run.channelId != null && (run.channelId.startsWith("UC") || run.channelId.startsWith("@"))) {
-            ChannelPresenter.instance(this).openChannel(run.channelId);
+            ChannelPresenter.instance(context).openChannel(run.channelId);
         } else if (run.url != null) {
             Uri uri = Uri.parse(run.url.startsWith("//") ? "https:" + run.url
                     : run.url.startsWith("/") ? "https://www.youtube.com" + run.url : run.url);
             String host = uri.getHost();
             boolean youtube = "youtube.com".equals(host) || (host != null && host.endsWith(".youtube.com"));
             if (youtube && "/redirect".equals(uri.getPath()) && uri.getQueryParameter("q") != null) {
-                openLink(new CommunityPost.TextRun(run.text, uri.getQueryParameter("q"), null, null));
+                openLink(context, new CommunityPost.TextRun(run.text, uri.getQueryParameter("q"), null, null));
                 return;
             }
             String videoId = youtube ? uri.getQueryParameter("v")
@@ -326,15 +331,15 @@ public class MobileChannelPostsActivity extends MobileActivity implements MiniPl
                 }
             }
             if (videoId != null) {
-                PlaybackPresenter.instance(this).openVideo(videoId);
+                PlaybackPresenter.instance(context).openVideo(videoId);
             } else if (youtube && uri.getPathSegments().size() >= 2 && "channel".equals(uri.getPathSegments().get(0))) {
-                ChannelPresenter.instance(this).openChannel(uri.getPathSegments().get(1));
+                ChannelPresenter.instance(context).openChannel(uri.getPathSegments().get(1));
             } else if (youtube && !uri.getPathSegments().isEmpty() && uri.getPathSegments().get(0).startsWith("@")) {
-                ChannelPresenter.instance(this).openChannel(uri.getPathSegments().get(0));
+                ChannelPresenter.instance(context).openChannel(uri.getPathSegments().get(0));
             } else if ("http".equals(uri.getScheme()) || "https".equals(uri.getScheme())) {
                 // URLSpan uses ACTION_VIEW as well, matching links in the description sheet.
                 try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    context.startActivity(new Intent(Intent.ACTION_VIEW, uri));
                 } catch (android.content.ActivityNotFoundException ignored) { }
             }
         }

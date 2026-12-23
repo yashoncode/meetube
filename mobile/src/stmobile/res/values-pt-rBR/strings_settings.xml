@@ -503,6 +503,8 @@
     <string name="mobile_settings_home_chips_summary">Mostrar os chips de tópicos sob a barra superior da Início</string>
     <string name="mobile_settings_subs_strip">Canais em Inscrições</string>
     <string name="mobile_settings_subs_strip_summary">Mostrar a fileira de fotos dos canais no topo de Inscrições</string>
+    <string name="mobile_settings_subs_posts">Posts da comunidade em Inscrições</string>
+    <string name="mobile_settings_subs_posts_summary">Mostrar os posts mais recentes dos seus canais entre os vídeos</string>
     <string name="mobile_settings_haptics">Vibração tátil</string>
     <string name="mobile_settings_haptics_summary">Uma pequena vibração nos toques, arrastos e toques longos</string>
     <string name="mobile_settings_haptics_strength">Intensidade</string>
@@ -670,6 +672,8 @@
     <string name="mobile_settings_notify_channels_master_summary">Desativado: nenhum canal notifica você. O sino de cada canal fica como você deixou</string>
     <string name="mobile_settings_notify_select_all">Selecionar tudo</string>
     <string name="mobile_settings_widget_glass">Transparência do widget</string>
+    <string name="mobile_settings_shorts_icon">Ícone dos Shorts do YouTube</string>
+    <string name="mobile_settings_shorts_icon_summary">O ícone inclinado dos Shorts, como no YouTube, na aba Shorts</string>
     <string name="mobile_settings_shorts_nav">Barra de navegação nos Shorts</string>
     <string name="mobile_settings_shorts_nav_summary">Mantém a barra de navegação abaixo do short. Desativada, os Shorts ocupam a tela inteira e a barra se esconde</string>
     <string name="mobile_settings_shake_report">Agitar para relatar um erro</string>

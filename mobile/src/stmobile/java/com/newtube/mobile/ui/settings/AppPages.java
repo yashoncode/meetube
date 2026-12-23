@@ -867,6 +867,10 @@ public final class AppPages {
                 context.getString(R.string.mobile_settings_subs_strip_summary),
                 () -> com.newtube.mobile.ui.common.HomeBar.subsStripShown(context),
                 on -> com.newtube.mobile.ui.common.HomeBar.setSubsStripShown(context, on)), Tiles.FX_TOP_BAR));
+        rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_subs_posts),
+                context.getString(R.string.mobile_settings_subs_posts_summary),
+                () -> com.newtube.mobile.ui.common.HomeBar.subsPostsShown(context),
+                on -> com.newtube.mobile.ui.common.HomeBar.setSubsPostsShown(context, on)), Tiles.FX_TOP_BAR));
 
         // MEETUBE(fixed bars): the top bar and the nav bar stay put while a list scrolls.
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_fixed_top),
@@ -977,6 +981,10 @@ public final class AppPages {
                 context.getString(R.string.mobile_settings_fixed_nav_summary),
                 () -> com.newtube.mobile.ui.common.NavHider.isFixed(context, false),
                 on -> com.newtube.mobile.ui.common.NavHider.setFixed(context, false, on)), Tiles.FX_MOTION));
+
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_icon),
+                context.getString(R.string.mobile_settings_shorts_icon_summary),
+                () -> NavTabs.youTubeShortsIcon(context), on -> NavTabs.setYouTubeShortsIcon(context, on)));
 
         // MEETUBE(shorts nav): off, a short fills the whole screen and the bar slides away, as before.
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_shorts_nav),
@@ -1308,6 +1316,7 @@ public final class AppPages {
         rows.add(SettingsRow.action(context.getString(R.string.mobile_settings_tabs_reset),
                 context.getString(R.string.mobile_settings_tabs_reset_summary), page -> {
                     NavTabs.setLayout(context, MediaGroup.TYPE_SHORTS, MediaGroup.TYPE_SUBSCRIPTIONS, 1, false);
+                    BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_SUBSCRIPTIONS, true); // as BarEditor does
                     page.rebuild();
                 }));
         rows.add(startScreen(context)); // MEETUBE(start screen): next to the bar it opens on
@@ -1321,8 +1330,8 @@ public final class AppPages {
                 () -> com.newtube.mobile.ui.browse.MobileBrowseActivity.isYouAvatarShown(context),
                 on -> com.newtube.mobile.ui.browse.MobileBrowseActivity.setYouAvatarShown(context, on)));
         rows.add(SettingsRow.toggle(context.getString(R.string.header_history), null,
-                () -> sidebar.isSectionPinned(MediaGroup.TYPE_HISTORY),
-                on -> BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_HISTORY, on)));
+                () -> NavTabs.isShownInYou(context, MediaGroup.TYPE_HISTORY),
+                on -> NavTabs.setShownInYou(context, MediaGroup.TYPE_HISTORY, on)));
         rows.add(SettingsRow.header(context.getString(R.string.mobile_you_library)));
         rows.add(YouSectionEditor.row(context, true)); // MEETUBE(you order): save each group's order on drop
         rows.add(SettingsRow.header(context.getString(R.string.mobile_you_explore)));

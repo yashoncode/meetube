@@ -5,7 +5,10 @@ import android.content.SharedPreferences;
 import android.text.TextUtils;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoDownloads;
+import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -27,6 +30,7 @@ public final class NavTabs {
             VideoDownloads.SECTION_ID, MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_TRENDING};
     private static final String PREFS = "meetube_nav_tabs";
     private static final String[] KEYS = {"before_search", "after_search"}; // the names from when Search sat between
+    private static final String KEY_SHORTS_ICON = "youtube_shorts_icon";
     private static final String KEY_LABELS = "labels";
     private static final String KEY_HOME = "home";
     private static final String KEY_BRAND_NAME = "brand_name";
@@ -95,6 +99,25 @@ public final class NavTabs {
 
     public static void setShowLibraryPlaylist(Context context, String playlistId, boolean show) {
         prefs(context).edit().putBoolean("you_" + playlistId, show).apply();
+    }
+
+    /**
+     * MEETUBE(issue #706): whether the You page shows a section. The bar needs its tabs' sections
+     * switched on, so hiding one of those from You is kept here and the section itself stays on.
+     */
+    public static boolean isShownInYou(Context context, int sectionId) {
+        return SidebarService.instance(context).isSectionPinned(sectionId)
+                && showLibraryPlaylist(context, String.valueOf(sectionId));
+    }
+
+    public static void setShownInYou(Context context, int sectionId, boolean show) {
+        for (int choice : CHOICES) {
+            if (choice == sectionId) { // the rest can't be on the bar: on or off is all they need
+                setShowLibraryPlaylist(context, String.valueOf(sectionId), show);
+            }
+        }
+        boolean onBar = get(context, FIRST) == sectionId || get(context, SECOND) == sectionId;
+        BrowsePresenter.instance(context).enableSection(sectionId, show || onBar);
     }
 
     /**
@@ -205,6 +228,20 @@ public final class NavTabs {
         prefs(context).edit().putBoolean(KEY_SHORTS_NAV, shown).apply();
     }
 
+    /** Issue #645: the Shorts tab's icon as YouTube draws it, slanted. Off by default. */
+    public static boolean youTubeShortsIcon(Context context) {
+        return prefs(context).getBoolean(KEY_SHORTS_ICON, false);
+    }
+
+    public static void setYouTubeShortsIcon(Context context, boolean on) {
+        prefs(context).edit().putBoolean(KEY_SHORTS_ICON, on).apply();
+    }
+
+    /** The Shorts tab's icon, by that switch. */
+    public static int shortsIcon(Context context) {
+        return youTubeShortsIcon(context) ? R.drawable.ic_nav_shorts_yt : R.drawable.ic_nav_shorts;
+    }
+
     /** Where Search sits in the bottom bar: how many of the two tabs come before it (0 to 2). */
     public static int searchPosition(Context context) {
         return prefs(context).getInt(KEY_SEARCH_POSITION, 1);
@@ -216,9 +253,9 @@ public final class NavTabs {
                 .putInt(KEY_SEARCH_POSITION, searchPosition).putBoolean(KEY_SEARCH_ON_TOP, searchOnTop).apply();
     }
 
-    /** MEETUBE(nav reset): tab names shown, the Search bubble on the right. */
+    /** MEETUBE(nav reset): tab names shown, the usual Shorts icon, the Search bubble on the right. */
     public static void resetNavLook(Context context) {
-        prefs(context).edit().remove(KEY_LABELS).remove(KEY_SEARCH_FAB_LEFT).remove(KEY_SCROLL_CIRCLES).apply();
+        prefs(context).edit().remove(KEY_LABELS).remove(KEY_SHORTS_ICON).remove(KEY_SEARCH_FAB_LEFT).remove(KEY_SCROLL_CIRCLES).apply();
     }
 
     private static SharedPreferences prefs(Context context) {

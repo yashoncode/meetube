@@ -586,6 +586,8 @@
     <string name="mobile_settings_home_chips_summary">Ana Sayfa’da üst çubuğun altında konu filtrelerini göster</string>
     <string name="mobile_settings_subs_strip">Aboneliklerde kanallar</string>
     <string name="mobile_settings_subs_strip_summary">Abonelikler sayfasının üstünde kanal resimleri sırasını göster</string>
+    <string name="mobile_settings_subs_posts">Aboneliklerde topluluk gönderileri</string>
+    <string name="mobile_settings_subs_posts_summary">Kanallarının son gönderilerini videoların arasında göster</string>
     <string name="mobile_settings_haptics">Dokunsal geri bildirim</string>
     <string name="mobile_settings_haptics_summary">Dokunurken, sürüklerken ve basılı tutarken hafifçe titrer</string>
     <string name="mobile_settings_haptics_strength">Güç</string>
@@ -768,6 +770,8 @@
     <string name="mobile_settings_notify_channels_master_summary">Kapalıyken hiçbir kanal bildirim göndermez. Her kanalın zili ayarladığınız gibi kalır</string>
     <string name="mobile_settings_notify_select_all">Tümünü seç</string>
     <string name="mobile_settings_widget_glass">Widget saydamlığı</string>
+    <string name="mobile_settings_shorts_icon">YouTube\'un Shorts simgesi</string>
+    <string name="mobile_settings_shorts_icon_summary">Shorts sekmesinde YouTube\'daki eğik Shorts simgesi</string>
     <string name="mobile_settings_shorts_nav">Shorts\'ta gezinme çubuğu</string>
     <string name="mobile_settings_shorts_nav_summary">Gezinme çubuğu shortun altında kalır. Kapalıyken Shorts tüm ekranı kaplar ve çubuk kayarak gizlenir</string>
     <string name="mobile_settings_shake_report">Hata bildirmek için salla</string>

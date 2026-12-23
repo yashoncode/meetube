@@ -508,6 +508,8 @@
     <string name="mobile_settings_home_chips_summary">Pokazuj etykiety tematów pod górnym paskiem strony głównej</string>
     <string name="mobile_settings_subs_strip">Kanały w Subskrypcjach</string>
     <string name="mobile_settings_subs_strip_summary">Pokazuj rząd zdjęć kanałów u góry Subskrypcji</string>
+    <string name="mobile_settings_subs_posts">Posty społeczności w Subskrypcjach</string>
+    <string name="mobile_settings_subs_posts_summary">Pokazuj najnowsze posty z Twoich kanałów między filmami</string>
     <string name="mobile_settings_haptics">Haptyka</string>
     <string name="mobile_settings_haptics_summary">Lekka wibracja przy dotknięciach, przeciąganiu i przytrzymaniu</string>
     <string name="mobile_settings_haptics_strength">Siła</string>
@@ -668,6 +670,8 @@
     <string name="mobile_settings_notify_channels_master_summary">Wyłączone: żaden kanał nie wysyła powiadomień. Dzwonek każdego kanału zostaje tak, jak go ustawiono</string>
     <string name="mobile_settings_notify_select_all">Zaznacz wszystkie</string>
     <string name="mobile_settings_widget_glass">Przezroczystość widżetu</string>
+    <string name="mobile_settings_shorts_icon">Ikona Shorts z YouTube</string>
+    <string name="mobile_settings_shorts_icon_summary">Pochylona ikona Shorts, taka jak w YouTube, na karcie Shorts</string>
     <string name="mobile_settings_shorts_nav">Pasek nawigacji w Shorts</string>
     <string name="mobile_settings_shorts_nav_summary">Pasek nawigacji zostaje pod shortem. Wyłączone: Shorts zajmują cały ekran, a pasek się chowa</string>
     <string name="mobile_settings_download_gallery">Pokazuj pobrane pliki w Galerii i Plikach</string>

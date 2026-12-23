@@ -41,7 +41,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Consumer;
 
-final class CommunityPostAdapter extends ListAdapter<CommunityPost, CommunityPostAdapter.Holder> {
+public final class CommunityPostAdapter extends ListAdapter<CommunityPost, CommunityPostAdapter.Holder> {
     private final Set<String> mExpanded = new HashSet<>();
     private final Consumer<CommunityPost.TextRun> mOpenLink;
     private final Consumer<CommunityPost> mOpenComments;
@@ -81,7 +81,7 @@ final class CommunityPostAdapter extends ListAdapter<CommunityPost, CommunityPos
         return count > 0 ? String.valueOf(count) : "";
     }
 
-    CommunityPostAdapter(Consumer<CommunityPost.TextRun> openLink, Consumer<CommunityPost> openComments,
+    public CommunityPostAdapter(Consumer<CommunityPost.TextRun> openLink, Consumer<CommunityPost> openComments,
                          Consumer<CommunityPost> like) {
         super(new DiffUtil.ItemCallback<CommunityPost>() {
             @Override public boolean areItemsTheSame(@NonNull CommunityPost a, @NonNull CommunityPost b) {
@@ -151,7 +151,7 @@ final class CommunityPostAdapter extends ListAdapter<CommunityPost, CommunityPos
         };
     }
 
-    final class Holder extends RecyclerView.ViewHolder {
+    public final class Holder extends RecyclerView.ViewHolder {
         final ImageView avatar;
         final TextView author;
         final TextView time;
@@ -189,10 +189,11 @@ final class CommunityPostAdapter extends ListAdapter<CommunityPost, CommunityPos
             });
         }
 
-        void bind(CommunityPost post) {
+        public void bind(CommunityPost post) {
             bound = post;
             author.setText(post.author);
-            time.setText(post.timeText);
+            time.setText(post.publishedMs == 0 ? post.timeText : android.text.format.DateUtils.getRelativeTimeSpanString(
+                    post.publishedMs, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS));
             Glide.with(avatar).load(post.avatarUrl).circleCrop()
                     .placeholder(ChannelAvatars.placeholder(post.author)).transition(ChannelAvatars.FADE).into(avatar);
             View.OnClickListener openAuthor = v -> mOpenLink.accept(new CommunityPost.TextRun(
