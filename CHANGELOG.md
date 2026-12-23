@@ -10,6 +10,7 @@ Every MeeTube release, newest first.<br>
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**3.8.5** Bacardi](#385-bacardi) | 2026-12-24 | Off the record |
 | [**3.8.4** SweetFix](#384-sweetfix) | 2026-12-22 | Sweet and steady |
 | [**3.8.3** Bytes](#383-bytes) | 2026-12-21 | Hum it |
 | [**3.8.2** Boop](#382-boop) | 2026-12-19 | Loud and clear |
@@ -62,6 +63,67 @@ Every MeeTube release, newest first.<br>
 | [**2.0.0**](#200) | 2026-10-07 | Liquid Glass |
 | [**1.5.0**](#150) | 2026-10-07 | Shorts |
 | [**1.0.0**](#100) | 2026-10-07 | Floating Glass |
+
+
+## 3.8.5 Bacardi
+
+> **Off the record**<br>
+> 📅 2026-12-24 · closes #639, #645, #662, #695, #699, #702, #706, #708, #709, #711, #718, #719 and #724
+
+### ✨ Highlights
+
+- **Incognito for the whole app:** turn it on in Accounts or in Settings > History and privacy, and what you watch, play and search isn't saved, on this phone or on your account, until you turn it off.
+- **Lock screen music:** MeeTune has its own lock screen for the playing song, with a clock, lyrics, wallpapers, your buttons and its own passcode. Open it from the player menu, hold it to change the look, and swipe up to unlock.
+- **Your music offline:** MeeTune's Library works with no internet, and Downloads are sorted by album, artist and playlist. Song files now carry their artist, album, track number, label and year, and you can select several playlists, albums or songs at once (#711, #719).
+- **Liquid nav bar:** a new bar style in real liquid glass, for powerful phones.
+- **Restore last session:** a switch in Settings > General brings back what you had open when you start the app again. It's off by default.
+- **Pull down your way:** pick what pulling the video down does: upright full screen, full screen or minimize.
+- **Posts on Subscriptions:** your channels' community posts can show between the videos. It's off by default (#662).
+- **Like from the notification:** the MeeTune media notification has Like and play mode buttons, in step with the player.
+- Tap the artist's name in the MeeTune player to open the artist (#709).
+- Delete several MeeTune downloads at once. Songs whose files are gone drop off the list (#718).
+- New switches for YouTube's Shorts icon (#645), the channel row on top of Subscriptions (#708) and counting numbers.
+- A glow on the tail of MeeTune's seek bar, off by default.
+- Arabic and Polish are fully translated, and Arabic reads right to left (#702).
+- MeeTube Desktop is on the About page, for Windows, Linux and Mac.
+
+### Changed
+
+- Shorts open from their card and close back into it with a smooth animation.
+- Swiping between songs in MeeTune is smoother, and the covers are bigger.
+- The glass bars look smoother, with less grain.
+- The playlist header is smaller, and Play all glides up beside the name as you scroll.
+- The app icon takes you back to MeeTune and its song if that's where you were (#724).
+- Home and Subscriptions load new videos when you come back after a while.
+- Removing a video from History only hides it there, not on Home too.
+- A new MeeTune add-on starts switched off, and add-on songs that are only a short preview or another recording are passed over.
+
+### Fixed
+
+- Long playlists load every video, not only the first 100 (#695).
+- Play next inside a playlist keeps the playlist's order, and Shuffle stays shuffled (#639).
+- HDR is recognised on more videos.
+- Long MeeTune playlists no longer fill the memory, which could close a video while it played (#699).
+- Hiding Subscriptions or History from the Library no longer removes its tab (#706).
+- The page under the video no longer stays black after full screen.
+- A song opened from a link shows its title, artist and cover, and the mini player no longer flashes while it opens.
+- Play incognito no longer leaves the video in History, and videos you removed from History stay removed.
+- The Shorts tab shows your own picks again, not only the channels you subscribe to.
+- Shorts and videos no longer start with a high pitched sound.
+- A skipped song no longer opens at the last song's position.
+- The media notification shows the new song right after a skip, and the heart on MeeTune's mini player follows your like.
+- MeeTune's seek bar and lyrics keep moving while the song menu is open.
+- A Shorts link from another app shows the tab bar, and Back opens Home.
+- Live streams that have ended play their preview on the cards too.
+- Shorts have the right spacing from the start on Android 10 and older.
+
+### 🧪 Beta builds
+
+Want the new stuff before it ships? I post beta builds between releases on Telegram, join [t.me/meetubebeta](https://t.me/meetubebeta) to try them first and tell me what breaks.
+
+### Thanks
+
+Thank you to everyone using MeeTube, and to my Community members for every bug report and idea. This release thanks @ErrorxCode and @ShivamXD6 for sending fixes and features, and github reporters @niktotch, @Walidba00, @Jashaswee1949, @imonhemayet-design, @MoRDekai1364, @amitrainaOP, @nicollasrychard and @sauravdahalbro-ui for reporting. I'd love your help to keep MeeTube going: send a fix or a translation, share it with a friend, or [buy me a coffee](https://buymeacoffee.com/yashwynth). Come say hi at [t.me/meetubecom](https://t.me/meetubecom).
 
 
 ## 3.8.4 SweetFix
