@@ -977,6 +977,8 @@
     <string name="mobile_settings_player_pills_icons_desc">Стеклянный круг со значком для каждой, как в приложении YouTube</string>
     <string name="mobile_settings_message_pills">Всплывающие сообщения</string>
     <string name="mobile_settings_message_pills_summary">Короткое сообщение внизу после того, как вы поставили лайк, сохранили или загрузили что-то. Если выкл., они скрыты везде</string>
+    <string name="mobile_settings_restore_session">Восстанавливать последний сеанс</string>
+    <string name="mobile_settings_restore_session_summary">Открывает MeeTube или MeeTune там, где вы остановились: последняя вкладка, плейлист, поиск или видео на паузе</string>
     <string name="mobile_settings_nav_style">Стиль панели навигации</string>
     <string name="mobile_settings_nav_style_summary">Применяется и к панели навигации MeeTune. Нажмите на вкладку в превью, чтобы увидеть переключение.</string>
     <string name="mobile_settings_nav_style_meetube">MeeTube</string>

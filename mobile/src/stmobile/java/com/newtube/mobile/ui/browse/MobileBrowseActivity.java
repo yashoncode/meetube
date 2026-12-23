@@ -481,10 +481,19 @@ public class MobileBrowseActivity extends MobileActivity
 
         mPresenter = BrowsePresenter.instance(this);
         mPresenter.setView(this);
-        mPresenter.onViewInitialized();
+        if (savedInstanceState == null && com.newtube.mobile.ui.common.LastSession.shouldResetPresenterOnStart(this)) {
+            mPresenter.resetCurrentSection();
+        }
+        mApplyingInitialSection = true;
+        try {
+            mPresenter.onViewInitialized();
+        } finally {
+            mApplyingInitialSection = false;
+        }
         // The presenter just reported every section; build the bar ONCE, now, so the first
         // measure already has its tabs (see rebuildNavigation).
         flushNavRebuild();
+        restoreLastSession(savedInstanceState);
 
         // NEWTUBE(downloads): keep the Downloads grid live (progress badges, finished files)
         // while it is the section on screen; see onDownloadsChanged.
@@ -1007,6 +1016,7 @@ public class MobileBrowseActivity extends MobileActivity
             return;
         }
         mMiniClosing = true;
+        com.newtube.mobile.ui.common.LastSession.clearVideo(this);
         if (MiniPlayerBridge.isActive()) {
             mMiniVolumeBeforeClose = MiniPlayerBridge.getVolume();
             MiniPlayerBridge.setVolume(0f); // released with the session right after
@@ -2205,6 +2215,9 @@ public class MobileBrowseActivity extends MobileActivity
                 dropPage(false); // another tab than the one pictured, or no short came
             }
             mLastNonShortsNavItem = itemId;
+            if (!mApplyingInitialSection) {
+                com.newtube.mobile.ui.common.LastSession.saveMeeTubeTab(this, itemId, itemId == YOU_ITEM_ID);
+            }
             holdNav(false); // You never passes through showShortsTab
         }
         if (itemId == YOU_ITEM_ID) {
@@ -3273,6 +3286,7 @@ public class MobileBrowseActivity extends MobileActivity
         String title = getString(watchLater ? R.string.mobile_you_watch_later : R.string.mobile_you_liked_videos);
         int icon = watchLater ? R.drawable.ic_menu_watch_later : R.drawable.ic_watch_thumb_up_outline;
         View row = addYouRow(R.layout.item_mobile_you_tile, icon, title, () -> {
+            com.newtube.mobile.ui.common.LastSession.savePlaylist(this, playlistId, title);
             Video playlist = new Video();
             playlist.playlistId = playlistId;
             playlist.title = title;
@@ -3456,6 +3470,9 @@ public class MobileBrowseActivity extends MobileActivity
             syncNavHighlight(mCurrentSectionId); // keep highlight on the real current section
             openSettings();
             return;
+        }
+        if (!mRestoringMeeTune && !mApplyingInitialSection) {
+            com.newtube.mobile.ui.common.LastSession.saveMeeTubeSection(this, sectionId);
         }
 
         boolean switched = mCurrentSectionId != sectionId;
@@ -5212,9 +5229,143 @@ public class MobileBrowseActivity extends MobileActivity
     // Lifecycle
     // ---------------------------------------------------------------------------------
 
+    private boolean mRestoringMeeTune;
+    private boolean mApplyingInitialSection;
+
+    private void restoreLastSession(@Nullable Bundle savedInstanceState) {
+        if (savedInstanceState != null) {
+            com.newtube.mobile.ui.common.LastSession.markColdStartHandled();
+            return; // recreated instance, not a cold launcher start
+        }
+        boolean fullRestore = com.newtube.mobile.ui.common.LastSession.claimColdStartRestore(this);
+        if (fullRestore) {
+            String savedMode = com.newtube.mobile.ui.common.LastSession.mode(this);
+            if (com.newtube.mobile.ui.common.LastSession.MODE_MEETUNE.equals(savedMode)
+                    && !com.newtube.mobile.ui.meetune.MeeTune.off(this)) {
+                mRestoringMeeTune = true;
+                mBottomNav.post(() -> com.newtube.mobile.ui.meetune.MeeTune.openFromShortcut(this));
+                return;
+            }
+            if (com.newtube.mobile.ui.common.LastSession.MODE_NOTIFICATIONS.equals(savedMode)) {
+                mRestoringMeeTune = true;
+                mBottomNav.post(() -> com.newtube.mobile.ui.notifications.MobileNotificationsActivity.open(this));
+                return;
+            }
+            if (com.newtube.mobile.ui.common.LastSession.MODE_PLAYLIST.equals(savedMode)) {
+                String savedPlaylistId = com.newtube.mobile.ui.common.LastSession.playlistId(this);
+                if (savedPlaylistId != null && !savedPlaylistId.isEmpty()) {
+                    mRestoringMeeTune = true;
+                    Video playlist = new Video();
+                    playlist.playlistId = savedPlaylistId;
+                    playlist.title = com.newtube.mobile.ui.common.LastSession.playlistTitle(this);
+                    mBottomNav.post(() -> {
+                        if (!isDestroyed()) {
+                            com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelUploadsPresenter
+                                    .instance(this).openChannel(playlist);
+                        }
+                    });
+                    return;
+                }
+            }
+            if (com.newtube.mobile.ui.common.LastSession.MODE_SEARCH.equals(savedMode)) {
+                String savedQuery = com.newtube.mobile.ui.common.LastSession.searchQuery(this);
+                mRestoringMeeTune = true;
+                mBottomNav.post(() -> {
+                    if (!isDestroyed()) {
+                        SearchPresenter.instance(this).startSearch(savedQuery);
+                    }
+                });
+                return;
+            }
+            if (com.newtube.mobile.ui.common.LastSession.MODE_VIDEO.equals(savedMode)) {
+                String savedVideoId = com.newtube.mobile.ui.common.LastSession.videoId(this);
+                if (savedVideoId != null && !savedVideoId.isEmpty()) {
+                    mRestoringMeeTune = true;
+                    Video video = new Video();
+                    video.videoId = savedVideoId;
+                    video.title = com.newtube.mobile.ui.common.LastSession.videoTitle(this);
+                    video.author = com.newtube.mobile.ui.common.LastSession.videoAuthor(this);
+                    long posMs = com.newtube.mobile.ui.common.LastSession.videoPositionMs(this);
+                    com.newtube.mobile.ui.common.LastSession.armRestoreVideoPaused(posMs);
+                    mBottomNav.post(() -> {
+                        if (!isDestroyed()) {
+                            PlaybackPresenter.instance(this).openVideo(video);
+                        }
+                    });
+                    return;
+                }
+            }
+        } else if (!com.newtube.mobile.ui.common.LastSession.claimExternalMeeTubeTabRestore(this)) {
+            return;
+        }
+        int savedSection = com.newtube.mobile.ui.common.LastSession.meeTubeSection(this);
+        int savedTab = com.newtube.mobile.ui.common.LastSession.meeTubeTab(this);
+        // If a non-Short, non-music video was minimized while browsing a tab (not Shorts),
+        // reopen the tab AND restore the video paused.
+        if (fullRestore && savedSection != MediaGroup.TYPE_SHORTS
+                && com.newtube.mobile.ui.common.LastSession.MEDIA_VIDEO.equals(
+                        com.newtube.mobile.ui.common.LastSession.lastMedia(this))) {
+            String savedVideoId = com.newtube.mobile.ui.common.LastSession.videoId(this);
+            if (savedVideoId != null && !savedVideoId.isEmpty()) {
+                Video video = new Video();
+                video.videoId = savedVideoId;
+                video.title = com.newtube.mobile.ui.common.LastSession.videoTitle(this);
+                video.author = com.newtube.mobile.ui.common.LastSession.videoAuthor(this);
+                long posMs = com.newtube.mobile.ui.common.LastSession.videoPositionMs(this);
+                com.newtube.mobile.ui.common.LastSession.armRestoreVideoPaused(posMs);
+                mBottomNav.postDelayed(() -> {
+                    if (!isDestroyed()) {
+                        PlaybackPresenter.instance(this).openVideo(video);
+                    }
+                }, 250);
+            }
+        }
+        if (savedSection != -1 && savedSection != MediaGroup.TYPE_SETTINGS) {
+            int menuId = toMenuItemId(savedSection);
+            if (mBottomNav.getMenu().findItem(menuId) != null) {
+                mBottomNav.post(() -> {
+                    if (!isDestroyed() && mBottomNav.getMenu().findItem(menuId) != null) {
+                        mBottomNav.removeCallbacks(mLeaveShortsTab);
+                        mSuppressNavCallback = true;
+                        mBottomNav.setSelectedItemId(menuId);
+                        mSuppressNavCallback = false;
+                        onNavItemChosen(menuId);
+                        if (savedSection == MediaGroup.TYPE_SHORTS) {
+                            mShortsLaunchPending = true;
+                            mBottomNav.removeCallbacks(mLeaveShortsTab);
+                            mBottomNav.postDelayed(this::maybeLaunchShorts, 300);
+                        }
+                    }
+                });
+            } else {
+                mBottomNav.post(() -> {
+                    if (!isDestroyed()) {
+                        openFromYou(savedSection);
+                    }
+                });
+            }
+            return;
+        }
+        if (savedTab != -1 && mBottomNav.getMenu().findItem(savedTab) != null) {
+            mBottomNav.post(() -> {
+                if (!isDestroyed() && mBottomNav.getMenu().findItem(savedTab) != null) {
+                    mSuppressNavCallback = true;
+                    mBottomNav.setSelectedItemId(savedTab);
+                    mSuppressNavCallback = false;
+                    onNavItemChosen(savedTab);
+                }
+            });
+        }
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        if (!mRestoringMeeTune) {
+            com.newtube.mobile.ui.common.LastSession.saveMode(this, false);
+        } else {
+            mRestoringMeeTune = false;
+        }
         finishNavLens();
         if (mAway > 0f) {
             poseUnderShort(0f); // MEETUBE(shorts veil): back from a short by any other way

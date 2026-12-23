@@ -161,6 +161,7 @@ public final class MobileMiniPlayerController {
             return;
         }
         mClosing = true;
+        com.newtube.mobile.ui.common.LastSession.clearVideo(mActivity);
         if (MiniPlayerBridge.isActive()) {
             mVolumeBeforeClose = MiniPlayerBridge.getVolume();
             MiniPlayerBridge.setVolume(0f); // released with the session right after

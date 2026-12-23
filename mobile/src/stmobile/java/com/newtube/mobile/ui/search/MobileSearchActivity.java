@@ -974,6 +974,12 @@ public class MobileSearchActivity extends MobileActivity
     @Override
     protected void onResume() {
         super.onResume();
+        if (sAddPlaylistId == null) {
+            com.newtube.mobile.ui.common.LastSession.markColdStartHandled();
+            String q = mSearchInput != null && mSearchInput.getText() != null
+                    ? mSearchInput.getText().toString().trim() : "";
+            com.newtube.mobile.ui.common.LastSession.saveSearch(this, q);
+        }
         // MEETUBE(issue #471): the background effect behind the results, unless it's on Home only.
         boolean effect = !com.newtube.mobile.ui.common.HomeEffect.homeOnly(this)
                 && com.newtube.mobile.ui.common.HomeEffect.running(this);
@@ -1014,6 +1020,12 @@ public class MobileSearchActivity extends MobileActivity
         if (isFinishing()) {
             sAddPlaylistId = null; // add mode lasts as long as this search screen
             sAddPlaylistTitle = null;
+            com.newtube.mobile.ui.common.LastSession.saveMode(this,
+                    com.newtube.mobile.ui.common.LastSession.MODE_MEETUBE);
+        } else if (sAddPlaylistId == null) {
+            String q = mSearchInput != null && mSearchInput.getText() != null
+                    ? mSearchInput.getText().toString().trim() : "";
+            com.newtube.mobile.ui.common.LastSession.saveSearch(this, q);
         }
         // Free the mini bar's video surface whenever this screen leaves the foreground - the
         // playback activity may be about to re-claim it (expand / new video).

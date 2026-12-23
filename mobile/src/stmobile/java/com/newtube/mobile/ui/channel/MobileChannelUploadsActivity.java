@@ -1168,6 +1168,10 @@ public class MobileChannelUploadsActivity extends MobileActivity
 
     @Override
     protected void onPause() {
+        if (isFinishing()) {
+            com.newtube.mobile.ui.common.LastSession.saveMode(this,
+                    com.newtube.mobile.ui.common.LastSession.MODE_MEETUBE);
+        }
         // Free the mini bar's video surface whenever this screen leaves the foreground - the
         // playback activity may be about to re-claim it (expand / new video).
         // NEWTUBE(motion): a docked card stays up frozen until the player covers it.

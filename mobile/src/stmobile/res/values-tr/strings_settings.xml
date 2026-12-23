@@ -952,6 +952,8 @@
     <string name="mobile_settings_player_pills_icons_desc">YouTube uygulamasındaki gibi her düğmenin simgesi bir cam daire içinde görünür</string>
     <string name="mobile_settings_message_pills">Açılır mesajlar</string>
     <string name="mobile_settings_message_pills_summary">Bir içeriği beğendiğinizde, kaydettiğinizde veya indirdiğinizde altta kısa bir mesaj görünür. Kapatırsanız bu mesajlar hiçbir yerde görünmez</string>
+    <string name="mobile_settings_restore_session">Son oturumu geri yükle</string>
+    <string name="mobile_settings_restore_session_summary">MeeTube veya MeeTune\'u son sekme, oynatma listesi, arama veya duraklatılmış video dahil kaldığın yerden açar</string>
     <string name="mobile_settings_nav_style">Gezinme çubuğu stili</string>
     <string name="mobile_settings_nav_style_summary">MeeTune gezinme çubuğu için de geçerlidir. Sekme geçişini görmek için önizlemede bir sekmeye dokunun.</string>
     <string name="mobile_settings_nav_style_meetube">MeeTube</string>

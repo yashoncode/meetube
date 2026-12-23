@@ -755,6 +755,13 @@ public class MobilePlaybackActivity extends MobileActivity
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // External links / shares can enter directly into playback; Back must not redirect to MeeTune.
+        if (savedInstanceState == null && getIntent() != null
+                && !Intent.ACTION_MAIN.equals(getIntent().getAction())) {
+            com.newtube.mobile.ui.common.LastSession.markExternalLaunch();
+        } else {
+            com.newtube.mobile.ui.common.LastSession.markColdStartHandled();
+        }
         // The window's format follows the decor background whenever the decor gets a new drawable:
         // setBackgroundColor(BLACK) over the light theme's WatchBackdropDrawable made it OPAQUE, the
         // screen beneath counted as covered, and a minimize over MeeTune faded to black (vivo).
@@ -3290,6 +3297,18 @@ public class MobilePlaybackActivity extends MobileActivity
         // MEETUBE(link-while-playing): auto-enter armed, so the system is pinning us now
         mLeavingToAutoPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && shouldAutoEnterPip();
         mIsResumed = false;
+        Video currentVideo = getVideo();
+        if (currentVideo != null && currentVideo.videoId != null && !MiniPlayerBridge.isClosing()) {
+            long posMs = Math.max(0L, getPositionMs());
+            long durMs = mPlayer != null ? Math.max(0L, mPlayer.getDuration()) : 0L;
+            if (com.newtube.mobile.ui.meetune.MeeTune.isMusic(currentVideo)) {
+                com.newtube.mobile.ui.meetune.MeeTune.saveResume(
+                        this, currentVideo, posMs, durMs, false);
+            } else if (!currentVideo.belongsToShorts()) {
+                com.newtube.mobile.ui.common.LastSession.saveVideo(
+                        this, currentVideo.videoId, currentVideo.title, currentVideo.author, posMs, true);
+            }
+        }
         if (mAmbient != null) {
             mAmbient.stop();
         }
@@ -7857,6 +7876,20 @@ public class MobilePlaybackActivity extends MobileActivity
             if (mPlayer != null) {
                 handleUiStateChange(playWhenReady, mPlayer.getPlaybackState());
             }
+            if (!playWhenReady && mPlayer != null && !MiniPlayerBridge.isClosing()) {
+                Video v = getVideo();
+                if (v != null && v.videoId != null) {
+                    long posMs = Math.max(0L, getPositionMs());
+                    long durMs = Math.max(0L, mPlayer.getDuration());
+                    if (com.newtube.mobile.ui.meetune.MeeTune.isMusic(v)) {
+                        com.newtube.mobile.ui.meetune.MeeTune.saveResume(
+                                MobilePlaybackActivity.this, v, posMs, durMs, false);
+                    } else if (!v.belongsToShorts()) {
+                        com.newtube.mobile.ui.common.LastSession.saveVideo(
+                                MobilePlaybackActivity.this, v.videoId, v.title, v.author, posMs, true);
+                    }
+                }
+            }
             // MEETUBE(issue #101): a pause from outside the screen (earphones pulled, a headset or
             // Bluetooth button, another app's sound) brings the controls up, so the paused state is
             // visible. They stay while paused, as after a tap (onAutoHideTick).
@@ -7907,6 +7940,13 @@ public class MobilePlaybackActivity extends MobileActivity
                     // play. Re-pause the moment any (re)load reaches READY.
                     if (mCastSessionManager != null && mCastSessionManager.isConnected()
                             && mPlayer != null && mPlayer.getPlayWhenReady()) {
+                        mPlayer.setPlayWhenReady(false);
+                    }
+                    long restorePausedPos = com.newtube.mobile.ui.common.LastSession.consumeRestoreVideoPaused();
+                    if (restorePausedPos >= 0L && mPlayer != null) {
+                        if (restorePausedPos > 0L) {
+                            mPlayer.seekTo(restorePausedPos);
+                        }
                         mPlayer.setPlayWhenReady(false);
                     }
                     // A stream reached READY = the one-time session setup is complete (whether the
@@ -16300,6 +16340,14 @@ public class MobilePlaybackActivity extends MobileActivity
             mMiniQueueShuffled = MiniPlayerBridge.isActive() && QueuePlaybackMode.coversQueueOf(item);
         }
         if (item != null && item.videoId != null) {
+            if (!item.belongsToShorts()) {
+                if (com.newtube.mobile.ui.meetune.MeeTune.isMusic(item)) {
+                    com.newtube.mobile.ui.common.LastSession.markLastMediaSong(this);
+                } else {
+                    com.newtube.mobile.ui.common.LastSession.onVideoOpened(
+                            this, item.videoId, item.title, item.author);
+                }
+            }
             SessionWarmup.onPlaybackRequested();
             if (!Helpers.equals(item.videoId, mWatchVideoId)) {
                 cancelClose(); // NEWTUBE(motion): a video picked while Back was closing this player

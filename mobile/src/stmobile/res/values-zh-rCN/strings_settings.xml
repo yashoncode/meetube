@@ -931,4 +931,6 @@
     <string name="mobile_settings_new_ring">新视频圆环</string>
     <string name="mobile_settings_new_ring_accent">强调色</string>
     <string name="mobile_settings_new_ring_google">Google 彩虹</string>
+    <string name="mobile_settings_restore_session">恢复上次会话</string>
+    <string name="mobile_settings_restore_session_summary">重新打开 MeeTube 或 MeeTune 时回到上次的位置，包括上次的标签页、播放列表、搜索或暂停的视频</string>
 </resources>

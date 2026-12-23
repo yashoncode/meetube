@@ -767,4 +767,6 @@
     <string name="mobile_settings_new_ring">Anel de vídeos novos</string>
     <string name="mobile_settings_new_ring_accent">Cor de destaque</string>
     <string name="mobile_settings_new_ring_google">Arco-íris do Google</string>
+    <string name="mobile_settings_restore_session">Restaurar última sessão</string>
+    <string name="mobile_settings_restore_session_summary">Reabre o MeeTube ou o MeeTune de onde você parou, incluindo a última aba, playlist, busca ou vídeo pausado</string>
 </resources>

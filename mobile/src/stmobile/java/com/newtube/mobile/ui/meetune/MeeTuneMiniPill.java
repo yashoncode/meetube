@@ -154,7 +154,7 @@ public final class MeeTuneMiniPill {
         mPlay.setOnTouchListener(mSwipe); // a swipe that starts on the buttons skips too
         mNext.setOnTouchListener(mSwipe);
         mPill.setOnClickListener(v -> {
-            if (!MiniPlayerBridge.isActive()) {
+            if (mResuming || !MiniPlayerBridge.isActive()) {
                 if (mResuming) {
                     Haptics.click(v);
                     // The player grows its cover out of the pill's, like a song tapped in a list.
@@ -579,10 +579,11 @@ public final class MeeTuneMiniPill {
         Video video = MiniPlayerBridge.getVideo();
         boolean music = video != null && MeeTune.isMusic(video) && MeeTune.musicPlayer(mActivity);
         mResuming = false;
-        if (!music && video == null && MeeTune.musicPlayer(mActivity)) {
+        if (!music && MeeTune.musicPlayer(mActivity)) {
             org.json.JSONObject saved = MeeTune.resumeState(mActivity);
-            if (saved != null) { // closed while paused (or a restart since): the last song, where it was
+            if (saved != null) { // closed while paused (or a MeeTube video is parked): the last song, where it was
                 mResuming = true;
+                showVideo(null, false);
                 fill(MeeTune.resumeVideo(saved), false);
                 long duration = saved.optLong("dur");
                 mRing.setLevel(duration > 0 ? saved.optLong("pos") / (float) duration : 0f, false);

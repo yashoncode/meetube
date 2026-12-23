@@ -95,6 +95,11 @@ public final class AppPages {
                 () -> com.newtube.mobile.ui.common.MobileSnackbar.isEnabled(context),
                 on -> com.newtube.mobile.ui.common.MobileSnackbar.setEnabled(context, on)));
 
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_restore_session),
+                context.getString(R.string.mobile_settings_restore_session_summary),
+                () -> com.newtube.mobile.ui.common.LastSession.isEnabled(context),
+                on -> com.newtube.mobile.ui.common.LastSession.setEnabled(context, on)));
+
         // MEETUBE(performance): every screen at the display's top refresh rate.
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_performance)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_high_refresh),

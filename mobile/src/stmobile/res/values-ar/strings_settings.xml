@@ -796,6 +796,8 @@
     <string name="mobile_settings_thread_lines_summary">تربط الخطوط كل رد بالتعليق الذي يجيب عنه، لتعرف من يتحدث إلى من</string>
     <string name="mobile_settings_message_pills">الرسائل المنبثقة</string>
     <string name="mobile_settings_message_pills_summary">الرسالة القصيرة في الأسفل بعد الإعجاب أو الحفظ أو التنزيل. عند إيقافها تختفي في كل مكان</string>
+    <string name="mobile_settings_restore_session">استعادة الجلسة الأخيرة</string>
+    <string name="mobile_settings_restore_session_summary">إعادة فتح MeeTube أو MeeTune من حيث توقفت، بما في ذلك آخر تبويب أو قائمة تشغيل أو بحث أو فيديو متوقف مؤقتًا</string>
     <string name="mobile_settings_nav_style">نمط شريط التنقّل</string>
     <string name="mobile_settings_nav_style_summary">ينطبق أيضًا على شريط التنقّل في MeeTune. انقر على علامة تبويب في المعاينة لترى كيف تتبدّل.</string>
     <string name="mobile_settings_nav_style_meetube">MeeTube</string>

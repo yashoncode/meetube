@@ -1007,6 +1007,8 @@
     <string name="mobile_settings_thread_lines_summary">Linie łączą każdą odpowiedź z komentarzem, którego dotyczy, więc widać, kto komu odpowiada</string>
     <string name="mobile_settings_message_pills">Wyskakujące komunikaty</string>
     <string name="mobile_settings_message_pills_summary">Krótki komunikat na dole po polubieniu, zapisaniu lub pobraniu. Po wyłączeniu nie pojawia się nigdzie</string>
+    <string name="mobile_settings_restore_session">Przywracaj ostatnią sesję</string>
+    <string name="mobile_settings_restore_session_summary">Otwiera MeeTube lub MeeTune tam, gdzie skończono, z ostatnią kartą, playlistą, wyszukiwaniem lub wstrzymanym filmem</string>
     <string name="mobile_settings_nav_lens_clear">Przezroczystość soczewki</string>
     <string name="mobile_settings_mini_type_pill">Pigułka</string>
     <string name="mobile_settings_mini_type_pill_desc">Jak w MeeTune: przewiń w dół, a wsunie się między przyciski wyszukiwania i strony głównej</string>
