@@ -55,6 +55,10 @@ public final class LaunchSplash {
         }
     }
 
+    public static void skip() {
+        sPlayed = true;
+    }
+
     public static void play(Activity activity) {
         if (sPlayed) {
             return;

@@ -490,6 +490,17 @@ public class MobileBrowseActivity extends MobileActivity
         // while it is the section on screen; see onDownloadsChanged.
         DownloadRegistry.instance(this).addListener(mDownloadsListener);
         handleOpenDownloads(getIntent());
+        int startTab = savedInstanceState == null ? getIntent().getIntExtra(EXTRA_NAV_TAB, 0) : 0; // not again on a recreate
+        if (startTab != 0 && mBottomNav.getMenu().findItem(startTab) != null) {
+            mBottomNav.post(() -> {
+                if (!isDestroyed() && mBottomNav.getMenu().findItem(startTab) != null) {
+                    mSuppressNavCallback = true;
+                    mBottomNav.setSelectedItemId(startTab);
+                    mSuppressNavCallback = false;
+                    onNavItemChosen(startTab);
+                }
+            });
+        }
 
         // NEWTUBE(update-flow): a known update puts a dot on the You tab and a row at the top of
         // its list; the first launch after an update says so (once the feed has had its moment).
@@ -5118,7 +5129,7 @@ public class MobileBrowseActivity extends MobileActivity
 
     /** The icon a nav tab shows for this section: its outline/filled pair, else the stock icon. */
     private int navIconOrResFor(BrowseSection section) {
-        int navIcon = navIconFor(section.getId());
+        int navIcon = navIconFor(this, section.getId());
         return navIcon != 0 ? navIcon : Math.max(section.getResId(), 0);
     }
 
@@ -5128,7 +5139,7 @@ public class MobileBrowseActivity extends MobileActivity
      * sections. Sections without a pair (drawer-only ones) keep their stock
      * {@link BrowseSection#getResId()} icon.
      */
-    private int navIconFor(int sectionId) {
+    private static int navIconFor(android.content.Context context, int sectionId) {
         switch (sectionId) {
             case MediaGroup.TYPE_HOME:
                 return R.drawable.ic_nav_home;
@@ -5137,7 +5148,7 @@ public class MobileBrowseActivity extends MobileActivity
             case MediaGroup.TYPE_HISTORY:
                 return R.drawable.ic_nav_history;
             case MediaGroup.TYPE_SHORTS:
-                return NavTabs.shortsIcon(this);
+                return NavTabs.shortsIcon(context);
             case VideoDownloads.SECTION_ID:
                 return R.drawable.ic_nav_downloads;
             case MediaGroup.TYPE_TRENDING:
@@ -5554,7 +5565,73 @@ public class MobileBrowseActivity extends MobileActivity
 
     /** MEETUBE(search nav): the open Browse, whose tabs another screen's bar copies. */
     private static java.lang.ref.WeakReference<MobileBrowseActivity> sLive = new java.lang.ref.WeakReference<>(null);
-    private static final String EXTRA_NAV_TAB = "meetube_nav_tab";
+    public static final String EXTRA_NAV_TAB = "meetube_nav_tab";
+
+    /**
+     * Populates a bottom nav bar from {@link NavTabs} when no {@link MobileBrowseActivity} is open yet
+     * (e.g. cold-start external {@code /shorts/} link), so the Shorts player can still show the real tabs.
+     */
+    public static boolean populateColdStartShortsNav(android.app.Activity screen, BottomNavigationView bar) {
+        List<Integer> sectionIds = new ArrayList<>();
+        if (NavTabs.showHome(screen)) {
+            sectionIds.add(MediaGroup.TYPE_HOME);
+        }
+        for (int slot : new int[] {NavTabs.FIRST, NavTabs.SECOND}) {
+            int id = NavTabs.get(screen, slot);
+            if (id != NavTabs.NONE && !sectionIds.contains(id)) {
+                sectionIds.add(id);
+            }
+        }
+        boolean searchOnTop = NavTabs.searchOnTop(screen);
+        int searchPos = NavTabs.searchPosition(screen);
+        int searchOrder = (NavTabs.showHome(screen) ? 1 : 0) + Math.max(0, Math.min(searchPos, sectionIds.size()));
+        Menu menu = bar.getMenu();
+        menu.clear();
+        for (int i = 0; i < sectionIds.size(); i++) {
+            int sectionId = sectionIds.get(i);
+            int order = i < searchOrder ? i : i + 1;
+            int titleRes = navTitleFor(sectionId);
+            CharSequence title = titleRes != 0 ? screen.getString(titleRes) : "";
+            android.view.MenuItem item = menu.add(Menu.NONE, toMenuItemId(sectionId), order, title);
+            int icon = navIconFor(screen, sectionId);
+            if (icon > 0) {
+                item.setIcon(icon);
+            }
+        }
+        if (!searchOnTop) {
+            menu.add(Menu.NONE, SEARCH_ITEM_ID, searchOrder,
+                    R.string.mobile_search_button).setIcon(R.drawable.ic_mobile_search);
+        }
+        menu.add(Menu.NONE, YOU_ITEM_ID, sectionIds.size() + 1, R.string.mobile_nav_you)
+                .setIcon(R.drawable.ic_nav_you);
+        bar.setLabelVisibilityMode(NavTabs.showLabels(screen)
+                ? BottomNavigationView.LABEL_VISIBILITY_LABELED
+                : BottomNavigationView.LABEL_VISIBILITY_UNLABELED);
+        if (bar.getParent() instanceof com.newtube.mobile.ui.common.GlassView) {
+            com.newtube.mobile.ui.common.NavStyle.apply((com.newtube.mobile.ui.common.GlassView) bar.getParent(), bar);
+        }
+        NavBloom.attach(bar);
+        return menu.size() > 0;
+    }
+
+    private static int navTitleFor(int sectionId) {
+        switch (sectionId) {
+            case MediaGroup.TYPE_HOME:
+                return R.string.header_home;
+            case MediaGroup.TYPE_SUBSCRIPTIONS:
+                return R.string.mobile_nav_subs;
+            case MediaGroup.TYPE_HISTORY:
+                return R.string.header_history;
+            case MediaGroup.TYPE_SHORTS:
+                return R.string.header_shorts;
+            case VideoDownloads.SECTION_ID:
+                return R.string.header_downloads;
+            case MediaGroup.TYPE_TRENDING:
+                return R.string.header_trending;
+            default:
+                return 0;
+        }
+    }
 
     /**
      * MEETUBE(search nav): fills {@code bar} with Browse's tabs (Search lit) and wires a tap on one
