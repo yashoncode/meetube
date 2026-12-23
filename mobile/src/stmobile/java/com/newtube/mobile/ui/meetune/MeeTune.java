@@ -85,7 +85,9 @@ public final class MeeTune {
     static { // a song never lands in MeeTube's (YouTube's) History, only in MeeTune's own
         com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController.sOwnHistory = MeeTune::isMusic;
         com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController.sStartOver =
-                video -> MeeTune.sApp != null && isMusic(video) && startOver(MeeTune.sApp); // issue #497
+                video -> MeeTune.sApp != null && isMusic(video) && video.pendingPosMs <= 0
+                        && !com.newtube.mobile.ui.common.LastSession.isEnabled(MeeTune.sApp)
+                        && startOver(MeeTune.sApp); // issue #497
         com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController.sOwnVolume =
                 (context, video) -> isMusic(video) && MeeTuneBitPerfect.isActive(context) ? 1f : null; // untouched, no boost
         // Automix analyzes the next song's opening before the blend: fetch it a minute ahead, not 20 s.
@@ -762,9 +764,13 @@ public final class MeeTune {
         if (video.videoId.equals(sForgotten) && !playing) return; // a dismissed song's last pause, on its way out
         sForgotten = null;
         long now = android.os.SystemClock.elapsedRealtime();
-        if (video.videoId.equals(sResumeSaved) && playing && now - sResumeAt < 10_000) return;
+        long intervalMs = com.newtube.mobile.ui.common.LastSession.isEnabled(context) ? 2_000 : 10_000;
+        if (video.videoId.equals(sResumeSaved) && playing && now - sResumeAt < intervalMs) return;
         sResumeSaved = video.videoId;
         sResumeAt = now;
+        if (playing) {
+            com.newtube.mobile.ui.common.LastSession.markLastMediaSong(context);
+        }
         // At its end: the next time it starts over, not on its last second.
         long at = durationMs > 0 && positionMs > durationMs - 3_000 ? 0 : Math.max(0, positionMs);
         try {

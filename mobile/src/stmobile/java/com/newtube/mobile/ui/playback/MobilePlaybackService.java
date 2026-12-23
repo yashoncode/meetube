@@ -589,9 +589,23 @@ public class MobilePlaybackService extends Service {
      */
     @Override
     public void onTaskRemoved(Intent rootIntent) {
+        Video video = mPresenter != null ? mPresenter.getVideo() : null;
+        if (video != null && video.videoId != null && mPlayer != null && !MiniPlayerBridge.isClosing()) {
+            long posMs = Math.max(0L, mPlayer.getCurrentPosition());
+            long durMs = Math.max(0L, mPlayer.getDuration());
+            if (com.newtube.mobile.ui.meetune.MeeTune.isMusic(video)) {
+                com.newtube.mobile.ui.meetune.MeeTune.saveResume(
+                        getApplicationContext(), video, posMs, durMs, false);
+            } else if (!video.belongsToShorts()) {
+                com.newtube.mobile.ui.common.LastSession.saveVideo(
+                        getApplicationContext(), video.videoId, video.title, video.author, posMs, true);
+            }
+        }
+        // Reset cold-start flags even if background audio keeps the process alive.
+        com.newtube.mobile.ui.common.LastSession.markTaskRemoved();
         // Background play off (issue #469): a video stops with the app too; MeeTune's songs play on.
         boolean playOn = com.newtube.mobile.ui.settings.PlayerPages.backgroundPlay(this)
-                || com.newtube.mobile.ui.meetune.MeeTune.isMusic(mPresenter != null ? mPresenter.getVideo() : null);
+                || com.newtube.mobile.ui.meetune.MeeTune.isMusic(video);
         if (mPlayer == null || !mPlayer.getPlayWhenReady() || !playOn
                 || mPlayer.getPlaybackState() == Player.STATE_ENDED) {
             mDemoteHandler.removeCallbacks(mDemote);

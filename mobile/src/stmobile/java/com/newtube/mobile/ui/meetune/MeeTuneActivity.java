@@ -310,7 +310,23 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
 
         boolean restorePending = com.newtube.mobile.ui.common.LastSession.consumeMeeTuneRestore();
         com.newtube.mobile.ui.common.LastSession.markColdStartHandled();
-        if (state == null && restorePending) {
+        String restoredQuery = null;
+        if (state != null) {
+            int savedTab = state.getInt(STATE_TAB, mTab);
+            if (savedTab >= HOME && savedTab <= SEARCH) {
+                mTab = savedTab;
+                mNavBar.select(savedTab);
+            }
+            String savedBrowseId = state.getString(STATE_BROWSE_ID);
+            if (savedBrowseId != null && !savedBrowseId.isEmpty()) {
+                Page restored = new Page(mTab);
+                restored.browseId = savedBrowseId;
+                restored.title = state.getString(STATE_PAGE_TITLE);
+                restored.params = state.getString(STATE_PAGE_PARAMS);
+                mStack.push(restored);
+            }
+            restoredQuery = state.getString(STATE_QUERY);
+        } else if (restorePending) {
             int savedTab = com.newtube.mobile.ui.common.LastSession.meeTuneTab(this);
             if (savedTab >= HOME && savedTab <= SEARCH) {
                 mTab = savedTab;
@@ -321,14 +337,47 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
                 Page restored = new Page(mTab);
                 restored.browseId = savedBrowseId;
                 restored.title = com.newtube.mobile.ui.common.LastSession.meeTunePageTitle(this);
+                restored.params = com.newtube.mobile.ui.common.LastSession.meeTunePageParams(this);
                 mStack.push(restored);
             }
+            restoredQuery = com.newtube.mobile.ui.common.LastSession.meeTuneSearchQuery(this);
         }
         show(current(), false);
+        if ((state != null || restorePending) && mTab == SEARCH && mStack.isEmpty()
+                && restoredQuery != null && !restoredQuery.isEmpty()) {
+            mSearchField.setText(restoredQuery);
+            mSearchField.removeCallbacks(mSuggestReload);
+            mSearchField.setSelection(restoredQuery.length());
+            mQuery = restoredQuery;
+            runSearch(restoredQuery);
+        }
         MeeTune.sHistoryChanged = mHistoryChanged;
         MeeTune.sHomeMore = mHomeMore;
         MeeTuneLibrary.sChanged = mLibraryChanged;
         sOpen = new java.lang.ref.WeakReference<>(this);
+    }
+
+    private static final String STATE_TAB = "meetune:tab";
+    private static final String STATE_BROWSE_ID = "meetune:browse_id";
+    private static final String STATE_PAGE_TITLE = "meetune:page_title";
+    private static final String STATE_PAGE_PARAMS = "meetune:page_params";
+    private static final String STATE_QUERY = "meetune:query";
+
+    @Override
+    protected void onSaveInstanceState(@androidx.annotation.NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_TAB, mTab);
+        if (!mStack.isEmpty()) {
+            Page top = mStack.peek();
+            if (top != null && top.settings == 0 && top.browseId != null && !top.browseId.isEmpty()) {
+                outState.putString(STATE_BROWSE_ID, top.browseId);
+                outState.putString(STATE_PAGE_TITLE, top.title);
+                outState.putString(STATE_PAGE_PARAMS, top.params);
+            }
+        }
+        if (mQuery != null && !mQuery.isEmpty()) {
+            outState.putString(STATE_QUERY, mQuery);
+        }
     }
 
     /** MeeTune's screen while it is open, so Convert to video can close it (Back then lands in MeeTube). */
@@ -594,7 +643,8 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         boolean pushed = !mStack.isEmpty();
         if (page.settings == 0) {
             com.newtube.mobile.ui.common.LastSession.saveMeeTuneState(
-                    this, mTab, pushed ? page.browseId : null, pushed ? page.title : null);
+                    this, mTab, pushed ? page.browseId : null, pushed ? page.title : null,
+                    pushed ? page.params : null);
         }
         syncPull();
         if (!reload) mSwipe.setRefreshing(false);
@@ -912,6 +962,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     private void search(String query) {
         if (query.isEmpty()) return;
         mQuery = query;
+        com.newtube.mobile.ui.common.LastSession.saveMeeTuneSearchQuery(this, query);
         mFilter = 0;
         if (mFilters != null) mFilters.setSelected(0);
         runSearch(query);
@@ -921,6 +972,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     private void clearResults() {
         if (mQuery == null) return;
         mQuery = null;
+        com.newtube.mobile.ui.common.LastSession.saveMeeTuneSearchQuery(this, null);
         mGeneration++;
         Page page = mTabs[SEARCH];
         page.rows = null;

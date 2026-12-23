@@ -243,6 +243,11 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         sInstance = null;
     }
 
+    /** Drops any stale section left on the singleton across a fresh launcher open when session restore is off. */
+    public void resetCurrentSection() {
+        mCurrentSection = null;
+    }
+
     @Override
     public void onViewInitialized() {
         super.onViewInitialized();

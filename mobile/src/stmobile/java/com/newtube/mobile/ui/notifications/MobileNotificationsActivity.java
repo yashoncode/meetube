@@ -707,12 +707,19 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
 
     @Override protected void onResume() {
         super.onResume();
+        com.newtube.mobile.ui.common.LastSession.markColdStartHandled();
+        com.newtube.mobile.ui.common.LastSession.saveMode(this,
+                com.newtube.mobile.ui.common.LastSession.MODE_NOTIFICATIONS);
         MiniPlayerBridge.registerMiniHost(this);
         if (mMiniPlayer != null) mMiniPlayer.sync(false);
         if (!mHistory) showAccount();
     }
 
     @Override protected void onPause() {
+        if (isFinishing()) {
+            com.newtube.mobile.ui.common.LastSession.saveMode(this,
+                    com.newtube.mobile.ui.common.LastSession.MODE_MEETUBE);
+        }
         if (mMiniPlayer != null) mMiniPlayer.onHostPause();
         super.onPause();
     }

@@ -327,10 +327,12 @@ final class MeeTuneSettings {
         tip(playback, R.drawable.ic_player_volume_up, getString(R.string.meetune_smooth_switch),
                 getString(R.string.meetune_smooth_switch_summary), MeeTune.smoothSwitch(mActivity), false,
                 v -> MeeTune.setSmoothSwitch(mActivity, !MeeTune.smoothSwitch(mActivity)));
-        playback.addView(divider());
-        tip(playback, R.drawable.ic_player_replay, getString(R.string.meetune_start_over),
-                getString(R.string.meetune_start_over_summary), MeeTune.startOver(mActivity), false,
-                v -> MeeTune.setStartOver(mActivity, !MeeTune.startOver(mActivity))); // issue #497
+        if (!com.newtube.mobile.ui.common.LastSession.isEnabled(mActivity)) {
+            playback.addView(divider());
+            tip(playback, R.drawable.ic_player_replay, getString(R.string.meetune_start_over),
+                    getString(R.string.meetune_start_over_summary), MeeTune.startOver(mActivity), false,
+                    v -> MeeTune.setStartOver(mActivity, !MeeTune.startOver(mActivity))); // issue #497
+        }
         playback.addView(divider());
         tip(playback, R.drawable.ic_meetune_lyrics, getString(R.string.meetune_word_lyrics),
                 getString(R.string.meetune_word_lyrics_summary), MeeTune.wordLyrics(mActivity), false,

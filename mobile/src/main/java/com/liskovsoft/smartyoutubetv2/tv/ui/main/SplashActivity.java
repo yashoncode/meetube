@@ -22,6 +22,8 @@ public class SplashActivity extends MotherActivity implements SplashView {
                 && Intent.ACTION_MAIN.equals(mNewIntent.getAction())
                 && mNewIntent.hasCategory(Intent.CATEGORY_LAUNCHER)) {
             com.newtube.mobile.ui.common.LastSession.allowColdStartRestore();
+        } else if (mNewIntent != null && !Intent.ACTION_MAIN.equals(mNewIntent.getAction())) {
+            com.newtube.mobile.ui.common.LastSession.markExternalLaunch();
         } else {
             com.newtube.mobile.ui.common.LastSession.markColdStartHandled();
         }
