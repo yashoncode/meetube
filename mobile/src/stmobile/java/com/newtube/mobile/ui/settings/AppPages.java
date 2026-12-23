@@ -391,7 +391,6 @@ public final class AppPages {
                     pills[i].setBackground(bg);
                     pills[i].setTextColor(on ? 0xFFFFFFFF : onSurface);
                     pills[i].setSelected(on);
-                    pills[i].setAlpha(values[i] == NavStyle.LIQUID && !liquidOk ? 0.45f : 1f);
                 }
             };
             android.widget.LinearLayout pillRow = null;
@@ -484,22 +483,23 @@ public final class AppPages {
                     lensClearShown.accept(NavStyle.lensClear(context));
                 };
                 pills[i].setOnClickListener(v -> {
-                    // MEETUBE(liquid nav): strong phones only, and never without saying what it costs.
+                    // MEETUBE(liquid nav): any phone, but never without saying what it costs.
                     if (value != NavStyle.LIQUID || NavStyle.pickedStyle(context) == NavStyle.LIQUID) {
                         pick.run();
                         return;
                     }
-                    MaterialAlertDialogBuilder ask = new MaterialAlertDialogBuilder(ui, R.style.MobileAlertDialog)
-                            .setTitle(R.string.mobile_settings_nav_style_liquid)
-                            .setMessage(liquidOk ? R.string.mobile_settings_nav_liquid_warning
-                                    : R.string.mobile_settings_nav_liquid_unsupported);
-                    if (liquidOk) {
-                        ask.setPositiveButton(R.string.mobile_settings_nav_liquid_use, (dialog, which) -> pick.run())
-                                .setNegativeButton(android.R.string.cancel, null);
-                    } else {
-                        ask.setPositiveButton(android.R.string.ok, null);
+                    String warning = context.getString(R.string.mobile_settings_nav_liquid_warning);
+                    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
+                        warning = context.getString(R.string.mobile_settings_nav_liquid_old_android);
+                    } else if (!liquidOk) {
+                        warning = context.getString(R.string.mobile_settings_nav_liquid_weak) + "\n\n" + warning;
                     }
-                    com.newtube.mobile.ui.common.Haptics.watch(ask.show());
+                    com.newtube.mobile.ui.common.Haptics.watch(new MaterialAlertDialogBuilder(ui, R.style.MobileAlertDialog)
+                            .setTitle(R.string.mobile_settings_nav_style_liquid)
+                            .setMessage(warning)
+                            .setPositiveButton(R.string.mobile_settings_nav_liquid_use, (dialog, which) -> pick.run())
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show());
                 });
             }
             return root;

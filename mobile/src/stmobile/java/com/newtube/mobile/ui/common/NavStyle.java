@@ -28,7 +28,7 @@ import com.newtube.mobile.ui.browse.NavBloom;
  * alike. MeeTube is the bar as it always was; Glassy glass is a clearer pill whose lit tab is a
  * glass capsule and whose lens swells big over the bar; Minimal jelly is a solid dark pill with a
  * soft spotlight under the lit tab that slides and squishes, the bar wobbling (no lens); Liquid is
- * solid clear glass that bends the page sharp under it ({@link LiquidRod}), for strong phones only. Size scales
+ * solid clear glass that bends the page sharp under it ({@link LiquidRod}), made for strong phones. Size scales
  * the bar's height and icons, Spacing is its gap from the screen's sides. OG Mode's docked bar
  * ignores all three.
  */
@@ -81,13 +81,13 @@ public final class NavStyle {
 
     /** MeeTube under OG Mode whatever was picked: its bar is YouTube's. */
     public static int style(Context context) {
-        return YouTubeMode.isOn(context) ? MEETUBE : pickedStyle(context);
+        int style = YouTubeMode.isOn(context) ? MEETUBE : pickedStyle(context);
+        // Bending the page takes Android 13's shaders: below it Liquid is drawn as Glassy, the nearest look.
+        return style == LIQUID && android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU ? GLASSY : style;
     }
 
     public static int pickedStyle(Context context) {
-        int style = prefs(context).getInt(KEY_STYLE, MEETUBE);
-        // A backup from a stronger phone may say Liquid.
-        return style == LIQUID && !NavLens.liquidCapable(context) ? MEETUBE : style;
+        return prefs(context).getInt(KEY_STYLE, MEETUBE);
     }
 
     /**

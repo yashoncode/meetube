@@ -805,7 +805,8 @@
     <string name="mobile_settings_nav_style_jelly">هلام بسيط</string>
     <string name="mobile_settings_nav_style_liquid">زجاج سائل</string>
     <string name="mobile_settings_nav_liquid_warning">هذا الشريط زجاج سائل حقيقي: يثني الصفحة الموجودة تحته في كل إطار. يستهلك بطارية أكثر، وقد يرفع حرارة الهاتف، وقد يصبح التمرير أقل سلاسة. يمكنك العودة إلى نمط آخر في أي وقت.</string>
-    <string name="mobile_settings_nav_liquid_unsupported">هذا الهاتف ليس قويًا بما يكفي لشريط الزجاج السائل. يحتاج إلى Android 13 أو أحدث، وذاكرة 6 غيغابايت، ومعالج سريع (2.6 غيغاهرتز أو أكثر).</string>
+    <string name="mobile_settings_nav_liquid_weak">هذا الهاتف أبطأ مما صُمم له شريط الزجاج السائل (ذاكرة 6 غيغابايت ومعالج 2.6 غيغاهرتز)، لذا قد يتقطع MeeTube معه.</string>
+    <string name="mobile_settings_nav_liquid_old_android">الزجاج الذي يثني الصفحة يحتاج إلى Android 13 أو أحدث. على هذا الهاتف سيظهر الشريط بنمط «زجاج لامع» بدلًا منه.</string>
     <string name="mobile_settings_nav_liquid_use">استخدام الزجاج السائل</string>
     <string name="mobile_settings_nav_size">الحجم</string>
     <string name="mobile_settings_nav_spacing">المسافة من الحواف</string>

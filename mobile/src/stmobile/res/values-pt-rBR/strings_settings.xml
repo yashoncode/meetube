@@ -771,6 +771,7 @@
     <string name="mobile_settings_restore_session_summary">Reabre o MeeTube ou o MeeTune de onde você parou, incluindo a última aba, playlist, busca ou vídeo pausado</string>
     <string name="mobile_settings_nav_style_liquid">Líquido</string>
     <string name="mobile_settings_nav_liquid_warning">Esta barra é vidro líquido de verdade: ela distorce a página embaixo dela a cada quadro. Gasta mais bateria, pode esquentar o celular e a rolagem pode ficar menos fluida. Você pode voltar para outro estilo quando quiser.</string>
-    <string name="mobile_settings_nav_liquid_unsupported">Este celular não é potente o bastante para a barra Líquido. Ela precisa do Android 13 ou mais recente, 6 GB de memória e um processador rápido (2,6 GHz ou mais).</string>
+    <string name="mobile_settings_nav_liquid_weak">Este celular é mais lento do que a barra Líquido pede (6 GB de memória e um processador de 2,6 GHz), então o MeeTube pode travar um pouco com ela.</string>
+    <string name="mobile_settings_nav_liquid_old_android">O vidro que distorce a página precisa do Android 13 ou mais recente. Neste celular a barra Líquido fica como Glassy.</string>
     <string name="mobile_settings_nav_liquid_use">Usar Líquido</string>
 </resources>

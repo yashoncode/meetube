@@ -883,6 +883,7 @@
     <string name="mobile_settings_restore_session_summary">Mở lại MeeTube hoặc MeeTune ở nơi bạn dừng, gồm thẻ, danh sách phát, tìm kiếm hoặc video đang tạm dừng gần nhất</string>
     <string name="mobile_settings_nav_style_liquid">Kính lỏng</string>
     <string name="mobile_settings_nav_liquid_warning">Thanh này là kính lỏng thật: nó bẻ cong trang bên dưới ở từng khung hình. Nó tốn pin hơn, có thể làm điện thoại nóng lên và cuộn trang có thể kém mượt hơn. Bạn có thể đổi lại kiểu khác bất cứ lúc nào.</string>
-    <string name="mobile_settings_nav_liquid_unsupported">Điện thoại này không đủ mạnh cho thanh Kính lỏng. Cần Android 13 trở lên, bộ nhớ 6 GB và chip nhanh (từ 2,6 GHz).</string>
+    <string name="mobile_settings_nav_liquid_weak">Điện thoại này chậm hơn mức thanh Kính lỏng cần (bộ nhớ 6 GB và chip 2,6 GHz), nên MeeTube có thể bị giật.</string>
+    <string name="mobile_settings_nav_liquid_old_android">Kính bẻ cong trang cần Android 13 trở lên. Trên điện thoại này, thanh sẽ trông giống kiểu Glassy.</string>
     <string name="mobile_settings_nav_liquid_use">Dùng Kính lỏng</string>
 </resources>

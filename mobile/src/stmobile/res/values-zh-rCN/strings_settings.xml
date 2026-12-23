@@ -385,7 +385,8 @@
     <string name="mobile_settings_nav_style_jelly">极简果冻</string>
     <string name="mobile_settings_nav_style_liquid">液态玻璃</string>
     <string name="mobile_settings_nav_liquid_warning">这是真正的液态玻璃导航栏：每一帧都会让下方的页面产生折射。它更耗电，可能让手机发热，滚动也可能没那么流畅。你可以随时换回其他样式。</string>
-    <string name="mobile_settings_nav_liquid_unsupported">这台手机的性能不足以使用液态玻璃导航栏。需要 Android 13 或更高版本、6 GB 内存和高速芯片（2.6 GHz 或以上）。</string>
+    <string name="mobile_settings_nav_liquid_weak">这台手机的性能低于液态玻璃导航栏的建议配置（6 GB 内存和 2.6 GHz 芯片），使用时 MeeTube 可能会卡顿。</string>
+    <string name="mobile_settings_nav_liquid_old_android">折射玻璃需要 Android 13 或更高版本。在这台手机上，导航栏会显示为“玻璃感玻璃”样式。</string>
     <string name="mobile_settings_nav_liquid_use">使用液态玻璃</string>
     <string name="mobile_settings_nav_size">大小</string>
     <string name="mobile_settings_nav_spacing">与边缘的间距</string>

@@ -143,7 +143,7 @@ public final class NavLens extends View {
     /**
      * MEETUBE(liquid nav): strong enough for the Liquid nav bar's glass, re-bent on every scrolled
      * frame: runtime shaders (Android 13), 6 GB and a fastest core of 2.6 GHz (Snapdragon 7 Gen 3
-     * and up). ponytail: clock speed stands in for the GPU, as in {@link #highEnd}.
+     * and up). Weaker phones may still pick it, with a stronger warning. ponytail: clock speed stands in for the GPU, as in {@link #highEnd}.
      */
     public static boolean liquidCapable(Context context) {
         if (sLiquidCapable == null) {

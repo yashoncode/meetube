@@ -747,7 +747,8 @@
     <string name="mobile_settings_nav_style_jelly">Prosta galaretka</string>
     <string name="mobile_settings_nav_style_liquid">Płynne szkło</string>
     <string name="mobile_settings_nav_liquid_warning">Ten pasek to prawdziwe płynne szkło: w każdej klatce zagina obraz strony pod spodem. Zużywa więcej baterii, może nagrzewać telefon, a przewijanie może być mniej płynne. W każdej chwili możesz wrócić do innego stylu.</string>
-    <string name="mobile_settings_nav_liquid_unsupported">Ten telefon jest za słaby na pasek z płynnego szkła. Potrzebny jest Android 13 lub nowszy, 6 GB pamięci i szybki procesor (co najmniej 2,6 GHz).</string>
+    <string name="mobile_settings_nav_liquid_weak">Ten telefon jest wolniejszy, niż wymaga pasek z płynnego szkła (6 GB pamięci i procesor 2,6 GHz), więc MeeTube może się z nim zacinać.</string>
+    <string name="mobile_settings_nav_liquid_old_android">Szkło zaginające obraz wymaga Androida 13 lub nowszego. Na tym telefonie pasek będzie wyglądał jak Błyszczące szkło.</string>
     <string name="mobile_settings_nav_liquid_use">Użyj płynnego szkła</string>
     <string name="mobile_settings_nav_size">Rozmiar</string>
     <string name="mobile_settings_nav_spacing">Odstęp od krawędzi</string>
