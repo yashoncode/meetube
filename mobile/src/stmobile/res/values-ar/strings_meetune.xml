@@ -596,4 +596,11 @@
     <string name="meetune_source_locked">لا تستجيب هذه الإضافة إلا لتطبيق BitChord، لذا لا يمكن استخدامها هنا</string>
     <string name="meetune_source_scripts">هذه وحدة برمجية قديمة لتطبيق BitChord. تعمل فقط الإضافات التي لها رابط خادم.</string>
     <string name="meetune_artist_none">لا توجد صفحة فنان لهذه الأغنية</string>
+    <string name="meetune_cache">تخزين مؤقت</string>
+    <string name="meetune_caching">جارٍ التخزين المؤقت للأغاني: %1$d</string>
+    <string name="meetune_cache_done">الأغاني المخزنة مؤقتًا: %1$d من %2$d</string>
+    <string name="meetune_cache_off">لا يمكن تخزين الأغاني مؤقتًا أثناء تشغيل SABR</string>
+    <string name="meetune_delete_downloads">حذف التنزيلات</string>
+    <string name="meetune_no_downloads">لم يتم تنزيل أي من هذه الأغاني</string>
+    <string name="meetune_remove_cards_ask">هل تريد إزالة %1$d من مكتبتك؟ قوائم التشغيل التي أنشأتها تُحذف نهائيًا.</string>
 </resources>

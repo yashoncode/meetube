@@ -584,4 +584,11 @@
     <string name="meetune_source_not_addon">Pod tym linkiem nie ma dodatku muzycznego</string>
     <string name="meetune_source_locked">Ten dodatek odpowiada tylko aplikacji BitChord, więc nie można go tu użyć</string>
     <string name="meetune_source_scripts">To stary moduł skryptowy BitChord. Działają tylko dodatki z linkiem do serwera.</string>
+    <string name="meetune_cache">Zapisz w pamięci podręcznej</string>
+    <string name="meetune_caching">Zapisywanie utworów w pamięci podręcznej: %1$d</string>
+    <string name="meetune_cache_done">Utwory w pamięci podręcznej: %1$d z %2$d</string>
+    <string name="meetune_cache_off">Nie można zapisywać utworów w pamięci podręcznej, gdy włączone jest odtwarzanie SABR</string>
+    <string name="meetune_delete_downloads">Usuń pobrane</string>
+    <string name="meetune_no_downloads">Żaden z tych utworów nie jest pobrany</string>
+    <string name="meetune_remove_cards_ask">Usunąć z biblioteki (%1$d)? Utworzone przez Ciebie playlisty zostaną trwale usunięte.</string>
 </resources>

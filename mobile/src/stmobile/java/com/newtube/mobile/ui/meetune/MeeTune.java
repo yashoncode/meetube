@@ -760,7 +760,7 @@ public final class MeeTune {
 
     /** From the player's session sync: a song changing or pausing is saved at once, a playing one every 10 s. */
     public static void saveResume(Context context, Video video, long positionMs, long durationMs, boolean playing) {
-        if (video == null || video.videoId == null || video.isLive) return;
+        if (video == null || video.videoId == null || video.isLive || com.liskovsoft.youtubeapi.app.Incognito.sOn) return;
         if (video.videoId.equals(sForgotten) && !playing) return; // a dismissed song's last pause, on its way out
         sForgotten = null;
         long now = android.os.SystemClock.elapsedRealtime();
@@ -1081,7 +1081,7 @@ public final class MeeTune {
         if (item.videoId.equals(sVideoId)) sVideoId = null;
         Video video = Video.from(item.videoId);
         video.title = item.title;
-        video.author = artist(item.subtitle);
+        video.author = by(item);
         PlaybackPresenter.instance(context).openVideo(video);
         MeeTuneActivity.closeUnderPlayer(); // Back from the video goes to MeeTube, not MeeTune
     }
@@ -1101,11 +1101,18 @@ public final class MeeTune {
     static Video video(MusicApi.Item item) {
         Video video = Video.from(item.videoId);
         video.title = item.title;
-        video.author = artist(item.subtitle);
+        video.author = by(item);
+        com.newtube.mobile.downloads.SongTags.know(item.videoId, item.album, item.albumArtist, item.albumArtist != null ? item.number : 0);
         video.cardImageUrl = item.art;
         video.playlistId = item.playlistId != null ? item.playlistId
                 : MeeTuneLocal.is(item.videoId) ? null : "RDAMVM" + item.videoId;
         return video;
+    }
+
+    /** Who sings it, or null: an album's track says how often it was played where others name the artist (issue #711). */
+    @Nullable
+    static String by(MusicApi.Item item) {
+        return item.artist != null ? item.artist : item.number > 0 ? null : artist(item.subtitle);
     }
 
     /** "Artist • Album • 3:21" -> "Artist". */
@@ -1144,8 +1151,10 @@ public final class MeeTune {
                     left >= 3600 ? left / 3600 + ":" + String.format(java.util.Locale.ROOT, "%02d:%02d", left / 60 % 60, left % 60)
                             : left / 60 + ":" + String.format(java.util.Locale.ROOT, "%02d", left % 60));
         }
-        item.subtitle = state == null ? download.author
-                : download.author != null ? download.author + " • " + state : state;
+        // Songs downloaded before issue #711 was fixed saved an album track's play count as the artist.
+        com.newtube.mobile.downloads.SongTags tags = com.newtube.mobile.downloads.SongTags.ready(context, download);
+        item.artist = tags != null && tags.artist() != null ? tags.artist() : download.author;
+        item.subtitle = state == null ? item.artist : item.artist != null ? item.artist + " • " + state : state;
         item.downloadPercent = coming ? percent : -1;
         item.downloadSpeed = moving
                 ? com.newtube.mobile.downloads.DownloadOptions.formatBytes(Math.round(download.bytesPerSec)) + "/s" : null;
@@ -1182,7 +1191,6 @@ public final class MeeTune {
             item.kind = MusicApi.SONG;
             item.videoId = download.videoId;
             item.title = download.title;
-            item.artist = download.author;
             fillDownload(context, item, download);
             item.art = download.thumbPath != null && new java.io.File(download.thumbPath).exists()
                     ? download.thumbPath : download.thumbUrl;
@@ -1230,7 +1238,7 @@ public final class MeeTune {
     /** A song played in MeeTune (the phone's player or the car's) goes to the top of History. Main thread. */
     static void remember(Context context, String videoId, @Nullable String title, @Nullable String artist,
                          @Nullable String art) {
-        if (videoId.equals(sLastRemembered)) return;
+        if (videoId.equals(sLastRemembered) || com.liskovsoft.youtubeapi.app.Incognito.sOn) return;
         sLastRemembered = videoId;
         // Issue #340: YouTube Music's History is the account's YouTube History, so Settings' "Don't save" stops it too.
         if (!MeeTuneLocal.is(videoId) && syncingHistory(context) && com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData.instance(context).isHistorySaved()) { // as music.youtube.com does

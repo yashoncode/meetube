@@ -580,4 +580,11 @@
     <string name="meetune_source_locked">This add-on only answers the BitChord app, so it can\'t be used here</string>
     <string name="meetune_source_scripts">This is an old BitChord script module. Only add-ons with a server link work.</string>
     <string name="meetune_artist_none">No artist page for this song</string>
+    <string name="meetune_cache">Cache</string>
+    <string name="meetune_caching">Caching songs: %1$d</string>
+    <string name="meetune_cache_done">Songs cached: %1$d of %2$d</string>
+    <string name="meetune_cache_off">Songs can\'t be cached while SABR playback is on</string>
+    <string name="meetune_delete_downloads">Delete downloads</string>
+    <string name="meetune_no_downloads">None of these songs are downloaded</string>
+    <string name="meetune_remove_cards_ask">Remove %1$d from your library? Playlists you made are deleted for good.</string>
 </resources>

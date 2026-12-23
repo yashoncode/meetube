@@ -58,22 +58,50 @@ public final class MeeTuneSongCache {
         WORKER.execute(() -> {
             try {
                 if (MeeTuneAddons.has(app, videoId)) return; // plays from its add-on, found by now
-                cache(app, videoId, formatId);
+                cache(app, videoId, formatId, null);
             } catch (Exception e) {
                 Log.d(TAG, "next song " + videoId + " not cached: " + e);
             }
         });
     }
 
-    private static void cache(Context context, String videoId, @Nullable String formatId) throws Exception {
+    private static final ExecutorService PICKED = Executors.newSingleThreadExecutor();
+
+    /** Songs can't be cached: SABR streams have no links to keep. */
+    static boolean off(Context context) {
+        return SabrSourcePreference.isPreferred(context);
+    }
+
+    /** Songs picked to be cached (issue #719), one after another; {@code done} gets how many are on the phone now. */
+    static void cacheAll(Context context, List<MusicApi.Item> songs, java.util.function.IntConsumer done) {
+        Context app = context.getApplicationContext();
+        PICKED.execute(() -> {
+            int kept = 0;
+            for (MusicApi.Item song : songs) {
+                String id = song.videoId;
+                if (id == null || MeeTuneLocal.is(id) || MeeTuneAddons.is(id)) continue;
+                try {
+                    if (DownloadsBridge.instance(app).localSongUri(id) == null && cachedUri(app, id) == null) cache(app, id, null, song);
+                    if (DownloadsBridge.instance(app).localSongUri(id) != null || cachedUri(app, id) != null) kept++;
+                } catch (Exception e) {
+                    Log.d(TAG, "picked song " + id + " not cached: " + e);
+                }
+            }
+            int count = kept;
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> done.accept(count));
+        });
+    }
+
+    /** {@code picked}: a song the listener chose to cache, fetched whatever plays next. */
+    private static void cache(Context context, String videoId, @Nullable String formatId, @Nullable MusicApi.Item picked) throws Exception {
         Cache cache = Media3PlayerCache.get(context);
-        if (cache == null || !videoId.equals(sTarget)) return;
+        if (cache == null || (picked == null && !videoId.equals(sTarget))) return;
         MediaItemFormatInfo info = YouTubeMediaItemService.instance().getFormatInfoObserve(videoId).blockingFirst();
         MediaFormat audio = pick(info, formatId);
         if (audio == null) return;
         long length = audio.getClen() != null ? Long.parseLong(audio.getClen()) : 0;
         if (length <= 0) return;
-        record(context, cache, videoId, audio.getUrl(), length);
+        record(context, cache, videoId, audio.getUrl(), length, picked);
 
         CacheDataSource source = new CacheDataSource.Factory()
                 .setCache(cache)
@@ -85,7 +113,7 @@ public final class MeeTuneSongCache {
                 .createDataSourceForDownloading();
         Uri uri = Uri.parse(audio.getUrl());
         for (long at = 0; at < length; at += CHUNK_BYTES) {
-            if (!videoId.equals(sTarget)) return; // the queue moved on
+            if (picked == null && !videoId.equals(sTarget)) return; // the queue moved on
             DataSpec chunk = new DataSpec.Builder().setUri(uri).setPosition(at)
                     .setLength(Math.min(CHUNK_BYTES, length - at)).build();
             new CacheWriter(source, chunk, null, null).cache(); // cached bytes are skipped, not fetched again
@@ -117,21 +145,22 @@ public final class MeeTuneSongCache {
                 if (cache == null) return;
                 MediaFormat audio = pick(YouTubeMediaItemService.instance().getFormatInfoObserve(videoId).blockingFirst(), formatId);
                 long length = audio != null && audio.getClen() != null ? Long.parseLong(audio.getClen()) : 0;
-                if (length > 0) record(app, cache, videoId, audio.getUrl(), length);
+                if (length > 0) record(app, cache, videoId, audio.getUrl(), length, null);
             } catch (Exception e) {
                 Log.d(TAG, "song " + videoId + " not noted: " + e);
             }
         });
     }
 
-    private static synchronized void record(Context context, Cache cache, String videoId, String url, long length) {
+    private static synchronized void record(Context context, Cache cache, String videoId, String url, long length,
+                                            @Nullable MusicApi.Item picked) {
         try {
             // The length, so playing from the cache stops at the song's end instead of asking the network for more.
             androidx.media3.datasource.cache.ContentMetadataMutations mutations =
                     new androidx.media3.datasource.cache.ContentMetadataMutations();
             androidx.media3.datasource.cache.ContentMetadataMutations.setContentLength(mutations, length);
             cache.applyContentMetadataMutations(key(url), mutations);
-            MusicApi.Item item = MeeTune.known(videoId);
+            MusicApi.Item item = picked != null ? picked : MeeTune.known(videoId);
             org.json.JSONObject song = new org.json.JSONObject()
                     .put("u", url).put("l", length)
                     .put("t", item != null ? item.title : null)

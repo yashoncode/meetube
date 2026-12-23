@@ -572,4 +572,11 @@
     <string name="meetune_source_locked">Bu eklenti yalnızca BitChord uygulamasına yanıt veriyor, bu yüzden burada kullanılamaz</string>
     <string name="meetune_source_scripts">Bu eski bir BitChord betik modülü. Yalnızca sunucu bağlantısı olan eklentiler çalışır.</string>
     <string name="meetune_artist_none">Bu şarkının sanatçı sayfası yok</string>
+    <string name="meetune_cache">Önbelleğe al</string>
+    <string name="meetune_caching">Önbelleğe alınan şarkılar: %1$d</string>
+    <string name="meetune_cache_done">Önbellekteki şarkılar: %1$d / %2$d</string>
+    <string name="meetune_cache_off">SABR oynatma açıkken şarkılar önbelleğe alınamaz</string>
+    <string name="meetune_delete_downloads">İndirilenleri sil</string>
+    <string name="meetune_no_downloads">Bu şarkıların hiçbiri indirilmemiş</string>
+    <string name="meetune_remove_cards_ask">Kitaplığınızdan %1$d öğe kaldırılsın mı? Oluşturduğunuz çalma listeleri kalıcı olarak silinir.</string>
 </resources>

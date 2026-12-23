@@ -178,8 +178,9 @@ public final class MeeTuneOffline {
                     break;
                 }
                 String title = song.title != null ? song.title : info.getTitle();
+                String by = MeeTune.video(song).author;
                 DownloadItem item = DownloadItem.create(song.videoId, title != null ? title : song.videoId,
-                        song.subtitle != null ? song.subtitle : info.getAuthor(),
+                        by != null ? by : info.getAuthor(),
                         song.art != null && song.art.startsWith("http") ? song.art
                                 : "https://i.ytimg.com/vi/" + song.videoId + "/hqdefault.jpg", option);
                 item.song = true;

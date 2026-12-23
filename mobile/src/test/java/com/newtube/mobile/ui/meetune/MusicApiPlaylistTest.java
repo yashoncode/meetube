@@ -56,6 +56,17 @@ public class MusicApiPlaylistTest {
         assertFalse(kept.items.get(0).saved);
     }
 
+    /** Issue #719: a Library page kept for offline comes back as it was. */
+    @Test
+    public void aPageKeptOnThePhoneComesBackWhole() throws Exception {
+        List<MusicApi.Shelf> shelves = MusicApi.shelves(playlist(rows("a", "b")), "VLx");
+        List<MusicApi.Shelf> back = MeeTunePages.fromJson(new JSONArray(MeeTunePages.toJson(shelves).toString()));
+        assertEquals(shelves.size(), back.size());
+        assertEquals(ids(shelves.get(0)), ids(back.get(0)));
+        assertEquals(shelves.get(0).title, back.get(0).title);
+        assertEquals(shelves.get(0).items.get(0).title, back.get(0).items.get(0).title);
+    }
+
     private static String ids(MusicApi.Shelf shelf) {
         List<String> ids = new ArrayList<>();
         for (MusicApi.Item item : shelf.items) ids.add(item.videoId);

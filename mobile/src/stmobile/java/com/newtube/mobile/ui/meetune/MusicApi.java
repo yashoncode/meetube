@@ -81,6 +81,7 @@ final class MusicApi {
         /** The album and the first artist its line links to: the song menu's Open album and Open artist. */
         String album;
         String albumId;
+        String albumArtist;
         String artistId;
         /** A download still coming (MeeTune's Downloads): how far, 0..100, and how fast; -1 for none. */
         int downloadPercent = -1;
@@ -160,14 +161,41 @@ final class MusicApi {
 
     @SuppressWarnings("unchecked")
     static List<Shelf> browse(Context context, String browseId, @Nullable String params) throws Exception {
-        JSONObject body = new JSONObject().put("browseId", browseId);
-        if (params != null) body.put("params", params);
         String key = browseId + "|" + params + "|" + signedIn(context);
         Object[] kept = keep(browseId) ? PAGES.get(key) : null;
         if (kept != null && System.currentTimeMillis() - (Long) kept[0] < PAGE_TTL_MS) {
             return copy((List<Shelf>) kept[1]);
         }
+        // MEETUBE(issue #719): offline, the page as last loaded; so too when the network fails on the way.
+        boolean onPhone = MeeTunePages.keeps(browseId);
+        if (onPhone && com.newtube.mobile.ui.common.OfflineWatch.offline(context)) {
+            List<Shelf> saved = MeeTunePages.read(context, browseId, params);
+            if (saved != null) return saved;
+        }
+        List<Shelf> shelves;
+        try {
+            shelves = fetch(context, browseId, params);
+        } catch (HttpError e) { // YouTube Music's own answer (a deleted playlist): not hidden by an old copy
+            throw e;
+        } catch (IOException e) {
+            List<Shelf> saved = onPhone ? MeeTunePages.read(context, browseId, params) : null;
+            if (saved == null) throw e;
+            return saved;
+        }
+        if (keep(browseId)) {
+            long now = System.currentTimeMillis();
+            PAGES.values().removeIf(page -> now - (Long) page[0] >= PAGE_TTL_MS);
+            PAGES.put(key, new Object[] {now, copy(shelves)});
+        }
+        return shelves;
+    }
+
+    /** {@link #browse} straight from YouTube Music, kept as a file for offline but not in memory. */
+    static List<Shelf> fetch(Context context, String browseId, @Nullable String params) throws Exception {
+        JSONObject body = new JSONObject().put("browseId", browseId);
+        if (params != null) body.put("params", params);
         JSONObject response = post(context, "browse", body);
+        boolean whole = true;
         if (browseId.startsWith("VL")) {
             restOfPlaylist(response, token -> post(context, "browse", new JSONObject().put("continuation", token)));
         }
@@ -176,15 +204,18 @@ final class MusicApi {
                 restOfLibrary(context, response);
             } catch (Exception e) { // what came on the first page still shows
                 android.util.Log.w("MeeTune", "library: rest not loaded: " + e);
+                whole = false;
             }
         }
         List<Shelf> shelves = shelves(response, browseId);
-        if (keep(browseId)) {
-            long now = System.currentTimeMillis();
-            PAGES.values().removeIf(page -> now - (Long) page[0] >= PAGE_TTL_MS);
-            PAGES.put(key, new Object[] {now, copy(shelves)});
-        }
+        if (whole && MeeTunePages.keeps(browseId)) MeeTunePages.save(context, browseId, params, shelves);
         return shelves;
+    }
+
+    /** A page changed or gone: neither its memory nor its file shows again. */
+    static void forget(Context context, String browseId) {
+        PAGES.keySet().removeIf(key -> key.startsWith(browseId + "|"));
+        MeeTunePages.forget(context, browseId);
     }
 
     /** The screens write into what they show (saved, a download's progress): the kept page stays as it came. */
@@ -205,7 +236,23 @@ final class MusicApi {
             shelves.add(header);
         }
         walk(response.opt("contents"), shelves);
+        if (header != null && browseId.startsWith("MPRE")) albumSongs(header.items.get(0), browseId, shelves);
         return shelves;
+    }
+
+    /** An album's rows only say what differs from its head (issue #711): the album, its artist, the track's number. */
+    private static void albumSongs(Item head, String browseId, List<Shelf> shelves) {
+        int number = 0;
+        for (Shelf shelf : shelves) {
+            for (Item song : shelf.items) {
+                if (shelf.header || song.kind != SONG || song.art != null) continue;
+                song.number = ++number;
+                song.album = head.title;
+                song.albumId = browseId;
+                song.albumArtist = head.artist;
+                if (song.artist == null) song.artist = head.artist;
+            }
+        }
     }
 
     interface NextPage {
@@ -411,7 +458,7 @@ final class MusicApi {
     /** Deletes a playlist the account made. Someone else's playlist is refused (an HTTP error throws). */
     static void deletePlaylist(Context context, String playlistId) throws Exception {
         post(context, "playlist/delete", new JSONObject().put("playlistId", playlistId));
-        PAGES.remove("VL" + playlistId);
+        forget(context, "VL" + playlistId);
     }
 
     /** Renames a playlist the account made; throws when YouTube Music refuses it. */
@@ -421,7 +468,7 @@ final class MusicApi {
                         .put("action", "ACTION_SET_PLAYLIST_NAME").put("playlistName", name))));
         String status = result.optString("status", "STATUS_SUCCEEDED");
         if (!"STATUS_SUCCEEDED".equals(status)) throw new IOException("YouTube Music: " + status);
-        PAGES.remove("VL" + playlistId);
+        forget(context, "VL" + playlistId);
     }
 
     /**
@@ -641,7 +688,10 @@ final class MusicApi {
         // (forgotten; the answer brings a new one), then the country.
         while (true) {
             try {
-                return keepVisitor(context, visitor, signed(context, request(endpoint, body, version, visitor)));
+                Request.Builder request = request(endpoint, body, version, visitor);
+                // Incognito: a search sent as the account lands in its search history.
+                boolean anonymous = com.liskovsoft.youtubeapi.app.Incognito.sOn && "search".equals(endpoint);
+                return keepVisitor(context, visitor, anonymous ? execute(request.build(), null, null) : signed(context, request));
             } catch (HttpError e) {
                 if (e.code != 400) throw e;
                 if (visitor != null) {

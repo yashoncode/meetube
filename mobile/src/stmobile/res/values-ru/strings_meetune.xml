@@ -552,4 +552,11 @@
     <string name="meetune_min_no_volume">Скрыть полосу громкости</string>
     <string name="meetune_min_no_handle">Скрыть ручку плеера</string>
     <string name="meetune_artist_none">У этой песни нет страницы исполнителя</string>
+    <string name="meetune_cache">Кэшировать</string>
+    <string name="meetune_caching">Кэширование треков: %1$d</string>
+    <string name="meetune_cache_done">Треков в кэше: %1$d из %2$d</string>
+    <string name="meetune_cache_off">Треки нельзя кэшировать, пока включено воспроизведение SABR</string>
+    <string name="meetune_delete_downloads">Удалить загрузки</string>
+    <string name="meetune_no_downloads">Ни один из этих треков не скачан</string>
+    <string name="meetune_remove_cards_ask">Удалить из библиотеки (%1$d)? Созданные вами плейлисты будут удалены навсегда.</string>
 </resources>

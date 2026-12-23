@@ -334,11 +334,45 @@ public final class MeeTuneLibrary {
             com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil.showAddToPlaylistDialog(a, MeeTune.video(song), null);
             return;
         }
-        LinearLayout content = new LinearLayout(a);
-        PopupWindow popup = MeeTuneSongMenu.glassPopup(a, content, 264, 28);
         List<MusicApi.Item> one = new ArrayList<>();
         one.add(song);
-        MeeTuneSongMenu.row(content, R.drawable.ic_mobile_add, a.getString(R.string.meetune_new_playlist), null, () -> {
+        addSheet(a, one, new ArrayList<>());
+    }
+
+    /** Several songs' Add to playlist (issue #719): the phone's playlists, then the account's when signed in. */
+    static void addSheet(Activity a, List<MusicApi.Item> songs) {
+        if (!MusicApi.signedIn(a)) {
+            addSheet(a, songs, new ArrayList<>());
+            return;
+        }
+        MeeTune.run(a, () -> com.liskovsoft.youtubeapi.service.YouTubeMediaItemService.instance().getPlaylistsInfo(songs.get(0).videoId),
+                (lists, error) -> addSheet(a, songs, lists != null ? lists : new ArrayList<>()));
+    }
+
+    private static void addToAccount(Activity a, com.liskovsoft.mediaserviceinterfaces.data.PlaylistInfo list, List<MusicApi.Item> songs) {
+        MeeTune.run(a, () -> {
+            int added = 0;
+            for (MusicApi.Item song : songs) {
+                try {
+                    com.liskovsoft.youtubeapi.service.YouTubeMediaItemService.instance()
+                            .addToPlaylistObserve(list.getPlaylistId(), song.videoId).ignoreElements().blockingAwait();
+                    added++;
+                } catch (RuntimeException e) { // one refused: the others still go in
+                    android.util.Log.w("MeeTune", song.videoId + " not added: " + e);
+                }
+            }
+            MusicApi.forget(a, "VL" + list.getPlaylistId());
+            return added;
+        }, (added, error) -> MobileSnackbar.show(a, added != null && added > 0
+                ? a.getString(R.string.meetune_added_to, list.getTitle()) : a.getString(R.string.meetune_playlist_refused)));
+    }
+
+    private static void addSheet(Activity a, List<MusicApi.Item> one,
+                                 List<com.liskovsoft.mediaserviceinterfaces.data.PlaylistInfo> account) {
+        LinearLayout content = new LinearLayout(a);
+        PopupWindow popup = MeeTuneSongMenu.glassPopup(a, content, 264, 28);
+        MeeTuneSongMenu.row(content, R.drawable.ic_mobile_add, a.getString(R.string.meetune_new_playlist),
+                account.isEmpty() ? null : a.getString(R.string.meetune_on_phone), () -> {
             popup.dismiss();
             askName(a, null, name -> {
                 String id = create(a, name);
@@ -352,6 +386,12 @@ public final class MeeTuneLibrary {
                 popup.dismiss();
                 MobileSnackbar.show(a, a.getString(add(a, card.browseId, one) > 0
                         ? R.string.meetune_added_to : R.string.meetune_already_in, card.title));
+            });
+        }
+        for (com.liskovsoft.mediaserviceinterfaces.data.PlaylistInfo list : account) {
+            MeeTuneSongMenu.row(content, R.drawable.ic_player_queue, list.getTitle(), null, () -> {
+                popup.dismiss();
+                addToAccount(a, list, one);
             });
         }
         MeeTuneSongMenu.place(a, popup, null, true);

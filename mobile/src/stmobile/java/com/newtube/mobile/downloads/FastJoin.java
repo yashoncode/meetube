@@ -72,10 +72,10 @@ final class FastJoin {
     }
 
     /**
-     * MEETUBE(issue #556): the header box other music apps read a song's title, artist and cover from
+     * MEETUBE(issue #556): the header box other music apps read a song's title, artist, album and cover from
      * (udta/meta/ilst, as iTunes writes it).
      */
-    static byte[] tags(@Nullable String title, @Nullable String artist, @Nullable byte[] jpeg) {
+    static byte[] tags(SongTags tags, @Nullable byte[] jpeg) {
         Buf b = new Buf();
         int udta = b.open(0x75647461);
         int meta = b.full(0x6d657461);
@@ -83,8 +83,31 @@ final class FastJoin {
         b.u32(0).u32(0x6d646972).u32(0x6170706c).u32(0).u32(0).u8(0); // 'mdir', 'appl', an empty name
         b.close(hdlr);
         int ilst = b.open(0x696c7374);
-        tag(b, 0xa96e616d, 1, title != null ? title.getBytes(StandardCharsets.UTF_8) : null);
-        tag(b, 0xa9415254, 1, artist != null ? artist.getBytes(StandardCharsets.UTF_8) : null);
+        tag(b, 0xa96e616d, 1, utf8(tags.title));
+        tag(b, 0xa9415254, 1, utf8(tags.artist()));
+        tag(b, 0x61415254, 1, utf8(tags.albumArtist)); // 'aART'
+        tag(b, 0xa9616c62, 1, utf8(tags.album));
+        tag(b, 0xa9646179, 1, utf8(tags.year));
+        tag(b, 0x63707274, 1, utf8(tags.copyright)); // 'cprt'
+        if (tags.track > 0) { // 'trkn': the number, of an unknown count
+            tag(b, 0x74726b6e, 0, new byte[] {0, 0, (byte) (tags.track >> 8), (byte) tags.track, 0, 0, 0, 0});
+        }
+        if (tags.label != null) { // no atom of its own: the free-form one taggers read
+            byte[] mean = utf8("com.apple.iTunes");
+            byte[] name = utf8("LABEL");
+            byte[] label = utf8(tags.label);
+            int free = b.open(0x2d2d2d2d);
+            int at = b.full(0x6d65616e);
+            b.write(mean, 0, mean.length);
+            b.close(at);
+            at = b.full(0x6e616d65);
+            b.write(name, 0, name.length);
+            b.close(at);
+            at = b.open(0x64617461);
+            b.u32(1).u32(0).write(label, 0, label.length);
+            b.close(at);
+            b.close(free);
+        }
         tag(b, 0x636f7672, 13, jpeg); // 'covr'
         b.close(ilst);
         b.close(meta);
@@ -92,7 +115,12 @@ final class FastJoin {
         return b.toByteArray();
     }
 
-    /** @param kind 1 for UTF-8 text, 13 for a JPEG */
+    @Nullable
+    private static byte[] utf8(@Nullable String value) {
+        return value != null ? value.getBytes(StandardCharsets.UTF_8) : null;
+    }
+
+    /** @param kind 1 for UTF-8 text, 13 for a JPEG, 0 for numbers */
     private static void tag(Buf b, int type, int kind, @Nullable byte[] value) {
         if (value == null || value.length == 0) {
             return;

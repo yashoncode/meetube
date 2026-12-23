@@ -41,7 +41,7 @@ final class Mp3Encoder {
 
     /** @return the file's duration in ms */
     static long encode(File audioPart, long clipStartUs, long clipEndUs, long partStartUs, int kbps,
-                       @Nullable String title, @Nullable String artist, @Nullable byte[] jpeg,
+                       @Nullable SongTags tags, @Nullable byte[] jpeg,
                        OutputStream out, MediaMuxHelper.Progress progress) throws IOException {
         MediaMuxHelper.Track track = MediaMuxHelper.Track.open(audioPart, "audio/", 1 << 20);
         MediaCodec codec = null;
@@ -59,7 +59,7 @@ final class Mp3Encoder {
             codec = MediaCodec.createDecoderByType(track.format.getString(MediaFormat.KEY_MIME));
             codec.configure(track.format, null, null, 0);
             codec.start();
-            out.write(id3(title, artist, jpeg));
+            out.write(id3(tags, jpeg));
 
             MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
             byte[] mp3 = new byte[16 * 1024];
@@ -196,11 +196,18 @@ final class Mp3Encoder {
         return gfp;
     }
 
-    /** An ID3v2.3 tag (the version every player reads) with the title, artist and cover; empty when none. */
-    static byte[] id3(@Nullable String title, @Nullable String artist, @Nullable byte[] jpeg) {
+    /** An ID3v2.3 tag (the version every player reads) with the title, artist, album and cover; empty when none. */
+    static byte[] id3(@Nullable SongTags tags, @Nullable byte[] jpeg) {
         ByteArrayOutputStream frames = new ByteArrayOutputStream();
-        text(frames, "TIT2", title);
-        text(frames, "TPE1", artist);
+        if (tags != null) {
+            text(frames, "TIT2", tags.title);
+            text(frames, "TPE1", tags.artist());
+            text(frames, "TPE2", tags.albumArtist);
+            text(frames, "TALB", tags.album);
+            text(frames, "TRCK", tags.track > 0 ? String.valueOf(tags.track) : null);
+            text(frames, "TYER", tags.year);
+            text(frames, "TPUB", tags.label);
+        }
         if (jpeg != null) {
             ByteArrayOutputStream body = new ByteArrayOutputStream();
             body.write(0); // Latin-1 description

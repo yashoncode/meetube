@@ -429,4 +429,11 @@
     <string name="meetune_min_no_volume">Ẩn thanh âm lượng</string>
     <string name="meetune_min_no_handle">Ẩn tay cầm trình phát</string>
     <string name="meetune_artist_none">Bài hát này không có trang nghệ sĩ</string>
+    <string name="meetune_cache">Lưu vào bộ nhớ đệm</string>
+    <string name="meetune_caching">Đang lưu bài hát vào bộ nhớ đệm: %1$d</string>
+    <string name="meetune_cache_done">Bài hát trong bộ nhớ đệm: %1$d trên %2$d</string>
+    <string name="meetune_cache_off">Không thể lưu bài hát vào bộ nhớ đệm khi đang bật phát SABR</string>
+    <string name="meetune_delete_downloads">Xóa bản tải xuống</string>
+    <string name="meetune_no_downloads">Chưa tải xuống bài hát nào trong số này</string>
+    <string name="meetune_remove_cards_ask">Xóa %1$d mục khỏi thư viện? Danh sách phát do bạn tạo sẽ bị xóa vĩnh viễn.</string>
 </resources>

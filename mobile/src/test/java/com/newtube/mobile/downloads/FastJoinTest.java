@@ -39,7 +39,13 @@ public class FastJoinTest {
     @Test
     public void m4aWithCoverKeepsItsSound() throws Exception {
         byte[] jpeg = {(byte) 0xFF, (byte) 0xD8, 1, 2, 3, (byte) 0xFF, (byte) 0xD9};
-        byte[] tags = FastJoin.tags("T\u00edtulo", "Artist", jpeg);
+        SongTags song = new SongTags();
+        song.title = "T\u00edtulo";
+        song.artists.add("Artist");
+        song.album = "Album";
+        song.label = "Label";
+        song.track = 3;
+        byte[] tags = FastJoin.tags(song, jpeg);
         File out = tmp.newFile();
         try (FileOutputStream stream = new FileOutputStream(out)) {
             FastJoin.join(null, fixture("audio.m4a"), false, 0, 0, tags, stream.getChannel(), (bytes, total) -> true);

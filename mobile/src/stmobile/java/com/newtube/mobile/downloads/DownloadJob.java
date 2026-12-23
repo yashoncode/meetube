@@ -585,9 +585,12 @@ public final class DownloadJob {
         if (!mItem.isAudioOnly() || !DownloadFolder.embedsCover(mContext)) {
             return null;
         }
-        String artist = mItem.author != null ? mItem.author.replaceFirst(" - Topic$", "") : null;
-        return FastJoin.tags(mItem.title, artist, cover(mItem.thumbPath,
-                mItem.song || mItem.author != null && mItem.author.endsWith(" - Topic")));
+        DownloadDescription.fetch(mContext, mItem.videoId); // the label, the year and each artist
+        return FastJoin.tags(SongTags.of(mContext, mItem), cover(mItem.thumbPath, squareCover()));
+    }
+
+    private boolean squareCover() {
+        return mItem.song || mItem.author != null && mItem.author.endsWith(" - Topic");
     }
 
     /**
@@ -629,10 +632,9 @@ public final class DownloadJob {
         try {
             java.io.BufferedOutputStream out = new java.io.BufferedOutputStream(stream, 64 * 1024);
             boolean tags = DownloadFolder.embedsCover(mContext);
-            String artist = mItem.author != null ? mItem.author.replaceFirst(" - Topic$", "") : null;
             long durationMs = Mp3Encoder.encode(audioPart, mItem.clipStartMs * 1000, mItem.clipEndMs * 1000,
-                    mAudioPartStartMs * 1000, kbps, tags ? mItem.title : null, tags ? artist : null,
-                    tags ? cover(mItem.thumbPath, mItem.author != null && mItem.author.endsWith(" - Topic")) : null,
+                    mAudioPartStartMs * 1000, kbps, tags ? SongTags.of(mContext, mItem) : null,
+                    tags ? cover(mItem.thumbPath, squareCover()) : null,
                     out, (timeUs, durationUs) -> !mItem.cancelRequested);
             stream.getChannel().force(false);
             return durationMs;

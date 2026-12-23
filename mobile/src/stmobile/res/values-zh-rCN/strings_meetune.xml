@@ -479,4 +479,11 @@
     <string name="meetune_min_no_volume">隐藏音量条</string>
     <string name="meetune_min_no_handle">隐藏播放器手柄</string>
     <string name="meetune_artist_none">这首歌没有艺人页面</string>
+    <string name="meetune_cache">缓存</string>
+    <string name="meetune_caching">正在缓存歌曲：%1$d</string>
+    <string name="meetune_cache_done">已缓存歌曲：%1$d/%2$d</string>
+    <string name="meetune_cache_off">开启 SABR 播放时无法缓存歌曲</string>
+    <string name="meetune_delete_downloads">删除下载</string>
+    <string name="meetune_no_downloads">这些歌曲都没有下载</string>
+    <string name="meetune_remove_cards_ask">从媒体库中移除 %1$d 项？你创建的播放列表将被永久删除。</string>
 </resources>

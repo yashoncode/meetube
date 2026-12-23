@@ -30,7 +30,7 @@ import okhttp3.ResponseBody;
  * ponytail: a fixed WEB_REMIX client version; bump it if YouTube ever starts refusing it (the pill
  * then just stays hidden).
  */
-final class MusicLink {
+public final class MusicLink {
     private static final String URL = "https://www.youtube.com/youtubei/v1/player?prettyPrint=false";
     static final MediaType JSON = MediaType.get("application/json");
     /** The InnerTube context of YouTube Music's web client, shared with {@link Lyrics}. */
@@ -96,7 +96,7 @@ final class MusicLink {
      * The shared client's connections and HTTP/2, without its interceptors: those dress requests as
      * the app's own InnerTube client (and its sign-in), which YouTube Music's client would not match.
      */
-    static synchronized OkHttpClient client() {
+    public static synchronized OkHttpClient client() {
         if (sClient == null) {
             OkHttpClient.Builder builder = OkHttpManager.instance().getClient().newBuilder();
             builder.interceptors().clear();
