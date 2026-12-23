@@ -12,6 +12,7 @@
         <exclude domain="sharedpref" path="youtube_web_signin.xml" />
         <exclude domain="sharedpref" path="AuthTokenCache.xml" />
         <exclude domain="sharedpref" path="discord.xml" />
+        <exclude domain="sharedpref" path="meetune_lock_code.xml" />
         <exclude domain="file" path="discord/" />
     </cloud-backup>
     <device-transfer>
@@ -21,6 +22,7 @@
         <exclude domain="sharedpref" path="youtube_web_signin.xml" />
         <exclude domain="sharedpref" path="AuthTokenCache.xml" />
         <exclude domain="sharedpref" path="discord.xml" />
+        <exclude domain="sharedpref" path="meetune_lock_code.xml" />
         <exclude domain="file" path="discord/" />
     </device-transfer>
 </data-extraction-rules>

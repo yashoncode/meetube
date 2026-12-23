@@ -287,6 +287,15 @@
       This is window translucency, not a translucent status bar. Runtime system-bar handling still
       chooses normal fitted bars in portrait and immersive video in landscape.
     -->
+    <!-- MEETUNE(lock screen music): a full window over the player, behind the system bars. -->
+    <style name="Theme.NewTube.MeeTuneLock" parent="Theme.NewTube">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
     <style name="Theme.NewTube.Player" parent="Theme.NewTube">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>

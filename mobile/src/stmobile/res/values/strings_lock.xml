@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUNE(lock screen music) -->
+<resources>
+    <string name="meetune_lock_no_torch">The torch isn\'t available right now</string>
+    <string name="meetune_lock_no_camera">No camera app found</string>
+    <string name="meetune_lock_hold">Hold to customize</string>
+    <!-- The light behind the head of the song's bar, in MeeTune's player and on its lock screen -->
+    <string name="meetune_seek_glow">Seek bar glow</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Swipe up to unlock</string>
+    <string name="meetune_lock_face_seek">Song position</string>
+    <string name="meetune_lock_face_seek_state">%1$s of %2$s</string>
+    <string name="meetune_lock_face_torch">Torch</string>
+    <string name="meetune_lock_face_motion">Moving picture</string>
+    <string name="meetune_lock_face_camera">Camera</string>
+    <string name="meetune_lock_face_charging">Charging, %1$s</string>
+</resources>

@@ -1029,6 +1029,9 @@ final class MeeTuneSettings {
         topic(card, R.drawable.ic_settings_font, CUSTOMIZE_BRAND, R.string.meetune_cust_brand_summary);
         topic(card, R.drawable.ic_nav_home_outline, CUSTOMIZE_HOME, R.string.meetune_cust_home_summary);
         topic(card, R.drawable.ic_settings_customize, CUSTOMIZE_EFFECTS, R.string.meetune_cust_effects_summary);
+        card.addView(divider());
+        row(card, R.drawable.ic_bar_lock, getString(R.string.meetune_lock_title), getString(R.string.meetune_lock_summary),
+                null, true, v -> MeeTuneLockSettings.open(mActivity));
     }
 
     private void topic(LinearLayout card, int icon, int which, int summary) {
@@ -1040,6 +1043,12 @@ final class MeeTuneSettings {
     private void customizePlayer() {
         header(R.string.meetune_player_style);
         playerStyle();
+        header(R.string.meetune_seek_glow);
+        android.graphics.drawable.Drawable[] glows = new android.graphics.drawable.Drawable[MeeTuneSongMenu.SEEK_GLOWS.length];
+        for (int i = 0; i < glows.length; i++) {
+            glows[i] = com.newtube.mobile.ui.playback.MeeTuneSeekTail.picture(mActivity.getResources().getDisplayMetrics().density, i);
+        }
+        tiles(MeeTuneSongMenu.SEEK_GLOWS, glows, 124, 64, MeeTune.seekGlow(mActivity), kind -> MeeTune.setSeekGlow(mActivity, kind));
         header(R.string.meetune_cust_player_shows);
         LinearLayout card = card();
         pictured(Tiles.MT_BEST_PART, row(card, 0, getString(R.string.meetune_best_part_pill), getString(R.string.meetune_best_part_pill_summary),

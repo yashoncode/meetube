@@ -104,6 +104,9 @@ public final class MeeTunePlayerSkin {
 
         /** MEETUNE(video song): the picture goes back to the video player's own view. */
         void videoBack();
+
+        /** MEETUNE(lock screen music): the song as a lock screen (a long press on the audio pill). */
+        void lockScreen();
     }
 
     private static final long TICK_MS = 250; // the sung line keeps up
@@ -544,6 +547,11 @@ public final class MeeTunePlayerSkin {
         showOutput();
         mRoot.findViewById(R.id.meetune_player_info).setOnClickListener(v ->
                 showDevice(mRoot.findViewById(R.id.meetune_player_device).getVisibility() != View.VISIBLE));
+        mRoot.findViewById(R.id.meetune_player_info).setOnLongClickListener(v -> {
+            Haptics.longPress(v);
+            mControls.lockScreen();
+            return true;
+        });
         if (mAudio != null) { // a speaker or headset connecting or leaving renames the line at once
             android.media.AudioDeviceCallback devices = new android.media.AudioDeviceCallback() {
                 @Override
@@ -650,6 +658,66 @@ public final class MeeTunePlayerSkin {
         else placeVideo();
     }
 
+    /** A muted, looping player for a song's moving cover (this page's, and the lock screen's). */
+    static androidx.media3.exoplayer.ExoPlayer canvasPlayer(Context host) {
+        Context context = host.getApplicationContext();
+        // A plain HTTP stack (not the InnerTube client), the clip kept in the media cache so a loop or replay is free;
+        // a music-video loop is a file already on the phone.
+        androidx.media3.datasource.DataSource.Factory http = new androidx.media3.datasource.DefaultHttpDataSource.Factory();
+        androidx.media3.datasource.cache.Cache cache = com.newtube.mobile.player.Media3PlayerCache.get(context);
+        androidx.media3.datasource.DataSource.Factory data = new androidx.media3.datasource.DefaultDataSource.Factory(context,
+                cache == null ? http : new androidx.media3.datasource.cache.CacheDataSource.Factory().setCache(cache)
+                .setUpstreamDataSourceFactory(http)
+                .setFlags(androidx.media3.datasource.cache.CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR));
+        androidx.media3.exoplayer.ExoPlayer player = new androidx.media3.exoplayer.ExoPlayer.Builder(context)
+                .setMediaSourceFactory(new androidx.media3.exoplayer.source.DefaultMediaSourceFactory(data))
+                .build();
+        player.setVolume(0f);
+        player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_AUDIO, true).build());
+        player.setRepeatMode(androidx.media3.common.Player.REPEAT_MODE_ONE);
+        return player;
+    }
+
+    static androidx.media3.common.MediaItem canvasItem(com.newtube.mobile.ui.meetune.MeeTuneCanvas.Clip clip) {
+        androidx.media3.common.MediaItem.Builder item = new androidx.media3.common.MediaItem.Builder().setUri(clip.uri);
+        if (clip.endMs > 0) { // a loop cut from a music video: just its seconds, round and round
+            item.setClippingConfiguration(new androidx.media3.common.MediaItem.ClippingConfiguration.Builder()
+                    .setStartPositionMs(clip.startMs).setEndPositionMs(clip.endMs).build());
+        }
+        return item.build();
+    }
+
+    // ----------------------------------------------------------------------------- lock screen
+
+    private boolean mUnderLock;
+
+    /** MeeTune's lock screen covers this page: its own moving cover rests. Back, what it changed shows here. */
+    void underLock(boolean under) {
+        mUnderLock = under;
+        if (under && mCanvasPlayer != null) mCanvasPlayer.setPlayWhenReady(false);
+        if (!under) showPlayMode(mRoot.findViewById(R.id.meetune_player_mode), MeeTune.playMode(mRoot.getContext()));
+    }
+
+    /** This page's own tick rests under another window, and with it the fetching of the next song. */
+    void lockTick() {
+        update();
+    }
+
+    @Nullable
+    Video song() {
+        return mVideo;
+    }
+
+    @Nullable
+    Lyrics lyrics() {
+        return mLyrics;
+    }
+
+    boolean lyricsAsked() {
+        return mLyricsAsked;
+    }
+
     /** Play {@code clip} muted and looping over the cover; it fades in with its first frame. */
     private void startCanvas(com.newtube.mobile.ui.meetune.MeeTuneCanvas.Clip clip) {
         if (disc()) return; // a record spins its cover
@@ -657,22 +725,7 @@ public final class MeeTunePlayerSkin {
         // Battery saver, a hot phone or Reduce motion: the still cover (asked again with the next song or show).
         if (!com.newtube.mobile.ui.meetune.MeeTuneCanvas.mayMove(mRoot.getContext())) return;
         if (mCanvasPlayer == null) {
-            Context context = mRoot.getContext().getApplicationContext();
-            // A plain HTTP stack (not the InnerTube client), the clip kept in the media cache so a loop or replay is free;
-            // a music-video loop is a file already on the phone.
-            androidx.media3.datasource.DataSource.Factory http = new androidx.media3.datasource.DefaultHttpDataSource.Factory();
-            androidx.media3.datasource.cache.Cache cache = com.newtube.mobile.player.Media3PlayerCache.get(context);
-            androidx.media3.datasource.DataSource.Factory data = new androidx.media3.datasource.DefaultDataSource.Factory(context,
-                    cache == null ? http : new androidx.media3.datasource.cache.CacheDataSource.Factory().setCache(cache)
-                    .setUpstreamDataSourceFactory(http)
-                    .setFlags(androidx.media3.datasource.cache.CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR));
-            mCanvasPlayer = new androidx.media3.exoplayer.ExoPlayer.Builder(context)
-                    .setMediaSourceFactory(new androidx.media3.exoplayer.source.DefaultMediaSourceFactory(data))
-                    .build();
-            mCanvasPlayer.setVolume(0f);
-            mCanvasPlayer.setTrackSelectionParameters(mCanvasPlayer.getTrackSelectionParameters().buildUpon()
-                    .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_AUDIO, true).build());
-            mCanvasPlayer.setRepeatMode(androidx.media3.common.Player.REPEAT_MODE_ONE);
+            mCanvasPlayer = canvasPlayer(mRoot.getContext());
             mCanvasPlayer.addListener(new androidx.media3.common.Player.Listener() {
                 @Override
                 public void onRenderedFirstFrame() {
@@ -691,14 +744,9 @@ public final class MeeTunePlayerSkin {
             });
             mCanvasVideo.setPlayer(mCanvasPlayer);
         }
-        androidx.media3.common.MediaItem.Builder item = new androidx.media3.common.MediaItem.Builder().setUri(clip.uri);
-        if (clip.endMs > 0) { // a loop cut from a music video: just its seconds, round and round
-            item.setClippingConfiguration(new androidx.media3.common.MediaItem.ClippingConfiguration.Builder()
-                    .setStartPositionMs(clip.startMs).setEndPositionMs(clip.endMs).build());
-        }
-        mCanvasPlayer.setMediaItem(item.build());
+        mCanvasPlayer.setMediaItem(canvasItem(clip));
         mCanvasPlayer.prepare();
-        mCanvasPlayer.setPlayWhenReady(mControls.playing());
+        mCanvasPlayer.setPlayWhenReady(mControls.playing() && !mUnderLock);
         canvasShape();
         mCanvas.setVisibility(View.VISIBLE);
         fitArt();
@@ -1936,6 +1984,7 @@ public final class MeeTunePlayerSkin {
         dimForCover(art);
         ((EqBars) mRoot.findViewById(R.id.meetune_player_eq)).setColor(accent);
         mAccent = accent;
+        ((GlowSeek) mSeek).setTailColor(accent);
         if (mQueueBars != null) mQueueBars.setColor(accent);
         if (mGamesPage != null) mGamesPage.setAccent(accent);
         tintInfoPill(accent);
@@ -4163,13 +4212,13 @@ public final class MeeTunePlayerSkin {
     }
 
     /** The heart is YouTube Music's like (MeeTube's video like never takes for a song). */
-    private void like() {
+    void like() {
         if (mVideo != null && mRoot.getContext() instanceof android.app.Activity) {
             com.newtube.mobile.ui.meetune.MeeTune.toggleLike((android.app.Activity) mRoot.getContext(), mVideo, this::update);
         }
     }
 
-    private boolean liked() {
+    boolean liked() {
         return mVideo != null && com.newtube.mobile.ui.meetune.MeeTune.liked(mVideo.videoId);
     }
 
@@ -4194,8 +4243,8 @@ public final class MeeTunePlayerSkin {
         if (mBlobs != null) mBlobs.setMoving(playing);
         if (mWasPlaying != null && mWasPlaying != playing) popTitle(playing);
         mWasPlaying = playing;
-        if (mCanvasPlayer != null && mCanvasPlayer.getPlayWhenReady() != playing) {
-            mCanvasPlayer.setPlayWhenReady(playing); // the moving cover rests while the song does
+        if (mCanvasPlayer != null && mCanvasPlayer.getPlayWhenReady() != (playing && !mUnderLock)) {
+            mCanvasPlayer.setPlayWhenReady(playing && !mUnderLock); // the moving cover rests while the song does
         }
         int star = liked() ? R.drawable.ic_meetune_heart_filled : R.drawable.ic_meetune_heart;
         mLike.setImageResource(star);
@@ -4620,6 +4669,26 @@ public final class MeeTunePlayerSkin {
             mHalo.setMaskFilter(new BlurMaskFilter(7 * mDensity, BlurMaskFilter.Blur.NORMAL));
         }
 
+        /** MEETUNE(seek glow): the song's bar only, once it knows its song's colour; null: no glow picked, or none to draw. */
+        @Nullable private MeeTuneSeekTail mTail;
+        private int mTailAccent;
+
+        void setTailColor(int accent) {
+            if (mTail == null) mTail = new MeeTuneSeekTail(mDensity);
+            mTailAccent = accent;
+            invalidate();
+        }
+
+        /** The glow under the played part, whose paint turns to its colours; false when it is off. */
+        private boolean drawTail(Canvas canvas, float left, float x, float cy, float half) {
+            int kind = mTail != null ? com.newtube.mobile.ui.meetune.MeeTune.seekGlow(getContext()) : MeeTuneSeekTail.OFF;
+            if (kind == MeeTuneSeekTail.OFF || x <= left) return false;
+            int color = MeeTuneSeekTail.color(kind, mTailAccent);
+            mTail.draw(canvas, left, x, cy, half, color);
+            mFill.setShader(mTail.shader(left, x, color));
+            return true;
+        }
+
         /** The song's bar only (not the volume): the picture picked in MeeTune's Settings, in place of the dot. */
         private boolean mPictureOn;
         @Nullable private android.graphics.drawable.Drawable mPicture;
@@ -4775,8 +4844,13 @@ public final class MeeTunePlayerSkin {
                     mWave.lineTo(t, cy + amp * (float) Math.sin(2 * Math.PI * (t - start) / wave - mPhase));
                 }
                 mWave.lineTo(played, cy + amp * (float) Math.sin(2 * Math.PI * (played - start) / wave - mPhase));
-                mFill.setColor(mWaveColor);
+                mFill.setColor(0xFFFFFFFF);
+                mFill.setStyle(Paint.Style.FILL);
+                boolean tail = drawTail(canvas, start, played, cy, stroke / 2f);
+                mFill.setStyle(Paint.Style.STROKE);
+                if (!tail) mFill.setColor(mWaveColor);
                 canvas.drawPath(mWave, mFill);
+                mFill.setShader(null);
             }
             mFill.setStyle(Paint.Style.FILL);
             if (mPicture != null) {
@@ -4811,26 +4885,36 @@ public final class MeeTunePlayerSkin {
                 canvas.clipPath(mCapsule);
                 mFill.setColor(0x47FFFFFF);
                 canvas.drawRect(0, cy - half, w, cy + half, mFill);
+                canvas.restoreToCount(save);
                 mFill.setColor(0xF2FFFFFF);
+                drawTail(canvas, 0, x, cy, half); // around the track, so not inside its clip
+                save = canvas.save();
+                canvas.clipPath(mCapsule);
                 canvas.drawRect(0, cy - half, x, cy + half, mFill);
                 canvas.restoreToCount(save);
+                mFill.setShader(null);
             } else {
                 // ponytail: a drawn pattern, the same for every song: YouTube gives no waveform to show.
                 float bar = 3 * mDensity, step = 5.5f * mDensity;
                 int count = (int) ((w + step - bar) / step);
                 float lead = (w - (count * step - (step - bar))) / 2f;
+                boolean tail = drawTail(canvas, 0, x, cy, 3 * mDensity);
+                Shader glow = tail ? mFill.getShader() : null;
                 for (int i = 0; i < count; i++) {
                     float left = lead + i * step;
                     double level = 0.5 + 0.28 * Math.sin(i * 0.55) + 0.22 * Math.sin(i * 1.9 + 1);
                     float half = (float) (2 + 9 * level) * mDensity * (1f + 0.15f * mPop);
+                    mFill.setShader(null);
                     mFill.setColor(0x47FFFFFF);
                     canvas.drawRoundRect(left, cy - half, left + bar, cy + half, bar / 2f, bar / 2f, mFill);
                     float done = Math.max(0f, Math.min(1f, (x - left) / bar)); // the bar being played fills up
                     if (done > 0f) {
+                        mFill.setShader(glow);
                         mFill.setColor(Math.round(0xF2 * done) << 24 | 0x00FFFFFF);
                         canvas.drawRoundRect(left, cy - half, left + bar, cy + half, bar / 2f, bar / 2f, mFill);
                     }
                 }
+                mFill.setShader(null);
             }
             if (mPicture != null) drawPicture(canvas, x, cy);
         }
@@ -4872,7 +4956,9 @@ public final class MeeTunePlayerSkin {
                 int left = getPaddingLeft();
                 float x = left + (getWidth() - left - getPaddingRight()) * (float) progress / range;
                 float cy = getHeight() / 2f;
+                drawTail(canvas, left, x, cy, half);
                 canvas.drawRoundRect(left, cy - half, Math.max(x, left + 2 * half), cy + half, half, half, mFill);
+                mFill.setShader(null);
             }
             if (mPicture != null && range > 0) {
                 int left = getPaddingLeft();

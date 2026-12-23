@@ -10,6 +10,7 @@
     - files/global_prefs/oauth2_account_data: the Google Drive backup sign-in (refresh token).
     - shared_prefs/AuthTokenCache.xml: YouTubeSignInService's cached access header, which
       also stores the refresh token.
+    - shared_prefs/meetune_lock_code.xml: the MeeTune lock screen passcode, as a salted hash.
     files/global_prefs/media_service_data (visitor cookie, device ids, a few switches) holds
     no sign-in secret and stays in, like the settings (shared_prefs/*, files/app_prefs/).
     A restored or transferred install therefore comes back signed out.
@@ -20,5 +21,6 @@
     <exclude domain="sharedpref" path="youtube_web_signin.xml" />
     <exclude domain="sharedpref" path="AuthTokenCache.xml" />
     <exclude domain="sharedpref" path="discord.xml" />
+    <exclude domain="sharedpref" path="meetune_lock_code.xml" />
     <exclude domain="file" path="discord/" />
 </full-backup-content>

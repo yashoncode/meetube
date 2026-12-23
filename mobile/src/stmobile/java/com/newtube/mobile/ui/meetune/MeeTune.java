@@ -1463,6 +1463,11 @@ public final class MeeTune {
         if (on) shuffleQueue();
     }
 
+    /** The lock screen's repeat: this song again, or back to Autoplay. */
+    public static void setRepeatOne(Context context, boolean on) {
+        prefs(context).edit().putInt("play_mode", on ? PLAY_MODES[2] : PLAY_MODES[0]).apply();
+    }
+
     /** The next mode in {@link #PLAY_MODES}, saved; MeeTube's own Autoplay setting stays as it is. */
     public static int nextPlayMode(Context context) {
         int current = playMode(context);
@@ -1829,6 +1834,15 @@ public final class MeeTune {
 
     static void setPlayerVolume(Context context, boolean on) {
         prefs(context).edit().putBoolean("player_volume", on).apply();
+    }
+
+    /** The light behind the song bar's head, one of MeeTuneSeekTail's; off until picked. */
+    public static int seekGlow(Context context) {
+        return prefs(context).getInt("seek_glow", com.newtube.mobile.ui.playback.MeeTuneSeekTail.OFF);
+    }
+
+    static void setSeekGlow(Context context, int kind) {
+        prefs(context).edit().putInt("seek_glow", kind).apply();
     }
 
     /** The player's audio quality pill under the volume (issue #402). */

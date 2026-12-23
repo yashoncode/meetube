@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The passcode of MeeTune's lock screen (MeeTuneLockKeypad). -->
+<resources>
+    <string name="meetune_lock_code_enter">Enter passcode</string>
+    <string name="meetune_lock_code_choose">Choose a passcode</string>
+    <string name="meetune_lock_code_again">Enter it again</string>
+    <string name="meetune_lock_code_mismatch">The passcodes didn\'t match. Start again.</string>
+    <string name="meetune_lock_code_wrong">Wrong passcode</string>
+    <!-- %1$s: a number of seconds -->
+    <string name="meetune_lock_code_wait">Try again in %1$s s</string>
+    <!-- %1$s: a number of minutes -->
+    <string name="meetune_lock_code_wait_min">Try again in %1$s min</string>
+    <!-- %1$s: 4 or 6 -->
+    <string name="meetune_lock_code_digits">Use %1$s digits instead</string>
+    <string name="meetune_lock_code_no_recovery">This phone has no screen lock, so a forgotten passcode can\'t be recovered.</string>
+    <string name="meetune_lock_code_forgot">Forgot passcode?</string>
+    <string name="meetune_lock_code_forgot_title">Remove the MeeTune passcode</string>
+    <string name="meetune_lock_code_forgot_text">Unlock with your phone\'s own screen lock.</string>
+    <string name="meetune_lock_code_fingerprint">Use fingerprint</string>
+    <string name="meetune_lock_code_fingerprint_title">Unlock MeeTune</string>
+    <string name="meetune_lock_code_use_code">Use passcode</string>
+    <string name="meetune_lock_code_delete">Delete</string>
+    <string name="meetune_lock_code_cancel">Cancel</string>
+    <!-- Read aloud: %1$s digits typed of %2$s -->
+    <string name="meetune_lock_code_dots">%1$s of %2$s digits entered</string>
+</resources>

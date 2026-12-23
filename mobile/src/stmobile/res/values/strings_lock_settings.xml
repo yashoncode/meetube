@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUNE(lock screen music): the page that changes MeeTune's lock screen (MeeTuneLockSettings). -->
+<resources>
+    <string name="meetune_lock_title">Lock screen music</string>
+    <string name="meetune_lock_summary">Clock, moving cover, lyrics and its own passcode</string>
+
+    <!-- Topics (the others have names elsewhere in the app) -->
+    <string name="meetune_lock_set_wallpaper">Wallpaper</string>
+    <string name="meetune_lock_set_buttons">Buttons</string>
+    <string name="meetune_lock_set_passcode">Passcode</string>
+
+    <!-- The preview's song, when none was played yet -->
+    <string name="meetune_lock_set_sample_title">Your song</string>
+    <string name="meetune_lock_set_sample_artist">Your artist</string>
+    <string-array name="meetune_lock_set_sample_lines">
+        <item>The window is open, the kettle is on</item>
+        <item>I hum to the hallway until you get home</item>
+        <item>Your coat on the chair and your keys by the door</item>
+        <item>The radio knows what this evening is for</item>
+        <item>So leave the lamp burning and stay a while more</item>
+    </string-array>
+
+    <!-- Shared choices -->
+    <string name="meetune_lock_set_centre">Centre</string>
+    <string name="meetune_lock_set_left">Left</string>
+    <string name="meetune_lock_set_right">Right</string>
+    <string name="meetune_lock_set_hidden">Hidden</string>
+    <string name="meetune_lock_set_align">Position</string>
+
+    <!-- Clock -->
+    <string name="meetune_lock_set_clock_on">Show the clock</string>
+    <string name="meetune_lock_set_font">Font</string>
+    <string name="meetune_lock_set_font_app">App font</string>
+    <string name="meetune_lock_set_font_thin">Thin</string>
+    <string name="meetune_lock_set_font_serif">Serif</string>
+    <string name="meetune_lock_set_font_condensed">Condensed</string>
+    <string name="meetune_lock_set_font_mono">Monospace</string>
+    <string name="meetune_lock_set_font_hand">Handwriting</string>
+    <string name="meetune_lock_set_size">Size</string>
+    <string name="meetune_lock_set_look">Look</string>
+    <string name="meetune_lock_set_look_solid">Solid</string>
+    <string name="meetune_lock_set_look_outline">Outline</string>
+    <string name="meetune_lock_set_song_colour">Song colour</string>
+    <string name="meetune_lock_set_own_colour">Own colour</string>
+    <string name="meetune_lock_set_colour">Colour</string>
+    <string name="meetune_lock_set_colour_yellow">Yellow</string>
+    <string name="meetune_lock_set_colour_peach">Peach</string>
+    <string name="meetune_lock_set_colour_pink">Pink</string>
+    <string name="meetune_lock_set_colour_lilac">Lilac</string>
+    <string name="meetune_lock_set_colour_blue">Blue</string>
+    <string name="meetune_lock_set_colour_mint">Mint</string>
+    <string name="meetune_lock_set_hours">Hours</string>
+    <string name="meetune_lock_set_hours_phone">As the phone</string>
+    <string name="meetune_lock_set_hours_12">12 hours</string>
+    <string name="meetune_lock_set_hours_24">24 hours</string>
+    <string name="meetune_lock_set_seconds">Seconds</string>
+    <string name="meetune_lock_set_date">Date</string>
+    <string name="meetune_lock_set_battery">Battery level</string>
+    <string name="meetune_lock_set_message">Message under the clock</string>
+    <string name="meetune_lock_set_message_none">A line of your own, like a name or a reminder</string>
+    <string name="meetune_lock_set_message_body">Up to %1$d letters. Leave it empty for none.</string>
+
+    <!-- Wallpaper -->
+    <string name="meetune_lock_set_wall_moving">Moving picture</string>
+    <string name="meetune_lock_set_wall_cover">Cover</string>
+    <string name="meetune_lock_set_wall_blurred">Blurred cover</string>
+    <string name="meetune_lock_set_wall_colours">Song colours</string>
+    <string name="meetune_lock_set_wall_photo">Your photo</string>
+    <string name="meetune_lock_set_photo_change">Change photo</string>
+    <string name="meetune_lock_set_photo_change_summary">Pick another picture from this phone</string>
+    <string name="meetune_lock_set_photo_failed">That picture could not be opened</string>
+    <string name="meetune_lock_set_blur">Blur at the bottom</string>
+    <string name="meetune_lock_set_dim">Darken</string>
+    <string name="meetune_lock_set_drift">Slow drift</string>
+    <string name="meetune_lock_set_drift_summary">A still picture gently moves and zooms</string>
+
+    <!-- Player -->
+    <string name="meetune_lock_set_card">Card</string>
+    <string name="meetune_lock_set_card_clear">Clear</string>
+    <string name="meetune_lock_set_card_dark">Dark</string>
+    <string name="meetune_lock_set_card_none">No card</string>
+    <string name="meetune_lock_set_corner">Rounded corners</string>
+    <string name="meetune_lock_set_card_cover">Small cover</string>
+    <string name="meetune_lock_set_card_cover_summary">The cover beside the song\'s name</string>
+    <string name="meetune_lock_set_names">Song name</string>
+    <string name="meetune_lock_set_progress">Progress bar</string>
+    <string name="meetune_lock_set_progress_slim">Slim</string>
+    <string name="meetune_lock_set_progress_thick">Thick</string>
+    <string name="meetune_lock_set_times">Times</string>
+    <string name="meetune_lock_set_times_summary">How far the song is and what is left</string>
+
+    <!-- Lyrics -->
+    <string name="meetune_lock_set_lyrics_first">Open on the lyrics</string>
+    <string name="meetune_lock_set_lyrics_first_summary">Lyrics show first when the song has them</string>
+    <string name="meetune_lock_set_lyrics_size">Text size</string>
+    <string name="meetune_lock_set_lyrics_words">Word by word</string>
+    <string name="meetune_lock_set_lyrics_words_summary">Words fill as they are sung</string>
+    <string name="meetune_lock_set_lyrics_blur">Blur the other lines</string>
+    <string name="meetune_lock_set_lyrics_blur_summary">Only the sung line stays sharp</string>
+
+    <!-- Buttons -->
+    <string name="meetune_lock_set_button_left">Left button</string>
+    <string name="meetune_lock_set_button_right">Right button</string>
+    <string name="meetune_lock_set_icon_left">Left icon</string>
+    <string name="meetune_lock_set_icon_right">Right icon</string>
+    <string name="meetune_lock_set_icon_own">The button\'s own icon</string>
+    <string name="meetune_lock_set_icon_note">Music note</string>
+    <string name="meetune_lock_set_icon_bells">Christmas bells</string>
+    <string name="meetune_lock_set_icon_snowflake">Snowflake</string>
+    <string name="meetune_lock_set_icon_tree">Christmas tree</string>
+    <string name="meetune_lock_set_icon_sparkles">Sparkles</string>
+    <string name="meetune_lock_set_torch">Torch</string>
+    <string name="meetune_lock_set_camera">Camera</string>
+    <string name="meetune_lock_set_favourite">Favourite button</string>
+    <string name="meetune_lock_set_star">Star</string>
+    <string name="meetune_lock_set_heart">Heart</string>
+    <string name="meetune_lock_set_skip">Previous and next</string>
+    <string name="meetune_lock_set_lyrics_button">Lyrics button</string>
+    <string name="meetune_lock_set_swipe">Swipe to change song</string>
+    <string name="meetune_lock_set_swipe_summary">Swipe sideways on the player card</string>
+
+    <!-- Passcode -->
+    <string name="meetune_lock_set_passcode_summary">Ask for a code before leaving the music screen</string>
+    <string name="meetune_lock_set_passcode_change">Change passcode</string>
+    <string name="meetune_lock_set_digits_4">4 digits</string>
+    <string name="meetune_lock_set_digits_6">6 digits</string>
+    <string name="meetune_lock_set_fingerprint">Unlock with fingerprint</string>
+    <string name="meetune_lock_set_fingerprint_summary">The passcode still works too</string>
+    <string name="meetune_lock_set_passcode_note">This is MeeTune\'s own passcode, apart from the one your phone uses. It locks this music screen, not your phone.</string>
+
+    <!-- More -->
+    <string name="meetune_lock_set_awake">Keep the screen on</string>
+    <string name="meetune_lock_set_awake_summary">While a song plays on this screen</string>
+    <string name="meetune_lock_set_over">Show over the phone\'s lock screen</string>
+    <string name="meetune_lock_set_over_summary">The music is there when you wake the phone</string>
+    <string name="meetune_lock_set_pin">Hold Home and Recents</string>
+    <string name="meetune_lock_set_pin_summary">Android asks to pin the app and shows how to leave</string>
+    <string name="meetune_lock_set_hide_bar">Hide the status bar</string>
+    <string name="meetune_lock_set_hide_bar_summary">No phone clock or icons at the top</string>
+    <string name="meetune_lock_set_reset">Reset the look</string>
+    <string name="meetune_lock_set_reset_summary">Everything here back to how it came</string>
+    <string name="meetune_lock_set_reset_body">Every choice on this page goes back to how it came, your photo too. The passcode stays.</string>
+</resources>

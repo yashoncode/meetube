@@ -202,6 +202,8 @@ public final class MeeTuneSongMenu {
     /** The Player styles' names, in MeeTune.STYLE_* order. */
     static final int[] STYLES = {R.string.meetune_player_style_meetune, R.string.meetune_player_style_glacier,
             R.string.meetune_player_style_glastic, R.string.meetune_player_style_minimal};
+    /** The seek bar's glows, in MeeTuneSeekTail's order. */
+    static final int[] SEEK_GLOWS = {R.string.mobile_settings_off, R.string.meetune_lock_set_song_colour, R.string.meetune_name};
     /** The Cover styles' names, in MeeTune.ART_* order. */
     static final int[] COVERS = {R.string.meetune_cover_immersive, R.string.meetune_cover_card,
             R.string.meetune_cover_vinyl, R.string.meetune_cover_vinyl_legacy};
@@ -250,6 +252,10 @@ public final class MeeTuneSongMenu {
                     R.string.meetune_min_legacy, R.string.meetune_min_simple);
             option(a, content, R.string.meetune_min_seek, MeeTune.MIN_SEEK, open, show, changed, R.string.meetune_min_capsule, R.string.meetune_min_waveform);
         }
+        valueRow(content, R.string.meetune_seek_glow, SEEK_GLOWS, MeeTune.seekGlow(a), open, show, next -> {
+            MeeTune.setSeekGlow(a, next);
+            changed.run();
+        });
         content.addView(divider(a));
         if (minimal && cover == MeeTune.ART_IMMERSIVE) flag(a, content, R.string.meetune_min_tall, MeeTune.MIN_TALL, changed);
         checkRow(content, R.string.meetune_min_total, MeeTune.totalTime(a), () -> {
