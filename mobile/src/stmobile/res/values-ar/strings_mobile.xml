@@ -678,6 +678,10 @@
     <string name="mobile_settings_gesture_hold_speed_summary">اضغط مطوّلًا على الفيديو لتشغيله بسرعة أكبر</string>
     <string name="mobile_settings_auto_fullscreen">فتح الفيديوهات بملء الشاشة</string>
     <string name="mobile_settings_auto_fullscreen_summary">يتحوّل الفيديو العريض إلى الوضع الأفقي فور بدئه</string>
+    <string name="mobile_settings_pull_down_action">إيماءة السحب للأسفل</string>
+    <string name="mobile_settings_pull_down_upright">ملء الشاشة عموديًا</string>
+    <string name="mobile_settings_pull_down_fullscreen">ملء الشاشة</string>
+    <string name="mobile_settings_pull_down_fullscreen_summary">تتحوّل الفيديوهات العريضة إلى الوضع الأفقي</string>
     <string name="mobile_cast_car">السيارة</string>
     <string name="mobile_cast_car_subtitle">يواصل MeeTune التشغيل في السيارة</string>
     <string name="mobile_cast_car_playing">قيد التشغيل في السيارة</string>

@@ -87,6 +87,10 @@
     <string name="mobile_settings_player_buttons_top">Barra superior</string>
     <string name="mobile_settings_player_buttons_center">Centro</string>
     <string name="mobile_settings_player_buttons_fullscreen">Ações em tela cheia</string>
+    <string name="mobile_settings_pull_down_action">Gesto de puxar para baixo</string>
+    <string name="mobile_settings_pull_down_upright">Tela cheia na vertical</string>
+    <string name="mobile_settings_pull_down_fullscreen">Tela cheia</string>
+    <string name="mobile_settings_pull_down_fullscreen_summary">Vídeos largos passam para a horizontal</string>
     <string name="mobile_settings_player_prev_next">Anterior e próximo</string>
     <string name="mobile_player_lock">Bloqueio de tela</string>
     <string name="mobile_player_locked">Bloqueado · toque para desbloquear</string>

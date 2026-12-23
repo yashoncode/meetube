@@ -9420,15 +9420,7 @@ public class MobilePlaybackActivity extends MobileActivity
                     boolean enter = event.getActionMasked() == android.view.MotionEvent.ACTION_UP
                             && pulled > PORTRAIT_FULL_PULL_DP * getResources().getDisplayMetrics().density;
                     if (enter) {
-                        if (PlayerGesturePrefs.pullDownAction(this) == PlayerGesturePrefs.PULL_DOWN_MINIMIZE) {
-                            settlePull();
-                            minimizeByBack();
-                        } else if (!isVerticalVideo()) {
-                            settlePull();
-                            toggleFullscreen(); // landscape video -> landscape fullscreen
-                        } else {
-                            setPortraitFull(true); // vertical video -> portrait fullscreen
-                        }
+                        runPullDownAction();
                     } else {
                         settlePull();
                     }
@@ -9459,6 +9451,26 @@ public class MobilePlaybackActivity extends MobileActivity
             float scale = 1f + 0.04f * progress;
             mVideoArea.setScaleX(scale);
             mVideoArea.setScaleY(scale);
+        }
+    }
+
+    /** A pull let go past the threshold: what Settings > Gestures says it does. */
+    private void runPullDownAction() {
+        int action = PlayerGesturePrefs.pullDownAction(this);
+        if (action == PlayerGesturePrefs.PULL_DOWN_MINIMIZE) {
+            settlePull();
+            if (canMinimizeByBack()) { // no player yet, or an error: the page only springs back
+                // The minimize moves the box itself, so the pull's lift must not still be settling.
+                mVideoArea.animate().cancel();
+                mVideoArea.setScaleX(1f);
+                mVideoArea.setScaleY(1f);
+                minimizeByBack();
+            }
+        } else if (action == PlayerGesturePrefs.PULL_DOWN_FULLSCREEN && !isVerticalVideo()) {
+            settlePull();
+            toggleFullscreen(); // a wide video turns to landscape
+        } else {
+            setPortraitFull(true);
         }
     }
 

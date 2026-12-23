@@ -121,6 +121,10 @@
     <string name="mobile_settings_player_buttons_top">Barra superior</string>
     <string name="mobile_settings_player_buttons_center">Centro</string>
     <string name="mobile_settings_player_buttons_fullscreen">Acciones en pantalla completa</string>
+    <string name="mobile_settings_pull_down_action">Gesto de deslizar hacia abajo</string>
+    <string name="mobile_settings_pull_down_upright">Pantalla completa vertical</string>
+    <string name="mobile_settings_pull_down_fullscreen">Pantalla completa</string>
+    <string name="mobile_settings_pull_down_fullscreen_summary">Los vídeos anchos pasan a horizontal</string>
     <string name="mobile_settings_player_prev_next">Anterior y siguiente</string>
     <string name="mobile_player_lock">Bloqueo de pantalla</string>
     <string name="mobile_player_locked">Bloqueado · toca para desbloquear</string>

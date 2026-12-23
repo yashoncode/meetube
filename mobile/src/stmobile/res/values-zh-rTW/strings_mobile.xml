@@ -95,6 +95,10 @@
     <string name="mobile_settings_player_buttons_top">頂部列</string>
     <string name="mobile_settings_player_buttons_center">中間</string>
     <string name="mobile_settings_player_buttons_fullscreen">全螢幕操作</string>
+    <string name="mobile_settings_pull_down_action">下拉手勢</string>
+    <string name="mobile_settings_pull_down_upright">直向全螢幕</string>
+    <string name="mobile_settings_pull_down_fullscreen">全螢幕</string>
+    <string name="mobile_settings_pull_down_fullscreen_summary">寬影片會切換為橫向</string>
     <string name="mobile_settings_player_prev_next">上一部和下一部</string>
     <string name="mobile_player_lock">鎖定畫面</string>
     <string name="mobile_player_locked">已鎖定 · 輕觸解鎖</string>

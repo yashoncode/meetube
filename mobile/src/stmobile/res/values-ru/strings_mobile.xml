@@ -749,6 +749,10 @@
     <string name="mobile_settings_gesture_hold_speed_summary">Нажмите и удерживайте видео, чтобы ускорить его</string>
     <string name="mobile_settings_auto_fullscreen">Открывать видео на весь экран</string>
     <string name="mobile_settings_auto_fullscreen_summary">Широкое видео переходит в горизонтальный режим сразу после запуска</string>
+    <string name="mobile_settings_pull_down_action">Жест «потянуть вниз»</string>
+    <string name="mobile_settings_pull_down_upright">Вертикально на весь экран</string>
+    <string name="mobile_settings_pull_down_fullscreen">На весь экран</string>
+    <string name="mobile_settings_pull_down_fullscreen_summary">Широкие видео переходят в горизонтальный режим</string>
     <string name="mobile_cast_car">Автомобиль</string>
     <string name="mobile_cast_car_subtitle">MeeTune продолжит играть в машине</string>
     <string name="mobile_cast_car_playing">Играет в машине</string>

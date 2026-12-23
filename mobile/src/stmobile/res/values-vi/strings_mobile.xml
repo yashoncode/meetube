@@ -109,6 +109,10 @@
     <string name="mobile_settings_player_buttons_top">Thanh trên</string>
     <string name="mobile_settings_player_buttons_center">Chính giữa</string>
     <string name="mobile_settings_player_buttons_fullscreen">Thao tác toàn màn hình</string>
+    <string name="mobile_settings_pull_down_action">Cử chỉ kéo xuống</string>
+    <string name="mobile_settings_pull_down_upright">Toàn màn hình dọc</string>
+    <string name="mobile_settings_pull_down_fullscreen">Toàn màn hình</string>
+    <string name="mobile_settings_pull_down_fullscreen_summary">Video ngang chuyển sang chế độ ngang</string>
     <string name="mobile_settings_player_prev_next">Video trước và tiếp theo</string>
     <string name="mobile_player_lock">Khóa màn hình</string>
     <string name="mobile_player_locked">Đã khóa · chạm để mở khóa</string>

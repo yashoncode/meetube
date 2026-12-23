@@ -508,6 +508,10 @@
     <string name="mobile_settings_gesture_hold_speed_summary">Daha hızlı oynatmak için videoya basılı tutun</string>
     <string name="mobile_settings_auto_fullscreen">Videoları tam ekranda aç</string>
     <string name="mobile_settings_auto_fullscreen_summary">Geniş ekranlı bir video başladığında ekran yatay konuma geçer</string>
+    <string name="mobile_settings_pull_down_action">Aşağı çekme hareketi</string>
+    <string name="mobile_settings_pull_down_upright">Dikey tam ekran</string>
+    <string name="mobile_settings_pull_down_fullscreen">Tam ekran</string>
+    <string name="mobile_settings_pull_down_fullscreen_summary">Geniş videolar yatay konuma geçer</string>
     <string name="mobile_settings_double_tap_seek">Çift dokunarak ileri veya geri sar</string>
     <!-- Default-locale twins of the values-es overrides below (lint ExtraTranslation). -->
     <string name="subscribed_to_channel">Abone olundu</string>

@@ -281,8 +281,10 @@ public final class PlayerPages {
                 () -> PlayerGesturePrefs.isAutoFullscreenOn(context),
                 on -> PlayerGesturePrefs.setAutoFullscreenOn(context, on)));
         SettingsRow.Choice<Integer> pullDown = SettingsRow.choice(context.getString(R.string.mobile_settings_pull_down_action));
-        pullDown.option(context.getString(R.string.mobile_settings_pull_down_fullscreen), PlayerGesturePrefs.PULL_DOWN_FULLSCREEN);
-        pullDown.option(context.getString(R.string.mobile_settings_pull_down_minimize), PlayerGesturePrefs.PULL_DOWN_MINIMIZE);
+        pullDown.option(context, R.string.mobile_settings_pull_down_upright, PlayerGesturePrefs.PULL_DOWN_UPRIGHT);
+        pullDown.option(context.getString(R.string.mobile_settings_pull_down_fullscreen),
+                context.getString(R.string.mobile_settings_pull_down_fullscreen_summary), PlayerGesturePrefs.PULL_DOWN_FULLSCREEN);
+        pullDown.option(context, R.string.mobile_player_minimize, PlayerGesturePrefs.PULL_DOWN_MINIMIZE);
         rows.add(pullDown.bind(() -> PlayerGesturePrefs.pullDownAction(context),
                 action -> PlayerGesturePrefs.setPullDownAction(context, action)));
 

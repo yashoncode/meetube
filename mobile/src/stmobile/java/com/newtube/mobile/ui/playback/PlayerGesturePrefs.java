@@ -25,8 +25,11 @@ public final class PlayerGesturePrefs {
     private static final String KEY_HOLD_SPEED = "hold_speed";
     private static final String KEY_AUTO_FULLSCREEN = "auto_fullscreen";
     private static final String KEY_PULL_DOWN_ACTION = "pull_down_action";
-    public static final int PULL_DOWN_FULLSCREEN = 0;
+    /** Full screen without turning the phone, for every video. */
+    public static final int PULL_DOWN_UPRIGHT = 0;
     public static final int PULL_DOWN_MINIMIZE = 1;
+    /** Landscape for a wide video, upright for a tall one. */
+    public static final int PULL_DOWN_FULLSCREEN = 2;
 
     private PlayerGesturePrefs() {
     }
@@ -107,10 +110,9 @@ public final class PlayerGesturePrefs {
         prefs(context).edit().putBoolean(KEY_AUTO_FULLSCREEN, on).apply();
     }
 
-    /** Action when pulling down below a playing video: Full screen (default) or Minimize. */
+    /** What pulling down the page under a video does: one of PULL_DOWN_*, upright full screen by default. */
     public static int pullDownAction(Context context) {
-        int val = prefs(context).getInt(KEY_PULL_DOWN_ACTION, PULL_DOWN_FULLSCREEN);
-        return val == PULL_DOWN_MINIMIZE ? PULL_DOWN_MINIMIZE : PULL_DOWN_FULLSCREEN;
+        return prefs(context).getInt(KEY_PULL_DOWN_ACTION, PULL_DOWN_UPRIGHT);
     }
 
     public static void setPullDownAction(Context context, int action) {

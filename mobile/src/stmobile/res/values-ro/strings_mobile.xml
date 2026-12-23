@@ -63,6 +63,10 @@
     <string name="mobile_settings_player_buttons_top">Bara de sus</string>
     <string name="mobile_settings_player_buttons_center">Centru</string>
     <string name="mobile_settings_player_buttons_fullscreen">Acțiuni pe tot ecranul</string>
+    <string name="mobile_settings_pull_down_action">Gestul de tragere în jos</string>
+    <string name="mobile_settings_pull_down_upright">Ecran complet vertical</string>
+    <string name="mobile_settings_pull_down_fullscreen">Ecran complet</string>
+    <string name="mobile_settings_pull_down_fullscreen_summary">Videoclipurile late trec pe orizontală</string>
     <string name="mobile_settings_player_prev_next">Anterior și următor</string>
     <string name="mobile_player_lock">Blocare ecran</string>
     <string name="mobile_player_locked">Blocat · atinge pentru deblocare</string>
