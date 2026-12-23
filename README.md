@@ -11,7 +11,7 @@
 <a href="https://buymeacoffee.com/yashwynth"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000000" height="22" alt="Buy me a coffee"></a>
 </p>
 
-<p align="center"><a href="https://github.com/yashoncode/meetube-tv">Android TV</a> &nbsp;·&nbsp; <a href="https://t.me/meetubecommunity">Telegram</a> &nbsp;·&nbsp; <a href="FEATURES.md">Every feature</a> &nbsp;·&nbsp; <a href="#support-meetube">Support</a></p>
+<p align="center"><a href="https://github.com/yashoncode/meetube-tv">Android TV</a> &nbsp;·&nbsp; <a href="https://github.com/yashoncode/meetube-desktop">Windows, Linux and Mac</a> &nbsp;·&nbsp; <a href="https://t.me/meetubecommunity">Telegram</a> &nbsp;·&nbsp; <a href="FEATURES.md">Every feature</a> &nbsp;·&nbsp; <a href="#support-meetube">Support</a></p>
 
 <p><img src=".github/assets/meetube/readme/watch.webp" width="100%" alt="Watch. No ads, just the video. Sponsors skipped, dislikes back, plays with the screen off."></p>
 
@@ -22,6 +22,8 @@
 <p><img src=".github/assets/meetube/readme/keep.webp" width="100%" alt="Keep. No signal, still playing. Save up to 4K, and new uploads can download themselves."></p>
 
 <h3 id="meetube-tv"><a href="https://github.com/yashoncode/meetube-tv"><img src=".github/assets/meetube/readme/tv.webp" width="100%" alt="Now on the big screen. MeeTube TV, for Android TV and Google TV. Same glass, made for the couch. Get MeeTube TV."></a></h3>
+
+<h3 id="meetube-desktop"><a href="https://github.com/yashoncode/meetube-desktop"><img src="https://raw.githubusercontent.com/yashoncode/meetube-desktop/main/.github/assets/hero.webp" width="100%" alt="MeeTube Desktop. Just press play. Now on your PC. Windows, Linux and Mac. No ads."></a></h3>
 
 <h3 id="community"><a href="https://t.me/meetubecommunity"><img src=".github/assets/meetube/readme/community.webp" width="100%" alt="Come say hi. Help, ideas and new releases first. Join us on Telegram."></a></h3>
 
