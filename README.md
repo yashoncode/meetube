@@ -148,6 +148,8 @@ More in [BUILDING.md](docs/BUILDING.md) and [CLAUDE.md](CLAUDE.md). Want it in y
 <a href="https://github.com/trisdo" title="trisdo"><img src="https://github.com/trisdo.png?size=96" width="32" height="32" alt="trisdo"></a>
 <a href="https://github.com/Walidba00" title="Walidba00"><img src="https://github.com/Walidba00.png?size=96" width="32" height="32" alt="Walidba00"></a>
 <a href="https://github.com/rafipasya" title="rafipasya"><img src="https://github.com/rafipasya.png?size=96" width="32" height="32" alt="rafipasya"></a>
+<a href="https://github.com/ErrorxCode" title="ErrorxCode"><img src="https://github.com/ErrorxCode.png?size=96" width="32" height="32" alt="ErrorxCode"></a>
+<a href="https://github.com/ShivamXD6" title="ShivamXD6"><img src="https://github.com/ShivamXD6.png?size=96" width="32" height="32" alt="ShivamXD6"></a>
 
 </details>
 

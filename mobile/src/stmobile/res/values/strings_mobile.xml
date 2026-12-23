@@ -861,6 +861,7 @@
     <string name="mobile_about_credit_tr">Turkish translation (#569)</string>
     <string name="mobile_about_credit_zh_cn">Simplified Chinese translation (#594)</string>
     <string name="mobile_about_credit_lyrics">Lyrics that wrap to fit the screen, download menu fix (#584, #560)</string>
+    <string name="mobile_about_credit_history">Fixes for History removal, MeeTune likes and the media notification (#691, #690, #688)</string>
     <string name="mobile_about_credit_vi">Vietnamese translation and changelog (#315)</string>
     <string name="mobile_about_credit_signin">Web account sign-in fix for regions YouTube refuses (#422)</string>
     <string name="mobile_about_credit_storage">Smaller caches on phones low on storage or memory (#434)</string>

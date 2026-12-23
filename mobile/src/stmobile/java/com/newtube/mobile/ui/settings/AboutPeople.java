@@ -65,6 +65,7 @@ final class AboutPeople {
         rows.add(person("thesmt", context.getString(R.string.mobile_about_credit_tr)));
         rows.add(person("a120065232", context.getString(R.string.mobile_about_credit_zh_cn)));
         rows.add(person("ErrorxCode", context.getString(R.string.mobile_about_credit_lyrics)));
+        rows.add(person("ShivamXD6", context.getString(R.string.mobile_about_credit_history)));
         rows.add(person("itzHamza", context.getString(R.string.mobile_about_credit_signin)));
         rows.add(person("CaLeb-Nguy3n", context.getString(R.string.mobile_about_credit_storage)));
         rows.add(person("m0in01", context.getString(R.string.mobile_about_credit_icons)));

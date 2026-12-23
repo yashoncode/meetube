@@ -575,6 +575,7 @@
     <string name="mobile_about_credit_tr">Tradução para turco (#569)</string>
     <string name="mobile_about_credit_zh_cn">Tradução para chinês simplificado (#594)</string>
     <string name="mobile_about_credit_lyrics">Letras que se ajustam à largura da tela, correção do menu de download (#584, #560)</string>
+    <string name="mobile_about_credit_history">Correções na remoção do histórico, nas curtidas do MeeTune e na notificação de mídia (#691, #690, #688)</string>
     <string name="mobile_about_credit_icons">Ícones de app Red CRT, Chrome Play, Pixel Play, Starry Night e GTA VI (#193)</string>
     <string name="mobile_about_credit_smarttube">SmartTube: o player e o backend do YouTube que o MeeTube usa</string>
     <string name="mobile_about_credit_newtube">NewTube: o app de celular do qual o MeeTube surgiu</string>

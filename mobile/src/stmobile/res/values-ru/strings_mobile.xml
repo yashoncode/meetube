@@ -552,6 +552,7 @@
     <string name="mobile_about_credit_tr">Перевод на турецкий (#569)</string>
     <string name="mobile_about_credit_zh_cn">Перевод на упрощённый китайский (#594)</string>
     <string name="mobile_about_credit_lyrics">Перенос строк текста песен по ширине экрана, исправление меню загрузки (#584, #560)</string>
+    <string name="mobile_about_credit_history">Исправления удаления из истории, лайков в MeeTune и медиауведомления (#691, #690, #688)</string>
     <string name="mobile_about_credit_icons">Значки приложения Red CRT, Chrome Play, Pixel Play, Starry Night и GTA VI (#193)</string>
     <string name="mobile_about_credit_smarttube">SmartTube: плеер и серверная часть YouTube, на которых работает MeeTube</string>
     <string name="mobile_about_credit_newtube">NewTube: мобильное приложение, на основе которого появился MeeTube</string>

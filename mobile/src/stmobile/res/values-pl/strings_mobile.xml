@@ -862,6 +862,7 @@
     <string name="mobile_report_copy">Kopiuj</string>
     <string name="mobile_report_copied">Skopiowano zgłoszenie</string>
     <string name="mobile_report_no_browser">Brak przeglądarki do otwarcia GitHuba</string>
+    <string name="mobile_about_credit_history">Poprawki usuwania z historii, polubień w MeeTune i powiadomienia multimediów (#691, #690, #688)</string>
     <string name="mobile_about_credit_vi">Tłumaczenie wietnamskie i lista zmian (#315)</string>
     <string name="mobile_about_credit_signin">Poprawka logowania przez przeglądarkę w regionach odrzucanych przez YouTube (#422)</string>
     <string name="mobile_about_credit_storage">Mniejsza pamięć podręczna na telefonach z małą ilością miejsca lub pamięci (#434)</string>
