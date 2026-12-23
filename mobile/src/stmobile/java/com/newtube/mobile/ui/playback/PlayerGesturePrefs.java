@@ -24,6 +24,9 @@ public final class PlayerGesturePrefs {
     private static final String KEY_BRIGHTNESS = "brightness";
     private static final String KEY_HOLD_SPEED = "hold_speed";
     private static final String KEY_AUTO_FULLSCREEN = "auto_fullscreen";
+    private static final String KEY_PULL_DOWN_ACTION = "pull_down_action";
+    public static final int PULL_DOWN_FULLSCREEN = 0;
+    public static final int PULL_DOWN_MINIMIZE = 1;
 
     private PlayerGesturePrefs() {
     }
@@ -102,5 +105,15 @@ public final class PlayerGesturePrefs {
 
     public static void setAutoFullscreenOn(Context context, boolean on) {
         prefs(context).edit().putBoolean(KEY_AUTO_FULLSCREEN, on).apply();
+    }
+
+    /** Action when pulling down below a playing video: Full screen (default) or Minimize. */
+    public static int pullDownAction(Context context) {
+        int val = prefs(context).getInt(KEY_PULL_DOWN_ACTION, PULL_DOWN_FULLSCREEN);
+        return val == PULL_DOWN_MINIMIZE ? PULL_DOWN_MINIMIZE : PULL_DOWN_FULLSCREEN;
+    }
+
+    public static void setPullDownAction(Context context, int action) {
+        prefs(context).edit().putInt(KEY_PULL_DOWN_ACTION, action).apply();
     }
 }
