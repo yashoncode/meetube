@@ -959,6 +959,10 @@
     <string name="mobile_settings_nav_style_meetube">MeeTube</string>
     <string name="mobile_settings_nav_style_glassy">Parlak cam</string>
     <string name="mobile_settings_nav_style_jelly">Sade jöle</string>
+    <string name="mobile_settings_nav_style_liquid">Sıvı cam</string>
+    <string name="mobile_settings_nav_liquid_warning">Bu çubuk gerçek sıvı camdır: altındaki sayfayı her karede büker. Daha fazla pil harcar, telefonu ısıtabilir ve kaydırma daha az akıcı olabilir. İstediğiniz zaman başka bir stile dönebilirsiniz.</string>
+    <string name="mobile_settings_nav_liquid_unsupported">Bu telefon Sıvı cam çubuğu için yeterince güçlü değil. Android 13 veya üstü, 6 GB bellek ve hızlı bir işlemci (2,6 GHz veya üzeri) gerekir.</string>
+    <string name="mobile_settings_nav_liquid_use">Sıvı camı kullan</string>
     <string name="mobile_settings_nav_size">Boyut</string>
     <string name="mobile_settings_nav_spacing">Kenarlardan uzaklık</string>
     <string name="mobile_settings_nav_clear">Saydamlık</string>

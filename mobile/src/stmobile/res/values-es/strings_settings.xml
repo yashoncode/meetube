@@ -533,4 +533,8 @@
     <string name="mobile_settings_new_ring_google">Arcoíris de Google</string>
     <string name="mobile_settings_restore_session">Restaurar la última sesión</string>
     <string name="mobile_settings_restore_session_summary">Vuelve a abrir MeeTube o MeeTune donde lo dejaste, incluida la última pestaña, lista de reproducción, búsqueda o vídeo en pausa</string>
+    <string name="mobile_settings_nav_style_liquid">Líquido</string>
+    <string name="mobile_settings_nav_liquid_warning">Esta barra es cristal líquido de verdad: deforma la página que tiene debajo en cada fotograma. Gasta más batería, puede calentar el teléfono y el desplazamiento puede ser menos fluido. Puedes volver a otro estilo cuando quieras.</string>
+    <string name="mobile_settings_nav_liquid_unsupported">Este teléfono no es lo bastante potente para la barra Líquido. Necesita Android 13 o posterior, 6 GB de memoria y un procesador rápido (2,6 GHz o más).</string>
+    <string name="mobile_settings_nav_liquid_use">Usar Líquido</string>
 </resources>

@@ -984,6 +984,10 @@
     <string name="mobile_settings_nav_style_meetube">MeeTube</string>
     <string name="mobile_settings_nav_style_glassy">Стеклянное стекло</string>
     <string name="mobile_settings_nav_style_jelly">Минималистичное желе</string>
+    <string name="mobile_settings_nav_style_liquid">Жидкое стекло</string>
+    <string name="mobile_settings_nav_liquid_warning">Эта панель — настоящее жидкое стекло: она искажает страницу под собой в каждом кадре. Она сильнее расходует заряд, может нагревать телефон, а прокрутка может стать менее плавной. Вернуться к другому стилю можно в любой момент.</string>
+    <string name="mobile_settings_nav_liquid_unsupported">Этот телефон недостаточно мощный для панели «Жидкое стекло». Нужны Android 13 или новее, 6 ГБ памяти и быстрый процессор (от 2,6 ГГц).</string>
+    <string name="mobile_settings_nav_liquid_use">Включить</string>
     <string name="mobile_settings_nav_size">Размер</string>
     <string name="mobile_settings_nav_spacing">Отступ от краёв</string>
     <string name="mobile_settings_nav_clear">Прозрачность</string>
