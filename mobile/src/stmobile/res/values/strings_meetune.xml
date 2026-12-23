@@ -569,7 +569,7 @@
     <string name="meetune_source_check">Check again</string>
     <string name="meetune_source_remove">Remove</string>
     <string name="meetune_source_checking">Checking the add-on</string>
-    <string name="meetune_source_added">Source added</string>
+    <string name="meetune_source_added">Source added. Tap it to turn it on.</string>
     <string name="meetune_source_works">This source is working</string>
     <string name="meetune_source_unreachable">The add-on did not answer. Check the link and try again.</string>
     <string name="meetune_source_bad_link">That is not an add-on link</string>

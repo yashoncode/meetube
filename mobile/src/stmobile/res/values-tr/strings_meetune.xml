@@ -561,7 +561,7 @@
     <string name="meetune_source_check">Tekrar kontrol et</string>
     <string name="meetune_source_remove">Kaldır</string>
     <string name="meetune_source_checking">Eklenti kontrol ediliyor</string>
-    <string name="meetune_source_added">Kaynak eklendi</string>
+    <string name="meetune_source_added">Kaynak eklendi. Açmak için dokunun.</string>
     <string name="meetune_source_works">Bu kaynak çalışıyor</string>
     <string name="meetune_source_unreachable">Eklenti yanıt vermedi. Bağlantıyı kontrol edip tekrar dene.</string>
     <string name="meetune_source_bad_link">Bu bir eklenti bağlantısı değil</string>

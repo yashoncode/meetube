@@ -84,13 +84,16 @@ public final class MeeTuneAddons {
     private static final OkHttpClient CLIENT = new OkHttpClient.Builder().callTimeout(10, TimeUnit.SECONDS).build();
     private static final OkHttpClient MEDIA = CLIENT.newBuilder().callTimeout(0, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS).build();
+    /** A look at a file's first bytes, short of {@link #ANSWER_MS} so a slow file server costs no song its add-on. */
+    private static final OkHttpClient PROBE = CLIENT.newBuilder().callTimeout(1_500, TimeUnit.MILLISECONDS).build();
     private static final ExecutorService POOL = Executors.newCachedThreadPool();
 
     static final class Addon {
         String url;
         String key;
         String name;
-        boolean on = true;
+        /** Off until the listener turns it on; one saved before keeps what it was. */
+        boolean on;
         /** The listener's pick from the qualities it lists; null: its first. */
         @Nullable String quality;
         /** The options it says it has, and the listener's picks from them by key. */
@@ -496,9 +499,32 @@ public final class MeeTuneAddons {
             if (track == null || !sAtmos && atmos(track) || !same(title, artist, seconds, track)) continue;
             tries++;
             Stream stream = stream(a, track.optString("id"), track, streamQuality);
-            if (stream != null) return stream;
+            if (stream != null && whole(stream, seconds)) return stream;
         }
         return null;
+    }
+
+    /** False for a FLAC whose own header says another length: a preview, or another recording under the song's name. */
+    private static boolean whole(Stream stream, int seconds) {
+        if (seconds <= 0 || stream.mime != null || !(stream.says + ' ' + stream.url).toLowerCase(Locale.ROOT).contains("flac")) return true;
+        try (Response response = PROBE.newCall(new Request.Builder().url(stream.url).header("Range", "bytes=0-41")
+                .header("User-Agent", "MeeTune").build()).execute()) {
+            double length = response.isSuccessful() ? flacSeconds(response.peekBody(42).bytes()) : 0;
+            if (length <= 0 || Math.abs(length - seconds) <= SAME_LENGTH_S) return true;
+            Log.d(TAG, "a FLAC of another length passed over: " + Math.round(length) + "s for " + seconds + "s");
+            return false;
+        } catch (IOException e) {
+            return true; // not known: the player finds out, and YouTube Music's sound takes over
+        }
+    }
+
+    /** The length a FLAC's first 42 bytes (its STREAMINFO block) state, in seconds; 0: none stated, or no FLAC. */
+    static double flacSeconds(byte[] head) {
+        if (head.length < 42 || head[0] != 'f' || head[1] != 'L' || head[2] != 'a' || head[3] != 'C' || (head[4] & 0x7F) != 0) return 0;
+        // 20 bits of sample rate, 3 of channels, 5 of bit depth, 36 of samples
+        long bits = java.nio.ByteBuffer.wrap(head, 18, 8).getLong();
+        long rate = bits >>> 44, samples = bits & 0xFFFFFFFFFL;
+        return rate > 0 ? (double) samples / rate : 0;
     }
 
     /** Title, artist, version (live, remix...) and length all as they should be: a wrong song is worse than YouTube's. */

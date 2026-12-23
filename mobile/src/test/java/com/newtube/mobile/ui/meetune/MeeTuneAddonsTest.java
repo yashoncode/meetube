@@ -139,6 +139,8 @@ public class MeeTuneAddonsTest {
             assertEquals("2015", info.get(R.string.meetune_info_released));
             assertFalse("the song says it", info.containsKey(R.string.meetune_info_album));
             assertNull(MeeTuneAddons.find(a, "Skyfall", "Adele", 286, MeeTune.STREAM_HIGH));
+            // says 200 s for both, but the first file is a 30 s preview
+            assertTrue(MeeTuneAddons.find(a, "Clip", "Adele", 200, MeeTune.STREAM_HIGH).url.endsWith("/key/file/200.flac"));
 
             try {
                 MeeTuneAddons.identify("http://127.0.0.1:" + server.getLocalPort() + "/locked");
@@ -160,6 +162,23 @@ public class MeeTuneAddonsTest {
         assertNull(MeeTuneAddons.extension("application/octet-stream"));
     }
 
+    @Test
+    public void flacLength() {
+        assertEquals(295.5, MeeTuneAddons.flacSeconds(flac(96_000, 96_000L * 591 / 2)), 0.001);
+        assertEquals(30_000, MeeTuneAddons.flacSeconds(flac(192_000, 192_000L * 30_000)), 0.001); // past 32 bits of samples
+        assertEquals(0, MeeTuneAddons.flacSeconds(flac(44_100, 0)), 0); // length not stated
+        assertEquals(0, MeeTuneAddons.flacSeconds(new byte[42]), 0);
+        assertEquals(0, MeeTuneAddons.flacSeconds("fLaC".getBytes()), 0);
+    }
+
+    /** The first 42 bytes of a stereo 24-bit FLAC. */
+    private static byte[] flac(long rate, long samples) {
+        java.nio.ByteBuffer head = java.nio.ByteBuffer.allocate(42);
+        head.put("fLaC".getBytes()).put(new byte[]{0, 0, 0, 34});
+        head.putLong(18, rate << 44 | 1L << 41 | 23L << 36 | samples);
+        return head.array();
+    }
+
     private static void serve(ServerSocket server, StringBuilder asked) {
         while (true) {
             try (Socket socket = server.accept()) {
@@ -167,14 +186,24 @@ public class MeeTuneAddonsTest {
                 String path = in.readLine().split(" ")[1];
                 for (String line = in.readLine(); line != null && !line.isEmpty(); ) line = in.readLine();
                 asked.append(path).append('\n');
+                if (path.startsWith("/key/file/")) {
+                    byte[] file = flac(44_100, 44_100L * Integer.parseInt(path.replaceAll("\\D", "")));
+                    socket.getOutputStream().write("HTTP/1.1 206 Partial Content\r\nConnection: close\r\nContent-Length: 42\r\n\r\n".getBytes());
+                    socket.getOutputStream().write(file);
+                    socket.getOutputStream().flush();
+                    continue;
+                }
                 String body = path.startsWith("/locked") ? "{\"id\":\"l\",\"bitchordAuth\":true}"
                         : path.startsWith("/key/manifest.json") ? MANIFEST
                         : path.startsWith("/key/search") ? "{\"tracks\":[{\"id\":\"1\",\"title\":\"Hello (Live)\",\"artist\":\"Adele\",\"duration\":295},"
                                 + "{\"id\":\"b/2\",\"title\":\"Hello\",\"artist\":\"Adele\",\"duration\":295},"
-                                + "{\"id\":\"none\",\"title\":\"Skyfall\",\"artist\":\"Adele\",\"duration\":286}]}"
+                                + "{\"id\":\"none\",\"title\":\"Skyfall\",\"artist\":\"Adele\",\"duration\":286},"
+                                + "{\"id\":\"30\",\"title\":\"Clip\",\"artist\":\"Adele\",\"duration\":200},"
+                                + "{\"id\":\"200\",\"title\":\"Clip\",\"artist\":\"Adele\",\"duration\":200}]}"
                         : path.startsWith("/key/album") ? ALBUM
                         : path.startsWith("/key/lyrics") ? "{\"syncedLyrics\":null,\"lrc\":\"[00:01.00] Hello, it's me\"}"
                         : path.startsWith("/key/metadata") ? "{\"album\":\"25\",\"year\":2015,\"genres\":[\"Pop\",\"Soul\"]}"
+                        : path.matches("/key/stream/(30|200)\\?.*") ? "{\"url\":\"/key/file/" + path.replaceAll("^/key/stream/(\\d+).*", "$1") + ".flac\"}"
                         : path.startsWith("/key/stream/b%2F2") ? "{\"url\":\"https://cdn.example/right.flac\",\"format\":\"flac\"}" : null;
                 String head = (body != null ? "HTTP/1.1 200 OK" : "HTTP/1.1 404 Not Found") + "\r\nConnection: close\r\nContent-Length: "
                         + (body != null ? body.length() : 0) + "\r\n\r\n";
