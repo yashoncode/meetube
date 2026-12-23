@@ -27,7 +27,8 @@ import com.newtube.mobile.ui.browse.NavBloom;
  * MEETUBE(nav style): Settings > Customization > Nav bar style, for MeeTube's bar and MeeTune's
  * alike. MeeTube is the bar as it always was; Glassy glass is a clearer pill whose lit tab is a
  * glass capsule and whose lens swells big over the bar; Minimal jelly is a solid dark pill with a
- * soft spotlight under the lit tab that slides and squishes, the bar wobbling (no lens). Size scales
+ * soft spotlight under the lit tab that slides and squishes, the bar wobbling (no lens); Liquid is
+ * solid clear glass that bends the page sharp under it ({@link LiquidRod}), for strong phones only. Size scales
  * the bar's height and icons, Spacing is its gap from the screen's sides. OG Mode's docked bar
  * ignores all three.
  */
@@ -35,6 +36,7 @@ public final class NavStyle {
     public static final int MEETUBE = 0;
     public static final int GLASSY = 1;
     public static final int JELLY = 2;
+    public static final int LIQUID = 3;
     public static final int SIZE_MIN = 80;
     public static final int SIZE_MAX = 125;
     public static final int SPACING_MAX = 40;
@@ -66,6 +68,9 @@ public final class NavStyle {
     private static final float NAV_DP = 56f;
     private static final float ICON_DP = 24f;
     private static final float PAD_DP = 6f;
+    /** Liquid's row without tab names, and the glass above and below it: a 61dp bar, as in its design. */
+    private static final float LIQUID_NAV_DP = 45f;
+    private static final float LIQUID_PAD_DP = 8f;
 
     private NavStyle() {
     }
@@ -76,11 +81,13 @@ public final class NavStyle {
 
     /** MeeTube under OG Mode whatever was picked: its bar is YouTube's. */
     public static int style(Context context) {
-        return YouTubeMode.isOn(context) ? MEETUBE : prefs(context).getInt(KEY_STYLE, MEETUBE);
+        return YouTubeMode.isOn(context) ? MEETUBE : pickedStyle(context);
     }
 
     public static int pickedStyle(Context context) {
-        return prefs(context).getInt(KEY_STYLE, MEETUBE);
+        int style = prefs(context).getInt(KEY_STYLE, MEETUBE);
+        // A backup from a stronger phone may say Liquid.
+        return style == LIQUID && !NavLens.liquidCapable(context) ? MEETUBE : style;
     }
 
     /**
@@ -92,7 +99,7 @@ public final class NavStyle {
         android.content.SharedPreferences.Editor edit = prefs(context).edit().remove(KEY_STYLE).remove(KEY_SIZE)
                 .remove(KEY_SPACING).remove(KEY_CLEAR).remove(KEY_BLUR)
                 .remove("tab_switch_motion"); // NavLens's key, same file
-        for (int style : new int[] {MEETUBE, GLASSY, JELLY}) { // the lens is kept per style
+        for (int style : new int[] {MEETUBE, GLASSY, JELLY, LIQUID}) { // the lens is kept per style
             edit.remove(KEY_LENS_SIZE + "_" + style).remove(KEY_LENS_REFRACTION + "_" + style)
                     .remove(KEY_LENS_FROST + "_" + style).remove(KEY_LENS_CLEAR + "_" + style)
                     .putInt(KEY_LENS_ZOOM + "_" + style, LENS_ZOOM_MIN); // 100%: no zoom in the lens
@@ -149,7 +156,7 @@ public final class NavStyle {
     /** The bar's frost blur in dp, the style's own: Glassy glass is clear glass, the others frost. */
     public static int blur(Context context) {
         int style = style(context);
-        int fallback = style == GLASSY ? GLASSY_BLUR : BLUR_DEFAULT;
+        int fallback = style == LIQUID ? 0 : style == GLASSY ? GLASSY_BLUR : BLUR_DEFAULT;
         return Math.max(0, Math.min(BLUR_MAX, prefs(context).getInt(KEY_BLUR + "_" + style, fallback)));
     }
 
@@ -221,6 +228,8 @@ public final class NavStyle {
                 return ThemeMode.isLight(context) ? 0x66FAFAFA : 0x66121212;
             case JELLY: // milky: mostly the pill's own colour, the page frosted faintly through
                 return ThemeMode.isLight(context) ? 0xB8F4F4F6 : 0xB81C1C1E;
+            case LIQUID: // clear: the page itself, bent
+                return ThemeMode.isLight(context) ? 0x00FAFAFA : 0x00121212;
             default:
                 return base;
         }
@@ -272,9 +281,12 @@ public final class NavStyle {
         bar.setBlur(Math.max(0.5f, blur(context))); // a zero blur radius is refused
         bar.setShape(style == MEETUBE ? Float.NaN : 999 * dp, style != JELLY);
         bar.setRim(style != GLASSY);
-        nav.setItemBackground(style == JELLY ? null : style == GLASSY ? glassPill(context, dp) : base.pill);
+        bar.setRod(style == LIQUID);
+        // Liquid's lit tab is drawn by the bar's glass; the clear background only says it is there
+        // (a lens takes it away while it is the pill).
+        nav.setItemBackground(style == JELLY ? null : style == LIQUID ? new android.graphics.drawable.ColorDrawable(0) : style == GLASSY ? glassPill(context, dp) : base.pill);
         // Glassy glass (YTXTube's bar): plain white (black in light) icons; the pill alone marks the tab.
-        android.content.res.ColorStateList plain = style == GLASSY
+        android.content.res.ColorStateList plain = style == GLASSY || style == LIQUID
                 ? android.content.res.ColorStateList.valueOf(ThemeMode.isLight(context) ? 0xFF000000 : 0xFFFFFFFF) : null;
         nav.setItemIconTintList(plain != null ? plain : base.icons);
         nav.setItemTextColor(plain != null ? plain : base.text);
@@ -282,17 +294,20 @@ public final class NavStyle {
         // outline trims it, not the row's square edges.
         bar.setClipChildren(style == MEETUBE);
 
-        int pad = Math.round(PAD_DP * dp * scale);
-        bar.setPadding(pad, pad, pad, pad);
+        boolean slim = style == LIQUID && !com.newtube.mobile.ui.browse.NavTabs.showLabels(context);
+        float navDp = slim ? LIQUID_NAV_DP : NAV_DP;
+        int pad = Math.round((slim ? LIQUID_PAD_DP : PAD_DP) * dp * scale);
+        int padSide = style == LIQUID ? 0 : pad; // the lit tab's own inset is the gap
+        bar.setPadding(padSide, pad, padSide, pad);
         nav.setItemIconSize(Math.round(ICON_DP * dp * scale));
         ViewGroup.LayoutParams navLp = nav.getLayoutParams();
-        int height = size == SIZE_DEFAULT ? ViewGroup.LayoutParams.WRAP_CONTENT : Math.round(NAV_DP * dp * scale);
+        int height = size == SIZE_DEFAULT && !slim ? ViewGroup.LayoutParams.WRAP_CONTENT : Math.round(navDp * dp * scale);
         ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) bar.getLayoutParams();
         int side = Math.round(spacing(context) * dp);
         // Material keeps its 56dp minimum under a fixed height: the tabs then outgrow the row and
         // the row cuts the lit capsule flat. A set size is the size, and the tabs fill all of it
         // (with no minimum they wrap their icon and the lit pill comes out a short stub).
-        int min = Math.round(NAV_DP * dp * scale);
+        int min = Math.round(navDp * dp * scale);
         nav.setMinimumHeight(min);
         View menu = nav.getChildAt(0);
         if (menu != null) menu.setMinimumHeight(min);
@@ -327,14 +342,15 @@ public final class NavStyle {
     }
 
     /**
-     * The bar's tint, blur and glass on a piece of glass that goes with it (MeeTune's mini player and
-     * the tab and Search circles its bar folds into on a scroll), its own shape and size kept.
+     * The bar's tint, blur and glass on a piece of glass that goes with it (MeeTune's mini player,
+     * {@code hasText}, and the tab and Search circles its bar folds into on a scroll), its own shape and size kept.
      */
-    public static void applyGlass(GlassView glass) {
-        styleGlass(glass);
+    public static void applyGlass(GlassView glass, boolean hasText) {
+        styleGlass(glass, hasText);
     }
 
-    private static Base styleGlass(GlassView glass) {
+    /** {@code hasText}: a title sits on it, unreadable on Liquid's clear glass: that one is frosted and tinted. */
+    private static Base styleGlass(GlassView glass, boolean hasText) {
         Context context = glass.getContext();
         Object tag = glass.getTag(R.id.mobile_nav_style_base);
         Base base;
@@ -347,8 +363,10 @@ public final class NavStyle {
             glass.setTag(R.id.mobile_nav_style_base, base);
         }
         int style = style(context);
-        glass.setTint(tint(context, style, base.tint));
-        glass.setBlur(Math.max(0.5f, blur(context)));
+        boolean frosted = hasText && style == LIQUID;
+        glass.setTint(frosted ? styleTint(context, GLASSY, base.tint) : tint(context, style, base.tint));
+        glass.setBlur(Math.max(frosted ? GLASSY_BLUR : 0.5f, blur(context)));
+        glass.setRod(style == LIQUID);
         glass.setShape(Float.NaN, style != JELLY);
         glass.setRim(style != GLASSY);
         return base;
@@ -356,7 +374,7 @@ public final class NavStyle {
 
     /** MEETUBE(issue #543): the mini pill's glass, the bubbles' own, a capsule. */
     public static void applyPill(GlassView pill) {
-        styleGlass(pill);
+        styleGlass(pill, true);
         pill.setShape(999 * pill.getResources().getDisplayMetrics().density, style(pill.getContext()) != JELLY);
     }
 
@@ -366,7 +384,7 @@ public final class NavStyle {
      */
     public static void applyBubble(GlassView bubble) {
         Context context = bubble.getContext();
-        Base base = styleGlass(bubble);
+        Base base = styleGlass(bubble, false);
         int side = Math.round(base.side * (YouTubeMode.isOn(context) ? 1f : size(context) / 100f));
         ViewGroup.LayoutParams lp = bubble.getLayoutParams();
         if (lp.width != side) {
@@ -405,6 +423,9 @@ public final class NavStyle {
         private float mJellyWobble;
         private int mDirection;
         @Nullable private ValueAnimator mAnimator;
+        /** MEETUBE(liquid nav): the real glass, over the drawn page. */
+        @Nullable private Object mRod;
+        @Nullable private Object mTabRod;
 
         public Preview(Context context) {
             super(context);
@@ -474,10 +495,22 @@ public final class NavStyle {
             setMeasuredDimension(getDefaultSize(0, widthMeasureSpec), Math.round(150 * mDp));
         }
 
+        private boolean slim() {
+            return mStyle == LIQUID && !com.newtube.mobile.ui.browse.NavTabs.showLabels(getContext());
+        }
+
+        private float rowDp() {
+            return slim() ? LIQUID_NAV_DP : NAV_DP;
+        }
+
+        private float padDp() {
+            return slim() ? LIQUID_PAD_DP : PAD_DP;
+        }
+
         /** The bar's rectangle in this view, at its real size and gap. */
         private void bar(RectF out) {
             float scale = mSize / 100f;
-            float h = (NAV_DP + 2 * PAD_DP) * scale * mDp;
+            float h = (rowDp() + 2 * padDp()) * scale * mDp;
             float side = mSpacing * mDp;
             float bottom = getHeight() - 14 * mDp;
             out.set(side, bottom - h, getWidth() - side, bottom);
@@ -491,7 +524,7 @@ public final class NavStyle {
             }
             if (event.getActionMasked() == MotionEvent.ACTION_UP) {
                 bar(mRect);
-                float pad = PAD_DP * mSize / 100f * mDp;
+                float pad = mStyle == LIQUID ? 0f : PAD_DP * mSize / 100f * mDp;
                 int tab = (int) ((event.getX() - mRect.left - pad) / ((mRect.width() - 2 * pad) / ICONS.length));
                 tab = Math.max(0, Math.min(ICONS.length - 1, tab));
                 if (tab != mLit) {
@@ -543,6 +576,11 @@ public final class NavStyle {
 
         @Override
         protected void onDraw(@NonNull Canvas canvas) {
+            drawPage(canvas);
+            drawBar(canvas);
+        }
+
+        private void drawPage(Canvas canvas) {
             int w = getWidth();
             int h = getHeight();
             float r = 20 * mDp;
@@ -555,7 +593,38 @@ public final class NavStyle {
             canvas.drawRoundRect(16 * mDp, 14 * mDp, w * 0.55f, 74 * mDp, 12 * mDp, 12 * mDp, mPaint);
             mPaint.setColor(0x55000000);
             canvas.drawRoundRect(w * 0.6f, 14 * mDp, w - 16 * mDp, 74 * mDp, 12 * mDp, 12 * mDp, mPaint);
+            if (mStyle == LIQUID) { // sharp things under the bar, for the glass to bend
+                mPaint.setColor(0xE6FFFFFF);
+                for (int i = 0; i < 2; i++) {
+                    float y = (92 + 24 * i) * mDp;
+                    canvas.drawRoundRect(24 * mDp, y, w * (i == 0 ? 0.8f : 0.55f), y + 9 * mDp, 4.5f * mDp, 4.5f * mDp, mPaint);
+                }
+            }
+        }
 
+        /** The real bar's glass and lit tab. */
+        @androidx.annotation.RequiresApi(api = android.os.Build.VERSION_CODES.TIRAMISU)
+        private void drawLiquid(Canvas canvas, RectF bar, RectF pill) {
+            if (mRod == null) {
+                mRod = new LiquidRod(LiquidRod.BAR, mLight, mDp);
+                mTabRod = new LiquidRod(LiquidRod.TAB, mLight, mDp);
+            }
+            int fill = tint(getContext(), LIQUID, 0);
+            java.util.function.Consumer<Canvas> tinted = c -> {
+                mPaint.setColor(fill);
+                c.drawRoundRect(bar, bar.height() / 2f, bar.height() / 2f, mPaint);
+            };
+            LiquidRod rod = (LiquidRod) mRod;
+            rod.draw(canvas, bar, blur(getContext()) * mDp, this::drawPage);
+            tinted.accept(canvas);
+            ((LiquidRod) mTabRod).draw(canvas, pill, 0f, c -> {
+                drawPage(c);
+                rod.redraw(c);
+                tinted.accept(c);
+            });
+        }
+
+        private void drawBar(Canvas canvas) {
             float scale = mSize / 100f;
             bar(mRect);
             RectF bar = new RectF(mRect);
@@ -569,6 +638,17 @@ public final class NavStyle {
             float corner = mStyle == MEETUBE ? Math.min(34 * mDp * scale, bar.height() / 2f) : bar.height() / 2f;
             int baseTint = ContextCompat.getColor(getContext(), R.color.meetube_glass_tint);
             int fill = tint(getContext(), mStyle, baseTint);
+            float pad = mStyle == LIQUID ? 0f : PAD_DP * scale * mDp;
+            float tabW = (bar.width() - 2 * pad) / ICONS.length;
+            float tabH = bar.height() - 2 * padDp() * scale * mDp;
+            float litX = bar.left + pad + tabW * (mAt + 0.5f);
+            float cy = bar.centerY();
+            boolean liquid = mStyle == LIQUID && canvas.isHardwareAccelerated();
+            if (liquid && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                float half = tabW / 2f - GlassView.TAB_INSET_DP * mDp + mMotion * 6 * mDp;
+                float halfH = tabH / 2f + mMotion * 3 * mDp;
+                drawLiquid(canvas, bar, new RectF(litX - half, cy - halfH, litX + half, cy + halfH));
+            } else {
             // The frost the real bar blurs the page into, then its tint.
             mPaint.setColor(mLight ? 0x8CFFFFFF : 0x59000000);
             canvas.drawRoundRect(bar, corner, corner, mPaint);
@@ -585,12 +665,8 @@ public final class NavStyle {
             mPaint.setColor(mStyle == GLASSY ? 0x80FFFFFF : mStyle == JELLY ? 0x1FFFFFFF : 0x4DFFFFFF);
             canvas.drawRoundRect(bar, corner, corner, mPaint);
             mPaint.setStyle(Paint.Style.FILL);
+            }
 
-            float pad = PAD_DP * scale * mDp;
-            float tabW = (bar.width() - 2 * pad) / ICONS.length;
-            float tabH = bar.height() - 2 * pad;
-            float litX = bar.left + pad + tabW * (mAt + 0.5f);
-            float cy = bar.centerY();
             int plain = ContextCompat.getColor(getContext(), R.color.meetube_nav_bloom_plain);
 
             // The lit tab's marker.
@@ -599,7 +675,7 @@ public final class NavStyle {
                 canvas.clipRect(bar);
                 NavBloom.drawSpotlight(canvas, mPaint, litX, cy, tabW, tabH, mMotion, plain);
                 canvas.restore();
-            } else {
+            } else if (!liquid) { // Liquid's is drawn with its bar
                 // The capsule; on Glassy glass it swells into a clear lens over the bar mid-switch.
                 float grow = (mStyle == GLASSY ? mMotion : 0.3f * mMotion) * mLensSize;
                 float half = tabW / 2f - 2 * mDp + grow * 12 * mDp;
@@ -628,7 +704,7 @@ public final class NavStyle {
             }
 
             // The tabs: icon over name.
-            int idle = mLight ? 0xFF5F6368 : 0xFFB0B0B5;
+            int idle = mStyle == LIQUID ? (mLight ? 0xFF000000 : 0xFFFFFFFF) : mLight ? 0xFF5F6368 : 0xFFB0B0B5;
             int lit = mStyle == MEETUBE ? ContextCompat.getColor(getContext(), R.color.mobile_color_primary)
                     : (mLight ? 0xFF111111 : 0xFFFFFFFF);
             int icon = Math.round(ICON_DP * scale * mDp);

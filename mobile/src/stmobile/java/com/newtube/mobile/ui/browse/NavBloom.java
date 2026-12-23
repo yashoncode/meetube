@@ -94,11 +94,11 @@ public final class NavBloom extends Drawable {
         if (sMode == -1) {
             sMode = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_MODE, UNSET);
         }
-        // MEETUBE(nav style): untouched, Glassy glass marks the tab with its capsule alone and Minimal
+        // MEETUBE(nav style): untouched, Glassy glass and Liquid mark the tab with their capsule alone and Minimal
         // jelly with a plain spotlight (drawn wide in draw()); a pick wins on every style.
         int style = NavStyle.style(context);
         if (style != NavStyle.MEETUBE && sMode == UNSET) {
-            return style == NavStyle.GLASSY ? MODE_OFF : MODE_WHITE;
+            return style == NavStyle.JELLY ? MODE_WHITE : MODE_OFF;
         }
         if (sMode == UNSET) {
             // MEETUBE(youtube mode): a plain bar, the filled icon marks the tab; a pick still wins (issue #287)

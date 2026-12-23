@@ -9564,7 +9564,8 @@ public class MobilePlaybackActivity extends MobileActivity
         // Frosted on a flagship; see-through on a mid-range phone (a low-end one has no bar here).
         if (!com.newtube.mobile.ui.common.NavLens.highEnd(this)) {
             ((com.newtube.mobile.ui.common.GlassView) pill).setSeeThrough();
-            if (com.newtube.mobile.ui.common.ThemeMode.isLight(this)) {
+            if (com.newtube.mobile.ui.common.ThemeMode.isLight(this) || com.newtube.mobile.ui.common.NavStyle.style(this)
+                    == com.newtube.mobile.ui.common.NavStyle.LIQUID) { // MEETUBE(liquid nav): no tint of its own
                 // A short is dark under the bar whatever the theme: unfrosted, the light theme's grey
                 // icons vanish on it. Light icons on a dark tint; the lit tab keeps its colour.
                 ((com.newtube.mobile.ui.common.GlassView) pill).setTint(0x66000000);

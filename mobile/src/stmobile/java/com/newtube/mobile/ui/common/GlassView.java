@@ -32,6 +32,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import java.util.Random;
@@ -209,6 +210,9 @@ public class GlassView extends FrameLayout {
         if (canBeLive() && hasMoved()) {
             invalidate(); // re-record at the new offset
         }
+        if (this.mRod != null && litTabMoved()) {
+            invalidate(); // the lit tab's glass is drawn here, not by the tabs
+        }
         return true;
     };
 
@@ -356,6 +360,100 @@ public class GlassView extends FrameLayout {
             onSizeChanged(getWidth(), getHeight(), getWidth(), getHeight()); // the rim's corner
         }
         invalidate();
+    }
+
+    /** MEETUBE(liquid nav): the bar's and the lit tab's {@link LiquidRod}s, in place of the frost; null: the frost. */
+    @Nullable private Object mRod;
+    @Nullable private Object mTabRod;
+    private final RectF mRodBox = new RectF();
+    private final RectF mTabBox = new RectF();
+    private final RectF mTabNow = new RectF();
+    private final Rect mTabRect = new Rect();
+    private float mTabAlpha;
+    /** The lit tab's glass stops this far short of its tab's sides. */
+    static final float TAB_INSET_DP = 4f;
+
+    /** MEETUBE(liquid nav): solid clear glass (NavStyle.LIQUID) in place of the frost. */
+    public void setRod(boolean on) {
+        boolean rod = on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU;
+        if (rod == (mRod != null)) {
+            return;
+        }
+        boolean light = ThemeMode.isLight(getContext());
+        mRod = rod ? new LiquidRod(LiquidRod.BAR, light, mDensity) : null;
+        mTabRod = rod ? new LiquidRod(LiquidRod.TAB, light, mDensity) : null;
+        mTabBox.setEmpty();
+        mEffectW = -1; // the frost's own effect, should it come back
+        invalidate();
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
+    private void drawRod(Canvas canvas) {
+        hasMoved();
+        mRecordedX = mLoc[0] - mSourceLoc[0];
+        mRecordedY = mLoc[1] - mSourceLoc[1];
+        mRodBox.set(0, 0, getWidth(), getHeight());
+        // Settings' Blur at zero is no blur at all here (NavStyle passes 0.5, which a blur effect needs).
+        ((LiquidRod) mRod).draw(canvas, mRodBox, mBlurDp <= 0.5f ? 0f : mBlurDp * mDensity, this::drawPage);
+        drawRodTint(canvas);
+        litTabMoved();
+        if (!mTabBox.isEmpty() && mTabAlpha > 0f) {
+            LiquidRod tab = (LiquidRod) mTabRod;
+            tab.setAlpha(mTabAlpha);
+            tab.draw(canvas, mTabBox, 0f, behind -> {
+                drawPage(behind);
+                drawRodAgain(behind);
+            });
+        }
+    }
+
+    private void drawRodTint(Canvas canvas) {
+        if (mTint >>> 24 != 0) {
+            float r = corner();
+            mTintPaint.setColor(mTint);
+            canvas.drawRoundRect(0, 0, getWidth(), getHeight(), r, r, mTintPaint);
+        }
+    }
+
+    /** The bar's glass without the lit tab's or the tabs, as it is now: what a lens on top sees. */
+    @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
+    void drawRodAgain(Canvas canvas) {
+        if (mRod != null) {
+            ((LiquidRod) mRod).redraw(canvas);
+            drawRodTint(canvas);
+        }
+    }
+
+    /** The tabs alone, no glass. */
+    void drawTabs(Canvas canvas) {
+        dispatchDraw(canvas);
+    }
+
+    /** Reads where the lit tab's glass belongs (nowhere while NavLens is it); true when it moved. */
+    private boolean litTabMoved() {
+        mTabNow.setEmpty();
+        float alpha = 0f;
+        for (int i = 0; i < getChildCount(); i++) {
+            if (!(getChildAt(i) instanceof BottomNavigationView)) {
+                continue;
+            }
+            BottomNavigationView nav = (BottomNavigationView) getChildAt(i);
+            // NavStyle's clear marker; Material puts a ripple of its own where a lens took it away.
+            View tab = nav.getItemBackground() instanceof android.graphics.drawable.ColorDrawable
+                    ? nav.findViewById(nav.getSelectedItemId()) : null;
+            if (tab != null && tab.getWidth() > 0 && nav.getVisibility() == VISIBLE) {
+                tab.getDrawingRect(mTabRect);
+                offsetDescendantRectToMyCoords(tab, mTabRect);
+                mTabNow.set(mTabRect);
+                mTabNow.inset(TAB_INSET_DP * mDensity, 0f);
+                alpha = nav.getAlpha();
+            }
+            break;
+        }
+        boolean moved = !mTabNow.equals(mTabBox) || alpha != mTabAlpha;
+        mTabBox.set(mTabNow); // seen once is enough: hidden glass never draws, and would ask every frame
+        mTabAlpha = alpha;
+        return moved;
     }
 
     /** MEETUBE(nav style): the edge highlight on or off; the frost and lens stay. */
@@ -518,6 +616,16 @@ public class GlassView extends FrameLayout {
         boolean live = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && mNode != null && mSource != null
                 && !BatterySaver.lite() && !mTintOnly // MEETUBE(issue #93): the tint alone
                 && mSource.node != null && canvas.isHardwareAccelerated() && getWidth() > 0 && getHeight() > 0;
+        if (live && mRod != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                drawRod(canvas);
+            }
+            if (veiled >= 0) {
+                canvas.restoreToCount(veiled);
+            }
+            super.onDraw(canvas);
+            return;
+        }
         // The frost (not the bar's children) in a layer, so its bottom can be faded out below.
         int faded = mFadeBottom > 0 && !(live && fadesInNode()) ? canvas.saveLayer(0, 0, getWidth(), getHeight(), null) : -1;
         if (live) {
@@ -536,6 +644,12 @@ public class GlassView extends FrameLayout {
                 float r = radius(getWidth(), getHeight());
                 canvas.drawRoundRect(mRimRect, r, r, mRimPaint);
             }
+        }
+        if (mRod != null) { // no live glass (Battery saving, a short on a mid-range phone): a plain lit tab
+            litTabMoved();
+            mTintPaint.setColor(ThemeMode.isLight(getContext()) && !mTintOnly ? 0x1F000000 : 0x2EFFFFFF);
+            mTintPaint.setAlpha(Math.round(mTintPaint.getAlpha() * mTabAlpha));
+            canvas.drawRoundRect(mTabBox, mTabBox.height() / 2f, mTabBox.height() / 2f, mTintPaint);
         }
         if (faded >= 0) {
             canvas.drawRect(0, getHeight() - mFadeBottom, getWidth(), getHeight(), mFadePaint);

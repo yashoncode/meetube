@@ -367,19 +367,21 @@ public final class AppPages {
             previewParams.topMargin = Math.round(10 * dp);
             root.addView(preview, previewParams);
 
-            // The three styles as pills; the picked one is filled.
+            // The styles as pills, two to a row; the picked one is filled.
             android.widget.LinearLayout styles = new android.widget.LinearLayout(ui);
+            styles.setOrientation(android.widget.LinearLayout.VERTICAL);
             android.widget.LinearLayout lensSection = new android.widget.LinearLayout(ui);
             lensSection.setOrientation(android.widget.LinearLayout.VERTICAL);
             int[] names = {R.string.mobile_settings_nav_style_meetube, R.string.mobile_settings_nav_style_glassy,
-                    R.string.mobile_settings_nav_style_jelly};
-            int[] values = {NavStyle.MEETUBE, NavStyle.GLASSY, NavStyle.JELLY};
+                    R.string.mobile_settings_nav_style_jelly, R.string.mobile_settings_nav_style_liquid};
+            int[] values = {NavStyle.MEETUBE, NavStyle.GLASSY, NavStyle.JELLY, NavStyle.LIQUID};
+            boolean liquidOk = com.newtube.mobile.ui.common.NavLens.liquidCapable(context);
             android.widget.TextView[] pills = new android.widget.TextView[names.length];
             int accent = ContextCompat.getColor(ui, R.color.mobile_color_primary);
             int onSurface = ContextCompat.getColor(ui, R.color.mobile_color_on_surface);
             Runnable light = () -> {
                 int picked = NavStyle.pickedStyle(context);
-                lensSection.setVisibility(picked == NavStyle.JELLY ? android.view.View.GONE : android.view.View.VISIBLE);
+                lensSection.setVisibility(picked == NavStyle.JELLY || picked == NavStyle.LIQUID ? android.view.View.GONE : android.view.View.VISIBLE);
                 for (int i = 0; i < pills.length; i++) {
                     boolean on = values[i] == picked;
                     android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
@@ -389,8 +391,10 @@ public final class AppPages {
                     pills[i].setBackground(bg);
                     pills[i].setTextColor(on ? 0xFFFFFFFF : onSurface);
                     pills[i].setSelected(on);
+                    pills[i].setAlpha(values[i] == NavStyle.LIQUID && !liquidOk ? 0.45f : 1f);
                 }
             };
+            android.widget.LinearLayout pillRow = null;
             for (int i = 0; i < names.length; i++) {
                 android.widget.TextView pill = new android.widget.TextView(ui);
                 pill.setText(names[i]);
@@ -400,8 +404,16 @@ public final class AppPages {
                 pill.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 pill.setPadding(Math.round(8 * dp), 0, Math.round(8 * dp), 0);
                 android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(0, Math.round(40 * dp), 1f);
-                if (i > 0) lp.setMarginStart(Math.round(8 * dp));
-                styles.addView(pill, lp);
+                if (i % 2 == 0) {
+                    pillRow = new android.widget.LinearLayout(ui);
+                    android.widget.LinearLayout.LayoutParams rowParams = new android.widget.LinearLayout.LayoutParams(
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+                    if (i > 0) rowParams.topMargin = Math.round(8 * dp);
+                    styles.addView(pillRow, rowParams);
+                } else {
+                    lp.setMarginStart(Math.round(8 * dp));
+                }
+                pillRow.addView(pill, lp);
                 pills[i] = pill;
             }
             light.run();
@@ -426,7 +438,10 @@ public final class AppPages {
                         preview.sync();
                     });
             IntConsumer blurShown = navSlider(root, context.getString(R.string.mobile_settings_nav_blur), 0,
-                    NavStyle.BLUR_MAX, NavStyle.blur(context), "%d dp", value -> NavStyle.setBlur(context, value));
+                    NavStyle.BLUR_MAX, NavStyle.blur(context), "%d dp", value -> {
+                        NavStyle.setBlur(context, value);
+                        preview.sync();
+                    });
 
             root.addView(lensSection);
             android.widget.TextView lensTitle = new android.widget.TextView(ui);
@@ -456,7 +471,7 @@ public final class AppPages {
 
             for (int i = 0; i < pills.length; i++) {
                 int value = values[i];
-                pills[i].setOnClickListener(v -> {
+                Runnable pick = () -> {
                     NavStyle.setStyle(context, value);
                     light.run();
                     preview.sync();
@@ -467,6 +482,24 @@ public final class AppPages {
                     lensRefractionShown.accept(NavStyle.lensRefraction(context));
                     lensFrostShown.accept(NavStyle.lensFrost(context));
                     lensClearShown.accept(NavStyle.lensClear(context));
+                };
+                pills[i].setOnClickListener(v -> {
+                    // MEETUBE(liquid nav): strong phones only, and never without saying what it costs.
+                    if (value != NavStyle.LIQUID || NavStyle.pickedStyle(context) == NavStyle.LIQUID) {
+                        pick.run();
+                        return;
+                    }
+                    MaterialAlertDialogBuilder ask = new MaterialAlertDialogBuilder(ui, R.style.MobileAlertDialog)
+                            .setTitle(R.string.mobile_settings_nav_style_liquid)
+                            .setMessage(liquidOk ? R.string.mobile_settings_nav_liquid_warning
+                                    : R.string.mobile_settings_nav_liquid_unsupported);
+                    if (liquidOk) {
+                        ask.setPositiveButton(R.string.mobile_settings_nav_liquid_use, (dialog, which) -> pick.run())
+                                .setNegativeButton(android.R.string.cancel, null);
+                    } else {
+                        ask.setPositiveButton(android.R.string.ok, null);
+                    }
+                    com.newtube.mobile.ui.common.Haptics.watch(ask.show());
                 });
             }
             return root;

@@ -477,6 +477,10 @@
     <string name="mobile_settings_nav_style_meetube">MeeTube</string>
     <string name="mobile_settings_nav_style_glassy">Glassy glass</string>
     <string name="mobile_settings_nav_style_jelly">Minimal jelly</string>
+    <string name="mobile_settings_nav_style_liquid">Liquid</string>
+    <string name="mobile_settings_nav_liquid_warning">This bar is real liquid glass: it bends the page under it on every frame. It uses more battery, can warm the phone up, and scrolling may be less smooth. You can switch back to another style at any time.</string>
+    <string name="mobile_settings_nav_liquid_unsupported">This phone isn\'t powerful enough for the Liquid bar. It needs Android 13 or newer, 6 GB of memory and a fast chip (2.6 GHz or more).</string>
+    <string name="mobile_settings_nav_liquid_use">Use Liquid</string>
     <string name="mobile_settings_nav_size">Size</string>
     <string name="mobile_settings_nav_spacing">Spacing from the edges</string>
     <string name="mobile_settings_nav_clear">Transparency</string>

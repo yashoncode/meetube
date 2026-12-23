@@ -2289,7 +2289,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         ((com.newtube.mobile.ui.common.HomeEffect) findViewById(R.id.meetune_home_effect)).setPaused(false);
         // MEETUBE(nav style): the mini player and the circles the bar folds into wear the bar's style.
         for (int id : new int[] {R.id.meetune_mini, R.id.meetune_mini_tab, R.id.meetune_mini_search}) {
-            com.newtube.mobile.ui.common.NavStyle.applyGlass(findViewById(id));
+            com.newtube.mobile.ui.common.NavStyle.applyGlass(findViewById(id), id == R.id.meetune_mini);
         }
         showAvatar(); // signed in or switched on MeeTube's You page meanwhile
         String account = accountKey();
