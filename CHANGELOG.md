@@ -123,7 +123,7 @@ Want the new stuff before it ships? I post beta builds between releases on Teleg
 
 ### Thanks
 
-Thank you to everyone using MeeTube, and to my Community members for every bug report and idea. This release thanks @ErrorxCode and @ShivamXD6 for sending fixes and features, and github reporters @niktotch, @Walidba00, @Jashaswee1949, @imonhemayet-design, @MoRDekai1364, @amitrainaOP, @nicollasrychard and @sauravdahalbro-ui for reporting. I'd love your help to keep MeeTube going: send a fix or a translation, share it with a friend, or [buy me a coffee](https://buymeacoffee.com/yashwynth). Come say hi at [t.me/meetubecom](https://t.me/meetubecom).
+Thank you to everyone using MeeTube, and to my Community members for every bug report and idea. Special thanks to @ShivamXD6, who sent Restore last session, the pull down gesture, the Like and play mode buttons in the notification, and fixes for the black page after full screen, History, Shorts links and MeeTune's heart. Thanks also to @ErrorxCode for sending the playlist and HDR fixes, and to github reporters @niktotch, @Walidba00, @Jashaswee1949, @imonhemayet-design, @MoRDekai1364, @amitrainaOP, @nicollasrychard and @sauravdahalbro-ui for reporting. I'd love your help to keep MeeTube going: send a fix or a translation, share it with a friend, or [buy me a coffee](https://buymeacoffee.com/yashwynth). Come say hi at [t.me/meetubecom](https://t.me/meetubecom).
 
 
 ## 3.8.4 SweetFix
