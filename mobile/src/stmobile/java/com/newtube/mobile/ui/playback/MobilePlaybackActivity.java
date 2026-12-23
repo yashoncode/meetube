@@ -3679,25 +3679,30 @@ public class MobilePlaybackActivity extends MobileActivity
             mShortsSlidingOut = true;
             // the tab opens beneath and pops in as the short fades off it (issue #440)
             final boolean coldRoot = isTaskRoot() || !getViewManager().hasParentView(this);
+            if (coldRoot) {
+                // External /shorts/ link cold start: skip the in-app launch icon splash and open Browse directly.
+                com.newtube.mobile.ui.common.LaunchSplash.skip();
+                if (mPresenter != null) {
+                    mPresenter.onFinish();
+                }
+                int leaveTo = com.newtube.mobile.ui.browse.MobileBrowseActivity.sShortsLeaveTo;
+                com.newtube.mobile.ui.browse.MobileBrowseActivity.sShortsLeaveTo = 0;
+                if (leaveTo != 0) {
+                    startActivity(new android.content.Intent(this,
+                            com.newtube.mobile.ui.browse.MobileBrowseActivity.class)
+                            .putExtra(com.newtube.mobile.ui.browse.MobileBrowseActivity.EXTRA_NAV_TAB, leaveTo));
+                } else {
+                    getViewManager().startView(BrowseView.class);
+                }
+                finishReally(false);
+                overridePendingTransition(0, 0);
+                return;
+            }
             com.newtube.mobile.ui.browse.MobileBrowseActivity.shortsClosing(() -> fadeWindowOut(() -> {
                 if (mPresenter != null) {
                     mPresenter.onFinish();
                 }
-                if (coldRoot) {
-                    // External /shorts/ link cold start: no Browse underneath, so open Home (or tapped tab).
-                    int leaveTo = com.newtube.mobile.ui.browse.MobileBrowseActivity.sShortsLeaveTo;
-                    com.newtube.mobile.ui.browse.MobileBrowseActivity.sShortsLeaveTo = 0;
-                    if (leaveTo != 0) {
-                        startActivity(new android.content.Intent(this,
-                                com.newtube.mobile.ui.browse.MobileBrowseActivity.class)
-                                .putExtra(com.newtube.mobile.ui.browse.MobileBrowseActivity.EXTRA_NAV_TAB, leaveTo));
-                    } else {
-                        getViewManager().startView(BrowseView.class);
-                    }
-                    finishReally(false);
-                } else {
-                    finish();
-                }
+                finish();
                 overridePendingTransition(0, 0);
             }));
             return;
