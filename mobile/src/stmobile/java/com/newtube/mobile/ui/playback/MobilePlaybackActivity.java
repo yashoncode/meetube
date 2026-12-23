@@ -3187,6 +3187,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // captured its last frame for us; it covers the 1-2 frames until the texture paints.
         boolean fromMini = MiniPlayerBridge.isActive();
         Rect miniBounds = fromMini ? MiniPlayerBridge.takeMiniBounds() : null;
+        boolean linkedSong = com.newtube.mobile.ui.meetune.MeeTune.takeLinkOpened();
         if (fromMini) {
             Bitmap handoff = MiniPlayerBridge.takeHandoffStill();
             if (mMiniBeforeShorts != null) {
@@ -3238,6 +3239,12 @@ public class MobilePlaybackActivity extends MobileActivity
             mVideoAspect = 0f;
             ((androidx.media3.ui.AspectRatioFrameLayout) mPlayerView.getContentFrame()).setAspectRatio(0f);
             setResizeMode(PlayerData.instance(this).getResizeMode());
+        } else if (fromMini && linkedSong) {
+            // MEETUNE: a link's song over the docked one: the page fades in. Growing it out of the pill
+            // flung the old song's cover over MeeTune while the names were already changing.
+            overridePendingTransition(R.anim.player_open_enter, R.anim.mobile_stay);
+            resetMorph();
+            MiniPlayerBridge.foldHostCard(null);
         } else if (fromMini && mContainer != null) {
             // Plain mini-card expansion: exact reverse of minimize, from the card rectangle.
             overridePendingTransition(0, 0);
@@ -5141,11 +5148,20 @@ public class MobilePlaybackActivity extends MobileActivity
                 return mPlayer != null && mPlayer.isCurrentMediaItemLive();
             }
             @Override public boolean playing() {
+                // Ended with Autoplay off is stopped; in the other modes the next song is on its way,
+                // and a Play icon would blink between the two.
                 return mExoPlayerController != null && mExoPlayerController.getPlayWhenReady()
-                        && (mPlayer == null || mPlayer.getPlaybackState() != Player.STATE_ENDED);
+                        && (mPlayer == null || mPlayer.getPlaybackState() != Player.STATE_ENDED
+                        || com.newtube.mobile.ui.meetune.MeeTune.playMode(MobilePlaybackActivity.this)
+                        != PlayerConstants.PLAYBACK_MODE_PAUSE);
             }
             @Override public void playPause() {
                 if (mExoPlayerController != null) {
+                    if (!playing() && mPlayer != null && mPlayer.getPlaybackState() == Player.STATE_ENDED) {
+                        mExoPlayerController.setPositionMs(0); // the song is over: Play starts it again
+                        mExoPlayerController.setPlayWhenReady(true);
+                        return;
+                    }
                     mExoPlayerController.setPlayWhenReady(!mExoPlayerController.getPlayWhenReady());
                 }
             }

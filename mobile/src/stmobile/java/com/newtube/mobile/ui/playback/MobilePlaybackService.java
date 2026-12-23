@@ -185,15 +185,25 @@ public class MobilePlaybackService extends Service {
                     || command == COMMAND_SEEK_TO_NEXT_MEDIA_ITEM || command == COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM) {
                 return true;
             }
+            if ((command == COMMAND_SEEK_BACK || command == COMMAND_SEEK_FORWARD) && isSong()) {
+                return false; // a song has Like and the play mode in their place; a video keeps them
+            }
             return super.isCommandAvailable(command);
         }
 
         @Override
         public Commands getAvailableCommands() {
-            return super.getAvailableCommands().buildUpon()
+            Commands.Builder commands = super.getAvailableCommands().buildUpon()
                     .addAll(COMMAND_SEEK_TO_NEXT, COMMAND_SEEK_TO_PREVIOUS,
-                            COMMAND_SEEK_TO_NEXT_MEDIA_ITEM, COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
-                    .build();
+                            COMMAND_SEEK_TO_NEXT_MEDIA_ITEM, COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM);
+            if (isSong()) {
+                commands.removeAll(COMMAND_SEEK_BACK, COMMAND_SEEK_FORWARD);
+            }
+            return commands.build();
+        }
+
+        private boolean isSong() {
+            return mPresenter != null && com.newtube.mobile.ui.meetune.MeeTune.isMusic(mPresenter.getVideo());
         }
 
         @Override
@@ -359,6 +369,11 @@ public class MobilePlaybackService extends Service {
             @Override
             public void onPlay() {
                 if (mPlayer != null) {
+                    // A song that ended with Autoplay off starts again, as the notification's own Play does.
+                    if (mPlayer.getPlaybackState() == Player.STATE_ENDED && !mPlayer.getPlayWhenReady()
+                            && mPresenter != null && com.newtube.mobile.ui.meetune.MeeTune.isMusic(mPresenter.getVideo())) {
+                        mPlayer.seekTo(0);
+                    }
                     mPlayer.setPlayWhenReady(true);
                 }
                 // Lock screen / headset / Android Auto reach the session, not the notification's
@@ -499,27 +514,27 @@ public class MobilePlaybackService extends Service {
                         java.util.Map<String, androidx.core.app.NotificationCompat.Action> map = new java.util.HashMap<>();
                         int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
                         map.put(ACTION_MEETUNE_LIKE, new androidx.core.app.NotificationCompat.Action.Builder(
-                                R.drawable.ic_meetune_heart, "Like",
+                                R.drawable.ic_meetune_heart, getString(R.string.meetune_like),
                                 PendingIntent.getBroadcast(context, instanceId + 1,
                                         new Intent(ACTION_MEETUNE_LIKE).setPackage(context.getPackageName()), flags)).build());
                         map.put(ACTION_MEETUNE_UNLIKE, new androidx.core.app.NotificationCompat.Action.Builder(
-                                R.drawable.ic_meetune_heart_filled, "Liked",
+                                R.drawable.ic_meetune_heart_filled, getString(R.string.meetune_car_unlike),
                                 PendingIntent.getBroadcast(context, instanceId + 2,
                                         new Intent(ACTION_MEETUNE_UNLIKE).setPackage(context.getPackageName()), flags)).build());
                         map.put(ACTION_MEETUNE_MODE_AUTOPLAY, new androidx.core.app.NotificationCompat.Action.Builder(
-                                R.drawable.ic_meetune_autoplay, "Autoplay",
+                                R.drawable.ic_meetune_autoplay, getString(R.string.meetune_mode_autoplay),
                                 PendingIntent.getBroadcast(context, instanceId + 3,
                                         new Intent(ACTION_MEETUNE_MODE_AUTOPLAY).setPackage(context.getPackageName()), flags)).build());
                         map.put(ACTION_MEETUNE_MODE_SHUFFLE, new androidx.core.app.NotificationCompat.Action.Builder(
-                                R.drawable.ic_meetune_shuffle, "Shuffle",
+                                R.drawable.ic_meetune_shuffle, getString(R.string.meetune_mode_shuffle),
                                 PendingIntent.getBroadcast(context, instanceId + 4,
                                         new Intent(ACTION_MEETUNE_MODE_SHUFFLE).setPackage(context.getPackageName()), flags)).build());
                         map.put(ACTION_MEETUNE_MODE_ONE, new androidx.core.app.NotificationCompat.Action.Builder(
-                                R.drawable.ic_meetune_repeat_one, "Repeat one",
+                                R.drawable.ic_meetune_repeat_one, getString(R.string.meetune_mode_repeat_one),
                                 PendingIntent.getBroadcast(context, instanceId + 5,
                                         new Intent(ACTION_MEETUNE_MODE_ONE).setPackage(context.getPackageName()), flags)).build());
                         map.put(ACTION_MEETUNE_MODE_OFF, new androidx.core.app.NotificationCompat.Action.Builder(
-                                R.drawable.ic_meetune_repeat_off, "Off",
+                                R.drawable.ic_meetune_repeat_off, getString(R.string.meetune_mode_off),
                                 PendingIntent.getBroadcast(context, instanceId + 6,
                                         new Intent(ACTION_MEETUNE_MODE_OFF).setPackage(context.getPackageName()), flags)).build());
                         return map;
@@ -610,8 +625,6 @@ public class MobilePlaybackService extends Service {
         mNotificationManager.setUsePreviousAction(true);
         mNotificationManager.setUsePlayPauseActions(true);
         mNotificationManager.setUseStopAction(false);
-        mNotificationManager.setUseRewindAction(false);
-        mNotificationManager.setUseFastForwardAction(false);
         // media3 1.5+ dropped the MediaSessionCompat.Token overload; unwrap the platform token
         // (MediaSessionCompat.Token.getToken() returns the framework MediaSession.Token).
         mNotificationManager.setMediaSessionToken(
@@ -845,20 +858,20 @@ public class MobilePlaybackService extends Service {
             boolean liked = com.newtube.mobile.ui.meetune.MeeTune.liked(currentVideo.videoId);
             stateBuilder.addCustomAction(new PlaybackStateCompat.CustomAction.Builder(
                     ACTION_MEETUNE_LIKE,
-                    liked ? "Liked" : "Like",
+                    getString(liked ? R.string.meetune_car_unlike : R.string.meetune_like),
                     liked ? R.drawable.ic_meetune_heart_filled : R.drawable.ic_meetune_heart)
                     .build());
             int pm = com.newtube.mobile.ui.meetune.MeeTune.playMode(getApplicationContext());
-            String modeLabel = pm == com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants.PLAYBACK_MODE_SHUFFLE ? "Shuffle"
-                    : pm == com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants.PLAYBACK_MODE_ONE ? "Repeat one"
-                    : pm == com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants.PLAYBACK_MODE_PAUSE ? "Off"
-                    : "Autoplay";
+            int modeLabel = pm == com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants.PLAYBACK_MODE_SHUFFLE ? R.string.meetune_mode_shuffle
+                    : pm == com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants.PLAYBACK_MODE_ONE ? R.string.meetune_mode_repeat_one
+                    : pm == com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants.PLAYBACK_MODE_PAUSE ? R.string.meetune_mode_off
+                    : R.string.meetune_mode_autoplay;
             int modeIcon = pm == com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants.PLAYBACK_MODE_SHUFFLE ? R.drawable.ic_meetune_shuffle
                     : pm == com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants.PLAYBACK_MODE_ONE ? R.drawable.ic_meetune_repeat_one
                     : pm == com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants.PLAYBACK_MODE_PAUSE ? R.drawable.ic_meetune_repeat_off
                     : R.drawable.ic_meetune_autoplay;
             stateBuilder.addCustomAction(new PlaybackStateCompat.CustomAction.Builder(
-                    ACTION_MEETUNE_REPEAT, modeLabel, modeIcon)
+                    ACTION_MEETUNE_REPEAT, getString(modeLabel), modeIcon)
                     .build());
         }
         mMediaSession.setPlaybackState(stateBuilder.build());

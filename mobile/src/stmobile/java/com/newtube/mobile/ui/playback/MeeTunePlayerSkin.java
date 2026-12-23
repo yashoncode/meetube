@@ -485,6 +485,7 @@ public final class MeeTunePlayerSkin {
         showPlayMode(mode, com.newtube.mobile.ui.meetune.MeeTune.playMode(mRoot.getContext()));
         bounce(mode, () -> {
             int next = com.newtube.mobile.ui.meetune.MeeTune.nextPlayMode(mode.getContext());
+            mode.setTag(next); // update() leaves the icon to this spin
             // No message: the old icon spins away and the new one springs in, turning on the way.
             mode.animate().cancel();
             mode.animate().scaleX(0f).scaleY(0f).rotation(-120f).setDuration(140)
@@ -2054,6 +2055,7 @@ public final class MeeTunePlayerSkin {
         if (mCanvasNoName && video.videoId != null && video.videoId.equals(mVideoId) && !mVideoSong
                 && video.getTitle() != null) {
             reloadCanvas(video); // the name came in after the song started: ask with it
+            if (mLyrics == null) fetchLyrics(video);
         }
         if (video.videoId != null && !video.videoId.equals(mVideoId)) {
             mVideoId = video.videoId;
@@ -3325,6 +3327,7 @@ public final class MeeTunePlayerSkin {
         } else if (mode == com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants.PLAYBACK_MODE_PAUSE) {
             label = R.string.meetune_mode_off;
         }
+        button.setTag(mode);
         button.setImageResource(icon);
         button.setImageAlpha(label == R.string.meetune_mode_off ? 0x66 : 0xFF);
         button.setContentDescription(button.getContext().getString(label));
@@ -4250,8 +4253,9 @@ public final class MeeTunePlayerSkin {
         mLike.setImageResource(star);
         mHeadLike.setImageResource(star);
         android.widget.ImageView modeButton = mRoot.findViewById(R.id.meetune_player_mode);
-        if (modeButton != null) {
-            showPlayMode(modeButton, com.newtube.mobile.ui.meetune.MeeTune.playMode(mRoot.getContext()));
+        int playMode = MeeTune.playMode(mRoot.getContext());
+        if (modeButton != null && !Integer.valueOf(playMode).equals(modeButton.getTag())) {
+            showPlayMode(modeButton, playMode); // changed from the notification or the lock screen
         }
         followLyrics(position);
         if (mAudio != null && !mVolume.isPressed()) { // the keys moved it, or the drag ended between steps
