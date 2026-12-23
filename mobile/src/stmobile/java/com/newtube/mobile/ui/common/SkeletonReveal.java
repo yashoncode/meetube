@@ -191,6 +191,7 @@ public final class SkeletonReveal {
                     card.setScaleX(1f);
                     card.setScaleY(1f);
                 }
+                grid.invalidate(); // a list's dividers and select circles were drawn where the cards still rose
                 if (onGone != null) {
                     onGone.run();
                 }
