@@ -5096,6 +5096,9 @@ public class MobilePlaybackActivity extends MobileActivity
                 mLockScreen.drop();
                 MeeTuneLockScreen.guard(this, false);
             }
+            if (mContainer != null) {
+                mContainer.setDragStartBoundView(mVideoArea); // videos: drag starts on the video area only
+            }
             if (mMeeTune != null) {
                 mMeeTune.dropVideo(); // a MeeTube video gets its picture back
                 mMeeTune.hide();
@@ -5121,6 +5124,9 @@ public class MobilePlaybackActivity extends MobileActivity
         setPortraitFull(false);
         if (!isLandscape()) applySystemBarsForOrientation(Configuration.ORIENTATION_PORTRAIT);
         mMeeTune.show();
+        if (mContainer != null) {
+            mContainer.setDragStartBoundView(null); // MeeTune: swipe down anywhere on the player minimizes
+        }
         ViewCompat.requestApplyInsets(findViewById(android.R.id.content));
         if (com.newtube.mobile.ui.meetune.MeeTune.isVideoSong(item)) {
             if (mAudioOnly) setAudioOnly(false, false); // a video song is watched
