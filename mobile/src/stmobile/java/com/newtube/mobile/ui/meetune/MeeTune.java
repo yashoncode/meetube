@@ -1311,6 +1311,7 @@ public final class MeeTune {
     private static void notifyPillLike() {
         MeeTuneMiniPill pill = sPill != null ? sPill.get() : null;
         if (pill != null) pill.refreshLike();
+        com.newtube.mobile.ui.playback.MobilePlaybackService.refreshSessionNow();
     }
 
     /** The song just opened: whether the account likes it on YouTube Music, signed out the phone's Liked music. */
@@ -1330,6 +1331,31 @@ public final class MeeTune {
 
     public static void toggleLike(Activity a, @Nullable Video video, Runnable changed) {
         if (video != null) toggleLike(a, item(video), changed);
+    }
+
+    /** Toggles like from a background Service (e.g. QS Media player Like button) without requiring an Activity. */
+    public static void toggleLikeFromService(Context context, @Nullable Video video, Runnable changed) {
+        if (video == null || video.videoId == null) return;
+        final Context app = context.getApplicationContext();
+        final MusicApi.Item song = item(video);
+        final String videoId = song.videoId;
+        final boolean like = !LIKED.contains(videoId);
+        if (like) LIKED.add(videoId); else LIKED.remove(videoId);
+        android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+        changed.run();
+        notifyPillLike();
+        new Thread(() -> {
+            try {
+                CarMusic.like(app, videoId, song.title,
+                        song.artist != null ? song.artist : artist(song.subtitle), song.art, like);
+            } catch (Throwable t) {
+                main.post(() -> {
+                    if (like) LIKED.remove(videoId); else LIKED.add(videoId);
+                    changed.run();
+                    notifyPillLike();
+                });
+            }
+        }).start();
     }
 
     /**
@@ -1452,6 +1478,12 @@ public final class MeeTune {
         return prefs(context).getInt("play_mode", PLAY_MODES[0]);
     }
 
+    public static void setPlayMode(Context context, int mode) {
+        prefs(context).edit().putInt("play_mode", mode).apply();
+        if (mode == PLAY_MODES[1] && sVideoId != null) shuffleAfter(sVideoId);
+        if (mode == PLAY_MODES[1]) shuffleQueue();
+    }
+
     public static boolean shuffle(Context context) {
         return playMode(context) == PLAY_MODES[1];
     }
@@ -1461,6 +1493,7 @@ public final class MeeTune {
         prefs(context).edit().putInt("play_mode", on ? PLAY_MODES[1] : PLAY_MODES[0]).apply();
         if (on && sVideoId != null) shuffleAfter(sVideoId);
         if (on) shuffleQueue();
+        com.newtube.mobile.ui.playback.MobilePlaybackService.refreshSessionNow();
     }
 
     /** The lock screen's repeat: this song again, or back to Autoplay. */
@@ -1478,6 +1511,7 @@ public final class MeeTune {
         prefs(context).edit().putInt("play_mode", next).apply();
         if (next == PLAY_MODES[1] && sVideoId != null) shuffleAfter(sVideoId);
         if (next == PLAY_MODES[1]) shuffleQueue();
+        com.newtube.mobile.ui.playback.MobilePlaybackService.refreshSessionNow();
         return next;
     }
 
