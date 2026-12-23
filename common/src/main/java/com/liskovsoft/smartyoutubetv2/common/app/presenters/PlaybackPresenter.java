@@ -155,6 +155,12 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         return mVideo != null ? mVideo.get() : null;
     }
 
+    /** True while nothing about this video may be remembered ("Play incognito"). */
+    public boolean isIncognito(Video video) {
+        VideoStateController states = getController(VideoStateController.class);
+        return states != null && states.isIncognito(video);
+    }
+
     public boolean isRunningInBackground() {
         return getView() != null &&
                 getView().isEngineBlocked() &&

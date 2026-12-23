@@ -35,6 +35,10 @@ public class VideoStateController extends BasePlayerController {
     private boolean mIsPlayBlocked;
     private int mTickleLeft;
     private boolean mIncognito;
+    /** The video an incognito session ended on: closing the player saves once more after onFinish. */
+    private String mEndedIncognitoId;
+    /** Where the incognito video is, in memory only: a reload picks up here, nothing is kept. */
+    private State mIncognitoState;
     private final Runnable mUpdateHistory = this::saveState;
     private long mNewVideoTimeMs;
     private final PreviousRestartGate mPrevGate = new PreviousRestartGate();
@@ -371,7 +375,11 @@ public class VideoStateController extends BasePlayerController {
 
     @Override
     public void onFinish() {
+        if (mIncognito && getVideo() != null) {
+            mEndedIncognitoId = getVideo().videoId;
+        }
         mIncognito = false;
+        mIncognitoState = null;
         getPlayerData().setShortsPlaying(false); // Settings reads the videos' quality again
     }
 
@@ -448,12 +456,22 @@ public class VideoStateController extends BasePlayerController {
             return;
         }
 
+        if (mEndedIncognitoId != null && mEndedIncognitoId.equals(item.videoId)) {
+            mEndedIncognitoId = null; // opened again: the menu decides anew
+        }
+
         // Enable incognito per session
         // Reset to default when player finished
         if (item.incognito) {
             mIncognito = true;
             item.incognito = false;
         }
+    }
+
+    /** True while nothing about this video may be remembered; MeeTune's songs keep their own history. */
+    public boolean isIncognito(Video video) {
+        return video != null && (mIncognito || (mEndedIncognitoId != null && mEndedIncognitoId.equals(video.videoId)))
+                && (sOwnHistory == null || !sOwnHistory.test(video));
     }
 
     private void restoreVideoFormat() {
@@ -550,8 +568,19 @@ public class VideoStateController extends BasePlayerController {
     private void savePosition() {
         Video video = getVideo();
 
+        if (video == null || getPlayer() == null || !getPlayer().containsMedia()) {
+            return;
+        }
+
+        if (isIncognito(video)) {
+            long incognitoMs = getPlayer().getHistoryPositionMs();
+            mIncognitoState = mIncognito && getPlayer().getDurationMs() - incognitoMs > 1_000
+                    ? new State(video, incognitoMs, getPlayer().getDurationMs(), getPlayer().getSpeed()) : null;
+            return;
+        }
+
         // Issue #340: "Don't save" keeps this phone's list (signed out, it is the History page) as it was.
-        if (video == null || getPlayer() == null || !getPlayer().containsMedia() || !getGeneralData().isHistorySaved()) {
+        if (!getGeneralData().isHistorySaved()) {
             return;
         }
 
@@ -585,7 +614,8 @@ public class VideoStateController extends BasePlayerController {
             return;
         }
 
-        State state = getStateService().getByVideoId(item.videoId);
+        State state = mIncognitoState != null && item.videoId != null && item.videoId.equals(mIncognitoState.video.videoId)
+                ? mIncognitoState : getStateService().getByVideoId(item.videoId);
 
         boolean stateIsOutdated = isStateOutdated(state, item);
         if (stateIsOutdated) { // check that the user logged in
@@ -636,7 +666,7 @@ public class VideoStateController extends BasePlayerController {
     private void updateHistory() {
         Video video = getVideo();
 
-        if (video == null || mIncognito || (sOwnHistory != null && sOwnHistory.test(video)) || getPlayer() == null || !getPlayer().containsMedia()
+        if (video == null || isIncognito(video) || (sOwnHistory != null && sOwnHistory.test(video)) || getPlayer() == null || !getPlayer().containsMedia()
                 || (video.isRemote && getRemoteControlData().isRemoteHistoryDisabled())
                 || !getGeneralData().isHistorySaved()) {
             return;

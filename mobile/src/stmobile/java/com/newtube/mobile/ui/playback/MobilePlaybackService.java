@@ -632,7 +632,7 @@ public class MobilePlaybackService extends Service {
             if (com.newtube.mobile.ui.meetune.MeeTune.isMusic(video)) {
                 com.newtube.mobile.ui.meetune.MeeTune.saveResume(
                         getApplicationContext(), video, posMs, durMs, false);
-            } else if (!video.belongsToShorts()) {
+            } else if (!video.belongsToShorts() && !mPresenter.isIncognito(video)) {
                 com.newtube.mobile.ui.common.LastSession.saveVideo(
                         getApplicationContext(), video.videoId, video.title, video.author, posMs, true);
             }

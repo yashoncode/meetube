@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -45,6 +46,7 @@ public class VideoStateControllerPositionTest {
     private float restoredPitch;
     private float restoredSpeed;
     private boolean overlayShown;
+    private boolean loaded; // the player holds this video
 
     @Before
     public void setUp() {
@@ -68,7 +70,11 @@ public class VideoStateControllerPositionTest {
                     switch (method.getName()) {
                         case "getVideo": return video;
                         case "getDurationMs": return durationMs;
-                        case "getPositionMs": return positionMs;
+                        case "getPositionMs": case "getHistoryPositionMs": return positionMs;
+                        case "containsMedia": return loaded;
+                        case "isEmbed": return false;
+                        case "getPlayWhenReady": return true;
+                        case "getSpeed": return 1.0f;
                         case "setPositionMs":
                             positionMs = (long) args[0];
                             seeks.add(positionMs);
@@ -111,6 +117,28 @@ public class VideoStateControllerPositionTest {
         assertEquals(1.1f, restoredPitch, 0.001f);
         assertEquals(List.of(true), playWrites);
         assertFalse(overlayShown);
+    }
+
+    /** Play incognito: nothing kept, not even by the save that closing the player makes after onFinish. */
+    @Test
+    public void incognitoLeavesNoHistoryButResumesAfterReload() {
+        video.incognito = true;
+        controller.onNewVideo(video);
+        loaded = true;
+        positionMs = 120_000;
+        controller.onEngineReleased();
+        assertNull(states.getByVideoId(video.videoId));
+
+        controller.onVideoLoaded(video); // a reload in the middle picks up where it was
+        assertEquals(List.of(120_000L), seeks);
+
+        controller.onFinish();
+        controller.onEngineReleased();
+        assertTrue(controller.isIncognito(video));
+        assertNull(states.getByVideoId(video.videoId));
+
+        controller.onNewVideo(video); // opened normally again: remembered as ever
+        assertFalse(controller.isIncognito(video));
     }
 
     @Test

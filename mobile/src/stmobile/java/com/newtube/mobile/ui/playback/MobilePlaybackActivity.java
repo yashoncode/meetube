@@ -1129,6 +1129,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 }
                 // MEETUBE(issue #673): toString() keeps no Shorts mark either; without it a short the
                 // phone killed in the background came back in the normal player.
+                restored.incognito = savedInstanceState.getBoolean(STATE_INCOGNITO);
                 if (savedInstanceState.getBoolean(STATE_SHORTS)) {
                     restored.isShorts = true;
                     restored.markShorts();
@@ -1167,6 +1168,7 @@ public class MobilePlaybackActivity extends MobileActivity
     private static final String STATE_POSITION_MS = "meetube.playback.positionMs";
     private static final String STATE_MUSIC = "meetube.playback.music";
     private static final String STATE_SHORTS = "meetube.playback.shorts";
+    private static final String STATE_INCOGNITO = "newtube:incognito";
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
@@ -1178,6 +1180,7 @@ public class MobilePlaybackActivity extends MobileActivity
             outState.putLong(STATE_POSITION_MS, getPositionMs());
             outState.putBoolean(STATE_MUSIC, com.newtube.mobile.ui.meetune.MeeTune.isMusic(video));
             outState.putBoolean(STATE_SHORTS, isShortsMode());
+            outState.putBoolean(STATE_INCOGNITO, mPresenter.isIncognito(video));
         }
     }
 
@@ -3304,7 +3307,7 @@ public class MobilePlaybackActivity extends MobileActivity
             if (com.newtube.mobile.ui.meetune.MeeTune.isMusic(currentVideo)) {
                 com.newtube.mobile.ui.meetune.MeeTune.saveResume(
                         this, currentVideo, posMs, durMs, false);
-            } else if (!currentVideo.belongsToShorts()) {
+            } else if (!currentVideo.belongsToShorts() && (mPresenter == null || !mPresenter.isIncognito(currentVideo))) {
                 com.newtube.mobile.ui.common.LastSession.saveVideo(
                         this, currentVideo.videoId, currentVideo.title, currentVideo.author, posMs, true);
             }
@@ -7884,7 +7887,7 @@ public class MobilePlaybackActivity extends MobileActivity
                     if (com.newtube.mobile.ui.meetune.MeeTune.isMusic(v)) {
                         com.newtube.mobile.ui.meetune.MeeTune.saveResume(
                                 MobilePlaybackActivity.this, v, posMs, durMs, false);
-                    } else if (!v.belongsToShorts()) {
+                    } else if (!v.belongsToShorts() && (mPresenter == null || !mPresenter.isIncognito(v))) {
                         com.newtube.mobile.ui.common.LastSession.saveVideo(
                                 MobilePlaybackActivity.this, v.videoId, v.title, v.author, posMs, true);
                     }
@@ -16343,7 +16346,7 @@ public class MobilePlaybackActivity extends MobileActivity
             if (!item.belongsToShorts()) {
                 if (com.newtube.mobile.ui.meetune.MeeTune.isMusic(item)) {
                     com.newtube.mobile.ui.common.LastSession.markLastMediaSong(this);
-                } else {
+                } else if (mPresenter == null || !mPresenter.isIncognito(item)) {
                     com.newtube.mobile.ui.common.LastSession.onVideoOpened(
                             this, item.videoId, item.title, item.author);
                 }
