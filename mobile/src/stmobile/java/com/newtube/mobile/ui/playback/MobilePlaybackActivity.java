@@ -2397,6 +2397,12 @@ public class MobilePlaybackActivity extends MobileActivity
             mVideoArea.setLayoutParams(lp);
             if (mWatchScroll != null) {
                 mWatchScroll.setVisibility(View.GONE);
+                // The upright fullscreen's fade can end after its own reset (setPortraitFull) and leave
+                // the page at alpha 0: upright again, it was black under the video.
+                mWatchScroll.animate().cancel();
+                mWatchScroll.animate().setStartDelay(0);
+                mWatchScroll.setAlpha(1f);
+                mWatchScroll.setTranslationY(0f);
             }
             if (mWatchFab != null && mCommentsSide) {
                 mWatchFab.setVisibility(View.GONE);
@@ -9198,6 +9204,7 @@ public class MobilePlaybackActivity extends MobileActivity
             mWatchScroll.postDelayed(() -> {
                 if (mPortraitFull && mWatchScroll != null) {
                     mWatchScroll.setVisibility(View.GONE);
+                    mWatchScroll.animate().cancel(); // its last frame may still be due: alpha 0 again
                     mWatchScroll.setAlpha(1f);
                     mWatchScroll.setTranslationY(0f);
                 }
