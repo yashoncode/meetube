@@ -5114,7 +5114,8 @@ public class MobilePlaybackActivity extends MobileActivity
                 return mPlayer != null && mPlayer.isCurrentMediaItemLive();
             }
             @Override public boolean playing() {
-                return mExoPlayerController != null && mExoPlayerController.getPlayWhenReady();
+                return mExoPlayerController != null && mExoPlayerController.getPlayWhenReady()
+                        && (mPlayer == null || mPlayer.getPlaybackState() != Player.STATE_ENDED);
             }
             @Override public void playPause() {
                 if (mExoPlayerController != null) {

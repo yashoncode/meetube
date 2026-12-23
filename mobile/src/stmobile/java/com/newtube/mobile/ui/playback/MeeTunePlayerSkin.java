@@ -4200,6 +4200,10 @@ public final class MeeTunePlayerSkin {
         int star = liked() ? R.drawable.ic_meetune_heart_filled : R.drawable.ic_meetune_heart;
         mLike.setImageResource(star);
         mHeadLike.setImageResource(star);
+        android.widget.ImageView modeButton = mRoot.findViewById(R.id.meetune_player_mode);
+        if (modeButton != null) {
+            showPlayMode(modeButton, com.newtube.mobile.ui.meetune.MeeTune.playMode(mRoot.getContext()));
+        }
         followLyrics(position);
         if (mAudio != null && !mVolume.isPressed()) { // the keys moved it, or the drag ended between steps
             int step = mAudio.getStreamVolume(AudioManager.STREAM_MUSIC);
