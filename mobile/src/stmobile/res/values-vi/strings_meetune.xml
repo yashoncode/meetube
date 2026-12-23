@@ -384,6 +384,9 @@
     <string name="meetune_downloads_paused">Đã tạm dừng %1$d lượt tải</string>
     <string name="meetune_downloads_resumed">Đã tiếp tục %1$d lượt tải</string>
     <string name="meetune_downloads_cancelled">Đã hủy %1$d lượt tải</string>
+    <string name="meetune_downloads_delete_title">Xóa bản tải xuống (%1$d)?</string>
+    <string name="meetune_downloads_delete_body">Các tệp bài hát sẽ bị xóa khỏi điện thoại này. Không thể hoàn tác.</string>
+    <string name="meetune_downloads_deleted">Đã xóa %1$d bản tải xuống</string>
     <string name="meetune_downloads_none_coming">Không có gì đang tải</string>
     <string name="meetune_local">Nhạc trên điện thoại</string>
     <string name="meetune_local_summary">Tệp nhạc của bạn</string>

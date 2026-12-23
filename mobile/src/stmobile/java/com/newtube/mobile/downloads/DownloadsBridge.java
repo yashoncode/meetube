@@ -138,6 +138,28 @@ public final class DownloadsBridge implements VideoDownloads.Handler {
         }, "meetube-downloads-prune").start();
     }
 
+    /**
+     * MEETUNE(issue #718): the same for MeeTune's songs: those whose file was deleted outside the app leave
+     * its Downloads. Off the main thread. Returns how many left.
+     */
+    public int dropGoneSongs() {
+        DownloadStorage storage = new DownloadStorage(mContext);
+        int dropped = 0;
+        for (DownloadItem item : DownloadRegistry.instance(mContext).items()) {
+            String uri = item.outputUri;
+            if (!item.song || !item.isDone() || uri == null) continue;
+            if (storage.inBin(uri)) {
+                item.outputUri = null; // the file stays in the bin, where it can still be restored
+            } else if (!storage.gone(uri) || storage.folderAway(uri)) {
+                continue;
+            }
+            DownloadMenu.delete(mContext, item);
+            com.newtube.mobile.ui.playback.MeeTunePlayerSkin.forgetLyrics(mContext, item.videoId);
+            dropped++;
+        }
+        return dropped;
+    }
+
     @Override
     public boolean dropIfGone(String localUri) {
         if (PartialPlay.is(localUri) || com.newtube.mobile.ui.meetune.MeeTuneAddons.is(localUri) // MEETUNE: no file

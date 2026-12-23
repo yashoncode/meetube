@@ -1177,7 +1177,7 @@ public final class MeeTune {
         MusicApi.Shelf shelf = new MusicApi.Shelf();
         for (com.newtube.mobile.downloads.DownloadItem download
                 : com.newtube.mobile.downloads.DownloadRegistry.instance(context).itemsNewestFirst()) {
-            if (!download.song) continue;
+            if (!download.song || download.cancelRequested) continue; // cancelled: it leaves when its job stops
             MusicApi.Item item = new MusicApi.Item();
             item.kind = MusicApi.SONG;
             item.videoId = download.videoId;

@@ -450,6 +450,21 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         if (page != null && MeeTune.DOWNLOADS.equals(page.browseId)) load(page, true);
     }
 
+    /** Issue #718: songs whose files were deleted outside the app leave Downloads, and the Library's count of it. */
+    private void dropGoneSongs() {
+        Page page = current();
+        boolean library = mStack.isEmpty() && page.tab == LIBRARY;
+        if (!library && !MeeTune.DOWNLOADS.equals(page.browseId)) return;
+        MeeTune.run(this, () -> com.newtube.mobile.downloads.DownloadsBridge.instance(this).dropGoneSongs(), (dropped, error) -> {
+            if (dropped == null || dropped == 0) return;
+            downloadsChanged();
+            if (library && current() == page && page.rows != null) {
+                countLocalCards(page);
+                mAdapter.notifyDataSetChanged();
+            }
+        });
+    }
+
     private Page current() {
         return mStack.isEmpty() ? mTabs[mTab] : mStack.peek();
     }
@@ -1238,6 +1253,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             mList.scrollToPosition(0);
         }
         mList.post(this::followBackdrop); // a page come back to mid-scroll
+        dropGoneSongs();
         if (!mStill && page.settings == 0 && !page.rows.isEmpty()) {
             // MeeTube's card pop: once laid out, the page's cards rise in one after another
             int generation = mGeneration;
@@ -1584,7 +1600,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         MeeTuneSongMenu.place(this, popup, anchor, false);
     }
 
-    /** Tick-to-pick on a page's songs: a playlist's (Download) or Downloads' (Pause, Cancel). By video id. */
+    /** Tick-to-pick on a page's songs: a playlist's (Download) or Downloads' (Pause, Delete). By video id. */
     private com.newtube.mobile.ui.common.ListSelection<String> mSongPick;
     private com.newtube.mobile.ui.common.ListSelection<String> mDownloadPick;
 
@@ -1609,7 +1625,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
                 findViewById(R.id.meetune_mini_tab), findViewById(R.id.meetune_mini_search));
         if (downloads) {
             pick.action(R.string.mobile_download_action_pause, 0, false, this::pauseDownloads)
-                    .action(R.string.mobile_update_cancel, 0, true, this::cancelDownloads);
+                    .action(R.string.meetune_delete, 0, true, this::deleteDownloads);
             mDownloadPick = pick;
         } else {
             pick.action(R.string.mobile_playlist_download_selected, R.drawable.ic_watch_download, true, this::downloadSongs);
@@ -1677,6 +1693,29 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         } else {
             com.newtube.mobile.ui.common.MobileSnackbar.show(this, getString(R.string.meetune_downloads_none_coming), null, null);
         }
+    }
+
+    /** Issue #718: deletes the picked songs, files and all, once confirmed; one still coming is cancelled. */
+    private void deleteDownloads(List<String> ids) {
+        java.util.Set<String> wanted = new java.util.HashSet<>(ids);
+        MeeTuneSongMenu.glassConfirm(this, getString(R.string.meetune_downloads_delete_title, wanted.size()),
+                getString(R.string.meetune_downloads_delete_body), android.R.string.cancel, R.string.meetune_delete,
+                () -> MeeTune.run(this, () -> {
+                    int deleted = 0;
+                    for (com.newtube.mobile.downloads.DownloadItem d
+                            : com.newtube.mobile.downloads.DownloadRegistry.instance(this).items()) {
+                        if (!d.song || !wanted.contains(d.videoId)) continue;
+                        if (d.isActive()) com.newtube.mobile.downloads.MobileDownloadService.cancel(this, d);
+                        else com.newtube.mobile.downloads.DownloadMenu.delete(this, d);
+                        com.newtube.mobile.ui.playback.MeeTunePlayerSkin.forgetLyrics(this, d.videoId);
+                        deleted++;
+                    }
+                    return deleted;
+                }, (deleted, error) -> {
+                    if (deleted != null) com.newtube.mobile.ui.common.MobileSnackbar.show(this,
+                            getString(R.string.meetune_downloads_deleted, deleted), null, null);
+                    downloadsChanged();
+                }));
     }
 
     /** Cancels the picked songs still coming (or paused, or failed); finished downloads stay. */
@@ -2266,6 +2305,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         String browse = MeeTune.takeOpenOnReturn(); // the music player's Open album or Open artist
         if (MeeTune.EQUALIZER.equals(browse)) push(settingsPage(MeeTuneSettings.EQUALIZER)); // its Equalizer
         else if (browse != null) openBrowse(browse);
+        dropGoneSongs(); // back from a file manager
     }
 
     @Nullable

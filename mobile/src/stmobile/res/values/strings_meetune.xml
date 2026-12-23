@@ -502,6 +502,9 @@
     <string name="meetune_downloads_paused">Paused %1$d downloads</string>
     <string name="meetune_downloads_resumed">Resumed %1$d downloads</string>
     <string name="meetune_downloads_cancelled">Cancelled %1$d downloads</string>
+    <string name="meetune_downloads_delete_title">Delete downloads (%1$d)?</string>
+    <string name="meetune_downloads_delete_body">The song files are deleted from this phone. This can\'t be undone.</string>
+    <string name="meetune_downloads_deleted">Downloads deleted: %1$d</string>
     <string name="meetune_downloads_none_coming">Nothing is downloading</string>
     <string name="meetune_discover">MeeTune Reels</string>
     <string name="meetune_discover_summary">Swipe through songs picked for you</string>

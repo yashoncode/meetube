@@ -13,6 +13,9 @@
     <string name="meetune_downloads_paused">%1$d indirme duraklatıldı</string>
     <string name="meetune_downloads_resumed">%1$d indirme sürdürüldü</string>
     <string name="meetune_downloads_cancelled">%1$d indirme iptal edildi</string>
+    <string name="meetune_downloads_delete_title">İndirilenler silinsin mi (%1$d)?</string>
+    <string name="meetune_downloads_delete_body">Şarkı dosyaları bu telefondan silinecek. Bu işlem geri alınamaz.</string>
+    <string name="meetune_downloads_deleted">%1$d indirme silindi</string>
     <string name="meetune_downloads_none_coming">İndirilen bir şey yok</string>
     <string name="meetune_local">Telefondaki müzik</string>
     <string name="meetune_local_summary">Kendi müzik dosyalarınız</string>

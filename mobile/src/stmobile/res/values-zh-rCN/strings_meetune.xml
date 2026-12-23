@@ -439,6 +439,9 @@
     <string name="meetune_downloads_paused">已暂停 %1$d 个下载</string>
     <string name="meetune_downloads_resumed">已恢复 %1$d 个下载</string>
     <string name="meetune_downloads_cancelled">已取消 %1$d 个下载</string>
+    <string name="meetune_downloads_delete_title">删除下载（%1$d）？</string>
+    <string name="meetune_downloads_delete_body">歌曲文件将从此手机中删除，且无法撤销。</string>
+    <string name="meetune_downloads_deleted">已删除 %1$d 个下载</string>
     <string name="meetune_downloads_none_coming">没有正在下载的内容</string>
     <string name="meetune_discover">MeeTune Reels</string>
     <string name="meetune_discover_summary">滑动浏览为你挑选的歌曲</string>

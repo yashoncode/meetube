@@ -187,6 +187,9 @@
     <string name="meetune_downloads_paused">Приостановлено загрузок: %1$d</string>
     <string name="meetune_downloads_resumed">Возобновлено загрузок: %1$d</string>
     <string name="meetune_downloads_cancelled">Отменено загрузок: %1$d</string>
+    <string name="meetune_downloads_delete_title">Удалить загрузки (%1$d)?</string>
+    <string name="meetune_downloads_delete_body">Файлы песен будут удалены с этого телефона. Это нельзя отменить.</string>
+    <string name="meetune_downloads_deleted">Удалено загрузок: %1$d</string>
     <string name="meetune_downloads_none_coming">Ничего не скачивается</string>
     <string name="meetune_discover">MeeTune Reels</string>
     <string name="meetune_discover_summary">Листайте песни, подобранные для вас</string>

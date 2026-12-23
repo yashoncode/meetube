@@ -514,6 +514,9 @@
     <string name="meetune_downloads_paused">التنزيلات المتوقفة مؤقتًا: %1$d</string>
     <string name="meetune_downloads_resumed">التنزيلات المستأنفة: %1$d</string>
     <string name="meetune_downloads_cancelled">التنزيلات الملغاة: %1$d</string>
+    <string name="meetune_downloads_delete_title">حذف التنزيلات (%1$d)؟</string>
+    <string name="meetune_downloads_delete_body">ستُحذف ملفات الأغاني من هذا الهاتف. لا يمكن التراجع عن ذلك.</string>
+    <string name="meetune_downloads_deleted">التنزيلات المحذوفة: %1$d</string>
     <string name="meetune_downloads_none_coming">لا يوجد شيء قيد التنزيل</string>
     <string name="meetune_discover">MeeTune Reels</string>
     <string name="meetune_discover_summary">مرّر بين أغانٍ مختارة لك</string>

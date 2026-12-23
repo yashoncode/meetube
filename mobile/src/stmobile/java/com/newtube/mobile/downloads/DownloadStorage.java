@@ -3,6 +3,7 @@ package com.newtube.mobile.downloads;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.database.Cursor;
 import android.media.MediaMuxer;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
@@ -231,6 +232,38 @@ final class DownloadStorage {
             return true;
         } catch (SecurityException | IllegalArgumentException | IOException e) {
             return false;
+        }
+    }
+
+    /**
+     * MEETUNE(issue #718): in the phone's bin, where most file managers put what is deleted (Android 11+).
+     * It still opens for a month, so {@link #gone} says no.
+     */
+    boolean inBin(String uriString) {
+        Uri uri = Uri.parse(uriString);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || !MediaStore.AUTHORITY.equals(uri.getAuthority())) {
+            return false;
+        }
+        // the row's own flag: asked by id, MediaStore returns the row whatever a MATCH_TRASHED filter says
+        try (Cursor c = mContext.getContentResolver().query(uri, new String[]{MediaStore.MediaColumns.IS_TRASHED}, null, null, null)) {
+            return c != null && c.moveToFirst() && c.getInt(0) == 1;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** MEETUNE(issue #718): the picked folder itself can't be reached (its SD card is out): its files aren't deleted. */
+    boolean folderAway(String uriString) {
+        Uri uri = Uri.parse(uriString);
+        if (!DocumentsContract.isTreeUri(uri)) {
+            return false;
+        }
+        Uri dir = DocumentsContract.buildDocumentUriUsingTree(uri, DocumentsContract.getTreeDocumentId(uri));
+        try (Cursor c = mContext.getContentResolver().query(dir,
+                new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID}, null, null, null)) {
+            return c == null || c.getCount() == 0;
+        } catch (RuntimeException e) {
+            return true;
         }
     }
 
