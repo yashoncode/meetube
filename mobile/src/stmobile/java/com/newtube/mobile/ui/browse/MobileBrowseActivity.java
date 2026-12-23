@@ -428,6 +428,7 @@ public class MobileBrowseActivity extends MobileActivity
      * below the stale items.
      */
     private boolean mAwaitingFreshContent;
+    private static final long SUBS_STALE_MS = 30 * 60 * 1_000;
     /**
      * MEETUBE(issue #418): each tab's scroll spot, saved as it is left. Coming back while its cards
      * are still the cached ones (the 5 min a section is not refetched) puts the list back there.
@@ -5415,6 +5416,13 @@ public class MobileBrowseActivity extends MobileActivity
 
         if (mPresenter != null) {
             mPresenter.onViewResumed();
+            // Subscriptions left open for a while: new videos come in by themselves. Only at the top,
+            // so nobody loses their place; the old cards stay until the new ones are in.
+            if (isAllSubs() && !mCurrentVideos.isEmpty() && isGridAtTopAndIdle()
+                    && mPresenter.isSectionStale(SUBS_STALE_MS)) {
+                mAwaitingFreshContent = true;
+                mPresenter.refresh(false);
+            }
         }
         // MEETUBE(nav tabs): the tabs may have been changed in Settings (a no-op when they weren't).
         rebuildNavigation();

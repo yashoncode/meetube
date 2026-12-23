@@ -92,7 +92,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private boolean mViewResumed;
     private BrowseSection mCurrentSection;
     private Video mCurrentVideo;
-    private long mLastUpdateTimeMs = -1;
+    private static final long HOME_STALE_MS = 3 * 60 * 60 * 1_000;
     private int mBootSectionIndex;
     private int mBootstrapSectionId = -1;
     /**
@@ -308,11 +308,23 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     private void refreshIfNeeded() {
-        if (getView() == null || !isHomeSection() || mLastUpdateTimeMs == -1 || System.currentTimeMillis() - mLastUpdateTimeMs < 3 * 60 * 60 * 1_000) {
+        if (getView() == null || !isHomeSection() || !isSectionStale(HOME_STALE_MS)) {
             return;
         }
 
         refresh(false);
+    }
+
+    /**
+     * The section on screen last got its list more than {@code ageMs} ago, and isn't loading now
+     * (a paced Home walk waiting for a scroll is not loading). The time is the section's own: a
+     * visit to another tab and back within {@link #SECTION_FRESH_MS} used to lose it, and Home
+     * never refreshed again.
+     */
+    public boolean isSectionStale(long ageMs) {
+        Long fetchedMs = mCurrentSection != null ? mSectionFetchTimeMs.get(mCurrentSection.getId()) : null;
+        return fetchedMs != null && System.currentTimeMillis() - fetchedMs >= ageMs
+                && (!RxHelper.isAnyActionRunning(mActions) || (mHomeWalkActive && mHomeWalkDelivered));
     }
 
     private void saveSelectedItems() {
@@ -864,10 +876,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
     }
 
-    private void updateRefreshTime() {
-        mLastUpdateTimeMs = System.currentTimeMillis();
-    }
-
     /**
      * TTL applies only to remote row/grid sections. History is exempt — the user expects a
      * just-watched video to appear the moment they return to it. Local/settings sections are
@@ -964,8 +972,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 getView().showProgressBar(false);
                 break;
         }
-
-        updateRefreshTime();
     }
 
     private void updateSettingsGrid(BrowseSection section, Callable<List<SettingsItem>> items) {
@@ -1572,7 +1578,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
         wakeHomeWalk(); // a parked Home walk notices its disposal now, not at its next poll
         Utils.removeCallbacks(mRefreshSection);
-        mLastUpdateTimeMs = -1;
         mBrowseProcessor.dispose();
     }
 
