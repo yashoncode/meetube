@@ -531,4 +531,6 @@
     <string name="mobile_settings_new_ring">Anillo de vídeos nuevos</string>
     <string name="mobile_settings_new_ring_accent">Color de acento</string>
     <string name="mobile_settings_new_ring_google">Arcoíris de Google</string>
+    <string name="mobile_settings_restore_session">Restaurar la última sesión</string>
+    <string name="mobile_settings_restore_session_summary">Vuelve a abrir MeeTube o MeeTune donde lo dejaste, incluida la última pestaña, lista de reproducción, búsqueda o vídeo en pausa</string>
 </resources>
