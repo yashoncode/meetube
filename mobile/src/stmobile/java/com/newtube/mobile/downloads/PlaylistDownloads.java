@@ -81,10 +81,9 @@ public final class PlaylistDownloads {
                     }
                     List<DownloadOption> options = DownloadOptions.build(info.getAdaptiveFormats(), info.getUrlFormats(),
                             com.newtube.mobile.player.VideoCodec.forDownloads(app));
-                    DownloadOption option = quality == DownloadPicker.AUDIO_LOW ? DownloadOptions.lowAudio(info.getAdaptiveFormats()) : null;
-                    if (option == null) {
-                        option = AutoDownload.pick(options, quality == DownloadPicker.AUDIO_LOW ? AutoDownload.AUDIO : quality);
-                    }
+                    DownloadOption option = quality == DownloadPicker.AUDIO_LOW || song && quality == AutoDownload.AUDIO
+                            ? DownloadOptions.song(info.getAdaptiveFormats(), quality == DownloadPicker.AUDIO_LOW)
+                            : AutoDownload.pick(options, quality);
                     if (option == null) {
                         unavailable++;
                         continue;

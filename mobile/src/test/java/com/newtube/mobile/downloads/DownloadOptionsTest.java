@@ -22,6 +22,24 @@ import java.util.List;
 public class DownloadOptionsTest {
     private static final FakeMediaFormat AAC = FakeMediaFormat.audio("140", 129_000, 5_000_000);
 
+    /** MEETUNE: a song's High takes Opus, except when Premium's AAC is far bigger or Opus is a poor one. */
+    @Test
+    public void aSongTakesTheBetterOfOpusAndAac() {
+        FakeMediaFormat opus = FakeMediaFormat.opus("251", 140_000, 6_000_000);
+        FakeMediaFormat premium = FakeMediaFormat.audio("141", 256_000, 10_000_000);
+        FakeMediaFormat premiumOpus = FakeMediaFormat.opus("774", 250_000, 10_000_000);
+        FakeMediaFormat poor = FakeMediaFormat.opus("249", 50_000, 2_000_000);
+        FakeMediaFormat small = FakeMediaFormat.audio("139", 48_000, 2_000_000);
+
+        assertSame(opus, DownloadOptions.song(Arrays.asList(AAC, opus, poor), false).audio);
+        assertSame(premium, DownloadOptions.song(Arrays.asList(AAC, opus, premium), false).audio);
+        assertSame(premiumOpus, DownloadOptions.song(Arrays.asList(AAC, premium, premiumOpus), false).audio);
+        assertSame(AAC, DownloadOptions.song(Arrays.asList(AAC, poor), false).audio);
+        assertSame(opus, DownloadOptions.song(Collections.singletonList(opus), false).audio);
+        assertSame(small, DownloadOptions.song(Arrays.asList(AAC, small, opus), true).audio);
+        assertNull(DownloadOptions.song(Collections.emptyList(), false));
+    }
+
     @Test
     public void offersOneAvcRungPerHeightTallestFirstPlusAudio() {
         FakeMediaFormat opus = FakeMediaFormat.opus("251", 140_000, 6_000_000);

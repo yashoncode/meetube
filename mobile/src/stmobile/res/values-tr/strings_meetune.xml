@@ -376,7 +376,7 @@
     <string name="meetune_stream_normal_summary">Yaklaşık 128 kbps, daha az veri kullanır</string>
     <string name="meetune_stream_low">Düşük</string>
     <string name="meetune_stream_low_summary">Yaklaşık 70 kbps, yavaş veya sınırlı veri için</string>
-    <string name="meetune_download_high_summary">AAC 128 kbps, bir şarkı indirmesinin sahip olduğu en iyi ses</string>
+    <string name="meetune_download_high_summary">Çevrimiçi dinlemeyle aynı ses: 160 kbps\'ye kadar Opus veya Premium ile AAC 256</string>
     <string name="meetune_download_low_summary">AAC 48 kbps, boyutun yaklaşık üçte biri</string>
     <plurals name="meetune_download_count">
         <item quantity="one">Bu telefonda %1$d şarkı</item>

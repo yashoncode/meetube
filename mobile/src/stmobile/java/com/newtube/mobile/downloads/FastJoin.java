@@ -907,7 +907,7 @@ final class FastJoin {
 
     // --------------------------------------------------------------------------------------- WebM
 
-    private static final class Webm {
+    static final class Webm {
         static final int EBML = 0x1A45DFA3, SEGMENT = 0x18538067, SEEK_HEAD = 0x114D9B74, SEEK = 0x4DBB,
                 SEEK_ID = 0x53AB, SEEK_POS = 0x53AC, INFO = 0x1549A966, TIMECODE_SCALE = 0x2AD7B1, DURATION = 0x4489,
                 TRACKS = 0x1654AE6B, TRACK_ENTRY = 0xAE, TRACK_NUMBER = 0xD7, CUES = 0x1C53BB6B, CUE_POINT = 0xBB,
@@ -1311,7 +1311,7 @@ final class FastJoin {
     }
 
     /** EBML reads over a file (64 KiB window) or a byte array. */
-    private static final class Reader {
+    static final class Reader {
         final FileChannel channel;
         final byte[] array;
         private final ByteBuffer window = ByteBuffer.allocate(64 * 1024);
@@ -1493,7 +1493,7 @@ final class FastJoin {
         }
     }
 
-    private static final class Ints {
+    static final class Ints {
         int[] values = new int[256];
         int size;
 
@@ -1513,7 +1513,7 @@ final class FastJoin {
         }
     }
 
-    private static final class Longs {
+    static final class Longs {
         long[] values = new long[256];
         int size;
 

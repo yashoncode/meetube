@@ -307,7 +307,7 @@
     <string name="meetune_stream_normal_summary">约 128 kbps，更省流量</string>
     <string name="meetune_stream_low">低</string>
     <string name="meetune_stream_low_summary">约 70 kbps，适合慢速或流量受限的网络</string>
-    <string name="meetune_download_high_summary">AAC 128 kbps，歌曲下载的最佳音质</string>
+    <string name="meetune_download_high_summary">与在线播放音质相同：Opus 最高 160 kbps，Premium 为 AAC 256</string>
     <string name="meetune_download_low_summary">AAC 48 kbps，体积约为三分之一</string>
     <string name="meetune_download_deleted">下载已删除</string>
     <string name="meetune_download_lyrics">下载歌词</string>

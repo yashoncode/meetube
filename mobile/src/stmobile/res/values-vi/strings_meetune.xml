@@ -216,7 +216,7 @@
     <string name="meetune_stream_normal_summary">Khoảng 128 kbps, tốn ít dữ liệu hơn</string>
     <string name="meetune_stream_low">Thấp</string>
     <string name="meetune_stream_low_summary">Khoảng 70 kbps, dành cho mạng chậm hoặc tiết kiệm dữ liệu</string>
-    <string name="meetune_download_high_summary">AAC 128 kbps, chất lượng âm thanh tốt nhất khi tải bài hát</string>
+    <string name="meetune_download_high_summary">Âm thanh như khi nghe trực tuyến: Opus tới 160 kbps, hoặc AAC 256 với Premium</string>
     <string name="meetune_download_low_summary">AAC 48 kbps, dung lượng chỉ khoảng một phần ba</string>
     <plurals name="meetune_download_count">
         <item quantity="one">%1$d bài hát trên điện thoại này</item>

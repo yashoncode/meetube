@@ -2148,7 +2148,7 @@ public final class MeeTune {
         }
     }
 
-    /** What a song's Download takes, always sound only: High (AAC 128 kbps) or Low (AAC 48 kbps). */
+    /** What a song's Download takes, always sound only: High (the track streaming plays, DownloadOptions.song) or Low (AAC 48 kbps). */
     static int downloadQuality(Context context) {
         return prefs(context).getInt("download_quality", 0) == com.newtube.mobile.downloads.DownloadPicker.AUDIO_LOW
                 ? com.newtube.mobile.downloads.DownloadPicker.AUDIO_LOW : com.newtube.mobile.downloads.AutoDownload.AUDIO;

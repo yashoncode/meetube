@@ -350,7 +350,7 @@
     <string name="meetune_stream_normal_summary">حوالي 128 كيلوبت/ث، تستهلك بيانات أقل</string>
     <string name="meetune_stream_low">منخفضة</string>
     <string name="meetune_stream_low_summary">حوالي 70 كيلوبت/ث، للبيانات البطيئة أو المحدودة</string>
-    <string name="meetune_download_high_summary">‏AAC بمعدل 128 كيلوبت/ث، أفضل صوت لتنزيل الأغاني</string>
+    <string name="meetune_download_high_summary">‏نفس صوت البث: Opus حتى 160 كيلوبت/ث، أو AAC 256 مع Premium</string>
     <string name="meetune_download_low_summary">‏AAC بمعدل 48 كيلوبت/ث، حوالي ثلث الحجم</string>
     <plurals name="meetune_download_count">
         <item quantity="zero">لا أغانٍ في هذا الهاتف (%1$d)</item>

@@ -59,7 +59,7 @@ public final class DownloadPicker {
         show(context, video, context != null ? AutoDownload.defaultQuality(context) : AutoDownload.ASK, false);
     }
 
-    /** MEETUNE: a song's Low download (sound only, the smallest AAC); {@link AutoDownload#AUDIO} is its High. */
+    /** MEETUNE: a song's Low download (sound only, the smallest AAC); {@link AutoDownload#AUDIO} is its High ({@link DownloadOptions#song}). */
     public static final int AUDIO_LOW = -2;
 
     /** MEETUNE: a song's Download, at MeeTune's own download quality instead of Settings > Downloads'. */
@@ -121,9 +121,9 @@ public final class DownloadPicker {
 
         // MEETUBE(download quality): Settings > Downloads can set one, then a tap downloads at once.
         DownloadOption preset = quality == AutoDownload.ASK ? null
-                : quality == AUDIO_LOW ? DownloadOptions.lowAudio(info.getAdaptiveFormats())
+                : quality == AUDIO_LOW || song && quality == AutoDownload.AUDIO
+                ? DownloadOptions.song(info.getAdaptiveFormats(), quality == AUDIO_LOW)
                 : AutoDownload.pick(options, quality);
-        if (preset == null && quality == AUDIO_LOW) preset = AutoDownload.pick(options, AutoDownload.AUDIO);
         if (preset != null) {
             DownloadRegistry registry = DownloadRegistry.instance(context);
             DownloadItem existing = registry.findKept(video.videoId, preset.kind);

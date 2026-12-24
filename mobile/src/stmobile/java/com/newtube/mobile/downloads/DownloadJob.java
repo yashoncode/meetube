@@ -454,6 +454,18 @@ public final class DownloadJob {
         MediaFormat audio = mItem.audioItag != null
                 ? DownloadOptions.pickAudio(info.getAdaptiveFormats(), mItem.audioItag, mItem.audioTrack) : null;
 
+        if (audio == null && mItem.song && mItem.isAudioOnly()) {
+            // MEETUNE: not every client lists every track (the smallest AAC, Premium's): take this one's.
+            DownloadOption other = DownloadOptions.song(info.getAdaptiveFormats(), "139".equals(mItem.audioItag));
+            if (other != null) {
+                audio = other.audio;
+                Log.i(TAG, "itag " + mItem.audioItag + " gone, taking " + audio.getITag() + " " + mItem.videoId);
+                mItem.audioItag = String.valueOf(audio.getITag());
+                if (audioPart != null) deletePart(audioPart); // another track's bytes
+                mRegistry.notifyChanged();
+            }
+        }
+
         if (mItem.videoItag != null && video == null) {
             throw new StreamFetcher.UrlRefusedException(0);
         }
@@ -537,16 +549,18 @@ public final class DownloadJob {
 
         // MEETUBE(4k-download): VP9 + Opus parts (1440p and up) can only go into WebM.
         boolean webm = DownloadOptions.isWebmFile(videoPart);
-        // MEETUBE(issue #665): MeeTube's audio downloads in MP3 when Settings ask for it; MeeTune's songs stay M4A.
+        // MEETUBE(issue #665): MeeTube's audio downloads in MP3 when Settings ask for it; MeeTune's songs stay as YouTube sends them.
         int mp3Kbps = mItem.isAudioOnly() && !mItem.song && audioPart != null ? DownloadFolder.mp3Kbps(mContext) : 0;
+        boolean ogg = mp3Kbps == 0 && mItem.isAudioOnly() && DownloadOptions.isWebmFile(audioPart); // MEETUNE: a song's Opus
         String fileName = DownloadOptions.fileNameFor(mItem.isClip() ? mItem.title + " ("
                         + DownloadOptions.clipLabel(mItem.clipStartMs, mItem.clipEndMs).replace(':', '.') + ")"
                         : mItem.title, mItem.videoId,
-                mp3Kbps > 0 ? "mp3" : mItem.isAudioOnly() ? "m4a" : webm ? "webm" : "mp4");
+                mp3Kbps > 0 ? "mp3" : ogg ? "ogg" : mItem.isAudioOnly() ? "m4a" : webm ? "webm" : "mp4");
         DownloadStorage.Target target = mStorage.create(fileName, mItem.isAudioOnly(), mimeOf(fileName));
         MediaMuxer muxer = null;
         try {
-            long durationMs = mp3Kbps > 0 ? mp3(audioPart, mp3Kbps, target) : fastJoin(videoPart, audioPart, webm, target);
+            long durationMs = mp3Kbps > 0 ? mp3(audioPart, mp3Kbps, target)
+                    : ogg ? ogg(audioPart, target) : fastJoin(videoPart, audioPart, webm, target);
             if (durationMs < 0) {
                 muxer = mStorage.openMuxer(target, webm);
                 durationMs = MediaMuxHelper.mux(videoPart, audioPart, muxer,
@@ -645,6 +659,41 @@ public final class DownloadJob {
         }
     }
 
+    /** MEETUNE: a song's Opus part as an Ogg file with its tags and cover, the sound copied as it is. */
+    private long ogg(File audioPart, DownloadStorage.Target target) throws IOException {
+        SongTags tags = null;
+        String picture = null;
+        if (DownloadFolder.embedsCover(mContext)) {
+            DownloadDescription.fetch(mContext, mItem.videoId); // the label, the year and each artist
+            tags = SongTags.of(mContext, mItem);
+            byte[] jpeg = cover(mItem.thumbPath, squareCover());
+            picture = jpeg != null ? android.util.Base64.encodeToString(OggOpus.picture(jpeg), android.util.Base64.NO_WRAP) : null;
+        }
+        // Not closed for a descriptor: the stream does not own it, commit() closes the pfd.
+        FileOutputStream stream = target.pfd != null
+                ? new FileOutputStream(target.pfd.getFileDescriptor()) : new FileOutputStream(target.file);
+        try {
+            FileChannel out = stream.getChannel();
+            long durationMs;
+            try {
+                durationMs = OggOpus.write(audioPart, tags, picture, out, (bytes, total) -> !mItem.cancelRequested);
+            } catch (FastJoin.Unsupported e) {
+                // Nothing was written: YouTube's own file then, players go by what is inside.
+                Log.w(TAG, "ogg refused (" + e.getMessage() + "), keeping webm " + mItem.videoId);
+                try (java.io.FileInputStream in = new java.io.FileInputStream(audioPart)) {
+                    FastJoin.copy(in.getChannel(), 0, audioPart.length(), out);
+                }
+                durationMs = mItem.durationMs;
+            }
+            out.force(false);
+            return durationMs;
+        } finally {
+            if (target.pfd == null) {
+                stream.close();
+            }
+        }
+    }
+
     /** {@link FastJoin} into the target; -1, with nothing written, when the parts need the muxer. */
     private long fastJoin(@Nullable File videoPart, @Nullable File audioPart, boolean webm,
                           DownloadStorage.Target target) throws IOException {
@@ -673,6 +722,9 @@ public final class DownloadJob {
         }
         if (fileName != null && fileName.endsWith(".mp3")) {
             return "audio/mpeg";
+        }
+        if (fileName != null && fileName.endsWith(".ogg")) {
+            return "audio/ogg";
         }
         return fileName != null && fileName.endsWith(".m4a") ? "audio/mp4" : "video/mp4";
     }

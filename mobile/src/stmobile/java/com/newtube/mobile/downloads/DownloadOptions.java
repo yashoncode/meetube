@@ -165,9 +165,27 @@ public final class DownloadOptions {
         return best;
     }
 
+    /**
+     * MEETUNE: a song's download, sound only. High is the Opus track streaming plays (its treble goes on
+     * where AAC 128 stops), or the AAC when that is far bigger: Premium's 256 kbps. Low is {@link #lowAudio}.
+     */
+    @Nullable
+    public static DownloadOption song(@Nullable List<MediaFormat> formats, boolean low) {
+        DownloadOption small = low ? lowAudio(formats) : null;
+        if (small != null) {
+            return small;
+        }
+        MediaFormat aac = pickAudio(formats);
+        MediaFormat opus = pickAudio(formats, null, null, true);
+        boolean takeOpus = opus != null && (aac == null || audioTrackRank(opus) >= audioTrackRank(aac)
+                && bitrateOf(opus) * 5L / 4 >= bitrateOf(aac));
+        MediaFormat best = takeOpus ? opus : aac;
+        return best != null ? new DownloadOption(DownloadOption.KIND_AUDIO, null, 0, null, best, sumLengths(null, best)) : null;
+    }
+
     /** MEETUNE: a song's Low download, sound only: the original track's smallest AAC (48 kbps where YouTube has it). */
     @Nullable
-    public static DownloadOption lowAudio(@Nullable List<MediaFormat> formats) {
+    static DownloadOption lowAudio(@Nullable List<MediaFormat> formats) {
         MediaFormat best = null;
         long bestRank = -1;
         for (int i = 0; formats != null && i < formats.size(); i++) {

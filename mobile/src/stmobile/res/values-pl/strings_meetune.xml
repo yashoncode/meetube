@@ -318,7 +318,7 @@
     <string name="meetune_stream_normal_summary">Około 128 kb/s, mniejsze zużycie danych</string>
     <string name="meetune_stream_low">Niska</string>
     <string name="meetune_stream_low_summary">Około 70 kb/s, do wolnych połączeń lub przy limicie danych</string>
-    <string name="meetune_download_high_summary">AAC 128 kb/s, najlepsza dostępna jakość pobieranego utworu</string>
+    <string name="meetune_download_high_summary">Ten sam dźwięk co w streamingu: Opus do 160 kb/s lub AAC 256 z Premium</string>
     <string name="meetune_download_low_summary">AAC 48 kb/s, około jednej trzeciej rozmiaru pliku</string>
     <plurals name="meetune_download_count">
         <item quantity="one">%1$d utwór na tym telefonie</item>

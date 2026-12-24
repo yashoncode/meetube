@@ -351,7 +351,7 @@
     <string name="meetune_stream_normal_summary">About 128 kbps, uses less data</string>
     <string name="meetune_stream_low">Low</string>
     <string name="meetune_stream_low_summary">About 70 kbps, for slow or limited data</string>
-    <string name="meetune_download_high_summary">AAC 128 kbps, the best sound a song download has</string>
+    <string name="meetune_download_high_summary">The same sound as streaming: Opus up to 160 kbps, or AAC 256 with Premium</string>
     <string name="meetune_download_low_summary">AAC 48 kbps, about a third of the size</string>
     <plurals name="meetune_download_count">
         <item quantity="one">%1$d song on this phone</item>

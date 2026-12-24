@@ -32,7 +32,7 @@ public final class DownloadItem {
     public final int kind;
     @Nullable public final String qualityLabel;
     @Nullable public final String videoItag;
-    @Nullable public final String audioItag;
+    @Nullable public String audioItag;
     /**
      * Which language variant of {@link #audioItag} was picked ({@link DownloadOptions#audioTrackKey}):
      * every dub shares the itag, so a re-resolve must match this too, and a kept audio part is

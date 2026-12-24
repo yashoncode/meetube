@@ -146,7 +146,7 @@
     <string name="meetune_stream_normal_summary">Около 128 кбит/с, меньше трафика</string>
     <string name="meetune_stream_low">Низкое</string>
     <string name="meetune_stream_low_summary">Около 70 кбит/с, для медленного или ограниченного интернета</string>
-    <string name="meetune_download_high_summary">AAC 128 кбит/с, лучший звук для скачивания</string>
+    <string name="meetune_download_high_summary">Тот же звук, что и при прослушивании онлайн: Opus до 160 кбит/с или AAC 256 с Premium</string>
     <string name="meetune_download_low_summary">AAC 48 кбит/с, примерно втрое меньше</string>
     <plurals name="meetune_download_count">
         <item quantity="one">%1$d песня на телефоне</item>
