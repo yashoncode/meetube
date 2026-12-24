@@ -734,6 +734,7 @@ public class MobileBrowseActivity extends MobileActivity
             return;
         }
         if (mSubsChannel != null) {
+            mStripPages.clear();
             loadSubsChannel(mSubsChannel);
             return;
         }
@@ -1569,8 +1570,15 @@ public class MobileBrowseActivity extends MobileActivity
         });
 
         mContentGrid.setLayoutManager(mLayoutManager);
+        mContentGrid.addItemDecoration(new RecyclerView.ItemDecoration() {
+            @Override
+            public void onDrawOver(@NonNull android.graphics.Canvas canvas, @NonNull RecyclerView grid, @NonNull RecyclerView.State state) {
+                drawCardVeil(canvas, grid);
+            }
+        });
         mSegment = new ShortsSegment(filter -> {
             if (mSubsChannel != null && mHomeChip == null) {
+                beginStripSwap();
                 loadSubsChannel(mSubsChannel); // a strip channel's Shorts come from its Shorts tab, the rest from uploads
                 return;
             }
@@ -3556,7 +3564,10 @@ public class MobileBrowseActivity extends MobileActivity
             mSectionSwapPending = true;
             // The diff runs off the main thread: the old tab's cards drew one more frame under the
             // new tab's title (You -> History blinked Home). Hidden until the commit fades them in.
-            if (!mCurrentVideos.isEmpty()) {
+            if (mCurrentVideos.isEmpty() && mStripSwap) {
+                endStripSwap(); // no snapshot to swap to: the skeleton
+            }
+            if (!mCurrentVideos.isEmpty() && !mStripSwap) {
                 mContentGrid.setAlpha(0f);
             }
             mAdapter.submitList(segmented(mCurrentVideos), this::onSectionSwapCommitted);
@@ -4278,10 +4289,8 @@ public class MobileBrowseActivity extends MobileActivity
                         : com.liskovsoft.sharedutils.rx.RxHelper.fromCallable(PhoneSubs::getFeed),
                 group -> runOnUiThread(() -> onSubsChannelPage(mPhoneFeed, group)),
                 error -> runOnUiThread(() -> {
-                    if (mSubsChannel == mPhoneFeed) {
-                        setSkeletonVisible(false);
-                        android.util.Log.w("MobileBrowse", "Phone subscriptions: " + error);
-                    }
+                    onSubsChannelPage(mPhoneFeed, null);
+                    android.util.Log.w("MobileBrowse", "Phone subscriptions: " + error);
                 }));
     }
 
@@ -4363,12 +4372,15 @@ public class MobileBrowseActivity extends MobileActivity
             }
             com.newtube.mobile.ui.common.NewUploads.markSeen(this, ((Video) item.data).channelId);
             mStrip.select(item.id);
+            beginStripSwap();
             loadSubsChannel((Video) item.data);
         } else if (item.id == PHONE_FEED_ID && mSubsChannel != mPhoneFeed) {
+            beginStripSwap();
             loadPhoneFeed();
         } else {
             // "All": the all-channels feed again, from its snapshot while the presenter refreshes.
             clearSubsChannel();
+            beginStripSwap();
             updateStrip(); // the account's channels again after the phone's
             paintCachedSnapshot(MediaGroup.TYPE_SUBSCRIPTIONS, true);
             if (mPresenter != null) {
@@ -4583,6 +4595,19 @@ public class MobileBrowseActivity extends MobileActivity
         }
         resetFilteredFeed(channel);
         Video target = channel;
+        String key = stripPageKey(channel);
+        MediaGroup known = mStripPages.get(key);
+        if (known != null && android.os.SystemClock.elapsedRealtime() - mStripPagesAt.get(key) < STRIP_PAGE_TTL_MS) {
+            onSubsChannelPage(target, known);
+            return;
+        }
+        com.liskovsoft.sharedutils.rx.OnResult<MediaGroup> onFirstPage = group -> runOnUiThread(() -> {
+            if (group != null && !group.isEmpty()) {
+                mStripPages.put(key, group);
+                mStripPagesAt.put(key, android.os.SystemClock.elapsedRealtime());
+            }
+            onSubsChannelPage(target, group);
+        });
         if (mHomeChip == null && mSegment != null && isSegmentSection() && mSegment.filter() == ShortsSegment.SHORTS) {
             // The uploads feed holds no Shorts: the channel's Shorts tab, found as its page finds it.
             com.liskovsoft.mediaserviceinterfaces.ContentService content =
@@ -4593,19 +4618,15 @@ public class MobileBrowseActivity extends MobileActivity
                         for (MediaGroup group : groups) {
                             if (group != null && com.newtube.mobile.ui.common.ShortsFilter.isShortsSection(group.getTitle(),
                                     getString(R.string.header_shorts), VideoGroup.from(group).getVideos())) {
-                                onSubsChannelPage(target, group);
+                                onFirstPage.onResult(group);
                                 return;
                             }
                         }
-                        if (mSubsChannel == target) {
-                            setSkeletonVisible(false);
-                        }
+                        onSubsChannelPage(target, null);
                     }),
                     error -> runOnUiThread(() -> {
-                        if (mSubsChannel == target) {
-                            setSkeletonVisible(false);
-                            android.util.Log.w("MobileBrowse", "Channel Shorts: " + error);
-                        }
+                        onSubsChannelPage(target, null);
+                        android.util.Log.w("MobileBrowse", "Channel Shorts: " + error);
                     }));
             return;
         }
@@ -4613,13 +4634,83 @@ public class MobileBrowseActivity extends MobileActivity
                 target.mediaItem != null
                         ? com.liskovsoft.youtubeapi.service.YouTubeServiceManager.instance().getContentService().getGroupObserve(target.mediaItem)
                         : com.liskovsoft.youtubeapi.service.YouTubeServiceManager.instance().getContentService().getGroupObserve(target.getReloadPageKey()),
-                group -> runOnUiThread(() -> onSubsChannelPage(target, group)),
+                onFirstPage,
                 error -> runOnUiThread(() -> {
-                    if (mSubsChannel == target) {
-                        setSkeletonVisible(false);
-                        android.util.Log.w("MobileBrowse", "Channel feed: " + error);
-                    }
+                    onSubsChannelPage(target, null);
+                    android.util.Log.w("MobileBrowse", "Channel feed: " + error);
                 }));
+    }
+
+    /**
+     * Issue #736: another channel in the avatar strip changes only the cards. The strip is a row of the
+     * same grid, so the skeleton took it away too. The old cards stay, veiled, until the new ones land.
+     */
+    private boolean mStripSwap;
+    /** How much of the cards the page's colour covers, 0 to 1; the strip above them stays clear. */
+    private float mCardVeil;
+    @Nullable private android.animation.ValueAnimator mCardVeilAnimator;
+    private final Runnable mSlowStripSwap = () -> mContentSwipe.setRefreshing(true);
+
+    /** First pages of the strip's channels, so going back to one is instant. Pull to refresh drops them. */
+    private final Map<String, MediaGroup> mStripPages = new java.util.HashMap<>();
+    private final Map<String, Long> mStripPagesAt = new java.util.HashMap<>();
+    private static final long STRIP_PAGE_TTL_MS = 5 * 60_000;
+
+    private void beginStripSwap() {
+        if (mStrip.mode() != FeedStrip.MODE_AVATARS || !isShowingCards()
+                || mFeedSkeleton.getVisibility() == View.VISIBLE) {
+            return; // nothing on screen to keep: the skeleton, as ever
+        }
+        mStripSwap = true;
+        veilCards(0.6f);
+        mContentSwipe.removeCallbacks(mSlowStripSwap);
+        mContentSwipe.postDelayed(mSlowStripSwap, 900);
+    }
+
+    private void endStripSwap() {
+        mStripSwap = false;
+        mContentSwipe.removeCallbacks(mSlowStripSwap);
+        mContentSwipe.setRefreshing(false);
+        veilCards(0f);
+    }
+
+    private void veilCards(float to) {
+        if (mCardVeilAnimator != null) {
+            mCardVeilAnimator.cancel();
+        }
+        if (mCardVeil == to) {
+            return;
+        }
+        mCardVeilAnimator = android.animation.ValueAnimator.ofFloat(mCardVeil, to).setDuration(to == 0f ? 260 : 140);
+        mCardVeilAnimator.addUpdateListener(animation -> {
+            mCardVeil = (float) animation.getAnimatedValue();
+            mContentGrid.invalidate();
+        });
+        mCardVeilAnimator.start();
+    }
+
+    private void drawCardVeil(android.graphics.Canvas canvas, RecyclerView grid) {
+        if (mCardVeil == 0f) {
+            return;
+        }
+        float top = 0;
+        for (int i = 0; i < grid.getChildCount(); i++) {
+            View child = grid.getChildAt(i);
+            int position = grid.getChildAdapterPosition(child);
+            if (position >= 0 && position < stripRows()) {
+                top = Math.max(top, child.getBottom());
+            }
+        }
+        mCardVeilPaint.setColor(com.google.android.material.color.MaterialColors.getColor(grid, android.R.attr.colorBackground));
+        mCardVeilPaint.setAlpha(Math.round(255 * mCardVeil));
+        canvas.drawRect(0, top, grid.getWidth(), grid.getHeight(), mCardVeilPaint);
+    }
+
+    private final android.graphics.Paint mCardVeilPaint = new android.graphics.Paint();
+
+    private String stripPageKey(Video channel) {
+        boolean shorts = isSegmentSection() && mSegment.filter() == ShortsSegment.SHORTS;
+        return (channel.channelId != null ? channel.channelId : channel.getReloadPageKey()) + (shorts ? "/shorts" : "");
     }
 
     /** An empty feed with its skeleton, waiting for {@code target}'s first page. */
@@ -4628,6 +4719,13 @@ public class MobileBrowseActivity extends MobileActivity
         mSubsChannel = target;
         mSubsChannelPage = null;
         mHomeChip = null;
+        if (mStripSwap) {
+            hideError();
+            mCurrentVideos.clear(); // the grid keeps showing its own copy
+            mAwaitingFreshContent = false;
+            cancelFeedSwap();
+            return;
+        }
         emptyFeedForOwnLoad();
     }
 
@@ -4671,12 +4769,21 @@ public class MobileBrowseActivity extends MobileActivity
             videos.removeIf(video -> !ShortsFilter.isShort(video)); // the uploads feed has the videos too
         }
         appendNew(videos);
+        if (mStripSwap) {
+            parkItemAnimator();
+            mSectionSwapPending = true; // its commit starts at the top and lifts the veil
+            submitGrid();
+            return;
+        }
         submitGrid();
         popPickedCards(); // the pill's first page, when no skeleton was up to pop it
         setSkeletonVisible(false); // an empty channel feed stays an empty grid: the strip keeps "All" in reach
     }
 
     private void clearSubsChannel() {
+        if (mStripSwap) {
+            endStripSwap(); // left before the page came
+        }
         com.liskovsoft.sharedutils.rx.RxHelper.disposeActions(mSubsAction);
         mSubsChannel = null;
         mSubsChannelPage = null;
@@ -5895,6 +6002,7 @@ public class MobileBrowseActivity extends MobileActivity
                 mHomeChipsAction, mSubsMenuAction);
         cancelFeedSwap(); // NEWTUBE(feed-swap)
         mContentGrid.removeCallbacks(mRestoreItemAnimator);
+        mContentSwipe.removeCallbacks(mSlowStripSwap);
         MiniPlayerBridge.unregisterMiniHost(this);
         DownloadRegistry.instance(this).removeListener(mDownloadsListener);
         AppUpdates.instance(this).removeListener(mUpdatesListener);
@@ -6439,6 +6547,13 @@ public class MobileBrowseActivity extends MobileActivity
             mScrollToRestore = null;
         } else {
             mLayoutManager.scrollToPositionWithOffset(0, 0);
+        }
+        if (mStripSwap) {
+            mPopNextCards = false;
+            mCardVeil = Math.max(mCardVeil, 0.5f); // a remembered page comes at once: it clears in too
+            endStripSwap();
+            restoreItemAnimatorAfterLayout();
+            return;
         }
         if (mAdapter.getItemCount() == 0 || mPopNextCards) {
             mContentGrid.setAlpha(1f); // no frost below: back from the switch's hiding
