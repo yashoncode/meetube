@@ -724,7 +724,7 @@ public class SuggestionsController extends BasePlayerController {
                             // doing the right thing underneath. The error surface is the player
                             // (title + notice); the diagnosis lives in the log.
                             Log.e(TAG, "loadSuggestions error: %s", error.getMessage());
-                            error.printStackTrace();
+                            android.util.Log.e("MeeTube", "Exception", error);
                         }
                 );
 

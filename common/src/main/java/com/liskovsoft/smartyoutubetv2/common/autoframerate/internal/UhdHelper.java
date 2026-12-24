@@ -208,7 +208,7 @@ public class UhdHelper {
             try {
                 mContext.unregisterReceiver(receiver);
             } catch (IllegalArgumentException e) { // swallow 'Receiver not registered'
-                e.printStackTrace();
+                android.util.Log.e("MeeTube", "Exception", e);
             }
         }
     }

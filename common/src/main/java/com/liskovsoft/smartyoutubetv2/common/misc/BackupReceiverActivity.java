@@ -21,24 +21,34 @@ public class BackupReceiverActivity extends Activity {
 
         mRestoreHelper = new BackupAndRestoreHelper(this);
 
-        // Android 11+ (API 30+) removed the need for storage permission
-        // when accessing files via content:// URIs. Apps are granted temporary
-        // access to the URI by the sender, so you can read the file without
-        // READ_EXTERNAL_STORAGE.
-        if (PermissionHelpers.hasStoragePermissions(this) || AppInfoHelpers.getRealSdkVersion(this) > 29) {
-            restoreData();
-            finish();
-        } else {
-            mPendingHandler = this::restoreData;
-            PermissionHelpers.verifyStoragePermissions(this);
-        }
+        confirmImport();
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        setIntent(intent);
+        confirmImport();
+    }
 
-        mRestoreHelper.handleIncomingZip(intent);
+    /** The activity is exported, so nothing is touched until the user agrees. */
+    private void confirmImport() {
+        new android.app.AlertDialog.Builder(this)
+                .setMessage(com.liskovsoft.smartyoutubetv2.common.R.string.backup_import_confirm)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> startImport())
+                .setNegativeButton(android.R.string.cancel, (dialog, which) -> finish())
+                .setOnCancelListener(dialog -> finish())
+                .show();
+    }
+
+    private void startImport() {
+        // Android 11+ doesn't need the storage permission for content:// URIs.
+        if (PermissionHelpers.hasStoragePermissions(this) || AppInfoHelpers.getRealSdkVersion(this) > 29) {
+            restoreData();
+        } else {
+            mPendingHandler = this::restoreData;
+            PermissionHelpers.verifyStoragePermissions(this);
+        }
     }
 
     @Override
@@ -48,6 +58,7 @@ public class BackupReceiverActivity extends Activity {
                 if (mPendingHandler != null) {
                     mPendingHandler.run();
                     mPendingHandler = null;
+                    return; // finishes when the import is done
                 }
             }
             finish();
@@ -55,6 +66,6 @@ public class BackupReceiverActivity extends Activity {
     }
 
     private void restoreData() {
-        mRestoreHelper.handleIncomingZip(getIntent());
+        mRestoreHelper.handleIncomingZip(getIntent(), this::finish);
     }
 }

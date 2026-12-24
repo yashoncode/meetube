@@ -16,7 +16,8 @@
     A restored or transferred install therefore comes back signed out.
 -->
 <full-backup-content>
-    <exclude domain="file" path="global_prefs/" />
+    <exclude domain="file" path="global_prefs/media_service_account_data" />
+    <exclude domain="file" path="global_prefs/oauth2_account_data" />
     <exclude domain="root" path="app_webview/" />
     <exclude domain="sharedpref" path="youtube_web_signin.xml" />
     <exclude domain="sharedpref" path="AuthTokenCache.xml" />

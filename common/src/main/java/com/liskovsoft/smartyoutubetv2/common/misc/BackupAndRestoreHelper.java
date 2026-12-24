@@ -81,7 +81,6 @@ public class BackupAndRestoreHelper implements OnResult {
         //    openFileManager(uri);
         //} catch (Exception e) {
         //    // Activity launch may fail if called from background (e.g. WorkManager)
-        //    e.printStackTrace();
         //}
     }
 
@@ -148,26 +147,44 @@ public class BackupAndRestoreHelper implements OnResult {
         }
     }
 
-    public void handleIncomingZip(Intent intent) {
-        if (intent == null) {
-            return;
-        }
-
+    public void handleIncomingZip(Intent intent, Runnable onDone) {
         Uri zipUri = null;
 
-        if (Intent.ACTION_VIEW.equals(intent.getAction())) {
+        if (intent != null && Intent.ACTION_VIEW.equals(intent.getAction())) {
             zipUri = intent.getData();
-        } else if (Intent.ACTION_SEND.equals(intent.getAction())) {
+        } else if (intent != null && Intent.ACTION_SEND.equals(intent.getAction())) {
             zipUri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
         }
 
-        unpackTempZip(
-                zipUri,
-                () -> BackupSettingsPresenter.instance(mContext).showLocalRestoreDialogApi30(),
-                error -> MessageHelpers.showLongMessage(mContext, "Failed to restore backup: " + error.getMessage())
-        );
+        if (zipUri == null) {
+            MessageHelpers.showLongMessage(mContext, "No ZIP received");
+            onDone.run();
+            return;
+        }
+
+        Uri uri = zipUri;
+        android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+
+        new Thread(() -> {
+            Exception error = null;
+            try {
+                unpackTempZip(uri);
+            } catch (Exception e) {
+                error = e;
+            }
+            Exception failure = error;
+            main.post(() -> {
+                if (failure == null) {
+                    BackupSettingsPresenter.instance(mContext).showLocalRestoreDialogApi30();
+                } else {
+                    MessageHelpers.showLongMessage(mContext, "Failed to restore backup: " + failure.getMessage());
+                }
+                onDone.run();
+            });
+        }, "backup-import").start();
     }
 
+    /** Extracts into a staging folder first: a bad archive never destroys the current backup. */
     public void unpackTempZip(File tempZip) {
         if (!tempZip.exists()) {
             return;
@@ -176,20 +193,35 @@ public class BackupAndRestoreHelper implements OnResult {
         // Target folder: /Android/media/<package>/data
         File mediaDir = FileHelpers.getExternalMediaDirectory(mContext);
         File dataDir = new File(mediaDir, "data");
+        File staging = new File(mediaDir, "data.new");
+        File old = new File(mediaDir, "data.old");
 
-        // Remove old data
-        if (dataDir.exists()) FileHelpers.delete(dataDir);
+        try {
+            if (staging.exists()) FileHelpers.delete(staging);
 
-        if (ZipHelper2.hasRootDir(tempZip, "data")) {
-            // Unpack ZIP with data folder
-            ZipHelper2.unzip(tempZip, mediaDir);
-        } else {
-            // Seems we've packed the contents of the data dir not data itself
-            ZipHelper2.unzip(tempZip, dataDir);
+            boolean rooted = ZipHelper2.hasRootDir(tempZip, "data");
+            ZipHelper2.unzip(tempZip, staging);
+            File source = rooted ? new File(staging, "data") : staging;
+
+            String[] items = source.list();
+            if (items == null || items.length == 0) {
+                throw new IllegalStateException("Empty or invalid backup");
+            }
+
+            if (old.exists()) FileHelpers.delete(old);
+            if (dataDir.exists() && !dataDir.renameTo(old)) {
+                throw new IllegalStateException("Cannot keep the previous backup");
+            }
+            if (!source.renameTo(dataDir)) {
+                old.renameTo(dataDir);
+                throw new IllegalStateException("Cannot replace the backup");
+            }
+
+            // Delete the temporary ZIP only after success
+            tempZip.delete();
+        } finally {
+            if (staging.exists()) FileHelpers.delete(staging);
         }
-
-        // Delete the temporary ZIP
-        tempZip.delete();
     }
 
     private void unpackTempZip(Uri zipUri, Runnable onSuccess, OnError onError) {
@@ -205,7 +237,7 @@ public class BackupAndRestoreHelper implements OnResult {
                 onSuccess.run();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", ex);
             if (onError != null) {
                 onError.onError(ex);
             }
@@ -247,7 +279,7 @@ public class BackupAndRestoreHelper implements OnResult {
             out.close();
 
         } catch (Exception e) {
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
             throw new IllegalStateException("Failed to copyUriToDir", e);
         }
     }
@@ -267,7 +299,7 @@ public class BackupAndRestoreHelper implements OnResult {
             out.close();
 
         } catch (Exception e) {
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
             throw new IllegalStateException("Failed to copyUriToFile", e);
         }
     }

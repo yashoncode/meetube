@@ -408,7 +408,11 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         if (files != null) {
             for (File file : files) {
                 if (file.getName().endsWith(".zip")) {
-                    mHelper.unpackTempZip(file);
+                    try {
+                        mHelper.unpackTempZip(file);
+                    } catch (RuntimeException e) {
+                        android.util.Log.e("MeeTube", "Exception", e);
+                    }
                     // More than one zip file
                     //break;
                 }

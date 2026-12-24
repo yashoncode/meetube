@@ -461,7 +461,7 @@ public class VideoGroup {
             // ConcurrentModificationException fix?
             mVideos.remove(video);
         } catch (UnsupportedOperationException | ConcurrentModificationException e) { // read only collection
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
         }
     }
 
@@ -469,7 +469,7 @@ public class VideoGroup {
         try {
             return mVideos == null || mVideos.isEmpty();
         } catch (ConcurrentModificationException e) {
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
         }
 
         return true;
@@ -515,6 +515,10 @@ public class VideoGroup {
     static boolean isChannelBlocked(Video video) {
         if (video == null || video.isChapter || GlobalPreferences.context() == null) {
             return false;
+        }
+
+        if (com.liskovsoft.smartyoutubetv2.common.prefs.BlockedKeywords.matches(GlobalPreferences.context(), video.getTitle())) {
+            return true;
         }
 
         BlockedChannelData blockedChannelData = BlockedChannelData.instance(GlobalPreferences.context());

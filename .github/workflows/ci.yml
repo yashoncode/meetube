@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+    branches: [main, "fix/**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: gradle
+      - name: Build debug APK
+        run: chmod +x gradlew && ./gradlew :mobile:assembleStmobileDebug
+      - name: Unit tests
+        run: ./gradlew :common:testDebugUnitTest :mobile:testStmobileDebugUnitTest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: mobile/build/outputs/apk/stmobile/debug/*.apk
+          if-no-files-found: warn

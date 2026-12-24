@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The app's copy of appupdatechecker2's provider paths (it replaces that one), plus MeeTube's own
-     storage, so a download kept out of the gallery (#353) can still be shared. -->
+<!-- Narrowed to the folders actually shared via FileProvider (traced getUriForFile/getFileUri):
+     cache root (settings export, recap.png, update.apk, diagnostic report),
+     private downloads under Movies/Music MeeTube (external-files, files fallback),
+     and the legacy external-media MeeTube folder. No external-cache: nothing shared lives there. -->
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <external-cache-path name="external_cache_files" path="."/>
-    <external-media-path name="media" path="." />
     <cache-path name="cache_files" path="."/>
-    <external-files-path name="external_app_files" path="."/>
-    <files-path name="app_files" path="."/>
+    <external-files-path name="external_movies" path="Movies/MeeTube/"/>
+    <external-files-path name="external_music" path="Music/MeeTube/"/>
+    <files-path name="movies" path="Movies/MeeTube/"/>
+    <files-path name="music" path="Music/MeeTube/"/>
+    <external-media-path name="media" path="MeeTube/"/>
 </paths>

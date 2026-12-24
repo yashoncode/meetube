@@ -125,7 +125,7 @@ public class MotherActivity extends FragmentActivity {
             // Attempt to invoke interface method 'boolean android.app.trust.ITrustManager.isDeviceLocked(int)' on a null object reference
             // Permission Denial: starting Intent
             // IllegalStateException: exitFreeformMode: You can only go fullscreen from freeform.
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
             return false;
         }
     }
@@ -154,7 +154,7 @@ public class MotherActivity extends FragmentActivity {
             // android.permission.RECORD_AUDIO required for search (Android 5 mostly)
             // Fatal Exception: java.lang.SecurityException
             // Not allowed to bind to service Intent { act=android.speech.RecognitionService cmp=com.xgimi.duertts/com.baidu.duer.services.tvser
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
             return false;
         }
     }
@@ -270,7 +270,7 @@ public class MotherActivity extends FragmentActivity {
         try {
             super.onResume();
         } catch (IllegalArgumentException e) {
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
         }
 
         // 4K fix with AFR

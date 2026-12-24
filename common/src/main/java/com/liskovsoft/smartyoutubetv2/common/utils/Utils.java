@@ -331,7 +331,7 @@ public class Utils {
                     sCurrentVolume = volume;
                 } catch (SecurityException | IllegalArgumentException e) {
                     // Not allowed to change Do Not Disturb state
-                    e.printStackTrace();
+                    android.util.Log.e("MeeTube", "Exception", e);
                 }
             }
         }
@@ -704,7 +704,7 @@ public class Utils {
             return manager.getRunningServices(Integer.MAX_VALUE);
         } catch (NullPointerException e) {
             // NullPointerException: Attempt to invoke interface method 'java.lang.Object android.os.Parcelable$Creator.createFromParcel(android.os.Parcel)' on a null object reference
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
         }
 
         return null;
@@ -817,7 +817,7 @@ public class Utils {
                 instrumentation.sendKeyDownUpSync(key);
             } catch (SecurityException e) {
                 // Injecting to another application requires INJECT_EVENTS permission
-                e.printStackTrace();
+                android.util.Log.e("MeeTube", "Exception", e);
             }
         }
     }
@@ -833,7 +833,7 @@ public class Utils {
                 instrumentation.sendKeySync(keyEvent);
             } catch (SecurityException e) {
                 // Injecting to another application requires INJECT_EVENTS permission
-                e.printStackTrace();
+                android.util.Log.e("MeeTube", "Exception", e);
             }
         }
     }
@@ -973,7 +973,7 @@ public class Utils {
 
             result = resources.getDrawable(drawableResId);
         } catch (NameNotFoundException | NotFoundException e) {
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
         }
 
         return result;
@@ -1031,7 +1031,7 @@ public class Utils {
             intent.putExtra(IntentExtractor.RESTART_INTENT, true);
             ProcessPhoenix.triggerRebirth(context, intent);
         } catch (ClassNotFoundException e) {
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
         }
     }
 
@@ -1056,7 +1056,7 @@ public class Utils {
             intent.putExtra(IntentExtractor.INCOGNITO_INTENT, video.incognito);
             ProcessPhoenix.triggerRebirth(context, intent);
         } catch (ClassNotFoundException e) {
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
         }
     }
 
@@ -1092,7 +1092,7 @@ public class Utils {
         try {
             context.startActivity(intent);
         } catch (ActivityNotFoundException e) {
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
         }
     }
 

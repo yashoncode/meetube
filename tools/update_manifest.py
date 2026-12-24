@@ -17,6 +17,7 @@ translator fails falls back to English in the app. Usage (release.yml runs it on
     tools/update_manifest.py --tag v1.10.3 --dist dist --out dist/meetube.json
 """
 import argparse
+import hashlib
 import json
 import pathlib
 import re
@@ -179,11 +180,13 @@ def main():
         if (dist / apk).is_file():
             package[f"downloadUrlList_{abi}"] = [f"{base}/{apk}"]
             package[f"downloadSize_{abi}"] = (dist / apk).stat().st_size
+            package[f"downloadSha256_{abi}"] = hashlib.sha256((dist / apk).read_bytes()).hexdigest()
     universal = f"MeeTube_{name}_universal.apk"
     if not (dist / universal).is_file():
         sys.exit(f"{universal} is missing from {dist}")
     package["downloadUrlList"] = [f"{base}/{universal}"]
     package["downloadSize"] = (dist / universal).stat().st_size
+    package["downloadSha256"] = hashlib.sha256((dist / universal).read_bytes()).hexdigest()
 
     manifest = {"package": package}
     for version in list(english)[:args.versions]:

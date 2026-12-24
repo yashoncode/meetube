@@ -23,7 +23,7 @@ public class RemoteControlReceiver extends BroadcastReceiver {
             Utils.updateRemoteControlService(context);
         } catch (Exception e) {
             // ForegroundServiceStartNotAllowedException: startForegroundService() not allowed due to mAllowStartForeground false (Android 12)
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
         }
     }
 }

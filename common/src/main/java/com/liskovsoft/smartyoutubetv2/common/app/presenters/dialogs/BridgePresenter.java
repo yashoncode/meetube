@@ -106,7 +106,7 @@ abstract class BridgePresenter extends BasePresenter<Void> implements MotherActi
         try {
             packageInfo = manager.getPackageInfo(pkgName, PackageManager.GET_SIGNATURES);
         } catch (NameNotFoundException e) {
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
         }
 
         return packageInfo;

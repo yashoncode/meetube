@@ -97,7 +97,7 @@ public class IntentExtractor {
             parser = UrlQueryStringFactory.parse(extractUri(intent));
         } catch (IllegalArgumentException e) {
             // URLDecoder: Illegal hex characters in escape (%) pattern : % T
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
             return null;
         }
 

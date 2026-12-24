@@ -18,7 +18,7 @@ public class ZipHelper {
             zipFolderRecursive(sourceFolder, sourceFolder, zipOut, backupPatterns);
             return true;
         } catch (IOException e) {
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
             return false;
         }
     }
@@ -87,7 +87,7 @@ public class ZipHelper {
             }
             return true;
         } catch (IOException e) {
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
             return false;
         }
     }
@@ -107,7 +107,7 @@ public class ZipHelper {
             }
 
         } catch (IOException e) {
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
         }
 
         return false;

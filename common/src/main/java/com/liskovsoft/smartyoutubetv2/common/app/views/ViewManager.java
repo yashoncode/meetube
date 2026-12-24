@@ -211,7 +211,7 @@ public class ViewManager {
 
                     safeStartActivity(activity, intent);
                 } catch (ActivityNotFoundException e) {
-                    e.printStackTrace();
+                    android.util.Log.e("MeeTube", "Exception", e);
                     Log.e(TAG, "Parent activity not found.");
                 }
             }
