@@ -1603,7 +1603,7 @@ public final class MeeTuneLockFace extends FrameLayout {
 
     // ------------------------------------------------------------------ the blur
 
-    /** The blurred copy over the picture's foot (over all of it with the lyrics), and what darkens the picture. */
+    /** The blurred copy over the picture's foot, and its top when chosen (over all of it with the lyrics), and what darkens the picture. */
     private final class Veil extends View {
         private final Paint mPaint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
         private final Paint mTopShade = new Paint(Paint.DITHER_FLAG), mFootShade = new Paint(Paint.DITHER_FLAG);
@@ -1615,7 +1615,7 @@ public final class MeeTuneLockFace extends FrameLayout {
         private int[] mMask = mFrom; // per row, 0 clear to 255 blurred
         private float mCover, mMelt = 1f;
         private int mDim;
-        private boolean mFoot;
+        private boolean mEdges; // some of the picture's top or foot is blurred
         @Nullable private ValueAnimator mAnimator;
 
         Veil(Context c) {
@@ -1632,7 +1632,7 @@ public final class MeeTuneLockFace extends FrameLayout {
 
         /** Whether any blur is seen now, the glass's too. */
         boolean shows() {
-            return mFoot || mCover > 0f || mLyricsOn || mStartAct != MeeTuneLock.ACT_NONE || mEndAct != MeeTuneLock.ACT_NONE
+            return mEdges || mCover > 0f || mLyricsOn || mStartAct != MeeTuneLock.ACT_NONE || mEndAct != MeeTuneLock.ACT_NONE
                     || MeeTuneLock.get(getContext(), MeeTuneLock.CARD) != MeeTuneLockGlass.NONE;
         }
 
@@ -1664,16 +1664,22 @@ public final class MeeTuneLockFace extends FrameLayout {
         void style() {
             mDim = Math.max(0, Math.min(80, MeeTuneLock.get(getContext(), MeeTuneLock.DIM))) * 255 / 100;
             mFrost.dim = mDim;
-            float reach = Math.max(0, Math.min(100, MeeTuneLock.get(getContext(), MeeTuneLock.BLUR))) / 100f;
+            float foot = Math.max(0, Math.min(100, MeeTuneLock.get(getContext(), MeeTuneLock.BLUR))) / 100f;
+            float top = Math.max(0, Math.min(100, MeeTuneLock.get(getContext(), MeeTuneLock.BLUR_TOP))) / 100f;
             boolean all = mWallpaper == 2;
-            mFoot = all || reach > 0f;
-            float full = 1f - 0.5f * reach, start = full - 0.1f - 0.22f * reach;
-            float strength = Math.min(1f, reach / 0.15f);
+            mEdges = all || foot > 0f || top > 0f;
             for (int y = 0; y < mH; y++) {
-                float t = Math.max(0f, Math.min(1f, ((y + 0.5f) / mH - start) / (full - start)));
-                mMask[y] = all ? 255 : Math.round(255 * strength * t * t * (3 - 2 * t));
+                float at = (y + 0.5f) / mH;
+                mMask[y] = all ? 255 : Math.round(255 * Math.max(edge(at, foot), edge(1f - at, top)));
             }
             mix();
+        }
+
+        /** How blurred the picture is {@code at} (1: the edge itself) for a blur that reaches {@code reach} in from it. */
+        private float edge(float at, float reach) {
+            float full = 1f - 0.5f * reach, start = full - 0.1f - 0.22f * reach;
+            float t = Math.max(0f, Math.min(1f, (at - start) / (full - start)));
+            return Math.min(1f, reach / 0.15f) * t * t * (3 - 2 * t);
         }
 
         /** Takes a new small picture (its part from x, y) and melts to it, by itself or by {@link #melt}. */
@@ -1759,7 +1765,7 @@ public final class MeeTuneLockFace extends FrameLayout {
 
         @Override
         protected void onDraw(Canvas canvas) {
-            if (mSmall != null && (mFoot || mCover > 0f)) {
+            if (mSmall != null && (mEdges || mCover > 0f)) {
                 canvas.drawBitmap(mSmall, null, mAll, mPaint);
             }
             canvas.drawRect(mAll, mTopShade);

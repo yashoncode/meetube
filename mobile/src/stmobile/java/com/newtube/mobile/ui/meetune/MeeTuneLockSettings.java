@@ -436,7 +436,9 @@ public final class MeeTuneLockSettings extends MobileActivity {
                 }));
         when(() -> get(MeeTuneLock.WALLPAPER) == WALL_PHOTO, link(card, getString(R.string.meetune_lock_set_photo_change),
                 getString(R.string.meetune_lock_set_photo_change_summary), v -> pickPhoto()));
-        // Blurred, plain or black all over, there is nothing left to blur at the foot.
+        // Blurred, plain or black all over, there is nothing left to blur.
+        when(() -> get(MeeTuneLock.WALLPAPER) < 2 || get(MeeTuneLock.WALLPAPER) == WALL_PHOTO,
+                slider(card, MeeTuneLock.BLUR_TOP, R.string.meetune_lock_set_blur_top, 0, 100, "%d%%"));
         when(() -> get(MeeTuneLock.WALLPAPER) < 2 || get(MeeTuneLock.WALLPAPER) == WALL_PHOTO,
                 slider(card, MeeTuneLock.BLUR, R.string.meetune_lock_set_blur, 0, 100, "%d%%"));
         when(() -> get(MeeTuneLock.WALLPAPER) != WALL_BLACK,

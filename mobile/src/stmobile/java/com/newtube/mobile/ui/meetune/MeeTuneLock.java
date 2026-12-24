@@ -45,6 +45,8 @@ public final class MeeTuneLock {
     public static final String PHOTO = "photo";
     /** How far up the blur at the foot of the picture reaches, 0 (none) to 100. */
     public static final String BLUR = key("blur", 50);
+    /** How far down the blur at the top of the picture reaches, 0 (none) to 100. */
+    public static final String BLUR_TOP = key("blur_top", 0);
     /** How dark the picture is made, 0 to 80 percent. */
     public static final String DIM = key("dim", 10);
     /** A still cover slowly drifts and zooms. */

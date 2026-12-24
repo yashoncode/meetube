@@ -1072,6 +1072,10 @@ final class MeeTuneSettings {
                 v -> MeeTune.setPlayerComments(mActivity, !MeeTune.playerComments(mActivity))),
                 () -> MeeTune.playerComments(mActivity));
         seekThumb(card);
+        card = card();
+        pictured(Tiles.MT_SWIPE_DOWN, row(card, 0, getString(R.string.meetune_swipe_anywhere), getString(R.string.meetune_swipe_anywhere_summary),
+                MeeTune.swipeAnywhere(mActivity), false, v -> MeeTune.setSwipeAnywhere(mActivity, !MeeTune.swipeAnywhere(mActivity))),
+                () -> MeeTune.swipeAnywhere(mActivity));
         // The bottom row's buttons, a switch each; the picture lights the one it is.
         header(R.string.meetune_cust_player_buttons);
         card = card();

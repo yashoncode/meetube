@@ -591,4 +591,6 @@
     <string name="meetune_delete_downloads">Usuń pobrane</string>
     <string name="meetune_no_downloads">Żaden z tych utworów nie jest pobrany</string>
     <string name="meetune_remove_cards_ask">Usunąć z biblioteki (%1$d)? Utworzone przez Ciebie playlisty zostaną trwale usunięte.</string>
+    <string name="meetune_swipe_anywhere">Przesuń w dół w dowolnym miejscu, aby zminimalizować</string>
+    <string name="meetune_swipe_anywhere_summary">Przesunięcie w dół z dowolnej części odtwarzacza minimalizuje go. Po wyłączeniu działa tylko od góry</string>
 </resources>

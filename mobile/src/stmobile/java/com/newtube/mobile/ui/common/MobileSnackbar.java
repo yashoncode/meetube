@@ -186,6 +186,13 @@ public final class MobileSnackbar {
         });
     }
 
+    /** The screen in front, null in the background or while only a sheet's own screen shows. */
+    @Nullable
+    public static Activity front() {
+        Activity front = sResumed != null ? sResumed.get() : null;
+        return canHost(front) ? front : null;
+    }
+
     public static void show(Context context, int textRes) {
         show(context, context.getString(textRes), null, null);
     }

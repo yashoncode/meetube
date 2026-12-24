@@ -603,4 +603,6 @@
     <string name="meetune_delete_downloads">حذف التنزيلات</string>
     <string name="meetune_no_downloads">لم يتم تنزيل أي من هذه الأغاني</string>
     <string name="meetune_remove_cards_ask">هل تريد إزالة %1$d من مكتبتك؟ قوائم التشغيل التي أنشأتها تُحذف نهائيًا.</string>
+    <string name="meetune_swipe_anywhere">السحب لأسفل من أي مكان للتصغير</string>
+    <string name="meetune_swipe_anywhere_summary">السحب لأسفل من أي جزء في المشغّل يصغّره. عند إيقافه، لا يصغّره إلا السحب الذي يبدأ من الأعلى</string>
 </resources>

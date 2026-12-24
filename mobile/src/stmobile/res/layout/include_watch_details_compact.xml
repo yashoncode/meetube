@@ -316,6 +316,20 @@
 
                 </LinearLayout>
 
+                <!-- MEETUBE(party): PartySheet; hidden until switched on in Settings > Player buttons. -->
+                <LinearLayout
+                    android:id="@+id/mobile_watch_party"
+                    style="@style/MobileWatchIconPill">
+
+                    <ImageView
+                        android:layout_width="19dp"
+                        android:layout_height="19dp"
+                        android:contentDescription="@string/party_title"
+                        android:src="@drawable/ic_about_groups"
+                        android:tint="@color/mobile_color_on_surface" />
+
+                </LinearLayout>
+
                 <LinearLayout
                     android:id="@+id/mobile_watch_music"
                     style="@style/MobileWatchIconPill"

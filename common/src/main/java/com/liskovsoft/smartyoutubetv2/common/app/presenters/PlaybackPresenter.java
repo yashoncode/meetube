@@ -43,6 +43,8 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     // Mobile click-to-play win: when enabled, openVideo() warms the format-info fetch immediately so it
     // overlaps the player Activity bring-up. Off by default -> TV path unchanged.
     private static boolean sPrefetchOnOpenEnabled;
+    /** MEETUBE(party): a friend's party decides what plays: no next video or sponsor skip of this phone's own. */
+    public static volatile boolean sPartyGuest;
     private final List<PlayerEventListener> mEventListeners = new CopyOnWriteArrayList<PlayerEventListener>() {
         @Override
         public boolean add(PlayerEventListener listener) {

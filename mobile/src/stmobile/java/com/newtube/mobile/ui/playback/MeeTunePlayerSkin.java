@@ -4104,7 +4104,7 @@ public final class MeeTunePlayerSkin {
         return list.canScrollVertically(-1) && isOver(list, height, rawX, rawY);
     }
 
-    private static boolean isOver(View view, int height, float rawX, float rawY) {
+    static boolean isOver(View view, int height, float rawX, float rawY) {
         int[] at = new int[2];
         view.getLocationOnScreen(at);
         return rawX >= at[0] && rawX < at[0] + view.getWidth() && rawY >= at[1] && rawY < at[1] + height;

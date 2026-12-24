@@ -436,4 +436,6 @@
     <string name="meetune_delete_downloads">Xóa bản tải xuống</string>
     <string name="meetune_no_downloads">Chưa tải xuống bài hát nào trong số này</string>
     <string name="meetune_remove_cards_ask">Xóa %1$d mục khỏi thư viện? Danh sách phát do bạn tạo sẽ bị xóa vĩnh viễn.</string>
+    <string name="meetune_swipe_anywhere">Vuốt xuống ở bất kỳ đâu để thu nhỏ</string>
+    <string name="meetune_swipe_anywhere_summary">Vuốt xuống từ bất kỳ phần nào của trình phát để thu nhỏ. Khi tắt, chỉ vuốt từ phía trên mới thu nhỏ</string>
 </resources>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(party): watching and listening together (ui/party). -->
+<resources>
+    <string name="party_title">Party</string>
+    <string name="party_about">Watch videos and listen to songs with friends, all in step. Start a party and share its link, or join with a code.</string>
+    <string name="party_invited">A friend invited you. Join and your phone plays what they play.</string>
+    <string name="party_host_text">Whatever you play, pause or skip to, your friends\' phones do too.</string>
+    <string name="party_guest_text">The host picks what plays. Open something else and you leave the party.</string>
+    <string name="party_start">Start a party</string>
+    <string name="party_join">Join</string>
+    <string name="party_name_hint">Your name</string>
+    <string name="party_need_name">Add your name, so your friends know it is you</string>
+    <string name="party_guest">Guest</string>
+    <!-- The host in the list of names: "Asha · Host" -->
+    <string name="party_host_name">%1$s · Host</string>
+    <string name="party_code_hint">Code or link</string>
+    <string name="party_bad_code">That is not a party code. It has six letters and numbers.</string>
+    <string name="party_share">Share link</string>
+    <string name="party_share_text">Watch and listen with me on MeeTube: %1$s</string>
+    <string name="party_end">End party</string>
+    <string name="party_leave">Leave party</string>
+    <string name="party_connecting">Connecting…</string>
+    <string name="party_host_away">The host is away</string>
+    <plurals name="party_people">
+        <item quantity="one">%d person here</item>
+        <item quantity="other">%d people here</item>
+    </plurals>
+    <string name="party_failed">The party could not start. Check your connection</string>
+    <string name="party_none">There is no party with that code</string>
+    <string name="party_full">That party is full</string>
+    <string name="party_over">The party is over</string>
+    <string name="party_left">You left the party</string>
+    <string name="party_elsewhere">The party went on from another screen</string>
+    <string name="party_only_here">Friends can\'t hear this one. It is only on your phone</string>
+    <string name="party_search_words">together friends watch listen sync group jam host code</string>
+    <!-- Meedot, the character of the party's page, is a name: not translated. -->
+    <string name="party_meedot">Meedot. Tap to make Meedot hop</string>
+    <string name="party_says_hi">Hi, I\'m Meedot</string>
+    <string name="party_says_invited">Your friend is waiting</string>
+    <string name="party_says_alone">Now invite your friends</string>
+    <string name="party_says_together">All in step</string>
+    <string name="party_says_connecting">One moment…</string>
+    <string name="party_says_name">What\'s your name?</string>
+    <string name="party_says_oops">That didn\'t work</string>
+    <dimen name="party_stage">208dp</dimen>
+</resources>

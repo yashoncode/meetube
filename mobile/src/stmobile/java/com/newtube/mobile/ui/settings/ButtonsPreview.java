@@ -320,7 +320,9 @@ final class ButtonsPreview extends View {
             mText.setTextSize(13 * mDp);
             return 2 * (10 + 19 + 5 + 10) * mDp + 2 * mText.measureText("12K") + mDp;
         }
-        return 39 * mDp;
+        // narrower when the row would run off the picture (6dp between pills)
+        int others = WatchLook.WATCH_BUTTONS.length - 1;
+        return Math.min(39 * mDp, (getWidth() - 2 * mOx - watchPillWidth("mobile_watch_like")) / others - 6 * mDp);
     }
 
     private void watchPill(Canvas canvas, String key, float x, float cy, float w) {
@@ -383,6 +385,7 @@ final class ButtonsPreview extends View {
             case "mobile_watch_share": return R.drawable.ic_watch_share;
             case "mobile_watch_ask": return R.drawable.ic_watch_ask;
             case "mobile_watch_music": return R.drawable.ic_watch_lyrics;
+            case "mobile_watch_party": return R.drawable.ic_about_groups;
             default: return R.drawable.ic_watch_download;
         }
     }
@@ -394,6 +397,7 @@ final class ButtonsPreview extends View {
             case "mobile_watch_share": return R.string.mobile_watch_share;
             case "mobile_watch_ask": return R.string.mobile_ask;
             case "mobile_watch_music": return R.string.mobile_lyrics;
+            case "mobile_watch_party": return R.string.party_title;
             default: return R.string.dialog_download;
         }
     }

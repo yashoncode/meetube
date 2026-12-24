@@ -156,6 +156,7 @@ final class MeeTuneCrossfade {
 
     /** The blend's length, 0 when off. */
     private long fadeMs() {
+        if (com.newtube.mobile.ui.party.Party.isOn()) return 0; // friends' phones play one song at a time
         int seconds = com.newtube.mobile.ui.meetune.MeeTune.crossfadeSeconds(mContext);
         if (seconds == 0 && com.newtube.mobile.ui.meetune.MeeTune.automix(mContext)) seconds = AUTOMIX_DEFAULT_S;
         return seconds * 1000L;

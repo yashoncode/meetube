@@ -559,4 +559,6 @@
     <string name="meetune_delete_downloads">Удалить загрузки</string>
     <string name="meetune_no_downloads">Ни один из этих треков не скачан</string>
     <string name="meetune_remove_cards_ask">Удалить из библиотеки (%1$d)? Созданные вами плейлисты будут удалены навсегда.</string>
+    <string name="meetune_swipe_anywhere">Свайп вниз в любом месте сворачивает</string>
+    <string name="meetune_swipe_anywhere_summary">Свайп вниз от любой части плеера сворачивает его. Если выкл., только свайп, начатый сверху</string>
 </resources>

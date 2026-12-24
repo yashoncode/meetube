@@ -139,6 +139,8 @@ public final class Tiles {
     public static final int MT_LYRICS_HINT = 71;
     /** MeeTune's sung line over the song bar (issue #590). */
     public static final int MT_LYRICS_LINE = 80;
+    /** MeeTune's player swiped down from anywhere. */
+    public static final int MT_SWIPE_DOWN = 81;
     /** MEETUBE(issue #471): Home effect, Off then each effect in HomeEffect's order. */
     static final int FX_HOME_OFF = 73;
     static final int FX_HOME_SNOW = 74;
@@ -1670,6 +1672,25 @@ public final class Tiles {
                     mPaint.setStyle(Paint.Style.FILL);
                     block(canvas, b.left + w * 0.1f, b.top + h * 0.64f, b.left + w * 0.7f, b.top + h * 0.74f, mInk);
                     block(canvas, b.left + w * 0.1f, b.top + h * 0.8f, b.left + w * 0.45f, b.top + h * 0.86f, mLine);
+                    break;
+                }
+                case MT_SWIPE_DOWN: {
+                    // The player's page, an arrow down its middle to the song bar at its foot.
+                    float half = h * 0.32f, stroke = h * 0.045f;
+                    mPaint.setColor(mBlock);
+                    mRect.set(cx - half, b.top + h * 0.04f, cx + half, b.bottom - h * 0.04f);
+                    canvas.drawRoundRect(mRect, h * 0.12f, h * 0.12f, mPaint);
+                    float from = b.top + h * 0.18f, tip = b.top + h * 0.64f, wing = h * 0.13f;
+                    mPaint.setColor(ACCENT);
+                    mPaint.setStyle(Paint.Style.STROKE);
+                    mPaint.setStrokeWidth(stroke);
+                    mPaint.setStrokeCap(Paint.Cap.ROUND);
+                    canvas.drawLine(cx, from, cx, tip, mPaint);
+                    canvas.drawLine(cx - wing, tip - wing, cx, tip, mPaint);
+                    canvas.drawLine(cx + wing, tip - wing, cx, tip, mPaint);
+                    mPaint.setStrokeCap(Paint.Cap.BUTT);
+                    mPaint.setStyle(Paint.Style.FILL);
+                    block(canvas, cx - half * 0.7f, b.top + h * 0.77f, cx + half * 0.7f, b.top + h * 0.85f, mInk);
                     break;
                 }
                 case MT_COMMENTS: {

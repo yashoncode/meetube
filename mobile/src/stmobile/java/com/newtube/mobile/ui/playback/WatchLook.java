@@ -44,8 +44,9 @@ public final class WatchLook {
 
     /** {@code button} is the layout id's name ("mobile_player_cast"). */
     public static boolean isShown(Context context, String button) {
-        // the Yandex voice button starts hidden: the viewer turns it on in Player buttons
-        return !prefs(context).getBoolean(KEY_HIDDEN + button, "mobile_player_voice_pill".equals(button));
+        // the Yandex voice and Party buttons start hidden: the viewer turns them on in Player buttons
+        return !prefs(context).getBoolean(KEY_HIDDEN + button,
+                "mobile_player_voice_pill".equals(button) || "mobile_watch_party".equals(button));
     }
 
     public static void setShown(Context context, String button, boolean shown) {
@@ -66,7 +67,7 @@ public final class WatchLook {
     public static final int[] VIDEO_MENU = {R.string.mobile_player_quality, R.string.mobile_player_audio_track,
             R.string.mobile_player_subtitles, R.string.mobile_transcript, R.string.mobile_ask_title,
             R.string.mobile_player_speed, R.string.mobile_settings_equalizer, R.string.mobile_settings_volume_boost,
-            R.string.mobile_player_autoplay, R.string.mobile_player_sleep_timer, R.string.mobile_player_pip,
+            R.string.mobile_player_autoplay, R.string.mobile_player_sleep_timer, R.string.party_title, R.string.mobile_player_pip,
             R.string.mobile_settings_ambient};
     /** Shorts have all of those, and these. */
     public static final int[] SHORTS_MENU = {R.string.mobile_menu_watch_regular, R.string.mobile_shorts_autoscroll,
@@ -81,7 +82,7 @@ public final class WatchLook {
     public static final String KEY_ORDER = "watch_button_order";
     /** Layout id names, in the layouts' own order; Like stands for its Like / Dislike pill. */
     public static final String[] WATCH_BUTTONS = {"mobile_watch_like", "mobile_watch_save", "mobile_watch_share",
-            "mobile_watch_ask", "mobile_watch_music", "mobile_watch_download"};
+            "mobile_watch_ask", "mobile_watch_music", "mobile_watch_download", "mobile_watch_party"};
 
     public static java.util.List<String> watchOrder(Context context) {
         return order(context, KEY_ORDER, WATCH_BUTTONS);

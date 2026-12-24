@@ -2253,6 +2253,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mWatchShare.setOnClickListener(v -> shareCurrentVideo(false));
         mWatchShare.setOnLongClickListener(v -> shareCurrentVideo(true)); // from this second (#68)
         findViewById(R.id.mobile_watch_ask).setOnClickListener(v -> showAskSheet()); // MEETUBE(ask)
+        findViewById(R.id.mobile_watch_party).setOnClickListener(v -> com.newtube.mobile.ui.party.PartySheet.show(this));
         // Save opens the same add/remove-from-playlist sheet as gear -> More -> Save to playlist.
         mWatchSave.setOnClickListener(v -> {
             if (!WatchActionFeedback.blockIfSignedOut(this, R.string.msg_sign_in_to_save)) {
@@ -5120,12 +5121,15 @@ public class MobilePlaybackActivity extends MobileActivity
             mMeeTune = new MeeTunePlayerSkin(findViewById(R.id.mobile_player_container), meeTuneControls());
         }
         mMeeTune.bind(item);
+        if (mIsInPip || mPipEnterPending) {
+            return; // a song took a floating video's place: only the picture fits there, the page comes on the way out
+        }
         // Back from the video's full screen: the song player keeps the status bar (it stayed hidden).
         setPortraitFull(false);
         if (!isLandscape()) applySystemBarsForOrientation(Configuration.ORIENTATION_PORTRAIT);
         mMeeTune.show();
         if (mContainer != null) {
-            mContainer.setDragStartBoundView(null); // MeeTune: swipe down anywhere on the player minimizes
+            mContainer.setDragStartBoundView(null); // MeeTune: onSwipeStart checks where, by its setting
         }
         ViewCompat.requestApplyInsets(findViewById(android.R.id.content));
         if (com.newtube.mobile.ui.meetune.MeeTune.isVideoSong(item)) {
@@ -5274,6 +5278,8 @@ public class MobilePlaybackActivity extends MobileActivity
                         R.string.meetune_games, () -> mMeeTune.openGames(this)),
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_player_sleep_timer,
                         R.string.mobile_player_sleep_timer, this::showSleepTimerSheet),
+                new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_about_groups,
+                        R.string.party_title, () -> com.newtube.mobile.ui.party.PartySheet.show(this)),
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_player_speed,
                         R.string.mobile_player_speed, this::showSpeedSheet),
                 com.newtube.mobile.ui.meetune.MeeTuneSongMenu.karaoke(this),
@@ -5618,6 +5624,9 @@ public class MobilePlaybackActivity extends MobileActivity
             }
             if (mControlsRoot != null) {
                 showControlsInternal(false);
+            }
+            if (com.newtube.mobile.ui.meetune.MeeTune.isMusic(getVideo())) {
+                updateMeeTune(getVideo()); // MEETUNE: a song that started in the floating window gets its page
             }
         }
     }
@@ -6959,6 +6968,8 @@ public class MobilePlaybackActivity extends MobileActivity
                 isAutoplayOn(), this::toggleAutoplay);
         addGearRow(content, sheet, R.drawable.ic_player_sleep_timer, R.string.mobile_player_sleep_timer,
                 sleepTimerLabel(), true, this::showSleepTimerSheet);
+        addGearRow(content, sheet, R.drawable.ic_about_groups, R.string.party_title, null, true,
+                () -> com.newtube.mobile.ui.party.PartySheet.show(this));
         if (Helpers.isPictureInPictureSupported(this) && !noShortsPip()) {
             addGearRow(content, sheet, R.drawable.ic_player_pip, R.string.mobile_player_pip,
                     null, false, this::enterPipFromMenu);
@@ -9849,7 +9860,10 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         mSwipeDownRawX = downRawX;
         if (mMeeTune != null && mMeeTune.isShown()) { // MEETUNE: the music look only swipes down, to minimize
-            return direction == PlayerContainerLayout.DOWN && canStartDismissDrag() && !mMeeTune.holdsSwipeDown(downRawX, downRawY)
+            boolean here = com.newtube.mobile.ui.meetune.MeeTune.swipeAnywhere(this) // Customize > Player
+                    || (mVideoArea.getVisibility() == View.VISIBLE
+                    && MeeTunePlayerSkin.isOver(mVideoArea, mVideoArea.getHeight(), downRawX, downRawY));
+            return here && direction == PlayerContainerLayout.DOWN && canStartDismissDrag() && !mMeeTune.holdsSwipeDown(downRawX, downRawY)
                     ? SWIPE_MINIMIZE : PlayerContainerLayout.SWIPE_NONE;
         }
         boolean vertical = direction == PlayerContainerLayout.UP || direction == PlayerContainerLayout.DOWN;

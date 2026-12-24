@@ -761,7 +761,7 @@ public class SuggestionsController extends BasePlayerController {
     }
 
     public Video getNext() {
-        if (getPlayer() == null || getVideo() == null) {
+        if (getPlayer() == null || getVideo() == null || PlaybackPresenter.sPartyGuest) {
             return null;
         }
 

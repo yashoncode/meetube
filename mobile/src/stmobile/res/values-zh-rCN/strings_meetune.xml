@@ -486,4 +486,6 @@
     <string name="meetune_delete_downloads">删除下载</string>
     <string name="meetune_no_downloads">这些歌曲都没有下载</string>
     <string name="meetune_remove_cards_ask">从媒体库中移除 %1$d 项？你创建的播放列表将被永久删除。</string>
+    <string name="meetune_swipe_anywhere">在任意位置下滑以最小化</string>
+    <string name="meetune_swipe_anywhere_summary">从播放器任意位置下滑即可最小化。关闭后，只有从顶部开始的下滑才有效</string>
 </resources>

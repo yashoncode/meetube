@@ -272,6 +272,37 @@
 
         </LinearLayout>
 
+        <!-- MEETUBE(party): PartySheet; hidden until switched on in Settings > Player buttons. -->
+        <LinearLayout
+            android:id="@+id/mobile_watch_party"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/mobile_watch_pill_bg_touch"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="14dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@string/party_title"
+                android:src="@drawable/ic_about_groups"
+                android:tint="@color/mobile_color_on_surface" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="@string/party_title"
+                android:textColor="@color/mobile_color_on_surface"
+                android:textSize="14sp" />
+
+        </LinearLayout>
+
         <!-- MEETUBE(lyrics): the song's lyrics (LyricsSheet); shown only for videos YouTube Music has. -->
         <LinearLayout
             android:id="@+id/mobile_watch_music"

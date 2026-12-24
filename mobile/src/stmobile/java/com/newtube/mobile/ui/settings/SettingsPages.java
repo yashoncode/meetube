@@ -28,7 +28,7 @@ import java.util.List;
  *   [ Search settings ]          (SettingsSearchFragment: every row of every page)
  *   App:    General · Customization · Feeds · History and privacy · Downloads · Notifications
  *   Video:  Playback · Video quality · Audio quality · Captions · SponsorBlock · DeArrow
- *   Other:  Backup and restore · Advanced · About
+ *   Other:  Party · Backup and restore · Advanced · About
  * </pre>
  */
 public final class SettingsPages {
@@ -202,6 +202,8 @@ public final class SettingsPages {
                 null, DEARROW).summary(() -> PlayerPages.deArrowSummary(context)));
 
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_group_other)));
+        rows.add(SettingsRow.action(R.drawable.ic_about_groups, context.getString(R.string.party_title), null,
+                page -> com.newtube.mobile.ui.party.PartySheet.show(page.requireContext())));
         rows.add(SettingsRow.page(R.drawable.ic_settings_backup, context.getString(R.string.mobile_settings_backup),
                 context.getString(R.string.mobile_settings_backup_summary), BACKUP));
         rows.add(SettingsRow.page(R.drawable.ic_settings_storage, context.getString(R.string.mobile_settings_storage),

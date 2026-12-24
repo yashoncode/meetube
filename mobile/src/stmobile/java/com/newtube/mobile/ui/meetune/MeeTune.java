@@ -691,15 +691,7 @@ public final class MeeTune {
      */
     static void play(Context context, MusicApi.Item item, long positionMs, @Nullable List<MusicApi.Item> then) {
         if (item.videoId == null) return;
-        ITEMS.put(item.videoId, item);
-        if (item.art != null) ART.put(item.videoId, item.art);
-        Video video = video(item);
-        offline(context, video);
-        if (video.localUri == null) MeeTuneAddons.warm(context, item);
-        sPlaylistId = video.playlistId;
-        sVideoId = item.videoId;
-        SONGS.add(item.videoId);
-        video.pendingPosMs = positionMs;
+        Video video = prepare(context, item, positionMs);
         if (then != null) {
             com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist playlist =
                     com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist.instance();
@@ -712,6 +704,33 @@ public final class MeeTune {
             sFreshRadio = item.videoId;
         }
         PlaybackPresenter.instance(context).openVideo(video);
+    }
+
+    /** {@code item} as the video that plays it, known as a MeeTune song from now on. */
+    private static Video prepare(Context context, MusicApi.Item item, long positionMs) {
+        ITEMS.put(item.videoId, item);
+        if (item.art != null) ART.put(item.videoId, item.art);
+        Video video = video(item);
+        offline(context, video);
+        if (video.localUri == null) MeeTuneAddons.warm(context, item);
+        sPlaylistId = video.playlistId;
+        sVideoId = item.videoId;
+        SONGS.add(item.videoId);
+        video.pendingPosMs = positionMs;
+        return video;
+    }
+
+    /** MEETUBE(party): the song a party's host plays, for the caller to open. */
+    public static Video partySong(Context context, String videoId, String title, String artist, long positionMs) {
+        MusicApi.Item song = ITEMS.get(videoId); // this phone may know it better
+        if (song == null) {
+            song = new MusicApi.Item();
+            song.kind = MusicApi.SONG;
+            song.videoId = videoId;
+            song.title = title;
+            song.subtitle = song.artist = artist;
+        }
+        return prepare(context, song, positionMs);
     }
 
     // ------------------------------------------------------------------ MEETUNE(video song)
@@ -1921,6 +1940,15 @@ public final class MeeTune {
 
     static void setPlayerComments(Context context, boolean on) {
         prefs(context).edit().putBoolean("player_comments", on).apply();
+    }
+
+    /** A swipe down anywhere on the player minimizes it; off (the default), only one from the top, where a video would be. */
+    public static boolean swipeAnywhere(Context context) {
+        return prefs(context).getBoolean("swipe_anywhere", false);
+    }
+
+    static void setSwipeAnywhere(Context context, boolean on) {
+        prefs(context).edit().putBoolean("swipe_anywhere", on).apply();
     }
 
     /** The player's Best part pill. */

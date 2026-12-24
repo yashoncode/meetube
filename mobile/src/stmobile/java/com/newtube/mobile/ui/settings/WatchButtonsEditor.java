@@ -21,7 +21,7 @@ import java.util.List;
 
 /**
  * Settings > Player buttons: the buttons under the video (#393), or a group of the Shorts player's
- * buttons, dragged into any order. YouSectionEditor's cards; the Shorts ones also switch on and off.
+ * buttons, dragged into any order and switched on and off. YouSectionEditor's cards.
  */
 final class WatchButtonsEditor extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private final Context mContext;
@@ -39,21 +39,23 @@ final class WatchButtonsEditor extends RecyclerView.Adapter<RecyclerView.ViewHol
                 mItems.addAll(now);
                 notifyDataSetChanged();
             }
+        } else if (changed != null && changed.startsWith("player_button_hidden_")) { // a tap in the preview above
+            int at = mItems.indexOf(changed.substring("player_button_hidden_".length()));
+            if (at >= 0) notifyItemChanged(at, changed); // the payload keeps the row from blinking
         }
     }
 
-    private final boolean mToggles;
     private final ItemTouchHelper mTouchHelper = new ItemTouchHelper(new Drag());
 
     static SettingsRow row(Context context) {
-        return row(context, R.string.mobile_settings_watch_buttons_order, WatchLook.KEY_ORDER, WatchLook.WATCH_BUTTONS, false);
+        return row(context, R.string.mobile_settings_watch_buttons_order, WatchLook.KEY_ORDER, WatchLook.WATCH_BUTTONS);
     }
 
     static SettingsRow shortsRow(Context context, int title, String key, String[] buttons) {
-        return row(context, title, key, buttons, true);
+        return row(context, title, key, buttons);
     }
 
-    private static SettingsRow row(Context context, int title, String key, String[] buttons, boolean toggles) {
+    private static SettingsRow row(Context context, int title, String key, String[] buttons) {
         return SettingsRow.custom(context.getString(title), (parent, page) -> {
             RecyclerView list = new RecyclerView(parent.getContext());
             list.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -61,7 +63,7 @@ final class WatchButtonsEditor extends RecyclerView.Adapter<RecyclerView.ViewHol
             list.setLayoutManager(new LinearLayoutManager(parent.getContext()));
             list.setNestedScrollingEnabled(false);
             list.setOverScrollMode(View.OVER_SCROLL_NEVER);
-            WatchButtonsEditor editor = new WatchButtonsEditor(parent.getContext(), key, buttons, toggles);
+            WatchButtonsEditor editor = new WatchButtonsEditor(parent.getContext(), key, buttons);
             list.setAdapter(editor);
             editor.mTouchHelper.attachToRecyclerView(list);
             android.content.SharedPreferences prefs =
@@ -82,10 +84,9 @@ final class WatchButtonsEditor extends RecyclerView.Adapter<RecyclerView.ViewHol
         });
     }
 
-    private WatchButtonsEditor(Context context, String key, String[] buttons, boolean toggles) {
+    private WatchButtonsEditor(Context context, String key, String[] buttons) {
         mContext = context;
         mKey = key;
-        mToggles = toggles;
         mButtons = buttons;
         mItems = WatchLook.order(context, key, buttons);
     }
@@ -98,6 +99,7 @@ final class WatchButtonsEditor extends RecyclerView.Adapter<RecyclerView.ViewHol
             case "mobile_watch_share": return mContext.getString(R.string.mobile_watch_share);
             case "mobile_watch_ask": return mContext.getString(R.string.mobile_ask);
             case "mobile_watch_music": return mContext.getString(R.string.mobile_lyrics);
+            case "mobile_watch_party": return mContext.getString(R.string.party_title);
             case "mobile_shorts_like": return mContext.getString(R.string.mobile_watch_like);
             case "mobile_shorts_dislike": return mContext.getString(R.string.mobile_watch_dislike);
             case "mobile_shorts_comments": return mContext.getString(R.string.mobile_comments_title);
@@ -119,7 +121,6 @@ final class WatchButtonsEditor extends RecyclerView.Adapter<RecyclerView.ViewHol
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_mobile_you_section_editor, parent, false);
-        view.findViewById(R.id.settings_row_switch).setVisibility(mToggles ? View.VISIBLE : View.GONE);
         return new RecyclerView.ViewHolder(view) {};
     }
 
@@ -128,16 +129,14 @@ final class WatchButtonsEditor extends RecyclerView.Adapter<RecyclerView.ViewHol
         String title = title(mItems.get(position));
         ((TextView) holder.itemView.findViewById(R.id.settings_row_title)).setText(title);
         holder.itemView.setContentDescription(title);
-        if (mToggles) {
-            String button = mItems.get(position);
-            CompoundButton toggle = holder.itemView.findViewById(R.id.settings_row_switch);
+        String button = mItems.get(position);
+        CompoundButton toggle = holder.itemView.findViewById(R.id.settings_row_switch);
+        toggle.setChecked(WatchLook.isShown(mContext, button));
+        holder.itemView.setAccessibilityDelegate(SettingsAdapter.SwitchRole.INSTANCE);
+        holder.itemView.setOnClickListener(v -> {
+            WatchLook.setShown(mContext, button, !WatchLook.isShown(mContext, button));
             toggle.setChecked(WatchLook.isShown(mContext, button));
-            holder.itemView.setAccessibilityDelegate(SettingsAdapter.SwitchRole.INSTANCE);
-            holder.itemView.setOnClickListener(v -> {
-                WatchLook.setShown(mContext, button, !WatchLook.isShown(mContext, button));
-                toggle.setChecked(WatchLook.isShown(mContext, button));
-            });
-        }
+        });
         holder.itemView.findViewById(R.id.you_section_grip).setOnTouchListener((v, event) -> {
             if (event.getActionMasked() == MotionEvent.ACTION_DOWN
                     && holder.getBindingAdapterPosition() != RecyclerView.NO_POSITION) {

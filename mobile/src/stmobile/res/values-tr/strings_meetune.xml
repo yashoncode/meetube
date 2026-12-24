@@ -579,4 +579,6 @@
     <string name="meetune_delete_downloads">İndirilenleri sil</string>
     <string name="meetune_no_downloads">Bu şarkıların hiçbiri indirilmemiş</string>
     <string name="meetune_remove_cards_ask">Kitaplığınızdan %1$d öğe kaldırılsın mı? Oluşturduğunuz çalma listeleri kalıcı olarak silinir.</string>
+    <string name="meetune_swipe_anywhere">Küçültmek için her yerden aşağı kaydır</string>
+    <string name="meetune_swipe_anywhere_summary">Oynatıcının herhangi bir yerinden aşağı kaydırmak onu küçültür. Kapalıyken yalnızca üstten başlayan kaydırma küçültür</string>
 </resources>

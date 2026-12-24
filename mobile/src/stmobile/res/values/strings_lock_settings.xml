@@ -69,6 +69,7 @@
     <string name="meetune_lock_set_photo_change">Change photo</string>
     <string name="meetune_lock_set_photo_change_summary">Pick another picture from this phone</string>
     <string name="meetune_lock_set_photo_failed">That picture could not be opened</string>
+    <string name="meetune_lock_set_blur_top">Blur at the top</string>
     <string name="meetune_lock_set_blur">Blur at the bottom</string>
     <string name="meetune_lock_set_dim">Darken</string>
     <string name="meetune_lock_set_drift">Slow drift</string>
