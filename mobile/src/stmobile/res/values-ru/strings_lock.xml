@@ -81,6 +81,7 @@
     <string name="meetune_lock_set_photo_change">Сменить фото</string>
     <string name="meetune_lock_set_photo_change_summary">Выбрать другую картинку с телефона</string>
     <string name="meetune_lock_set_photo_failed">Не удалось открыть эту картинку</string>
+    <string name="meetune_lock_set_blur_top">Размытие вверху</string>
     <string name="meetune_lock_set_blur">Размытие внизу</string>
     <string name="meetune_lock_set_dim">Затемнение</string>
     <string name="meetune_lock_set_drift">Медленное движение</string>

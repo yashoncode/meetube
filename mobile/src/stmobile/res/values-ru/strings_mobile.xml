@@ -726,6 +726,10 @@
     <string name="mobile_comments_edit">Изменить</string>
     <string name="mobile_comments_edited">Комментарий изменён</string>
     <string name="mobile_comments_edit_failed">Не удалось изменить комментарий</string>
+    <string name="mobile_comments_report">Пожаловаться</string>
+    <string name="mobile_comments_report_title">Пожаловаться на комментарий</string>
+    <string name="mobile_comments_reported">Жалоба отправлена</string>
+    <string name="mobile_comments_report_failed">Не удалось пожаловаться на комментарий</string>
     <string name="mobile_live_chat_filter">Фильтр чата</string>
     <string name="mobile_live_chat_top">Топ сообщений</string>
     <string name="mobile_live_chat_top_summary">Показывает большинство сообщений, кроме вероятного спама</string>

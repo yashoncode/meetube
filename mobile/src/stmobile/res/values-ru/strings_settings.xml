@@ -234,6 +234,8 @@
     <string name="mobile_settings_player_buttons_minimal_desc">Без кругов — только значки с лёгкой тенью, как в YouTube</string>
     <!-- MEETUBE(performance) -->
     <string name="mobile_settings_performance">Производительность</string>
+    <string name="mobile_settings_thread_lines">Линии в ответах</string>
+    <string name="mobile_settings_thread_lines_summary">Линии соединяют каждый ответ с комментарием, к которому он относится, чтобы было видно, кто кому отвечает</string>
     <string name="mobile_settings_high_refresh">Режим высокой производительности</string>
     <string name="mobile_settings_high_refresh_summary">Частота приложения — %1$d Гц для плавной анимации. Расход заряда выше; Android может снизить её при перегреве или энергосбережении.</string>
     <!-- MEETUBE(nav lens, issue #46) -->
@@ -265,10 +267,14 @@
     <string name="mobile_settings_auto_pip_summary">При выходе из приложения во время видео оно сворачивается в небольшое окно</string>
     <string name="mobile_settings_shorts_edge">От края до края</string>
     <string name="mobile_settings_shorts_edge_summary">Вертикальный Short заполняет весь экран, в том числе под строкой состояния, обрезая края при необходимости</string>
+    <string name="mobile_settings_shorts_count_up">Анимация счётчиков</string>
+    <string name="mobile_settings_shorts_count_up_summary">Число лайков, комментариев и просмотров растёт с нуля на каждом Short. Если выкл., числа плавно проявляются из размытия</string>
     <string name="mobile_settings_shorts_pip">Картинка в картинке</string>
     <string name="mobile_settings_shorts_pip_summary">При выходе из приложения во время Short он сворачивается в небольшое окно</string>
     <string name="mobile_settings_shorts_background">Фоновое воспроизведение</string>
     <string name="mobile_settings_shorts_background_summary">Звук продолжает играть, когда вы выходите из MeeTube или блокируете экран, а режим «только звук» остаётся в Shorts. При выключении Short ставится на паузу и продолжает, когда вы вернётесь</string>
+    <string name="mobile_settings_shorts_smooth">Более плавная прокрутка</string>
+    <string name="mobile_settings_shorts_smooth_summary">Отключает то, что замедляет прокрутку: атмосферный режим в Shorts, стекло под кнопками и затемнение сверху и снизу. При выключении всё вернётся как было</string>
     <string name="mobile_settings_group_videos">Видео</string>
     <string name="mobile_settings_group_shorts">Shorts</string>
     <string name="mobile_settings_video_ends">Когда видео закончится</string>
@@ -531,6 +537,8 @@
     <string name="mobile_settings_chip_style_segment_desc">Фильтры тем на главной и поисковые фильтры объединены в одну стеклянную панель. Нажмите на фильтр и перетащите его по панели</string>
     <string name="mobile_settings_chip_style_pills">Отдельные плашки</string>
     <string name="mobile_settings_chip_style_pills_desc">Каждый фильтр отображается на отдельной стеклянной плашке</string>
+    <string name="mobile_settings_chips_spread">Равномерные плашки</string>
+    <string name="mobile_settings_chips_spread_summary">Плашки в подписках, поиске, уведомлениях и разделе «Далее», а также вкладки канала распределяются по всей ширине, если помещаются</string>
     <string name="mobile_settings_seek_thumb">Ползунок перемотки</string>
     <string name="mobile_settings_seek_thumb_dot">Точка</string>
     <string name="mobile_settings_seek_thumb_picture">Своё изображение</string>
