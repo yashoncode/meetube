@@ -382,6 +382,8 @@ public final class SkeletonReveal {
         private int mTicks;
         private final RecyclerView.OnChildAttachStateChangeListener mAttach;
         private final RecyclerView.AdapterDataObserver mData;
+        /** The one watched: Home as rows swaps the grid's adapter mid-reveal. */
+        @androidx.annotation.Nullable private final RecyclerView.Adapter<?> mAdapter;
 
         @androidx.annotation.Nullable
         static RevealLog start(RecyclerView grid, View[] cards, View[] blocks, int[] owner,
@@ -446,8 +448,9 @@ public final class SkeletonReveal {
                     log("reveal data moved " + from + "->" + to);
                 }
             };
-            if (grid.getAdapter() != null) {
-                grid.getAdapter().registerAdapterDataObserver(mData);
+            mAdapter = grid.getAdapter();
+            if (mAdapter != null) {
+                mAdapter.registerAdapterDataObserver(mData);
             }
         }
 
@@ -461,8 +464,8 @@ public final class SkeletonReveal {
 
         void end(long played) {
             mGrid.removeOnChildAttachStateChangeListener(mAttach);
-            if (mGrid.getAdapter() != null) {
-                mGrid.getAdapter().unregisterAdapterDataObserver(mData);
+            if (mAdapter != null) {
+                mAdapter.unregisterAdapterDataObserver(mData);
             }
             log("reveal pop end ticks=" + mTicks + " played=" + played + "ms");
         }
