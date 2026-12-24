@@ -66,6 +66,8 @@
             android:enabled="true"/>
 
         <activity android:name=".misc.BackupReceiverActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

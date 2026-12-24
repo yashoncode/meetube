@@ -168,6 +168,10 @@ public class BackupAndRestoreHelper implements OnResult {
         );
     }
 
+    /**
+     * Swaps in the backup from the zip and deletes the zip. Anything wrong with it throws and leaves the
+     * backup that is here as it was; the one replaced stays as data.old.
+     */
     public void unpackTempZip(File tempZip) {
         if (!tempZip.exists()) {
             return;
@@ -177,19 +181,47 @@ public class BackupAndRestoreHelper implements OnResult {
         File mediaDir = FileHelpers.getExternalMediaDirectory(mContext);
         File dataDir = new File(mediaDir, "data");
 
-        // Remove old data
-        if (dataDir.exists()) FileHelpers.delete(dataDir);
+        File newDir = new File(mediaDir, "data.new");
+        File oldDir = new File(mediaDir, "data.old");
 
-        if (ZipHelper2.hasRootDir(tempZip, "data")) {
-            // Unpack ZIP with data folder
-            ZipHelper2.unzip(tempZip, mediaDir);
-        } else {
-            // Seems we've packed the contents of the data dir not data itself
-            ZipHelper2.unzip(tempZip, dataDir);
+        FileHelpers.delete(newDir);
+        try {
+            ZipHelper2.unzip(tempZip, newDir);
+
+            // The zip holds the data folder, or only its contents
+            File root = new File(newDir, "data");
+            if (!root.isDirectory()) root = newDir;
+
+            if (!isBackup(root)) {
+                throw new IllegalStateException("not a MeeTube backup");
+            }
+
+            FileHelpers.delete(oldDir);
+            boolean hadData = dataDir.exists();
+            if (hadData && !dataDir.renameTo(oldDir)) {
+                throw new IllegalStateException("can't replace the old backup");
+            }
+            if (!root.renameTo(dataDir)) {
+                if (hadData) oldDir.renameTo(dataDir);
+                throw new IllegalStateException("can't save the backup");
+            }
+        } finally {
+            FileHelpers.delete(newDir);
         }
 
         // Delete the temporary ZIP
         tempZip.delete();
+    }
+
+    /** Has an app's settings in it: &lt;app id&gt;/Backup/shared_prefs, what a restore needs. */
+    private static boolean isBackup(File root) {
+        File[] appDirs = root.listFiles();
+        if (appDirs != null) {
+            for (File appDir : appDirs) {
+                if (!FileHelpers.isEmpty(new File(appDir, "Backup/shared_prefs"))) return true;
+            }
+        }
+        return false;
     }
 
     private void unpackTempZip(Uri zipUri, Runnable onSuccess, OnError onError) {
@@ -222,9 +254,12 @@ public class BackupAndRestoreHelper implements OnResult {
         // Copy ZIP from URI to the temporary file
         String backupZipName = getSavedBackupZipName();
         File tempZip = new File(mediaDir, backupZipName);
-        copyUriToFile(zipUri, tempZip);
-
-        unpackTempZip(tempZip);
+        try {
+            copyUriToFile(zipUri, tempZip);
+            unpackTempZip(tempZip);
+        } finally {
+            tempZip.delete(); // left here, the next Restore would try it again
+        }
     }
 
     private void copyUriToDir(Uri uri, File targetDir) {

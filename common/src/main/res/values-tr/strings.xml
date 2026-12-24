@@ -269,6 +269,7 @@
     <string name="app_backup_restore">Yedekle/Geri al</string>
     <string name="app_backup">Uygulama verilerini yedekle</string>
     <string name="app_restore">Uygulama verilerini geri yükle</string>
+    <string name="backup_import_confirm">Bu yedek içe aktarılsın mı?</string>
     <string name="skip_each_segment_once">Bölümleri tekrar atlama</string>
     <string name="disable_ok_long_press">TAMAM düğmesine uzun basmayı devre dışı bırak</string>
     <string name="disable_ok_long_press_desc">TAMAM düğmesinin düzgün çalışmadığı hatalı denetleyiciler için tasarlanmıştır</string>

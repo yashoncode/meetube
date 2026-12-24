@@ -261,6 +261,7 @@
     <string name="app_backup_restore">备份/恢复</string>
     <string name="app_backup">备份应用数据</string>
     <string name="app_restore">恢复应用数据</string>
+    <string name="backup_import_confirm">导入此备份？</string>
     <string name="skip_each_segment_once">不再跳过任何片段</string>
     <string name="disable_ok_long_press">禁用确认键长按</string>
     <string name="disable_ok_long_press_desc">适用于确认键无法正常工作的故障控制器</string>

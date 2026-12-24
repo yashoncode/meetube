@@ -4,7 +4,9 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
@@ -36,9 +38,10 @@ public class ZipHelper2 {
         }
     }
 
+    /** All of the zip or an exception: a cut off or broken one never passes for a whole one. */
     public static void unzip(File zipFile, File targetRoot) {
-        try {
-            ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFile));
+        try (ZipFile whole = new ZipFile(zipFile); // needs the index at the end of the file
+             ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFile))) {
             String canonicalRoot = targetRoot.getCanonicalPath() + File.separator;
             ZipEntry entry;
             byte[] buffer = new byte[8192];
@@ -57,37 +60,15 @@ public class ZipHelper2 {
                     out.mkdirs();
                 } else {
                     out.getParentFile().mkdirs();
-                    FileOutputStream fos = new FileOutputStream(out);
-                    int len;
-                    while ((len = zis.read(buffer)) > 0) fos.write(buffer, 0, len);
-                    fos.close();
+                    try (FileOutputStream fos = new FileOutputStream(out)) {
+                        int len;
+                        while ((len = zis.read(buffer)) > 0) fos.write(buffer, 0, len);
+                    }
                 }
                 zis.closeEntry();
             }
-            zis.close();
-        } catch (Exception e) { e.printStackTrace(); }
-    }
-
-    public static boolean hasRootDir(File zipFile, String rootDir) {
-        boolean result = false;
-
-        try {
-            ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFile));
-            ZipEntry entry;
-
-            String prefix = rootDir + "/";
-
-            while ((entry = zis.getNextEntry()) != null) {
-                if (entry.getName().startsWith(prefix)) {
-                    zis.closeEntry();
-                    result = true;
-                    break;
-                }
-                zis.closeEntry();
-            }
-            zis.close();
-        } catch (Exception e) { e.printStackTrace(); }
-
-        return result;
+        } catch (IOException e) {
+            throw new UncheckedIOException("the zip is damaged", e);
+        }
     }
 }

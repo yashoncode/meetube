@@ -261,6 +261,7 @@
   <string name="app_backup_restore">Kopia zapasowa/Przywracanie</string>
   <string name="app_backup">Utwórz kopię zapasową</string>
   <string name="app_restore">Przywróć dane z kopii zapasowej</string>
+  <string name="backup_import_confirm">Zaimportować tę kopię zapasową?</string>
   <string name="skip_each_segment_once">Nie pomijaj ponownie segmentów</string>
   <string name="disable_ok_long_press">Wyłącz reakcję na długie przyciśnięcie przycisku OK</string>
   <string name="disable_ok_long_press_desc">Przeznaczone dla kontrolerów z błędami, w których przycisk OK nie działa prawidłowo.</string>

@@ -265,6 +265,7 @@
   <string name="app_backup_restore">Sao lưu/Phục hồi</string>
   <string name="app_backup">Sao lưu dữ liệu</string>
   <string name="app_restore">Phục hồi từ dữ liệu sao lưu</string>
+  <string name="backup_import_confirm">Nhập bản sao lưu này?</string>
   <string name="skip_each_segment_once">Không bỏ qua các phân đoạn</string>
   <string name="disable_ok_long_press">Vô hiệu hoá nhấn giữ phím OK</string>
   <string name="disable_ok_long_press_desc">Dành cho các điều khiển có lỗi nút OK không hoạt động bình thường</string>
