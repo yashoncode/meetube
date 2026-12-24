@@ -5375,6 +5375,7 @@ public class MobileBrowseActivity extends MobileActivity
         mStrip.syncRing(this);
         ((com.newtube.mobile.ui.common.HomeEffect) findViewById(R.id.mobile_home_effect)).setPaused(false);
         mTopBar.syncMark(this);
+        com.newtube.mobile.ui.playback.WatchLook.lightParty(this);
         com.newtube.mobile.downloads.SmartOffline.onAppVisible(this); // MEETUBE(issue #301)
         if (mOfflineWatch == null) mOfflineWatch = new com.newtube.mobile.ui.common.OfflineWatch(this, this::syncOffline);
         mOfflineWatch.start();

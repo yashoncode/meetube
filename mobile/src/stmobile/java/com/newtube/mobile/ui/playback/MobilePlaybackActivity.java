@@ -1367,6 +1367,12 @@ public class MobilePlaybackActivity extends MobileActivity
                 lockObstacles.toArray(new View[0]), mPlayerLock, mPlayerUnlock);
         mActionsShown = getSharedPreferences(PLAYER_UI_PREFS, MODE_PRIVATE).getBoolean(KEY_ACTIONS_SHOWN, true);
         mTimeRemaining = getSharedPreferences(PLAYER_UI_PREFS, MODE_PRIVATE).getBoolean(KEY_TIME_REMAINING, false);
+        for (int id : new int[] {R.id.mobile_player_time, R.id.mobile_player_live}) { // MEETUBE(party): a long press opens it
+            findViewById(id).setOnLongClickListener(v -> {
+                com.newtube.mobile.ui.party.PartySheet.show(this);
+                return true;
+            });
+        }
         findViewById(R.id.mobile_player_time).setOnClickListener(v -> {
             mTimeRemaining = !mTimeRemaining;
             getSharedPreferences(PLAYER_UI_PREFS, MODE_PRIVATE).edit().putBoolean(KEY_TIME_REMAINING, mTimeRemaining).apply();
@@ -15706,6 +15712,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 || (!relatedSeen(true).isEmpty() && !relatedSeen(false).isEmpty());
         mNewChip.setVisibility(split ? View.VISIBLE : View.GONE);
         mWatchedChip.setVisibility(split ? View.VISIBLE : View.GONE);
+        com.newtube.mobile.ui.common.Glass.spreadChips(findViewById(R.id.mobile_watch_related_chip_group));
         for (TextView chip : mRelatedChipViews) {
             boolean picked = chip == mPickedChip;
             if (picked) {

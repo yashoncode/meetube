@@ -446,6 +446,7 @@ public final class MeeTunePlayerSkin {
         }
         bounce(mLike, this::like);
         bounce(mRoot.findViewById(R.id.meetune_player_more), mControls::more);
+        com.newtube.mobile.ui.party.PartyOutline.apply((View) mRoot.findViewById(R.id.meetune_player_more).getParent(), 0);
         mArtist.setOnClickListener(v -> mControls.openArtist());
         mRoot.findViewById(R.id.meetune_player_head_artist).setOnClickListener(v -> mControls.openArtist());
         bounce(mLyricsButton, () -> setMode(mMode == NORMAL ? LYRICS : NORMAL));

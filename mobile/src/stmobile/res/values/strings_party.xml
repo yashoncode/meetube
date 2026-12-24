@@ -32,6 +32,13 @@
     <string name="party_left">You left the party</string>
     <string name="party_elsewhere">The party went on from another screen</string>
     <string name="party_only_here">Friends can\'t hear this one. It is only on your phone</string>
+    <string name="party_outline">Party outline</string>
+    <string name="party_outline_rainbow">Rainbow</string>
+    <string name="party_outline_rainbow_desc">Google\'s four colors go round the time pill and the logo during a party</string>
+    <string name="party_outline_accent">Accent color</string>
+    <string name="party_outline_accent_desc">The app\'s own accent</string>
+    <string name="party_outline_custom">Your own color</string>
+    <string name="party_outline_custom_desc">Pick any color you like</string>
     <string name="party_search_words">together friends watch listen sync group jam host code</string>
     <!-- Meedot, the character of the party's page, is a name: not translated. -->
     <string name="party_meedot">Meedot. Tap to make Meedot hop</string>

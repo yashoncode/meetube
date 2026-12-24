@@ -89,7 +89,8 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     /** MEETUBE(issue #309): Settings > Chips style, as on Home and Search (it was always the segment, YouTube mode's tabs). */
     @Override
     public int getItemViewType(int position) {
-        return Glass.chipStyle(mContext) * 2 + (mMusic ? 1 : 0) + (shortsOff() ? 1000 : 0);
+        return Glass.chipStyle(mContext) * 2 + (mMusic ? 1 : 0) + (shortsOff() ? 1000 : 0)
+                + (Glass.chipsSpread(mContext) ? 2000 : 0);
     }
 
     private boolean shortsOff() {
@@ -164,6 +165,7 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 });
                 row.addView(chip);
             }
+            Glass.spreadChips(row);
             host.addView(row);
             return new RecyclerView.ViewHolder(frame) {
             };

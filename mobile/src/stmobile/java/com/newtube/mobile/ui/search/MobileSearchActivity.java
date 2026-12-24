@@ -478,6 +478,7 @@ public class MobileSearchActivity extends MobileActivity
             chip.setOnClickListener(v -> pickChip(flag));
             mChips.addView(chip);
         }
+        com.newtube.mobile.ui.common.Glass.spreadChips(findViewById(R.id.mobile_search_chips));
     }
 
     private void syncChips() {

@@ -812,6 +812,7 @@ public class MobileChannelActivity extends MobileActivity
         // NEWTUBE(mini-inset): the last row can scroll clear of the docked mini-player card.
         com.newtube.mobile.ui.playback.MiniPlayerListInset.attach(findViewById(R.id.mobile_mini_player), mGrid);
         mTabs = findViewById(R.id.mobile_channel_tabs);
+        if (Glass.chipsSpread(this)) mTabs.setTabMode(com.google.android.material.tabs.TabLayout.MODE_AUTO); // across the width when they fit
         mTabsSpace = findViewById(R.id.mobile_channel_tabs_space);
         mSubscribe = findViewById(R.id.mobile_channel_subscribe);
         mSubscribe.setOnClickListener(v -> onSubscribeTapped());

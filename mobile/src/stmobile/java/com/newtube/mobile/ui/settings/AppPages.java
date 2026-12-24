@@ -927,6 +927,10 @@ public final class AppPages {
                 .bind(() -> com.newtube.mobile.ui.common.Glass.chipStyle(context),
                         style -> com.newtube.mobile.ui.common.Glass.setChipStyle(context, style)),
                 56, Tiles.CHIPS_SEGMENT, Tiles.CHIPS_PILLS));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_chips_spread),
+                context.getString(R.string.mobile_settings_chips_spread_summary),
+                () -> com.newtube.mobile.ui.common.Glass.chipsSpread(context),
+                on -> com.newtube.mobile.ui.common.Glass.setChipsSpread(context, on)));
 
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_brand_name),
                 context.getString(R.string.mobile_settings_brand_name_summary),
@@ -1201,6 +1205,21 @@ public final class AppPages {
                         context.getString(R.string.mobile_player_audio_only)), "mobile_player_audio")
                 .bind(() -> com.newtube.mobile.ui.playback.WatchLook.speedReplaces(context),
                         key -> com.newtube.mobile.ui.playback.WatchLook.setSpeedReplaces(context, key)));
+        // MEETUBE(party): the outline that turns around the time pill in a party
+        rows.add(SettingsRow.<Integer>choice(context.getString(R.string.party_outline))
+                .option(context.getString(R.string.party_outline_rainbow),
+                        context.getString(R.string.party_outline_rainbow_desc), com.newtube.mobile.ui.party.PartyOutline.RAINBOW)
+                .option(context.getString(R.string.party_outline_accent),
+                        context.getString(R.string.party_outline_accent_desc), com.newtube.mobile.ui.party.PartyOutline.ACCENT)
+                .option(context.getString(R.string.party_outline_custom),
+                        context.getString(R.string.party_outline_custom_desc), com.newtube.mobile.ui.party.PartyOutline.CUSTOM)
+                .bind(() -> com.newtube.mobile.ui.party.PartyOutline.color(context), mode -> {
+                    com.newtube.mobile.ui.party.PartyOutline.setColor(context, mode);
+                    if (mode == com.newtube.mobile.ui.party.PartyOutline.CUSTOM) { // pick the colour now, again on each pick
+                        ColorPickerSheet.show(context, com.newtube.mobile.ui.party.PartyOutline.custom(context),
+                                color -> com.newtube.mobile.ui.party.PartyOutline.setCustom(context, color));
+                    }
+                }));
         // the order lists (#393) sit in ButtonsPreview, under the picture of their own tab
         rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_player_buttons_note)));
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_player_buttons), rows);

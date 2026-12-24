@@ -44,9 +44,8 @@ public final class WatchLook {
 
     /** {@code button} is the layout id's name ("mobile_player_cast"). */
     public static boolean isShown(Context context, String button) {
-        // the Yandex voice and Party buttons start hidden: the viewer turns them on in Player buttons
-        return !prefs(context).getBoolean(KEY_HIDDEN + button,
-                "mobile_player_voice_pill".equals(button) || "mobile_watch_party".equals(button));
+        // the Yandex voice button starts hidden: the viewer turns it on in Player buttons
+        return !prefs(context).getBoolean(KEY_HIDDEN + button, "mobile_player_voice_pill".equals(button));
     }
 
     public static void setShown(Context context, String button, boolean shown) {
@@ -80,9 +79,9 @@ public final class WatchLook {
 
     // The watch page's button row in the order picked in Settings > Player buttons (#393).
     public static final String KEY_ORDER = "watch_button_order";
-    /** Layout id names, in the layouts' own order; Like stands for its Like / Dislike pill. */
+    /** Layout id names, in the order they start in; Like stands for its Like / Dislike pill. */
     public static final String[] WATCH_BUTTONS = {"mobile_watch_like", "mobile_watch_save", "mobile_watch_share",
-            "mobile_watch_ask", "mobile_watch_music", "mobile_watch_download", "mobile_watch_party"};
+            "mobile_watch_party", "mobile_watch_ask", "mobile_watch_music", "mobile_watch_download"};
 
     public static java.util.List<String> watchOrder(Context context) {
         return order(context, KEY_ORDER, WATCH_BUTTONS);
@@ -157,6 +156,7 @@ public final class WatchLook {
                 }
             }
         }
+        lightParty(activity);
         if (chips.size() < 2) return;
         int first = margin(row.getChildAt(0)), rest = margin(row.getChildAt(1));
         for (android.view.View chip : chips) {
@@ -168,6 +168,43 @@ public final class WatchLook {
             if (chip.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) {
                 ((android.view.ViewGroup.MarginLayoutParams) chip.getLayoutParams()).setMarginStart(i == 0 ? first : rest);
             }
+        }
+    }
+
+    /**
+     * While a party is on, its outline is on the time pill, the logo pill of MeeTube's and MeeTune's tabs and
+     * the song player's More button, and the watch page's Party button wears the accent.
+     */
+    public static void lightParty(android.app.Activity activity) {
+        com.newtube.mobile.ui.party.PartyOutline.apply(activity.findViewById(R.id.mobile_brand_glass), 0);
+        com.newtube.mobile.ui.party.PartyOutline.apply(activity.findViewById(R.id.meetune_brand), 0);
+        android.view.View more = activity.findViewById(R.id.meetune_player_more);
+        if (more != null) com.newtube.mobile.ui.party.PartyOutline.apply((android.view.View) more.getParent(), 0);
+        com.newtube.mobile.ui.party.PartyOutline.apply(activity.findViewById(R.id.mobile_player_time), 0);
+        com.newtube.mobile.ui.party.PartyOutline.apply(activity.findViewById(R.id.mobile_player_live), // bg_mobile_live_chip's corners
+                10 * activity.getResources().getDisplayMetrics().density);
+        android.view.ViewGroup pill = activity.findViewById(R.id.mobile_watch_party);
+        if (pill == null) return;
+        boolean on = com.newtube.mobile.ui.party.Party.isOn();
+        int accent = com.newtube.mobile.ui.common.Accent.index(activity), start = com.newtube.mobile.ui.common.Accent.START[accent];
+        int left = pill.getPaddingLeft(), top = pill.getPaddingTop(), right = pill.getPaddingRight(), bottom = pill.getPaddingBottom();
+        if (on) {
+            float dp = activity.getResources().getDisplayMetrics().density;
+            android.graphics.drawable.GradientDrawable lit = new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[]{start, com.newtube.mobile.ui.common.Accent.END[accent]});
+            lit.setCornerRadius(18 * dp);
+            int inset = Math.round(6 * dp); // as mobile_watch_pill_bg_touch
+            pill.setBackground(new android.graphics.drawable.InsetDrawable(lit, 0, inset, 0, inset));
+        } else {
+            pill.setBackgroundResource(R.drawable.mobile_watch_pill_bg_touch);
+        }
+        pill.setPadding(left, top, right, bottom); // an inset background brings its own
+        int ink = !on ? androidx.core.content.ContextCompat.getColor(activity, R.color.mobile_color_on_surface)
+                : androidx.core.graphics.ColorUtils.calculateLuminance(start) > 0.4 ? 0xFF000000 : 0xFFFFFFFF;
+        for (int i = 0; i < pill.getChildCount(); i++) {
+            android.view.View child = pill.getChildAt(i);
+            if (child instanceof android.widget.TextView) ((android.widget.TextView) child).setTextColor(ink);
+            else ((android.widget.ImageView) child).setImageTintList(android.content.res.ColorStateList.valueOf(ink));
         }
     }
 

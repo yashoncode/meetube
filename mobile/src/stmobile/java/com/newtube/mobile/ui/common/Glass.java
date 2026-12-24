@@ -136,6 +136,38 @@ public final class Glass {
         context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putInt("chip_style", style).apply();
     }
 
+    /** Customize: chips that all fit fill their row's width, the same space around each. Off by default. */
+    public static boolean chipsSpread(android.content.Context context) {
+        return context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getBoolean("chips_spread", false);
+    }
+
+    public static void setChipsSpread(android.content.Context context, boolean on) {
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean("chips_spread", on).apply();
+    }
+
+    /** {@link #chipsSpread} for a row of pills, on or off; call it again when the row's chips come and go. */
+    public static void spreadChips(android.widget.LinearLayout row) {
+        boolean on = chipsSpread(row.getContext());
+        if (row.getParent() instanceof android.widget.HorizontalScrollView) {
+            ((android.widget.HorizontalScrollView) row.getParent()).setFillViewport(on);
+        }
+        android.view.View last = null;
+        int gap = 0;
+        for (int i = 0; i < row.getChildCount(); i++) {
+            android.view.View chip = row.getChildAt(i);
+            android.widget.LinearLayout.LayoutParams lp = (android.widget.LinearLayout.LayoutParams) chip.getLayoutParams();
+            gap = Math.max(gap, lp.getMarginEnd()); // the same after every chip
+            lp.weight = on ? 1 : 0;
+            if (chip.getVisibility() != android.view.View.GONE) last = chip;
+        }
+        for (int i = 0; i < row.getChildCount(); i++) { // the last one ends where the row does
+            android.view.View chip = row.getChildAt(i);
+            android.widget.LinearLayout.LayoutParams lp = (android.widget.LinearLayout.LayoutParams) chip.getLayoutParams();
+            lp.setMarginEnd(on && chip == last && i > 0 ? 0 : gap);
+            chip.setLayoutParams(lp); // a margin set on its own is not resolved again
+        }
+    }
+
     public static boolean isPlayerFrost(android.content.Context context) {
         return playerButtons(context) == BUTTONS_FROSTED;
     }

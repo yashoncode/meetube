@@ -199,6 +199,7 @@ public class MobileNotificationsActivity extends MobileActivity implements MiniP
             chip.setOnClickListener(v -> pickFilter(filter));
             mChips.addView(chip);
         }
+        Glass.spreadChips(findViewById(R.id.mobile_notif_chips));
         findViewById(R.id.mobile_notif_chips_scroll).setVisibility(View.VISIBLE);
         paintPills();
     }

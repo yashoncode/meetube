@@ -112,7 +112,7 @@ public class GlassChipTrack extends HorizontalScrollView {
         mUnderline = context.getTheme().resolveAttribute(com.liskovsoft.smartyoutubetv2.tv.R.attr.meetubeAccent, accent, true) ? accent.data : 0xFFFF0033;
         mSlop = ViewConfiguration.get(context).getScaledTouchSlop();
         setHorizontalScrollBarEnabled(false);
-        setFillViewport(!mTabs); // a few chips share the bar's width (weights below); many still scroll; tabs sit left
+        setFillViewport(!mTabs); // a few chips share the bar's width (weights below); many still scroll; tabs sit left (syncSpread)
         setOverScrollMode(OVER_SCROLL_NEVER);
         setHorizontalFadingEdgeEnabled(true); // the chips melt away at a side that has more to scroll to
         setFadingEdgeLength(Math.round(28 * mDp));
@@ -243,7 +243,23 @@ public class GlassChipTrack extends HorizontalScrollView {
             }
             mRow.addView(chip, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Math.round(CHIP_H * mDp), mTabs ? 0f : 1f));
         }
+        syncSpread();
         recolor();
+    }
+
+    /** The tabs across the width too when Customize asks for it; back from there the row may stand already. */
+    private void syncSpread() {
+        if (mTabs) {
+            Glass.spreadChips(mRow);
+        }
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        if (visibility == VISIBLE && mRow != null) {
+            syncSpread();
+        }
     }
 
     /** The chip on the pill, -1 for none. */

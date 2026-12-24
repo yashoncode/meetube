@@ -208,7 +208,6 @@ public final class Party {
         PlaybackPresenter.sPartyGuest = !party.isHost();
         party.connect();
         MAIN.post(party.mTick);
-        PartyRing.show(party.mApp);
         changed(party.mApp, 0);
     }
 
@@ -231,6 +230,8 @@ public final class Party {
     }
 
     private static void changed(Context context, int message) {
+        android.app.Activity front = MobileSnackbar.front();
+        if (front != null) com.newtube.mobile.ui.playback.WatchLook.lightParty(front);
         if (sSheet != null) sSheet.accept(message); // a snackbar would lie under it
         else if (message != 0) MobileSnackbar.show(context, message);
     }

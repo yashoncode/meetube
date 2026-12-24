@@ -447,6 +447,8 @@
     <string name="mobile_settings_chip_style_segment_desc">Home topic chips and the search filters sit in one glass bar; press the pick and drag it like a lens</string>
     <string name="mobile_settings_chip_style_pills">Chips</string>
     <string name="mobile_settings_chip_style_pills_desc">A separate glass pill for each chip</string>
+    <string name="mobile_settings_chips_spread">Equally spaced chips</string>
+    <string name="mobile_settings_chips_spread_summary">Subscriptions, search, notifications, Up next and channel tabs spread across the whole width when they fit</string>
     <string name="mobile_settings_player_buttons_look">Player button style</string>
     <string name="mobile_settings_player_pills_look">Speed, quality and audio buttons</string>
     <string name="mobile_settings_player_pills_text">Text</string>

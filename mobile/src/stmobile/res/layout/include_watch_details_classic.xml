@@ -272,7 +272,7 @@
 
         </LinearLayout>
 
-        <!-- MEETUBE(party): PartySheet; hidden until switched on in Settings > Player buttons. -->
+        <!-- MEETUBE(party): PartySheet; wears the accent while a party is on (WatchLook.lightParty). -->
         <LinearLayout
             android:id="@+id/mobile_watch_party"
             android:layout_width="wrap_content"
