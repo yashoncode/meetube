@@ -101,6 +101,11 @@ public class MobilePlaybackService extends Service {
     private static final long DEMOTE_GRACE_MS = 10_000;
     private final android.os.Handler mDemoteHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable mDemote = () -> {
+        // MEETUBE(party): Android freezes a paused app and closes its sockets, and the party was over.
+        if (com.newtube.mobile.ui.party.Party.isOn()) {
+            this.mDemoteHandler.postDelayed(this.mDemote, DEMOTE_GRACE_MS);
+            return;
+        }
         // MEETUBE(issue #398): 0, not DETACH: the paused notification stays tied to the service, so
         // Android removes it when the app is closed. A detached one outlived the killed process.
         ServiceCompat.stopForeground(this, 0);

@@ -2,6 +2,7 @@ package com.newtube.mobile.ui.party;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -15,8 +16,11 @@ import androidx.media3.common.Player;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.SeekParameters;
 
+import com.liskovsoft.sharedutils.okhttp.PublicDnsResolver;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.newtube.mobile.ui.common.MobileSnackbar;
@@ -27,11 +31,16 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.net.UnknownHostException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 import okhttp3.Call;
 import okhttp3.Callback;
+import okhttp3.Dns;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
@@ -54,7 +63,7 @@ public final class Party {
     private static final long STALL_MS = 1_000;
     /** The old song may still fade out this long under the new one's name. */
     private static final long SWITCH_MS = 1_000;
-    /** A video the guest opened, or a player closed, this long after ours was opened: they left. */
+    /** A video the guest opened, or a player closed, for this long: they went their own way. */
     private static final long LEFT_MS = 5_000, CLOSED_MS = 12_000;
     /** A jump lands about this much later. */
     private static final long LEAD_MS = 300;
@@ -75,15 +84,29 @@ public final class Party {
 
     private final Context mApp;
     final String mCode;
-    /** Only the host has it. */
-    @Nullable private final String mKey;
+    /** Only the host has it; a guest gets one when the host stays away and the party goes on with them. */
+    @Nullable private String mKey;
     @Nullable private WebSocket mSocket;
     private int mRetries;
     boolean mConnected;
     int mPeople;
     /** Everyone's, "" for who gave none; the host first when it is here. */
-    java.util.List<String> mNames = java.util.Collections.emptyList();
+    List<String> mNames = Collections.emptyList();
     boolean mHostHere = true;
+
+    /** One of the party's up next list. */
+    static final class Choice {
+        String id, videoId, title, artist, by;
+        boolean music, mine;
+        /** Made when it goes into the host's own queue. */
+        @Nullable Video video;
+    }
+
+    List<Choice> mChoices = Collections.emptyList();
+    /** Friends may add to the list too, not only the host. */
+    boolean mOpenToAll = true;
+    /** The relay knows this phone's choices by it, across reconnects. */
+    private final String mMe;
 
     /** The server's clock minus this phone's, by the quickest ping of the last round. */
     private long mClock;
@@ -99,8 +122,11 @@ public final class Party {
     // guest
     @Nullable private State mState;
     @Nullable String mOpened;
-    private long mOpenedAt;
+    /** When the player was first seen without the party's video, 0 while it has it. */
+    private long mOpenedAt, mAwayAt;
     private boolean mStarted, mNudging;
+    /** A guest who opened something else, or closed the player: still in the party, not following it. */
+    boolean mAway;
     @Nullable private PlaybackParameters mOwnSpeed;
     private long mJumpedAt, mJumpWait = 4_000;
 
@@ -116,6 +142,10 @@ public final class Party {
     };
 
     private Party(Context context, String code, @Nullable String key) {
+        SharedPreferences prefs = prefs(context);
+        String me = prefs.getString("me", null);
+        if (me == null) prefs.edit().putString("me", me = java.util.UUID.randomUUID().toString()).apply();
+        mMe = me;
         mApp = context.getApplicationContext();
         mCode = code;
         mKey = key;
@@ -137,13 +167,33 @@ public final class Party {
         return mKey != null;
     }
 
+    private static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences("party", Context.MODE_PRIVATE);
+    }
+
     /** What friends see this phone's viewer as; "" until they were asked. */
     static String name(Context context) {
-        return context.getSharedPreferences("party", Context.MODE_PRIVATE).getString("name", "");
+        return prefs(context).getString("name", "");
     }
 
     static void setName(Context context, String name) {
-        context.getSharedPreferences("party", Context.MODE_PRIVATE).edit().putString("name", name).apply();
+        prefs(context).edit().putString("name", name).apply();
+    }
+
+    /** The code of the party the app was in when it was closed or killed, else null. */
+    @Nullable
+    static String unfinished(Context context) {
+        SharedPreferences prefs = prefs(context);
+        return sParty == null && System.currentTimeMillis() - prefs.getLong("at", 0) < 24 * 60 * 60_000L ? prefs.getString("code", null) : null;
+    }
+
+    static void rejoin(Context context) {
+        String code = unfinished(context);
+        if (code != null) enter(new Party(context, code, prefs(context).getString("key", null)));
+    }
+
+    private void remember() {
+        prefs(mApp).edit().putString("code", mCode).putString("key", mKey).putLong("at", System.currentTimeMillis()).apply();
     }
 
     static String link(String code) {
@@ -170,13 +220,18 @@ public final class Party {
     }
 
     static void start(Context context) {
-        Context app = context.getApplicationContext();
+        start(context.getApplicationContext(), true);
+    }
+
+    private static void start(Context app, boolean again) {
         Request request = new Request.Builder().url(RELAY + "/new").post(RequestBody.create(new byte[0], null)).build();
         client().newCall(request).enqueue(new Callback() {
             @Override
             public void onFailure(@NonNull Call call, @NonNull IOException e) {
                 Log.w(TAG, "start: " + e);
-                MAIN.post(() -> failed());
+                sPublicDns = !sPublicDns;
+                if (again) MAIN.postDelayed(() -> start(app, false), 1_500); // a network that just dropped
+                else MAIN.post(() -> changed(app, R.string.party_failed));
             }
 
             @Override
@@ -188,12 +243,8 @@ public final class Party {
                     MAIN.post(() -> enter(new Party(app, code, key)));
                 } catch (IOException | JSONException e) {
                     Log.w(TAG, "start: " + e);
-                    MAIN.post(() -> failed());
+                    MAIN.post(() -> changed(app, R.string.party_busy)); // it was reached, and said no
                 }
-            }
-
-            private void failed() {
-                changed(app, R.string.party_failed);
             }
         });
     }
@@ -205,7 +256,8 @@ public final class Party {
     private static void enter(Party party) {
         if (sParty != null) sParty.leave(0);
         sParty = party;
-        PlaybackPresenter.sPartyGuest = !party.isHost();
+        party.remember();
+        party.roles();
         party.connect();
         MAIN.post(party.mTick);
         changed(party.mApp, 0);
@@ -214,8 +266,12 @@ public final class Party {
     /** The host ends the party for everyone, a guest only goes. {@code message}: why, 0 when they chose to. */
     void leave(int message) {
         if (sParty != this) return;
+        Log.i(TAG, "leave: " + (message != 0 ? mApp.getResources().getResourceEntryName(message) : "chosen")
+                + " host=" + isHost() + " connected=" + mConnected + " people=" + mPeople);
         sParty = null;
-        PlaybackPresenter.sPartyGuest = false;
+        prefs(mApp).edit().remove("code").remove("key").remove("at").apply();
+        roles();
+        dropQueued(Collections.emptyList());
         MAIN.removeCallbacks(mTick);
         MAIN.removeCallbacks(mConnect);
         WebSocket socket = mSocket;
@@ -224,9 +280,133 @@ public final class Party {
             if (isHost() && message == 0) socket.send("{\"t\":\"end\"}");
             socket.close(1000, null);
         }
+        ownSpeed();
+        changed(mApp, message);
+    }
+
+    private void ownSpeed() {
         ExoPlayer exo = exo(player());
         if (mOwnSpeed != null && exo != null) exo.setPlaybackParameters(mOwnSpeed);
-        changed(mApp, message);
+        mOwnSpeed = null;
+    }
+
+    /** Tells the app what this phone is in the party now. */
+    private void roles() {
+        boolean on = sParty == this;
+        PlaybackPresenter.sPartyGuest = on && !isHost() && !mAway;
+        VideoMenuPresenter.sPartyAddTitle = mApp.getString(R.string.party_add);
+        VideoMenuPresenter.sPartyAdd = on && canAdd() ? video ->
+                add(video.videoId, video.getTitle(), video.getAuthor(), MeeTune.isMusic(video)) : null;
+    }
+
+    private void setAway(boolean away) {
+        mAway = away;
+        if (away) ownSpeed();
+        else mOpened = null; // follow() opens what plays there now
+        mAwayAt = 0;
+        roles();
+        tell("away", "on", away);
+        changed(mApp, 0);
+    }
+
+    /** Back to what the host plays. */
+    void catchUp() {
+        if (mAway) setAway(false);
+    }
+
+    // ------------------------------------------------------------------ the up next list
+
+    boolean canAdd() {
+        return isHost() || mOpenToAll;
+    }
+
+    /** From MeeTune's song menu. */
+    public static boolean addSong(String videoId, String title, @Nullable String artist) {
+        return sParty != null && sParty.add(videoId, title, artist, true);
+    }
+
+    /** Whether the menus offer Add to party. */
+    public static boolean takesSongs() {
+        return sParty != null && sParty.canAdd();
+    }
+
+    private boolean add(String videoId, String title, @Nullable String artist, boolean music) {
+        int why = R.string.party_added;
+        if (videoId == null || !VIDEO_ID.matcher(videoId).matches()) why = R.string.party_only_here;
+        else if (!canAdd()) why = R.string.party_host_chooses;
+        else if (!mConnected) why = R.string.party_connecting;
+        else if (mChoices.size() >= 50) why = R.string.party_list_full;
+        for (Choice choice : mChoices) if (choice.videoId.equals(videoId)) why = R.string.party_added_before;
+        if (why == R.string.party_added) {
+            try {
+                send(new JSONObject().put("t", "add").put("videoId", videoId).put("title", cut(title))
+                        .put("artist", cut(artist)).put("music", music));
+            } catch (JSONException e) {
+                Log.w(TAG, "add: " + e);
+            }
+        }
+        MobileSnackbar.show(mApp, why);
+        return why == R.string.party_added;
+    }
+
+    void remove(Choice choice) {
+        tell("remove", "id", choice.id);
+    }
+
+    /** The host: only they choose what plays next, or everyone. */
+    void openToAll(boolean open) {
+        tell("lock", "on", !open);
+    }
+
+    /** The host plays one of the list right away. */
+    void play(Choice choice) {
+        PlaybackPresenter.instance(mApp).openVideo(video(choice));
+    }
+
+    private Video video(Choice choice) {
+        if (choice.video == null) {
+            if (choice.music && !MeeTune.off(mApp)) {
+                choice.video = MeeTune.partyNext(mApp, choice.videoId, choice.title, choice.artist);
+            } else {
+                choice.video = Video.from(choice.videoId);
+                choice.video.title = choice.title;
+                choice.video.author = choice.artist;
+            }
+            choice.video.fromQueue = true;
+        }
+        return choice.video;
+    }
+
+    /** What the party put into this phone's own queue. */
+    private final List<Video> mQueued = new ArrayList<>();
+
+    private void dropQueued(List<Choice> kept) {
+        Playlist playlist = Playlist.instance();
+        for (Video video : new ArrayList<>(mQueued)) {
+            boolean stays = false;
+            for (Choice choice : kept) stays |= choice.videoId.equals(video.videoId);
+            if (stays) continue;
+            mQueued.remove(video);
+            if (playlist.containsAfterCurrent(video)) playlist.remove(video); // not the one that plays now
+        }
+    }
+
+    /** The host: the list's first is the player's next, as with Play next in a video's menu; its own queue goes on after. */
+    private void queueNext(String playing) {
+        Choice next = null;
+        for (Choice choice : mChoices) {
+            if (!choice.videoId.equals(playing)) {
+                next = choice;
+                break;
+            }
+        }
+        Playlist playlist = Playlist.instance();
+        Video current = playlist.getCurrent(), after = playlist.getNext();
+        if (next == null || current == null || !playing.equals(current.videoId)
+                || after != null && next.videoId.equals(after.videoId)) return;
+        playlist.preserveCurrentNextForQueue();
+        playlist.next(video(next));
+        mQueued.add(video(next));
     }
 
     private static void changed(Context context, int message) {
@@ -238,9 +418,36 @@ public final class Party {
 
     // ------------------------------------------------------------------ the socket
 
+    /** Some networks answer wrongly for the relay's name: every failed try asks the other way next time. */
+    private static volatile boolean sPublicDns;
+
     private static OkHttpClient client() {
-        if (sClient == null) sClient = new OkHttpClient.Builder().pingInterval(20, TimeUnit.SECONDS).build();
+        if (sClient == null) {
+            sClient = new OkHttpClient.Builder().pingInterval(20, TimeUnit.SECONDS)
+                    .dns(host -> {
+                        if (!sPublicDns) {
+                            try {
+                                return Dns.SYSTEM.lookup(host);
+                            } catch (UnknownHostException e) {
+                                Log.w(TAG, "dns: " + e);
+                            }
+                        }
+                        return PublicDnsResolver.cloudflare().lookup(host);
+                    }).build();
+        }
         return sClient;
+    }
+
+    private void send(JSONObject message) {
+        if (mSocket != null) mSocket.send(message.toString());
+    }
+
+    private void tell(String type, String key, Object value) {
+        try {
+            send(new JSONObject().put("t", type).put(key, value));
+        } catch (JSONException e) {
+            Log.w(TAG, type + ": " + e);
+        }
     }
 
     private void connect() {
@@ -254,10 +461,12 @@ public final class Party {
                     mRetries = 0;
                     mSent = null; // the relay hears again what plays
                     try {
-                        socket.send(new JSONObject().put("t", "name").put("name", name(mApp)).toString());
+                        socket.send(new JSONObject().put("t", "name").put("name", name(mApp))
+                                .put("v", 2).put("me", mMe).toString());
                     } catch (JSONException e) {
                         Log.w(TAG, "name: " + e);
                     }
+                    if (mAway) tell("away", "on", true);
                     pingRound();
                     changed(mApp, 0);
                 });
@@ -292,7 +501,10 @@ public final class Party {
                     Log.w(TAG, "socket: " + t + " " + code);
                     if (code == 404 || code == 403) leave(mOpened != null || isHost() ? R.string.party_over : R.string.party_none);
                     else if (code == 409) leave(R.string.party_full);
-                    else retry();
+                    else {
+                        if (response == null) sPublicDns = !sPublicDns;
+                        retry();
+                    }
                 });
             }
 
@@ -335,7 +547,7 @@ public final class Party {
                 mPeople = m.getInt("n");
                 mHostHere = m.getBoolean("host");
                 org.json.JSONArray names = m.optJSONArray("names");
-                mNames = new java.util.ArrayList<>();
+                mNames = new ArrayList<>();
                 for (int i = 0; names != null && i < names.length(); i++) mNames.add(names.optString(i));
                 changed(mApp, 0);
                 break;
@@ -357,6 +569,44 @@ public final class Party {
                     mJumpWait = 4_000;
                 }
                 mState = state;
+                break;
+            case "queue":
+                List<Choice> choices = new ArrayList<>();
+                org.json.JSONArray items = m.getJSONArray("items");
+                for (int i = 0; i < items.length(); i++) {
+                    JSONObject item = items.getJSONObject(i);
+                    Choice choice = new Choice();
+                    choice.id = item.getString("id");
+                    choice.videoId = item.getString("videoId");
+                    if (!VIDEO_ID.matcher(choice.videoId).matches()) continue;
+                    choice.title = item.optString("title");
+                    choice.artist = item.optString("artist");
+                    choice.by = item.optString("by");
+                    choice.music = item.optBoolean("music");
+                    choice.mine = mMe.equals(item.optString("me"));
+                    choices.add(choice);
+                }
+                mChoices = choices;
+                mOpenToAll = m.optBoolean("open", true);
+                if (isHost()) dropQueued(choices);
+                roles();
+                changed(mApp, 0);
+                break;
+            case "host":
+                boolean lead = m.getBoolean("on");
+                Log.i(TAG, "host: " + lead);
+                mKey = lead ? m.getString("key") : null;
+                remember();
+                mAway = false;
+                mSent = null;
+                mAwayAt = 0;
+                if (lead) ownSpeed();
+                else {
+                    mOpened = null; // the party went on: to where it is now
+                    dropQueued(Collections.emptyList());
+                }
+                roles();
+                changed(mApp, lead ? R.string.party_you_host : R.string.party_not_host);
                 break;
             case "end":
                 leave(R.string.party_over);
@@ -386,6 +636,7 @@ public final class Party {
         if (!mConnected || mSocket == null) return;
         long now = now();
         State state = read(now);
+        if (state != null) queueNext(state.videoId);
         if (state == null) { // nothing plays any more, or nothing that friends can play: they wait
             if (mSent == null || !mSent.playing) return;
             state = new State();
@@ -459,7 +710,7 @@ public final class Party {
     /** A guest: opens what the host plays, and keeps in step with it. */
     private void follow() {
         State state = mState;
-        if (state == null) return;
+        if (state == null || mAway) return;
         long now = now();
         long target = PartySync.target(state.position, state.at, now + mClock, state.playing, state.speed);
         PlaybackView player = player();
@@ -470,9 +721,16 @@ public final class Party {
         }
         Video video = player != null ? player.getVideo() : null;
         if (exo == null || video == null || !state.videoId.equals(video.videoId)) {
-            if (now - mOpenedAt > (exo == null || video == null ? CLOSED_MS : LEFT_MS)) leave(R.string.party_left);
+            if (mAwayAt == 0) mAwayAt = now;
+            if (now - mAwayAt > (exo == null || video == null ? CLOSED_MS : LEFT_MS)) {
+                Log.i(TAG, "away: player=" + (exo != null) + " video=" + (video != null ? video.videoId : null));
+                setAway(true);
+                if (sSheet == null) MobileSnackbar.show(mApp, mApp.getString(R.string.party_away),
+                        mApp.getString(R.string.party_catch_up), this::catchUp);
+            }
             return;
         }
+        mAwayAt = 0;
         if (exo.getPlaybackState() == Player.STATE_IDLE || now - mOpenedAt < SWITCH_MS) return; // still being fetched
 
         if (!state.playing) {
@@ -516,6 +774,7 @@ public final class Party {
     private void open(State state, long target, @Nullable PlaybackView player, boolean first) {
         mOpened = state.videoId;
         mOpenedAt = now();
+        mAwayAt = 0;
         mStarted = mNudging = false;
         mJumpedAt = 0;
         mJumpWait = 4_000;

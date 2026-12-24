@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(party): PartyGuide, how a party works. The theme supplies the sheet's surface. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_mobile_sheet_handle" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="16dp">
+
+            <com.newtube.mobile.ui.party.PartyGuide
+                android:id="@+id/party_guide_stage"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/party_stage"
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/bg_glass_card"
+                android:clipToOutline="true"
+                android:importantForAccessibility="no"
+                android:outlineProvider="background" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:fontFamily="?attr/appFontMedium"
+                android:text="@string/party_guide"
+                android:textColor="@color/mobile_color_on_surface"
+                android:textSize="22sp" />
+
+            <!-- Room for the longest one, so the sheet keeps its height. -->
+            <TextView
+                android:id="@+id/party_guide_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:accessibilityLiveRegion="polite"
+                android:fontFamily="?attr/appFontRegular"
+                android:minLines="3"
+                android:textColor="@color/mobile_color_on_surface_secondary"
+                android:textSize="15sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/party_guide_next"
+                style="@style/Widget.NewTube.Button.Pill"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

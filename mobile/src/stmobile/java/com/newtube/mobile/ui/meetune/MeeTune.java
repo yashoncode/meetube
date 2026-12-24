@@ -722,6 +722,20 @@ public final class MeeTune {
 
     /** MEETUBE(party): the song a party's host plays, for the caller to open. */
     public static Video partySong(Context context, String videoId, String title, String artist, long positionMs) {
+        return prepare(context, partyItem(videoId, title, artist), positionMs);
+    }
+
+    /** MEETUBE(party): a song friends chose, for the host's queue. */
+    public static Video partyNext(Context context, String videoId, String title, String artist) {
+        MusicApi.Item song = partyItem(videoId, title, artist);
+        ITEMS.put(videoId, song);
+        QUEUED.add(videoId); // it plays as a song
+        Video video = video(song);
+        offline(context, video);
+        return video;
+    }
+
+    private static MusicApi.Item partyItem(String videoId, String title, String artist) {
         MusicApi.Item song = ITEMS.get(videoId); // this phone may know it better
         if (song == null) {
             song = new MusicApi.Item();
@@ -730,7 +744,7 @@ public final class MeeTune {
             song.title = title;
             song.subtitle = song.artist = artist;
         }
-        return prepare(context, song, positionMs);
+        return song;
     }
 
     // ------------------------------------------------------------------ MEETUNE(video song)

@@ -13,7 +13,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
+import android.widget.CompoundButton;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -21,6 +23,7 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
+import com.bumptech.glide.Glide;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -53,6 +56,22 @@ public final class PartySheet {
 
         Meedot meedot = root.findViewById(R.id.party_meedot);
         boolean[] joining = {false};
+        TextView rejoin = root.findViewById(R.id.party_rejoin);
+        CompoundButton friendsAdd = root.findViewById(R.id.party_friends_add);
+        root.findViewById(R.id.party_how).setOnClickListener(v -> PartyGuide.show(context));
+        rejoin.setOnClickListener(v -> {
+            joining[0] = true;
+            Party.rejoin(context);
+        });
+        friendsAdd.setOnCheckedChangeListener((v, on) -> {
+            Party party = Party.current();
+            if (party != null && party.isHost() && on != party.mOpenToAll) party.openToAll(on);
+        });
+        root.findViewById(R.id.party_catch_up).setOnClickListener(v -> {
+            Party party = Party.current();
+            if (party != null) party.catchUp();
+            sheet.dismiss();
+        });
         IntConsumer fill = message -> {
             Party party = Party.current();
             if (message != 0) error.setText(message);
@@ -73,6 +92,9 @@ public final class PartySheet {
             root.findViewById(R.id.party_in).setVisibility(in ? View.VISIBLE : View.GONE);
             start.setVisibility(invited[0] ? View.GONE : View.VISIBLE);
             start.setEnabled(true);
+            String unfinished = invited[0] ? null : Party.unfinished(context);
+            rejoin.setVisibility(unfinished != null ? View.VISIBLE : View.GONE);
+            if (unfinished != null) rejoin.setText(context.getString(R.string.party_rejoin, unfinished));
             text(root, R.id.party_text, in ? party.isHost() ? R.string.party_host_text : R.string.party_guest_text
                     : invited[0] ? R.string.party_invited : R.string.party_about);
             if (!in) return;
@@ -82,6 +104,13 @@ public final class PartySheet {
             else if (!party.isHost() && !party.mHostHere) people.setText(R.string.party_host_away);
             else people.setText(context.getResources().getQuantityString(R.plurals.party_people, party.mPeople, party.mPeople));
             names(root.findViewById(R.id.party_names), party);
+            root.findViewById(R.id.party_catch_up).setVisibility(party.mAway ? View.VISIBLE : View.GONE);
+            root.findViewById(R.id.party_friends_row).setVisibility(party.isHost() ? View.VISIBLE : View.GONE);
+            friendsAdd.setChecked(party.mOpenToAll);
+            choices(root.findViewById(R.id.party_list), party, sheet);
+            TextView empty = root.findViewById(R.id.party_list_empty);
+            empty.setText(party.canAdd() ? R.string.party_list_empty : R.string.party_list_empty_host);
+            empty.setVisibility(party.mChoices.isEmpty() ? View.VISIBLE : View.GONE);
             text(root, R.id.party_leave, party.isHost() ? R.string.party_end : R.string.party_leave);
         };
 
@@ -171,6 +200,30 @@ public final class PartySheet {
             ((ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText(null, code));
             if (Build.VERSION.SDK_INT < 33) Toast.makeText(context, R.string.mobile_signin_code_copied, Toast.LENGTH_SHORT).show(); // 13+ shows its own
         });
+    }
+
+    /** The up next list. The host's tap plays one right away; its cross is for the host and who added it. */
+    private static void choices(ViewGroup list, Party party, BottomSheetDialog sheet) {
+        list.removeAllViews();
+        Context context = list.getContext();
+        for (Party.Choice choice : party.mChoices) {
+            View row = LayoutInflater.from(context).inflate(R.layout.party_choice_row, list, false);
+            ((TextView) row.findViewById(R.id.party_choice_title)).setText(choice.title);
+            ((TextView) row.findViewById(R.id.party_choice_by)).setText(context.getString(R.string.party_by,
+                    choice.by.isEmpty() ? context.getString(R.string.party_guest) : choice.by));
+            Glide.with(row).load("https://i.ytimg.com/vi/" + choice.videoId + "/mqdefault.jpg")
+                    .into((ImageView) row.findViewById(R.id.party_choice_art));
+            View remove = row.findViewById(R.id.party_choice_remove);
+            remove.setVisibility(party.isHost() || choice.mine ? View.VISIBLE : View.GONE);
+            remove.setOnClickListener(v -> party.remove(choice));
+            if (party.isHost()) {
+                row.setOnClickListener(v -> {
+                    party.play(choice);
+                    sheet.dismiss();
+                });
+            }
+            list.addView(row);
+        }
     }
 
     /** A glass pill for everyone here, the host's marked. */

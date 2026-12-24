@@ -9,8 +9,12 @@ import { DurableObject } from "cloudflare:workers";
  * GET  /j/CODE        -> the page a shared link opens, which hands over to the app
  *
  * Client sends:  {t:"ping",c}  {t:"state",videoId,music,title,artist,position,playing,speed} (host)  {t:"end"} (host)
- *                {t:"name",name}   once, after connecting
+ *                {t:"name",name,v,me}   once, after connecting; v 2 can take the party over, me: this phone's own id
+ *                {t:"away",on}   a guest watches something else for now
+ *                {t:"add",videoId,title,artist,music}  {t:"remove",id}  {t:"lock",on} (host)   the up next list
  * Server sends:  {t:"pong",c,s}  {t:"state",...,at}  {t:"people",n,host,names}  {t:"end"}
+ *                {t:"host",on,key}   you are the host from now on, with this key; or no longer
+ *                {t:"queue",open,items:[{id,videoId,title,artist,music,by,me}]}   open: guests may add
  * names: everyone's, "" for who gave none, the host first when `host` is true
  * position is ms at the server's clock `at`; a guest learns that clock from ping/pong.
  */
@@ -19,7 +23,9 @@ const CODE = /^[A-HJKMNP-Z2-9]{6}$/;
 const MAX_PEOPLE = 50;
 const MAX_MESSAGE = 2048;
 const MAX_PER_10S = 40;
-const CHECK_MS = 10 * 60 * 1000; // a room without its host at two checks in a row is deleted
+const CHECK_MS = 10 * 60 * 1000; // a room with nobody in it at two checks in a row is deleted
+const HANDOVER_MS = 45 * 1000; // a host gone this long: the guest here longest goes on as the host
+const MAX_QUEUE = 50;
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 function newCode() {
@@ -65,8 +71,9 @@ export class Room extends DurableObject {
 
   async create(key) {
     if (await this.ctx.storage.get("key")) return false;
-    await this.ctx.storage.put({ key, born: Date.now() });
-    await this.ctx.storage.setAlarm(Date.now() + CHECK_MS);
+    const now = Date.now();
+    await this.ctx.storage.put({ key, born: now, check: now + CHECK_MS });
+    await this.ctx.storage.setAlarm(now + CHECK_MS);
     return true;
   }
 
@@ -74,17 +81,24 @@ export class Room extends DurableObject {
     const key = await this.ctx.storage.get("key");
     if (!key) return new Response("No such party", { status: 404 });
     const auth = request.headers.get("Authorization");
-    if (auth && auth !== "Bearer " + key) return new Response("Not the host", { status: 403 });
-    const host = !!auth;
+    const host = auth === "Bearer " + key;
+    // A host whose party a guest took over meanwhile is back: as a guest.
+    const former = !!auth && !host && ((await this.ctx.storage.get("former")) ?? []).some((old) => auth === "Bearer " + old);
+    if (auth && !host && !former) return new Response("Not the host", { status: 403 });
     if (!host && this.ctx.getWebSockets().length >= MAX_PEOPLE) return new Response("Party is full", { status: 409 });
     const state = this.state() ?? (await this.ctx.storage.get("state"));
     if (host) { // the host reconnecting: its dead socket goes
-      for (const old of this.ctx.getWebSockets("host")) old.close(4000, "Replaced");
-      await this.ctx.storage.delete("alone");
+      for (const old of this.hosts()) old.close(4000, "Replaced");
+      await this.ctx.storage.delete(["alone", "gone"]);
     }
+    const queue = await this.queue();
     const [client, server] = Object.values(new WebSocketPair());
-    this.ctx.acceptWebSocket(server, [host ? "host" : "guest"]); // hibernates while quiet: free while idle
+    this.ctx.acceptWebSocket(server); // hibernates while quiet: free while idle
+    server.serializeAttachment({ host, since: Date.now() });
+    if (former) server.send('{"t":"host","on":false}');
     if (state) server.send(JSON.stringify(state));
+    server.send(this.queueText(queue));
+    if (!host && !this.hosts().length) await this.hostGone();
     this.people();
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -104,12 +118,14 @@ export class Room extends DurableObject {
     if (m?.t === "ping") return ws.send(JSON.stringify({ t: "pong", c: Number(m.c) || 0, s: now }));
     if (m?.t === "name") {
       const mine = ws.deserializeAttachment();
-      const name = cleanName(m.name);
-      if (!name || mine?.name) return; // once: each name goes out to everyone
-      ws.serializeAttachment({ ...mine, name });
+      if (mine?.named) return; // once: each name goes out to everyone
+      ws.serializeAttachment({ ...mine, named: true, name: cleanName(m.name), v: Number(m.v) || 1, me: String(m.me ?? "").slice(0, 36) });
       return this.people();
     }
-    if (!this.ctx.getTags(ws).includes("host")) return; // guests only listen
+    const mine = ws.deserializeAttachment() ?? {};
+    if (m?.t === "away") return ws.serializeAttachment({ ...mine, away: !!m.on });
+    if (m?.t === "add" || m?.t === "remove" || (m?.t === "lock" && mine.host)) return this.choose(m, mine);
+    if (!mine.host) return; // guests only listen
     if (m?.t === "end") return this.end();
     if (m?.t !== "state" || !/^[\w-]{11}$/.test(m.videoId)) return;
     const state = {
@@ -123,20 +139,96 @@ export class Room extends DurableObject {
       speed: Math.min(4, Math.max(0.25, Number(m.speed) || 1)),
       at: now,
     };
-    ws.serializeAttachment({ ...ws.deserializeAttachment(), state }); // on the socket, not in storage: every 10 s, storage's free daily writes would run out
+    const before = this.state();
+    ws.serializeAttachment({ ...mine, state }); // on the socket, not in storage: every 10 s, storage's free daily writes would run out
     this.tell(state, ws);
+    if (before?.videoId === state.videoId) return;
+    const queue = await this.queue(); // it plays now: off the list
+    const at = queue.items.findIndex((item) => item.videoId === state.videoId);
+    if (at >= 0) {
+      queue.items.splice(at, 1);
+      await this.saveQueue();
+    }
+  }
+
+  async queue() {
+    return (this.list ??= (await this.ctx.storage.get("queue")) ?? { open: true, items: [] });
+  }
+
+  queueText({ open, items }) {
+    return JSON.stringify({ t: "queue", open, items });
+  }
+
+  async saveQueue() {
+    await this.ctx.storage.put("queue", this.list);
+    this.tell(JSON.parse(this.queueText(this.list)));
+  }
+
+  /** The up next list: everyone adds, unless the host keeps it to themselves; a guest removes their own. */
+  async choose(m, mine) {
+    const queue = await this.queue();
+    if (m.t === "lock") {
+      queue.open = !m.on;
+    } else if (m.t === "remove") {
+      const at = queue.items.findIndex((item) => item.id === m.id && (mine.host || (mine.me && item.me === mine.me)));
+      if (at < 0) return;
+      queue.items.splice(at, 1);
+    } else {
+      if (!mine.host && !queue.open) return;
+      if (queue.items.length >= MAX_QUEUE || !/^[\w-]{11}$/.test(m.videoId)) return;
+      if (queue.items.some((item) => item.videoId === m.videoId)) return;
+      queue.items.push({
+        id: crypto.randomUUID().slice(0, 8),
+        videoId: m.videoId,
+        title: String(m.title ?? "").slice(0, 120),
+        artist: String(m.artist ?? "").slice(0, 120),
+        music: !!m.music,
+        by: mine.name ?? "",
+        me: mine.me ?? "",
+      });
+    }
+    await this.saveQueue();
+  }
+
+  hosts(gone) {
+    return this.open().filter((ws) => ws !== gone && ws.deserializeAttachment()?.host);
+  }
+
+  /** Starts the wait after which a guest takes over. */
+  async hostGone() {
+    if (await this.ctx.storage.get("gone")) return;
+    await this.ctx.storage.put("gone", Date.now());
+    await this.ctx.storage.setAlarm(Math.min(Date.now() + HANDOVER_MS, (await this.ctx.storage.getAlarm()) ?? Infinity));
+  }
+
+  async handOver() {
+    const next = this.open()
+      .map((ws) => ({ ws, mine: ws.deserializeAttachment() }))
+      .filter(({ mine }) => mine?.v >= 2 && !mine.away) // older apps can't lead
+      .sort((a, b) => a.mine.since - b.mine.since)[0];
+    if (!next) return;
+    const { key: old, former = [] } = Object.fromEntries(await this.ctx.storage.get(["key", "former"]));
+    const key = crypto.randomUUID();
+    await this.ctx.storage.put({ key, former: [...former, old].slice(-20) });
+    const state = await this.ctx.storage.get("state");
+    next.ws.serializeAttachment({ ...next.mine, host: true, state });
+    next.ws.send(JSON.stringify({ t: "host", on: true, key }));
+    this.people();
   }
 
   /** What the host's socket said last. Its attachment holds at most 2 KB: titles are cut for that. */
-  state(sockets = this.ctx.getWebSockets("host")) {
+  state(sockets = this.ctx.getWebSockets()) {
     return sockets.map((ws) => ws.deserializeAttachment()?.state).filter(Boolean).sort((a, b) => b.at - a.at)[0];
   }
 
   async webSocketClose(ws) {
     this.rates.delete(ws);
-    const state = this.ctx.getTags(ws).includes("host") && this.state([ws]);
     // Kept while the host is away, unless the room just ended.
-    if (state && (await this.ctx.storage.get("key"))) await this.ctx.storage.put("state", state);
+    if (ws.deserializeAttachment()?.host && !this.hosts(ws).length && (await this.ctx.storage.get("key"))) {
+      const state = this.state([ws]);
+      if (state) await this.ctx.storage.put("state", state);
+      await this.hostGone();
+    }
     this.people(ws);
   }
 
@@ -145,28 +237,40 @@ export class Room extends DurableObject {
   }
 
   async alarm() {
-    const { born, alone } = Object.fromEntries(await this.ctx.storage.get(["born", "alone"]));
-    const hasHost = this.open("host").length > 0;
-    if ((!hasHost && alone) || Date.now() - born > MAX_AGE_MS) return this.end();
-    if (hasHost) await this.ctx.storage.delete("alone");
-    else await this.ctx.storage.put("alone", true);
-    await this.ctx.storage.setAlarm(Date.now() + CHECK_MS);
+    const now = Date.now();
+    let { born, alone, gone, check } = Object.fromEntries(await this.ctx.storage.get(["born", "alone", "gone", "check"]));
+    if (!born || now - born > MAX_AGE_MS) return this.end();
+    if (gone && now >= gone + HANDOVER_MS) {
+      await this.ctx.storage.delete("gone");
+      gone = undefined;
+      if (!this.hosts().length) await this.handOver();
+    }
+    if (!check || now >= check) {
+      const anyone = this.open().length > 0; // guests alone keep it: the host's phone may only be asleep
+      if (!anyone && alone) return this.end();
+      if (anyone) await this.ctx.storage.delete("alone");
+      else await this.ctx.storage.put("alone", true);
+      if (!gone && anyone && !this.hosts().length) await this.ctx.storage.put("gone", (gone = now)); // nobody could take over then
+      await this.ctx.storage.put("check", (check = now + CHECK_MS));
+    }
+    await this.ctx.storage.setAlarm(gone ? Math.min(check, gone + HANDOVER_MS) : check);
   }
 
   async end() {
+    this.list = undefined;
     this.tell({ t: "end" });
     for (const ws of this.ctx.getWebSockets()) ws.close(1000, "Party over");
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
   }
 
-  open(tag) {
-    return this.ctx.getWebSockets(tag).filter((ws) => ws.readyState === WebSocket.OPEN);
+  open() {
+    return this.ctx.getWebSockets().filter((ws) => ws.readyState === WebSocket.OPEN);
   }
 
   people(gone) {
-    const hosts = this.open("host").filter((ws) => ws !== gone);
-    const all = [...hosts, ...this.open("guest").filter((ws) => ws !== gone)];
+    const hosts = this.hosts(gone);
+    const all = [...hosts, ...this.open().filter((ws) => ws !== gone && !hosts.includes(ws))];
     const names = all.map((ws) => ws.deserializeAttachment()?.name ?? "");
     this.tell({ t: "people", n: all.length, host: hosts.length > 0, names }, gone);
   }

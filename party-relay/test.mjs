@@ -1,4 +1,4 @@
-// Runs a small party against a relay: node test.mjs [http://localhost:8787]
+// Runs a small party against a relay: node test.mjs [http://localhost:8787] [--handover]
 import assert from "node:assert";
 const base = process.argv[2] || "http://localhost:8787";
 const { code, key } = await (await fetch(base + "/new", { method: "POST" })).json();
@@ -12,8 +12,8 @@ function join(room, headers) {
     waiting.splice(0).forEach((f) => f());
   };
   const closed = new Promise((r) => (ws.onclose = r));
-  const next = async (test) => {
-    const until = Date.now() + 8000;
+  const next = async (test, wait = 8000) => {
+    const until = Date.now() + wait;
     for (;;) {
       const i = got.findIndex(test);
       if (i >= 0) return got.splice(i, 1)[0];
@@ -65,6 +65,47 @@ await again.ready;
 assert.equal((await host.closed).code, 4000);
 const kept = await again.next((m) => m.t === "state"); // and the room remembers what played
 assert.equal(kept.position, 9000);
+
+// the up next list: a guest adds and removes their own, the host can keep it to themselves, what plays leaves it
+const list = (who, test) => who.next((m) => m.t === "queue" && test(m));
+const second = join(code);
+await second.ready;
+second.send({ t: "name", name: "Mia", v: 2, me: "mia-phone" });
+second.send({ t: "add", videoId: "jNQXAC9IVRw", title: "Zoo", artist: "jawed", music: false });
+const [zoo] = (await list(again, (q) => q.items.length === 1)).items;
+assert.equal(zoo.by, "Mia");
+second.send({ t: "add", videoId: "jNQXAC9IVRw", title: "Zoo again" }); // once is enough
+again.send({ t: "add", videoId: "9bZkp7q19f0", title: "Host's" });
+const two = await list(second, (q) => q.items.length === 2);
+second.send({ t: "remove", id: two.items[1].id }); // not theirs
+second.send({ t: "lock", on: true }); // nor this
+again.send({ t: "lock", on: true });
+assert.equal((await list(second, (q) => !q.open)).items.length, 2);
+second.send({ t: "add", videoId: "aaaaaaaaaaa", title: "Too late" });
+second.send({ t: "remove", id: zoo.id });
+assert.equal((await list(again, (q) => !q.open && q.items.length === 1)).items[0].title, "Host's");
+again.send({ ...song, videoId: "9bZkp7q19f0" });
+await list(second, (q) => q.items.length === 0);
+
+if (process.argv.includes("--handover")) { // a minute: the host is gone for good, the guest here longest goes on
+  const mark = Date.now();
+  again.ws.close();
+  const crown = await second.next((m) => m.t === "host", 60000);
+  assert(crown.on && crown.key && Date.now() - mark > 40000);
+  await guest.next((m) => m.t === "people" && m.host && m.names[0] === "Mia"); // the older app was passed over
+  second.send({ ...song, videoId: "jNQXAC9IVRw" });
+  await guest.next((m) => m.t === "state" && m.videoId === "jNQXAC9IVRw");
+  const former = join(code, { Authorization: "Bearer " + key }); // the first host is back, as a guest
+  await former.ready;
+  assert.equal((await former.next((m) => m.t === "host")).on, false);
+  former.send({ ...song, videoId: "ccccccccccc" });
+  former.send({ t: "end" });
+  const back = join(code, { Authorization: "Bearer " + crown.key }); // the new one's key works like any host's
+  await back.ready;
+  assert.equal((await back.next((m) => m.t === "state")).videoId, "jNQXAC9IVRw");
+  again.send = back.send;
+  console.log("handover OK");
+}
 again.send({ t: "end" });
 await guest.next((m) => m.t === "end");
 await guest.closed;

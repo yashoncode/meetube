@@ -489,6 +489,12 @@ public final class MeeTuneSongMenu {
             radio.playlistId = null; // MeeTune.video makes it the song's own radio (RDAMVM)
             MeeTune.startRadio(a, radio);
         });
+        if (com.newtube.mobile.ui.party.Party.takesSongs() && !MeeTuneLocal.is(item.videoId)) {
+            row(content, R.drawable.ic_player_queue, a.getString(R.string.party_add), null, () -> {
+                popup.dismiss();
+                com.newtube.mobile.ui.party.Party.addSong(item.videoId, item.title, MeeTune.by(item));
+            });
+        }
         row(content, R.drawable.ic_meetune_play_next, a.getString(R.string.meetune_play_next), null, () -> {
             popup.dismiss();
             MeeTune.queue(a, item, true);

@@ -5,7 +5,7 @@
     <string name="party_about">Watch videos and listen to songs with friends, all in step. Start a party and share its link, or join with a code.</string>
     <string name="party_invited">A friend invited you. Join and your phone plays what they play.</string>
     <string name="party_host_text">Whatever you play, pause or skip to, your friends\' phones do too.</string>
-    <string name="party_guest_text">The host picks what plays. Open something else and you leave the party.</string>
+    <string name="party_guest_text">The host picks what plays. Play something else and you stay in: Catch up brings you back.</string>
     <string name="party_start">Start a party</string>
     <string name="party_join">Join</string>
     <string name="party_name_hint">Your name</string>
@@ -25,11 +25,36 @@
         <item quantity="one">%d person here</item>
         <item quantity="other">%d people here</item>
     </plurals>
-    <string name="party_failed">The party could not start. Check your connection</string>
+    <string name="party_failed">Can\'t reach the party server. Check your connection or try another network</string>
+    <string name="party_busy">The party server is busy. Try again in a minute</string>
     <string name="party_none">There is no party with that code</string>
     <string name="party_full">That party is full</string>
     <string name="party_over">The party is over</string>
-    <string name="party_left">You left the party</string>
+    <string name="party_add">Add to party</string>
+    <string name="party_added">Added to the party</string>
+    <string name="party_added_before">It\'s on the party\'s list already</string>
+    <string name="party_list_full">The party\'s list is full</string>
+    <string name="party_host_chooses">Only the host chooses what plays next</string>
+    <string name="party_up_next">Up next</string>
+    <string name="party_friends_add">Friends can add</string>
+    <string name="party_list_empty">Nothing yet. Pick Add to party in any video\'s or song\'s menu</string>
+    <string name="party_list_empty_host">Nothing yet. The host chooses what plays next</string>
+    <string name="party_by">Added by %s</string>
+    <string name="party_remove">Remove from the party\'s list</string>
+    <string name="party_away">You\'re still in the party, watching something else</string>
+    <string name="party_catch_up">Catch up</string>
+    <string name="party_rejoin">Rejoin party %s</string>
+    <string name="party_you_host">The host left, so the party goes on with you as host</string>
+    <string name="party_not_host">You\'re back. A friend hosts the party now</string>
+    <!-- The animated guide, a sentence or two for each scene. -->
+    <string name="party_guide">How Party works</string>
+    <string name="party_guide_start">Start a party. You\'re the host, so your phone leads.</string>
+    <string name="party_guide_share">Share the link or the six-letter code. Friends open it, tap Join, and they\'re in.</string>
+    <string name="party_guide_in_step">Play, pause or skip. Everyone\'s phone does the same at the same moment.</string>
+    <string name="party_guide_up_next">Friends pick what plays next with Add to party in any video\'s or song\'s menu. Want to choose alone? Turn off Friends can add.</string>
+    <string name="party_guide_handover">If the host leaves without ending the party, a friend becomes the host after a moment and the party goes on.</string>
+    <string name="party_guide_next">Next</string>
+    <string name="party_guide_done">Got it</string>
     <string name="party_elsewhere">The party went on from another screen</string>
     <string name="party_only_here">Friends can\'t hear this one. It is only on your phone</string>
     <string name="party_outline">Party outline</string>
@@ -49,5 +74,9 @@
     <string name="party_says_connecting">One moment…</string>
     <string name="party_says_name">What\'s your name?</string>
     <string name="party_says_oops">That didn\'t work</string>
+    <style name="ShapeAppearance.PartyChoice" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
+    </style>
     <dimen name="party_stage">208dp</dimen>
 </resources>

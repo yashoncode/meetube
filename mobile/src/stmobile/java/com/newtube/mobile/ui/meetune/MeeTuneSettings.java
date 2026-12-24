@@ -185,6 +185,8 @@ final class MeeTuneSettings {
 
         header(R.string.mobile_settings_group_other);
         card = card();
+        row(card, R.drawable.ic_about_groups, getString(R.string.party_title), null, null, true,
+                v -> com.newtube.mobile.ui.party.PartySheet.show(mActivity));
         section(card, R.drawable.ic_mobile_car, CAR);
         section(card, R.drawable.ic_meetune_addon, ADD_ONS);
 

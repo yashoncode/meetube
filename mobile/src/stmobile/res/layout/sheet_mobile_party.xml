@@ -52,20 +52,41 @@
                     android:textSize="13sp" />
             </FrameLayout>
 
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:accessibilityHeading="true"
-                android:fontFamily="?attr/appFontMedium"
-                android:text="@string/party_title"
-                android:textColor="@color/mobile_color_on_surface"
-                android:textSize="22sp" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:accessibilityHeading="true"
+                    android:fontFamily="?attr/appFontMedium"
+                    android:text="@string/party_title"
+                    android:textColor="@color/mobile_color_on_surface"
+                    android:textSize="22sp" />
+
+                <TextView
+                    android:id="@+id/party_how"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:fontFamily="?attr/appFontMedium"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="0dp"
+                    android:text="@string/party_guide"
+                    android:textColor="@color/meetube_accent"
+                    android:textSize="14sp" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/party_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:fontFamily="?attr/appFontRegular"
                 android:textColor="@color/mobile_color_on_surface_secondary"
                 android:textSize="14sp" />
@@ -105,6 +126,14 @@
                     android:textColor="@color/mobile_color_on_surface"
                     android:textColorHint="@color/mobile_color_on_surface_secondary"
                     android:textSize="16sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/party_rejoin"
+                    style="@style/Widget.NewTube.Button.Pill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:visibility="gone" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/party_start"
@@ -184,12 +213,74 @@
                     app:chipSpacing="6dp" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/party_catch_up"
+                    style="@style/Widget.NewTube.Button.Pill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/party_catch_up"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/party_share"
                     style="@style/Widget.NewTube.Button.Pill"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
                     android:text="@string/party_share" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:accessibilityHeading="true"
+                    android:fontFamily="?attr/appFontMedium"
+                    android:text="@string/party_up_next"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/mobile_color_on_surface"
+                    android:textSize="18sp" />
+
+                <!-- The host's alone. -->
+                <LinearLayout
+                    android:id="@+id/party_friends_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="?attr/appFontRegular"
+                        android:importantForAccessibility="no"
+                        android:text="@string/party_friends_add"
+                        android:textAlignment="viewStart"
+                        android:textColor="@color/mobile_color_on_surface"
+                        android:textSize="15sp" />
+
+                    <com.newtube.mobile.ui.common.GlassSwitch
+                        android:id="@+id/party_friends_add"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/party_friends_add" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/party_list_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="?attr/appFontRegular"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/mobile_color_on_surface_secondary"
+                    android:textSize="14sp" />
+
+                <LinearLayout
+                    android:id="@+id/party_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/party_leave"

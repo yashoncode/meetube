@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(party): one of the up next list on PartySheet. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="60dp"
+    android:orientation="horizontal">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/party_choice_art"
+        android:layout_width="64dp"
+        android:layout_height="44dp"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.PartyChoice" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/party_choice_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="?attr/appFontMedium"
+            android:singleLine="true"
+            android:textAlignment="viewStart"
+            android:textColor="@color/mobile_color_on_surface"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/party_choice_by"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="?attr/appFontRegular"
+            android:singleLine="true"
+            android:textAlignment="viewStart"
+            android:textColor="@color/mobile_color_on_surface_secondary"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/party_choice_remove"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/party_remove"
+        android:padding="15dp"
+        android:src="@drawable/ic_sheet_close"
+        app:tint="@color/mobile_color_on_surface_secondary" />
+</LinearLayout>
