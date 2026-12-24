@@ -53,6 +53,9 @@ final class HomeRowsAdapter extends RecyclerView.Adapter<HomeRowsAdapter.RowHold
         List<Row> rows = new ArrayList<>();
         Row row = null;
         for (Video video : videos) {
+            if (video.communityPost != null) {
+                continue; // Subscriptions' list is still here on the way to Home, and a row can't draw a post
+            }
             String title = video.getGroupTitle();
             if (video.shortsShelf != null) {
                 Row shelf = new Row(title);
