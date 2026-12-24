@@ -349,4 +349,19 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
         }
         mDialog = Haptics.watch(dialog);
     }
+
+    /**
+     * Up at once while a row's list comes from the network, so the row can't be tapped again and open
+     * the list once per tap. The list's own dialog replaces it; closed before that, the list is not wanted.
+     */
+    Dialog showLoading(int title) {
+        Dialog loading = new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireActivity())
+                .setTitle(title)
+                .setMessage(R.string.loading)
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+        loading.setCanceledOnTouchOutside(false); // the taps of an impatient finger
+        showDialog(loading);
+        return loading;
+    }
 }

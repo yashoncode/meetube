@@ -97,13 +97,15 @@ final class NotificationPages {
     /** Every subscribed channel, ticked while its bell is on. */
     private static void pickChannels(SettingsPageFragment page) {
         Context context = page.requireContext();
+        android.app.Dialog loading = page.showLoading(R.string.mobile_settings_notify_channels);
         YouTubeServiceManager.instance().getContentService().getSubscribedChannelsByNameObserve()
                 .observeOn(AndroidSchedulers.mainThread()).subscribe(group -> {
-                    if (!page.isAdded()) {
+                    if (!page.isAdded() || !loading.isShowing()) {
                         return;
                     }
                     Map<String, String> offered = channels(group);
                     if (offered.isEmpty()) {
+                        loading.dismiss();
                         MobileSnackbar.show(context, R.string.mobile_settings_notify_no_channels);
                         return;
                     }
@@ -153,7 +155,8 @@ final class NotificationPages {
                             .setNegativeButton(android.R.string.cancel, null)
                             .show());
                 }, error -> {
-                    if (page.isAdded()) {
+                    if (page.isAdded() && loading.isShowing()) {
+                        loading.dismiss();
                         MobileSnackbar.show(context, R.string.mobile_settings_notify_no_channels);
                     }
                 });
