@@ -1,13 +1,22 @@
 {
   "package": {
-    "downloadUrl": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.5/MeeTubeTV_2.1.5_with_legacy.apk",
-    "downloadUrl_standard": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.5/MeeTubeTV_2.1.5_standard.apk",
-    "downloadUrl_legacy": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.5/MeeTubeTV_2.1.5_legacy.apk",
-    "downloadUrl_with_legacy": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.5/MeeTubeTV_2.1.5_with_legacy.apk",
-    "downloadUrlList_armeabi-v7a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.5/MeeTubeTV_2.1.5_with_legacy.apk"],
-    "downloadUrlList_arm64-v8a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.5/MeeTubeTV_2.1.5_with_legacy.apk"],
+    "downloadUrl": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.6/MeeTubeTV_2.1.6_with_legacy.apk",
+    "downloadUrl_standard": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.6/MeeTubeTV_2.1.6_standard.apk",
+    "downloadUrl_legacy": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.6/MeeTubeTV_2.1.6_legacy.apk",
+    "downloadUrl_with_legacy": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.6/MeeTubeTV_2.1.6_with_legacy.apk",
+    "downloadUrlList_armeabi-v7a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.6/MeeTubeTV_2.1.6_with_legacy.apk"],
+    "downloadUrlList_arm64-v8a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.6/MeeTubeTV_2.1.6_with_legacy.apk"],
     "meetuneVersion": "1.0.2",
     "downloadUrl_meetune": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.5/MeeTune_1.0.2.apk"
+  },
+  "2.1.6": {
+    "versionCode": 20106,
+    "changelog": [
+      "Downloads: hold OK on a video to keep it, and watch it with no internet. Find them in the sidebar.",
+      "Live streams no longer freeze after you jump back.",
+      "The time a video ends sits inside the clock, and the clock is easier to read.",
+      "Legacy: Trending works again, with YouTube's charts for your country."
+    ]
   },
   "2.1.5": {
     "versionCode": 20105,
