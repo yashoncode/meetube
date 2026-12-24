@@ -681,7 +681,7 @@ public class Media3PlayerInitializer {
                                 .build(),
                         /* handleAudioFocus= */ true);
             } catch (SecurityException e) { // uid not allowed to perform TAKE_AUDIO_FOCUS
-                e.printStackTrace();
+                android.util.Log.e("MeeTube", "Exception", e);
             }
         }
 

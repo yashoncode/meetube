@@ -251,7 +251,7 @@ public class VideoStateService implements ProfileChangeListener {
         try {
             setStateData(data);
         } catch (ArrayIndexOutOfBoundsException e) { // weird issue (NVidia Shield)
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
         }
     }
 

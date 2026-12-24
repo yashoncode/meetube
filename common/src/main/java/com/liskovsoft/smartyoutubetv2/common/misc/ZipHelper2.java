@@ -14,7 +14,7 @@ public class ZipHelper2 {
             ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(zipFile));
             zipFileRecursive(zos, sourceDir, sourceDir.getName() + "/");
             zos.close();
-        } catch (Exception e) { e.printStackTrace(); }
+        } catch (Exception e) { android.util.Log.e("MeeTube", "Exception", e); }
     }
 
     private static void zipFileRecursive(ZipOutputStream zos, File file, String base) throws Exception {
@@ -37,8 +37,7 @@ public class ZipHelper2 {
     }
 
     public static void unzip(File zipFile, File targetRoot) {
-        try {
-            ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFile));
+        try (ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFile))) {
             String canonicalRoot = targetRoot.getCanonicalPath() + File.separator;
             ZipEntry entry;
             byte[] buffer = new byte[8192];
@@ -64,8 +63,9 @@ public class ZipHelper2 {
                 }
                 zis.closeEntry();
             }
-            zis.close();
-        } catch (Exception e) { e.printStackTrace(); }
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     public static boolean hasRootDir(File zipFile, String rootDir) {
@@ -86,7 +86,7 @@ public class ZipHelper2 {
                 zis.closeEntry();
             }
             zis.close();
-        } catch (Exception e) { e.printStackTrace(); }
+        } catch (Exception e) { android.util.Log.e("MeeTube", "Exception", e); }
 
         return result;
     }

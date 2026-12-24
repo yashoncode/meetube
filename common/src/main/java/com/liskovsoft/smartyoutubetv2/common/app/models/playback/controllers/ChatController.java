@@ -72,7 +72,7 @@ public class ChatController extends BasePlayerController {
                         },
                         error -> {
                             Log.e(TAG, error.getMessage());
-                            error.printStackTrace();
+                            android.util.Log.e("MeeTube", "Exception", error);
                         },
                         () -> Log.e(TAG, "Live chat session has been closed")
                 );

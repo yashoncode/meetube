@@ -76,7 +76,6 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- Android 16+ Local Network Protection: runtime permission gating LAN multicast/unicast
          (SSDP/DIAL discovery). Unknown on older releases; requested before the cast picker. -->
-    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Background audio with the screen off: OEM battery managers kill optimized apps (BackgroundPlay). -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />

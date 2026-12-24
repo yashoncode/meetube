@@ -83,7 +83,7 @@ public class SplashActivity extends MotherActivity implements SplashView {
             finish();
         } catch (NullPointerException e) {
             // NullPointerException: Attempt to invoke virtual method 'void com.android.server.wm.DisplayContent.moveStack(com.android.server.wm.TaskStack, boolean)'
-            e.printStackTrace();
+            android.util.Log.e("MeeTube", "Exception", e);
         }
     }
 

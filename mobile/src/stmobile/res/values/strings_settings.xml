@@ -1105,4 +1105,6 @@
     <string name="mobile_settings_new_ring">New video ring</string>
     <string name="mobile_settings_new_ring_accent">Accent colour</string>
     <string name="mobile_settings_new_ring_google">Google rainbow</string>
+    <string name="mobile_blocked_words">Hide videos by title words</string>
+    <string name="mobile_blocked_words_summary">Separate words with commas. Type - to clear.</string>
 </resources>

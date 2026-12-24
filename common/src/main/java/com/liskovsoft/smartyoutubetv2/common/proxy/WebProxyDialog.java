@@ -213,7 +213,7 @@ public class WebProxyDialog {
             try {
                 proxy = validateProxyConfigFields();
             } catch (IllegalArgumentException e) { // port out of range
-                e.printStackTrace();
+                android.util.Log.e("MeeTube", "Exception", e);
             }
             if (proxy == null) {
                 appendStatusMessage(R.string.proxy_application_aborted);
@@ -244,7 +244,7 @@ public class WebProxyDialog {
             try {
                 proxy = validateProxyConfigFields();
             } catch (IllegalArgumentException e) { // port out of range
-                e.printStackTrace();
+                android.util.Log.e("MeeTube", "Exception", e);
             }
             if (proxy != null) {
                 Log.d(TAG, "Saving proxy info: " + proxy);

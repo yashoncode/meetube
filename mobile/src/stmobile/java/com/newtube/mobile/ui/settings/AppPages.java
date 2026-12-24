@@ -1555,6 +1555,17 @@ public final class AppPages {
                 () -> com.liskovsoft.youtubeapi.app.Incognito.sOn,
                 on -> com.newtube.mobile.PhoneOnlyPrefs.setIncognito(context, on)));
 
+        rows.add(SettingsRow.action(context.getString(R.string.mobile_blocked_words),
+                context.getString(R.string.mobile_blocked_words_summary),
+                page -> com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog.show(page.requireContext(),
+                        context.getString(R.string.mobile_blocked_words),
+                        context.getString(R.string.mobile_blocked_words_summary),
+                        com.liskovsoft.smartyoutubetv2.common.prefs.BlockedKeywords.get(context),
+                        value -> {
+                            com.liskovsoft.smartyoutubetv2.common.prefs.BlockedKeywords.set(context, value);
+                            return true;
+                        })));
+
         rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_watch_history))
                 .option(context.getString(R.string.mobile_settings_watch_history_auto),
                         context.getString(R.string.mobile_settings_watch_history_auto_desc), GeneralData.HISTORY_AUTO)

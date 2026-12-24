@@ -1087,4 +1087,6 @@
     <string name="mobile_settings_music_videos">الفيديوهات الموسيقية</string>
     <string name="mobile_settings_music_videos_on_summary">عند إيقافها لا تظهر فيديوهات موسيقية في الرئيسية أو البحث، ولا شريحة الموسيقى</string>
     <string name="mobile_settings_shorts_on_summary">عند إيقافها لا تظهر Shorts في أي مكان: لا تبويب Shorts ولا رف الرئيسية ولا شرائح Shorts ولا تبويب Shorts في القنوات، ولا في أي قائمة</string>
+    <string name="mobile_blocked_words">إخفاء الفيديوهات حسب كلمات العنوان</string>
+    <string name="mobile_blocked_words_summary">افصل بين الكلمات بفاصلة. اكتب - للمسح.</string>
 </resources>
