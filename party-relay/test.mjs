@@ -3,6 +3,10 @@ import assert from "node:assert";
 const base = process.argv[2] || "http://localhost:8787";
 const { code, key } = await (await fetch(base + "/new", { method: "POST" })).json();
 assert.match(code, /^[A-Z2-9]{6}$/);
+for (const [asks, lang, says] of [["ru-RU,ru;q=0.9,en;q=0.8", "ru", "Вас пригласили"], ["en-US,ru;q=0.5", "en", "You're invited"], ["", "en", "You're invited"]]) {
+  const page = await (await fetch(base + "/j/" + code, { headers: { "Accept-Language": asks } })).text();
+  assert(page.includes(`lang="${lang}"`) && page.includes(says) && page.includes(code), "invite page: " + asks);
+}
 
 function join(room, headers) {
   const ws = new WebSocket(base.replace("http", "ws") + "/room/" + room, { headers });

@@ -73,7 +73,7 @@ export default {
     const [, kind, raw, extra] = path.split("/");
     const code = (raw || "").toUpperCase();
     if (extra !== undefined || !CODE.test(code)) return new Response("Not found", { status: 404 });
-    if (kind === "j") return joinPage(code);
+    if (kind === "j") return joinPage(code, request.headers.get("Accept-Language"));
     if (kind !== "room") return new Response("Not found", { status: 404 });
     if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket only", { status: 426 });
     if (!(await env.JOIN_LIMIT.limit({ key: ip })).success) return new Response("Slow down", { status: 429 });
@@ -369,12 +369,19 @@ export class Room extends DurableObject {
   }
 }
 
-function joinPage(code) {
-  return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Join a MeeTube party</title><style>:root{color-scheme:light dark}body{font:18px system-ui;text-align:center;padding:18vh 24px}
+const JOIN = { // title, invitation, open, get
+  en: ["Join a MeeTube party", "You're invited to a MeeTube party", "Open in MeeTube", "Get MeeTube"],
+  ru: ["Присоединиться к вечеринке MeeTube", "Вас пригласили на вечеринку MeeTube", "Открыть в MeeTube", "Скачать MeeTube"],
+};
+
+function joinPage(code, languages) {
+  const lang = /^\s*ru\b/i.test(languages || "") ? "ru" : "en"; // the browser's first language
+  const [title, invited, open, get] = JOIN[lang];
+  return new Response(`<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>${title}</title><style>:root{color-scheme:light dark}body{font:18px system-ui;text-align:center;padding:18vh 24px}
 b{display:block;font-size:44px;letter-spacing:6px;margin:16px}a{display:inline-block;margin:12px;padding:14px 28px;border-radius:99px;background:#e33;color:#fff;text-decoration:none}
 a+a{background:none;color:inherit;text-decoration:underline}</style>
-<p>You're invited to a MeeTube party<b>${code}</b></p>
-<a href="meetube://party/${code}">Open in MeeTube</a><br><a href="https://github.com/yashoncode/meetube/releases/latest">Get MeeTube</a></html>`,
+<p>${invited}<b>${code}</b></p>
+<a href="meetube://party/${code}">${open}</a><br><a href="https://github.com/yashoncode/meetube/releases/latest">${get}</a></html>`,
     { headers: { "Content-Type": "text/html;charset=utf-8", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'" } });
 }
