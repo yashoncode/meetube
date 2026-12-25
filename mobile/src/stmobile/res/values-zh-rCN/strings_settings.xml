@@ -779,12 +779,12 @@
     <string name="mobile_settings_home_preview_continue_summary">预览播放时点开视频，从预览播到的位置继续</string>
     <string name="mobile_settings_coffee_title">给开发者冲一杯 ☕</string>
     <string name="mobile_settings_coffee_subtitle">你在哪里喝这杯？</string>
-    <string name="mobile_settings_coffee_india_emoji">����</string>
     <string name="mobile_settings_coffee_india">印度</string>
     <string name="mobile_settings_coffee_india_summary">通过 UPI 支付 · ₹</string>
-    <string name="mobile_settings_coffee_elsewhere_emoji">��</string>
     <string name="mobile_settings_coffee_elsewhere">其他地区</string>
     <string name="mobile_settings_coffee_elsewhere_summary">Buy Me a Coffee · $</string>
+    <string name="mobile_settings_coffee_russia">俄罗斯</string>
+    <string name="mobile_settings_coffee_russia_summary">俄罗斯用户请用 Boosty</string>
     <string name="mobile_settings_coffee_upi_label">UPI ID</string>
     <string name="mobile_settings_coffee_upi_id">yashwynth@slc</string>
     <string name="mobile_settings_coffee_copy">复制</string>

@@ -586,6 +586,8 @@
     <string name="mobile_settings_coffee_india_summary">Płatność przez UPI · ₹</string>
     <string name="mobile_settings_coffee_elsewhere">Gdzie indziej</string>
     <string name="mobile_settings_coffee_elsewhere_summary">Buy Me a Coffee · $</string>
+    <string name="mobile_settings_coffee_russia">Rosja</string>
+    <string name="mobile_settings_coffee_russia_summary">Dla wspierających z Rosji · Boosty</string>
     <string name="mobile_settings_coffee_upi_label">Identyfikator UPI</string>
     <string name="mobile_settings_coffee_copy">Kopiuj</string>
     <string name="mobile_settings_coffee_copied">Skopiowano identyfikator UPI</string>

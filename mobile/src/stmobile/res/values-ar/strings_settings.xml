@@ -971,6 +971,8 @@
     <string name="mobile_settings_coffee_elsewhere_emoji">🌍</string>
     <string name="mobile_settings_coffee_elsewhere">مكان آخر</string>
     <string name="mobile_settings_coffee_elsewhere_summary">Buy Me a Coffee · $</string>
+    <string name="mobile_settings_coffee_russia">روسيا</string>
+    <string name="mobile_settings_coffee_russia_summary">للداعمين من روسيا · Boosty</string>
     <string name="mobile_settings_coffee_upi_label">معرّف UPI</string>
     <string name="mobile_settings_coffee_copy">نسخ</string>
     <string name="mobile_settings_coffee_copied">تم نسخ معرّف UPI</string>

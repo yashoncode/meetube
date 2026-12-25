@@ -920,6 +920,10 @@
     <string name="mobile_settings_coffee_elsewhere_emoji">🌍</string>
     <string name="mobile_settings_coffee_elsewhere">Elsewhere</string>
     <string name="mobile_settings_coffee_elsewhere_summary">Buy Me a Coffee · $</string>
+    <string name="mobile_settings_coffee_russia_emoji" translatable="false">🇷🇺</string>
+    <string name="mobile_settings_coffee_russia">Russia</string>
+    <string name="mobile_settings_coffee_russia_summary">For supporters in Russia · Boosty</string>
+    <string name="mobile_settings_coffee_boosty_url" translatable="false">https://boosty.to/yashwynth/</string>
     <string name="mobile_settings_coffee_upi_label">UPI ID</string>
     <string name="mobile_settings_coffee_upi_id" translatable="false">yashwynth@slc</string>
     <string name="mobile_settings_coffee_copy">Copy</string>

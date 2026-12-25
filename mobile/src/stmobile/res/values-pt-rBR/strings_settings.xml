@@ -583,6 +583,8 @@
     <string name="mobile_settings_coffee_elsewhere_emoji">🌍</string>
     <string name="mobile_settings_coffee_elsewhere">Outro lugar</string>
     <string name="mobile_settings_coffee_elsewhere_summary">Buy Me a Coffee · $</string>
+    <string name="mobile_settings_coffee_russia">Rússia</string>
+    <string name="mobile_settings_coffee_russia_summary">Para quem apoia da Rússia · Boosty</string>
     <string name="mobile_settings_coffee_upi_label">ID UPI</string>
     <string name="mobile_settings_coffee_copy">Copiar</string>
     <string name="mobile_settings_coffee_copied">ID UPI copiado</string>

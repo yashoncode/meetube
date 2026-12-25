@@ -44,6 +44,10 @@ public final class CoffeeSheet {
             Utils.openLinkExt(context, context.getString(R.string.mobile_settings_coffee_url));
             sheet.dismiss();
         });
+        root.findViewById(R.id.coffee_russia).setOnClickListener(v -> { // the other ways don't take Russian cards
+            Utils.openLinkExt(context, context.getString(R.string.mobile_settings_coffee_boosty_url));
+            sheet.dismiss();
+        });
         root.findViewById(R.id.coffee_copy).setOnClickListener(v -> copy(themed, R.string.mobile_settings_coffee_copied));
         View qr = root.findViewById(R.id.coffee_qr);
         qr.setOutlineProvider(new ViewOutlineProvider() {
