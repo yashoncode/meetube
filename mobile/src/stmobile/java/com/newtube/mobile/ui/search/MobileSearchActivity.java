@@ -751,6 +751,7 @@ public class MobileSearchActivity extends MobileActivity
         mTagAdapter.clearTags();
         (segmentChips() ? mChipTrack : (View) mChips.getParent()).setVisibility(View.VISIBLE);
         syncChips();
+        com.newtube.mobile.ui.common.ChannelAvatars.search(this, normalized);
         mPresenter.onSearch(normalized);
     }
 
