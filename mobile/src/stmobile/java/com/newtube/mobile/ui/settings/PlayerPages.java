@@ -487,7 +487,7 @@ public final class PlayerPages {
     }
 
     @SuppressWarnings("deprecation")
-    private static void setBackgroundPlay(Context context, boolean on) {
+    static void setBackgroundPlay(Context context, boolean on) {
         android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
                 .edit().putBoolean(KEY_BACKGROUND_PLAY, on).apply();
     }

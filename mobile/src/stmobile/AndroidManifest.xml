@@ -974,6 +974,15 @@
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.NewTube" />
 
+        <!-- MEETUBE(setup): the first-run setup, also opened from Settings > General. -->
+        <activity
+            android:name="com.newtube.mobile.ui.settings.MobileSetupActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"
+            android:screenOrientation="unspecified"
+            android:theme="@style/Theme.NewTube" />
+
         <activity
             android:name="com.newtube.mobile.ui.adddevice.MobileAddDeviceActivity"
             android:exported="false"

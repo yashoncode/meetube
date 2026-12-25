@@ -40,6 +40,14 @@ public class SplashActivity extends MotherActivity implements SplashView {
             return;
         }
 
+        // MEETUBE(setup): a new install opens the setup first, and it opens this again when done. A
+        // shared link still goes straight to its video.
+        if (isLauncherIntent(mNewIntent) && com.newtube.mobile.ui.settings.MobileSetupActivity.isDue(this)) {
+            startActivity(com.newtube.mobile.ui.settings.MobileSetupActivity.firstRun(this));
+            finish();
+            return;
+        }
+
         mPresenter = SplashPresenter.instance(this);
         mPresenter.setView(this);
         mPresenter.onViewInitialized();

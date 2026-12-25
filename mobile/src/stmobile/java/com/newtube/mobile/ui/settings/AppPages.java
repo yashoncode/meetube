@@ -117,10 +117,15 @@ public final class AppPages {
                     }
                 }));
 
+        // MEETUBE(setup): the first-run setup again: effects picked for this phone, look, sign-in.
+        rows.add(SettingsRow.action(0, context.getString(R.string.setup_again),
+                () -> context.getString(R.string.setup_again_summary),
+                page -> page.startActivity(new android.content.Intent(page.requireContext(), MobileSetupActivity.class))));
+
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_general), rows);
     }
 
-    private static String linksState(Context context) {
+    static String linksState(Context context) {
         if (android.os.Build.VERSION.SDK_INT < 31) { // links ask which app to use there, and no app can read the answer
             return context.getString(R.string.mobile_settings_links_choose);
         }
@@ -147,7 +152,7 @@ public final class AppPages {
                 : context.getString(R.string.mobile_settings_links_on);
     }
 
-    private static void openLinkSettings(Context context) {
+    static void openLinkSettings(Context context) {
         android.net.Uri app = android.net.Uri.parse("package:" + context.getPackageName());
         try {
             if (android.os.Build.VERSION.SDK_INT >= 31) {
@@ -1120,11 +1125,19 @@ public final class AppPages {
     static SettingsPages.Page customizeEffects(Context context) {
         List<SettingsRow> rows = new ArrayList<>();
 
+        rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.setup_blur),
+                context.getString(R.string.setup_blur_summary),
+                () -> com.newtube.mobile.ui.common.Glass.isBlur(context),
+                on -> com.newtube.mobile.ui.common.Glass.setBlur(context, on)).needsRestart(), Tiles.FX_FROST)
+                .enabledWhen(() -> !com.newtube.mobile.ui.common.Glass.isSolid()));
         // MEETUBE(glass): the lens shader runs every frame something scrolls under the glass.
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_liquid_glass),
                 context.getString(R.string.mobile_settings_liquid_glass_summary),
                 () -> com.newtube.mobile.ui.common.Glass.isLiquid(context),
-                on -> com.newtube.mobile.ui.common.Glass.setLiquid(context, on)).needsRestart(), Tiles.FX_GLASS)
+                on -> {
+                    com.newtube.mobile.ui.common.Glass.setLiquid(context, on);
+                    if (on) com.newtube.mobile.ui.common.Glass.setBlur(context, true); // the lens bends the blur
+                }).needsRestart(), Tiles.FX_GLASS)
                 .enabledWhen(() -> !com.newtube.mobile.ui.common.Glass.isSolid()));
 
         // MEETUBE(progress glow): the light at the head of the seek bar and the cards' watched line.

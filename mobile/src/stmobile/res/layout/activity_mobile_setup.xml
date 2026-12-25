@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(setup): the first-run setup (MobileSetupActivity): two soft accent lights behind, the
+     steps on top, a page in the middle and one button at the foot. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mobile_color_background">
+
+    <View
+        android:id="@+id/setup_light_a"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="top|center_horizontal"
+        android:importantForAccessibility="no" />
+
+    <View
+        android:id="@+id/setup_light_b"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="top|center_horizontal"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:id="@+id/setup_column"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp">
+
+            <ImageButton
+                android:id="@+id/setup_back"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="start|center_vertical"
+                android:layout_marginStart="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/mobile_back"
+                android:padding="12dp"
+                android:src="@drawable/ic_mobile_back_arrow" />
+
+            <LinearLayout
+                android:id="@+id/setup_dots"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_vertical"
+                android:importantForAccessibility="yes"
+                android:orientation="horizontal" />
+
+            <TextView
+                android:id="@+id/setup_skip"
+                android:layout_width="116dp"
+                android:layout_height="48dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:fontFamily="?attr/appFontMedium"
+                android:gravity="end|center_vertical"
+                android:maxLines="1"
+                android:paddingStart="8dp"
+                android:paddingEnd="16dp"
+                android:textColor="@color/mobile_color_on_surface_secondary"
+                android:textSize="14sp"
+                app:autoSizeMaxTextSize="14sp"
+                app:autoSizeMinTextSize="10sp"
+                app:autoSizeTextType="uniform" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/setup_pages"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/setup_next"
+            style="@style/Widget.NewTube.Button.Pill"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="12dp"
+            android:textSize="16sp" />
+    </LinearLayout>
+</FrameLayout>

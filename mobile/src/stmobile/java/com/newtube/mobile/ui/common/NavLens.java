@@ -113,9 +113,8 @@ public final class NavLens extends View {
             android.app.ActivityManager am = (android.app.ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
             android.app.ActivityManager.MemoryInfo memory = new android.app.ActivityManager.MemoryInfo();
             am.getMemoryInfo(memory);
-            long maxKhz = maxCpuKhz();
-            sLowEnd = am.isLowRamDevice() || memory.totalMem < 3_500_000_000L
-                    || Runtime.getRuntime().availableProcessors() < 6 || (maxKhz > 0 && maxKhz < 2_100_000);
+            sLowEnd = am.isLowRamDevice()
+                    || isLow(memory.totalMem, Runtime.getRuntime().availableProcessors(), maxCpuKhz());
         }
         return sLowEnd;
     }
@@ -133,12 +132,22 @@ public final class NavLens extends View {
             android.app.ActivityManager am = (android.app.ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
             android.app.ActivityManager.MemoryInfo memory = new android.app.ActivityManager.MemoryInfo();
             am.getMemoryInfo(memory);
-            sHighEnd = !lowEnd(context) && memory.totalMem >= 5_500_000_000L && maxCpuKhz() >= 2_900_000;
+            sHighEnd = !lowEnd(context) && isHigh(memory.totalMem, maxCpuKhz());
         }
         return sHighEnd;
     }
 
     private static Boolean sHighEnd;
+
+    @androidx.annotation.VisibleForTesting
+    static boolean isLow(long ramBytes, int cores, long maxKhz) {
+        return ramBytes < 3_500_000_000L || cores < 6 || (maxKhz > 0 && maxKhz < 2_100_000);
+    }
+
+    @androidx.annotation.VisibleForTesting
+    static boolean isHigh(long ramBytes, long maxKhz) {
+        return ramBytes >= 5_500_000_000L && maxKhz >= 2_900_000;
+    }
 
     /**
      * MEETUBE(liquid nav): strong enough for the Liquid nav bar's glass, re-bent on every scrolled
@@ -159,7 +168,7 @@ public final class NavLens extends View {
     private static Boolean sLiquidCapable;
 
     /** The fastest core's top clock in kHz, 0 when sysfs will not say. */
-    private static long maxCpuKhz() {
+    public static long maxCpuKhz() {
         long max = 0;
         for (int i = 0; i < Runtime.getRuntime().availableProcessors(); i++) {
             java.io.File f = new java.io.File("/sys/devices/system/cpu/cpu" + i + "/cpufreq/cpuinfo_max_freq");

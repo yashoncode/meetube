@@ -282,7 +282,12 @@ public class MobileMainApplication extends MainApplication {
         // dark-only app (so nothing changes colour on update). "Upgrading" is read off this
         // migrations file BEFORE the one-shot migrations below write to it: every version since
         // 2026-07 leaves an entry on its first launch (ThemeMode.isExistingInstall).
-        ThemeMode.init(this, ThemeMode.isExistingInstall(this, migrations));
+        boolean existingInstall = ThemeMode.isExistingInstall(this, migrations);
+        ThemeMode.init(this, existingInstall);
+        // The marker outlives a restore, which drops the migrations file: no second setup after one.
+        if (!existingInstall && com.newtube.mobile.ui.settings.MobileSetupActivity.markOffered(this)) {
+            com.newtube.mobile.ui.settings.MobileSetupActivity.setDue(this, true); // MEETUBE(setup)
+        }
         com.newtube.mobile.ui.common.AppFont.applyTo(this, getTheme()); // MEETUBE(font): views built on the app context
         com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.MainUISettingsPresenter.setPhoneTopRows(
                 (context, presenter) -> {

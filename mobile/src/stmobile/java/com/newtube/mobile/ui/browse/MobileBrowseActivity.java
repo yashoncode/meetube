@@ -522,7 +522,8 @@ public class MobileBrowseActivity extends MobileActivity
         // the media-playback notification never shows on a fresh install. Ask plainly on every
         // cold start until granted; the framework itself stops showing the dialog after two
         // denials, so no extra bookkeeping (and no custom rationale UI) is needed.
-        if (Build.VERSION.SDK_INT >= 33
+        // MEETUBE(setup): not right after the setup asked.
+        if (Build.VERSION.SDK_INT >= 33 && !com.newtube.mobile.ui.settings.MobileSetupActivity.askedNotifications()
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_POST_NOTIFICATIONS);
         }

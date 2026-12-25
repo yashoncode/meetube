@@ -13,6 +13,8 @@ public final class Glass {
     /** What a see-through dark tint is laid on to make it solid: a shade off black, so a pill still shows on a black page. */
     private static final int DARK_GROUND = 0xFF2A2A2E;
     private static boolean sSolid;
+    private static final String KEY_BLUR = "glass_blur";
+    private static boolean sBlur = true;
 
     private Glass() {
     }
@@ -35,6 +37,20 @@ public final class Glass {
     /** Once, at app start: every screen of one run then looks the same. */
     public static void loadSolid(android.content.Context context) {
         sSolid = solidPref(context);
+        sBlur = isBlur(context);
+    }
+
+    /**
+     * MEETUBE(setup): the live blur behind the bars and buttons. Off, glass is a plain tint and nothing
+     * samples the page, the biggest saving on a slow phone; animations stay, unlike in Lite mode.
+     */
+    public static boolean isBlur(android.content.Context context) {
+        return context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getBoolean(KEY_BLUR, true);
+    }
+
+    public static void setBlur(android.content.Context context, boolean on) {
+        sBlur = on;
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean(KEY_BLUR, on).apply();
     }
 
     static void applyTo(android.content.res.Resources.Theme theme) {
@@ -43,9 +59,9 @@ public final class Glass {
         }
     }
 
-    /** No blur anywhere: Lite mode, or transparency disabled. Nothing then samples the page. */
+    /** No blur anywhere: Lite mode, blur off, or transparency disabled. Nothing then samples the page. */
     static boolean flat() {
-        return sSolid || BatterySaver.lite();
+        return sSolid || !sBlur || BatterySaver.lite();
     }
 
     /** {@code tint} as given, or fully opaque with transparency disabled. */
@@ -53,6 +69,11 @@ public final class Glass {
         if (!sSolid || tint >>> 24 == 0) {
             return tint; // nothing drawn stays nothing
         }
+        return opaque(context, tint);
+    }
+
+    /** {@code tint} laid on a ground, nothing showing through: also a sheet's surface with the blur off. */
+    static int opaque(android.content.Context context, int tint) {
         boolean light = androidx.core.graphics.ColorUtils.calculateLuminance(tint | 0xFF000000) > 0.5;
         int alpha = tint >>> 24;
         // The light theme's own tints are strong white or a thin shade of black; a thin white or a

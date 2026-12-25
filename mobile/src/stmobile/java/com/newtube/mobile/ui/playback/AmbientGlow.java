@@ -149,6 +149,11 @@ public final class AmbientGlow implements Runnable {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ON, on).apply();
     }
 
+    /** MEETUBE(setup): both switches as if never touched: on in the dark theme, off in the light one. */
+    public static void reset(Context context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_ON).remove(KEY_SHORTS).apply();
+    }
+
     /**
      * MEETUBE(issue #446): Shorts have their own switch; until it is set, they follow {@link #isOn},
      * except on a low-end phone, where they start off (the glow costs frames on every swipe).
