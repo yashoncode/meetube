@@ -65,6 +65,20 @@ Every MeeTube release, newest first.<br>
 | [**1.0.0**](#100) | 2026-10-07 | Floating Glass |
 
 
+## Unreleased
+
+### ✨ Highlights
+
+- **Setup for new users:** the first time MeeTube opens, it checks your phone's memory and processor and picks effects that suit it: Light, Balanced or Full. Then you choose the look, how you watch and how your music player looks, and sign in if you want. You can skip it, and Settings > General > Run setup again opens it any time.
+- **Your music player, your way:** in the setup, pick how much the MeeTune player shows (Minimal, Essentials or Everything) and its style.
+- **Frosted blur switch:** turn off the blur on bars, buttons and sheets for smoother scrolling on slower phones.
+
+### Fixed
+
+- With Best part off, a wide cover in the MeeTune player sits in the middle, not low over the song's name.
+- With the lyrics line off, the MeeTune player no longer shows the offer to play games.
+
+
 ## 3.8.5 Bacardi
 
 > **Off the record**<br>
