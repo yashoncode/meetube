@@ -10,6 +10,7 @@ Every MeeTube release, newest first.<br>
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**3.9.0** Merry Christmax](#390-merry-christmax) | 2026-12-25 | Better together |
 | [**3.8.5** Bacardi](#385-bacardi) | 2026-12-24 | Off the record |
 | [**3.8.4** SweetFix](#384-sweetfix) | 2026-12-22 | Sweet and steady |
 | [**3.8.3** Bytes](#383-bytes) | 2026-12-21 | Hum it |
@@ -65,19 +66,56 @@ Every MeeTube release, newest first.<br>
 | [**1.0.0**](#100) | 2026-10-07 | Floating Glass |
 
 
-## Unreleased
+## 3.9.0 Merry Christmax
+
+> **Better together**<br>
+> 📅 2026-12-25 · closes #611, #736, #740 and #743
+
+Merry Christmas! 🎄 This one is for watching and listening with the people you like.
 
 ### ✨ Highlights
 
-- **Setup for new users:** the first time MeeTube opens, it checks your phone's memory and processor and picks effects that suit it: Light, Balanced or Full. Then you choose the look, how you watch and how your music player looks, and sign in if you want. You can skip it, and Settings > General > Run setup again opens it any time.
+- **Party:** watch videos and listen to songs with friends, all in step. Start one, share the link or the six-letter code, and everyone's phone plays, pauses and skips together.
+- **Party chat:** talk while you watch, with reactions, mentions and an unread count. Messages are deleted when the party ends.
+- **Friends pick what's next:** Add to party is in every video's and song's menu. If the host drops out, a friend takes over and the party goes on.
+- **Setup for new users:** the first start checks your phone and picks effects that suit it, then you choose the look, how you watch and your music player. Settings > General > Run setup again opens it any time.
 - **Your music player, your way:** in the setup, pick how much the MeeTune player shows (Minimal, Essentials or Everything) and its style.
-- **Frosted blur switch:** turn off the blur on bars, buttons and sheets for smoother scrolling on slower phones.
-- **Keep search glow on:** a new switch under Search glow that keeps the glow lit until your results are in. It's off by default (#611).
+- **Lyrics your way:** pick who the lyrics come from, translate them or romanize them.
+- **Better sounding downloads:** MeeTune songs download in Opus, the same sound as streaming. Premium accounts still get AAC at 256 kbps.
+- **Smoother on slower phones:** new switches for Frosted blur and Disable transparency, and Battery saving mode is now called Lite mode (#740).
+- **Video renderer:** pick Automatic, TextureView or SurfaceView in Settings > Player > Video quality (#740).
+- **Open YouTube links in MeeTube:** Settings > General shows if links open here and takes you to the Android page to turn them on.
+- **Keep search glow on:** the glow around Search stays until your results are in. It's off by default (#611).
+- Swipe down from anywhere on the MeeTune player to minimize it. It's off by default.
+- Choose which buttons show under a video, space the chips equally, and blur the top of the MeeTune lock screen.
+
+### Changed
+
+- Picking another channel in Subscriptions changes only the videos, the page doesn't reload (#736).
+- Every phone can pick the Liquid nav bar, with a warning on slower ones.
+- Importing a backup asks first, and a broken or wrong file no longer wipes the old backup.
+- The missing Russian translations are in (#740), and people in Russia can support MeeTube on Boosty.
 
 ### Fixed
 
+- Saved Mixes open and play from their first video, not a blank page (#743).
+- Going from Subscriptions to Home no longer crashes with Home set to Rows and community posts on.
+- Home no longer repeats one topic at the end or after a refresh.
+- Missing channel pictures load on every screen.
+- Tapping Playlists or Channels in Settings no longer freezes the app.
+- A song download no longer fails when YouTube stops offering the track it started with.
+- The song page no longer gets squeezed into the floating window.
+- A tap on MeeTune's lyrics leaves full screen again.
 - With Best part off, a wide cover in the MeeTune player sits in the middle, not low over the song's name.
 - With the lyrics line off, the MeeTune player no longer shows the offer to play games.
+
+### 🧪 Beta builds
+
+Want the new stuff before it ships? I post beta builds between releases on Telegram, join [t.me/meetubebeta](https://t.me/meetubebeta) to try them first and tell me what breaks.
+
+### Thanks
+
+Thank you to everyone using MeeTube, and to my Community members for every bug report and idea. Special thanks to @ShivamXD6, who sent the swipe down from anywhere on the MeeTune player, and to github reporters @Walidba00, @aq0u0ba, @keithkeithnpo-hub and @nicollasrychard. I'd love your help to keep MeeTube going: send a fix or a translation, share it with a friend, [buy me a coffee](https://buymeacoffee.com/yashwynth), or use [Boosty](https://boosty.to/yashwynth/) if you're in Russia. Come say hi at [t.me/meetubecom](https://t.me/meetubecom).
 
 
 ## 3.8.5 Bacardi
