@@ -492,6 +492,8 @@
     <string name="mobile_settings_progress_glow_summary">Delikatne światło na końcu paska przewijania i linii obejrzenia na filmach</string>
     <string name="mobile_settings_search_glow">Poświata wyszukiwania</string>
     <string name="mobile_settings_search_glow_summary">Krawędzie ekranu świecą kolorami Siri po otwarciu wyszukiwania</string>
+    <string name="mobile_settings_search_glow_keep">Zatrzymaj poświatę wyszukiwania</string>
+    <string name="mobile_settings_search_glow_keep_summary">Poświata wyszukiwania zostaje, aż pojawią się wyniki, zamiast od razu gasnąć</string>
     <string name="mobile_settings_typing_glow">Poświata pisania</string>
     <string name="mobile_settings_typing_glow_summary">Wyszukiwana fraza świeci kolorami Siri podczas pisania</string>
     <string name="mobile_settings_short_ends">Gdy Short się skończy</string>

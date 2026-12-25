@@ -487,6 +487,8 @@
     <string name="mobile_settings_progress_glow_summary">Uma luz suave no fim da barra de progresso e na linha de assistido dos vídeos</string>
     <string name="mobile_settings_search_glow">Brilho da pesquisa</string>
     <string name="mobile_settings_search_glow_summary">As bordas da tela acendem nas cores da Siri quando a Pesquisa abre</string>
+    <string name="mobile_settings_search_glow_keep">Manter o brilho da pesquisa</string>
+    <string name="mobile_settings_search_glow_keep_summary">O brilho da pesquisa fica até os resultados chegarem, em vez de sumir logo</string>
     <string name="mobile_settings_typing_glow">Brilho ao digitar</string>
     <string name="mobile_settings_typing_glow_summary">Sua pesquisa brilha nas cores da Siri enquanto você digita</string>
     <string name="mobile_settings_short_ends">Quando um Short termina</string>

@@ -492,7 +492,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         mStack.clear();
         boolean opening = tab == SEARCH && mTab != SEARCH;
         if (opening) {
-            com.newtube.mobile.ui.search.SiriGlow.play(this); // MeeTube's Search glow, as its Search opens
+            com.newtube.mobile.ui.search.SiriGlow.play(this, mTabs[SEARCH].rows == null); // MeeTube's Search glow, as its Search opens
         }
         mTab = tab;
         show(current(), false);
@@ -670,6 +670,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     private final Runnable mSyncPull = this::syncPull;
 
     private void show(Page page, boolean reload) {
+        if (page != mTabs[SEARCH]) com.newtube.mobile.ui.search.SiriGlow.end(this); // left Search
         mGeneration++; // a load still out for the page before lands nowhere (Home's rows came in under Settings)
         if (!reload && activeSelection() != null) activeSelection().stop(); // another page: not the picked rows
         if (mPill != null) mPill.unfold(); // a new page: the bar comes back
@@ -1220,11 +1221,13 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         mAdapter.setRows(waiting);
         mMessage.setVisibility(View.GONE);
         mProgress.setVisibility(View.VISIBLE);
+        com.newtube.mobile.ui.search.SiriGlow.hold(this); // issue #611
         int filter = mFilter;
         MeeTune.run(this, () -> MeeTuneAdapter.searchRows(filter == MusicApi.FILTERS.length
                 ? MeeTuneAddons.search(this, query) : MusicApi.search(this, query, MusicApi.FILTERS[filter])), (rows, error) -> {
             if (generation != mGeneration) return;
             mProgress.setVisibility(View.GONE);
+            com.newtube.mobile.ui.search.SiriGlow.end(this);
             if (rows == null) {
                 message(getString(R.string.meetune_error), getString(R.string.meetune_retry), () -> runSearch(query));
                 return;

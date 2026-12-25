@@ -72,6 +72,7 @@ Every MeeTube release, newest first.<br>
 - **Setup for new users:** the first time MeeTube opens, it checks your phone's memory and processor and picks effects that suit it: Light, Balanced or Full. Then you choose the look, how you watch and how your music player looks, and sign in if you want. You can skip it, and Settings > General > Run setup again opens it any time.
 - **Your music player, your way:** in the setup, pick how much the MeeTune player shows (Minimal, Essentials or Everything) and its style.
 - **Frosted blur switch:** turn off the blur on bars, buttons and sheets for smoother scrolling on slower phones.
+- **Keep search glow on:** a new switch under Search glow that keeps the glow lit until your results are in. It's off by default (#611).
 
 ### Fixed
 

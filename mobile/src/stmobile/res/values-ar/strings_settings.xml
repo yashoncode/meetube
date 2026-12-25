@@ -413,6 +413,8 @@
     <string name="mobile_settings_progress_glow_summary">ضوء خفيف عند نهاية شريط التقدّم والخطّ الذي يبيّن ما شاهدته من الفيديوهات</string>
     <string name="mobile_settings_search_glow">توهّج البحث</string>
     <string name="mobile_settings_search_glow_summary">تضيء حواف الشاشة بألوان Siri عند فتح البحث</string>
+    <string name="mobile_settings_search_glow_keep">إبقاء توهّج البحث</string>
+    <string name="mobile_settings_search_glow_keep_summary">يبقى توهّج البحث حتى تظهر النتائج بدلًا من أن يتلاشى فورًا</string>
     <string name="mobile_settings_typing_glow">توهّج الكتابة</string>
     <string name="mobile_settings_typing_glow_summary">تتوهّج عبارة البحث بألوان Siri أثناء الكتابة</string>
     <string name="mobile_settings_short_ends">عند انتهاء فيديو Shorts</string>

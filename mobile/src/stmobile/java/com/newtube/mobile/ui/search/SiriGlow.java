@@ -21,13 +21,15 @@ import android.view.animation.LinearInterpolator;
 /**
  * MEETUBE(search glow): opening Search lights the screen's edges in Siri's colours - a glow that
  * turns once around the display and fades, the way Apple Intelligence's Siri wakes. Drawn over the
- * whole window (the decor, not the inset content) and removed when it is done.
+ * whole window (the decor, not the inset content) and removed when it is done. Kept on (issue #611,
+ * off by default), it goes on turning until the search has its results.
  */
 public final class SiriGlow extends View {
     private static final String PREFS = "meetube_app";
     private static final String KEY_ON = "search_glow";
     private static final int[] SIRI = {0xFFFF6A88, 0xFFFFB86B, 0xFFB45CFF, 0xFF5E9BFF, 0xFF4FD8FF, 0xFFFF6A88};
-    private static final long DURATION_MS = 1400;
+    private static final String KEY_KEEP = "search_glow_keep";
+    private static final long DURATION_MS = 1400, HELD_TURN_MS = 4000;
     private static int sOn = -1;
 
     private final Paint mLine = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -38,6 +40,9 @@ public final class SiriGlow extends View {
     private SweepGradient mSweep;
     private float mCorner;
     private float mTurn;
+    /** Turns a glow that is kept on; null for one that plays once. */
+    private ValueAnimator mHeld;
+    private long mDrawnAt;
 
     public static boolean enabled(Context context) {
         if (sOn < 0) {
@@ -51,9 +56,21 @@ public final class SiriGlow extends View {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ON, on).apply();
     }
 
-    /** Play once over {@code activity}'s window. */
-    public static void play(Activity activity) {
+    public static boolean keeps(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_KEEP, false);
+    }
+
+    public static void setKeeps(Context context, boolean on) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_KEEP, on).apply();
+    }
+
+    /** Search opens over {@code activity}'s window: once around, or until {@link #end}. {@code blank}: no results there yet. */
+    public static void play(Activity activity, boolean blank) {
         if (!enabled(activity)) {
+            return;
+        }
+        if (blank && keeps(activity)) {
+            hold(activity);
             return;
         }
         ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
@@ -77,6 +94,73 @@ public final class SiriGlow extends View {
             }
         });
         run.start();
+    }
+
+    /** A search is on its way: lit until {@link #end}, if the viewer wants that. */
+    public static void hold(Activity activity) {
+        if (!enabled(activity) || !keeps(activity)) {
+            return;
+        }
+        ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
+        SiriGlow glow = decor.findViewWithTag(SiriGlow.class);
+        if (glow == null) {
+            glow = new SiriGlow(activity);
+            glow.setTag(SiriGlow.class);
+            glow.setAlpha(0f);
+            decor.addView(glow, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            glow.turn();
+        }
+        glow.animate().cancel(); // it may be on its way out
+        glow.animate().alpha(1f).setDuration(210);
+    }
+
+    /** The results are in, or Search was left: a glow that was kept on fades. */
+    public static void end(Activity activity) {
+        SiriGlow glow = activity.getWindow().getDecorView().findViewWithTag(SiriGlow.class);
+        if (glow != null) {
+            glow.animate().cancel();
+            glow.animate().alpha(0f).setDuration(630).withEndAction(glow::remove);
+        }
+    }
+
+    private void turn() {
+        mHeld = ValueAnimator.ofFloat(0f, 360f);
+        mHeld.setDuration(HELD_TURN_MS);
+        mHeld.setRepeatCount(ValueAnimator.INFINITE);
+        mHeld.setInterpolator(new LinearInterpolator());
+        mHeld.addUpdateListener(a -> {
+            long now = android.os.SystemClock.uptimeMillis();
+            if (now - mDrawnAt < 30) {
+                return; // some 30 frames a second: the halo covers the screen, and one types meanwhile
+            }
+            mDrawnAt = now;
+            mTurn = (float) a.getAnimatedValue();
+            invalidate();
+        });
+        mHeld.start();
+    }
+
+    private void remove() {
+        if (getParent() instanceof ViewGroup) {
+            ((ViewGroup) getParent()).removeView(this);
+        }
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        if (visibility == GONE && mHeld != null) {
+            post(this::remove); // another screen, or another app: not lit behind it
+        }
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        if (mHeld != null) {
+            mHeld.cancel();
+        }
     }
 
     private SiriGlow(Context context) {

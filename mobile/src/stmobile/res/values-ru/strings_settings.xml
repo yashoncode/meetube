@@ -459,6 +459,8 @@
     <string name="mobile_settings_progress_glow_summary">Мягкое свечение на конце шкалы перемотки и полосы просмотренной части видео</string>
     <string name="mobile_settings_search_glow">Свечение поиска</string>
     <string name="mobile_settings_search_glow_summary">При открытии поиска края экрана подсвечиваются цветами Siri</string>
+    <string name="mobile_settings_search_glow_keep">Не гасить свечение поиска</string>
+    <string name="mobile_settings_search_glow_keep_summary">Свечение поиска остаётся до появления результатов, а не гаснет сразу</string>
     <string name="mobile_settings_typing_glow">Свечение при вводе</string>
     <string name="mobile_settings_typing_glow_summary">Поисковый запрос подсвечивается цветами Siri во время ввода</string>
     <string name="mobile_settings_short_ends">Когда заканчивается ролик Shorts</string>

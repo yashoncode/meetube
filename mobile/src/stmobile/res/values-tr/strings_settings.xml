@@ -567,6 +567,8 @@
     <string name="mobile_settings_progress_glow_summary">İlerleme çubuğunun ve videolardaki izleme çizgisinin ucunda hafif bir ışık görünür</string>
     <string name="mobile_settings_search_glow">Aramada parıltı</string>
     <string name="mobile_settings_search_glow_summary">Arama açıldığında ekranın kenarları Siri renkleriyle aydınlanır</string>
+    <string name="mobile_settings_search_glow_keep">Arama parıltısını açık tut</string>
+    <string name="mobile_settings_search_glow_keep_summary">Arama parıltısı hemen sönmek yerine sonuçlar gelene kadar kalır</string>
     <string name="mobile_settings_typing_glow">Yazarken parıltı</string>
     <string name="mobile_settings_typing_glow_summary">Yazdığınız sırada arama metni Siri renkleriyle parlar</string>
     <string name="mobile_settings_short_ends">Shorts videosu bittiğinde</string>

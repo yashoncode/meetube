@@ -1191,6 +1191,11 @@ final class MeeTuneSettings {
                 v -> com.newtube.mobile.ui.search.SiriGlow.setEnabled(mActivity,
                         !com.newtube.mobile.ui.search.SiriGlow.enabled(mActivity))),
                 () -> com.newtube.mobile.ui.search.SiriGlow.enabled(mActivity));
+        pictured(Tiles.SEARCH_GLOW, row(card, 0, getString(R.string.mobile_settings_search_glow_keep), getString(R.string.mobile_settings_search_glow_keep_summary),
+                com.newtube.mobile.ui.search.SiriGlow.keeps(mActivity), false,
+                v -> com.newtube.mobile.ui.search.SiriGlow.setKeeps(mActivity,
+                        !com.newtube.mobile.ui.search.SiriGlow.keeps(mActivity))),
+                () -> com.newtube.mobile.ui.search.SiriGlow.keeps(mActivity));
         pictured(Tiles.TYPING_GLOW, row(card, 0, getString(R.string.mobile_settings_typing_glow), getString(R.string.mobile_settings_typing_glow_summary),
                 com.newtube.mobile.ui.search.GlowEditText.enabled(mActivity), false,
                 v -> com.newtube.mobile.ui.search.GlowEditText.setEnabled(mActivity,

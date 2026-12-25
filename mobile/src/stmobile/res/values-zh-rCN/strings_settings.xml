@@ -672,6 +672,8 @@
     <string name="mobile_settings_progress_glow_summary">进度条末端和视频已观看线末端的柔和光效</string>
     <string name="mobile_settings_search_glow">搜索光晕</string>
     <string name="mobile_settings_search_glow_summary">打开搜索时，屏幕边缘以 Siri 的颜色亮起</string>
+    <string name="mobile_settings_search_glow_keep">保持搜索光晕</string>
+    <string name="mobile_settings_search_glow_keep_summary">搜索光晕会一直亮到结果出现，而不是马上淡出</string>
     <string name="mobile_settings_typing_glow">输入光效</string>
     <string name="mobile_settings_typing_glow_summary">输入时搜索框泛起 Siri 的色彩光效</string>
     <string name="mobile_settings_short_ends">Short 结束时</string>

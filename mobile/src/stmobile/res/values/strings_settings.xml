@@ -798,6 +798,8 @@
     <string name="mobile_settings_progress_glow_summary">A soft light at the end of the seek bar and of the watched line on videos</string>
     <string name="mobile_settings_search_glow">Search glow</string>
     <string name="mobile_settings_search_glow_summary">The screen\'s edges light up in Siri\'s colours when Search opens</string>
+    <string name="mobile_settings_search_glow_keep">Keep search glow on</string>
+    <string name="mobile_settings_search_glow_keep_summary">The search glow stays until the results are in, instead of fading right away</string>
     <string name="mobile_settings_typing_glow">Typing glow</string>
     <string name="mobile_settings_typing_glow_summary">Your search glows in Siri\'s colours while you type</string>
     <string name="mobile_settings_short_ends">When a short ends</string>

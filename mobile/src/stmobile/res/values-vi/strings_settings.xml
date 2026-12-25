@@ -582,6 +582,8 @@
     <string name="mobile_settings_progress_glow_summary">Tỏa ánh sáng dịu ở đầu thanh tua và vạch đã xem trên video</string>
     <string name="mobile_settings_search_glow">Ánh sáng tìm kiếm</string>
     <string name="mobile_settings_search_glow_summary">Viền màn hình phát sáng theo dải màu kiểu Siri khi mở Tìm kiếm</string>
+    <string name="mobile_settings_search_glow_keep">Giữ ánh sáng tìm kiếm</string>
+    <string name="mobile_settings_search_glow_keep_summary">Ánh sáng tìm kiếm ở lại đến khi có kết quả, thay vì tắt ngay</string>
     <string name="mobile_settings_typing_glow">Ánh sáng khi gõ</string>
     <string name="mobile_settings_typing_glow_summary">Ô tìm kiếm phát sáng theo dải màu kiểu Siri trong lúc bạn gõ</string>
     <string name="mobile_settings_short_ends">Khi một Short kết thúc</string>

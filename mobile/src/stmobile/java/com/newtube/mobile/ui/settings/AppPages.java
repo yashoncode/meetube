@@ -1151,6 +1151,11 @@ public final class AppPages {
                 context.getString(R.string.mobile_settings_search_glow_summary),
                 () -> com.newtube.mobile.ui.search.SiriGlow.enabled(context),
                 on -> com.newtube.mobile.ui.search.SiriGlow.setEnabled(context, on)), Tiles.FX_SEARCH));
+        rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_search_glow_keep),
+                context.getString(R.string.mobile_settings_search_glow_keep_summary),
+                () -> com.newtube.mobile.ui.search.SiriGlow.keeps(context),
+                on -> com.newtube.mobile.ui.search.SiriGlow.setKeeps(context, on)), Tiles.FX_SEARCH)
+                .enabledWhen(() -> com.newtube.mobile.ui.search.SiriGlow.enabled(context)));
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_typing_glow),
                 context.getString(R.string.mobile_settings_typing_glow_summary),
                 () -> com.newtube.mobile.ui.search.GlowEditText.enabled(context),
