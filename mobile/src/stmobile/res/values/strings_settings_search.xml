@@ -59,4 +59,5 @@
     <string name="mobile_settings_search_kw_renderer">textureview surfaceview texture surface render output hdr stutter</string>
     <string name="mobile_settings_search_kw_solid">transparent transparency opaque solid glass blur see through og</string>
     <string name="mobile_settings_search_kw_lite">lite light low end slow lag performance fast smooth battery saving</string>
+    <string name="mobile_settings_search_kw_links">url default app browser share supported whatsapp telegram</string>
 </resources>

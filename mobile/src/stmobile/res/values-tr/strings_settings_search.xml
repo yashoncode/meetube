@@ -55,4 +55,5 @@
     <string name="mobile_settings_search_kw_renderer">textureview surfaceview görüntü işleme hdr takılma</string>
     <string name="mobile_settings_search_kw_solid">saydam saydamlık şeffaf opak düz cam bulanıklık og</string>
     <string name="mobile_settings_search_kw_lite">lite hafif yavaş performans hızlı akıcı pil tasarrufu</string>
+    <string name="mobile_settings_search_kw_links">url link adres varsayılan tarayıcı paylaş whatsapp telegram</string>
 </resources>

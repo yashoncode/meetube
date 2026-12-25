@@ -70,6 +70,11 @@ public final class AppPages {
         rows.add(SettingsRow.fromRadio(language.createCountryCategory(),
                 context.getString(R.string.mobile_settings_country)).needsRestart());
 
+        // MEETUBE(issue #757): only YouTube's own site can make an app the default for its links, so
+        // this opens Android's page for it; the line under it is read again on coming back.
+        rows.add(SettingsRow.action(0, context.getString(R.string.mobile_settings_links),
+                () -> linksState(context), page -> openLinkSettings(page.requireContext())));
+
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_voice_search),
                 context.getString(R.string.mobile_settings_voice_search_summary),
                 searchData::isInstantVoiceSearchEnabled, searchData::setInstantVoiceSearchEnabled));
@@ -113,6 +118,48 @@ public final class AppPages {
                 }));
 
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_general), rows);
+    }
+
+    private static String linksState(Context context) {
+        if (android.os.Build.VERSION.SDK_INT < 31) { // links ask which app to use there, and no app can read the answer
+            return context.getString(R.string.mobile_settings_links_choose);
+        }
+        int on = 0;
+        int all = 0;
+        try {
+            android.content.pm.verify.domain.DomainVerificationUserState state =
+                    context.getSystemService(android.content.pm.verify.domain.DomainVerificationManager.class)
+                            .getDomainVerificationUserState(context.getPackageName());
+            if (state != null) {
+                for (int host : state.getHostToStateMap().values()) {
+                    all++;
+                    if (state.isLinkHandlingAllowed()
+                            && host != android.content.pm.verify.domain.DomainVerificationUserState.DOMAIN_STATE_NONE) {
+                        on++;
+                    }
+                }
+            }
+        } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException e) {
+            return context.getString(R.string.mobile_settings_links_choose);
+        }
+        return on == 0 ? context.getString(R.string.mobile_settings_links_off)
+                : on < all ? context.getString(R.string.mobile_settings_links_some, on, all)
+                : context.getString(R.string.mobile_settings_links_on);
+    }
+
+    private static void openLinkSettings(Context context) {
+        android.net.Uri app = android.net.Uri.parse("package:" + context.getPackageName());
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                context.startActivity(new android.content.Intent(
+                        android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, app));
+                return;
+            }
+        } catch (android.content.ActivityNotFoundException | SecurityException e) {
+            // some phones leave this page out: the app's own page has it under "Open by default"
+        }
+        context.startActivity(new android.content.Intent(
+                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app));
     }
 
     // ---------------------------------------------------------------------------------------------

@@ -1116,4 +1116,11 @@
     <string name="mobile_settings_renderer_surface_desc">Always SurfaceView. Lighter on the phone and keeps HDR; Shorts and the mini player still use TextureView</string>
     <string name="mobile_settings_solid">Disable transparency</string>
     <string name="mobile_settings_solid_summary">Bars, buttons, menus and sheets in solid colours, nothing showing through. Works with OG Mode or without it</string>
+
+    <!-- issue #757 -->
+    <string name="mobile_settings_links">Open YouTube links in MeeTube</string>
+    <string name="mobile_settings_links_on">On. YouTube links from other apps open here</string>
+    <string name="mobile_settings_links_some">On for %1$d of %2$d addresses. Tap to add the rest</string>
+    <string name="mobile_settings_links_off">Off. Tap, then add every address. If the YouTube app still opens them, turn off its supported links too</string>
+    <string name="mobile_settings_links_choose">Choose in Android settings whether YouTube links from other apps open here</string>
 </resources>

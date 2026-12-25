@@ -895,4 +895,11 @@
     <string name="mobile_settings_solid">Tắt độ trong suốt</string>
     <string name="mobile_settings_solid_summary">Thanh, nút, menu và bảng dùng màu đặc, không nhìn xuyên qua được. Dùng được cả khi bật hay tắt Chế độ OG</string>
     <string name="mobile_settings_codec_auto">Tự động</string>
+
+    <!-- issue #757 -->
+    <string name="mobile_settings_links">Mở liên kết YouTube bằng MeeTube</string>
+    <string name="mobile_settings_links_on">Đang bật. Liên kết YouTube từ ứng dụng khác sẽ mở tại đây</string>
+    <string name="mobile_settings_links_some">Đang bật cho %1$d trong %2$d địa chỉ. Chạm để thêm phần còn lại</string>
+    <string name="mobile_settings_links_off">Đang tắt. Chạm rồi thêm tất cả địa chỉ. Nếu ứng dụng YouTube vẫn mở chúng, hãy tắt cả liên kết được hỗ trợ của ứng dụng đó</string>
+    <string name="mobile_settings_links_choose">Chọn trong cài đặt Android xem liên kết YouTube từ ứng dụng khác có mở tại đây không</string>
 </resources>

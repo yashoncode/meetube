@@ -60,4 +60,5 @@
     <string name="mobile_settings_search_kw_renderer">textureview surfaceview рендер вывод видео hdr рывки</string>
     <string name="mobile_settings_search_kw_solid">прозрачность прозрачный непрозрачный стекло размытие og</string>
     <string name="mobile_settings_search_kw_lite">lite лайт лёгкий медленный производительность быстро плавно тормозит батарея энергосбережение</string>
+    <string name="mobile_settings_search_kw_links">url адрес ссылка по умолчанию браузер поделиться whatsapp telegram</string>
 </resources>

@@ -54,4 +54,5 @@
     <string name="mobile_settings_search_kw_renderer">textureview surfaceview 渲染 输出 hdr 卡顿</string>
     <string name="mobile_settings_search_kw_solid">透明 不透明 纯色 玻璃 模糊 og</string>
     <string name="mobile_settings_search_kw_lite">lite 轻量 低端 慢 卡 性能 流畅 省电</string>
+    <string name="mobile_settings_search_kw_links">url 网址 默认 浏览器 分享 whatsapp telegram</string>
 </resources>

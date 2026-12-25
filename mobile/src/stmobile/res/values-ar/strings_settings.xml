@@ -1096,4 +1096,11 @@
     <string name="mobile_settings_renderer_surface_desc">SurfaceView دائمًا. أخف على الهاتف ويحافظ على HDR، ويبقى Shorts والمشغّل المصغّر على TextureView</string>
     <string name="mobile_settings_solid">إيقاف الشفافية</string>
     <string name="mobile_settings_solid_summary">الأشرطة والأزرار والقوائم والنوافذ بألوان صلبة لا يظهر شيء من خلفها. يعمل مع وضع OG أو بدونه</string>
+
+    <!-- issue #757 -->
+    <string name="mobile_settings_links">فتح روابط YouTube في MeeTube</string>
+    <string name="mobile_settings_links_on">مفعّل. تُفتح هنا روابط YouTube من التطبيقات الأخرى</string>
+    <string name="mobile_settings_links_some">مفعّل لعدد %1$d من أصل %2$d من العناوين. اضغط لإضافة الباقي</string>
+    <string name="mobile_settings_links_off">متوقف. اضغط ثم أضف كل العناوين. إذا ظل تطبيق YouTube يفتحها، فأوقف روابطه المتوافقة أيضًا</string>
+    <string name="mobile_settings_links_choose">اختر من إعدادات Android ما إذا كانت روابط YouTube من التطبيقات الأخرى تُفتح هنا</string>
 </resources>

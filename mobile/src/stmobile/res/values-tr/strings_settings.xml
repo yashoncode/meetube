@@ -1079,4 +1079,11 @@
     <string name="mobile_settings_renderer_surface_desc">Her zaman SurfaceView. Telefonu daha az yorar ve HDR’yi korur; Shorts ve mini oynatıcı yine TextureView kullanır</string>
     <string name="mobile_settings_solid">Saydamlığı kapat</string>
     <string name="mobile_settings_solid_summary">Çubuklar, düğmeler, menüler ve paneller düz renkte olur, arkası görünmez. Orijinal mod açıkken de kapalıyken de çalışır</string>
+
+    <!-- issue #757 -->
+    <string name="mobile_settings_links">YouTube bağlantılarını MeeTube\'da aç</string>
+    <string name="mobile_settings_links_on">Açık. Diğer uygulamalardaki YouTube bağlantıları burada açılır</string>
+    <string name="mobile_settings_links_some">%2$d adresten %1$d tanesi açık. Kalanları eklemek için dokunun</string>
+    <string name="mobile_settings_links_off">Kapalı. Dokunun ve tüm adresleri ekleyin. Bağlantıları hâlâ YouTube uygulaması açıyorsa onun desteklenen bağlantılarını da kapatın</string>
+    <string name="mobile_settings_links_choose">Diğer uygulamalardaki YouTube bağlantılarının burada açılıp açılmayacağını Android ayarlarından seçin</string>
 </resources>

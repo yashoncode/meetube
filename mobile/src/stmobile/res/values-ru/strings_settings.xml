@@ -1122,4 +1122,11 @@
     <string name="mobile_settings_renderer_surface_desc">Всегда SurfaceView. Меньше нагружает телефон и сохраняет HDR; Shorts и мини-плеер по-прежнему используют TextureView</string>
     <string name="mobile_settings_solid">Отключить прозрачность</string>
     <string name="mobile_settings_solid_summary">Панели, кнопки, меню и окна сплошного цвета, сквозь них ничего не видно. Работает с режимом OG и без него</string>
+
+    <!-- issue #757 -->
+    <string name="mobile_settings_links">Открывать ссылки YouTube в MeeTube</string>
+    <string name="mobile_settings_links_on">Включено. Ссылки YouTube из других приложений открываются здесь</string>
+    <string name="mobile_settings_links_some">Включено для адресов: %1$d из %2$d. Нажмите, чтобы добавить остальные</string>
+    <string name="mobile_settings_links_off">Выключено. Нажмите и добавьте все адреса. Если их всё ещё открывает приложение YouTube, отключите поддерживаемые ссылки и в нём</string>
+    <string name="mobile_settings_links_choose">Выберите в настройках Android, открывать ли здесь ссылки YouTube из других приложений</string>
 </resources>

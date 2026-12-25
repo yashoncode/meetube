@@ -54,4 +54,5 @@
     <string name="mobile_settings_search_kw_renderer">textureview surfaceview kết xuất hiển thị hdr giật</string>
     <string name="mobile_settings_search_kw_solid">trong suốt đục kính mờ og</string>
     <string name="mobile_settings_search_kw_lite">lite nhẹ chậm hiệu năng nhanh mượt pin tiết kiệm</string>
+    <string name="mobile_settings_search_kw_links">url link mặc định trình duyệt chia sẻ whatsapp telegram</string>
 </resources>

@@ -550,4 +550,11 @@
     <string name="mobile_settings_battery_manual_summary">Para teléfonos más lentos y más batería: sin animaciones, desenfoque, brillo alrededor del vídeo ni vistas previas automáticas</string>
     <string name="mobile_settings_battery_manual_on">Modo Lite activado</string>
     <string name="mobile_settings_codec_auto">Automático</string>
+
+    <!-- issue #757 -->
+    <string name="mobile_settings_links">Abrir enlaces de YouTube en MeeTube</string>
+    <string name="mobile_settings_links_on">Activado. Los enlaces de YouTube de otras apps se abren aquí</string>
+    <string name="mobile_settings_links_some">Activado para %1$d de %2$d direcciones. Toca para añadir el resto</string>
+    <string name="mobile_settings_links_off">Desactivado. Toca y añade todas las direcciones. Si la app de YouTube los sigue abriendo, desactiva también sus enlaces compatibles</string>
+    <string name="mobile_settings_links_choose">Elige en los ajustes de Android si los enlaces de YouTube de otras apps se abren aquí</string>
 </resources>

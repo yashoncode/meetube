@@ -55,4 +55,5 @@
     <string name="mobile_settings_search_kw_renderer">textureview surfaceview عرض فيديو hdr تقطيع</string>
     <string name="mobile_settings_search_kw_solid">شفافية شفاف معتم زجاج تمويه og</string>
     <string name="mobile_settings_search_kw_lite">خفيف بطيء أداء سريع سلس بطارية lite</string>
+    <string name="mobile_settings_search_kw_links">url رابط عنوان افتراضي متصفح مشاركة whatsapp telegram</string>
 </resources>

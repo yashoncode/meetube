@@ -47,4 +47,5 @@
     <string name="mobile_settings_search_kw_renderer">textureview surfaceview renderizado salida hdr tirones</string>
     <string name="mobile_settings_search_kw_solid">transparente transparencia opaco sólido cristal desenfoque og</string>
     <string name="mobile_settings_search_kw_lite">lite ligero lento rendimiento rápido fluido batería ahorro</string>
+    <string name="mobile_settings_search_kw_links">url links predeterminada navegador compartir whatsapp telegram</string>
 </resources>

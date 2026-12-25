@@ -58,4 +58,5 @@
     <string name="mobile_settings_search_kw_renderer">textureview surfaceview render wyświetlanie hdr zacinanie</string>
     <string name="mobile_settings_search_kw_solid">przezroczystość przezroczyste nieprzezroczyste szkło rozmycie og</string>
     <string name="mobile_settings_search_kw_lite">lite lekki wolny telefon wydajność szybciej płynnie bateria oszczędzanie</string>
+    <string name="mobile_settings_search_kw_links">url adres odnośnik domyślna przeglądarka udostępnij whatsapp telegram</string>
 </resources>

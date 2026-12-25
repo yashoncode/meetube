@@ -946,4 +946,11 @@
     <string name="mobile_settings_renderer_surface_desc">始终使用 SurfaceView。对手机负担更小并保留 HDR；Shorts 和迷你播放器仍使用 TextureView</string>
     <string name="mobile_settings_solid">关闭透明效果</string>
     <string name="mobile_settings_solid_summary">栏、按钮、菜单和面板使用纯色，不再透出后面的内容。开启或关闭 OG 模式都可使用</string>
+
+    <!-- issue #757 -->
+    <string name="mobile_settings_links">用 MeeTube 打开 YouTube 链接</string>
+    <string name="mobile_settings_links_on">已开启。其他应用中的 YouTube 链接会在这里打开</string>
+    <string name="mobile_settings_links_some">已开启 %1$d 个地址，共 %2$d 个。点按可添加其余地址</string>
+    <string name="mobile_settings_links_off">已关闭。点按并添加所有地址。如果仍由 YouTube 应用打开，请同时关闭该应用的支持的链接</string>
+    <string name="mobile_settings_links_choose">在 Android 设置中选择是否在这里打开其他应用中的 YouTube 链接</string>
 </resources>
