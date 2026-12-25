@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(party): the party's chat (ui/party/PartyChat). -->
+<resources>
+    <string name="party_chat">Sohbet</string>
+    <string name="party_chat_hint">Mesaj, bahsetmek için @</string>
+    <string name="party_chat_note">Partideki herkes bunu okuyabilir. Mesajlar MeeTube sunucusundan geçer, uçtan uca şifreli değildir ve parti bitince silinir.</string>
+    <string name="party_chat_slow">Sonraki için birkaç saniye bekleyin</string>
+    <string name="party_chat_react">%s ile tepki ver</string>
+    <string name="party_chat_delete">Herkesten sil</string>
+</resources>

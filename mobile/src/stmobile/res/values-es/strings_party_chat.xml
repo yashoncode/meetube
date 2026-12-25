@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(party): the party's chat (ui/party/PartyChat). -->
+<resources>
+    <string name="party_chat">Chat</string>
+    <string name="party_chat_hint">Mensaje, @ para mencionar</string>
+    <string name="party_chat_note">Todos en la fiesta pueden leer esto. Los mensajes pasan por el servidor de MeeTube, no tienen cifrado de extremo a extremo y se borran cuando termina la fiesta.</string>
+    <string name="party_chat_slow">Espera unos segundos antes del siguiente</string>
+    <string name="party_chat_react">Reaccionar con %s</string>
+    <string name="party_chat_delete">Eliminar para todos</string>
+</resources>

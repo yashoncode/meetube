@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(party): one message of the chat; one's own on the other side (PartyChat). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingHorizontal="12dp">
+
+    <TextView
+        android:id="@+id/party_chat_face"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginEnd="8dp"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:id="@+id/party_chat_column"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/party_chat_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="2dp"
+            android:fontFamily="?attr/appFontMedium"
+            android:singleLine="true"
+            android:textColor="@color/mobile_color_on_surface_secondary"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/party_chat_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="?attr/appFontRegular"
+            android:maxWidth="272dp"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp"
+            android:textColor="@color/mobile_color_on_surface"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:id="@+id/party_chat_reactions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:orientation="horizontal" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(party): the party's chat (ui/party/PartyChat). -->
+<resources>
+    <string name="party_chat">Чат</string>
+    <string name="party_chat_hint">Сообщение, @ для упоминания</string>
+    <string name="party_chat_note">Это видят все участники вечеринки. Сообщения проходят через сервер MeeTube, не защищены сквозным шифрованием и удаляются, когда вечеринка заканчивается.</string>
+    <string name="party_chat_slow">Подождите несколько секунд</string>
+    <string name="party_chat_react">Реакция %s</string>
+    <string name="party_chat_delete">Удалить у всех</string>
+</resources>

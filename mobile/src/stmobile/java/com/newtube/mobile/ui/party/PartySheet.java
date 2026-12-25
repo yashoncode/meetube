@@ -104,6 +104,9 @@ public final class PartySheet {
             else if (!party.isHost() && !party.mHostHere) people.setText(R.string.party_host_away);
             else people.setText(context.getResources().getQuantityString(R.plurals.party_people, party.mPeople, party.mPeople));
             names(root.findViewById(R.id.party_names), party);
+            TextView chat = root.findViewById(R.id.party_chat);
+            chat.setVisibility(party.mChat != null ? View.VISIBLE : View.GONE);
+            chat.setText(PartySync.counted(context.getString(R.string.party_chat), Party.unread()));
             root.findViewById(R.id.party_catch_up).setVisibility(party.mAway ? View.VISIBLE : View.GONE);
             root.findViewById(R.id.party_friends_row).setVisibility(party.isHost() ? View.VISIBLE : View.GONE);
             friendsAdd.setChecked(party.mOpenToAll);
@@ -154,8 +157,11 @@ public final class PartySheet {
         root.findViewById(R.id.party_share).setOnClickListener(v -> {
             Party party = Party.current();
             if (party == null) return;
-            context.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")
-                    .putExtra(Intent.EXTRA_TEXT, context.getString(R.string.party_share_text, Party.link(party.mCode))), null));
+            share(context, party);
+        });
+        root.findViewById(R.id.party_chat).setOnClickListener(v -> {
+            sheet.dismiss();
+            PartyChat.open(context);
         });
         root.findViewById(R.id.party_leave).setOnClickListener(v -> {
             Party party = Party.current();
@@ -174,6 +180,11 @@ public final class PartySheet {
         sheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
         FocusRing.install(sheet.getWindow());
         sheet.show();
+    }
+
+    static void share(Context context, Party party) {
+        context.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, context.getString(R.string.party_share_text, Party.link(party.mCode))), null));
     }
 
     /** A glass tile for each letter. */
@@ -247,7 +258,7 @@ public final class PartySheet {
         }
     }
 
-    private static GradientDrawable glass(Context context, float round) {
+    static GradientDrawable glass(Context context, float round) {
         GradientDrawable back = new GradientDrawable();
         back.setColor(ContextCompat.getColor(context, R.color.meetube_glass_fill));
         back.setStroke(Math.max(1, Math.round(context.getResources().getDisplayMetrics().density / 2)),

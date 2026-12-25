@@ -274,7 +274,7 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
         sheet.setContentView(content);
         sheet.getBehavior().setSkipCollapsed(true);
         sheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
-        if (mColumn) MobileSheets.keepSystemBarsHidden(sheet.getWindow());
+        if (mColumn[0]) MobileSheets.keepSystemBarsHidden(sheet.getWindow());
         sheet.show();
     }
 
@@ -581,25 +581,29 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
      * the player (FLAG_NOT_TOUCH_MODAL), so the video stays playable while the chat runs.
      */
     private void placeBesideVideo() {
-        Dialog dialog = getDialog();
+        place(getDialog(), requireActivity(), mHost, mColumn);
+    }
+
+    /** The same for another chat (ui/party). {@code column}: whether it is the side card now. */
+    public static void place(@Nullable Dialog dialog, Activity activity, @Nullable Host host, boolean[] column) {
         Window window = dialog != null ? dialog.getWindow() : null;
-        if (window == null || mHost == null || !dialog.isShowing()) {
+        if (window == null || host == null || !dialog.isShowing()) {
             return;
         }
-        View page = requireActivity().getWindow().getDecorView();
-        View video = mHost.getChatVideoArea();
+        View page = activity.getWindow().getDecorView();
+        View video = host.getChatVideoArea();
         if (video == null) {
             // A card floating a margin in from the edges, rounded all round: off the screen's top
             // edge, Material also finds no status bar inset to leave room for.
             int margin = cardMarginPx(page);
-            int column = Math.round(page.getWidth() * 0.4f);
-            mHost.setChatColumn(column + 2 * margin); // the video beside the chat, never under it
-            if (!resize(window, column, page.getHeight() - 2 * margin, Gravity.END | Gravity.CENTER_VERTICAL, margin)) {
+            int width = Math.round(page.getWidth() * 0.4f);
+            host.setChatColumn(width + 2 * margin); // the video beside the chat, never under it
+            if (!resize(window, width, page.getHeight() - 2 * margin, Gravity.END | Gravity.CENTER_VERTICAL, margin)) {
                 return;
             }
             MobileSheets.keepSystemBarsHidden(window); // over the fullscreen player
         } else {
-            mHost.setChatColumn(0);
+            host.setChatColumn(0);
             int[] at = new int[2];
             video.getLocationInWindow(at);
             int under = page.getHeight() - (at[1] + video.getHeight());
@@ -616,19 +620,36 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
         // a sheet's first frost runs as its window attaches and would put the sheet's corners back.
         boolean rounded = video != null;
         window.getDecorView().post(() -> com.newtube.mobile.ui.common.SheetGlass.frost(dialog, rounded));
-        mColumn = video == null;
+        column[0] = video == null;
         // The side card leaves no room for system bars: hidden over the fullscreen player, they
         // still reach Material as insets, which capped the sheet a status bar's height short of its
         // window's top - an empty strip above the handle. Consumed at the root, no layer sees them.
         View decor = window.getDecorView();
         ViewCompat.setOnApplyWindowInsetsListener(decor, (v, insets) ->
-                mColumn ? new WindowInsetsCompat.Builder(insets)
+                column[0] ? new WindowInsetsCompat.Builder(insets)
                         .setInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout(), Insets.NONE)
                         .build() : ViewCompat.onApplyWindowInsets(v, insets));
         decor.requestApplyInsets();
+        fillWindow(dialog, column[0]);
+    }
+
+    /** With no video to stay clear of: most of the page, dimmed behind. */
+    public static void placeTall(@NonNull Dialog dialog, @NonNull View page) {
+        Window window = dialog.getWindow();
+        if (window == null || !dialog.isShowing()
+                || !resize(window, ViewGroup.LayoutParams.MATCH_PARENT, Math.round(page.getHeight() * 0.85f), Gravity.BOTTOM, 0)) {
+            return;
+        }
+        window.setDimAmount(0.4f);
+        window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL);
+        window.getDecorView().post(() -> com.newtube.mobile.ui.common.SheetGlass.frost(dialog, true));
+        fillWindow(dialog, false);
+    }
+
+    private static void fillWindow(Dialog dialog, boolean card) {
         View frame = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
         if (frame != null) {
-            roundCard(frame, mColumn);
+            roundCard(frame, card);
             frame.getLayoutParams().height = ViewGroup.LayoutParams.MATCH_PARENT;
             frame.requestLayout();
             BottomSheetBehavior<View> behavior = BottomSheetBehavior.from(frame);
@@ -672,7 +693,7 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
     }
 
     /** The panel is the landscape side card (not the upright one under the video). */
-    private boolean mColumn;
+    private final boolean[] mColumn = {false};
 
     /** False when the window already has this size: every page layout lands here. */
     private static boolean resize(Window window, int width, int height, int gravity, int x) {

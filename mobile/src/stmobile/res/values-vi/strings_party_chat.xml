@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(party): the party's chat (ui/party/PartyChat). -->
+<resources>
+    <string name="party_chat">Trò chuyện</string>
+    <string name="party_chat_hint">Tin nhắn, @ để nhắc tên</string>
+    <string name="party_chat_note">Mọi người trong bữa tiệc đều đọc được. Tin nhắn đi qua máy chủ của MeeTube, không được mã hóa đầu cuối và bị xóa khi bữa tiệc kết thúc.</string>
+    <string name="party_chat_slow">Chờ vài giây rồi gửi tiếp</string>
+    <string name="party_chat_react">Bày tỏ cảm xúc %s</string>
+    <string name="party_chat_delete">Xóa với mọi người</string>
+</resources>

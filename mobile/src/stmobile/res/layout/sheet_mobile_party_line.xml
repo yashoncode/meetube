@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(party): a held message of the chat: react, copy, delete (PartyChat.menu). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="12dp">
+
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_mobile_sheet_handle" />
+
+    <LinearLayout
+        android:id="@+id/party_line_reactions"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginVertical="12dp"
+        android:orientation="horizontal" />
+
+    <TextView
+        android:id="@+id/party_line_copy"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:fontFamily="?attr/appFontRegular"
+        android:gravity="center_vertical"
+        android:minHeight="52dp"
+        android:paddingHorizontal="20dp"
+        android:text="@android:string/copy"
+        android:textColor="@color/mobile_color_on_surface"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/party_line_delete"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:fontFamily="?attr/appFontRegular"
+        android:gravity="center_vertical"
+        android:minHeight="52dp"
+        android:paddingHorizontal="20dp"
+        android:text="@string/party_chat_delete"
+        android:textColor="@color/mobile_color_on_surface"
+        android:textSize="16sp" />
+
+</LinearLayout>

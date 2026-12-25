@@ -40,7 +40,7 @@ final class BrowseTopBar {
         GreetingOverlay greeting = new GreetingOverlay((androidx.activity.ComponentActivity) activity,
                 activity.findViewById(R.id.mobile_greet_overlay), activity.findViewById(R.id.mobile_blur_target), false, null);
         activity.findViewById(R.id.mobile_brand_glass).setOnLongClickListener(v -> {
-            if (com.newtube.mobile.ui.party.Party.isOn()) com.newtube.mobile.ui.party.PartySheet.show(activity); // its outline is on the pill
+            if (com.newtube.mobile.ui.party.Party.isOn()) com.newtube.mobile.ui.party.PartyChat.open(activity); // its outline is on the pill
             else greeting.show();
             return true;
         });

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(party): the party's chat (ui/party/PartyChat). -->
+<resources>
+    <string name="party_chat">الدردشة</string>
+    <string name="party_chat_hint">رسالة، واستخدم @ للإشارة</string>
+    <string name="party_chat_note">يمكن لكل من في الحفلة قراءة هذا. تمر الرسائل عبر خادم MeeTube، وهي غير مشفرة من طرف إلى طرف، وتُحذف عند انتهاء الحفلة.</string>
+    <string name="party_chat_slow">انتظر بضع ثوانٍ قبل الرسالة التالية</string>
+    <string name="party_chat_react">تفاعل بـ %s</string>
+    <string name="party_chat_delete">حذف لدى الجميع</string>
+</resources>

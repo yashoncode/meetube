@@ -203,7 +203,11 @@ public final class WatchLook {
                 : androidx.core.graphics.ColorUtils.calculateLuminance(start) > 0.4 ? 0xFF000000 : 0xFFFFFFFF;
         for (int i = 0; i < pill.getChildCount(); i++) {
             android.view.View child = pill.getChildAt(i);
-            if (child instanceof android.widget.TextView) ((android.widget.TextView) child).setTextColor(ink);
+            if (child instanceof android.widget.TextView) {
+                ((android.widget.TextView) child).setTextColor(ink);
+                ((android.widget.TextView) child).setText(com.newtube.mobile.ui.party.PartySync.counted( // the chat's
+                        activity.getString(R.string.party_title), com.newtube.mobile.ui.party.Party.unread()));
+            }
             else ((android.widget.ImageView) child).setImageTintList(android.content.res.ColorStateList.valueOf(ink));
         }
     }

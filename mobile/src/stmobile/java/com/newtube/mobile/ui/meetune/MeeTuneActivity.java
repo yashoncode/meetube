@@ -214,7 +214,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         GreetingOverlay greeting = new GreetingOverlay(this, findViewById(R.id.mobile_greet_overlay),
                 source, true, () -> push(settingsPage(MeeTuneSettings.SETTINGS)));
         brand.setOnLongClickListener(v -> {
-            if (com.newtube.mobile.ui.party.Party.isOn()) com.newtube.mobile.ui.party.PartySheet.show(this); // its outline is on the pill
+            if (com.newtube.mobile.ui.party.Party.isOn()) com.newtube.mobile.ui.party.PartyChat.open(this); // its outline is on the pill
             else greeting.show();
             return true;
         });

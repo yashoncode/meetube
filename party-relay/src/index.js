@@ -9,12 +9,17 @@ import { DurableObject } from "cloudflare:workers";
  * GET  /j/CODE        -> the page a shared link opens, which hands over to the app
  *
  * Client sends:  {t:"ping",c}  {t:"state",videoId,music,title,artist,position,playing,speed} (host)  {t:"end"} (host)
- *                {t:"name",name,v,me}   once, after connecting; v 2 can take the party over, me: this phone's own id
+ *                {t:"name",name,v,me,chat}   once, after connecting; v 2 can take the party over, me: this phone's own id, chat: it has the chat
  *                {t:"away",on}   a guest watches something else for now
  *                {t:"add",videoId,title,artist,music}  {t:"remove",id}  {t:"lock",on} (host)   the up next list
  * Server sends:  {t:"pong",c,s}  {t:"state",...,at}  {t:"people",n,host,names}  {t:"end"}
  *                {t:"host",on,key}   you are the host from now on, with this key; or no longer
  *                {t:"queue",open,items:[{id,videoId,title,artist,music,by,me}]}   open: guests may add
+ * Chat, only for phones that said chat in "name":
+ *   client sends:  {t:"say",text}  {t:"react",id,e}   e: one of REACTIONS, or "" to take it back
+ *                  {t:"unsay",id}   one's own message, or any by the host
+ *   server sends:  {t:"chat",you,items}   once, after "name"; you: this phone's number in the room
+ *                  {t:"say",id,p,name,text,at,r}   p: who wrote it; r: {emoji: [who, ...]}   {t:"react",id,r}  {t:"unsay",id}
  * names: everyone's, "" for who gave none, the host first when `host` is true
  * position is ms at the server's clock `at`; a guest learns that clock from ping/pong.
  */
@@ -27,6 +32,10 @@ const CHECK_MS = 10 * 60 * 1000; // a room with nobody in it at two checks in a 
 const HANDOVER_MS = 45 * 1000; // a host gone this long: the guest here longest goes on as the host
 const MAX_QUEUE = 50;
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const MAX_CHAT = 60; // the last ones are kept for who joins late, until the party ends
+const MAX_CHAT_PER_10S = 12;
+const MAX_CHATTERS = 500; // phones with a number in one room
+const REACTIONS = ["❤️", "😂", "🔥", "👍", "😮", "😢"];
 
 function newCode() {
   let code = "";
@@ -40,6 +49,12 @@ function newCode() {
 /** One line of at most 24 letters, without the marks that turn the text around it. */
 function cleanName(name) {
   return [...String(name ?? "").replace(/[\p{Cc}\u200e\u200f\u2028-\u202e\u2066-\u2069]/gu, " ").trim()].slice(0, 24).join("");
+}
+
+/** At most 300 letters, without control characters and the marks that turn the text around it; no walls of empty lines. */
+function cleanText(text) {
+  const plain = String(text ?? "").replace(/\r\n?/g, "\n").replace(/[^\P{Cc}\n]|[\u2028-\u202e\u2066-\u2069]/gu, " ").replace(/\n\s*\n/g, "\n");
+  return [...plain.trim()].slice(0, 300).join("").trim();
 }
 
 export default {
@@ -68,6 +83,7 @@ export default {
 
 export class Room extends DurableObject {
   rates = new Map(); // socket -> [window start, count]; lost when the room sleeps, which is fine
+  chatRates = new Map();
 
   async create(key) {
     if (await this.ctx.storage.get("key")) return false;
@@ -97,7 +113,7 @@ export class Room extends DurableObject {
     server.serializeAttachment({ host, since: Date.now() });
     if (former) server.send('{"t":"host","on":false}');
     if (state) server.send(JSON.stringify(state));
-    server.send(this.queueText(queue));
+    server.send(this.queueText(queue)); // whose is whose comes after its name
     if (!host && !this.hosts().length) await this.hostGone();
     this.people();
     return new Response(null, { status: 101, webSocket: client });
@@ -119,12 +135,18 @@ export class Room extends DurableObject {
     if (m?.t === "name") {
       const mine = ws.deserializeAttachment();
       if (mine?.named) return; // once: each name goes out to everyone
-      ws.serializeAttachment({ ...mine, named: true, name: cleanName(m.name), v: Number(m.v) || 1, me: String(m.me ?? "").slice(0, 36) });
-      return this.people();
+      const me = String(m.me ?? "").slice(0, 36);
+      const known = { ...mine, named: true, name: cleanName(m.name), v: Number(m.v) || 1, me };
+      ws.serializeAttachment(known);
+      this.people();
+      if (me && (await this.queue()).items.some((item) => item.me === me)) ws.send(this.queueText(this.list, me));
+      if (m.chat && me) await this.enterChat(ws, me);
+      return;
     }
     const mine = ws.deserializeAttachment() ?? {};
     if (m?.t === "away") return ws.serializeAttachment({ ...mine, away: !!m.on });
     if (m?.t === "add" || m?.t === "remove" || (m?.t === "lock" && mine.host)) return this.choose(m, mine);
+    if (m?.t === "say" || m?.t === "react" || m?.t === "unsay") return this.chat(ws, m, mine, now);
     if (!mine.host) return; // guests only listen
     if (m?.t === "end") return this.end();
     if (m?.t !== "state" || !/^[\w-]{11}$/.test(m.videoId)) return;
@@ -155,13 +177,70 @@ export class Room extends DurableObject {
     return (this.list ??= (await this.ctx.storage.get("queue")) ?? { open: true, items: [] });
   }
 
-  queueText({ open, items }) {
-    return JSON.stringify({ t: "queue", open, items });
+  /** Each phone's id goes to that phone alone: whoever has it could speak as its owner. */
+  queueText({ open, items }, me) {
+    return JSON.stringify({ t: "queue", open, items: items.map((item) => ({ ...item, me: me && item.me === me ? me : "" })) });
   }
 
   async saveQueue() {
     await this.ctx.storage.put("queue", this.list);
-    this.tell(JSON.parse(this.queueText(this.list)));
+    for (const ws of this.open()) this.send(ws, this.queueText(this.list, ws.deserializeAttachment()?.me));
+  }
+
+  // The chat. Nothing of it is logged, and it goes with the room (end()).
+
+  async said() {
+    return (this.log ??= (await this.ctx.storage.get("chat")) ?? { next: 1, who: [], items: [] });
+  }
+
+  async enterChat(ws, me) {
+    const log = await this.said();
+    let you = log.who.indexOf(me);
+    if (you < 0) {
+      if (log.who.length >= MAX_CHATTERS) return;
+      you = log.who.push(me) - 1;
+      await this.ctx.storage.put("chat", log);
+    }
+    ws.serializeAttachment({ ...ws.deserializeAttachment(), p: you });
+    this.send(ws, JSON.stringify({ t: "chat", you, items: log.items }));
+  }
+
+  async chat(ws, m, mine, now) {
+    if (mine.p === undefined) return;
+    let rate = this.chatRates.get(ws);
+    if (!rate || now - rate[0] > 10000) this.chatRates.set(ws, (rate = [now, 0]));
+    if (++rate[1] > MAX_CHAT_PER_10S) return;
+    const log = await this.said();
+    let out;
+    if (m.t === "say") {
+      const text = cleanText(m.text);
+      if (!text) return;
+      const item = { id: log.next++, p: mine.p, name: mine.name ?? "", text, at: now, r: {} };
+      log.items.push(item);
+      if (log.items.length > MAX_CHAT) log.items.shift();
+      out = { t: "say", ...item };
+    } else {
+      const at = log.items.findIndex((item) => item.id === m.id);
+      if (at < 0) return;
+      const item = log.items[at];
+      if (m.t === "unsay") {
+        if (!mine.host && item.p !== mine.p) return;
+        log.items.splice(at, 1);
+        out = { t: "unsay", id: item.id };
+      } else {
+        if (m.e && !REACTIONS.includes(m.e)) return;
+        for (const e of Object.keys(item.r)) { // one each
+          item.r[e] = item.r[e].filter((p) => p !== mine.p);
+          if (!item.r[e].length) delete item.r[e];
+        }
+        if (m.e) (item.r[m.e] ??= []).push(mine.p);
+        out = { t: "react", id: item.id, r: item.r };
+      }
+    }
+    // ponytail: one write for each message; batch them if the free daily writes ever run short
+    await this.ctx.storage.put("chat", log);
+    const text = JSON.stringify(out);
+    for (const other of this.open()) if (other.deserializeAttachment()?.p !== undefined) this.send(other, text);
   }
 
   /** The up next list: everyone adds, unless the host keeps it to themselves; a guest removes their own. */
@@ -223,6 +302,7 @@ export class Room extends DurableObject {
 
   async webSocketClose(ws) {
     this.rates.delete(ws);
+    this.chatRates.delete(ws);
     // Kept while the host is away, unless the room just ended.
     if (ws.deserializeAttachment()?.host && !this.hosts(ws).length && (await this.ctx.storage.get("key"))) {
       const state = this.state([ws]);
@@ -257,7 +337,7 @@ export class Room extends DurableObject {
   }
 
   async end() {
-    this.list = undefined;
+    this.list = this.log = undefined;
     this.tell({ t: "end" });
     for (const ws of this.ctx.getWebSockets()) ws.close(1000, "Party over");
     await this.ctx.storage.deleteAlarm();
@@ -278,11 +358,14 @@ export class Room extends DurableObject {
   tell(message, except) {
     const text = JSON.stringify(message);
     for (const ws of this.open()) {
-      if (ws === except) continue;
-      try {
-        ws.send(text);
-      } catch {} // it closed under us; webSocketClose counts it out
+      if (ws !== except) this.send(ws, text);
     }
+  }
+
+  send(ws, text) {
+    try {
+      ws.send(text);
+    } catch {} // it closed under us; webSocketClose counts it out
   }
 }
 

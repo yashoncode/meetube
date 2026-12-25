@@ -1369,7 +1369,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mTimeRemaining = getSharedPreferences(PLAYER_UI_PREFS, MODE_PRIVATE).getBoolean(KEY_TIME_REMAINING, false);
         for (int id : new int[] {R.id.mobile_player_time, R.id.mobile_player_live}) { // MEETUBE(party): a long press opens it
             findViewById(id).setOnLongClickListener(v -> {
-                com.newtube.mobile.ui.party.PartySheet.show(this);
+                com.newtube.mobile.ui.party.PartyChat.open(this);
                 return true;
             });
         }
@@ -2259,7 +2259,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mWatchShare.setOnClickListener(v -> shareCurrentVideo(false));
         mWatchShare.setOnLongClickListener(v -> shareCurrentVideo(true)); // from this second (#68)
         findViewById(R.id.mobile_watch_ask).setOnClickListener(v -> showAskSheet()); // MEETUBE(ask)
-        findViewById(R.id.mobile_watch_party).setOnClickListener(v -> com.newtube.mobile.ui.party.PartySheet.show(this));
+        findViewById(R.id.mobile_watch_party).setOnClickListener(v -> com.newtube.mobile.ui.party.PartyChat.open(this));
         // Save opens the same add/remove-from-playlist sheet as gear -> More -> Save to playlist.
         mWatchSave.setOnClickListener(v -> {
             if (!WatchActionFeedback.blockIfSignedOut(this, R.string.msg_sign_in_to_save)) {
@@ -5289,7 +5289,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_player_sleep_timer,
                         R.string.mobile_player_sleep_timer, this::showSleepTimerSheet),
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_about_groups,
-                        R.string.party_title, () -> com.newtube.mobile.ui.party.PartySheet.show(this)),
+                        R.string.party_title, () -> com.newtube.mobile.ui.party.PartyChat.open(this)),
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_player_speed,
                         R.string.mobile_player_speed, this::showSpeedSheet),
                 com.newtube.mobile.ui.meetune.MeeTuneSongMenu.karaoke(this),
@@ -6979,7 +6979,7 @@ public class MobilePlaybackActivity extends MobileActivity
         addGearRow(content, sheet, R.drawable.ic_player_sleep_timer, R.string.mobile_player_sleep_timer,
                 sleepTimerLabel(), true, this::showSleepTimerSheet);
         addGearRow(content, sheet, R.drawable.ic_about_groups, R.string.party_title, null, true,
-                () -> com.newtube.mobile.ui.party.PartySheet.show(this));
+                () -> com.newtube.mobile.ui.party.PartyChat.open(this));
         if (Helpers.isPictureInPictureSupported(this) && !noShortsPip()) {
             addGearRow(content, sheet, R.drawable.ic_player_pip, R.string.mobile_player_pip,
                     null, false, this::enterPipFromMenu);

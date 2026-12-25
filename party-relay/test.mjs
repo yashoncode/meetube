@@ -87,6 +87,53 @@ assert.equal((await list(again, (q) => !q.open && q.items.length === 1)).items[0
 again.send({ ...song, videoId: "9bZkp7q19f0" });
 await list(second, (q) => q.items.length === 0);
 
+// the chat: to phones that have it, with what was said before for who comes late
+const ana = join(code), bo = join(code);
+await Promise.all([ana.ready, bo.ready]);
+ana.send({ t: "say", text: "too early" }); // no name yet
+ana.send({ t: "name", name: "Ana", v: 2, me: "ana-phone", chat: 1 });
+const hi = await ana.next((m) => m.t === "chat");
+assert.deepEqual(hi.items, []);
+bo.send({ t: "name", name: "Bo", v: 2, me: "bo-phone", chat: 1 });
+const bos = (await bo.next((m) => m.t === "chat")).you;
+assert.notEqual(bos, hi.you);
+ana.send({ t: "say", text: "  hi\u202e @Bo\n\n\n\u0007👋 " + "x".repeat(400) });
+const one = await bo.next((m) => m.t === "say");
+assert(one.text.startsWith("hi  @Bo\n") && one.text.includes("👋") && [...one.text].length <= 300, one.text);
+assert.equal(one.name, "Ana");
+assert.equal(one.p, hi.you);
+bo.send({ t: "react", id: one.id, e: "<b>" });
+bo.send({ t: "react", id: one.id, e: "🔥" });
+assert.deepEqual((await ana.next((m) => m.t === "react")).r, { "🔥": [bos] });
+bo.send({ t: "react", id: one.id, e: "❤️" }); // instead of the first
+assert.deepEqual((await ana.next((m) => m.t === "react")).r, { "❤️": [bos] });
+bo.send({ t: "unsay", id: one.id }); // not theirs
+bo.send({ t: "say", text: " \n " });
+bo.send({ t: "say", text: "two" });
+await ana.next((m) => m.t === "say" && m.text === "two");
+const cy = join(code);
+await cy.ready;
+cy.send({ t: "name", name: "Cy", v: 2, me: "cy-phone", chat: 1 });
+const before = (await cy.next((m) => m.t === "chat")).items;
+assert.deepEqual(before.map((m) => m.r), [{ "❤️": [bos] }, {}]);
+again.send({ t: "unsay", id: before[1].id }); // the older host has no chat: nothing
+ana.send({ t: "unsay", id: one.id });
+assert.equal((await cy.next((m) => m.t === "unsay")).id, one.id);
+for (let i = 0; i < 20; i++) cy.send({ t: "say", text: "spam " + i });
+await ana.next((m) => m.text === "spam 11");
+cy.send({ t: "ping", c: 1 });
+await cy.next((m) => m.t === "pong"); // too much is dropped, the phone stays
+assert(!ana.got.some((m) => m.text === "spam 12"));
+assert(!second.got.some((m) => ["chat", "say", "react", "unsay"].includes(m.t))); // an app without the chat
+ana.send({ t: "add", videoId: "bbbbbbbbbbb", title: "Hers" });
+again.send({ t: "lock", on: false });
+await ana.next((m) => m.t === "queue" && m.open);
+ana.send({ t: "add", videoId: "bbbbbbbbbbb", title: "Hers" });
+assert.equal((await ana.next((m) => m.t === "queue" && m.items.length)).items[0].me, "ana-phone");
+assert.equal((await bo.next((m) => m.t === "queue" && m.items.length)).items[0].me, ""); // whose phone is nobody else's business
+[ana, bo, cy].forEach((who) => who.ws.close());
+console.log("chat OK");
+
 if (process.argv.includes("--handover")) { // a minute: the host is gone for good, the guest here longest goes on
   const mark = Date.now();
   again.ws.close();

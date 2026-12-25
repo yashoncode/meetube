@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(party): who can read the chat, above its first message. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fontFamily="?attr/appFontRegular"
+    android:gravity="center"
+    android:paddingHorizontal="32dp"
+    android:paddingVertical="14dp"
+    android:text="@string/party_chat_note"
+    android:textColor="@color/mobile_color_on_surface_secondary"
+    android:textSize="12sp" />

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(party): the party's chat (ui/party/PartyChat). -->
+<resources>
+    <string name="party_chat">Chat</string>
+    <string name="party_chat_hint">Message, @ to mention</string>
+    <string name="party_chat_note">Everyone in the party can read this. Messages go through MeeTube\'s server, are not end-to-end encrypted, and are deleted when the party ends.</string>
+    <string name="party_chat_slow">Wait a few seconds before the next one</string>
+    <string name="party_chat_react">React with %s</string>
+    <string name="party_chat_delete">Delete for everyone</string>
+    <!-- "Asha: hello" on the bubble over the page -->
+    <string name="party_chat_line" translatable="false">%1$s: %2$s</string>
+</resources>

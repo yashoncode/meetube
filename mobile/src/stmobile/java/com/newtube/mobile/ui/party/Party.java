@@ -102,6 +102,15 @@ public final class Party {
         @Nullable Video video;
     }
 
+    /** What was written, oldest first; null until the relay says it has the chat. */
+    @Nullable List<PartyChat.Line> mChat;
+    /** This phone's number in the chat, and the last message its viewer saw. */
+    int mYou = -1;
+    private int mSeenLine;
+    private final java.util.ArrayDeque<Long> mSaid = new java.util.ArrayDeque<>();
+    /** The chat, while it shows: told of every change. */
+    @Nullable static Runnable sChat;
+
     List<Choice> mChoices = Collections.emptyList();
     /** Friends may add to the list too, not only the host. */
     boolean mOpenToAll = true;
@@ -314,6 +323,99 @@ public final class Party {
         if (mAway) setAway(false);
     }
 
+    // ------------------------------------------------------------------ the chat
+
+    /** False when too much was written just now: the relay would drop it. */
+    boolean say(String text) {
+        if (text.isEmpty() || !mConnected || !mayChat()) return false;
+        tell("say", "text", text);
+        return true; // it shows once the relay sends it to everyone
+    }
+
+    void react(PartyChat.Line line, String emoji) {
+        if (!mayChat()) return;
+        try {
+            send(new JSONObject().put("t", "react").put("id", line.id).put("e", emoji));
+        } catch (JSONException e) {
+            Log.w(TAG, "react: " + e);
+        }
+    }
+
+    void unsay(PartyChat.Line line) {
+        if (mayChat()) tell("unsay", "id", line.id);
+    }
+
+    private boolean mayChat() {
+        long now = now();
+        while (!mSaid.isEmpty() && now - mSaid.peek() > 11_000) mSaid.poll();
+        if (mSaid.size() >= 10) return false; // the relay drops what comes after 12 in 10 seconds
+        mSaid.add(now);
+        return true;
+    }
+
+    void chatSeen() {
+        if (mChat != null && !mChat.isEmpty()) mSeenLine = Math.max(mSeenLine, mChat.get(mChat.size() - 1).id);
+        lightParty();
+    }
+
+    /** Written by others since the chat was last open. */
+    public static int unread() {
+        int unread = 0;
+        if (sParty != null && sParty.mChat != null) {
+            for (PartyChat.Line line : sParty.mChat) if (line.id > sParty.mSeenLine && line.by != sParty.mYou) unread++;
+        }
+        return unread;
+    }
+
+    private static PartyChat.Line line(JSONObject m) throws JSONException {
+        PartyChat.Line line = new PartyChat.Line();
+        line.id = m.getInt("id");
+        line.by = m.getInt("p");
+        line.name = m.optString("name");
+        line.text = m.getString("text");
+        line.reactions = reactions(m.optJSONObject("r"));
+        return line;
+    }
+
+    private static java.util.Map<String, List<Integer>> reactions(@Nullable JSONObject r) throws JSONException {
+        java.util.Map<String, List<Integer>> all = new java.util.LinkedHashMap<>();
+        for (java.util.Iterator<String> i = r != null ? r.keys() : Collections.<String>emptyIterator(); i.hasNext(); ) {
+            String emoji = i.next();
+            List<Integer> who = new ArrayList<>();
+            for (int k = 0; k < r.getJSONArray(emoji).length(); k++) who.add(r.getJSONArray(emoji).getInt(k));
+            all.put(emoji, who);
+        }
+        return all;
+    }
+
+    private void hearChat(JSONObject m) throws JSONException {
+        String type = m.getString("t");
+        if (type.equals("chat")) {
+            boolean first = mChat == null;
+            mYou = m.getInt("you");
+            mChat = new ArrayList<>();
+            org.json.JSONArray items = m.getJSONArray("items");
+            for (int i = 0; i < items.length(); i++) mChat.add(line(items.getJSONObject(i)));
+            if (first) chatSeen(); // said before this phone came: no news
+        } else if (mChat == null) {
+            return;
+        } else if (type.equals("say")) {
+            PartyChat.Line line = line(m);
+            mChat.add(line);
+            if (mChat.size() > 200) mChat.remove(0);
+            if (sChat == null && line.by != mYou) PartyChat.bubble(line);
+        } else {
+            for (int i = 0; i < mChat.size(); i++) {
+                if (mChat.get(i).id != m.getInt("id")) continue;
+                if (type.equals("react")) mChat.get(i).reactions = reactions(m.getJSONObject("r"));
+                else mChat.remove(i);
+                break;
+            }
+        }
+        if (sChat != null && MobileSnackbar.front() != null) chatSeen();
+        changed(mApp, 0);
+    }
+
     // ------------------------------------------------------------------ the up next list
 
     boolean canAdd() {
@@ -409,10 +511,17 @@ public final class Party {
         mQueued.add(video(next));
     }
 
-    private static void changed(Context context, int message) {
+    private static void lightParty() {
         android.app.Activity front = MobileSnackbar.front();
         if (front != null) com.newtube.mobile.ui.playback.WatchLook.lightParty(front);
+    }
+
+    private static void changed(Context context, int message) {
+        lightParty();
+        if (sParty == null) PartyChat.hideBubble();
+        if (sChat != null) sChat.run();
         if (sSheet != null) sSheet.accept(message); // a snackbar would lie under it
+        else if (message != 0 && sChat != null) android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show(); // and under the chat
         else if (message != 0) MobileSnackbar.show(context, message);
     }
 
@@ -462,7 +571,7 @@ public final class Party {
                     mSent = null; // the relay hears again what plays
                     try {
                         socket.send(new JSONObject().put("t", "name").put("name", name(mApp))
-                                .put("v", 2).put("me", mMe).toString());
+                                .put("v", 2).put("me", mMe).put("chat", 1).toString());
                     } catch (JSONException e) {
                         Log.w(TAG, "name: " + e);
                     }
@@ -607,6 +716,12 @@ public final class Party {
                 }
                 roles();
                 changed(mApp, lead ? R.string.party_you_host : R.string.party_not_host);
+                break;
+            case "chat":
+            case "say":
+            case "react":
+            case "unsay":
+                hearChat(m);
                 break;
             case "end":
                 leave(R.string.party_over);

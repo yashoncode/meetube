@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(party): the party's chat (ui/party/PartyChat). -->
+<resources>
+    <string name="party_chat">聊天</string>
+    <string name="party_chat_hint">发消息，用 @ 提及</string>
+    <string name="party_chat_note">派对中的所有人都能看到。消息会经过 MeeTube 的服务器，没有端到端加密，派对结束后会被删除。</string>
+    <string name="party_chat_slow">请等几秒再发</string>
+    <string name="party_chat_react">用 %s 回应</string>
+    <string name="party_chat_delete">为所有人删除</string>
+</resources>
