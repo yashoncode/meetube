@@ -17,6 +17,8 @@
 
 <p><img src=".github/assets/meetube/readme/listen.webp" width="100%" alt="Listen. Tap the logo and it is a music app: MeeTune, with synced lyrics, karaoke, mixes and your library."></p>
 
+<p><img src=".github/assets/meetube/readme/party.webp" width="100%" alt="Party. Press play, together. Same video, same second, on every phone. Chat and react as you watch."></p>
+
 <p><img src=".github/assets/meetube/readme/swipe.webp" width="100%" alt="Swipe. Shorts, all glass. Every button moves or hides, and the glow follows the video."></p>
 
 <p><img src=".github/assets/meetube/readme/keep.webp" width="100%" alt="Keep. No signal, still playing. Save up to 4K, and new uploads can download themselves."></p>
