@@ -1904,6 +1904,15 @@ public final class MeeTune {
         prefs(context).edit().putBoolean("romanized_lyrics", on).apply();
     }
 
+    /** The language MeeTune's lyrics are translated to under each line, "" (the default) for none. */
+    public static String lyricsTranslation(Context context) {
+        return prefs(context).getString("lyrics_translation", "");
+    }
+
+    public static void setLyricsTranslation(Context context, String language) {
+        prefs(context).edit().putString("lyrics_translation", language).apply();
+    }
+
     /** How the sung line lights (Customize's Lyrics animation, issue #441). */
     public static final int LYRICS_CLASSIC = 0, LYRICS_FADE = 1, LYRICS_GROW = 2, LYRICS_GLOW = 3, LYRICS_FOCUS = 4;
 

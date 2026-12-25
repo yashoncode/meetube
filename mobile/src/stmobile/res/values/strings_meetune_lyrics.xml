@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MEETUNE(lyrics): the provider and the translation on the lyrics page -->
+    <string name="meetune_lyrics_by">Lyrics by %1$s</string>
+    <string name="meetune_lyrics_options">Translate or romanize</string>
+    <string name="meetune_lyrics_translate">Translate lyrics</string>
+    <string name="meetune_lyrics_translate_summary">The meaning under each line</string>
+    <string name="meetune_lyrics_translate_off">Off</string>
+    <string name="meetune_lyrics_translating">Translating lyrics…</string>
+    <string name="meetune_lyrics_translate_failed">Couldn\'t translate the lyrics. Check your connection and try again</string>
+</resources>

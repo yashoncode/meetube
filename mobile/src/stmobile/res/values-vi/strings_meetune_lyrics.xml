@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MEETUNE(lyrics): the provider and the translation on the lyrics page -->
+    <string name="meetune_lyrics_by">Lời bài hát từ %1$s</string>
+    <string name="meetune_lyrics_options">Dịch hoặc phiên âm Latinh</string>
+    <string name="meetune_lyrics_translate">Dịch lời bài hát</string>
+    <string name="meetune_lyrics_translate_summary">Ý nghĩa bên dưới mỗi dòng</string>
+    <string name="meetune_lyrics_translate_off">Tắt</string>
+    <string name="meetune_lyrics_translating">Đang dịch lời bài hát…</string>
+    <string name="meetune_lyrics_translate_failed">Không dịch được lời bài hát. Hãy kiểm tra kết nối rồi thử lại</string>
+</resources>

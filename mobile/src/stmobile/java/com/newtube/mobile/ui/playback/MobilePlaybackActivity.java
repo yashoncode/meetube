@@ -5151,6 +5151,9 @@ public class MobilePlaybackActivity extends MobileActivity
             @Override public long position() {
                 return mExoPlayerController != null ? mExoPlayerController.getPositionMs() : 0;
             }
+            @Override public void sheet(BottomSheetDialog dialog) {
+                showPlayerSheet(dialog);
+            }
             @Override public androidx.media3.exoplayer.ExoPlayer player() {
                 return mPlayer;
             }

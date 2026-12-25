@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MEETUNE(lyrics): the provider and the translation on the lyrics page -->
+    <string name="meetune_lyrics_by">歌词来自 %1$s</string>
+    <string name="meetune_lyrics_options">翻译或显示罗马音</string>
+    <string name="meetune_lyrics_translate">翻译歌词</string>
+    <string name="meetune_lyrics_translate_summary">在每行下方显示译文</string>
+    <string name="meetune_lyrics_translate_off">关闭</string>
+    <string name="meetune_lyrics_translating">正在翻译歌词…</string>
+    <string name="meetune_lyrics_translate_failed">无法翻译歌词。请检查网络连接后重试</string>
+</resources>

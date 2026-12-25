@@ -204,6 +204,7 @@
         <view
             class="com.newtube.mobile.ui.playback.MeeTunePlayerSkin$LyricsScroll"
             android:id="@+id/meetune_player_lyrics_scroll"
+            android:fillViewport="true"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
@@ -545,6 +546,58 @@
                         android:tint="#FFFFFFFF" />
 
                 </LinearLayout>
+
+            </com.newtube.mobile.ui.common.GlassView>
+
+        </LinearLayout>
+
+        <!-- The lyrics page's: where its lyrics are from (tap: another source), and translate or romanize. -->
+        <LinearLayout
+            android:id="@+id/meetune_player_lyrics_row"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="-8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="-8dp"
+                android:layout_weight="1">
+
+                <TextView
+                    android:id="@+id/meetune_player_lyrics_by"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:background="?attr/selectableItemBackground"
+                    android:ellipsize="end"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:paddingHorizontal="8dp"
+                    android:textColor="#D9FFFFFF"
+                    android:textSize="14sp" />
+
+            </FrameLayout>
+
+            <com.newtube.mobile.ui.common.GlassView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="12dp"
+                app:glassCornerRadius="999dp"
+                app:glassOnGlass="true"
+                app:glassTint="@color/meetune_player_glass">
+
+                <ImageView
+                    android:id="@+id/meetune_player_lyrics_options"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/meetune_lyrics_options"
+                    android:padding="11dp"
+                    android:src="@drawable/ic_ask_translate"
+                    android:tint="#D9FFFFFF" />
 
             </com.newtube.mobile.ui.common.GlassView>
 

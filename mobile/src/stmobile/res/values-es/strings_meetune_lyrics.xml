@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MEETUNE(lyrics): the provider and the translation on the lyrics page -->
+    <string name="meetune_lyrics_by">Letra de %1$s</string>
+    <string name="meetune_lyrics_options">Traducir o romanizar</string>
+    <string name="meetune_lyrics_translate">Traducir la letra</string>
+    <string name="meetune_lyrics_translate_summary">El significado debajo de cada línea</string>
+    <string name="meetune_lyrics_translate_off">Desactivado</string>
+    <string name="meetune_lyrics_translating">Traduciendo la letra…</string>
+    <string name="meetune_lyrics_translate_failed">No se pudo traducir la letra. Comprueba tu conexión e inténtalo de nuevo</string>
+</resources>

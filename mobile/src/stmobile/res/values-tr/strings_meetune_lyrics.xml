@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MEETUNE(lyrics): the provider and the translation on the lyrics page -->
+    <string name="meetune_lyrics_by">Sözler: %1$s</string>
+    <string name="meetune_lyrics_options">Çevir veya Latin harfleriyle yaz</string>
+    <string name="meetune_lyrics_translate">Şarkı sözlerini çevir</string>
+    <string name="meetune_lyrics_translate_summary">Her satırın altında anlamı</string>
+    <string name="meetune_lyrics_translate_off">Kapalı</string>
+    <string name="meetune_lyrics_translating">Şarkı sözleri çevriliyor…</string>
+    <string name="meetune_lyrics_translate_failed">Şarkı sözleri çevrilemedi. Bağlantınızı kontrol edip tekrar deneyin</string>
+</resources>

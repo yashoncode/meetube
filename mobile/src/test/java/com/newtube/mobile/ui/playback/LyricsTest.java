@@ -8,10 +8,17 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.ConscryptMode;
 
 import java.util.Arrays;
 
 /** MEETUBE(lyrics): naming the song, choosing LRCLIB's answer and reading LRC. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, manifest = Config.NONE, application = android.app.Application.class)
+@ConscryptMode(ConscryptMode.Mode.OFF)
 public class LyricsTest {
     private static final String VERSE = "one\ntwo\nthree\nfour";
     private static final String SYNCED = "[00:01.00]one\n[00:02.00]two\n[00:03.00]three\n[00:04.00]four";
@@ -126,6 +133,23 @@ public class LyricsTest {
         assertNull(song.lyrics(1)); // asked, and had none
         assertEquals(timed.lines, song.lyrics(0).lines);
         assertNull(song.lyrics(0).times); // not this video's timing: shown untimed
+    }
+
+    @Test
+    public void translationsGoUnderTheirOwnLines() {
+        Lyrics lyrics = new Lyrics("t", "a", Arrays.asList("அம்மா", "", "\u266A", "yeah", "அம்மா"), null, "s");
+        assertEquals(Arrays.asList("அம்மா", "yeah"), lyrics.translatable()); // no blanks, a repeat once
+        assertFalse(lyrics.translated("en"));
+        assertEquals("அம்மா", lyrics.text(0, false, "en").toString()); // not in hand yet
+        lyrics.keepTranslation("en", lyrics.translatable(), new String[]{"Mother", "Yeah"});
+        assertTrue(lyrics.translated("en"));
+        assertEquals("அம்மா\nMother", lyrics.text(4, false, "en").toString());
+        assertEquals("அம்மா\namma\nMother", lyrics.text(0, true, "en").toString());
+        assertEquals("yeah", lyrics.text(3, false, "en").toString()); // the same words: not said twice
+        assertEquals("", lyrics.text(1, false, "en").toString());
+        assertEquals("அம்மா", lyrics.text(0, false).toString()); // MeeTube's sheet never shows it
+        assertEquals("அம்மா", lyrics.text(0, false, "").toString());
+        assertEquals("அம்மா\nMother\n \n\n\u266A\nyeah\nஅம்மா\nMother\n ", lyrics.text(false, "en").toString());
     }
 
     @Test

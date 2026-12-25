@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MEETUNE(lyrics): the provider and the translation on the lyrics page -->
+    <string name="meetune_lyrics_by">الكلمات من %1$s</string>
+    <string name="meetune_lyrics_options">ترجمة أو كتابة بالحروف اللاتينية</string>
+    <string name="meetune_lyrics_translate">ترجمة الكلمات</string>
+    <string name="meetune_lyrics_translate_summary">المعنى تحت كل سطر</string>
+    <string name="meetune_lyrics_translate_off">إيقاف</string>
+    <string name="meetune_lyrics_translating">جارٍ ترجمة الكلمات…</string>
+    <string name="meetune_lyrics_translate_failed">تعذّرت ترجمة الكلمات. تحقق من اتصالك وحاول مرة أخرى</string>
+</resources>

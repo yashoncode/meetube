@@ -337,7 +337,7 @@ final class LyricsSheet {
      * lyrics unless another pick came after it. Neither the current provider nor one that had none can
      * be picked. For this song only: the next one starts from the automatic choice.
      */
-    private static final class Chooser {
+    static final class Chooser { // MEETUNE(lyrics): the music player's too
         private final Activity mActivity;
         private final Lyrics.Song mSong;
         private final Consumer<BottomSheetDialog> mShowSheet;
@@ -348,6 +348,8 @@ final class LyricsSheet {
         private final Runnable mShowTranscript;
         /** Providers asked from here whose answer is still to come. */
         private final boolean[] mAsking = new boolean[Lyrics.PROVIDERS.length];
+        /** MEETUNE(lyrics): false while other lyrics than the song's (saved, an add-on's) show: none is current. */
+        boolean markCurrent = true;
         /** The last pick still being fetched, -1 when none. */
         private int mWanted = -1;
         /** The open list and its rows, null while closed. */
@@ -401,7 +403,7 @@ final class LyricsSheet {
             int secondary = ContextCompat.getColor(mActivity, R.color.mobile_color_on_surface_secondary);
             for (int i = 0; i < Lyrics.PROVIDERS.length; i++) {
                 int provider = i;
-                boolean current = i == mSong.shown;
+                boolean current = markCurrent && i == mSong.shown;
                 boolean none = mSong.asked(i) && mSong.lyrics(i) == null;
                 int status = current ? R.string.mobile_lyrics_provider_current
                         : none ? R.string.mobile_lyrics_provider_not_found
