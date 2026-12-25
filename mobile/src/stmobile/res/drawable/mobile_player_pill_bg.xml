@@ -3,6 +3,6 @@
      panel): the same translucent white in both themes, since the player stays dark. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/mobile_player_pill" />
+    <solid android:color="?attr/meetubeOnVideoPillBg" />
     <corners android:radius="20dp" />
 </shape>

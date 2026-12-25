@@ -987,7 +987,7 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
                 if (video.isLive || video.isUpcoming) {
                     android.graphics.drawable.GradientDrawable live = (android.graphics.drawable.GradientDrawable)
                             ContextCompat.getDrawable(context, R.drawable.bg_video_badge).mutate();
-                    live.setColor(ContextCompat.getColor(context, R.color.mobile_color_badge_live_bg));
+                    live.setColor(com.newtube.mobile.ui.common.Glass.solidOnDark(ContextCompat.getColor(context, R.color.mobile_color_badge_live_bg)));
                     mBadge.setBackground(live);
                 } else if (mBadge.getBackground() != mBadgeGlass) {
                     mBadge.setBackground(mBadgeGlass);

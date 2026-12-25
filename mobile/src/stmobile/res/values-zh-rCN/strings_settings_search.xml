@@ -49,4 +49,9 @@
     <string name="mobile_settings_search_kw_stable_volume">音量稳定 动态范围 压缩 音频 大声 小声</string>
     <string name="mobile_settings_search_kw_equalizer">均衡器 eq 音频 低音 高音 频率 频段 预设 自定义 声音</string>
     <string name="mobile_settings_search_web_signin">聊天 google 登录 cookies 账号 会话 发送消息</string>
+
+    <!-- issue #740 -->
+    <string name="mobile_settings_search_kw_renderer">textureview surfaceview 渲染 输出 hdr 卡顿</string>
+    <string name="mobile_settings_search_kw_solid">透明 不透明 纯色 玻璃 模糊 og</string>
+    <string name="mobile_settings_search_kw_lite">lite 轻量 低端 慢 卡 性能 流畅 省电</string>
 </resources>

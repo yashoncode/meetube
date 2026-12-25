@@ -9,12 +9,70 @@ public final class Glass {
     private static final String KEY_PLAYER_FROST = "player_frost"; // before Player buttons: read once, as its default
     private static final String KEY_PLAYER_BUTTONS = "player_buttons";
 
+    private static final String KEY_SOLID = "solid_ui";
+    /** What a see-through dark tint is laid on to make it solid: a shade off black, so a pill still shows on a black page. */
+    private static final int DARK_GROUND = 0xFF2A2A2E;
+    private static boolean sSolid;
+
     private Glass() {
+    }
+
+    /** MEETUBE(issue #740): Settings > Disable transparency, as it was when the app started. */
+    public static boolean isSolid() {
+        return sSolid;
+    }
+
+    /** The switch itself; it takes a restart. */
+    public static boolean solidPref(android.content.Context context) {
+        return context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getBoolean(KEY_SOLID, false);
+    }
+
+    public static void setSolidPref(android.content.Context context, boolean on) {
+        // commit: the restart kills the process
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean(KEY_SOLID, on).commit();
+    }
+
+    /** Once, at app start: every screen of one run then looks the same. */
+    public static void loadSolid(android.content.Context context) {
+        sSolid = solidPref(context);
+    }
+
+    static void applyTo(android.content.res.Resources.Theme theme) {
+        if (sSolid) {
+            theme.applyStyle(com.liskovsoft.smartyoutubetv2.tv.R.style.ThemeOverlay_MeeTube_Solid, true);
+        }
+    }
+
+    /** No blur anywhere: Lite mode, or transparency disabled. Nothing then samples the page. */
+    static boolean flat() {
+        return sSolid || BatterySaver.lite();
+    }
+
+    /** {@code tint} as given, or fully opaque with transparency disabled. */
+    public static int solid(android.content.Context context, int tint) {
+        if (!sSolid || tint >>> 24 == 0) {
+            return tint; // nothing drawn stays nothing
+        }
+        boolean light = androidx.core.graphics.ColorUtils.calculateLuminance(tint | 0xFF000000) > 0.5;
+        int alpha = tint >>> 24;
+        // The light theme's own tints are strong white or a thin shade of black; a thin white or a
+        // strong black there belongs to something always dark (a video, MeeTune's player).
+        boolean onDark = !ThemeMode.isLight(context) || (light ? alpha < 0x50 : alpha >= 0x40);
+        return solidOver(tint, onDark ? DARK_GROUND : 0xFFFFFFFF);
+    }
+
+    /** The same on a surface that is dark in both themes, whatever the tint. */
+    public static int solidOnDark(int tint) {
+        return sSolid && tint >>> 24 != 0 ? solidOver(tint, DARK_GROUND) : tint;
+    }
+
+    private static int solidOver(int tint, int ground) {
+        return androidx.core.graphics.ColorUtils.compositeColors(tint, ground);
     }
 
     /** The Liquid glass setting: off, every glass is a plain frosted blur (no lens, light or grain). */
     public static boolean isLiquid(android.content.Context context) {
-        return !BatterySaver.lite() // MEETUBE(issue #93)
+        return !flat() // MEETUBE(issue #93)
                 && context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getBoolean(KEY_LIQUID, true);
     }
 
@@ -37,7 +95,7 @@ public final class Glass {
         if (style == OLD_MINIMAL) {
             return BUTTONS_SEE_THROUGH;
         }
-        return style == BUTTONS_FROSTED && BatterySaver.lite() ? BUTTONS_SEE_THROUGH : style; // MEETUBE(issue #93)
+        return style == BUTTONS_FROSTED && flat() ? BUTTONS_SEE_THROUGH : style; // MEETUBE(issue #93)
     }
 
     public static void setPlayerButtons(android.content.Context context, int style) {

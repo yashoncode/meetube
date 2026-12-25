@@ -313,7 +313,7 @@ public final class MobileSnackbar {
         view.setBackgroundTintList(null);
         android.graphics.drawable.GradientDrawable tint = new android.graphics.drawable.GradientDrawable();
         tint.setCornerRadius(pill);
-        tint.setColor(ContextCompat.getColor(activity, R.color.meetube_toast_glass));
+        tint.setColor(Glass.solid(activity, ContextCompat.getColor(activity, R.color.meetube_toast_glass)));
         view.setBackground(tint); // until the page's frosted copy lands
         view.setElevation(0f);
         view.setOutlineProvider(new android.view.ViewOutlineProvider() {

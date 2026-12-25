@@ -151,6 +151,11 @@ public final class AppPages {
                 context.getString(R.string.mobile_settings_youtube_mode_summary),
                 () -> com.newtube.mobile.ui.common.YouTubeMode.isOn(context),
                 on -> com.newtube.mobile.ui.common.YouTubeMode.setOn(context, on)).needsRestart(), Tiles.YOUTUBE_MODE));
+        // MEETUBE(issue #740): every bar, button and sheet opaque, with OG Mode or without it.
+        rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_solid),
+                context.getString(R.string.mobile_settings_solid_summary),
+                () -> com.newtube.mobile.ui.common.Glass.solidPref(context),
+                on -> com.newtube.mobile.ui.common.Glass.setSolidPref(context, on)).needsRestart(), Tiles.SOLID));
 
         rows.add(Tiles.of(SettingsRow.<Integer>choice(context.getString(R.string.mobile_theme))
                 .option(context.getString(R.string.mobile_theme_system), ThemeMode.SYSTEM)
@@ -1072,7 +1077,8 @@ public final class AppPages {
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_liquid_glass),
                 context.getString(R.string.mobile_settings_liquid_glass_summary),
                 () -> com.newtube.mobile.ui.common.Glass.isLiquid(context),
-                on -> com.newtube.mobile.ui.common.Glass.setLiquid(context, on)).needsRestart(), Tiles.FX_GLASS));
+                on -> com.newtube.mobile.ui.common.Glass.setLiquid(context, on)).needsRestart(), Tiles.FX_GLASS)
+                .enabledWhen(() -> !com.newtube.mobile.ui.common.Glass.isSolid()));
 
         // MEETUBE(progress glow): the light at the head of the seek bar and the cards' watched line.
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_progress_glow),

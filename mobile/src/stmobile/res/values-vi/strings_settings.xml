@@ -81,9 +81,9 @@
     <string name="mobile_settings_storage_summary">Dung lượng máy và bộ nhớ đệm</string>
     <!-- MEETUBE(issue #93) -->
     <string name="mobile_settings_battery">Tiết kiệm pin</string>
-    <string name="mobile_settings_battery_manual">Chế độ tiết kiệm pin</string>
-    <string name="mobile_settings_battery_manual_summary">Tắt hiệu ứng ngay lập tức, bất kể điện thoại có bật Tiết kiệm pin hay không</string>
-    <string name="mobile_settings_battery_manual_on">Đang bật chế độ tiết kiệm pin</string>
+    <string name="mobile_settings_battery_manual">Chế độ Lite</string>
+    <string name="mobile_settings_battery_manual_summary">Cho điện thoại chậm và pin lâu hơn: không hoạt ảnh, không làm mờ, không quầng sáng quanh video, không tự phát xem trước</string>
+    <string name="mobile_settings_battery_manual_on">Đang bật chế độ Lite</string>
     <string name="mobile_settings_battery_when">Khi bật Tiết kiệm pin</string>
     <string name="mobile_settings_battery_light">Tắt hiệu ứng</string>
     <string name="mobile_settings_battery_light_desc">Tắt hoạt ảnh và dùng kính thường thay cho hiệu ứng làm mờ</string>
@@ -886,4 +886,13 @@
     <string name="mobile_settings_nav_liquid_weak">Điện thoại này chậm hơn mức thanh Kính lỏng cần (bộ nhớ 6 GB và chip 2,6 GHz), nên MeeTube có thể bị giật.</string>
     <string name="mobile_settings_nav_liquid_old_android">Kính bẻ cong trang cần Android 13 trở lên. Trên điện thoại này, thanh sẽ trông giống kiểu Glassy.</string>
     <string name="mobile_settings_nav_liquid_use">Dùng Kính lỏng</string>
+
+    <!-- issue #740 -->
+    <string name="mobile_settings_renderer">Trình kết xuất video</string>
+    <string name="mobile_settings_renderer_auto_desc">Lựa chọn tốt nhất cho từng video: SurfaceView cho HDR và tốc độ khung hình cao, TextureView cho phần còn lại</string>
+    <string name="mobile_settings_renderer_texture_desc">Luôn dùng TextureView. Mượt nhất với hoạt ảnh và hiệu ứng kính của trình phát; video HDR sẽ mất chất HDR</string>
+    <string name="mobile_settings_renderer_surface_desc">Luôn dùng SurfaceView. Nhẹ máy hơn và giữ được HDR; Shorts và trình phát thu nhỏ vẫn dùng TextureView</string>
+    <string name="mobile_settings_solid">Tắt độ trong suốt</string>
+    <string name="mobile_settings_solid_summary">Thanh, nút, menu và bảng dùng màu đặc, không nhìn xuyên qua được. Dùng được cả khi bật hay tắt Chế độ OG</string>
+    <string name="mobile_settings_codec_auto">Tự động</string>
 </resources>

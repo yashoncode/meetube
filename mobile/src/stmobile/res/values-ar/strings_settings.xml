@@ -617,9 +617,9 @@
     <string name="mobile_settings_storage">مساحة التخزين</string>
     <string name="mobile_settings_storage_summary">مساحة الهاتف وذاكرة التخزين المؤقت</string>
     <string name="mobile_settings_battery">توفير البطارية</string>
-    <string name="mobile_settings_battery_manual">وضع توفير البطارية</string>
-    <string name="mobile_settings_battery_manual_summary">إيقاف المؤثرات الآن، سواء كان توفير البطارية في الهاتف مفعّلًا أم لا</string>
-    <string name="mobile_settings_battery_manual_on">وضع توفير البطارية مفعّل</string>
+    <string name="mobile_settings_battery_manual">الوضع الخفيف</string>
+    <string name="mobile_settings_battery_manual_summary">للهواتف الأبطأ وبطارية تدوم أطول: بدون حركات أو تمويه أو توهّج حول الفيديو أو معاينات تلقائية</string>
+    <string name="mobile_settings_battery_manual_on">الوضع الخفيف مفعّل</string>
     <string name="mobile_settings_battery_when">عند تفعيل توفير البطارية</string>
     <string name="mobile_settings_battery_light">إيقاف المؤثرات</string>
     <string name="mobile_settings_battery_light_desc">بدون حركات، وزجاج بسيط بدلًا من التمويه المصنفر</string>
@@ -1088,4 +1088,12 @@
     <string name="mobile_settings_music_videos">الفيديوهات الموسيقية</string>
     <string name="mobile_settings_music_videos_on_summary">عند إيقافها لا تظهر فيديوهات موسيقية في الرئيسية أو البحث، ولا شريحة الموسيقى</string>
     <string name="mobile_settings_shorts_on_summary">عند إيقافها لا تظهر Shorts في أي مكان: لا تبويب Shorts ولا رف الرئيسية ولا شرائح Shorts ولا تبويب Shorts في القنوات، ولا في أي قائمة</string>
+
+    <!-- issue #740 -->
+    <string name="mobile_settings_renderer">عارض الفيديو</string>
+    <string name="mobile_settings_renderer_auto_desc">الخيار الأنسب لكل فيديو: SurfaceView لفيديوهات HDR ومعدل الإطارات العالي، وTextureView للبقية</string>
+    <string name="mobile_settings_renderer_texture_desc">TextureView دائمًا. الأكثر سلاسة مع حركات المشغّل والزجاج، لكن فيديوهات HDR تفقد مظهر HDR</string>
+    <string name="mobile_settings_renderer_surface_desc">SurfaceView دائمًا. أخف على الهاتف ويحافظ على HDR، ويبقى Shorts والمشغّل المصغّر على TextureView</string>
+    <string name="mobile_settings_solid">إيقاف الشفافية</string>
+    <string name="mobile_settings_solid_summary">الأشرطة والأزرار والقوائم والنوافذ بألوان صلبة لا يظهر شيء من خلفها. يعمل مع وضع OG أو بدونه</string>
 </resources>

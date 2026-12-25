@@ -4,7 +4,7 @@
     <layer-list>
         <item>
             <shape android:shape="oval">
-                <solid android:color="@color/meetube_glass_fill"/>
+                <solid android:color="?attr/meetubeGlassFill"/>
                 <stroke android:width="0.5dp" android:color="@color/meetube_glass_stroke"/>
             </shape>
         </item>

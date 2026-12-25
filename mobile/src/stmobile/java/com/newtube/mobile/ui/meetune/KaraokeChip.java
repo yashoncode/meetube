@@ -32,7 +32,7 @@ public final class KaraokeChip extends LinearLayout {
         int ink = label.getCurrentTextColor();
         GradientDrawable pill = new GradientDrawable();
         pill.setCornerRadius(MeeTuneAdapter.dp(getContext(), 22));
-        pill.setColor(ColorUtils.setAlphaComponent(ink, 46));
+        pill.setColor(com.newtube.mobile.ui.common.Glass.solidOnDark(ColorUtils.setAlphaComponent(ink, 46)));
         pill.setStroke(1, ColorUtils.setAlphaComponent(ink, 89));
         setBackground(pill);
     }

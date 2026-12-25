@@ -1930,6 +1930,7 @@ public final class MeeTunePlayerSkin {
         badge.setColor((accent & 0x00FFFFFF) | 0x2E000000);
         badge.setStroke(Math.max(1, Math.round(0.75f * dp)), (accent & 0x00FFFFFF) | 0x80000000);
         mFormat.setBackground(badge);
+        to = com.newtube.mobile.ui.common.Glass.solidOnDark(to); // the player is dark in both themes
         int from = pill.getTint();
         if (from == to) return;
         android.animation.ValueAnimator shift = android.animation.ValueAnimator.ofArgb(from, to).setDuration(600);
@@ -3659,12 +3660,12 @@ public final class MeeTunePlayerSkin {
         for (int id : new int[] {R.id.meetune_player_previous, R.id.meetune_player_next}) {
             refill(mRoot.findViewById(id).getBackground(), (soft & 0x00FFFFFF) | 0x33000000);
         }
-        if (mLyricsOn != null) mLyricsOn.setColor((soft & 0x00FFFFFF) | 0x66000000);
+        if (mLyricsOn != null) mLyricsOn.setColor(com.newtube.mobile.ui.common.Glass.solidOnDark((soft & 0x00FFFFFF) | 0x66000000));
     }
 
     private static android.graphics.drawable.GradientDrawable rounded(int color, float radius) {
         android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable();
-        shape.setColor(color);
+        shape.setColor(com.newtube.mobile.ui.common.Glass.solidOnDark(color));
         shape.setCornerRadius(radius);
         return shape;
     }
@@ -3691,14 +3692,15 @@ public final class MeeTunePlayerSkin {
             ((android.graphics.drawable.GradientDrawable) ((android.graphics.drawable.LayerDrawable) fill).getDrawable(0))
                     .setColors(sheen(color));
         } else {
-            ((android.graphics.drawable.GradientDrawable) fill).setColor(color);
+            ((android.graphics.drawable.GradientDrawable) fill).setColor(com.newtube.mobile.ui.common.Glass.solidOnDark(color));
         }
     }
 
     /** {@code fill} brighter at the top, fainter at the bottom (top to bottom). */
     private static int[] sheen(int fill) {
         int a = fill >>> 24, rgb = fill & 0x00FFFFFF;
-        return new int[] {Math.min(255, a * 3 / 2) << 24 | rgb, (a * 2 / 3) << 24 | rgb};
+        return new int[] {com.newtube.mobile.ui.common.Glass.solidOnDark(Math.min(255, a * 3 / 2) << 24 | rgb),
+                com.newtube.mobile.ui.common.Glass.solidOnDark((a * 2 / 3) << 24 | rgb)};
     }
 
     private static android.graphics.drawable.RippleDrawable ripple(android.graphics.drawable.Drawable content) {
@@ -4060,7 +4062,7 @@ public final class MeeTunePlayerSkin {
             mSeekLabel.setTextSize(14);
             mSeekLabel.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
             android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
-            pill.setColor(0x73000000);
+            pill.setColor(com.newtube.mobile.ui.common.Glass.solidOnDark(0x73000000));
             pill.setCornerRadius(100 * dp);
             mSeekLabel.setBackground(pill);
             mSeekLabel.setPadding(Math.round(14 * dp), Math.round(7 * dp), Math.round(14 * dp), Math.round(7 * dp));

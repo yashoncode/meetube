@@ -258,7 +258,7 @@ public final class ListSelection<T> extends RecyclerView.ItemDecoration {
             boolean picked = mPicked.contains(item);
             float cx = child.getLeft() + child.getTranslationX() + inset + radius;
             float cy = child.getTop() + child.getTranslationY() + inset + radius;
-            mFill.setColor(picked ? Color.WHITE : 0x66000000);
+            mFill.setColor(picked ? Color.WHITE : Glass.solidOnDark(0x66000000));
             canvas.drawCircle(cx, cy, radius, mFill);
             canvas.drawCircle(cx, cy, radius, mRing);
             if (picked) {

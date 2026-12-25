@@ -50,4 +50,9 @@
     <string name="mobile_settings_search_kw_haptics">اهتزاز لمس نقرة استجابة إيقاف</string>
     <string name="mobile_settings_search_kw_spatial">صوت مكاني محيطي عريض ستيريو ثلاثي الأبعاد سماعات سينما</string>
     <string name="mobile_settings_search_web_signin">محادثة جوجل تسجيل دخول كوكيز حساب جلسة إرسال رسالة</string>
+
+    <!-- issue #740 -->
+    <string name="mobile_settings_search_kw_renderer">textureview surfaceview عرض فيديو hdr تقطيع</string>
+    <string name="mobile_settings_search_kw_solid">شفافية شفاف معتم زجاج تمويه og</string>
+    <string name="mobile_settings_search_kw_lite">خفيف بطيء أداء سريع سلس بطارية lite</string>
 </resources>

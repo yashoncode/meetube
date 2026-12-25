@@ -54,4 +54,9 @@
     <string name="mobile_settings_search_kw_stable_volume">stable volume drc compression dynamic range audio loud quiet</string>
     <string name="mobile_settings_search_kw_equalizer">equalizer eq audio bass treble frequencies bands presets custom sound</string>
     <string name="mobile_settings_search_web_signin">chat google login cookies account session send message</string>
+
+    <!-- issue #740 -->
+    <string name="mobile_settings_search_kw_renderer">textureview surfaceview texture surface render output hdr stutter</string>
+    <string name="mobile_settings_search_kw_solid">transparent transparency opaque solid glass blur see through og</string>
+    <string name="mobile_settings_search_kw_lite">lite light low end slow lag performance fast smooth battery saving</string>
 </resources>

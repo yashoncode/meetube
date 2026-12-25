@@ -446,7 +446,7 @@ public class PinchZoomLayout extends FrameLayout {
         // unless "Sharp top and bottom" is on, then the whole picture is a rounded card.
         boolean sharpEnds = AmbientGlow.isShortsSharpEnds(getContext());
         int[] glowLeft = AmbientGlow.sEdgeLeft, glowRight = AmbientGlow.sEdgeRight;
-        if (AmbientGlow.isOnShorts(getContext()) && glowLeft != null && glowRight != null) {
+        if (AmbientGlow.runs(getContext(), true) && glowLeft != null && glowRight != null) {
             // The glow takes the video's own colours: each side those down its edge.
             int glowTop = sharpEnds ? 0 : e.top, glowBottom = sharpEnds ? getHeight() : e.bottom;
             for (int side = 0; side < 2; side++) {

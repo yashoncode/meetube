@@ -83,7 +83,8 @@ public final class NavStyle {
     public static int style(Context context) {
         int style = YouTubeMode.isOn(context) ? MEETUBE : pickedStyle(context);
         // Bending the page takes Android 13's shaders: below it Liquid is drawn as Glassy, the nearest look.
-        return style == LIQUID && android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU ? GLASSY : style;
+        return style == LIQUID && (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU || Glass.isSolid())
+                ? GLASSY : style;
     }
 
     public static int pickedStyle(Context context) {
@@ -217,7 +218,7 @@ public final class NavStyle {
     /** The bar's frost colour for a style, over the layout's own ({@code base}), with that style's transparency. */
     static int tint(Context context, int style, int base) {
         int tint = styleTint(context, style, base);
-        if (!prefs(context).contains(KEY_CLEAR + "_" + style)) return tint;
+        if (Glass.isSolid() || !prefs(context).contains(KEY_CLEAR + "_" + style)) return tint;
         int alpha = Math.round(255f * (CLEAR_MAX - clear(context, style)) / CLEAR_MAX);
         return (tint & 0x00FFFFFF) | (alpha << 24);
     }

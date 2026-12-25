@@ -69,6 +69,18 @@
         <item name="meetubeNavTint">@color/meetube_glass_tint</item>
         <item name="meetubeNavItemBackground">@drawable/bg_nav_item</item>
         <item name="meetubeNavLiquid">true</item>
+        <item name="meetubeBadgeBg">@color/mobile_color_badge_bg</item>
+        <item name="meetubeVideoPillBg">#B3000000</item>
+        <item name="meetubeLiveBg">#E6CC0000</item>
+        <item name="meetubeGlassFill">@color/meetube_glass_fill</item>
+        <item name="meetubeGlassSheen">@color/meetube_glass_sheen</item>
+        <item name="meetubeCastVolumeBg">#CC000000</item>
+        <item name="meetubeNextCardBg">#D9161618</item>
+        <item name="meetubeCastPanelBg">#E6101010</item>
+        <item name="meetubeOnVideoPillBg">@color/mobile_player_pill</item>
+        <item name="meetubeShortsSubscribedBg">#33000000</item>
+        <item name="meetubeQueueSearchBg">#26FFFFFF</item>
+        <item name="meetubeWatchCardBg">@color/meetube_watch_card</item>
         <item name="colorPrimary">?attr/meetubeAccent</item>
         <item name="colorPrimaryDark">@color/mobile_color_primary_dark</item>
         <!-- Selection controls (checkbox, radio, switch, text caret) and any untinted
@@ -805,6 +817,22 @@
         <item name="meetubeNavItemBackground">@android:color/transparent</item>
         <!-- A flat frost, as the top bar: no rim down its sides, no grain, no lens edge. -->
         <item name="meetubeNavLiquid">false</item>
+    </style>
+
+    <!-- MEETUBE(issue #740): Disable transparency (Glass.isSolid); the glass itself turns opaque in code. -->
+    <style name="ThemeOverlay.MeeTube.Solid" parent="">
+        <item name="meetubeBadgeBg">#FF1C1C1E</item>
+        <item name="meetubeVideoPillBg">#FF1C1C1E</item>
+        <item name="meetubeLiveBg">#FFCC0000</item>
+        <item name="meetubeGlassFill">@color/meetube_glass_fill_solid</item>
+        <item name="meetubeGlassSheen">@color/meetube_glass_sheen_solid</item>
+        <item name="meetubeCastVolumeBg">#FF1C1C1E</item>
+        <item name="meetubeNextCardBg">#FF161618</item>
+        <item name="meetubeCastPanelBg">#FF101010</item>
+        <item name="meetubeOnVideoPillBg">#FF2A2A2E</item>
+        <item name="meetubeShortsSubscribedBg">#FF1C1C1E</item>
+        <item name="meetubeQueueSearchBg">#FF3A3A3E</item>
+        <item name="meetubeWatchCardBg">@color/meetube_watch_card_solid</item>
     </style>
 
 

@@ -94,7 +94,7 @@ public final class SheetGlass {
 
     /** Mist: the page behind a dialog's window blurs too (Android 12+, where the device allows it). */
     private static void mistBehind(@Nullable Window window) {
-        if (window == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || style(window.getContext()) != STYLE_MIST) {
+        if (window == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || Glass.isSolid() || style(window.getContext()) != STYLE_MIST) {
             return;
         }
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
@@ -280,6 +280,12 @@ public final class SheetGlass {
         if (style == STYLE_AMOLED) {
             // Plain: pure black in the dark theme (AMOLED), white in the light one, no glass.
             int solid = ThemeMode.isLight(target.getContext()) ? 0xFFFFFFFF : 0xFF000000;
+            target.setBackground(new Backdrop(target, cover, cornerPx, false, solid, false));
+            return;
+        }
+        if (Glass.isSolid()) { // MEETUBE(issue #740)
+            int solid = Glass.solid(target.getContext(),
+                    tint != 0 ? tint : ContextCompat.getColor(target.getContext(), R.color.meetube_sheet_glass));
             target.setBackground(new Backdrop(target, cover, cornerPx, false, solid, false));
             return;
         }

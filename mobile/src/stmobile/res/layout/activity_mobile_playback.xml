@@ -863,7 +863,7 @@
                 android:id="@+id/mobile_cast_overlay"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="#E6101010"
+                android:background="?attr/meetubeCastPanelBg"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"

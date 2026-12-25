@@ -87,6 +87,9 @@
     <color name="meetube_glass_button">#12000000</color>
     <!-- MEETUBE(glass): the watch page's Comments card, milky glass the page shows through. -->
     <color name="meetube_watch_card">#8CFFFFFF</color>
+    <color name="meetube_watch_card_solid">#FFF4F4F6</color>
+    <color name="meetube_glass_fill_solid">#FFF2F2F2</color>
+    <color name="meetube_glass_sheen_solid">#FFF9F9F9</color>
     <!-- MEETUBE(search): milky like the Home pills: a see-through grey let the 6dp shadow show through it
          (issue #162's look), and the pill and its discs turned a dull grey on a white page. -->
     <color name="meetube_search_glass_tint">#D9F7F7F8</color>

@@ -151,7 +151,7 @@ public class HapticSwipeRefreshLayout extends SwipeRefreshLayout {
         float dp = getResources().getDisplayMetrics().density;
         GradientDrawable smoke = new GradientDrawable();
         smoke.setShape(GradientDrawable.OVAL);
-        smoke.setColor(0x47000000);
+        smoke.setColor(Glass.solidOnDark(0x47000000));
         GradientDrawable gloss = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[] {0x40FFFFFF, 0x00FFFFFF});
         gloss.setShape(GradientDrawable.OVAL);

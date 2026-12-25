@@ -405,7 +405,7 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
         pill.setPadding(dp(14), dp(10), dp(18), dp(10));
         GradientDrawable glass = new GradientDrawable();
         glass.setCornerRadius(dp(999));
-        glass.setColor(0x33FFFFFF);
+        glass.setColor(com.newtube.mobile.ui.common.Glass.solidOnDark(0x33FFFFFF));
         glass.setStroke(Math.max(1, dp(1)), 0x40FFFFFF);
         pill.setBackground(glass);
         ImageView up = new ImageView(this);

@@ -22,6 +22,19 @@
     <attr name="meetubeNavTint" format="color" />
     <attr name="meetubeNavItemBackground" format="reference" />
     <attr name="meetubeNavLiquid" format="boolean" />
+    <!-- MEETUBE(issue #740): the small chips over thumbnails and videos; opaque with transparency disabled. -->
+    <attr name="meetubeBadgeBg" format="color" />
+    <attr name="meetubeVideoPillBg" format="color" />
+    <attr name="meetubeLiveBg" format="color" />
+    <attr name="meetubeGlassFill" format="color" />
+    <attr name="meetubeGlassSheen" format="color" />
+    <attr name="meetubeCastVolumeBg" format="color" />
+    <attr name="meetubeNextCardBg" format="color" />
+    <attr name="meetubeCastPanelBg" format="color" />
+    <attr name="meetubeOnVideoPillBg" format="color" />
+    <attr name="meetubeShortsSubscribedBg" format="color" />
+    <attr name="meetubeQueueSearchBg" format="color" />
+    <attr name="meetubeWatchCardBg" format="color" />
     <!-- MEETUBE(glass): GlassView's shape and tint. -->
     <declare-styleable name="GlassView">
         <attr name="glassCornerRadius" format="dimension" />

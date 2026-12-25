@@ -106,9 +106,9 @@
     <string name="mobile_settings_storage">存储</string>
     <string name="mobile_settings_storage_summary">手机空间和缓存</string>
     <string name="mobile_settings_battery">省电模式</string>
-    <string name="mobile_settings_battery_manual">省电模式</string>
-    <string name="mobile_settings_battery_manual_summary">立即关闭效果，无论手机的省电模式是否开启</string>
-    <string name="mobile_settings_battery_manual_on">省电模式已开启</string>
+    <string name="mobile_settings_battery_manual">Lite 模式</string>
+    <string name="mobile_settings_battery_manual_summary">适合较慢的手机并更省电：无动画、模糊、视频周围光晕和自动预览</string>
+    <string name="mobile_settings_battery_manual_on">Lite 模式已开启</string>
     <string name="mobile_settings_battery_when">省电模式开启时</string>
     <string name="mobile_settings_battery_light">关闭效果</string>
     <string name="mobile_settings_battery_light_desc">无动画，用普通玻璃代替磨砂模糊</string>
@@ -938,4 +938,12 @@
     <string name="mobile_settings_new_ring_google">Google 彩虹</string>
     <string name="mobile_settings_restore_session">恢复上次会话</string>
     <string name="mobile_settings_restore_session_summary">重新打开 MeeTube 或 MeeTune 时回到上次的位置，包括上次的标签页、播放列表、搜索或暂停的视频</string>
+
+    <!-- issue #740 -->
+    <string name="mobile_settings_renderer">视频渲染方式</string>
+    <string name="mobile_settings_renderer_auto_desc">为每个视频选择最合适的方式：HDR 和高帧率用 SurfaceView，其余用 TextureView</string>
+    <string name="mobile_settings_renderer_texture_desc">始终使用 TextureView。与播放器动画和玻璃效果配合最流畅，但 HDR 视频会失去 HDR 效果</string>
+    <string name="mobile_settings_renderer_surface_desc">始终使用 SurfaceView。对手机负担更小并保留 HDR；Shorts 和迷你播放器仍使用 TextureView</string>
+    <string name="mobile_settings_solid">关闭透明效果</string>
+    <string name="mobile_settings_solid_summary">栏、按钮、菜单和面板使用纯色，不再透出后面的内容。开启或关闭 OG 模式都可使用</string>
 </resources>

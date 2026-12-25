@@ -31,7 +31,9 @@ final class PlaylistBackdrop {
     PlaylistBackdrop(View host, ImageView image) {
         mHost = host;
         mImage = image;
-        image.setColorFilter(0x66000000, PorterDuff.Mode.SRC_ATOP);
+        // The page's text lies on it: a light veil under dark text, a dark one under white.
+        image.setColorFilter(com.newtube.mobile.ui.common.ThemeMode.isLight(host.getContext()) ? 0xB3FFFFFF : 0x66000000,
+                PorterDuff.Mode.SRC_ATOP);
         if (Build.VERSION.SDK_INT >= 31) {
             float blur = 32 * host.getResources().getDisplayMetrics().density;
             image.setRenderEffect(RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP));
@@ -54,6 +56,7 @@ final class PlaylistBackdrop {
     }
 
     void follow(View header, int toolbarHeight, int dy, boolean visible) {
+        visible &= !com.newtube.mobile.ui.common.Glass.isSolid(); // MEETUBE(issue #740): an opaque top bar would cut it off
         mHost.setVisibility(visible ? View.VISIBLE : View.GONE);
         if (!visible) {
             return;

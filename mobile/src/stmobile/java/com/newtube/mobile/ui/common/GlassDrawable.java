@@ -177,7 +177,8 @@ public final class GlassDrawable extends Drawable {
 
     /** The picked chip's solid pill and its text: black with white text on the light theme, the reverse on the dark. */
     public static int pickedPill(@NonNull android.content.Context context) {
-        return ThemeMode.isLight(context) ? 0xF21C1C1E : 0xF2FFFFFF;
+        int pill = ThemeMode.isLight(context) ? 0xF21C1C1E : 0xF2FFFFFF;
+        return Glass.isSolid() ? pill | 0xFF000000 : pill;
     }
 
     public static int pickedInk(@NonNull android.content.Context context) {
@@ -275,11 +276,11 @@ public final class GlassDrawable extends Drawable {
             return;
         }
         float r = mCorner >= 0 ? mCorner : Math.min(mShape.width(), mShape.height()) / 2f;
-        mSampled = mSource != null && mSource.sampling && !BatterySaver.lite(); // MEETUBE(issue #93)
+        mSampled = mSource != null && mSource.sampling && !Glass.flat(); // MEETUBE(issue #93)
         boolean live = mNode != null && !mPaused && mSampled && canvas.isHardwareAccelerated()
                 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
-        mTint.setColor(live || mSource == null || mPaused || !mSampled
-                ? (mTintColor != 0 ? mTintColor : mPage ? PAGE_TINT : TINT) : FALLBACK_TINT);
+        mTint.setColor(Glass.solid(mHost.getContext(), live || mSource == null || mPaused || !mSampled
+                ? (mTintColor != 0 ? mTintColor : mPage ? PAGE_TINT : TINT) : FALLBACK_TINT));
         if (live) {
             moved();
             mRecordedX = mLoc[0] - mSourceLoc[0];

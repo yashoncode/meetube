@@ -112,7 +112,7 @@ public final class InfoPill {
             int edge = Math.round(px * 0.43f);
             pill.setPadding(side, edge, side, edge);
             GradientDrawable dark = new GradientDrawable();
-            dark.setColor(0xB3000000);
+            dark.setColor(com.newtube.mobile.ui.common.Glass.solidOnDark(0xB3000000));
             dark.setCornerRadius(px * 1.2f);
             pill.setBackground(background ? dark : null);
             pill.setShadowLayer(background ? 0 : px / 4, 0, px / 14, Color.BLACK); // readable on a bright picture

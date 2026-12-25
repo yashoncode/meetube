@@ -42,4 +42,9 @@
     <string name="mobile_settings_search_kw_equalizer">ecualizador eq audio graves agudos frecuencias bandas preajustes personalizado sonido</string>
     <string name="mobile_settings_search_web_signin">chat google acceso cookies cuenta sesión enviar mensaje directo</string>
     <string name="mobile_settings_search_kw_home_effect">fondo animación animado partículas fondo de pantalla invierno navidad cerezo flor espacio galaxia nieve estrellas</string>
+
+    <!-- issue #740 -->
+    <string name="mobile_settings_search_kw_renderer">textureview surfaceview renderizado salida hdr tirones</string>
+    <string name="mobile_settings_search_kw_solid">transparente transparencia opaco sólido cristal desenfoque og</string>
+    <string name="mobile_settings_search_kw_lite">lite ligero lento rendimiento rápido fluido batería ahorro</string>
 </resources>

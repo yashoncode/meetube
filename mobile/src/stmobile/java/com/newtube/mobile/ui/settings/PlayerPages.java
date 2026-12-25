@@ -705,6 +705,14 @@ public final class PlayerPages {
         codec.option("H.264", context.getString(R.string.mobile_settings_codec_h264_desc), com.newtube.mobile.player.VideoCodec.H264);
         rows.add(codec.bind(() -> com.newtube.mobile.player.VideoCodec.get(context),
                 value -> com.newtube.mobile.player.VideoCodec.set(context, value)));
+        // MEETUBE(issue #740)
+        rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_renderer))
+                .option(context.getString(R.string.mobile_settings_codec_auto),
+                        context.getString(R.string.mobile_settings_renderer_auto_desc), com.newtube.mobile.player.VideoRenderer.AUTO)
+                .option("TextureView", context.getString(R.string.mobile_settings_renderer_texture_desc), com.newtube.mobile.player.VideoRenderer.TEXTURE)
+                .option("SurfaceView", context.getString(R.string.mobile_settings_renderer_surface_desc), com.newtube.mobile.player.VideoRenderer.SURFACE)
+                .bind(() -> com.newtube.mobile.player.VideoRenderer.get(context),
+                        value -> com.newtube.mobile.player.VideoRenderer.set(context, value)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_format_info),
                 context.getString(R.string.mobile_settings_format_info_summary),
                 () -> showFormatInfo(context), show -> setShowFormatInfo(context, show)));

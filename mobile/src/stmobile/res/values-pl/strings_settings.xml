@@ -76,9 +76,9 @@
     <string name="mobile_settings_storage">Pamięć</string>
     <string name="mobile_settings_storage_summary">Miejsce w telefonie i pamięć podręczna</string>
     <string name="mobile_settings_battery">Oszczędzanie baterii</string>
-    <string name="mobile_settings_battery_manual">Tryb oszczędzania baterii</string>
-    <string name="mobile_settings_battery_manual_summary">Efekty wyłączone teraz, niezależnie od oszczędzania baterii w telefonie</string>
-    <string name="mobile_settings_battery_manual_on">Tryb oszczędzania baterii włączony</string>
+    <string name="mobile_settings_battery_manual">Tryb Lite</string>
+    <string name="mobile_settings_battery_manual_summary">Dla wolniejszych telefonów i dłuższej pracy baterii: bez animacji, rozmycia, poświaty wokół filmu i automatycznych podglądów</string>
+    <string name="mobile_settings_battery_manual_on">Tryb Lite włączony</string>
     <string name="mobile_settings_battery_when">Gdy oszczędzanie baterii jest włączone</string>
     <string name="mobile_settings_battery_light">Wyłącz efekty</string>
     <string name="mobile_settings_battery_light_desc">Bez animacji i zwykłe szkło zamiast matowego rozmycia</string>
@@ -1070,4 +1070,12 @@
     <string name="mobile_settings_music_videos">Teledyski</string>
     <string name="mobile_settings_music_videos_on_summary">Po wyłączeniu nie ma teledysków na stronie głównej ani w wyszukiwaniu, ani kategorii Muzyka</string>
     <string name="mobile_settings_shorts_on_summary">Po wyłączeniu Shorts nie ma nigdzie: karty Shorts, półki na stronie głównej, kategorii Shorts, karty Shorts na kanałach ani filmów Short na żadnej liście</string>
+
+    <!-- issue #740 -->
+    <string name="mobile_settings_renderer">Renderowanie wideo</string>
+    <string name="mobile_settings_renderer_auto_desc">Najlepszy wybór dla każdego filmu: SurfaceView dla HDR i wysokiej liczby klatek, TextureView dla pozostałych</string>
+    <string name="mobile_settings_renderer_texture_desc">Zawsze TextureView. Najpłynniejsze z animacjami i szkłem odtwarzacza, ale filmy HDR tracą wygląd HDR</string>
+    <string name="mobile_settings_renderer_surface_desc">Zawsze SurfaceView. Mniej obciąża telefon i zachowuje HDR; Shorts i miniodtwarzacz nadal używają TextureView</string>
+    <string name="mobile_settings_solid">Wyłącz przezroczystość</string>
+    <string name="mobile_settings_solid_summary">Paski, przyciski, menu i panele w jednolitych kolorach, nic nie prześwituje. Działa z OG Mode i bez niego</string>
 </resources>

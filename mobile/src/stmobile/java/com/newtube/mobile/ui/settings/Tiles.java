@@ -149,6 +149,7 @@ public final class Tiles {
     /** The ring and number on a channel with new videos: the accent, or Google's colours. */
     static final int NEW_RING_ACCENT = 78;
     static final int NEW_RING_RAINBOW = 79;
+    static final int SOLID = 82;
     // MeeTube's own pictures MeeTune's same switches show.
     public static final int SEARCH_GLOW = FX_SEARCH;
     public static final int TYPING_GLOW = FX_TYPING;
@@ -1505,6 +1506,12 @@ public final class Tiles {
                     mPaint.setColor(0xCCFFFFFF);
                     canvas.drawCircle(lx, ly, lr, mPaint);
                     mPaint.setStyle(Paint.Style.FILL);
+                    break;
+                }
+                case SOLID: {
+                    // FX_GLASS's bar over the thumbnails, nothing showing through it.
+                    stripes(canvas, b);
+                    pill(canvas, b.left, cy + h * 0.02f, b.right, cy + h * 0.42f, mScreen | 0xFF000000);
                     break;
                 }
                 case BUTTONS_SEE_THROUGH:

@@ -614,7 +614,7 @@ public class GlassView extends FrameLayout {
         }
         int veiled = frostAlpha < 255 ? canvas.saveLayerAlpha(0, 0, getWidth(), getHeight(), frostAlpha) : -1;
         boolean live = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && mNode != null && mSource != null
-                && !BatterySaver.lite() && !mTintOnly // MEETUBE(issue #93): the tint alone
+                && !Glass.flat() && !mTintOnly // MEETUBE(issue #93): the tint alone
                 && mSource.node != null && canvas.isHardwareAccelerated() && getWidth() > 0 && getHeight() > 0;
         if (live && mRod != null) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -627,16 +627,21 @@ public class GlassView extends FrameLayout {
             return;
         }
         // The frost (not the bar's children) in a layer, so its bottom can be faded out below.
-        int faded = mFadeBottom > 0 && !(live && fadesInNode()) ? canvas.saveLayer(0, 0, getWidth(), getHeight(), null) : -1;
+        boolean solid = Glass.isSolid();
+        int faded = mFadeBottom > 0 && !solid && !(live && fadesInNode()) ? canvas.saveLayer(0, 0, getWidth(), getHeight(), null) : -1;
         if (live) {
             drawBackdrop(canvas);
             mTintPaint.setColor(mTint);
+        } else if (solid) {
+            mTintPaint.setColor(solidTint());
         } else if (mOnGlass) {
             mTintPaint.setColor(mTint);
         } else {
             mTintPaint.setColor((mTint & 0x00FFFFFF) | (FALLBACK_ALPHA << 24));
         }
-        canvas.drawRect(0, 0, getWidth(), getHeight(), mTintPaint);
+        // Solid, a top bar can't thin out over its last stretch: it ends there, just below its row.
+        float bottom = getHeight() - (solid && !mFadeUp ? Math.min(mFadeBottom, SOLID_FADE_DP * mDensity) : 0f);
+        canvas.drawRect(0, 0, getWidth(), bottom, mTintPaint);
         if (mLiquid) {
             // MEETUBE(amoled): only the floating glass is grainy - the flat top bar stays true black.
             canvas.drawRect(0, 0, getWidth(), getHeight(), mNoisePaint);
@@ -659,6 +664,18 @@ public class GlassView extends FrameLayout {
             canvas.restoreToCount(veiled);
         }
         super.onDraw(canvas);
+    }
+
+    /** How much of a top bar's fade hangs below its own row (the pages' 20dp). */
+    private static final float SOLID_FADE_DP = 20f;
+
+    /** MEETUBE(issue #740): the tint with transparency disabled. */
+    private int solidTint() {
+        if (mFadeBottom > 0 && !mFadeUp) { // a top bar: the page's own colour
+            return androidx.core.content.ContextCompat.getColor(getContext(), R.color.mobile_color_background);
+        }
+        // No tint at all is only right on a surface that is glass itself.
+        return mTint >>> 24 == 0 && !mOnGlass ? mTint | 0xFF000000 : Glass.solid(getContext(), mTint);
     }
 
     @RequiresApi(api = Build.VERSION_CODES.S)
@@ -780,7 +797,7 @@ public class GlassView extends FrameLayout {
     /** What onDraw needs for the live frost, short of the canvas: a tint alone needs no redraw on a move. */
     private boolean canBeLive() {
         return mGlassShown && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && mNode != null
-                && mSource != null && mSource.node != null && !BatterySaver.lite() && !mTintOnly;
+                && mSource != null && mSource.node != null && !Glass.flat() && !mTintOnly;
     }
 
     /** Refreshes the on-screen offsets; true when they differ from the last recording. */

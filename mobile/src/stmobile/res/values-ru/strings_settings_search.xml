@@ -55,4 +55,9 @@
     <string name="mobile_settings_search_kw_seek_pill">double tap skip seek forward rewind 10 seconds animation ripple pill двойное касание перемотка вперёд назад 10 секунд анимация волна плашка</string>
     <string name="mobile_settings_search_kw_thread_lines">comments replies thread lines branch reply conversation nested комментарии ответы ответ линии ветка обсуждение переписка вложенные</string>
     <string name="mobile_settings_search_web_signin">chat google login cookies account session send message sign in web youtube browser Вход через сайт YouTube авторизация вход браузер браузере сайт аккаунт аккаунты чат писать отправлять сообщения</string>
+
+    <!-- issue #740 -->
+    <string name="mobile_settings_search_kw_renderer">textureview surfaceview рендер вывод видео hdr рывки</string>
+    <string name="mobile_settings_search_kw_solid">прозрачность прозрачный непрозрачный стекло размытие og</string>
+    <string name="mobile_settings_search_kw_lite">lite лайт лёгкий медленный производительность быстро плавно тормозит батарея энергосбережение</string>
 </resources>

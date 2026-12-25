@@ -87,7 +87,7 @@ public class GlassSource extends FrameLayout {
      */
     @Nullable
     public android.graphics.Bitmap picture(View... over) {
-        if (!HARDWARE || !sampling || BatterySaver.lite() || !node.hasDisplayList()) return null;
+        if (!HARDWARE || !sampling || Glass.flat() || !node.hasDisplayList()) return null;
         try {
             return android.graphics.Bitmap.createBitmap(new android.graphics.Picture() {
                 @Override
@@ -131,7 +131,7 @@ public class GlassSource extends FrameLayout {
 
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
-        if (node != null && sampling && !BatterySaver.lite() && canvas.isHardwareAccelerated()) {
+        if (node != null && sampling && !Glass.flat() && canvas.isHardwareAccelerated()) {
             if (mEffect != null && mEffect.getVisibility() == VISIBLE) {
                 super.drawChild(canvas, mEffect, getDrawingTime());
             }

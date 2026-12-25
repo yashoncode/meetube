@@ -695,9 +695,9 @@
     <string name="mobile_web_signin_signed_as">Вход выполнен: %1$s</string>
 <!-- Newer MeeTube settings -->
     <string name="mobile_settings_battery">Энергосбережение</string>
-    <string name="mobile_settings_battery_manual">Ручной режим энергосбережения</string>
-    <string name="mobile_settings_battery_manual_summary">Эффекты будут отключены независимо от того, включено ли энергосбережение на телефоне.</string>
-    <string name="mobile_settings_battery_manual_on">Режим энергосбережения включён</string>
+    <string name="mobile_settings_battery_manual">Режим Lite</string>
+    <string name="mobile_settings_battery_manual_summary">Для медленных телефонов и экономии заряда: без анимации, размытия, свечения вокруг видео и автовоспроизведения превью</string>
+    <string name="mobile_settings_battery_manual_on">Режим Lite включён</string>
     <string name="mobile_settings_battery_when">При включённом энергосбережении</string>
     <string name="mobile_settings_battery_light">Отключить эффекты</string>
     <string name="mobile_settings_battery_light_desc">Анимация отключена, вместо матового размытия используется обычное стекло</string>
@@ -1114,4 +1114,12 @@
     <string name="mobile_settings_music_videos">Музыкальные клипы</string>
     <string name="mobile_settings_music_videos_on_summary">Если выкл., нет музыкальных клипов на Главной и в поиске и нет чипа «Музыка»</string>
     <string name="mobile_settings_shorts_on_summary">Если выкл., Shorts нет нигде: ни вкладки Shorts, ни полки на Главной, ни чипов Shorts, ни вкладки Shorts на каналах, ни Shorts в списках</string>
+
+    <!-- issue #740 -->
+    <string name="mobile_settings_renderer">Вывод видео</string>
+    <string name="mobile_settings_renderer_auto_desc">Лучший вариант для каждого видео: SurfaceView для HDR и высокой частоты кадров, TextureView для остальных</string>
+    <string name="mobile_settings_renderer_texture_desc">Всегда TextureView. Плавнее всего с анимацией и стеклом плеера, но HDR-видео теряют эффект HDR</string>
+    <string name="mobile_settings_renderer_surface_desc">Всегда SurfaceView. Меньше нагружает телефон и сохраняет HDR; Shorts и мини-плеер по-прежнему используют TextureView</string>
+    <string name="mobile_settings_solid">Отключить прозрачность</string>
+    <string name="mobile_settings_solid_summary">Панели, кнопки, меню и окна сплошного цвета, сквозь них ничего не видно. Работает с режимом OG и без него</string>
 </resources>

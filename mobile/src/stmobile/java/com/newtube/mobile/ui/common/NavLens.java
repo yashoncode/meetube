@@ -291,7 +291,7 @@ public final class NavLens extends View {
         mRefractionDp = NavStyle.lensRefraction(context);
         int alpha = Math.round(255f * NavStyle.lensFrost(context) / 100f);
         mTint = (alpha << 24) | (ThemeMode.isLight(context) ? 0 : 0xFFFFFF);
-        mFrostAlpha = 255 - Math.round(255f * NavStyle.lensClear(context) / 100f);
+        mFrostAlpha = Glass.isSolid() ? 255 : 255 - Math.round(255f * NavStyle.lensClear(context) / 100f);
     }
 
     /** How much narrower than its tab the resting pill is. */

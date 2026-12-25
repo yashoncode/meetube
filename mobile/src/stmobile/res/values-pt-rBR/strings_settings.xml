@@ -774,4 +774,16 @@
     <string name="mobile_settings_nav_liquid_weak">Este celular é mais lento do que a barra Líquido pede (6 GB de memória e um processador de 2,6 GHz), então o MeeTube pode travar um pouco com ela.</string>
     <string name="mobile_settings_nav_liquid_old_android">O vidro que distorce a página precisa do Android 13 ou mais recente. Neste celular a barra Líquido fica como Glassy.</string>
     <string name="mobile_settings_nav_liquid_use">Usar Líquido</string>
+
+    <!-- issue #740 -->
+    <string name="mobile_settings_renderer">Renderizador de vídeo</string>
+    <string name="mobile_settings_renderer_auto_desc">A melhor opção para cada vídeo: SurfaceView para HDR e altas taxas de quadros, TextureView para o resto</string>
+    <string name="mobile_settings_renderer_texture_desc">Sempre TextureView. Mais fluido com as animações e o vidro do player; vídeos HDR perdem o visual HDR</string>
+    <string name="mobile_settings_renderer_surface_desc">Sempre SurfaceView. Mais leve para o celular e mantém o HDR; Shorts e o miniplayer continuam no TextureView</string>
+    <string name="mobile_settings_solid">Desativar transparência</string>
+    <string name="mobile_settings_solid_summary">Barras, botões, menus e painéis em cores sólidas, sem nada aparecendo por trás. Funciona com ou sem o OG Mode</string>
+    <string name="mobile_settings_battery_manual">Modo Lite</string>
+    <string name="mobile_settings_battery_manual_summary">Para celulares mais lentos e mais bateria: sem animações, desfoque, brilho ao redor do vídeo ou prévias automáticas</string>
+    <string name="mobile_settings_battery_manual_on">Modo Lite ativado</string>
+    <string name="mobile_settings_codec_auto">Automático</string>
 </resources>

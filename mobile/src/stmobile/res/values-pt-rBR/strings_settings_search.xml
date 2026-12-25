@@ -49,4 +49,9 @@
     <string name="mobile_settings_search_kw_stable_volume">volume estável drc compressão faixa dinâmica áudio baixo alto</string>
     <string name="mobile_settings_search_kw_equalizer">equalizador eq áudio graves agudos frequências bandas predefinições personalizado som</string>
     <string name="mobile_settings_search_web_signin">chat google login cookies conta sessão enviar mensagem</string>
+
+    <!-- issue #740 -->
+    <string name="mobile_settings_search_kw_renderer">textureview surfaceview renderização saída hdr travando</string>
+    <string name="mobile_settings_search_kw_solid">transparente transparência opaco sólido vidro desfoque og</string>
+    <string name="mobile_settings_search_kw_lite">lite leve lento desempenho rápido fluido bateria economia</string>
 </resources>

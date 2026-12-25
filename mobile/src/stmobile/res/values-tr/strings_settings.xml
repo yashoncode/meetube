@@ -78,9 +78,9 @@
     <string name="mobile_settings_storage">Depolama</string>
     <string name="mobile_settings_storage_summary">Telefonun depolama alanı ve önbellek</string>
     <string name="mobile_settings_battery">Pil tasarrufu</string>
-    <string name="mobile_settings_battery_manual">Pil tasarrufu modu</string>
-    <string name="mobile_settings_battery_manual_summary">Telefonun pil tasarrufu ayarından bağımsız olarak efektleri hemen kapatır</string>
-    <string name="mobile_settings_battery_manual_on">Pil tasarrufu modu açık</string>
+    <string name="mobile_settings_battery_manual">Lite modu</string>
+    <string name="mobile_settings_battery_manual_summary">Yavaş telefonlar ve daha uzun pil için: animasyon, bulanıklık, video çevresinde parlama ve otomatik önizleme yok</string>
+    <string name="mobile_settings_battery_manual_on">Lite modu açık</string>
     <string name="mobile_settings_battery_when">Pil tasarrufu açıkken</string>
     <string name="mobile_settings_battery_light">Efektleri kapat</string>
     <string name="mobile_settings_battery_light_desc">Animasyonlar kapatılır, buzlu cam yerine düz cam kullanılır</string>
@@ -1071,4 +1071,12 @@
     <string name="mobile_settings_music_videos">Müzik videoları</string>
     <string name="mobile_settings_music_videos_on_summary">Kapalıyken müzik videoları Ana Sayfada ve arama sonuçlarında görünmez. Müzik filtresi de gizlenir</string>
     <string name="mobile_settings_shorts_on_summary">Kapalıyken Shorts sekmesi, Ana Sayfadaki Shorts bölümü, Shorts filtreleri ve kanalların Shorts sekmesi gizlenir. Listelerde de Shorts videosu görünmez</string>
+
+    <!-- issue #740 -->
+    <string name="mobile_settings_renderer">Video işleyici</string>
+    <string name="mobile_settings_renderer_auto_desc">Her video için en uygunu: HDR ve yüksek kare hızında SurfaceView, diğerlerinde TextureView</string>
+    <string name="mobile_settings_renderer_texture_desc">Her zaman TextureView. Oynatıcının animasyonları ve cam görünümüyle en akıcı seçenek; HDR videolar HDR görünümünü kaybeder</string>
+    <string name="mobile_settings_renderer_surface_desc">Her zaman SurfaceView. Telefonu daha az yorar ve HDR’yi korur; Shorts ve mini oynatıcı yine TextureView kullanır</string>
+    <string name="mobile_settings_solid">Saydamlığı kapat</string>
+    <string name="mobile_settings_solid_summary">Çubuklar, düğmeler, menüler ve paneller düz renkte olur, arkası görünmez. Orijinal mod açıkken de kapalıyken de çalışır</string>
 </resources>

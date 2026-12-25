@@ -50,4 +50,9 @@
     <string name="mobile_settings_search_kw_equalizer">ekolayzır ekolayzer eq bas tiz frekans bant hazır ayar özel ses</string>
     <string name="mobile_settings_search_web_signin">canlı sohbet google giriş çerez hesap oturum mesaj gönder</string>
     <string name="mobile_settings_search_kw_spatial">uzamsal ses çevresel ses geniş stereo 3d kulaklık sinema</string>
+
+    <!-- issue #740 -->
+    <string name="mobile_settings_search_kw_renderer">textureview surfaceview görüntü işleme hdr takılma</string>
+    <string name="mobile_settings_search_kw_solid">saydam saydamlık şeffaf opak düz cam bulanıklık og</string>
+    <string name="mobile_settings_search_kw_lite">lite hafif yavaş performans hızlı akıcı pil tasarrufu</string>
 </resources>

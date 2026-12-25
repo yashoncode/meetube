@@ -171,7 +171,8 @@ public final class GamesPage extends LinearLayout {
     /** Glass in the cover's accent: a tinted scrim, a frosted card, the main action filled with the accent. */
     private void paintCard() {
         overlay.setBackgroundColor(ColorUtils.setAlphaComponent(GameView.blend(surface, accent, 0.3f), 110));
-        GradientDrawable glass = rounded(ColorUtils.setAlphaComponent(GameView.blend(surface, accent, 0.22f), 175), 24);
+        GradientDrawable glass = rounded(ColorUtils.setAlphaComponent(GameView.blend(surface, accent, 0.22f),
+                com.newtube.mobile.ui.common.Glass.isSolid() ? 255 : 175), 24);
         glass.setStroke(Math.round(getResources().getDisplayMetrics().density), GameView.tint(ink, 0.18f));
         card.setBackground(glass);
         resultScore.setTextColor(GameView.tint(ink, 0.7f));

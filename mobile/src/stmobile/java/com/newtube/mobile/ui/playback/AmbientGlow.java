@@ -167,6 +167,11 @@ public final class AmbientGlow implements Runnable {
         return shorts ? isOnShorts(context) : isOn(context);
     }
 
+    /** {@link #isOn} and not in Lite mode, which never draws the glow whatever the switch says. */
+    public static boolean runs(Context context, boolean shorts) {
+        return !com.newtube.mobile.ui.common.BatterySaver.isManual(context) && isOn(context, shorts);
+    }
+
     public static void setOn(Context context, boolean shorts, boolean on) {
         if (shorts) {
             setOnShorts(context, on);

@@ -44,6 +44,9 @@
     <color name="meetube_youtube_nav_tint">#C70A0A0A</color>
     <color name="meetube_glass_button">#66000000</color>
     <color name="meetube_watch_card">#17FFFFFF</color>
+    <color name="meetube_watch_card_solid">#FF1E1E20</color>
+    <color name="meetube_glass_fill_solid">#FF1F1F21</color>
+    <color name="meetube_glass_sheen_solid">#FF2E2E31</color>
     <!-- MEETUBE(issue #250): dark like the rest of the app's glass, not a white lift. -->
     <color name="meetube_search_glass_tint">#66000000</color>
     <color name="meetube_dialog_glass_tint">#A6000000</color>

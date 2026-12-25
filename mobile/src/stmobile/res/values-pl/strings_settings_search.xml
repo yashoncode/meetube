@@ -53,4 +53,9 @@
     <string name="mobile_settings_search_web_signin">czat google logowanie ciasteczka konto sesja wyślij wiadomość</string>
     <string name="mobile_settings_search_kw_thread_lines">komentarze odpowiedzi wątki linie gałąź odpowiedź rozmowa zagnieżdżone</string>
     <string name="mobile_settings_search_kw_spatial">dźwięk przestrzenny surround szeroki stereo 3d słuchawki kino</string>
+
+    <!-- issue #740 -->
+    <string name="mobile_settings_search_kw_renderer">textureview surfaceview render wyświetlanie hdr zacinanie</string>
+    <string name="mobile_settings_search_kw_solid">przezroczystość przezroczyste nieprzezroczyste szkło rozmycie og</string>
+    <string name="mobile_settings_search_kw_lite">lite lekki wolny telefon wydajność szybciej płynnie bateria oszczędzanie</string>
 </resources>
