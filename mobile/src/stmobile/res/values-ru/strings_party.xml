@@ -5,7 +5,7 @@
     <string name="party_about">Смотрите видео и слушайте песни вместе с друзьями синхронно. Начните вечеринку и поделитесь ссылкой или присоединитесь по коду.</string>
     <string name="party_invited">Вас пригласил друг. Присоединитесь, и на вашем телефоне будет играть то же, что у него.</string>
     <string name="party_host_text">Всё, что вы включаете, ставите на паузу или перематываете, повторяется на телефонах друзей.</string>
-    <string name="party_guest_text">Что играет, выбирает ведущий. Можно включить что-то другое и остаться в вечеринке: «Догнать» вернёт вас к остальным.</string>
+    <string name="party_guest_text">Что играет, выбирает ведущий. Можно включить что-то другое и остаться на вечеринке: «Догнать» вернёт вас к остальным.</string>
     <string name="party_start">Начать вечеринку</string>
     <string name="party_join">Присоединиться</string>
     <string name="party_name_hint">Ваше имя</string>
@@ -18,7 +18,7 @@
     <string name="party_share">Поделиться ссылкой</string>
     <string name="party_share_text">Смотри и слушай вместе со мной в MeeTube: %1$s</string>
     <string name="party_end">Завершить вечеринку</string>
-    <string name="party_leave">Выйти из вечеринки</string>
+    <string name="party_leave">Покинуть вечеринку</string>
     <string name="party_connecting">Подключение…</string>
     <string name="party_host_away">Ведущий отошёл</string>
     <plurals name="party_people">
@@ -41,11 +41,11 @@
     <string name="party_friends_add">Друзья могут добавлять</string>
     <string name="party_list_empty">Пока пусто. Выберите «Добавить в вечеринку» в меню видео или песни</string>
     <string name="party_list_empty_host">Пока пусто. Что играет дальше, выбирает ведущий</string>
-    <string name="party_by">Добавлено: %s</string>
+    <string name="party_by">Добавил(а): %s</string>
     <string name="party_remove">Убрать из списка вечеринки</string>
-    <string name="party_away">Вы всё ещё в вечеринке, но смотрите другое</string>
+    <string name="party_away">Вы всё ещё на вечеринке, но смотрите другое</string>
     <string name="party_catch_up">Догнать</string>
-    <string name="party_rejoin">Вернуться в вечеринку %s</string>
+    <string name="party_rejoin">Вернуться на вечеринку %s</string>
     <string name="party_you_host">Ведущий вышел, теперь вечеринку ведёте вы</string>
     <string name="party_not_host">Вы вернулись. Теперь вечеринку ведёт друг</string>
     <string name="party_guide">Как устроена вечеринка</string>

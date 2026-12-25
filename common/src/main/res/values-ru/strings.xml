@@ -270,6 +270,7 @@
     <string name="app_backup">Резервное копирование данных приложения</string>
     <string name="app_restore">Восстановить данные приложения</string>
     <string name="backup_import_confirm">Импортировать эту резервную копию?</string>
+    <string name="backup_restore_failed">Не удалось восстановить резервную копию</string>
     <string name="skip_each_segment_once">Не пропускать сегменты повторно</string>
     <string name="disable_ok_long_press">Не обрабатывать долгое удержание кнопки ОК</string>
     <string name="disable_ok_long_press_desc">Предназначено для глючных пультов, где кнопка OK не работает должным образом</string>

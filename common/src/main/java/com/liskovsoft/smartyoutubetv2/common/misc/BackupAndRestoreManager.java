@@ -412,7 +412,7 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
                         mHelper.unpackTempZip(file);
                     } catch (RuntimeException e) { // a bad zip: the backup here stays, and so does the user's file
                         e.printStackTrace();
-                        MessageHelpers.showLongMessage(mContext, "Failed to restore backup: " + e.getMessage());
+                        MessageHelpers.showLongMessage(mContext, mContext.getString(R.string.backup_restore_failed));
                     }
                     // More than one zip file
                     //break;

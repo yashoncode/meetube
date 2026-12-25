@@ -779,4 +779,5 @@
   <string name="app_restore_desc">NOTA: el zip de la copia de seguridad debe copiarse a esta carpeta manualmente o desde un gestor de archivos con \'Abrir con\'</string>
   <string name="local_backup_not_supported">La copia de seguridad automática no se admite en Android TV 11 o superior por restricciones del sistema. Usa Google Drive en su lugar.</string>
   <string name="stable_restore">Restaurar la versión estable (se perderán todos los datos)</string>
+    <string name="backup_restore_failed">No se pudo restaurar la copia de seguridad</string>
 </resources>

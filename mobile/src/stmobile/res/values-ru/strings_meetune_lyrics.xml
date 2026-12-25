@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- MEETUNE(lyrics): the provider and the translation on the lyrics page -->
-    <string name="meetune_lyrics_by">Текст: %1$s</string>
+    <string name="meetune_lyrics_by">Источник текста: %1$s</string>
     <string name="meetune_lyrics_options">Перевод или запись латиницей</string>
     <string name="meetune_lyrics_translate">Перевод текста песни</string>
     <string name="meetune_lyrics_translate_summary">Смысл под каждой строкой</string>

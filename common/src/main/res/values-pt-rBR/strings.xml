@@ -742,4 +742,5 @@
   <string name="remove_from_search_history">Remover do histórico de pesquisa</string>
   <string name="sidebar_notification">Mostrar notificação na barra lateral</string>
   <string name="color_scheme_dark_blue_oled">Azul Escuro (OLED)</string>
+    <string name="backup_restore_failed">Não foi possível restaurar o backup</string>
 </resources>

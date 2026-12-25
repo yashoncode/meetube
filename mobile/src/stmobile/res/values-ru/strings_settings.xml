@@ -537,7 +537,7 @@
     <string name="mobile_settings_chip_style_segment_desc">Фильтры тем на главной и поисковые фильтры объединены в одну стеклянную панель. Нажмите на фильтр и перетащите его по панели</string>
     <string name="mobile_settings_chip_style_pills">Отдельные плашки</string>
     <string name="mobile_settings_chip_style_pills_desc">Каждый фильтр отображается на отдельной стеклянной плашке</string>
-    <string name="mobile_settings_chips_spread">Равномерные плашки</string>
+    <string name="mobile_settings_chips_spread">Плашки с равными отступами</string>
     <string name="mobile_settings_chips_spread_summary">Плашки в подписках, поиске, уведомлениях и разделе «Далее», а также вкладки канала распределяются по всей ширине, если помещаются</string>
     <string name="mobile_settings_seek_thumb">Ползунок перемотки</string>
     <string name="mobile_settings_seek_thumb_dot">Точка</string>
@@ -1127,6 +1127,6 @@
     <string name="mobile_settings_links">Открывать ссылки YouTube в MeeTube</string>
     <string name="mobile_settings_links_on">Включено. Ссылки YouTube из других приложений открываются здесь</string>
     <string name="mobile_settings_links_some">Включено для адресов: %1$d из %2$d. Нажмите, чтобы добавить остальные</string>
-    <string name="mobile_settings_links_off">Выключено. Нажмите и добавьте все адреса. Если их всё ещё открывает приложение YouTube, отключите поддерживаемые ссылки и в нём</string>
+    <string name="mobile_settings_links_off">Выключено. Нажмите и добавьте все адреса. Если ссылки всё ещё открывает приложение YouTube, отключите для него поддерживаемые ссылки</string>
     <string name="mobile_settings_links_choose">Выберите в настройках Android, открывать ли здесь ссылки YouTube из других приложений</string>
 </resources>
