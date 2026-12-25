@@ -9,6 +9,7 @@
 <a href="https://meetubeapps.vercel.app/"><img src="https://raw.githubusercontent.com/yashoncode/meetube/badges/downloads.svg" height="22" alt="Downloads"></a>
 <a href="https://ko-fi.com/yashwynth"><img src="https://img.shields.io/badge/Ko--fi-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white" height="22" alt="Support on Ko-fi"></a>
 <a href="https://buymeacoffee.com/yashwynth"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000000" height="22" alt="Buy me a coffee"></a>
+<a href="https://boosty.to/yashwynth/"><img src="https://img.shields.io/badge/Boosty-F15F2C?style=for-the-badge&logo=boosty&logoColor=white" height="22" alt="Support on Boosty"></a>
 </p>
 
 <p align="center"><a href="https://github.com/yashoncode/meetube-tv">Android TV</a> &nbsp;·&nbsp; <a href="https://github.com/yashoncode/meetube-desktop">Windows, Linux and Mac</a> &nbsp;·&nbsp; <a href="https://t.me/meetubecommunity">Telegram</a> &nbsp;·&nbsp; <a href="FEATURES.md">Every feature</a> &nbsp;·&nbsp; <a href="#support-meetube">Support</a></p>
@@ -166,6 +167,6 @@ More in [BUILDING.md](docs/BUILDING.md) and [CLAUDE.md](CLAUDE.md). Want it in y
 <a href="https://ko-fi.com/yashwynth"><img src=".github/assets/meetube/readme/tea.webp" height="52" alt="Buy me a tea on Ko-fi"></a>
 </p>
 
-<p align="center">No money? A star or a share helps just as much. Thank you.<br><sub>In India? UPI: <code>yashwynth@slc</code> or <a href=".github/assets/meetube/upi-qr.jpeg">scan the QR</a>.</sub></p>
+<p align="center">No money? A star or a share helps just as much. Thank you.<br><sub>In India? UPI: <code>yashwynth@slc</code> or <a href=".github/assets/meetube/upi-qr.jpeg">scan the QR</a>.</sub><br><sub>In Russia? Use <a href="https://boosty.to/yashwynth/">Boosty</a>. Из России можно поддержать на <a href="https://boosty.to/yashwynth/">Boosty</a>.</sub></p>
 
 <p align="center"><sub>Not affiliated with YouTube or Google. <a href="LICENSE">GPLv3</a> © 2026 yashoncode. <a href="THIRD_PARTY_NOTICES.md">Other notices</a>.</sub></p>
