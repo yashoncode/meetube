@@ -352,6 +352,8 @@
     <string name="mobile_settings_caption_second_off">Выкл.</string>
     <string name="mobile_settings_caption_language">Язык субтитров</string>
     <string name="mobile_settings_caption_language_last">Последний выбранный</string>
+    <string name="mobile_settings_caption_always">Всегда показывать субтитры на моём языке</string>
+    <string name="mobile_settings_caption_always_summary">Сначала выберите язык субтитров. Они включаются сами, а если этого языка нет, субтитры видео переводит Google. Видео без субтитров останутся без них</string>
     <string name="mobile_settings_caption_shorts">Субтитры в Shorts</string>
     <string name="mobile_settings_caption_shorts_summary">Выкл.: Shorts начинаются без субтитров</string>
     <string name="mobile_settings_caption_per_channel">Запоминать субтитры для каждого канала</string>
@@ -1121,7 +1123,7 @@
 
     <!-- issue #740 -->
     <string name="mobile_settings_renderer">Вывод видео</string>
-    <string name="mobile_settings_renderer_auto_desc">Лучший вариант для каждого видео: SurfaceView для HDR и высокой частоты кадров, TextureView для остальных</string>
+    <string name="mobile_settings_renderer_auto_desc">Лучший вариант для каждого видео: SurfaceView для HDR, 4K и высокой частоты кадров, TextureView для остальных</string>
     <string name="mobile_settings_renderer_texture_desc">Всегда TextureView. Плавнее всего с анимацией и стеклом плеера, но HDR-видео теряют эффект HDR</string>
     <string name="mobile_settings_renderer_surface_desc">Всегда SurfaceView. Меньше нагружает телефон и сохраняет HDR; Shorts и мини-плеер по-прежнему используют TextureView</string>
     <string name="mobile_settings_solid">Отключить прозрачность</string>

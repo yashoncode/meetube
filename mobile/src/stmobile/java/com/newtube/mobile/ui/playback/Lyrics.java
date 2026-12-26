@@ -95,6 +95,8 @@ final class Lyrics {
      */
     static final String[] PROVIDERS = {"Lastwave", "lrc.red", "BiniLyrics", "BetterLyrics", "BetterLyrics Portato",
             "LyricsPlus", "Unison", "YouTube Music", "KuGou", "LRCLIB", "PaxSenix", "Genius"};
+    /** The song file's own lyrics, in {@link Song#shown}. */
+    static final int OWN = -1;
     private static final int BINI = 2;
     private static final int LRCLIB_AT = 9;
     /** How long better ranked sources still get once an answer that will do is in. */
@@ -334,7 +336,7 @@ final class Lyrics {
     }
 
     /** {@code result} gets the song, its lyrics found, on the main thread, or null when no source has them. */
-    static void fetch(@NonNull String videoId, String fallbackTitle, String fallbackArtist,
+    static void fetch(@NonNull android.content.Context context, @NonNull String videoId, String fallbackTitle, String fallbackArtist,
                       @NonNull Consumer<Song> result) {
         Song known = sFound.get(videoId);
         if (known != null) {
@@ -342,12 +344,29 @@ final class Lyrics {
             return;
         }
         Handler main = new Handler(Looper.getMainLooper());
+        android.content.Context app = context.getApplicationContext();
         POOL.execute(() -> {
+            // MEETUNE(local music): a file's own lyrics first, with no network; its plain ones only
+            // when no source has timed ones.
+            boolean local = LocalLyrics.is(videoId);
+            Lyrics own = local ? LocalLyrics.read(app, videoId, fallbackTitle, fallbackArtist) : null;
+            int seconds = local ? LocalLyrics.seconds(app, videoId) : 0;
             Song found = null;
-            try {
-                found = find(videoId, fallbackTitle, fallbackArtist);
-            } catch (Exception ignored) {
-                // no network, refused, changed answers: no lyrics
+            if (own == null || own.times == null) {
+                try {
+                    found = find(videoId, fallbackTitle, fallbackArtist, seconds);
+                } catch (Exception ignored) {
+                    // no network, refused, changed answers: no lyrics
+                }
+            }
+            if (own != null) {
+                Lyrics online = found != null ? found.lyrics(found.shown) : null;
+                if (found == null) {
+                    found = new Song(new LyricsSources.Query(cleanTitle(fallbackTitle, fallbackArtist), fallbackArtist, seconds, null),
+                            false, seconds > 0, null);
+                }
+                found.own = own;
+                if (online == null || online.times == null) found.show(OWN);
             }
             if (found != null) {
                 sFound.put(videoId, found);
@@ -380,16 +399,16 @@ final class Lyrics {
     }
 
     @Nullable
-    private static Song find(String videoId, String fallbackTitle, String fallbackArtist) {
+    private static Song find(String videoId, String fallbackTitle, String fallbackArtist, int fileSeconds) {
         Track track = null;
         try {
-            track = track(videoId);
+            track = LocalLyrics.is(videoId) ? null : track(videoId); // YouTube Music knows no file on the phone
         } catch (IOException | JSONException ignored) {
             // the video's own title and channel stand in
         }
         String artist = track != null ? track.artist : fallbackArtist.replaceFirst(" - Topic$", "");
         String title = cleanTitle(track != null ? track.title : fallbackTitle, artist);
-        int videoSeconds = track != null ? track.seconds : 0;
+        int videoSeconds = track != null ? track.seconds : fileSeconds;
         boolean exact = track != null && track.audioTrack && videoSeconds > 0;
         LyricsSources.Recording recording = LyricsSources.identify(title, artist, videoSeconds, exact);
         if (recording == null && exact) {
@@ -522,6 +541,14 @@ final class Lyrics {
         final Lyrics[] answers = new Lyrics[PROVIDERS.length];
         /** The source whose lyrics are shown. */
         int shown;
+        /** The lyrics that came with the song's file on the phone ({@link #OWN}), null when none. */
+        @Nullable
+        Lyrics own;
+
+        /** What the chooser calls {@code provider}. */
+        String name(int provider) {
+            return provider == OWN ? own.source : PROVIDERS[provider];
+        }
 
         /** The sources were asked about the video's own length (no recording identified). */
         final boolean videoLength;
@@ -534,12 +561,13 @@ final class Lyrics {
         }
 
         boolean asked(int provider) {
-            return answers[provider] != null;
+            return provider == OWN || answers[provider] != null;
         }
 
         /** {@code provider}'s lyrics, their timing kept only when it is this video's; null when none. */
         @Nullable
         Lyrics lyrics(int provider) {
+            if (provider == OWN) return own;
             Lyrics answer = answers[provider];
             return answer == null || answer == MISS ? null : timed(answer) ? answer : answer.untimed();
         }

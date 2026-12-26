@@ -154,6 +154,23 @@ public class MeeTuneSpatialTest {
         assertTrue(changed);
     }
 
+    /** A loud kick in the middle, levelled first: Wide leaves its shape and level alone, no limiter dip. */
+    @Test
+    public void aLevelledSongKeepsItsBeatsInWide() throws Exception {
+        MeeTuneEq.setPlaying(true);
+        MeeTuneSpatial.setWide(true);
+        com.newtube.mobile.player.BassSwap knob = new com.newtube.mobile.player.BassSwap();
+        knob.setTrim(0.5f);
+        float[] in = new float[FRAMES * 2];
+        for (int f = 0; f < FRAMES; f++) {
+            in[f * 2] = in[f * 2 + 1] = (float) Math.sin(2 * Math.PI * 60 * f / 48_000.0);
+        }
+        float[] out = run(in, knob);
+        for (int i = FRAMES; i < out.length; i++) {
+            assertEquals(in[i] * 0.5f, out[i], 0.001f);
+        }
+    }
+
     /** Full-scale, different in each ear: a 440 Hz left and a 3 kHz right. */
     private static float[] loudStereo() {
         float[] pcm = new float[FRAMES * 2];
@@ -165,7 +182,11 @@ public class MeeTuneSpatialTest {
     }
 
     private static float[] run(float[] in) throws Exception {
-        AudioProcessor processor = MeeTuneSpatial.processor();
+        return run(in, new com.newtube.mobile.player.BassSwap());
+    }
+
+    private static float[] run(float[] in, com.newtube.mobile.player.BassSwap knob) throws Exception {
+        AudioProcessor processor = MeeTuneSpatial.processor(knob);
         processor.configure(new AudioProcessor.AudioFormat(48_000, 2, C.ENCODING_PCM_FLOAT));
         processor.flush();
         ByteBuffer buffer = ByteBuffer.allocateDirect(in.length * 4).order(ByteOrder.nativeOrder());

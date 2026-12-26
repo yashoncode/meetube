@@ -478,7 +478,7 @@ public final class MeeTuneLibrary {
             boolean[] picked = new boolean[lists.size()];
             for (int i = 0; i < names.length; i++) {
                 MeeTuneSpotify.Playlist p = lists.get(i);
-                names[i] = p.name + " (" + a.getResources().getQuantityString(R.plurals.meetune_playlist_count, p.count, p.count) + ")";
+                names[i] = p.count < 0 ? p.name : p.name + " (" + a.getResources().getQuantityString(R.plurals.meetune_playlist_count, p.count, p.count) + ")";
             }
             new MaterialAlertDialogBuilder(a, R.style.MobileAlertDialog_GlassCheck)
                     .setTitle(R.string.meetune_spotify_import)

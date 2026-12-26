@@ -580,11 +580,13 @@ public class Media3PlayerInitializer {
                     .setEnableFloatOutput(enableFloatOutput)
                     .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
                     .setAudioProcessors(new androidx.media3.common.audio.AudioProcessor[] {
+                            // MEETUNE: Enhance sound, first so it hears the song as recorded, MeeTune songs only
+                            com.newtube.mobile.ui.meetune.MeeTuneEnhance.processor(context, mBassSwap),
                             HeadphoneEq.processor(context),
                             karaoke,
                             eq,
                             // MEETUNE(issue #262): Spatial sound, after the equalizer, MeeTune songs only
-                            com.newtube.mobile.ui.meetune.MeeTuneSpatial.processor(context),
+                            com.newtube.mobile.ui.meetune.MeeTuneSpatial.processor(context, mBassSwap),
                             com.newtube.mobile.ui.meetune.MeeTuneSlowed.processor(context), // MEETUNE: Slowed + reverb, songs only
                             mBassSwap.processor(), // MEETUNE(automix)
                             StableVolume.processor(context)}) // MEETUBE(issue #663): last, it levels what is heard

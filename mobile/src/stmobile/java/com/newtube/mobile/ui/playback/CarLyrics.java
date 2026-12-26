@@ -37,9 +37,9 @@ public final class CarLyrics {
     }
 
     /** {@code result} gets the song's timed lyrics on the main thread, or null when none are timed. */
-    public static void fetch(@NonNull String videoId, @Nullable String title, @Nullable String artist,
+    public static void fetch(@NonNull android.content.Context context, @NonNull String videoId, @Nullable String title, @Nullable String artist,
                              @NonNull Consumer<Timed> result) {
-        Lyrics.fetch(videoId, title != null ? title : "", artist != null ? artist : "", song -> {
+        Lyrics.fetch(context, videoId, title != null ? title : "", artist != null ? artist : "", song -> {
             Lyrics lyrics = song != null ? song.lyrics(song.shown) : null;
             result.accept(lyrics != null && lyrics.times != null ? new Timed(lyrics.lines, lyrics.times) : null);
         });

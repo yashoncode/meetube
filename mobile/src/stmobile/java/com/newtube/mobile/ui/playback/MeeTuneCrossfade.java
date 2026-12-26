@@ -420,6 +420,12 @@ final class MeeTuneCrossfade {
                 return;
             }
             mTailBass = new BassSwap();
+            matchTrim(); // before it buffers: its sound is levelled as it is made
+            BassSwap bass = mHost.mainBass();
+            if (bass != null) { // and enhanced alike
+                mTailBass.setEnhance(bass.getTreble(), bass.getBass(), bass.getLevel());
+                mTailBass.setHeard(bass.getHeard());
+            }
             mTail = Media3PlayerInitializer.createTailPlayer(mContext, mHost.maxAudioBitrate(), mTailBass);
             mTail.setMediaSource(com.newtube.mobile.ui.meetune.MeeTuneAddons.same(mContext, id, source), handoff);
             mTail.setPlayWhenReady(false);
@@ -432,6 +438,12 @@ final class MeeTuneCrossfade {
     private long mOverlapAt;
     private static final long OVERLAP_MS = 300;
 
+    /** MEETUNE(loudness): the tail plays the main player's song, so at its level. */
+    private void matchTrim() {
+        BassSwap main = mHost.mainBass();
+        if (main != null) mTailBass.setTrim(main.getTrim());
+    }
+
     private void handoff(Media3PlayerController controller, ExoPlayer main) {
         mState = FADING;
         mDoneId = mSongId;
@@ -439,6 +451,7 @@ final class MeeTuneCrossfade {
         // The outgoing song as loud as it was (the user's volume times its loudness level), not full:
         // at 1.0 it jumped up as the blend began.
         mTailBase = controller.getBaseVolume();
+        matchTrim();
         mTail.setVolume(mTailBase);
         mTail.play();
         // The main keeps the song a moment longer, fading under the tail as its sound comes up; muted

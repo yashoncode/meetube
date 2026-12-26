@@ -994,6 +994,11 @@ public final class PlayerPages {
         rows.add(SettingsRow.fromRadio(AppDialogUtil.createSubtitlePositionCategory(context),
                 context.getString(R.string.mobile_settings_caption_position)));
         rows.add(captionLanguage(context));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_caption_always),
+                context.getString(R.string.mobile_settings_caption_always_summary),
+                () -> com.newtube.mobile.player.Media3TrackAdapter.isCaptionAlways(context),
+                on -> com.newtube.mobile.player.Media3TrackAdapter.setCaptionAlways(context, on))
+                .enabledWhen(() -> !com.newtube.mobile.player.Media3TrackAdapter.captionLanguage(context).isEmpty()));
         rows.add(dualCaptions(context));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_caption_shorts),
                 context.getString(R.string.mobile_settings_caption_shorts_summary),

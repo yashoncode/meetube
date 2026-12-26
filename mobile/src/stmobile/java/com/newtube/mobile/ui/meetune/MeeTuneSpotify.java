@@ -259,7 +259,7 @@ public final class MeeTuneSpotify {
         return null;
     }
 
-    /** A Spotify playlist to import: its id ({@link #LIKED_ID} for Liked Songs), name and length. */
+    /** A Spotify playlist to import: its id ({@link #LIKED_ID} for Liked Songs), name and length (-1: not known). */
     static final class Playlist {
         final String id;
         final String name;
@@ -306,7 +306,7 @@ public final class MeeTuneSpotify {
                 String uri = wrap.optString("_uri", data.optString("uri"));
                 if (!uri.startsWith("spotify:playlist:")) continue;
                 String id = uri.substring(uri.lastIndexOf(':') + 1);
-                out.add(new Playlist(id, data.optString("name", id), data.optInt("count")));
+                out.add(new Playlist(id, data.optString("name", id), data.optInt("count", -1))); // its list may not say
             }
             if (offset + 50 >= page.optInt("totalCount")) break;
         }

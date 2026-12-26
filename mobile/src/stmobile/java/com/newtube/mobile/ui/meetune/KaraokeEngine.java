@@ -18,7 +18,14 @@ public final class KaraokeEngine {
     static final int FADE_FRAMES = 1024;
     private static final int T = 256;
     private static final int CHUNK = HOP * (T - 1);
-    // ponytail: Native-rate separation works for 48 kHz Opus. Resampling to the 44.1 kHz training rate is the upgrade path.
+    // The model learned from 44.1 kHz music. 48 kHz Opus is converted for it (44.1 / 48 = 147 / 160) and only the
+    // vocals come back, so the instrumental keeps the song's own samples. Other rates go in as they are.
+    private static final int UP = 160;
+    private static final int DOWN = 147;
+    /** Song frames in one chunk and in the context at each of its ends; TRIM and CHUNK at the model's rate. */
+    private final boolean resample;
+    private final int trim;
+    private final int chunk;
 
     private final KaraokeModel model;
     private final Thread worker;
@@ -59,6 +66,9 @@ public final class KaraokeEngine {
         this.model = model;
         this.sampleRate = sampleRate;
         this.leadFrames = leadFrames;
+        resample = sampleRate == 48_000 && transform == null;
+        trim = resample ? (TRIM * UP + DOWN - 1) / DOWN : TRIM;
+        chunk = resample ? (int) ((long) (CHUNK - 2 * TRIM) * UP / DOWN) + 2 * trim : CHUNK;
         ready.clear(leadFrames);
         worker = new Thread(() -> {
             try {
@@ -145,7 +155,7 @@ public final class KaraokeEngine {
             wetLevel = 0;
         }
         readPosition = end;
-        mix.discardBefore(Math.max(mix.start, end - TRIM));
+        mix.discardBefore(Math.max(mix.start, end - trim));
         if (end > ready.end && !failed && !drainingRaw) {
             wetLevel = 0;
             ready.clear(end + retryLead());
@@ -303,11 +313,11 @@ public final class KaraokeEngine {
         int cached = cache == null || rescheduling ? 0 : cache.run(next + cacheShift);
         if (cached > 0 && (!ended || mix.end >= next + cached)) return false;
         long remaining = mix.end - next;
-        return ended ? remaining > 0 : remaining >= CHUNK - TRIM;
+        return ended ? remaining > 0 : remaining >= chunk - trim;
     }
 
     long prepareInputFrames() {
-        return Math.max(CHUNK - TRIM, 20L * sampleRate);
+        return Math.max(chunk - trim, 20L * sampleRate);
     }
 
     private void work(ChunkTransform transform, Consumer<Throwable> onError) {
@@ -338,14 +348,14 @@ public final class KaraokeEngine {
                     ready.clear(start);
                     rescheduling = false;
                 }
-                count = (int) Math.min(CHUNK - 2 * TRIM, mix.end - start);
-                long left = start - TRIM;
+                count = (int) Math.min(chunk - 2 * trim, mix.end - start);
+                long left = start - trim;
                 long from = Math.max(mix.start, left);
                 int prefix = (int) (from - left);
-                int real = (int) (Math.min(left + CHUNK, mix.end) - from);
+                int real = (int) (Math.min(left + chunk, mix.end) - from);
                 Arrays.fill(dsp.segment, 0, 2 * prefix, 0f);
                 mix.copy(from, dsp.segment, prefix, real);
-                Arrays.fill(dsp.segment, 2 * (prefix + real), 2 * CHUNK, 0f);
+                Arrays.fill(dsp.segment, 2 * (prefix + real), 2 * chunk, 0f);
             }
 
             long began = System.nanoTime();
@@ -372,7 +382,7 @@ public final class KaraokeEngine {
             }
             synchronized (this) {
                 if (stream == generation && store != null && storeShift == cacheShift) {
-                    store.write(start + storeShift, count, dsp.segment, 2 * TRIM, dsp.instrumental);
+                    store.write(start + storeShift, count, dsp.segment, 2 * trim, dsp.instrumental);
                 }
                 // A seek or a raw read past this chunk's start invalidates its result.
                 if (stream == generation && start == ready.end) {
@@ -394,6 +404,13 @@ public final class KaraokeEngine {
             this(4 * DIMF * T);
         }
 
+        ChunkTransform(int chunk, int trim) {
+            segment = new float[2 * chunk];
+            instrumental = new float[2 * (chunk - 2 * trim)];
+            input = new float[4 * DIMF * T];
+            frames = T;
+        }
+
         /** Tests pass a small input to tag frames without running FFTs. */
         ChunkTransform(int inputValues) {
             segment = new float[2 * CHUNK];
@@ -412,8 +429,14 @@ public final class KaraokeEngine {
         final float[] real = new float[NFFT];
         final float[] imag = new float[NFFT];
         final Fft fft = new Fft();
+        /** The chunk and its vocals at the model's rate. */
+        final float[] music = resample ? new float[2 * CHUNK] : segment;
+        final float[] voice = new float[2 * CHUNK];
+        final Resampler toModel = resample ? new Resampler(UP, DOWN) : null;
+        final Resampler fromModel = resample ? new Resampler(DOWN, UP) : null;
 
         Separator() {
+            super(chunk, trim);
             for (int i = 0; i < NFFT; i++) {
                 window[i] = (float) (0.5 - 0.5 * Math.cos(2 * Math.PI * i / NFFT));
                 // Every retained sample has all six overlapping windows, repeating each hop.
@@ -423,6 +446,7 @@ public final class KaraokeEngine {
 
         @Override
         void analyze(long stream, int count) {
+            if (resample) toModel.run(segment, music, 0, CHUNK);
             for (int frame = 0; frame < T; frame++) {
                 if (stream != generation) {
                     return;
@@ -435,30 +459,38 @@ public final class KaraokeEngine {
 
         @Override
         void synthesize(float[] vocals, int count, long stream) {
-            Arrays.fill(instrumental, 0, 2 * count, 0f);
+            // The frames wanted, with room for the resampler at both ends (six windows reach 1024 past TRIM).
+            int from = TRIM - Resampler.TAPS;
+            int to = (int) Math.min(CHUNK - TRIM, TRIM + (resample ? (long) count * DOWN / UP + 1 : count)) + Resampler.TAPS;
+            Arrays.fill(voice, 0f);
             for (int frame = 0; frame < T; frame++) {
                 if (stream != generation) {
                     return;
                 }
-                // The output excludes the iSTFT centre padding and TRIM frames at each end.
-                int start = frame * HOP - 2 * TRIM;
-                int first = Math.max(0, -start);
-                int limit = Math.min(NFFT, count - start);
+                // Without the iSTFT centre padding.
+                int start = frame * HOP - TRIM;
+                int first = Math.max(0, from - start);
+                int limit = Math.min(NFFT, to - start);
                 if (first >= limit) {
                     continue;
                 }
                 for (int ch = 0; ch < 2; ch++) {
                     inverseVocalFrame(vocals, frame, ch);
                     for (int i = first; i < limit; i++) {
-                        instrumental[2 * (start + i) + ch] += real[i] * window[i];
+                        voice[2 * (start + i) + ch] += real[i] * window[i];
                     }
                 }
             }
-            for (int i = 0; i < count; i++) {
-                for (int ch = 0; ch < 2; ch++) {
-                    int pos = 2 * i + ch;
-                    instrumental[pos] = segment[2 * TRIM + pos] - instrumental[pos] / norm[i % HOP];
-                }
+            for (int i = 2 * from; i < 2 * to; i++) {
+                voice[i] /= norm[i / 2 % HOP];
+            }
+            if (resample) {
+                fromModel.run(voice, instrumental, trim, count);
+            } else {
+                System.arraycopy(voice, 2 * TRIM, instrumental, 0, 2 * count);
+            }
+            for (int i = 0; i < 2 * count; i++) {
+                instrumental[i] = segment[2 * trim + i] - instrumental[i];
             }
         }
 
@@ -471,7 +503,7 @@ public final class KaraokeEngine {
                 } else if (pos >= CHUNK) {
                     pos = 2 * CHUNK - 2 - pos;
                 }
-                real[i] = segment[2 * pos + ch] * window[i];
+                real[i] = music[2 * pos + ch] * window[i];
             }
             Arrays.fill(imag, 0f);
             fft.transform(real, imag, false);
@@ -495,6 +527,56 @@ public final class KaraokeEngine {
             Arrays.fill(real, DIMF, NFFT - DIMF + 1, 0f);
             Arrays.fill(imag, DIMF, NFFT - DIMF + 1, 0f);
             fft.transform(real, imag, true);
+        }
+    }
+
+    /**
+     * Stereo rate conversion: output frame n is input frame n * num / den. The model only hears up to
+     * 14.7 kHz, so its short filter may roll off from there to 29.4 kHz, where the first alias would land.
+     */
+    static final class Resampler {
+        static final int TAPS = 32;
+        private final int num;
+        private final int den;
+        private final float[] taps;
+
+        Resampler(int num, int den) {
+            this.num = num;
+            this.den = den;
+            taps = new float[den * TAPS];
+            double cutoff = Math.min(1, den / (double) num); // of the input's Nyquist: 22.05 kHz both ways
+            for (int phase = 0; phase < den; phase++) {
+                double sum = 0;
+                double[] row = new double[TAPS];
+                for (int k = 0; k < TAPS; k++) {
+                    double x = k - TAPS / 2 + 1 - phase / (double) den;
+                    double angle = Math.PI * x * cutoff;
+                    double w = 2 * Math.PI * x / TAPS; // Blackman
+                    row[k] = (x == 0 ? 1 : Math.sin(angle) / angle) * (0.42 + 0.5 * Math.cos(w) + 0.08 * Math.cos(2 * w));
+                    sum += row[k];
+                }
+                for (int k = 0; k < TAPS; k++) taps[phase * TAPS + k] = (float) (row[k] / sum);
+            }
+        }
+
+        /** Output frames {@code first} to {@code first + count}; silence outside the input. */
+        void run(float[] in, float[] out, int first, int count) {
+            int inFrames = in.length / 2;
+            for (int i = 0; i < count; i++) {
+                long at = (long) (first + i) * num;
+                int base = (int) (at / den) - TAPS / 2 + 1;
+                int row = (int) (at % den) * TAPS;
+                float left = 0;
+                float right = 0;
+                int end = Math.min(TAPS, inFrames - base);
+                for (int k = Math.max(0, -base); k < end; k++) {
+                    float tap = taps[row + k];
+                    left += tap * in[2 * (base + k)];
+                    right += tap * in[2 * (base + k) + 1];
+                }
+                out[2 * i] = left;
+                out[2 * i + 1] = right;
+            }
         }
     }
 

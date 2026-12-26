@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class KaraokeEngineTest {
-    private static final int RATE = 48_000;
+    private static final int RATE = 44_100; // the model's own rate
     private static final int CHUNK_OUTPUT = 254_976;
     private static final int CHUNK_INPUT = CHUNK_OUTPUT + KaraokeEngine.TRIM;
     private final AtomicReference<Throwable> unexpected = new AtomicReference<>();
@@ -192,6 +192,33 @@ public class KaraokeEngineTest {
         for (int i = KaraokeEngine.NFFT; i < frames - KaraokeEngine.NFFT; i++) {
             assertEquals(0f, out[2 * i], 1e-4f);
             assertEquals(0f, out[2 * i + 1], 1e-4f);
+        }
+        assertEquals(2, calls.get());
+    }
+
+    /** 48 kHz goes to the model at 44.1: a 7350 Hz tone lands on bin 1024, and as "vocals" it cancels in the song. */
+    @Test
+    public void opusRateIsConvertedForTheModel() throws Exception {
+        int rate = 48_000;
+        int frames = 8 * rate; // over a chunk boundary
+        AtomicInteger calls = new AtomicInteger();
+        engine = new KaraokeEngine((input, t) -> {
+            if (calls.getAndIncrement() == 0) {
+                int middle = 128;
+                assertEquals(0.5 * 6144 / 4, Math.hypot(input[1024 * t + middle], input[(2048 + 1024) * t + middle]), 0.5);
+            }
+            return input;
+        }, rate, 0, unexpected::set);
+        float[] input = new float[2 * frames];
+        for (int i = 0; i < frames; i++) {
+            input[2 * i] = input[2 * i + 1] = (float) (0.5 * Math.sin(2 * Math.PI * 7350 * i / rate));
+        }
+        engine.write(input, frames);
+        engine.endOfStream();
+        awaitInstrumental(frames);
+        float[] out = drain(frames);
+        for (int i = 8192; i < frames - 8192; i++) {
+            assertEquals("frame " + i, 0f, out[2 * i], 1e-3f);
         }
         assertEquals(2, calls.get());
     }

@@ -42,6 +42,8 @@ public final class MeeTune {
     private static final ExecutorService WORKER = Executors.newFixedThreadPool(3);
     /** Likes go out one at a time, in the order tapped: two at once could leave the first tap's as the last. */
     private static final ExecutorService LIKES = Executors.newSingleThreadExecutor();
+    /** Checks queued songs' files. */
+    private static final ExecutorService FILES = Executors.newSingleThreadExecutor();
     /**
      * Home's side rows (Find your mood, Because you played) on their own threads: queued on WORKER
      * behind the Home load that waits for them, two of them only started once others gave up, and
@@ -828,7 +830,7 @@ public final class MeeTune {
             String best = null;
             double most = -1;
             int seen = 0;
-            for (MusicApi.Shelf shelf : MusicApi.search(activity, item.title + (artist != null ? " " + artist : ""),
+            for (MusicApi.Shelf shelf : MusicApi.lookup(activity, item.title + (artist != null ? " " + artist : ""),
                     MusicApi.FILTERS[2])) {
                 for (MusicApi.Item found : shelf.items) {
                     if (found.videoId == null || seen++ >= 6) continue;
@@ -953,7 +955,16 @@ public final class MeeTune {
         ITEMS.put(item.videoId, item);
         if (item.art != null) ART.put(item.videoId, item.art);
         Video video = video(item);
-        offline(context, video);
+        // The files are checked behind: a page's 100 songs held the player's opening for a second.
+        video.localUri = VIDEO_SONGS.contains(item.videoId) ? null : MeeTuneLocal.is(item.videoId) ? MeeTuneLocal.uri(item.videoId)
+                : com.newtube.mobile.downloads.DownloadsBridge.instance(context).listedSongUri(item.videoId);
+        if (!MeeTuneLocal.is(item.videoId)) {
+            Context app = context.getApplicationContext();
+            FILES.execute(() -> {
+                String uri = offlineUri(app, item.videoId);
+                MAIN.post(() -> video.localUri = uri);
+            });
+        }
         video.fromQueue = true;
         QUEUED.add(item.videoId);
         com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist playlist =
@@ -967,19 +978,19 @@ public final class MeeTune {
 
     /** A song downloaded on this phone plays from its file: offline too, and with no data used. */
     private static void offline(Context context, Video video) {
-        if (VIDEO_SONGS.contains(video.videoId)) { // the file is its sound alone: a video song streams
-            video.localUri = null;
-            return;
-        }
-        if (MeeTuneLocal.is(video.videoId)) { // a song on the phone (Library's Phone music)
-            video.localUri = MeeTuneLocal.uri(video.videoId);
-            return;
-        }
-        video.localUri = com.newtube.mobile.downloads.DownloadsBridge.instance(context).localSongUri(video.videoId);
+        video.localUri = offlineUri(context, video.videoId);
+    }
+
+    @Nullable
+    private static String offlineUri(Context context, String videoId) {
+        if (VIDEO_SONGS.contains(videoId)) return null; // the file is its sound alone: a video song streams
+        if (MeeTuneLocal.is(videoId)) return MeeTuneLocal.uri(videoId); // a song on the phone (Library's Phone music)
+        String uri = com.newtube.mobile.downloads.DownloadsBridge.instance(context).localSongUri(videoId);
         // Else a song whole in the cache (Library's Cached songs) plays from it: no network needed.
         // With an add-on on, only when offline: the cached sound is YouTube Music's.
-        if (video.localUri == null && !(MeeTuneAddons.on(context)
-                && com.liskovsoft.smartyoutubetv2.common.utils.LoadFailure.hasValidatedNetwork(context))) video.localUri = MeeTuneSongCache.cachedUri(context, video.videoId);
+        if (uri == null && !(MeeTuneAddons.on(context)
+                && com.liskovsoft.smartyoutubetv2.common.utils.LoadFailure.hasValidatedNetwork(context))) uri = MeeTuneSongCache.cachedUri(context, videoId);
+        return uri;
     }
 
     /** What MeeTune knows of a song (title, artist, cover), or null. */
@@ -1289,10 +1300,11 @@ public final class MeeTune {
     static List<MusicApi.Item> downloadsAfter(Context context, @Nullable String videoId) {
         List<MusicApi.Item> done = new java.util.ArrayList<>();
         com.newtube.mobile.downloads.DownloadsBridge bridge = com.newtube.mobile.downloads.DownloadsBridge.instance(context);
+        if (bridge.listedSongUri(videoId) == null) return done; // not a download
         for (MusicApi.Shelf shelf : downloads(context)) {
             if (shelf.header) continue;
             for (MusicApi.Item item : shelf.items) {
-                if (item.videoId != null && bridge.localSongUri(item.videoId) != null) done.add(item);
+                if (item.videoId != null && bridge.listedSongUri(item.videoId) != null) done.add(item); // files checked as they are queued
             }
         }
         int at = -1;
@@ -1306,6 +1318,7 @@ public final class MeeTune {
     /** The songs downloaded from MeeTune, newest first, one shelf; a song still coming says how far it is. */
     static List<MusicApi.Shelf> downloads(Context context) {
         MusicApi.Shelf shelf = new MusicApi.Shelf();
+        boolean online = com.liskovsoft.smartyoutubetv2.common.utils.LoadFailure.hasValidatedNetwork(context);
         for (com.newtube.mobile.downloads.DownloadItem download
                 : com.newtube.mobile.downloads.DownloadRegistry.instance(context).itemsNewestFirst()) {
             if (!download.song || download.cancelRequested) continue; // cancelled: it leaves when its job stops
@@ -1316,7 +1329,7 @@ public final class MeeTune {
             fillDownload(context, item, download);
             item.art = download.thumbPath != null && new java.io.File(download.thumbPath).exists()
                     ? download.thumbPath : download.thumbUrl;
-            if (com.liskovsoft.smartyoutubetv2.common.utils.LoadFailure.hasValidatedNetwork(context)) {
+            if (online) {
                 com.newtube.mobile.downloads.DownloadJob.upgradeCover(context, download);
             }
             if (download.durationMs > 0) {
@@ -1542,6 +1555,7 @@ public final class MeeTune {
     /** The player's cover: MeeTune's square art when it has it, else the video's own still. */
     public static String art(Video video) {
         String art = ART.get(video.videoId);
+        if (art == null && com.newtube.mobile.ui.playback.LocalLyrics.is(video.videoId)) return MeeTuneLocal.art(video.videoId);
         return art != null ? art : "https://i.ytimg.com/vi/" + video.videoId + "/maxresdefault.jpg";
     }
 

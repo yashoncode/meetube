@@ -260,7 +260,10 @@
     <string name="meetune_spatial_cinema">影院</string>
     <string name="meetune_spatial_cinema_summary">最宽广、最有空间感，低音更深沉</string>
     <string name="meetune_spatial_wide">宽广</string>
-    <string name="meetune_spatial_wide_summary">清脆宽广，立体声外扩并带少量串音</string>
+    <string name="meetune_spatial_wide_summary">清脆宽广，立体声外扩</string>
+    <string name="meetune_enhance">音质增强</string>
+    <string name="meetune_enhanced">音质已增强</string>
+    <string name="meetune_enhance_summary">根据每首歌曲自动调节：轻柔提升沉闷的高音和偏弱的低音，缓和刺耳或轰鸣的声音。本身均衡的歌曲几乎不变</string>
     <string name="meetune_head_tracking">头部追踪</string>
     <string name="meetune_head_tracking_summary">在支持头部追踪的耳机上，转动头部时声音保持原位。从下一首歌开始生效</string>
     <string name="meetune_head_tracking_summary_none">需要手机的空间音频：戴上支持的耳机，并在其蓝牙设置中开启</string>

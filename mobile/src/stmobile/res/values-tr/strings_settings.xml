@@ -439,6 +439,8 @@
     <string name="mobile_settings_caption_second_off">Kapalı</string>
     <string name="mobile_settings_caption_language">Altyazı dili</string>
     <string name="mobile_settings_caption_language_last">Son seçtiğiniz</string>
+    <string name="mobile_settings_caption_always">Altyazıları her zaman dilimde göster</string>
+    <string name="mobile_settings_caption_always_summary">Önce bir altyazı dili seçin. Altyazılar kendiliğinden açılır; videoda o dil yoksa kendi altyazıları Google ile çevrilir. Altyazısı olmayan videolar altyazısız kalır</string>
     <string name="mobile_settings_caption_shorts">Shorts\'ta altyazı</string>
     <string name="mobile_settings_caption_shorts_summary">Kapalı: Shorts altyazısız başlar</string>
     <string name="mobile_settings_caption_per_channel">Altyazı ayarını kanala göre hatırla</string>
@@ -1078,7 +1080,7 @@
 
     <!-- issue #740 -->
     <string name="mobile_settings_renderer">Video işleyici</string>
-    <string name="mobile_settings_renderer_auto_desc">Her video için en uygunu: HDR ve yüksek kare hızında SurfaceView, diğerlerinde TextureView</string>
+    <string name="mobile_settings_renderer_auto_desc">Her video için en uygunu: HDR, 4K ve yüksek kare hızında SurfaceView, diğerlerinde TextureView</string>
     <string name="mobile_settings_renderer_texture_desc">Her zaman TextureView. Oynatıcının animasyonları ve cam görünümüyle en akıcı seçenek; HDR videolar HDR görünümünü kaybeder</string>
     <string name="mobile_settings_renderer_surface_desc">Her zaman SurfaceView. Telefonu daha az yorar ve HDR’yi korur; Shorts ve mini oynatıcı yine TextureView kullanır</string>
     <string name="mobile_settings_solid">Saydamlığı kapat</string>

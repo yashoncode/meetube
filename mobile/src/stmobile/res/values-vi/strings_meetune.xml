@@ -185,7 +185,10 @@
     <string name="meetune_spatial_cinema">Rạp chiếu phim</string>
     <string name="meetune_spatial_cinema_summary">Rộng và thoáng nhất, với âm trầm sâu hơn</string>
     <string name="meetune_spatial_wide">Rộng</string>
-    <string name="meetune_spatial_wide_summary">Trong trẻo và thoáng rộng, tách kênh stereo nhẹ kết hợp trộn âm chéo (crossfeed)</string>
+    <string name="meetune_spatial_wide_summary">Trong trẻo và thoáng rộng, tách kênh stereo</string>
+    <string name="meetune_enhance">Cải thiện âm thanh</string>
+    <string name="meetune_enhanced">Âm thanh đã cải thiện</string>
+    <string name="meetune_enhance_summary">Tự điều chỉnh theo từng bài hát: nhẹ nhàng nâng âm cao bị đục và âm trầm yếu, làm dịu âm chói hoặc ù. Bài hát vốn đã cân bằng gần như không thay đổi</string>
     <string name="meetune_head_tracking">Theo dõi chuyển động đầu</string>
     <string name="meetune_head_tracking_summary">Âm thanh giữ nguyên vị trí khi bạn xoay đầu, trên các tai nghe có hỗ trợ tính năng này. Áp dụng từ bài tiếp theo</string>
     <string name="meetune_head_tracking_summary_none">Cần Âm thanh không gian của điện thoại: hãy đeo tai nghe có hỗ trợ và bật tính năng này trong phần cài đặt Bluetooth của tai nghe</string>

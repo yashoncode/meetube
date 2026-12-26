@@ -663,6 +663,8 @@
     <string name="mobile_settings_caption_second_off">Off</string>
     <string name="mobile_settings_caption_language">Caption language</string>
     <string name="mobile_settings_caption_language_last">Last picked</string>
+    <string name="mobile_settings_caption_always">Always show captions in my language</string>
+    <string name="mobile_settings_caption_always_summary">Pick a caption language first. Captions start by themselves, and a video without that language has its own captions translated by Google. Videos with no captions stay without</string>
     <string name="mobile_settings_caption_shorts">Captions on Shorts</string>
     <string name="mobile_settings_caption_shorts_summary">Off: Shorts start without captions</string>
     <string name="mobile_settings_caption_per_channel">Remember captions per channel</string>
@@ -1117,7 +1119,7 @@
 
     <!-- issue #740 -->
     <string name="mobile_settings_renderer">Video renderer</string>
-    <string name="mobile_settings_renderer_auto_desc">The best pick for each video: SurfaceView for HDR and high frame rates, TextureView for the rest</string>
+    <string name="mobile_settings_renderer_auto_desc">The best pick for each video: SurfaceView for HDR, 4K and high frame rates, TextureView for the rest</string>
     <string name="mobile_settings_renderer_texture_desc">Always TextureView. Smoothest with the player\'s animations and glass; HDR videos lose their HDR look</string>
     <string name="mobile_settings_renderer_surface_desc">Always SurfaceView. Lighter on the phone and keeps HDR; Shorts and the mini player still use TextureView</string>
     <string name="mobile_settings_solid">Disable transparency</string>

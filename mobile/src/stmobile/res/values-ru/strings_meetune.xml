@@ -355,7 +355,10 @@
     <string name="meetune_spatial_cinema">Кинотеатр</string>
     <string name="meetune_spatial_cinema_summary">Самый широкий и просторный, с более глубоким басом</string>
     <string name="meetune_spatial_wide">Широкий</string>
-    <string name="meetune_spatial_wide_summary">Чётко и широко, стерео раздвинуто с небольшим кроссфидом</string>
+    <string name="meetune_spatial_wide_summary">Чётко и широко, стерео раздвинуто</string>
+    <string name="meetune_enhance">Улучшение звука</string>
+    <string name="meetune_enhanced">Улучшенный звук</string>
+    <string name="meetune_enhance_summary">Подстраивается под каждую песню: мягко поднимает глухие верха и слабый бас, смягчает резкий или гулкий звук. Песни, которые уже звучат ровно, почти не меняются</string>
     <string name="meetune_head_tracking">Отслеживание головы</string>
     <string name="meetune_head_tracking_summary">Звук остаётся на месте, когда вы поворачиваете голову, в наушниках с такой функцией. Начнёт работать со следующей песни</string>
     <string name="meetune_head_tracking_summary_none">Нужен пространственный звук этого телефона: наденьте наушники с его поддержкой и включите его в их настройках Bluetooth</string>

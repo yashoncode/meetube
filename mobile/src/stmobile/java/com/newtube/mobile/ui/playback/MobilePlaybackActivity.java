@@ -2822,7 +2822,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // Double-tap bursts override per-direction (setUserSeekDirection) and restore to this.
         mPlayer.setSeekParameters(MOBILE_SEEK_PARAMETERS);
 
-        mExoPlayerController.setPlayer(mPlayer);
+        mExoPlayerController.setPlayer(mPlayer, mPlayerInitializer.getBassSwap());
         mExoPlayerController.attachPreloader(mPlayerInitializer.getPreloadManagerBuilder(),
                 mPlayerInitializer.getPreloadTrackSelector());
         mPlayerView.setPlayer(mPlayer);
@@ -5307,6 +5307,11 @@ public class MobilePlaybackActivity extends MobileActivity
                                 () -> updateMeeTune(getVideo()), this::showMeeTuneMenu)),
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_player_volume_up, R.string.mobile_settings_volume_boost,
                         this::toggleVolumeBoost).switchOn(() -> com.newtube.mobile.player.AudioPreferences.isVolumeBoostEnabled(this)),
+                new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_effects_sparkle, R.string.meetune_enhance,
+                        () -> {
+                            com.newtube.mobile.ui.meetune.MeeTuneEnhance.setEnabled(this, !com.newtube.mobile.ui.meetune.MeeTuneEnhance.isEnabled(this));
+                            mMeeTune.update(); // its label under the seek bar
+                        }).switchOn(() -> com.newtube.mobile.ui.meetune.MeeTuneEnhance.isEnabled(this)),
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_meetune_ambient, R.string.meetune_ambient,
                         () -> {
                             com.newtube.mobile.ui.meetune.MeeTune.setAmbient(this, !com.newtube.mobile.ui.meetune.MeeTune.ambient(this));
@@ -7964,6 +7969,9 @@ public class MobilePlaybackActivity extends MobileActivity
             setInlineAspect(tracksAspect(tracks));
             mHdrTrack = isSurfaceViewTrack(tracks);
             updateHdrOutput();
+            if (!Media3TrackAdapter.alwaysCaptionLanguage().isEmpty()) {
+                setButtonState(R.id.lb_control_closed_captioning, areCaptionsOn() ? BUTTON_ON : BUTTON_OFF);
+            }
             updateAudioTrackPill(); // a dubbed video's tracks are known now
             updateVoicePill(); // a new video: live or not
         }
@@ -8099,6 +8107,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
         @Override
         public void onPlayerError(PlaybackException error) {
+            mCaptionErrors++;
             releaseWatchMetadata();
             // Never leave the loading still covering an error state.
             mStillAwaitReady = false;
@@ -8368,6 +8377,15 @@ public class MobilePlaybackActivity extends MobileActivity
         }
     };
 
+    /**
+     * 4K at any frame rate goes to the SurfaceView, frost or not: on the texture each frame waits on the UI
+     * thread's composition, and a picture that falls behind there leaves the sound ahead of it.
+     * Over 5 million pixels: 3840x1600 and 2880x2160 count, ultrawide 1440p (3440x1440) doesn't.
+     */
+    static boolean is4k(int width, int height) {
+        return width > 0 && height > 0 && (long) width * height > 5_000_000;
+    }
+
     private boolean isSurfaceViewTrack(androidx.media3.common.Tracks tracks) {
         mHighFpsOnTexture = false;
         mHdrVideo = false;
@@ -8389,7 +8407,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 if (renderer != com.newtube.mobile.player.VideoRenderer.AUTO) {
                     return renderer == com.newtube.mobile.player.VideoRenderer.SURFACE;
                 }
-                if (mHdrVideo) {
+                if (mHdrVideo || is4k(format.width, format.height)) {
                     return true;
                 }
                 if (format.frameRate > 30.5f) {
@@ -12146,7 +12164,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mDualCaptions = new DualCaptions(this, mPlayer);
         mDualCaptions.setTracks(mCaptionInfo != null ? mCaptionInfo.getSubtitles() : null);
         mPlayer.addListener(mDualCaptions);
-        mSubtitleManager.setSecondLine(mDualCaptions::currentText);
+        mSubtitleManager.setSecondLine(mDualCaptions::currentText, mDualCaptions::replaces, mDualCaptions::keepsOriginal);
         mPlayer.addListener(mSubtitleManager);
     }
 
@@ -13357,6 +13375,15 @@ public class MobilePlaybackActivity extends MobileActivity
             }
         }
 
+        if (match == null && formats != null && !Media3TrackAdapter.alwaysCaptionLanguage().isEmpty()) {
+            for (FormatItem item : formats) { // any track: the switch picks the one that shows
+                if (isCaptionTrack(item)) {
+                    match = item;
+                    break;
+                }
+            }
+        }
+
         if (match != null) {
             Media3TrackAdapter.noteTappedCaption(match);
             applyCaptionFormat(match);
@@ -13379,6 +13406,8 @@ public class MobilePlaybackActivity extends MobileActivity
         boolean on = isCaptionTrack(format);
 
         mUserCaptionPick = true;
+        Media3TrackAdapter.holdCaptions(!on);
+        mCaptionsOffVideoId = !on && getVideo() != null ? getVideo().videoId : null;
         setFormat(format);
         mUserCaptionPick = false;
         PlayerData playerData = PlayerData.instance(this);
@@ -16070,9 +16099,31 @@ public class MobilePlaybackActivity extends MobileActivity
         }
     }
 
+    /** The video its captions were turned off on by hand; "Always show captions" leaves it alone. */
+    private String mCaptionsOffVideoId;
+    /** Playback errors on {@link #mCaptionErrorsVideoId}: from the second on, no captions by themselves. */
+    private int mCaptionErrors;
+    private String mCaptionErrorsVideoId;
+
+    private void noteCaptionInfo(MediaItemFormatInfo formatInfo) {
+        mCaptionInfo = formatInfo; // MEETUBE(transcript)
+        Media3TrackAdapter.noteCaptionTracks(formatInfo.getSubtitles());
+        String videoId = formatInfo.getVideoId();
+        if (!Helpers.equals(videoId, mCaptionErrorsVideoId)) {
+            mCaptionErrorsVideoId = videoId;
+            mCaptionErrors = 0;
+        }
+        Video video = getVideo();
+        boolean isShort = isShortsMode() || video != null && video.isShorts;
+        Media3TrackAdapter.holdCaptions(mCaptionErrors >= 2
+                || videoId != null && videoId.equals(mCaptionsOffVideoId)
+                || isShort && !Media3TrackAdapter.isShortsCaptions(this)
+                || com.newtube.mobile.ui.meetune.MeeTune.isMusic(video));
+    }
+
     @Override
     public void openSabr(MediaItemFormatInfo formatInfo) {
-        mCaptionInfo = formatInfo; // MEETUBE(transcript)
+        noteCaptionInfo(formatInfo);
         if (mDualCaptions != null) {
             mDualCaptions.setTracks(formatInfo.getSubtitles());
         }
@@ -16091,7 +16142,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
     @Override
     public void openDash(MediaItemFormatInfo formatInfo) {
-        mCaptionInfo = formatInfo; // MEETUBE(transcript)
+        noteCaptionInfo(formatInfo);
         if (mDualCaptions != null) {
             mDualCaptions.setTracks(formatInfo.getSubtitles());
         }
@@ -16120,19 +16171,19 @@ public class MobilePlaybackActivity extends MobileActivity
 
     @Override
     public void openHlsVod(MediaItemFormatInfo formatInfo) {
-        mCaptionInfo = formatInfo; // MEETUBE(transcript)
+        noteCaptionInfo(formatInfo);
         mExoPlayerController.openHlsVod(formatInfo);
     }
 
     @Override
     public void openProgressive(MediaItemFormatInfo formatInfo) {
-        mCaptionInfo = formatInfo; // MEETUBE(transcript)
+        noteCaptionInfo(formatInfo);
         mExoPlayerController.openProgressive(formatInfo);
     }
 
     @Override
     public void openMerged(MediaItemFormatInfo formatInfo, String hlsPlaylistUrl) {
-        mCaptionInfo = formatInfo; // MEETUBE(transcript)
+        noteCaptionInfo(formatInfo);
         mExoPlayerController.openMerged(formatInfo, hlsPlaylistUrl);
     }
 

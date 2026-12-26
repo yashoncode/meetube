@@ -14,6 +14,7 @@ import androidx.media3.common.Player;
 import androidx.media3.common.Tracks;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle;
+import com.newtube.mobile.player.Media3TrackAdapter;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -106,6 +107,22 @@ public final class DualCaptions implements Player.Listener {
         long now = mPlayer.getCurrentPosition() + LOOKAHEAD_MS;
         int found = lastStartedBy(now);
         return found >= 0 && mEnds[found] > now - LOOKAHEAD_MS ? mTexts[found] : null;
+    }
+
+    /**
+     * "Always show captions in my language": {@link #currentText} stands in for the captions
+     * showing instead of going under them. They stay as the second line when that is the second
+     * language picked in Settings.
+     */
+    public boolean replaces() {
+        return !Media3TrackAdapter.translateCaptionsTo().isEmpty();
+    }
+
+    public boolean keepsOriginal() {
+        MediaSubtitle track = selectedTrack();
+        String second = language(mContext);
+        return !second.isEmpty() && track != null && track.getLanguageCode() != null
+                && second.split("-")[0].equalsIgnoreCase(track.getLanguageCode().split("-")[0]);
     }
 
     /** The last event that started by {@code ms}, or -1. */
@@ -268,6 +285,10 @@ public final class DualCaptions implements Player.Listener {
      * above it, and it showed with Settings off. Nor does it when the picked one is already in that language.
      */
     private String targetLanguage() {
+        String always = Media3TrackAdapter.translateCaptionsTo();
+        if (!always.isEmpty()) {
+            return always;
+        }
         String language = language(mContext);
         MediaSubtitle track = selectedTrack();
         String url = track != null ? track.getBaseUrl() : null;

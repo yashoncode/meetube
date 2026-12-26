@@ -5,7 +5,6 @@ import android.content.ContentUris;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
-import android.net.Uri;
 import android.os.Build;
 import android.provider.MediaStore;
 
@@ -49,6 +48,23 @@ final class MeeTuneLocal {
                 Long.parseLong(videoId.substring(PREFIX.length()))).toString();
     }
 
+    /**
+     * A song's own cover: the picture in its file, or the cover image in its folder. Not its album's: Android
+     * files every untagged song of a folder under one album, so they would all show one song's cover.
+     */
+    static String art(String id) {
+        return MediaStore.Audio.Media.EXTERNAL_CONTENT_URI + "/" + id.substring(PREFIX.length()) + "/albumart";
+    }
+
+    /** "Artist - Title", how files without tags are named: {artist, title}, or null. */
+    @Nullable
+    static String[] named(@Nullable String title) {
+        int dash = title != null ? title.indexOf(" - ") : -1;
+        if (dash <= 0) return null;
+        String artist = title.substring(0, dash).trim(), name = title.substring(dash + 3).trim();
+        return artist.isEmpty() || name.isEmpty() || artist.matches("\\d+") ? null : new String[]{artist, name};
+    }
+
     static String permission() {
         return Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_AUDIO : Manifest.permission.READ_EXTERNAL_STORAGE;
     }
@@ -63,21 +79,26 @@ final class MeeTuneLocal {
         if (allowed(context)) {
             Set<String> hidden = hidden(context);
             String[] columns = {MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST,
-                    MediaStore.Audio.Media.ALBUM, MediaStore.Audio.Media.ALBUM_ID, MediaStore.Audio.Media.DURATION,
+                    MediaStore.Audio.Media.ALBUM, MediaStore.Audio.Media.DURATION,
                     MediaStore.Audio.Media.DATA};
             try (Cursor c = query(context, columns, MediaStore.Audio.Media.TITLE + " COLLATE NOCASE")) {
                 while (c != null && c.moveToNext()) {
-                    if (!hidden.isEmpty() && hidden.contains(folder(c.getString(6)))) continue;
+                    if (!hidden.isEmpty() && hidden.contains(folder(c.getString(5)))) continue;
                     MusicApi.Item item = new MusicApi.Item();
                     item.kind = MusicApi.SONG;
                     item.videoId = PREFIX + c.getLong(0);
                     item.title = c.getString(1);
                     String artist = c.getString(2);
                     item.artist = artist == null || MediaStore.UNKNOWN_STRING.equals(artist) ? null : artist;
+                    String[] named = item.artist == null ? named(item.title) : null;
+                    if (named != null) {
+                        item.artist = named[0];
+                        item.title = named[1];
+                    }
                     item.subtitle = item.artist;
                     item.album = c.getString(3);
-                    item.art = ContentUris.withAppendedId(Uri.parse("content://media/external/audio/albumart"), c.getLong(4)).toString();
-                    long ms = c.getLong(5);
+                    item.art = art(item.videoId);
+                    long ms = c.getLong(4);
                     item.duration = ms > 0 ? String.format(Locale.ROOT, "%d:%02d", ms / 60000, ms / 1000 % 60) : null;
                     shelf.items.add(item);
                 }

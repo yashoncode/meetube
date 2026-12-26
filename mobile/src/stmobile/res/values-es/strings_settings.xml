@@ -269,6 +269,8 @@
     <string name="mobile_settings_caption_second_off">Desactivado</string>
     <string name="mobile_settings_caption_language">Idioma de subtítulos</string>
     <string name="mobile_settings_caption_language_last">El último elegido</string>
+    <string name="mobile_settings_caption_always">Mostrar siempre subtítulos en mi idioma</string>
+    <string name="mobile_settings_caption_always_summary">Elige antes un idioma de subtítulos. Se activan solos y, si el vídeo no tiene ese idioma, Google traduce los suyos. Los vídeos sin subtítulos siguen sin ellos</string>
     <string name="mobile_settings_caption_shorts">Subtítulos en Shorts</string>
     <string name="mobile_settings_caption_shorts_summary">Desactivado: los Shorts empiezan sin subtítulos</string>
     <string name="mobile_settings_caption_per_channel">Recordar los subtítulos por canal</string>
@@ -543,7 +545,7 @@
 
     <!-- issue #740 -->
     <string name="mobile_settings_renderer">Renderizador de vídeo</string>
-    <string name="mobile_settings_renderer_auto_desc">Lo mejor para cada vídeo: SurfaceView para HDR y muchos fotogramas por segundo, TextureView para el resto</string>
+    <string name="mobile_settings_renderer_auto_desc">Lo mejor para cada vídeo: SurfaceView para HDR, 4K y muchos fotogramas por segundo, TextureView para el resto</string>
     <string name="mobile_settings_renderer_texture_desc">Siempre TextureView. Lo más fluido con las animaciones y el cristal del reproductor; los vídeos HDR pierden su aspecto HDR</string>
     <string name="mobile_settings_renderer_surface_desc">Siempre SurfaceView. Exige menos al teléfono y mantiene el HDR; Shorts y el minirreproductor siguen con TextureView</string>
     <string name="mobile_settings_solid">Desactivar transparencia</string>

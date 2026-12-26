@@ -380,10 +380,19 @@ final class MusicApi {
     }
 
     static List<Shelf> search(Context context, String query, @Nullable String filter) throws Exception {
+        return search(context, query, filter, false);
+    }
+
+    /** {@link #search} for the app's own lookups: not sent as the account, whose search history would fill with them. */
+    static List<Shelf> lookup(Context context, String query, @Nullable String filter) throws Exception {
+        return search(context, query, filter, true);
+    }
+
+    private static List<Shelf> search(Context context, String query, @Nullable String filter, boolean anonymous) throws Exception {
         List<Shelf> shelves = new ArrayList<>();
         JSONObject body = new JSONObject().put("query", query);
         if (filter != null) body.put("params", filter);
-        walk(post(context, "search", body).opt("contents"), shelves);
+        walk(post(context, "search", body, anonymous).opt("contents"), shelves);
         if (filter == null) songFirst(shelves);
         return shelves;
     }
@@ -566,7 +575,7 @@ final class MusicApi {
     static Item findSong(Context context, String title, List<String> artists, long durationMs) throws Exception {
         String plain = title.replaceFirst("\\s+-\\s+.*$", "");
         String wantTitle = MeeTuneCanvas.normal(plain);
-        for (Shelf shelf : search(context, plain + " " + (artists.isEmpty() ? "" : artists.get(0)), FILTERS[1])) {
+        for (Shelf shelf : lookup(context, plain + " " + (artists.isEmpty() ? "" : artists.get(0)), FILTERS[1])) {
             for (Item item : shelf.items) {
                 if (item.kind != SONG || item.videoId == null) continue;
                 if (!MeeTuneCanvas.sameTitle(wantTitle, MeeTuneCanvas.normal(item.title))) continue;
@@ -663,6 +672,10 @@ final class MusicApi {
     }
 
     private static JSONObject post(Context context, String endpoint, JSONObject body) throws Exception {
+        return post(context, endpoint, body, false);
+    }
+
+    private static JSONObject post(Context context, String endpoint, JSONObject body, boolean noAccount) throws Exception {
         SimpleDateFormat day = new SimpleDateFormat("yyyyMMdd", Locale.US);
         day.setTimeZone(TimeZone.getTimeZone("UTC"));
         String version = "1." + day.format(new Date()) + ".01.00"; // as music.youtube.com sends today
@@ -690,7 +703,7 @@ final class MusicApi {
             try {
                 Request.Builder request = request(endpoint, body, version, visitor);
                 // Incognito: a search sent as the account lands in its search history.
-                boolean anonymous = com.liskovsoft.youtubeapi.app.Incognito.sOn && "search".equals(endpoint);
+                boolean anonymous = noAccount || com.liskovsoft.youtubeapi.app.Incognito.sOn && "search".equals(endpoint);
                 return keepVisitor(context, visitor, anonymous ? execute(request.build(), null, null) : signed(context, request));
             } catch (HttpError e) {
                 if (e.code != 400) throw e;

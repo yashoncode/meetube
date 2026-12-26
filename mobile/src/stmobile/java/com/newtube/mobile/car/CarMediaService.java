@@ -821,7 +821,7 @@ public class CarMediaService extends MediaLibraryService {
         mLyrics = null;
         CharSequence title = item.mediaMetadata.title;
         CharSequence artist = item.mediaMetadata.artist;
-        CarLyrics.fetch(videoId, title != null ? title.toString() : null, artist != null ? artist.toString() : null,
+        CarLyrics.fetch(this, videoId, title != null ? title.toString() : null, artist != null ? artist.toString() : null,
                 timed -> {
                     NetPath.log("car lyrics video=" + videoId + " timed=" + (timed != null));
                     if (videoId.equals(mLyricsFor)) {

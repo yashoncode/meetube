@@ -120,7 +120,7 @@ final class LyricsSheet {
             close.setOnClickListener(null);
             provider.setOnClickListener(null);
         });
-        Lyrics.fetch(videoId, title != null ? title : "", channel != null ? channel : "", song -> {
+        Lyrics.fetch(activity, videoId, title != null ? title : "", channel != null ? channel : "", song -> {
             if (!bound[0]) {
                 return; // MEETUBE(lyrics-panel): an answer for a closed or rebound panel
             }
@@ -225,7 +225,7 @@ final class LyricsSheet {
     /** The lyrics of the provider the song {@link Lyrics.Song#shown shows}, in place of any shown before. */
     private static Runnable show(View content, Lyrics.Song song, LongSupplier position, BooleanSupplier showing) {
         Lyrics lyrics = song.lyrics(song.shown); // never null: only a provider with lyrics is shown
-        String provider = Lyrics.PROVIDERS[song.shown];
+        String provider = song.name(song.shown);
         ((TextView) content.findViewById(R.id.lyrics_sheet_provider_name)).setText(provider);
         content.findViewById(R.id.lyrics_sheet_provider).setContentDescription(
                 content.getContext().getString(R.string.mobile_lyrics_provider_description, provider));
@@ -401,7 +401,7 @@ final class LyricsSheet {
             }
             mRows.removeAllViews();
             int secondary = ContextCompat.getColor(mActivity, R.color.mobile_color_on_surface_secondary);
-            for (int i = 0; i < Lyrics.PROVIDERS.length; i++) {
+            for (int i = mSong.own != null ? Lyrics.OWN : 0; i < Lyrics.PROVIDERS.length; i++) {
                 int provider = i;
                 boolean current = markCurrent && i == mSong.shown;
                 boolean none = mSong.asked(i) && mSong.lyrics(i) == null;
@@ -410,7 +410,7 @@ final class LyricsSheet {
                         : mSong.asked(i) ? R.string.mobile_lyrics_provider_found
                         : mAsking[i] ? R.string.mobile_lyrics_provider_fetching
                         : R.string.mobile_lyrics_provider_not_fetched;
-                View row = row(Lyrics.PROVIDERS[i], mActivity.getString(status), secondary, current);
+                View row = row(mSong.name(i), mActivity.getString(status), secondary, current);
                 row.setOnClickListener(v -> pick(provider));
                 row.setEnabled(!current && !none);
                 row.setAlpha(none ? 0.5f : 1f);

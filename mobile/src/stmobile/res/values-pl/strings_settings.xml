@@ -387,6 +387,8 @@
     <string name="mobile_settings_caption_second_off">Wyłączone</string>
     <string name="mobile_settings_caption_language">Język napisów</string>
     <string name="mobile_settings_caption_language_last">Ostatnio wybrany</string>
+    <string name="mobile_settings_caption_always">Zawsze pokazuj napisy w moim języku</string>
+    <string name="mobile_settings_caption_always_summary">Najpierw wybierz język napisów. Napisy włączają się same, a gdy film nie ma tego języka, jego własne napisy tłumaczy Google. Filmy bez napisów pozostają bez nich</string>
     <string name="mobile_settings_caption_shorts">Napisy w Shorts</string>
     <string name="mobile_settings_caption_shorts_summary">Wyłączone: Shorts startują bez napisów</string>
     <string name="mobile_settings_caption_per_channel">Zapamiętuj napisy dla kanału</string>
@@ -1077,7 +1079,7 @@
 
     <!-- issue #740 -->
     <string name="mobile_settings_renderer">Renderowanie wideo</string>
-    <string name="mobile_settings_renderer_auto_desc">Najlepszy wybór dla każdego filmu: SurfaceView dla HDR i wysokiej liczby klatek, TextureView dla pozostałych</string>
+    <string name="mobile_settings_renderer_auto_desc">Najlepszy wybór dla każdego filmu: SurfaceView dla HDR, 4K i wysokiej liczby klatek, TextureView dla pozostałych</string>
     <string name="mobile_settings_renderer_texture_desc">Zawsze TextureView. Najpłynniejsze z animacjami i szkłem odtwarzacza, ale filmy HDR tracą wygląd HDR</string>
     <string name="mobile_settings_renderer_surface_desc">Zawsze SurfaceView. Mniej obciąża telefon i zachowuje HDR; Shorts i miniodtwarzacz nadal używają TextureView</string>
     <string name="mobile_settings_solid">Wyłącz przezroczystość</string>

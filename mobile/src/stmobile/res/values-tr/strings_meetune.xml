@@ -308,7 +308,10 @@
     <string name="meetune_spatial_cinema">Sinema</string>
     <string name="meetune_spatial_cinema_summary">En geniş ve en ferah, daha derin baslarla</string>
     <string name="meetune_spatial_wide">Geniş</string>
-    <string name="meetune_spatial_wide_summary">Net ve geniş, stereo biraz çapraz beslemeyle dışa itilir</string>
+    <string name="meetune_spatial_wide_summary">Net ve geniş, stereo dışa itilir</string>
+    <string name="meetune_enhance">Sesi iyileştir</string>
+    <string name="meetune_enhanced">İyileştirilmiş ses</string>
+    <string name="meetune_enhance_summary">Kendini her şarkıya göre ayarlar: boğuk tizleri ve zayıf basları hafifçe yükseltir, sert veya uğultulu sesi yumuşatır. Zaten dengeli olan şarkılar neredeyse hiç değişmez</string>
     <string name="meetune_head_tracking">Kafa takibi</string>
     <string name="meetune_head_tracking_summary">Bunu destekleyen kulaklıklarda, başını çevirdiğinde ses yerinde kalır. Sonraki şarkıyla başlar</string>
     <string name="meetune_head_tracking_summary_none">Bu telefonun Uzamsal ses özelliği gerekir: bunu destekleyen kulaklıkları tak ve Bluetooth ayarlarından aç</string>

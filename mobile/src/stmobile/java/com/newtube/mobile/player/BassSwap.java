@@ -18,6 +18,56 @@ public final class BassSwap {
 
     private volatile float mTarget = 1f;
     private volatile long mRampMs;
+    private volatile float mTrim = 1f;
+
+    /**
+     * MEETUNE(loudness): the song's level matching, applied by this player's Wide before its peak limiter,
+     * so a loud song's beats have room and are not squashed. 1: matched by the player's volume, or not at all.
+     */
+    public void setTrim(float gain) {
+        mTrim = gain;
+    }
+
+    public float getTrim() {
+        return mTrim;
+    }
+
+    private volatile float mTreble;
+    private volatile float mBass;
+    private volatile float mLevel = 1f;
+
+    /**
+     * MEETUNE: the lift Enhance sound has reached on this player's song, kept here so a seek, or the
+     * crossfade's second player, goes on from it. 0, 0, 1: none.
+     */
+    public void setEnhance(float treble, float bass, float level) {
+        mTreble = treble;
+        mBass = bass;
+        mLevel = level;
+    }
+
+    public float getTreble() {
+        return mTreble;
+    }
+
+    public float getBass() {
+        return mBass;
+    }
+
+    public float getLevel() {
+        return mLevel;
+    }
+
+    private volatile double[] mHeard;
+
+    /** What Enhance sound has heard of this song so far (its own numbers), null for nothing yet. */
+    public void setHeard(double[] heard) {
+        mHeard = heard;
+    }
+
+    public double[] getHeard() {
+        return mHeard;
+    }
 
     /** The low end's level, 1 (as is) to 0 (cut), reached over {@code rampMs}. Any thread. */
     public void setLowGain(float gain, long rampMs) {

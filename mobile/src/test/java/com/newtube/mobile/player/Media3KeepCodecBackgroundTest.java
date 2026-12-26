@@ -67,7 +67,7 @@ public class Media3KeepCodecBackgroundTest {
                         default: throw new AssertionError("Unexpected player call: " + method.getName());
                     }
                 });
-        controller.setPlayer(player);
+        controller.setPlayer(player, null);
     }
 
     @After

@@ -155,6 +155,33 @@ public class Media3PlayerController implements Player.Listener {
      */
     private float mUserVolume = AudioEffects.FULL_VOLUME;
     private float mLoudnessGain = 1f;
+    /** MEETUNE(loudness): the player's knob whose trim levels a song before Wide's limiter; null: none. */
+    @Nullable
+    private BassSwap mKnob;
+    /** This song is levelled by {@link #mKnob}, not by the volume. Decided as it starts, so it never jumps. */
+    private boolean mTrimmed;
+    @Nullable
+    private Format mLoudnessFormat;
+    /** Headphones in or out: the phone's speaker plays songs as loud as they are. */
+    private final android.media.AudioDeviceCallback mOutputs = new android.media.AudioDeviceCallback() {
+        @Override
+        public void onAudioDevicesAdded(android.media.AudioDeviceInfo[] added) {
+            changed();
+        }
+
+        @Override
+        public void onAudioDevicesRemoved(android.media.AudioDeviceInfo[] removed) {
+            changed();
+        }
+
+        private void changed() {
+            mOutputHandler.removeCallbacksAndMessages(null);
+            for (long delay : new long[] {0, 500}) { // the route may follow the device a moment later
+                mOutputHandler.postDelayed(() -> applyLoudness(), delay);
+            }
+        }
+    };
+    private final Handler mOutputHandler = new Handler(Looper.getMainLooper());
     /** MEETUBE(voice-over): the original sound's level under a Yandex voice translation (1 = untouched). */
     private float mOriginalGain = 1f;
     /** MEETUNE(crossfade): 0..1 over the user's volume while a song fades in; 1 otherwise. */
@@ -1277,8 +1304,16 @@ public class Media3PlayerController implements Player.Listener {
     // Wiring
     // ---------------------------------------------------------------------------------
 
-    public void setPlayer(ExoPlayer player) {
+    public void setPlayer(ExoPlayer player, @Nullable BassSwap knob) {
         mPlayer = player;
+        mKnob = knob;
+        mTrimmed = false;
+        mLoudnessFormat = null;
+        android.media.AudioManager audio = audioManager();
+        if (audio != null) {
+            audio.unregisterAudioDeviceCallback(mOutputs);
+            audio.registerAudioDeviceCallback(mOutputs, mOutputHandler);
+        }
         sCurrent = this;
         mKeepCodecSuspended = false; // a new player starts with its builder's foreground mode
         mUserVolume = com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController
@@ -1351,6 +1386,10 @@ public class Media3PlayerController implements Player.Listener {
 
         stopSwitchFade();
         mPendingOpen = null;
+        mOutputHandler.removeCallbacksAndMessages(null);
+        if (audioManager() != null) {
+            audioManager().unregisterAudioDeviceCallback(mOutputs);
+        }
         if (mPlayer != null) {
             if (mPlayer.isPlaying()) {
                 UsageStats.playing(false, MeeTune.isMusic(getVideo())); // MEETUBE(stats): listener is removed before stop
@@ -1777,7 +1816,7 @@ public class Media3PlayerController implements Player.Listener {
     /** MEETUNE(crossfade): a fade over the user's volume, which stays as set ({@link #getVolume}). */
     /** MEETUNE(crossfade): the volume before any fade (the user's, times loudness), for the tail to match. */
     public float getBaseVolume() {
-        return Math.min(mUserVolume, 1f) * mLoudnessGain;
+        return Math.min(mUserVolume, 1f) * (mTrimmed ? 1f : mLoudnessGain);
     }
 
     public void setFadeGain(float gain) {
@@ -1805,7 +1844,7 @@ public class Media3PlayerController implements Player.Listener {
      * then this - the first two thirds of a fade only take the boost down.
      */
     private float playerVolume() {
-        return Math.min(mUserVolume * mFadeGain, 1f) * mLoudnessGain * mOriginalGain;
+        return Math.min(mUserVolume * mFadeGain, 1f) * (mTrimmed ? 1f : mLoudnessGain) * mOriginalGain;
     }
 
     /** MEETUBE(voice-over): turns the original sound down under the translated voice; 1 restores it. */
@@ -1834,24 +1873,67 @@ public class Media3PlayerController implements Player.Listener {
      * video, a dub or a stable-volume variant each get their own value.
      */
     private void updateLoudnessGain(@Nullable Format audio) {
+        if (audio == null) { // a new video or song
+            if (mKnob != null) { // MEETUNE: Enhance sound listens afresh
+                mKnob.setEnhance(0f, 0f, 1f);
+                mKnob.setHeard(null);
+            }
+            // ponytail: Wide picked mid-song is levelled after its limiter until the next song.
+            mTrimmed = mKnob != null && MeeTune.isMusic(getVideo())
+                    && com.newtube.mobile.ui.meetune.MeeTuneSpatial.isWide(mContext)
+                    && !AudioPreferences.isStableVolumeEnabled(mContext);
+        }
+        mLoudnessFormat = audio;
+        applyLoudness();
+    }
+
+    @Nullable
+    private android.media.AudioManager audioManager() {
+        return (android.media.AudioManager) mContext.getSystemService(Context.AUDIO_SERVICE);
+    }
+
+    /** The most a song is turned down only to give Wide's limiter room (3 dB). */
+    private static final float WIDE_ROOM = 0.7f;
+
+    /**
+     * A MeeTune song's gain. {@code known}: its level matching, null when its loudness is not known (a file
+     * on the phone). {@code match}: songs are to be matched here (the setting is on, not the phone's speaker).
+     */
+    static float songGain(@Nullable Float known, boolean match, boolean wide) {
+        if (match && known != null) return known;
+        return wide ? Math.max(known != null ? known : 0f, WIDE_ROOM) : 1f;
+    }
+
+    private void applyLoudness() {
         if (mPlayer == null) {
             return;
         }
 
+        Format audio = mLoudnessFormat;
+        if (audio != null && audio.channelCount != Format.NO_VALUE && audio.channelCount != 2) {
+            mTrimmed = false; // Wide passes anything but stereo through, trim and all: match it by the volume
+        }
         Video video = getVideo();
         AudioLoudness loudness = video != null ? video.loudness : null;
         Float db = null;
         float gain = 1f;
-        if (loudness != null && PlayerTweaksData.instance(mContext).isPlayerAutoVolumeEnabled()
-                && (!MeeTune.isMusic(video) || MeeTune.loudness(mContext))) {
+        boolean music = MeeTune.isMusic(video);
+        boolean match = PlayerTweaksData.instance(mContext).isPlayerAutoVolumeEnabled();
+        if (loudness != null && (match || music)) {
             db = audio != null ? loudness.dbFor(audio.id, audio.label, audio.language) : loudness.getTrackDb();
             gain = AudioLoudness.gain(db);
         }
-        if (gain != mLoudnessGain) {
+        if (music) {
+            gain = songGain(db != null ? gain : null, match && MeeTune.loudness(mContext)
+                    && com.newtube.mobile.ui.playback.MeeTunePlayerSkin.output(audioManager()) != null, mTrimmed);
+        }
+        float trim = mTrimmed ? gain : 1f;
+        if (gain != mLoudnessGain || mKnob != null && mKnob.getTrim() != trim) {
             mLoudnessGain = gain;
+            if (mKnob != null) mKnob.setTrim(trim);
             mPlayer.setVolume(playerVolume());
             NetPath.log("loudness video=" + getVideoId() + " format=" + (audio != null ? audio.id : "track") + " db=" + db
-                    + " gain=" + gain);
+                    + " gain=" + gain + (mTrimmed ? " before Wide" : ""));
         }
     }
 

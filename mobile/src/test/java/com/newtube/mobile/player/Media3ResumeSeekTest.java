@@ -92,7 +92,7 @@ public class Media3ResumeSeekTest {
                         default: throw new AssertionError("Unexpected player call: " + method.getName());
                     }
                 });
-        controller.setPlayer(player);
+        controller.setPlayer(player, null);
     }
 
     @Test

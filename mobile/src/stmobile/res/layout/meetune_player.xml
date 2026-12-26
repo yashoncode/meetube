@@ -630,6 +630,21 @@
                 android:textColor="#B3FFFFFF"
                 android:textSize="13sp" />
 
+            <!-- Enhance sound is on: faint, glowing in the cover's colour. -->
+            <TextView
+                android:id="@+id/meetune_player_enhance"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:alpha="0.6"
+                android:letterSpacing="0.06"
+                android:maxLines="1"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp"
+                android:textColor="#FFFFFFFF"
+                android:textSize="10sp"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/meetune_player_remaining"
                 android:layout_width="0dp"

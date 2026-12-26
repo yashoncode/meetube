@@ -67,7 +67,7 @@ public final class CarArtProvider extends ContentProvider {
 
     /** A cover of a song on the phone (MeeTune's Phone music): MediaStore's album art, which the car cannot read itself. */
     public static boolean isAlbumArt(@Nullable String url) {
-        return url != null && url.startsWith("content://media/external/audio/albumart/");
+        return url != null && url.matches("content://media/external/audio/(albumart/-?\\d+|media/\\d+/albumart)");
     }
 
     private static boolean allowed(@Nullable Uri url) {

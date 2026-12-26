@@ -282,7 +282,10 @@
     <string name="meetune_spatial_cinema">سينما</string>
     <string name="meetune_spatial_cinema_summary">الأوسع والأرحب مع جهير أعمق</string>
     <string name="meetune_spatial_wide">عريض</string>
-    <string name="meetune_spatial_wide_summary">نقي وعريض، يوسّع الستيريو مع قليل من المزج بين الأذنين</string>
+    <string name="meetune_spatial_wide_summary">نقي وعريض، يوسّع الستيريو</string>
+    <string name="meetune_enhance">تحسين الصوت</string>
+    <string name="meetune_enhanced">صوت محسّن</string>
+    <string name="meetune_enhance_summary">يضبط نفسه لكل أغنية: يرفع برفق الطبقات العالية الباهتة والجهير الضعيف، ويهدّئ الصوت الحاد أو الجهير الزائد. الأغاني المتوازنة أصلًا لا تكاد تتغير</string>
     <string name="meetune_head_tracking">تتبّع حركة الرأس</string>
     <string name="meetune_head_tracking_summary">يبقى الصوت في مكانه عندما تدير رأسك، على السماعات التي تتبّع الحركة. يبدأ مع الأغنية التالية</string>
     <string name="meetune_head_tracking_summary_none">يحتاج إلى الصوت المكاني في هذا الهاتف: ضع سماعات تدعمه وفعّله من إعدادات البلوتوث الخاصة بها</string>

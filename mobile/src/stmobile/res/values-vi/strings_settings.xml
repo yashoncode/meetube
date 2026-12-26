@@ -450,6 +450,8 @@
     <string name="mobile_settings_caption_second_off">Tắt</string>
     <string name="mobile_settings_caption_language">Ngôn ngữ phụ đề</string>
     <string name="mobile_settings_caption_language_last">Lần chọn gần nhất</string>
+    <string name="mobile_settings_caption_always">Luôn hiện phụ đề bằng ngôn ngữ của tôi</string>
+    <string name="mobile_settings_caption_always_summary">Hãy chọn ngôn ngữ phụ đề trước. Phụ đề tự bật, và nếu video không có ngôn ngữ đó, phụ đề gốc sẽ được Google dịch. Video không có phụ đề vẫn không có</string>
     <string name="mobile_settings_caption_shorts">Phụ đề trên Shorts</string>
     <string name="mobile_settings_caption_shorts_summary">Tắt: Shorts phát mà không có phụ đề</string>
     <string name="mobile_settings_caption_per_channel">Nhớ phụ đề theo từng kênh</string>
@@ -893,7 +895,7 @@
 
     <!-- issue #740 -->
     <string name="mobile_settings_renderer">Trình kết xuất video</string>
-    <string name="mobile_settings_renderer_auto_desc">Lựa chọn tốt nhất cho từng video: SurfaceView cho HDR và tốc độ khung hình cao, TextureView cho phần còn lại</string>
+    <string name="mobile_settings_renderer_auto_desc">Lựa chọn tốt nhất cho từng video: SurfaceView cho HDR, 4K và tốc độ khung hình cao, TextureView cho phần còn lại</string>
     <string name="mobile_settings_renderer_texture_desc">Luôn dùng TextureView. Mượt nhất với hoạt ảnh và hiệu ứng kính của trình phát; video HDR sẽ mất chất HDR</string>
     <string name="mobile_settings_renderer_surface_desc">Luôn dùng SurfaceView. Nhẹ máy hơn và giữ được HDR; Shorts và trình phát thu nhỏ vẫn dùng TextureView</string>
     <string name="mobile_settings_solid">Tắt độ trong suốt</string>

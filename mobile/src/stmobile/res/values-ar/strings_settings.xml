@@ -315,6 +315,8 @@
     <string name="mobile_settings_caption_second_off">إيقاف</string>
     <string name="mobile_settings_caption_language">لغة الترجمة</string>
     <string name="mobile_settings_caption_language_last">آخر لغة اخترتها</string>
+    <string name="mobile_settings_caption_always">إظهار الترجمة بلغتي دائمًا</string>
+    <string name="mobile_settings_caption_always_summary">اختر لغة الترجمة أولًا. تظهر الترجمة تلقائيًا، وإذا لم تتوفر لغتك تُترجَم نصوص الفيديو نفسه عبر Google. الفيديوهات التي لا تحتوي على أي نصوص تبقى بلا ترجمة</string>
     <string name="mobile_settings_caption_shorts">الترجمة في Shorts</string>
     <string name="mobile_settings_caption_shorts_summary">إيقاف: تبدأ Shorts بلا ترجمة</string>
     <string name="mobile_settings_caption_per_channel">تذكّر الترجمة لكل قناة</string>
@@ -1095,7 +1097,7 @@
 
     <!-- issue #740 -->
     <string name="mobile_settings_renderer">عارض الفيديو</string>
-    <string name="mobile_settings_renderer_auto_desc">الخيار الأنسب لكل فيديو: SurfaceView لفيديوهات HDR ومعدل الإطارات العالي، وTextureView للبقية</string>
+    <string name="mobile_settings_renderer_auto_desc">الخيار الأنسب لكل فيديو: SurfaceView لفيديوهات HDR و4K ومعدل الإطارات العالي، وTextureView للبقية</string>
     <string name="mobile_settings_renderer_texture_desc">TextureView دائمًا. الأكثر سلاسة مع حركات المشغّل والزجاج، لكن فيديوهات HDR تفقد مظهر HDR</string>
     <string name="mobile_settings_renderer_surface_desc">SurfaceView دائمًا. أخف على الهاتف ويحافظ على HDR، ويبقى Shorts والمشغّل المصغّر على TextureView</string>
     <string name="mobile_settings_solid">إيقاف الشفافية</string>

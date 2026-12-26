@@ -548,6 +548,8 @@
     <string name="mobile_settings_caption_second_off">关</string>
     <string name="mobile_settings_caption_language">字幕语言</string>
     <string name="mobile_settings_caption_language_last">上次选择的</string>
+    <string name="mobile_settings_caption_always">始终以我的语言显示字幕</string>
+    <string name="mobile_settings_caption_always_summary">请先选择字幕语言。字幕会自动开启；如果视频没有该语言，则由 Google 翻译视频自带的字幕。没有字幕的视频仍不显示字幕</string>
     <string name="mobile_settings_caption_shorts">Shorts 字幕</string>
     <string name="mobile_settings_caption_shorts_summary">关闭时，Shorts 播放时不显示字幕</string>
     <string name="mobile_settings_caption_per_channel">按频道记住字幕</string>
@@ -943,7 +945,7 @@
 
     <!-- issue #740 -->
     <string name="mobile_settings_renderer">视频渲染方式</string>
-    <string name="mobile_settings_renderer_auto_desc">为每个视频选择最合适的方式：HDR 和高帧率用 SurfaceView，其余用 TextureView</string>
+    <string name="mobile_settings_renderer_auto_desc">为每个视频选择最合适的方式：HDR、4K 和高帧率用 SurfaceView，其余用 TextureView</string>
     <string name="mobile_settings_renderer_texture_desc">始终使用 TextureView。与播放器动画和玻璃效果配合最流畅，但 HDR 视频会失去 HDR 效果</string>
     <string name="mobile_settings_renderer_surface_desc">始终使用 SurfaceView。对手机负担更小并保留 HDR；Shorts 和迷你播放器仍使用 TextureView</string>
     <string name="mobile_settings_solid">关闭透明效果</string>

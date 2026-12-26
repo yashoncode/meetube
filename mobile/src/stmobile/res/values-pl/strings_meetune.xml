@@ -256,7 +256,10 @@
     <string name="meetune_spatial_cinema">Kinowy</string>
     <string name="meetune_spatial_cinema_summary">Najszersza scena, największa przestrzeń i głębszy bas</string>
     <string name="meetune_spatial_wide">Szeroki</string>
-    <string name="meetune_spatial_wide_summary">Wyraziste brzmienie i szeroka scena stereo z delikatnym mieszaniem kanałów</string>
+    <string name="meetune_spatial_wide_summary">Wyraziste brzmienie i szeroka scena stereo</string>
+    <string name="meetune_enhance">Ulepszanie dźwięku</string>
+    <string name="meetune_enhanced">Ulepszony dźwięk</string>
+    <string name="meetune_enhance_summary">Dostraja się do każdego utworu: delikatnie podbija przytłumione wysokie tony i słaby bas, a łagodzi ostre lub dudniące brzmienie. Utwory, które już brzmią dobrze, prawie się nie zmieniają</string>
     <string name="meetune_head_tracking">Śledzenie ruchów głowy</string>
     <string name="meetune_head_tracking_summary">Dźwięk pozostaje w miejscu, gdy obracasz głowę. Wymaga słuchawek ze śledzeniem ruchów głowy. Działa od następnego utworu</string>
     <string name="meetune_head_tracking_summary_none">Wymaga systemowej funkcji dźwięku przestrzennego. Załóż zgodne słuchawki i włącz tę funkcję w ich ustawieniach Bluetooth</string>

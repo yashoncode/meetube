@@ -9,6 +9,8 @@ import androidx.media3.common.C;
 import androidx.media3.common.audio.AudioProcessor;
 import androidx.media3.common.audio.BaseAudioProcessor;
 
+import com.newtube.mobile.player.BassSwap;
+
 import java.nio.ByteBuffer;
 
 /**
@@ -22,6 +24,9 @@ import java.nio.ByteBuffer;
  *
  * <p>Wide (the default) is Auris's simpler, brighter trick instead of the head model: the stereo
  * difference times 2.5 and a dulled 15 ms crossfeed from the other ear, at 0.82 to make room.
+ * That is for MeeTube videos. A MeeTune song gets a cleaner one: the difference times 1.8 above
+ * ~200 Hz only, the middle and the bass as recorded, and its level matching ({@link BassSwap#setTrim})
+ * done first, so the peak limiter has room and the beats keep their punch.
  *
  * <p>Head tracking (Android 13+): when it is on and the phone's own spatial audio would take this
  * song, the song is handed over as 5.1 (the room in the back channels) and Android renders it for the
@@ -35,6 +40,9 @@ public final class MeeTuneSpatial {
     public static final int WIDE = 4;
     private static final float[] AMOUNTS = {0f, 0.5f, 1f, 1.3f, 0f};
     private static final float[] BASS = {0f, 0f, 0f, 1f, 0f};
+    /** How much wider the stereo gets: a song's Wide, and the head model's modes per amount. */
+    private static final float SONG_WIDE = 1.8f;
+    private static final float WIDER = 0.9f;
 
     /** The wanted amount, 0..1.3, and bass, 0..1, read on the audio thread. */
     private static volatile float sAmount = -1f;
@@ -50,7 +58,7 @@ public final class MeeTuneSpatial {
     private MeeTuneSpatial() {
     }
 
-    public static AudioProcessor processor(Context context) {
+    public static AudioProcessor processor(Context context, BassSwap knob) {
         if (sAmount < 0f) {
             int level = level(context);
             sAmount = AMOUNTS[level];
@@ -60,7 +68,7 @@ public final class MeeTuneSpatial {
             setVideoLevel(com.newtube.mobile.player.AudioPreferences.getSpatialLevel(context));
         }
         sContext = context.getApplicationContext();
-        return new Processor();
+        return new Processor(knob);
     }
 
     private static SharedPreferences prefs(Context context) {
@@ -70,6 +78,24 @@ public final class MeeTuneSpatial {
     static int level(Context context) {
         int level = prefs(context).getInt("spatial", WIDE);
         return level >= OFF && level <= WIDE ? level : WIDE;
+    }
+
+    /** A mode's stereo width for songs (1 as recorded), room (0..1) and bass (0..1), for its picture. */
+    static float width(int level) {
+        return level == WIDE ? SONG_WIDE : 1f + WIDER * AMOUNTS[level];
+    }
+
+    static float room(int level) {
+        return AMOUNTS[level] / AMOUNTS[CINEMA];
+    }
+
+    static float bass(int level) {
+        return BASS[level];
+    }
+
+    /** Songs play in Wide. */
+    public static boolean isWide(Context context) {
+        return level(context) == WIDE;
     }
 
     static void setLevel(Context context, int level) {
@@ -132,7 +158,11 @@ public final class MeeTuneSpatial {
 
     /** A processor with no settings read (tests). */
     static AudioProcessor processor() {
-        return new Processor();
+        return processor(new BassSwap());
+    }
+
+    static AudioProcessor processor(BassSwap knob) {
+        return new Processor(knob);
     }
 
     private static final class Processor extends BaseAudioProcessor {
@@ -142,6 +172,13 @@ public final class MeeTuneSpatial {
         /** Cinema's bass: +5 dB below ~110 Hz. */
         private static final float BASS_GAIN = 0.78f;
 
+        private final BassSwap mKnob;
+        /** The song's level matching, gliding to the knob's. */
+        private float mTrim = 1f;
+        /** 1: a MeeTune song's Wide, 0: a video's. */
+        private float mSong;
+        /** The bass of the stereo difference, which a song's Wide leaves alone. */
+        private float mWideLow;
         private boolean mFloat;
         private boolean mConfigured;
         /** Hand Android 5.1 for its spatial audio (head tracking) instead of rendering for the ears here. */
@@ -180,6 +217,10 @@ public final class MeeTuneSpatial {
         private int[] mTapsL = new int[0];
         private int[] mTapsR = new int[0];
 
+        Processor(BassSwap knob) {
+            mKnob = knob;
+        }
+
         @Override
         protected AudioFormat onConfigure(AudioFormat format) {
             if (format.channelCount != 2
@@ -215,7 +256,9 @@ public final class MeeTuneSpatial {
             mTapsR = samples(TAPS_R_MS, rate);
             mHistory = new float[samples(TAPS_R_MS, rate)[TAPS_R_MS.length - 1] + 1];
             mHistoryPos = 0;
-            mSideLow = mBassLow = mRoomLow = 0f;
+            mSideLow = mBassLow = mRoomLow = mWideLow = 0f;
+            mTrim = mKnob.getTrim(); // a new song starts at its own level
+            mSong = MeeTuneEq.isPlaying() ? 1f : 0f;
             mDelayL = new float[Math.max(1, Math.round(0.015f * rate))];
             mDelayR = new float[mDelayL.length];
             mDelayPos = 0;
@@ -257,9 +300,12 @@ public final class MeeTuneSpatial {
             boolean music = MeeTuneEq.isPlaying();
             float goal = Math.max(0f, music ? sAmount : sVideoAmount);
             float bassGoal = music ? sBass : sVideoBass;
+            float trim = mKnob.getTrim();
+            if (Math.abs(mTrim - trim) < 1e-4f) mTrim = trim;
+            float songGoal = music ? 1f : 0f;
             float wideGoal = (music ? sWide : sVideoWide) ? 1f : 0f;
             if (goal == 0f && mWet < 1e-4f && bassGoal == 0f && mBassWet < 1e-4f
-                    && wideGoal == 0f && mWideWet < 1e-4f) {
+                    && wideGoal == 0f && mWideWet < 1e-4f && trim == 1f && mTrim == 1f) {
                 mWet = 0f;
                 mBassWet = 0f;
                 mWideWet = 0f;
@@ -285,28 +331,38 @@ public final class MeeTuneSpatial {
                 mWet += (goal - mWet) * mGlide;
                 mBassWet += (bassGoal - mBassWet) * mGlide;
                 float w = mWet;
-                float l = read(input);
-                float r = read(input);
+                mTrim += (trim - mTrim) * mGlide;
+                mSong += (songGoal - mSong) * mGlide;
+                float l = read(input) * mTrim;
+                float r = read(input) * mTrim;
 
-                // Wide: the stereo difference x2.5, plus 0.2 of the other ear 15 ms late and dulled.
+                // Wide: a video's stereo difference x2.5, plus 0.2 of the other ear 15 ms late and dulled;
+                // a song's x1.8 above the bass.
                 mWideWet += (wideGoal - mWideWet) * mGlide;
                 mFeedL += 0.3f * (mDelayR[mDelayPos] - mFeedL);
                 mFeedR += 0.3f * (mDelayL[mDelayPos] - mFeedR);
                 mDelayL[mDelayPos] = l;
                 mDelayR[mDelayPos] = r;
                 mDelayPos = mDelayPos + 1 == mDelayL.length ? 0 : mDelayPos + 1;
+                float diff = (l - r) * 0.5f;
+                mWideLow = diff + (mWideLow - diff) * mBassCoef;
                 if (mWideWet > 0f) {
                     float m = (l + r) * 0.5f;
-                    float s = (l - r) * 1.25f;
-                    l += ((m + s + 0.2f * mFeedL) * 0.82f - l) * mWideWet;
-                    r += ((m - s + 0.2f * mFeedR) * 0.82f - r) * mWideWet;
+                    float s = diff * 2.5f;
+                    float songSide = mWideLow + (diff - mWideLow) * SONG_WIDE;
+                    float wideL = (m + s + 0.2f * mFeedL) * 0.82f;
+                    float wideR = (m - s + 0.2f * mFeedR) * 0.82f;
+                    wideL += (m + songSide - wideL) * mSong;
+                    wideR += (m - songSide - wideR) * mSong;
+                    l += (wideL - l) * mWideWet;
+                    r += (wideR - r) * mWideWet;
                 }
 
                 // Wider above the bass.
                 float mid = (l + r) * 0.5f;
                 float side = (l - r) * 0.5f;
                 mSideLow = side + (mSideLow - side) * mBassCoef;
-                float wide = mSideLow + (side - mSideLow) * (1f + 0.9f * w);
+                float wide = mSideLow + (side - mSideLow) * (1f + WIDER * w);
 
                 // The head model: two speakers at +-30 degrees, on mid and side.
                 mMidRing[mRingPos] = mMidRing[mRingPos + taps] = mid;
@@ -353,16 +409,20 @@ public final class MeeTuneSpatial {
                     // ponytail: no lookahead, so a peak's first sample steps the gain down at once; a 1-2 ms
                     // lookahead delay would smooth that if it is ever heard. 5.1 still uses soft() per channel.
                     float peak = Math.max(Math.abs(outL), Math.abs(outR)) * mLimit;
-                    if (mWideWet > 0f && peak > 0.9f) {
-                        mLimit *= 0.9f / peak;
+                    float ceiling = 0.9f + 0.085f * mSong; // a song's peaks stay straight nearly to full scale
+                    if (mWideWet > 0f && peak > ceiling) {
+                        mLimit *= ceiling / peak;
                         mHold = mHoldSamples;
                     } else if (mHold > 0) {
                         mHold--;
                     } else {
                         mLimit += (1f - mLimit) * mRelease;
                     }
-                    put(output, soft(outL * mLimit));
-                    put(output, soft(outR * mLimit));
+                    float straight = mWideWet > 0f ? mSong : 0f;
+                    outL *= mLimit;
+                    outR *= mLimit;
+                    put(output, soft(outL) + (outL - soft(outL)) * straight);
+                    put(output, soft(outR) + (outR - soft(outR)) * straight);
                 }
             }
             output.flip();
