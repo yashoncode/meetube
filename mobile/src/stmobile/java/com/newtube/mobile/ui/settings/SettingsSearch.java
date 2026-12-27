@@ -118,6 +118,7 @@ final class SettingsSearch {
             {R.string.mobile_settings_shorts_background, R.string.mobile_settings_search_kw_background},
             {R.string.mobile_settings_loudness, R.string.mobile_settings_search_kw_loudness},
             {R.string.mobile_settings_stable_volume, R.string.mobile_settings_search_kw_stable_volume},
+            {R.string.mobile_settings_skip_silence, R.string.mobile_settings_search_kw_skip_silence},
             {R.string.meetune_spatial, R.string.mobile_settings_search_kw_spatial},
             {R.string.mobile_settings_equalizer, R.string.mobile_settings_search_kw_equalizer},
             {R.string.mobile_settings_captions, R.string.mobile_settings_search_kw_captions},
