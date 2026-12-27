@@ -988,7 +988,8 @@ public class Media3SourceFactory {
             if (subtitle == null || subtitle.getBaseUrl() == null) continue;
             androidx.media3.common.Format format = new androidx.media3.common.Format.Builder()
                     .setId(subtitle.getVssId()).setSampleMimeType(subtitle.getMimeType())
-                    .setLanguage(subtitle.getLanguageCode()).setLabel(subtitle.getName()).build();
+                    .setLanguage(subtitle.getLanguageCode()).setLabel(subtitle.getName())
+                    .setRoleFlags(Media3SubtitleManager.roleFlags(subtitle)).build();
             if (!parsers.supportsFormat(format)) continue;
             // Stock Media3 sidecar extraction, lazy until selected. Text is NOT handed to a
             // container chunk extractor (the null-wrapper failure in the legacy SABR module).

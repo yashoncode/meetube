@@ -161,13 +161,18 @@ public class Media3SubtitleManager implements Player.Listener, OnDataChange {
     }
 
     /**
-     * A track with no name (a download's saved one) or from an HLS playlist doesn't say whether it
-     * is auto-generated, so it keeps the cleanup.
+     * Told by the roles our manifest (YouTubeMPDBuilder) and the SABR route set. A download's saved
+     * track or an HLS playlist's has none, so it keeps the cleanup.
      */
     static boolean mayRepeatLines(androidx.media3.common.Format format) {
-        return format.label == null || format.label.endsWith("*")
-                || androidx.media3.common.MimeTypes.APPLICATION_M3U8.equals(format.containerMimeType)
-                || Media3TrackAdapter.captionRank(format.id, format.language, format.label) == 1;
+        return (format.roleFlags & androidx.media3.common.C.ROLE_FLAG_SUBTITLE) == 0
+                || (format.roleFlags & androidx.media3.common.C.ROLE_FLAG_SUPPLEMENTARY) != 0;
+    }
+
+    /** The roles {@link #mayRepeatLines} reads, for a track that comes without our manifest. */
+    static int roleFlags(com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle subtitle) {
+        return androidx.media3.common.C.ROLE_FLAG_SUBTITLE
+                | ("asr".equals(subtitle.getType()) ? androidx.media3.common.C.ROLE_FLAG_SUPPLEMENTARY : 0);
     }
 
     @Override
