@@ -1,0 +1,64 @@
+package com.newtube.mobile.ui.playback;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.ConscryptMode;
+
+/** A held finger slides through Speed mode's stops. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, manifest = Config.NONE, application = android.app.Application.class)
+@ConscryptMode(ConscryptMode.Mode.OFF)
+public class SpeedModeViewTest {
+    @Test
+    public void slidesThroughTheSpeedsAndTurnsBackAtOnceFromPastTheEnd() {
+        SpeedModeView view = new SpeedModeView(RuntimeEnvironment.getApplication(), null);
+        float stop = 35 * RuntimeEnvironment.getApplication().getResources().getDisplayMetrics().density;
+
+        assertEquals(2f, view.start(2f, 100), 0);
+        assertFalse(view.slideTo(100 + stop * 0.4f));
+        assertTrue(view.slideTo(100 + stop));
+        assertEquals(2.5f, view.speed(), 0);
+
+        view.slideTo(100 + stop * 40); // far past 5x
+        assertEquals(5f, view.speed(), 0);
+        assertTrue(view.slideTo(100 + stop * 39)); // one stop back is one speed back
+        assertEquals(4f, view.speed(), 0);
+
+        view.slideTo(-stop * 40);
+        assertEquals(1.5f, view.speed(), 0);
+        assertEquals(3f, view.start(3.25f, 0), 0); // a video already faster than 2x
+    }
+
+    @Test
+    public void openedFromTheMenuItTakesTheTouchesAndGoesBackToNormalSpeed() {
+        android.content.Context context = RuntimeEnvironment.getApplication();
+        SpeedModeView view = new SpeedModeView(context, null);
+        new android.widget.FrameLayout(context).addView(view);
+        float dp = context.getResources().getDisplayMetrics().density;
+        view.start(2f, 0);
+        assertFalse(touch(view, 0, 0)); // a hold's touches are the video's
+
+        int[] picks = {0};
+        view.open(1.25f, (picked, up) -> picks[0] += picked ? 1 : 0);
+        assertTrue(touch(view, 0, (32.5f + 35 * 3) * dp)); // tap a stop
+        assertEquals(2.5f, view.speed(), 0);
+        touch(view, 2, -500);
+        assertEquals(1f, view.speed(), 0);
+        touch(view, 1, -500);
+        assertEquals(2, picks[0]);
+        view.open(1.25f, (picked, up) -> picks[0] += picked ? 1 : 0);
+        touch(view, 0, 32.5f * dp); // from between two stops, the nearest is a pick too
+        assertEquals(3, picks[0]);
+    }
+
+    private static boolean touch(SpeedModeView view, int action, float x) {
+        return view.onTouchEvent(android.view.MotionEvent.obtain(0, 0, action, x, 10, 0));
+    }
+}

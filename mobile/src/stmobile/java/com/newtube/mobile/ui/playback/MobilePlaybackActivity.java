@@ -286,6 +286,7 @@ public class MobilePlaybackActivity extends MobileActivity
     @Nullable private View mOptionsRow;
     /** Over the top of the video: "Release to cancel" (seek bar). */
     @Nullable private TextView mTopPill;
+    @Nullable private SpeedModeView mSpeedModePanel;
     @Nullable private TextView mInfoPill;
     /** NEWTUBE(gestures): brightness / volume while a side swipe sets it (SwipeLevels). */
     @Nullable private View mLevelPill;
@@ -1383,6 +1384,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mTransport = findViewById(R.id.mobile_player_transport);
         mOptionsRow = findViewById(R.id.mobile_player_options);
         mTopPill = findViewById(R.id.mobile_player_top_pill);
+        mSpeedModePanel = findViewById(R.id.mobile_player_speed_mode);
         mInfoPill = findViewById(R.id.mobile_player_info_pill); // not frosted: it stays up, the blur would cost every frame
         if (mInfoPill != null) {
             InfoPill.follow(mInfoPill);
@@ -1448,6 +1450,8 @@ public class MobilePlaybackActivity extends MobileActivity
         // the Up next card, frosted like those pills
         com.newtube.mobile.ui.common.GlassDrawable.applyCard(findViewById(R.id.mobile_next_countdown),
                 findViewById(R.id.mobile_player_glass), pillTint, dp(18));
+        com.newtube.mobile.ui.common.GlassDrawable.applyCard(mSpeedModePanel,
+                findViewById(R.id.mobile_player_glass), ContextCompat.getColor(this, R.color.meetube_speed_mode_glass), dp(22));
         View time = findViewById(R.id.mobile_player_time);
         for (View control : new View[] {mPlayPauseButton, mActionsRow, mPlayerLock, mPlayerUnlock}) {
             com.newtube.mobile.ui.common.GlassDrawable.applyButton(control, videoGlass, 0, true,
@@ -1985,7 +1989,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // double-tap seeks click per seek (YouTubeOverlay), its hold buzzes (beginHoldSpeed).
         mPlayerView.setHapticFeedbackEnabled(false);
         // NEWTUBE(hold-speed): press and hold the video = 2x for as long as the finger stays,
-        // YouTube's gesture, with its firm buzz and a "2x" pill; letting go returns to the speed
+        // YouTube's gesture, with its firm buzz and the Speed mode panel; letting go returns to the speed
         // that was chosen. Never saved as a speed.
         mPlayerView.setHoldListener(new DoubleTapPlayerViewImpl.HoldListener() {
             @Override
@@ -1996,7 +2000,7 @@ public class MobilePlaybackActivity extends MobileActivity
                     // swipe after swipe, until the next such hold brings them back.
                     if (x > mPlayerView.getWidth() / 2f && y < mPlayerView.getHeight() / 2f) {
                         mShorts.setClean(true);
-                        beginHoldSpeed();
+                        beginHoldSpeed(x);
                     } else {
                         mShortsClean = !mShortsClean;
                         mShorts.setClean(mShortsClean);
@@ -2006,7 +2010,17 @@ public class MobilePlaybackActivity extends MobileActivity
                     }
                     return true;
                 }
-                return beginHoldSpeed();
+                return beginHoldSpeed(x);
+            }
+
+            @Override
+            public void onHoldMove(float x) {
+                // the panel can outlive its hold by a fade: a hold cancelled under the finger stays over
+                if (mSpeedModePanel != null && mSpeedModeHeld && mExoPlayerController != null
+                        && mExoPlayerController.isHoldSpeedOn() && mSpeedModePanel.slideTo(x)) {
+                    mExoPlayerController.beginHoldSpeed(mSpeedModePanel.speed());
+                    Haptics.tick(mVideoArea);
+                }
             }
 
             @Override
@@ -4389,7 +4403,12 @@ public class MobilePlaybackActivity extends MobileActivity
                 getResources().getDimensionPixelSize(R.dimen.mobile_player_scrub_pill_margin) + bottom + lift);
         setMargins(mChapterPill, 0, 0, 0,
                 getResources().getDimensionPixelSize(R.dimen.mobile_player_scrub_pill_margin) + bottom + lift);
-        setMargins(mTopPill, 0, top + dp(12), 0, 0);
+        // A Short runs under the status bar: what a hold shows stays below it.
+        WindowInsetsCompat rootInsets = isShortsMode() ? ViewCompat.getRootWindowInsets(mVideoArea) : null;
+        int holdTop = rootInsets == null ? top
+                : Math.max(top, rootInsets.getInsets(WindowInsetsCompat.Type.systemBars()).top);
+        setMargins(mTopPill, 0, holdTop + dp(12), 0, 0);
+        setMargins(mSpeedModePanel, 0, holdTop + dp(12), 0, 0);
         int infoSide = Math.max(left, right) + dp(12); // the same on both sides: its middle is the video's
         setMargins(mInfoPill, infoSide, top + dp(12), infoSide, bottom + dp(12));
         setMargins(mLevelPill, 0, top + dp(12), 0, 0);
@@ -4929,7 +4948,7 @@ public class MobilePlaybackActivity extends MobileActivity
         cancelHoldSpeed();
         // NEWTUBE(seek bar): the pills beside the controls go at once, not on a fade that the
         // pinned window would show.
-        for (View pill : new View[] {mTopPill, mScrubChapterView, mChapterPill}) {
+        for (View pill : new View[] {mTopPill, mSpeedModePanel, mScrubChapterView, mChapterPill}) {
             if (pill != null) {
                 pill.animate().cancel();
                 pill.setVisibility(View.GONE);
@@ -6361,6 +6380,7 @@ public class MobilePlaybackActivity extends MobileActivity
             return; // MEETUBE(shorts): the overlay is the chrome
         }
         hideChapterPill(); // the chapter button above the bar names it now
+        closeSpeedMode(); // the top buttons take its place
         if (mIsInPip || mPipEnterPending) {
             // The pinned window is all video. Most callers checked mIsInPip on their own, the
             // presenter's showOverlay did not: right after a home-gesture PiP the full controls
@@ -6975,6 +6995,9 @@ public class MobilePlaybackActivity extends MobileActivity
         // Speed: the native preset sheet; the exhaustive TV dialog nests behind its "More speeds".
         addGearRow(content, sheet, R.drawable.ic_player_speed, R.string.mobile_player_speed,
                 currentSpeedLabel(), true, this::showSpeedSheet);
+        // MEETUBE(speed mode): the panel a hold on the video slides through, to stay on a speed.
+        addGearRow(content, sheet, R.drawable.ic_player_hold_speed, R.string.mobile_player_speed_mode,
+                null, true, this::openSpeedMode);
         // MEETUBE(issue #236): Settings > Player's equalizer, here so a preset fits the video playing.
         addGearRow(content, sheet, R.drawable.ic_player_equalizer, R.string.mobile_settings_equalizer,
                 com.newtube.mobile.ui.settings.EqualizerSheet.summary(this).toString(), true,
@@ -7794,6 +7817,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 && (layoutOrientation() == Configuration.ORIENTATION_LANDSCAPE || isTallMode())
                 && (mMeeTune == null || !mMeeTune.isShown())
                 && (mTopPill == null || mTopPill.getVisibility() != View.VISIBLE)
+                && (mSpeedModePanel == null || mSpeedModePanel.getVisibility() != View.VISIBLE)
                 && (mLevelPill == null || mLevelPill.getVisibility() != View.VISIBLE);
         if (show) {
             long duration = getDurationMs();
@@ -9942,6 +9966,7 @@ public class MobilePlaybackActivity extends MobileActivity
         if (level != PlayerContainerLayout.SWIPE_NONE) {
             mSwipeStartDy = dy;
             hideControls();
+            closeSpeedMode(); // the level pill sits in the same place
             mSwipeLevels.begin(level == SWIPE_VOLUME ? SwipeLevels.VOLUME : SwipeLevels.BRIGHTNESS,
                     mVideoArea.getHeight());
             return level;
@@ -12766,54 +12791,83 @@ public class MobilePlaybackActivity extends MobileActivity
 
     /** The pill over the top of the video ({@code null} hides it). */
     private void showTopPill(@Nullable CharSequence text) {
-        showTopPill(text, 0);
-    }
-
-    /** ...with {@code iconRes} after the text (0 = none). */
-    private void showTopPill(@Nullable CharSequence text, int iconRes) {
         if (mTopPill == null) {
             return;
         }
         if (text != null) {
             setTextIfChanged(mTopPill, text);
-            mTopPill.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, iconRes, 0);
-            mTopPill.setCompoundDrawablePadding(iconRes != 0 ? dp(4) : 0);
         }
         fadePill(mTopPill, text != null);
     }
 
     /** Press-and-hold speed: YouTube's. */
     private static final float HOLD_SPEED = 2f;
+    /** The hold under way is Speed mode's. */
+    private boolean mSpeedModeHeld;
 
     /**
      * A still finger on the video passed the long-press timeout: play at 2x until it lifts. Only
-     * over local playback (live only behind its edge) that is playing and slower than that; the controls step aside
-     * like YouTube's and a pill says what is happening.
+     * over local playback (live only behind its edge) that is playing; the controls step aside
+     * like YouTube's and Speed mode's panel comes up, where the finger, now at {@code x}, slides through
+     * the speeds.
      */
-    private boolean beginHoldSpeed() {
+    private boolean beginHoldSpeed(float x) {
         Video video = getVideo();
-        if (mExoPlayerController == null || mPlayer == null || mIsEnded || mIsInPip || mScrubbing
+        if (mExoPlayerController == null || mPlayer == null || mSpeedModePanel == null || mIsEnded || mIsInPip || mScrubbing
                 || !PlayerGesturePrefs.isHoldSpeedOn(this) // Settings > Gestures can turn it off
                 || (mCastSessionManager != null && mCastSessionManager.isConnected())
                 // Issue #687: a live stream too once rewound; at its edge there is nothing ahead.
                 || (video != null && video.isLive
                         && getDurationMs() - mExoPlayerController.getPositionMs() <= LIVE_EDGE_THRESHOLD_MS)
-                || !mExoPlayerController.getPlayWhenReady()
-                || mExoPlayerController.getSpeed() >= HOLD_SPEED) {
+                || !mExoPlayerController.getPlayWhenReady()) {
             return false;
         }
-        mExoPlayerController.beginHoldSpeed(HOLD_SPEED);
+        mSpeedModeHeld = true;
+        Utils.removeCallbacks(mCloseSpeedMode);
+        mExoPlayerController.beginHoldSpeed(
+                mSpeedModePanel.start(Math.max(HOLD_SPEED, mExoPlayerController.getSpeed()), x));
         Haptics.longPress(mVideoArea); // the player view opts out of tap haptics
         hideControls();
-        showTopPill(getString(R.string.mobile_player_hold_speed), R.drawable.ic_player_hold_speed);
+        fadePill(mSpeedModePanel, true);
         return true;
+    }
+
+    private final Runnable mCloseSpeedMode = this::closeSpeedMode;
+
+    /** MEETUBE(speed mode): from the menu, the panel stays for its own touches; the picked speed is kept. */
+    private void openSpeedMode() {
+        if (mSpeedModePanel == null || mExoPlayerController == null) {
+            return;
+        }
+        float speed = mExoPlayerController.getSpeed();
+        hideControls();
+        mSpeedModePanel.open(speed > 0 ? speed : 1f, (picked, up) -> {
+            if (picked) {
+                applySpeed(mSpeedModePanel.speed(), false);
+                Haptics.tick(mVideoArea);
+            }
+            Utils.removeCallbacks(mCloseSpeedMode);
+            if (up) {
+                Utils.postDelayed(mCloseSpeedMode, AUTO_HIDE_MS);
+            }
+        });
+        fadePill(mSpeedModePanel, true);
+        Utils.postDelayed(mCloseSpeedMode, AUTO_HIDE_MS);
+    }
+
+    private void closeSpeedMode() {
+        Utils.removeCallbacks(mCloseSpeedMode);
+        if (!mSpeedModeHeld) { // a hold's panel goes with the finger
+            fadePill(mSpeedModePanel, false);
+        }
     }
 
     private void endHoldSpeed() {
         if (mExoPlayerController != null) {
             mExoPlayerController.endHoldSpeed();
         }
-        showTopPill(null);
+        mSpeedModeHeld = false;
+        closeSpeedMode();
     }
 
     /**
@@ -13758,11 +13812,11 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     /**
-     * MEETUBE(issue #265): any speed from 0.25x to 4x in 0.01 steps, over the presets: the speed in
+     * MEETUBE(issue #265): any speed from 0.25x to 5x in 0.01 steps, over the presets: the speed in
      * large type, a slider, and - / + for one hundredth at a time. Each change applies at once.
      */
     private void addFineSpeed(LinearLayout list, float current) {
-        list.addView(fineSlider(25, 400, current, "%.2fx", v -> applySpeed(v, false)), 0);
+        list.addView(fineSlider(25, 500, current, "%.2fx", v -> applySpeed(v, false)), 0);
     }
 
     /**

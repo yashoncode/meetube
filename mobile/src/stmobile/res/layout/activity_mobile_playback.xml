@@ -712,6 +712,16 @@
                 android:visibility="gone"
                 tools:text="Release to cancel" />
 
+            <!-- MEETUBE(speed mode): the speeds a finger slides through, in the top pill's place. -->
+            <com.newtube.mobile.ui.playback.SpeedModeView
+                android:id="@+id/mobile_player_speed_mode"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="12dp"
+                android:importantForAccessibility="no"
+                android:visibility="gone" />
+
             <!-- NEWTUBE(gestures): brightness or volume while a swipe on the side of the fullscreen
                  video sets it (SwipeLevels), in the top pill's place - the finger is on the side. -->
             <LinearLayout

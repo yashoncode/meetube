@@ -452,7 +452,6 @@
     <string name="mobile_sleep_toast_off">睡眠定时器已关闭</string>
     <string name="mobile_player_duration"> / %1$s</string>
     <string name="mobile_player_chapter_title">· %1$s</string>
-    <string name="mobile_player_hold_speed">2x</string>
     <string name="mobile_shorts_autoscroll">自动滚动</string>
     <string name="mobile_lyrics">歌词</string>
     <string name="mobile_lyrics_none">这首歌没有歌词</string>

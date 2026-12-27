@@ -126,6 +126,10 @@
          and the player's over the video - one dark frost in both themes, white text. -->
     <color name="meetube_toast_glass">#A3303034</color>
     <color name="meetube_toast_rim">#3DFFFFFF</color>
+    <!-- MEETUBE(speed mode): its track and thumb, and its frost: darker than the pills', so the grey
+         speeds still read over a white scene. The same in both themes. -->
+    <color name="meetube_speed_mode">#2F80ED</color>
+    <color name="meetube_speed_mode_glass">#C2202024</color>
     <!-- MEETUNE --><color name="meetune_accent">#FF2D55</color>
     <!-- MEETUNE: the music player's glass buttons, white glass over the art in both themes. -->
     <color name="meetune_player_glass">#29FFFFFF</color>
