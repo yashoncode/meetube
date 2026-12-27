@@ -175,6 +175,8 @@ final class MusicApi {
         List<Shelf> shelves;
         try {
             shelves = fetch(context, browseId, params);
+        } catch (Partial e) { // shown, never kept: opened again, it asks for the rest
+            return fuller(onPhone ? MeeTunePages.read(context, browseId, params) : null, e.shelves);
         } catch (HttpError e) { // YouTube Music's own answer (a deleted playlist): not hidden by an old copy
             throw e;
         } catch (IOException e) {
@@ -196,8 +198,10 @@ final class MusicApi {
         if (params != null) body.put("params", params);
         JSONObject response = post(context, "browse", body);
         boolean whole = true;
+        // The account's sign-in ran out: an error to sign in for, not an empty list.
+        if ("VLLM".equals(browseId) && asksSignIn(response)) throw new HttpError(401);
         if (browseId.startsWith("VL")) {
-            restOfPlaylist(response, token -> post(context, "browse", new JSONObject().put("continuation", token)));
+            wholePlaylist(response, browseId, token -> post(context, "browse", new JSONObject().put("continuation", token)));
         }
         if (browseId.startsWith("FEmusic_library") || browseId.startsWith("FEmusic_liked")) {
             try {
@@ -210,6 +214,47 @@ final class MusicApi {
         List<Shelf> shelves = shelves(response, browseId);
         if (whole && MeeTunePages.keeps(browseId)) MeeTunePages.save(context, browseId, params, shelves);
         return shelves;
+    }
+
+    /** A playlist whose later pages didn't all come: the tracks that did. */
+    static final class Partial extends IOException {
+        final List<Shelf> shelves;
+
+        Partial(List<Shelf> shelves, Exception cause) {
+            super("Playlist cut short: " + cause, cause);
+            this.shelves = shelves;
+        }
+    }
+
+    /**
+     * {@link #restOfPlaylist}, a page that fails costing only the tracks after it. It lost the whole list:
+     * thousands of liked songs come in dozens of pages, and one refused left Liked Music an error.
+     */
+    static void wholePlaylist(JSONObject response, String browseId, NextPage next) throws Partial {
+        try {
+            restOfPlaylist(response, next);
+        } catch (Exception e) {
+            android.util.Log.w("MeeTune", browseId + ": rest not loaded: " + e);
+            throw new Partial(shelves(response, browseId), e);
+        }
+    }
+
+    /** The copy kept on the phone when it has more songs than what just came, else what came. */
+    static List<Shelf> fuller(@Nullable List<Shelf> saved, List<Shelf> came) {
+        return saved != null && songs(saved) > songs(came) ? saved : came;
+    }
+
+    private static int songs(List<Shelf> shelves) {
+        int songs = 0;
+        for (Shelf shelf : shelves) {
+            for (Item item : shelf.items) if (item.kind == SONG) songs++;
+        }
+        return songs;
+    }
+
+    /** Liked Music asked as no one: a Sign in button and no list ("Looking for what you've liked?"). */
+    static boolean asksSignIn(JSONObject response) {
+        return find(response.opt("contents"), "signInEndpoint") != null && shelves(response, "VLLM").isEmpty();
     }
 
     /** A page changed or gone: neither its memory nor its file shows again. */
@@ -278,7 +323,13 @@ final class MusicApi {
             JSONObject command = obj(last, "continuationItemRenderer", "continuationEndpoint", "continuationCommand");
             String token = command != null ? command.optString("token", null) : null;
             if (token == null) return;
-            JSONObject more = find(next.get(token).opt("onResponseReceivedActions"), "appendContinuationItemsAction");
+            JSONObject answer;
+            try {
+                answer = next.get(token);
+            } catch (IOException e) { // a hiccup in a long list: once more
+                answer = next.get(token);
+            }
+            JSONObject more = find(answer.opt("onResponseReceivedActions"), "appendContinuationItemsAction");
             rows = more != null ? more.optJSONArray("continuationItems") : null;
             items(rows, rest);
         }

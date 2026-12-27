@@ -207,7 +207,7 @@ final class MeeTunePages {
                     if (net == null || net.isActiveNetworkMetered()) return;
                     try {
                         MusicApi.fetch(app, id, null); // to the file only: thirty playlists in memory are too many (#699)
-                    } catch (MusicApi.HttpError e) { // this one is refused: the rest may not be
+                    } catch (MusicApi.HttpError | MusicApi.Partial e) { // this one is refused: the rest may not be
                         Log.w(TAG, id + ": " + e);
                     }
                 }

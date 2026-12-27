@@ -3,6 +3,9 @@ package com.newtube.mobile.ui.meetune;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import android.app.Application;
 
@@ -14,6 +17,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.ConscryptMode;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,6 +47,55 @@ public class MusicApiPlaylistTest {
         JSONObject response = playlist(rows("a").put(next("t1")));
         MusicApi.restOfPlaylist(response, token -> new JSONObject());
         assertEquals("[a]", ids(MusicApi.shelves(response, "VLx").get(0)));
+    }
+
+    /** One page of a long list refused: the songs before it still come, marked as not the whole list. */
+    @Test
+    public void aFailedPageKeepsTheTracksBeforeIt() throws Exception {
+        JSONObject response = playlist(rows("a", "b").put(next("t1")));
+        try {
+            MusicApi.wholePlaylist(response, "VLLM", token -> {
+                if ("t2".equals(token)) throw new MusicApi.HttpError(503);
+                return page(rows("c", "d").put(next("t2")));
+            });
+            fail("a list cut short passed for a whole one");
+        } catch (MusicApi.Partial e) {
+            assertEquals("[a, b, c, d]", ids(e.shelves.get(0)));
+        }
+    }
+
+    @Test
+    public void aPageThatFailsOnceIsAskedAgain() throws Exception {
+        JSONObject response = playlist(rows("a").put(next("t1")));
+        int[] asked = {0};
+        MusicApi.wholePlaylist(response, "VLLM", token -> {
+            if (asked[0]++ == 0) throw new IOException("timeout");
+            return page(rows("b"));
+        });
+        assertEquals(2, asked[0]);
+        assertEquals("[a, b]", ids(MusicApi.shelves(response, "VLLM").get(0)));
+    }
+
+    @Test
+    public void aListCutShortNeverHidesAFullerCopy() throws Exception {
+        List<MusicApi.Shelf> saved = MusicApi.shelves(playlist(rows("a", "b", "c")), "VLLM");
+        List<MusicApi.Shelf> came = MusicApi.shelves(playlist(rows("a", "b")), "VLLM");
+        assertSame(saved, MusicApi.fuller(saved, came));
+        assertSame(saved, MusicApi.fuller(came, saved));
+        assertSame(came, MusicApi.fuller(null, came));
+    }
+
+    /** What YouTube Music answers for Liked Music when the sign-in has run out. */
+    @Test
+    public void likedMusicAskedAsNoOneIsNotAnEmptyList() throws Exception {
+        JSONObject button = new JSONObject().put("buttonRenderer", new JSONObject().put("navigationEndpoint",
+                new JSONObject().put("signInEndpoint", new JSONObject().put("hack", true))));
+        JSONObject signedOut = new JSONObject().put("contents", new JSONObject().put("itemSectionRenderer",
+                new JSONObject().put("contents", new JSONArray().put(new JSONObject()
+                        .put("messageRenderer", new JSONObject().put("button", button))))));
+        assertTrue(MusicApi.asksSignIn(signedOut));
+        assertFalse(MusicApi.asksSignIn(playlist(rows("a"))));
+        assertFalse("no likes yet", MusicApi.asksSignIn(new JSONObject().put("contents", new JSONObject())));
     }
 
     @Test

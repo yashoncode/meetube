@@ -750,7 +750,19 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             mProgress.setVisibility(View.GONE);
             mSwipe.setRefreshing(false);
             if (rows == null) {
-                message(getString(R.string.meetune_error), getString(R.string.meetune_retry), () -> show(page, true));
+                android.util.Log.w("MeeTune", (page.browseId != null ? page.browseId : "tab " + tab) + " not loaded: " + error);
+                boolean likes = CarMusic.LIKED.equals(page.browseId);
+                if (likes && page.likedPhone == null) page.likedPhone = CarMusic.phoneLiked(this, false);
+                if (page.likedPhone != null) { // the account's likes didn't come: the phone's stay a pill away
+                    page.rows = new ArrayList<>();
+                    mAdapter.setRows(display(page));
+                    page.rows = null;
+                }
+                if (likes && error instanceof MusicApi.HttpError && ((MusicApi.HttpError) error).code == 401) {
+                    message(getString(R.string.meetune_library_signed_out), getString(R.string.meetune_sign_in), this::signIn);
+                } else {
+                    message(getString(R.string.meetune_error), getString(R.string.meetune_retry), () -> show(page, true));
+                }
                 return;
             }
             page.rows = rows;
@@ -1415,7 +1427,8 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         if (page.sort == SORT_ADDED) {
             // ponytail: the newest first is the list backwards (YouTube Music keeps adds at the end);
             // read each item's added date if a list ever comes in another order.
-            java.util.Collections.reverse(songs);
+            // The account's Liked Music is the one that does: its last like is already on top.
+            if (!CarMusic.LIKED.equals(page.browseId)) java.util.Collections.reverse(songs);
         } else if (page.sort == SORT_AZ) {
             songs.sort(byTitle);
         } else if (page.sort == SORT_ZA) {
@@ -2155,9 +2168,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         accountMenuRow(content, R.drawable.ic_mobile_add,
                 getString(signedIn ? R.string.meetune_add_account : R.string.meetune_sign_in), () -> {
                     popup.dismiss();
-                    MeeTune.setNoAccount(this, false); // the account added speaks; onResume reloads
-                    MeeTune.setSlot(this, -1); // sign-in selects it in MeeTube: follow that
-                    com.liskovsoft.smartyoutubetv2.common.app.presenters.YTSignInPresenter.instance(this).start();
+                    signIn();
                 });
         View line = new View(this);
         line.setBackgroundColor(getColor(R.color.mobile_color_on_surface_secondary));
@@ -2173,6 +2184,13 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         // Keyboard down first (Search): the menu took its focus and it slid away under the opening menu.
         hideKeyboard();
         MeeTuneSongMenu.place(this, popup, mSettings, false);
+    }
+
+    private void signIn() {
+        MeeTune.setNoAccount(this, false); // the account added speaks; onResume reloads
+        MeeTune.setSlot(this, -1); // sign-in selects it in MeeTube: follow that
+        mAccount = ""; // the same account signed in again reloads too: its old sign-in had run out
+        com.liskovsoft.smartyoutubetv2.common.app.presenters.YTSignInPresenter.instance(this).start();
     }
 
     private void accountMenuRow(ViewGroup parent, int icon, String label, Runnable onClick) {
