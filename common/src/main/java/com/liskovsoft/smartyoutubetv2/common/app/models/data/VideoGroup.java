@@ -530,17 +530,11 @@ public class VideoGroup {
         return blockedChannelData.containsChannel(channelId, channelName);
     }
 
+    /**
+     * Autoplay takes the first of Up next, so finished videos stay out of it. Home shows them unless
+     * "Hide watched videos on Home" is on: BaseMediaGroup leaves them out then (issue #773).
+     */
     private boolean isWatchedAndRecommended(Video video) {
-        if (video == null) {
-            return false;
-        }
-
-        int type = getType();
-
-        if (type != MediaGroup.TYPE_HOME && type != MediaGroup.TYPE_SUGGESTIONS) {
-            return false;
-        }
-
-        return video.percentWatched > 95;
+        return video != null && getType() == MediaGroup.TYPE_SUGGESTIONS && video.percentWatched > 95;
     }
 }

@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 
 import android.app.Application;
 
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 
 import org.junit.Test;
@@ -28,6 +29,23 @@ public class VideoGroupProgressTest {
         assertEquals(42f, addCard(saved.videoId, 42), 0f);
         assertEquals(0f, addCard(saved.videoId, 0), 0f);
         assertEquals(50f, addCard(saved.videoId, -1), 0f);
+    }
+
+    /** Issue #773: a finished video is hidden on Home only by its own switch, never here. */
+    @Test
+    public void aFinishedVideoStaysOnHomeButNotInUpNext() {
+        assertEquals(1, finishedCardsIn(MediaGroup.TYPE_HOME));
+        assertEquals(0, finishedCardsIn(MediaGroup.TYPE_SUGGESTIONS));
+    }
+
+    private static int finishedCardsIn(int type) {
+        Video card = new Video();
+        card.videoId = "finished";
+        card.percentWatched = 100;
+        VideoGroup group = new VideoGroup();
+        group.setType(type);
+        group.add(card);
+        return Math.max(0, group.getSize()); // -1 while nothing was added
     }
 
     private static float addCard(String videoId, int progress) {
