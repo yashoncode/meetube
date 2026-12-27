@@ -284,10 +284,12 @@ public final class SheetGlass {
             target.setBackground(new Backdrop(target, cover, cornerPx, false, solid, false));
             return;
         }
-        if (Glass.isSolid() || !Glass.isBlur(target.getContext())) { // MEETUBE(issue #740), MEETUBE(setup)
-            int solid = Glass.opaque(target.getContext(),
-                    tint != 0 ? tint : ContextCompat.getColor(target.getContext(), R.color.meetube_sheet_glass));
-            target.setBackground(new Backdrop(target, cover, cornerPx, false, solid, false));
+        View decor = page != null ? page.peekDecorView() : null;
+        if (Glass.isSolid() || !Glass.isBlur(target.getContext()) // MEETUBE(issue #740), MEETUBE(setup)
+                // MEETUBE(issue #796): no page to blur (PixelCopy is Android 8+). It used to get the rim
+                // and no surface at all, the menu's text lying on the page's.
+                || Build.VERSION.SDK_INT < Build.VERSION_CODES.O || decor == null) {
+            solid(target, cover, cornerPx, tint);
             return;
         }
         if (cornerPx > 0) {
@@ -299,11 +301,14 @@ public final class SheetGlass {
             // A milky veil with a fine grain over the page, blurred like the glass.
             tint = ContextCompat.getColor(target.getContext(), R.color.meetube_sheet_mist);
         }
-        View decor = page != null ? page.peekDecorView() : null;
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || decor == null) {
-            return;
-        }
         new Feed(target, page, decor, cover, cornerPx, live, tint, style == STYLE_MIST).copy();
+    }
+
+    /** The sheet's surface with nothing blurred behind it: its tint, opaque. */
+    private static void solid(View target, View cover, float cornerPx, int tint) {
+        int solid = Glass.opaque(target.getContext(),
+                tint != 0 ? tint : ContextCompat.getColor(target.getContext(), R.color.meetube_sheet_glass));
+        target.setBackground(new Backdrop(target, cover, cornerPx, false, solid, false));
     }
 
     /**
@@ -433,6 +438,8 @@ public final class SheetGlass {
                 } else {
                     mBackdrop.setPage(page, origin, pageW, pageH);
                 }
+            } else if (mBackdrop == null) {
+                solid(mTarget, mCover, mCorner, mTint); // the copy failed: a live sheet's next one may not
             }
             if (mLive) {
                 mMain.postDelayed(this::copy, LIVE_FRAME_MS);
