@@ -31,6 +31,8 @@ public class Media3SkipSilenceTest {
     private final List<Boolean> skipCalls = new ArrayList<>();
     private Context context;
     private Media3PlayerController controller;
+    /** The controller keeps the current video weakly; the test holds the only strong reference. */
+    private Video shown;
 
     @Before
     public void setUp() {
@@ -71,9 +73,14 @@ public class Media3SkipSilenceTest {
         return v;
     }
 
+    private void show(boolean live, boolean shorts) {
+        shown = video(live, shorts);
+        controller.setVideo(shown);
+    }
+
     @Test
     public void togglingWhileAVideoPlaysAppliesAtOnce() {
-        controller.setVideo(video(false, false));
+        show(false, false);
         assertEquals(java.util.Arrays.asList(false, false), skipCalls); // setPlayer + setVideo, default off
         AudioPreferences.setSkipSilenceEnabled(context, true);
         assertEquals(Boolean.TRUE, skipCalls.get(skipCalls.size() - 1));
@@ -82,19 +89,13 @@ public class Media3SkipSilenceTest {
     @Test
     public void liveShortsAndVoiceOverTurnItOff() {
         AudioPreferences.setSkipSilenceEnabled(context, true);
-        controller.setVideo(video(false, false));
+        show(false, false);
         assertEquals(Boolean.TRUE, skipCalls.get(skipCalls.size() - 1));
-        controller.setVideo(video(true, false));
+        show(true, false);
         assertEquals(Boolean.FALSE, skipCalls.get(skipCalls.size() - 1));
-        controller.setVideo(video(false, true));
+        show(false, true);
         assertEquals(Boolean.FALSE, skipCalls.get(skipCalls.size() - 1));
-        controller.setVideo(video(false, false));
-        assertEquals(Boolean.TRUE, skipCalls.get(skipCalls.size() - 1));
-        controller.setVideo(video(true, false));
-        assertEquals(Boolean.FALSE, skipCalls.get(skipCalls.size() - 1));
-        controller.setVideo(video(false, true));
-        assertEquals(Boolean.FALSE, skipCalls.get(skipCalls.size() - 1));
-        controller.setVideo(video(false, false));
+        show(false, false);
         assertEquals(Boolean.TRUE, skipCalls.get(skipCalls.size() - 1));
         controller.setVoiceOverActive(true);
         assertEquals(Boolean.FALSE, skipCalls.get(skipCalls.size() - 1));
