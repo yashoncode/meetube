@@ -1516,7 +1516,10 @@ public final class AppPages {
 
     private static SettingsRow hiddenToggle(Context context, MediaServiceData data, int titleRes, int summaryRes, int flag) {
         return SettingsRow.toggle(context.getString(titleRes), summaryRes != 0 ? context.getString(summaryRes) : null,
-                () -> data.isContentHidden(flag), on -> data.setContentHidden(flag, on));
+                () -> data.isContentHidden(flag), on -> {
+                    data.setContentHidden(flag, on);
+                    data.persistNow(); // its own save waits 5 seconds: closing the app sooner lost it (issue #769)
+                });
     }
 
     /** MEETUBE(issue #597): the player's gear menu, one switch per row, for videos and for Shorts each. */
