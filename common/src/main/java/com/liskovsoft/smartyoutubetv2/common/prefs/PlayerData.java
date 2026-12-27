@@ -1068,7 +1068,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     private void persistState() {
         onDataChange();
-        Utils.postDelayed(mPersistStateInt, 10_000);
+        Utils.saveSoon(mPersistStateInt);
     }
 
     private void persistStateInt() {

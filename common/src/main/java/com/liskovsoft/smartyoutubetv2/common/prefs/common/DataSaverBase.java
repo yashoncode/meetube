@@ -108,7 +108,7 @@ public abstract class DataSaverBase extends DataChangeBase {
         if (mPersistImmediately) {
             Utils.post(mPersistStateInt);
         } else {
-            Utils.postDelayed(mPersistStateInt, 10_000);
+            Utils.saveSoon(mPersistStateInt);
         }
     }
 

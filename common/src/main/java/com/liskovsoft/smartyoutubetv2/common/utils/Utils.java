@@ -602,7 +602,31 @@ public class Utils {
         }
 
         sHandler.removeCallbacks(callback);
+        sSaves.remove(callback);
         sHandler.post(callback);
+    }
+
+    /** MEETUBE(issue #769): settings changed but not written yet, see {@link #saveSoon}. */
+    private static final java.util.Set<Runnable> sSaves = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final Runnable sFlushSaves = Utils::flushSaves;
+
+    /**
+     * Writes a settings class in 10 seconds, many changes at once, or when the app leaves the
+     * screen ({@link #flushSaves}): closing it sooner used to lose the change.
+     */
+    public static void saveSoon(Runnable save) {
+        sSaves.add(save);
+        postDelayed(sFlushSaves, 10_000);
+    }
+
+    /** Runs only the saves still waiting, so settings files just imported are never written over. */
+    public static void flushSaves() {
+        sHandler.removeCallbacks(sFlushSaves);
+        for (Runnable save : sSaves) {
+            if (sSaves.remove(save)) {
+                save.run();
+            }
+        }
     }
 
     public static void removeCallbacks(Runnable... callbacks) {
@@ -613,6 +637,7 @@ public class Utils {
         for (Runnable callback : callbacks) {
             if (callback != null) {
                 sHandler.removeCallbacks(callback);
+                sSaves.remove(callback);
             }
         }
     }
