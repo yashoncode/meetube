@@ -380,6 +380,7 @@ public final class SheetGlass {
             int pageW = mDecor.getWidth();
             int pageH = mDecor.getHeight();
             if (pageW == 0 || pageH == 0) {
+                if (mBackdrop == null) solid(mTarget, mCover, mCorner, mTint);
                 return;
             }
             int w = Math.max(1, pageW / SCALE);
@@ -404,7 +405,8 @@ public final class SheetGlass {
                     mMain.post(() -> show(copied ? page : null, origin, pageW, pageH));
                 }, worker());
             } catch (IllegalArgumentException e) {
-                // The page's window has no surface (already gone): keep what the sheet shows.
+                // The page's window has no surface (already gone): keep what the sheet shows, if anything.
+                if (mBackdrop == null) solid(mTarget, mCover, mCorner, mTint);
             }
         }
 
