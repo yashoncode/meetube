@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.os.Binder;
+import android.os.Build;
 import android.os.IBinder;
 import android.support.v4.media.MediaMetadataCompat;
 import android.support.v4.media.session.MediaSessionCompat;
@@ -108,9 +109,19 @@ public class MobilePlaybackService extends Service {
         }
         // MEETUBE(issue #398): 0, not DETACH: the paused notification stays tied to the service, so
         // Android removes it when the app is closed. A detached one outlived the killed process.
+        this.mDemoting = false;
         ServiceCompat.stopForeground(this, 0);
         mIsForeground = false;
+        // Posts the one left up again, now with a time limit (expiring). Android keeps every media
+        // notification from being cleared, so that limit is what takes it away.
+        if (mNotificationManager != null) mNotificationManager.invalidate();
     };
+    /** As long as Android itself keeps a paused media card in view. */
+    static final long PAUSED_TIMEOUT_MS = 10 * 60_000;
+    /** When the paused notification goes, or 0. A paused live stream posts it again every few seconds. */
+    private long mPausedUntilMs;
+    /** {@link #mDemote} is on its way. */
+    private boolean mDemoting;
     /**
      * MEETUBE(shorts swipe): a short's open fires a burst of player events, and each one rebuilt the
      * lock screen's session (state, metadata with its picture, the widgets: binder calls and a bitmap
@@ -462,6 +473,10 @@ public class MobilePlaybackService extends Service {
             @Override
             public void onEvents(Player player, Player.Events events) {
                 if (events.contains(Player.EVENT_PLAY_WHEN_READY_CHANGED)) {
+                    // Back after a dismissed one (onNotificationCancelled); otherwise already set, a no-op.
+                    if (mPlayer != null && mPlayer.getPlayWhenReady() && mNotificationManager != null) {
+                        mNotificationManager.setPlayer(mNotificationPlayer);
+                    }
                     // A headset's single press lands after the double-press window (~300 ms).
                     mKeyPaused = !player.getPlayWhenReady()
                             && android.os.SystemClock.elapsedRealtime() - mPauseKeyAtMs < 1000;
@@ -576,8 +591,9 @@ public class MobilePlaybackService extends Service {
                 .setNotificationListener(new PlayerNotificationManager.NotificationListener() {
                     @Override
                     public void onNotificationPosted(int notificationId, Notification notification, boolean ongoing) {
-                        mDemoteHandler.removeCallbacks(mDemote);
                         if (ongoing) {
+                            cancelDemote();
+                            mPausedUntilMs = 0;
                             // Promote to foreground so audio keeps playing when backgrounded / screen off.
                             try {
                                 startForeground(notificationId, notification);
@@ -596,8 +612,16 @@ public class MobilePlaybackService extends Service {
                             // Paused: keep the notification but drop foreground state (dismissible), after a
                             // grace. MEETUBE(issue #285): a song change stops the player for a moment, and a
                             // service promoted again from the background has no while-in-use grant, so
-                            // Android 17 silenced the next song until the app was opened.
-                            mDemoteHandler.postDelayed(mDemote, DEMOTE_GRACE_MS);
+                            // Android 17 silenced the next song until the app was opened. A paused live
+                            // stream posts again at every refresh: only a song change starts the grace over.
+                            if (!mDemoting || mPlayer != null && mPlayer.getPlayWhenReady()) {
+                                demoteLater();
+                            }
+                        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            long now = android.os.SystemClock.elapsedRealtime();
+                            if (mPausedUntilMs == 0) mPausedUntilMs = now + PAUSED_TIMEOUT_MS;
+                            getSystemService(android.app.NotificationManager.class).notify(notificationId,
+                                    expiring(MobilePlaybackService.this, notification, mPausedUntilMs - now));
                         }
                     }
 
@@ -615,9 +639,14 @@ public class MobilePlaybackService extends Service {
                             // cancels the notification. Dropping foreground here lost the while-in-use grant,
                             // the next song's startForeground was refused, and Android 17 silenced it. Keep
                             // the grant; the next song's notification arrives within the grace.
-                            mDemoteHandler.removeCallbacks(mDemote);
-                            mDemoteHandler.postDelayed(mDemote, DEMOTE_GRACE_MS);
+                            demoteLater();
                             return;
+                        }
+                        // Swiped away, or its time was up: a paused live stream's next refresh would post it
+                        // again. mSessionSyncListener brings it back on play.
+                        if (dismissedByUser && mNotificationManager != null && mPlayer != null
+                                && !mPlayer.getPlayWhenReady()) {
+                            mNotificationManager.setPlayer(null);
                         }
                         ServiceCompat.stopForeground(MobilePlaybackService.this, ServiceCompat.STOP_FOREGROUND_REMOVE);
                         mIsForeground = false;
@@ -637,6 +666,28 @@ public class MobilePlaybackService extends Service {
 
         // Posts the notification now (if media already loaded) and on every subsequent player event.
         mNotificationManager.setPlayer(mNotificationPlayer);
+    }
+
+    /**
+     * The paused notification, taken down by Android after a while: left up for good, a Motorola kept an
+     * empty media card in its shade. Android's timeout, not a timer here: a paused app is frozen. Playing
+     * again posts it anew, and the session stays for a headset's play.
+     */
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.O)
+    static Notification expiring(Context context, Notification paused, long leftMs) {
+        // 0 would mean no timeout at all.
+        return Notification.Builder.recoverBuilder(context, paused).setTimeoutAfter(Math.max(1, leftMs)).build();
+    }
+
+    private void demoteLater() {
+        cancelDemote();
+        mDemoting = true;
+        mDemoteHandler.postDelayed(mDemote, DEMOTE_GRACE_MS);
+    }
+
+    private void cancelDemote() {
+        mDemoting = false;
+        mDemoteHandler.removeCallbacks(mDemote);
     }
 
     /** Detach + tear down media session and notification. Called before the player is released. */
@@ -777,7 +828,7 @@ public class MobilePlaybackService extends Service {
                 || com.newtube.mobile.ui.meetune.MeeTune.isMusic(video);
         if (mPlayer == null || !mPlayer.getPlayWhenReady() || !playOn
                 || mPlayer.getPlaybackState() == Player.STATE_ENDED) {
-            mDemoteHandler.removeCallbacks(mDemote);
+            cancelDemote();
             releaseInternal(true);
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
             stopSelf();
@@ -788,7 +839,7 @@ public class MobilePlaybackService extends Service {
     @Override
     public void onDestroy() {
         if (sLive == this) sLive = null;
-        mDemoteHandler.removeCallbacks(mDemote);
+        cancelDemote();
         mDemoteHandler.removeCallbacks(mSyncSession);
         mSyncPosted = false;
         releaseInternal(true);
