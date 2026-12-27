@@ -91,8 +91,8 @@ public final class MeeTuneSongMenu {
 
     private static void openFromPlayer(Activity activity, String browseId, Runnable minimize) {
         MeeTune.openOnReturn(browseId);
+        showMeeTune(activity); // first: the player docks under it
         minimize.run();
-        showMeeTune(activity);
     }
 
     /** The player's artist name (issue #709). A song that came without its artist's page is looked up first. */
@@ -123,8 +123,8 @@ public final class MeeTuneSongMenu {
         Row[] rows = new Row[tail.length + 2];
         rows[0] = new Row(R.drawable.ic_player_equalizer, R.string.meetune_eq, () -> {
             MeeTune.openOnReturn(MeeTune.EQUALIZER);
+            showMeeTune(activity); // first: the player docks under it
             minimize.run();
-            showMeeTune(activity);
         });
         rows[1] = new Row(R.drawable.ic_mobile_tune, R.string.meetune_slowed, () -> activity.getString(
                 MeeTuneSlowed.isActive(activity) ? R.string.mobile_menu_on : R.string.mobile_menu_off),

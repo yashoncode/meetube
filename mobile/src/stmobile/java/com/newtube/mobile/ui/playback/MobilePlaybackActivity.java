@@ -5240,7 +5240,7 @@ public class MobilePlaybackActivity extends MobileActivity
             @Override public void openArtist() {
                 if (getVideo() != null) {
                     com.newtube.mobile.ui.meetune.MeeTuneSongMenu.openArtist(MobilePlaybackActivity.this, getVideo(),
-                            () -> getOnBackPressedDispatcher().onBackPressed());
+                            MobilePlaybackActivity.this::dockUnderMeeTune);
                 }
             }
             @Nullable @Override public androidx.media3.common.Format audioFormat() {
@@ -5282,7 +5282,7 @@ public class MobilePlaybackActivity extends MobileActivity
                     com.newtube.mobile.ui.common.MobileSnackbar.show(this, R.string.meetune_upgraded);
                 }) : null;
         com.newtube.mobile.ui.meetune.MeeTuneSongMenu.showForPlayer(this, video,
-                () -> getOnBackPressedDispatcher().onBackPressed(),
+                this::dockUnderMeeTune,
                 mMeeTune != null && mMeeTune.glacier() ? findViewById(R.id.meetune_player_more) : null, upgrade,
                 mCommentsKey != null && com.newtube.mobile.ui.meetune.MeeTune.playerComments(this)
                         ? new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_watch_comment,
@@ -11267,6 +11267,30 @@ public class MobilePlaybackActivity extends MobileActivity
         // logical back stack immediately (the drag path defers this until after its reorder).
         getViewManager().removeTop(this);
         return true;
+    }
+
+    /**
+     * MEETUNE(issue #768): an artist, album or the Equalizer opened from the player: MeeTune is
+     * already launched over it, so dock at once. Back's shrink animation was cut off when MeeTune
+     * covered it, the mini player never took over and the playing song looked paused.
+     */
+    private void dockUnderMeeTune() {
+        if (mIsInPip || mPipEnterPending) {
+            return; // the PiP window keeps the song
+        }
+        boolean disabled = MiniSize.type(this) == MiniSize.DISABLED;
+        if (!disabled && minimizeForNavigation()) {
+            return;
+        }
+        // No mini player to dock into: close, as minimizeByDrag does.
+        if (mPresenter != null) {
+            mPresenter.onFinish();
+        }
+        finishReally(false);
+        if (systemDestroysHiddenActivities()) {
+            com.liskovsoft.sharedutils.helpers.MessageHelpers.showLongMessage(this,
+                    R.string.mobile_mini_needs_keep_activities);
+        }
     }
 
     /** Developer options' "Don't keep activities": a covered activity is destroyed at once. */
