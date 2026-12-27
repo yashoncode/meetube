@@ -335,7 +335,8 @@ final class VoiceOver {
         setState(FAILED, -1);
     }
 
-    private void setState(int state, int progress) {
+    /** Package-private so the skip-silence test can drive the state transitions off the worker. */
+    void setState(int state, int progress) {
         mState = state;
         mProgress = progress;
         // MEETUBE(skip silence): VoiceOver's second player is in step with the video; cutting the
