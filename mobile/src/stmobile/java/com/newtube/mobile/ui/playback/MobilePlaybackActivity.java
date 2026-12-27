@@ -12190,6 +12190,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mPlayer.addListener(mDualCaptions);
         mSubtitleManager.setSecondLine(mDualCaptions::currentText, mDualCaptions::replaces, mDualCaptions::keepsOriginal);
         mPlayer.addListener(mSubtitleManager);
+        mSubtitleManager.onTracksChanged(mPlayer.getCurrentTracks()); // added late: a track may be on already
     }
 
     /** Build the media3 stats-for-nerds over the debug overlay group. Mirrors the TV fragment. */
