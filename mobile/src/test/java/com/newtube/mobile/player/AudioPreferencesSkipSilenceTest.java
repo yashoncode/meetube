@@ -21,9 +21,14 @@ public class AudioPreferencesSkipSilenceTest {
     private Context context;
 
     @Before
-    public void setUp() {
+    public void setUp() throws Exception {
         context = RuntimeEnvironment.getApplication();
         context.getSharedPreferences("meetube_audio", Context.MODE_PRIVATE).edit().clear().commit();
+        // A controller left set by another test class in this JVM would answer the live refresh with
+        // its fake player; clear it so this test only exercises the preference.
+        java.lang.reflect.Field current = Media3PlayerController.class.getDeclaredField("sCurrent");
+        current.setAccessible(true);
+        current.set(null, null);
     }
 
     @Test
