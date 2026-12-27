@@ -2187,9 +2187,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     }
 
     private void signIn() {
-        MeeTune.setNoAccount(this, false); // the account added speaks; onResume reloads
-        MeeTune.setSlot(this, -1); // sign-in selects it in MeeTube: follow that
-        mAccount = ""; // the same account signed in again reloads too: its old sign-in had run out
+        mSignIns = com.newtube.mobile.ui.signin.WebSignInState.sSignIns; // onResume reloads once it goes through
         com.liskovsoft.smartyoutubetv2.common.app.presenters.YTSignInPresenter.instance(this).start();
     }
 
@@ -2626,6 +2624,12 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             com.newtube.mobile.ui.common.NavStyle.applyGlass(findViewById(id), id == R.id.meetune_mini);
         }
         showAvatar(); // signed in or switched on MeeTube's You page meanwhile
+        if (mSignIns >= 0 && mSignIns != com.newtube.mobile.ui.signin.WebSignInState.sSignIns) { // signIn() went through
+            mSignIns = -1;
+            MeeTune.setNoAccount(this, false); // the account added speaks
+            MeeTune.setSlot(this, -1); // sign-in selected it in MeeTube: follow that
+            mAccount = ""; // the same account signed in again reloads too: its old sign-in had run out
+        }
         String account = accountKey();
         if (!account.equals(mAccount)) { // switched in MeeTune's settings (or MeeTube's) meanwhile
             boolean first = mAccount == null;
@@ -2644,6 +2648,8 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
 
     @Nullable
     private String mAccount;
+    /** The finished sign-ins when {@link #signIn} opened, -1 when it didn't. */
+    private int mSignIns = -1;
 
     private String accountKey() {
         return MeeTune.account(this);
