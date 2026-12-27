@@ -56,6 +56,9 @@ public final class PlayingReturn {
         } else {
             MiniPlayerBridge.expand(context);
         }
+        // MEETUBE(issue #782): a video that was refused or gave up is asked for again, as the play
+        // button does. Does nothing while it plays, loads or is paused.
+        com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter.instance(context).onPlayClicked();
         return true;
     }
 
