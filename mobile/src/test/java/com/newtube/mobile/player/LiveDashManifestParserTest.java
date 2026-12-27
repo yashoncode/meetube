@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
 
 import android.app.Application;
 import android.net.Uri;
@@ -11,6 +12,7 @@ import android.net.Uri;
 import androidx.media3.common.C;
 import androidx.media3.exoplayer.dash.DashSegmentIndex;
 import androidx.media3.exoplayer.dash.manifest.DashManifest;
+import androidx.media3.exoplayer.dash.manifest.Representation;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -92,6 +94,65 @@ public class LiveDashManifestParserTest {
         DashManifest recording = parse(0, 1, 201, 0, "a", false);
         assertFalse(recording.dynamic);
         assertWindow(recording, 0, 1);
+    }
+
+    /** Issue #795: a short last segment must not set the length of everything after it. */
+    @Test
+    public void appendedSegmentsKeepTheirOwnDurations() throws IOException {
+        DashManifest manifest = numbered(100, 5000, 5000, 1033);
+        assertSame(manifest, numbered(102, 1033, 5000, 5133));
+        assertSame(manifest, numbered(103, 5000, 5133, 5000));
+        assertNumbered(manifest, 100, 0, 5000, 10_000, 11_033, 16_033, 21_166);
+    }
+
+    /** Issue #795: a stream without DVR lists 3 segments, so a late refresh skips some. */
+    @Test
+    public void lateRefreshOfAShortWindowFillsTheSkippedSegments() throws IOException {
+        DashManifest manifest = numbered(100, 2000, 2000, 2000);
+        assertSame(manifest, numbered(105, 2000, 2000, 2000)); // 103 and 104 were never listed
+        assertSame(manifest, numbered(106, 2000, 2000, 2000));
+        assertNumbered(manifest, 100, 0, 2000, 4000, 6000, 8000, 10_000, 12_000, 14_000, 16_000);
+    }
+
+    /** Segments that far back may be gone: a fresh source instead, as after a long pause. */
+    @Test
+    public void aRefreshAfterALongGapStillReloads() throws IOException {
+        numbered(100, 2000, 2000, 2000);
+        assertThrows(IllegalStateException.class, () -> numbered(134, 2000, 2000, 2000));
+    }
+
+    /** YouTube's shape: one timeline without start times for the period, "sq" numbers in the urls. */
+    private DashManifest numbered(int first, int... durations) throws IOException {
+        StringBuilder timeline = new StringBuilder();
+        StringBuilder segments = new StringBuilder();
+        for (int i = 0; i < durations.length; i++) {
+            timeline.append("<S d=\"").append(durations[i]).append("\"/>");
+            segments.append("<SegmentURL media=\"sq/").append(first + i).append("/lmt/1\"/>");
+        }
+        StringBuilder representations = new StringBuilder();
+        for (int itag = 136; itag <= 137; itag++) {
+            representations.append("<Representation id=\"").append(itag)
+                    .append("\" bandwidth=\"1000000\" codecs=\"avc1.4d401f\"><SegmentList>")
+                    .append(segments).append("</SegmentList></Representation>");
+        }
+        String xml = "<MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" type=\"dynamic\""
+                + " availabilityStartTime=\"" + Instant.ofEpochSecond(0) + "\"><Period id=\"a\" start=\"PT0S\">"
+                + "<SegmentList timescale=\"1000\" startNumber=\"" + first + "\"><SegmentTimeline>" + timeline
+                + "</SegmentTimeline></SegmentList><AdaptationSet mimeType=\"video/mp4\">" + representations
+                + "</AdaptationSet></Period></MPD>";
+        return parser.parse(Uri.parse(BASE), new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    private static void assertNumbered(DashManifest manifest, int first, long... startsMs) {
+        for (Representation representation : manifest.getPeriod(0).adaptationSets.get(0).representations) {
+            DashSegmentIndex index = representation.getIndex();
+            assertEquals(startsMs.length, index.getSegmentCount(C.TIME_UNSET));
+            for (int i = 0; i < startsMs.length; i++) {
+                assertEquals("https://media.invalid/sq/" + (first + i) + "/lmt/1",
+                        index.getSegmentUrl(i).resolveUriString(BASE));
+                assertEquals(startsMs[i] * 1000, index.getTimeUs(i));
+            }
+        }
     }
 
     private DashManifest live(int first, int last, int published) throws IOException {

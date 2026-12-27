@@ -21,6 +21,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * media3 port of the legacy TV engine's {@code LiveDashManifestParser} (exoplayer2 2.10.6) - THE
@@ -40,8 +42,8 @@ import java.util.Objects;
  *       via {@link Helpers}, the fields are final). {@code Representation.presentationTimeOffsetUs}
  *       (the ctor snapshot used for the chunk sample offset) is deliberately NOT touched - the
  *       legacy parser has that line commented out and shipped that way for years.</li>
- *   <li><b>Refreshes</b>: parse the fresh manifest, append only the NEW tail segments (plus
- *       synthesized {@link SegmentTimelineElement}s extrapolated from the last known element) to
+ *   <li><b>Refreshes</b>: parse the fresh manifest, append only the NEW tail segments (with
+ *       their own durations, placed after the last known {@link SegmentTimelineElement}) to
  *       the retained manifest's segment lists, and return the retained manifest - the window grows
  *       monotonically and never REMOVEs from the front.</li>
  *   <li><b>Young streams</b> (first segment num == 0, &lt; DVR depth old): use the fresh manifest
@@ -72,6 +74,10 @@ import java.util.Objects;
 @SuppressWarnings("unchecked")
 public class LiveDashManifestParser extends DashManifestParser {
     private static final String TAG = LiveDashManifestParser.class.getSimpleName();
+
+    private static final Pattern SEGMENT_NUM = Pattern.compile("(?:^|/)sq/(\\d+)");
+    /** How far before its listed ones YouTube was seen to still serve a stream's segments. */
+    private static final int MAX_SKIPPED_SEGMENTS = 30;
 
     private DashManifest mOldManifest;
     private long mOldSegmentNum;
@@ -209,32 +215,49 @@ public class LiveDashManifestParser extends DashManifestParser {
         List<RangedUri> oldMediaSegments = (List<RangedUri>) Helpers.getField(oldSegmentList, "mediaSegments");
         List<RangedUri> newMediaSegments = (List<RangedUri>) Helpers.getField(newSegmentList, "mediaSegments");
 
-        if (newMediaSegments.size() < segmentNumShift) {
-            // Refresh gap wider than the fresh manifest's whole window (device slept?). Appending
-            // a partial tail would break the segment-num<->uri mapping; give up on this source and
-            // let the manifest load error surface into the app-level reload (fresh source+parser).
-            Log.e(TAG, "appendRepresentation: refresh gap " + segmentNumShift
-                    + " > fresh window " + newMediaSegments.size() + "; forcing reload");
-            throw new IllegalStateException("Live DVR refresh gap exceeds the manifest window");
+        // MEETUBE(issue #795): a stream without DVR lists only its last 3 segments, so a refresh that
+        // came a few seconds late used to end playback here. The skipped segments are still served
+        // under their own numbers.
+        int listed = (int) Math.min(segmentNumShift, newMediaSegments.size());
+        for (long missing = segmentNumShift - listed; missing > 0; missing--) {
+            oldMediaSegments.add(segmentBefore(newMediaSegments.get(0), missing));
         }
-
         oldMediaSegments.addAll(
-                newMediaSegments.subList(newMediaSegments.size() - (int) segmentNumShift, newMediaSegments.size()));
+                newMediaSegments.subList(newMediaSegments.size() - listed, newMediaSegments.size()));
 
         List<SegmentTimelineElement> oldSegmentTimeline =
                 (List<SegmentTimelineElement>) Helpers.getField(oldSegmentList, "segmentTimeline");
+        List<SegmentTimelineElement> newSegmentTimeline =
+                (List<SegmentTimelineElement>) Helpers.getField(newSegmentList, "segmentTimeline");
 
-        // segmentTimeline duration is the same for all segments: extrapolate from the last element
+        // Representations may share one timeline: only the first of them extends it.
         if (oldMediaSegments.size() != oldSegmentTimeline.size()) {
-            SegmentTimelineElement lastTimeline = oldSegmentTimeline.get(oldSegmentTimeline.size() - 1);
-            long lastTimelineDuration = (Long) Helpers.getField(lastTimeline, "duration");
-            long lastTimelineStartTime = (Long) Helpers.getField(lastTimeline, "startTime");
+            SegmentTimelineElement last = oldSegmentTimeline.get(oldSegmentTimeline.size() - 1);
+            long duration = (Long) Helpers.getField(last, "duration");
+            long startTime = (Long) Helpers.getField(last, "startTime");
 
-            for (int i = 1; i <= segmentNumShift; i++) {
-                oldSegmentTimeline.add(new SegmentTimelineElement(
-                        lastTimelineStartTime + (lastTimelineDuration * i), lastTimelineDuration));
+            // MEETUBE(issue #795): real segments are uneven (5000, 5133, 1033 ms). Repeating the last
+            // known duration moved every later segment away from its real time, so take the listed one.
+            for (long i = newSegmentTimeline.size() - segmentNumShift; i < newSegmentTimeline.size(); i++) {
+                startTime += duration;
+                duration = (Long) Helpers.getField(newSegmentTimeline.get((int) Math.max(i, 0)), "duration");
+                oldSegmentTimeline.add(new SegmentTimelineElement(startTime, duration));
             }
         }
+    }
+
+    /** The segment {@code count} places before {@code segment}, by the number in its "sq/123" url. */
+    private static RangedUri segmentBefore(RangedUri segment, long count) {
+        String url = (String) Helpers.getField(segment, "referenceUri");
+        Matcher number = SEGMENT_NUM.matcher(url);
+        if (count > MAX_SKIPPED_SEGMENTS || !number.find()) {
+            // Too long away, or another url shape: the manifest load error surfaces into the app-level reload.
+            Log.e(TAG, "segmentBefore: refresh gap wider than the manifest window; forcing reload");
+            throw new IllegalStateException("Live DVR refresh gap exceeds the manifest window");
+        }
+        return new RangedUri(url.substring(0, number.start(1))
+                + (Long.parseLong(number.group(1)) - count) + url.substring(number.end(1)),
+                segment.start, segment.length);
     }
 
     private static long getFirstSegmentNum(DashManifest manifest) {
