@@ -38,6 +38,7 @@ public final class AudioPreferences {
 
     public static void setSkipSilenceEnabled(Context context, boolean enabled) {
         prefs(context).edit().putBoolean("skip_silence", enabled).apply();
+        Media3PlayerController.refreshSkipSilence();
     }
 
     /** MEETUBE: off, nothing is boosted (VideoStateController.fullVolume reads the same key). */
