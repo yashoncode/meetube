@@ -1,13 +1,23 @@
 {
   "package": {
-    "downloadUrl": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.6/MeeTubeTV_2.1.6_with_legacy.apk",
-    "downloadUrl_standard": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.6/MeeTubeTV_2.1.6_standard.apk",
-    "downloadUrl_legacy": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.6/MeeTubeTV_2.1.6_legacy.apk",
-    "downloadUrl_with_legacy": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.6/MeeTubeTV_2.1.6_with_legacy.apk",
-    "downloadUrlList_armeabi-v7a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.6/MeeTubeTV_2.1.6_with_legacy.apk"],
-    "downloadUrlList_arm64-v8a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.6/MeeTubeTV_2.1.6_with_legacy.apk"],
+    "downloadUrl": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.0/MeeTubeTV_2.2.0_with_legacy.apk",
+    "downloadUrl_standard": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.0/MeeTubeTV_2.2.0_standard.apk",
+    "downloadUrl_legacy": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.0/MeeTubeTV_2.2.0_legacy.apk",
+    "downloadUrl_with_legacy": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.0/MeeTubeTV_2.2.0_with_legacy.apk",
+    "downloadUrlList_armeabi-v7a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.0/MeeTubeTV_2.2.0_with_legacy.apk"],
+    "downloadUrlList_arm64-v8a": ["https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.2.0/MeeTubeTV_2.2.0_with_legacy.apk"],
     "meetuneVersion": "1.0.2",
     "downloadUrl_meetune": "https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.1.5/MeeTune_1.0.2.apk"
+  },
+  "2.2.0": {
+    "versionCode": 20200,
+    "changelog": [
+      "Compact sidebar: one small button instead of the icon strip, so videos get the full width. Turn it on in Settings, Screens.",
+      "Pick 30 or 60 fps once and the next videos keep it. The first video shown below is the one that plays next.",
+      "Pick a time in a description to play from there, and choose the audio track in Shorts.",
+      "Back on a paused video first clears the screen, and changing the speed no longer blacks out the picture.",
+      "Legacy: videos open faster, long videos keep playing, and live streams start and seek better."
+    ]
   },
   "2.1.6": {
     "versionCode": 20106,
