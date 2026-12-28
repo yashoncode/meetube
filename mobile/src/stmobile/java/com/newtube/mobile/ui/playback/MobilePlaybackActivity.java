@@ -93,6 +93,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.QueuePlaybackMode;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.ErrorFixerController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
@@ -6639,7 +6640,8 @@ public class MobilePlaybackActivity extends MobileActivity
                 mPresenter.onPlayClicked();
             }
         } else {
-            boolean play = !mExoPlayerController.getPlayWhenReady();
+            boolean play = !mExoPlayerController.getPlayWhenReady() || mPresenter != null
+                    && mPresenter.getController(ErrorFixerController.class).waitsForPlay();
             mExoPlayerController.setPlayWhenReady(play);
             if (mPresenter != null) {
                 if (play) {

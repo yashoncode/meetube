@@ -102,10 +102,11 @@ public class VideoLoaderControllerRetryTest {
     }
 
     @Test
-    public void playAndPauseRetryTheNormalServiceOnceWhileRequestIsInFlight() {
+    public void playRetriesTheNormalServiceOnceWhileRequestIsInFlight() {
         openAndDeny();
+        assertTrue(controller.isDenied());
         controller.onPlayClicked();
-        controller.onPauseClicked();
+        assertFalse(controller.isDenied());
         controller.onPlayClicked();
 
         assertEquals(List.of("denied-video", "denied-video"), requests);
@@ -115,12 +116,12 @@ public class VideoLoaderControllerRetryTest {
     }
 
     @Test
-    public void firstPauseToggleAlsoActsAsAnExplicitRetry() {
+    public void pauseDoesNotRetry() {
         openAndDeny();
         controller.onPauseClicked();
 
-        assertEquals(2, requests.size());
-        assertEquals(List.of(true), playWrites);
+        assertEquals(1, requests.size());
+        assertEquals(List.of(), playWrites);
     }
 
     @Test

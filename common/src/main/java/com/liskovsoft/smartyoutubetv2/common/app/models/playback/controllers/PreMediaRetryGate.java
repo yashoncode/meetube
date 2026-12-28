@@ -10,8 +10,12 @@ final class PreMediaRetryGate {
         mRetryInFlight = false;
     }
 
+    boolean isDenied(String videoId) {
+        return videoId != null && videoId.equals(mDeniedVideoId) && !mRetryInFlight;
+    }
+
     boolean tryBeginRetry(String videoId) {
-        if (videoId == null || !videoId.equals(mDeniedVideoId) || mRetryInFlight) {
+        if (!isDenied(videoId)) {
             return false;
         }
         mRetryInFlight = true;

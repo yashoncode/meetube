@@ -199,10 +199,10 @@ public class VideoLoaderController extends BasePlayerController {
         retryPreMediaDenial();
     }
 
-    @Override
-    public void onPauseClicked() {
-        // The first toggle after a denial may be Pause because playWhenReady stayed true.
-        retryPreMediaDenial();
+    /** The video was refused before it had any media: only Play asks for it again. */
+    boolean isDenied() {
+        return getPlayer() != null && getVideo() != null && !getPlayer().containsMedia()
+                && mPreMediaRetry.isDenied(getVideo().videoId);
     }
 
     private void retryPreMediaDenial() {

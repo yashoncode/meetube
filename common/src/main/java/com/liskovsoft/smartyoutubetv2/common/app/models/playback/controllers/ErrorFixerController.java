@@ -106,7 +106,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     // resetAutoFixCap() nulls that one, see registerAutoFixAndCheckCap.
     private String mSamePositionVideoId;
     // Dead state: the cap tripped on a connectivity-class error and auto-fixing stopped. A play tap
-    // now means "retry" (onPlayClicked/onPauseClicked), a timer retries on the escalating backoff
+    // now means "retry" (onPlayClicked), a timer retries on the escalating backoff
     // below, and a default-network callback retries as soon as connectivity provably returns.
     private boolean mErrorCapped;
     /**
@@ -267,13 +267,17 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
     }
 
-    @Override
-    public void onPauseClicked() {
-        // Same dead-state retry: the play/pause toggle may dispatch pause first (playWhenReady was
-        // still set when the error hit), so the FIRST tap on the only visible affordance lands here.
-        if (mErrorCapped) {
-            retryNow(true);
-        }
+    /**
+     * The video is stuck and only a retry moves it on. playWhenReady is still set then, so a
+     * play/pause toggle asks this first: its first tap is a retry, not a pause.
+     */
+    public boolean waitsForPlay() {
+        return mErrorCapped || mVideoLoaderController != null && mVideoLoaderController.isDenied();
+    }
+
+    /** Paused while stuck: it stays paused, and Play retries it. */
+    private boolean isPausedByUser() {
+        return getPlayer() != null && !getPlayer().getPlayWhenReady();
     }
 
     @Override
@@ -286,7 +290,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // is a discrete user-driven event, not a timer - the "don't re-hammer a slow-but-alive
         // link" invariant the budget protects is untouched. Without this the only affordance was a
         // one-line notice in a ~190dp video box that the user had to notice and tap.
-        if (mErrorCapped && mAutoRetryAttempt >= AUTO_RETRY_BACKOFF_MS.length) {
+        if (mErrorCapped && mAutoRetryAttempt >= AUTO_RETRY_BACKOFF_MS.length && !isPausedByUser()) {
             NetPath.log(NetPath.context() + " recovery-foreground-retry attempts=" + mAutoRetryAttempt
                     + ' ' + NetPath.networkSnapshot(getContext()));
             mAutoRetryAttempt = 0;
@@ -1110,6 +1114,13 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // The dead state may have been left in the meantime (new video, engine release, manual
         // retry) - a stale timer or callback must not reload into a player that moved on.
         if (!mErrorCapped || mTerminalSourceCapped) {
+            return;
+        }
+
+        // A retry reloads the video and plays it: one paused while stuck started by itself.
+        if (isPausedByUser()) {
+            NetPath.log(NetPath.context() + " recovery-auto-retry held reason=paused trigger=" + trigger);
+            getPlayer().showPlaybackNotice(getContext().getString(R.string.msg_player_no_connection_tap));
             return;
         }
 
