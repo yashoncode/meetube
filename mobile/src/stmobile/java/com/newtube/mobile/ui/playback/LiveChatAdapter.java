@@ -34,6 +34,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Map;
 
 /**
@@ -86,6 +87,13 @@ public class LiveChatAdapter extends RecyclerView.Adapter<LiveChatAdapter.VH> {
     static boolean isTakenDown(ChatItem item, ChatItem removed) {
         return removed.getId() != null ? removed.getId().equals(item.getId())
                 : removed.getAuthorChannelId() != null && removed.getAuthorChannelId().equals(item.getAuthorChannelId());
+    }
+
+    /** #800: the welcome notice gets a new id each time the chat is opened, so notices go by their text. */
+    static boolean isSame(ChatItem a, ChatItem b) {
+        return a.getType() == ChatItem.TYPE_NOTICE && b.getType() == ChatItem.TYPE_NOTICE
+                ? Objects.equals(a.getMessage(), b.getMessage())
+                : a.getId() != null && a.getId().equals(b.getId());
     }
 
     void remove(ChatItem removed) {

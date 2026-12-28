@@ -12675,7 +12675,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 if (item.getId() != null && mSentChatIds.contains(item.getId())) return;
                 // A stream opened again starts with the messages already here.
                 for (ChatItem existing : mChatItems) {
-                    if (item.getId() != null && item.getId().equals(existing.getId())) return;
+                    if (LiveChatAdapter.isSame(existing, item)) return;
                 }
                 mChatItems.add(item);
                 while (mChatItems.size() > MAX_CHAT_ITEMS) {
