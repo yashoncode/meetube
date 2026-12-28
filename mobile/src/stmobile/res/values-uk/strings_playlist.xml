@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">від %1$s</string>
+    <string name="mobile_playlist_type">Список відтворення</string>
+    <string name="mobile_playlist_download_all">Завантажити все</string>
+    <string name="mobile_playlist_download_quality">Якість завантаження всіх відео</string>
+    <string name="mobile_playlist_download_best">Найкраща доступна</string>
+    <string name="mobile_playlist_download_queued">Додано до черги відео: %1$d</string>
+    <string name="mobile_playlist_download_skipped">Додано до черги відео: %1$d. Недоступно: %2$d.</string>
+    <string name="mobile_playlist_load_failed">Не вдалося завантажити весь список відтворення. Спробуйте ще раз.</string>
+    <string name="mobile_playlist_sort">Сортувати</string>
+    <string name="mobile_playlist_sort_manual">Вручну</string>
+    <string name="mobile_playlist_sort_newest">Дата публікації (найновіші)</string>
+    <string name="mobile_playlist_sort_oldest">Дата публікації (найстаріші)</string>
+    <string name="mobile_playlist_sort_popular">Найпопулярніші</string>
+    <string name="mobile_playlist_filter_all">Усі</string>
+    <string name="mobile_playlist_filter_videos">Відео</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Вибрати все</string>
+    <string name="mobile_playlist_selected">Вибрано: %1$d</string>
+    <string name="mobile_playlist_download_selected">Завантажити</string>
+    <string name="mobile_playlist_add_videos">Додати відео</string>
+    <string name="mobile_playlist_add_hint">Пошук для додавання до %1$s</string>
+    <string name="mobile_playlist_loading">Завантаження списку відтворення</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d відео</item>
+        <item quantity="few">%d відео</item>
+        <item quantity="many">%d відео</item>
+        <item quantity="other">%d відео</item>
+    </plurals>
+</resources>

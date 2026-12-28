@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_close">Закрити</string>
+    <string name="empty_directory_hint">Порожня папка</string>
+    <string name="type_archive">Архів</string>
+    <string name="type_certificate">Сертифікат</string>
+    <string name="type_directory">Папка</string>
+    <string name="type_document">Файл</string>
+    <string name="type_drawing">Малюнок</string>
+    <string name="type_excel">Електронна таблиця</string>
+    <string name="type_image">Зображення</string>
+    <string name="type_music">Музика</string>
+    <string name="type_video">Відео</string>
+    <string name="type_pdf">Документ PDF</string>
+    <string name="type_power_point">Презентація</string>
+    <string name="type_word">Документ</string>
+</resources>

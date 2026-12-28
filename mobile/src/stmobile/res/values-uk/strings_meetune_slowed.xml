@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">Уповільнення + реверберація</string>
+    <string name="meetune_slowed_speed">Швидкість</string>
+    <string name="meetune_slowed_reverb">Реверберація</string>
+    <string name="meetune_slowed_bass">Баси</string>
+    <string name="meetune_slowed_keep_pitch">Зберігати початкову висоту тону</string>
+    <string name="meetune_slowed_preset">Уповільнення</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

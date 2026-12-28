@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Увійти в YouTube</string>
+    <string name="mobile_web_signin_privacy">Це власна сторінка Google. MeeTube ніколи не бачить ваш пароль.</string>
+    <string name="mobile_web_signin_loading">Відкриття Google</string>
+    <string name="mobile_web_signin_finishing">Завершення входу</string>
+    <string name="mobile_web_signin_failed">Не вдалося завершити вхід у YouTube. Перевірте підключення й спробуйте ще раз.</string>
+    <string name="mobile_web_signin_retry">Повторити</string>
+    <string name="mobile_web_signin_explain_title">Ще один вхід</string>
+    <string name="mobile_web_signin_explain_need">Для надсилання повідомлень у прямому чаті та вподобання дописів потрібно увійти на власній вебсторінці YouTube. Це займає хвилину й виконується лише раз.</string>
+    <string name="mobile_web_signin_explain_current">Поточний вхід залишається без змін і продовжує обслуговувати відео, історію та підписки.</string>
+    <string name="mobile_web_signin_explain_risk">Використовуйте той самий обліковий запис Google. Google не схвалює неофіційні програми, тому для облікового запису існує невеликий ризик.</string>
+    <string name="mobile_web_signin_google">Увійти за допомогою Google</string>
+    <string name="mobile_web_signin_not_now">Не зараз</string>
+    <string name="mobile_web_signin_sign_out">Вийти з вебоблікового запису YouTube?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Для надсилання повідомлень у прямому чаті потрібно буде увійти знову. Поточний вхід MeeTube залишиться без змін.</string>
+    <string name="mobile_web_signin_sign_out_failed">Не вдалося вийти. Спробуйте ще раз.</string>
+    <string name="mobile_web_signin_signed_out">Виконано вихід із вебоблікового запису YouTube</string>
+    <string name="mobile_web_signin_add">Додати вебобліковий запис</string>
+    <string name="mobile_web_signin_choose">Чат від імені</string>
+    <string name="mobile_web_signin_switch">Перемкнути вебобліковий запис</string>
+    <string name="mobile_web_signin_expired">Термін дії вебвходу YouTube минув. Увійдіть знову.</string>
+    <string name="mobile_chat_as">Чат від імені %1$s</string>
+    <string name="mobile_chat_hint">Напишіть щось</string>
+    <string name="mobile_chat_send">Надіслати повідомлення</string>
+    <string name="mobile_chat_send_failed">Не вдалося надіслати повідомлення. Спробуйте ще раз.</string>
+    <string name="mobile_chat_not_ready">Чат ще не готовий. Спробуйте за мить.</string>
+    <string name="mobile_web_account_unnamed">Обліковий запис Google</string>
+</resources>

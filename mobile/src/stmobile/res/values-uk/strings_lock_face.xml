@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Проведіть угору для розблокування</string>
+    <string name="meetune_lock_face_seek">Позиція в пісні</string>
+    <string name="meetune_lock_face_seek_state">%1$s із %2$s</string>
+    <string name="meetune_lock_face_torch">Ліхтарик</string>
+    <string name="meetune_lock_face_motion">Рухоме зображення</string>
+    <string name="meetune_lock_face_camera">Камера</string>
+    <string name="meetune_lock_face_charging">Заряджання, %1$s</string>
+</resources>

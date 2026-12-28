@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Дописи</string>
+    <string name="mobile_channel_sort">Сортувати</string>
+    <string name="mobile_posts_title">Дописи %1$s</string>
+    <string name="mobile_posts_empty">Дописів ще немає</string>
+    <string name="mobile_posts_image">Зображення допису</string>
+    <string name="mobile_posts_likes">Уподобань: %1$s</string>
+    <string name="mobile_posts_replies">Відповідей: %1$s</string>
+    <string name="mobile_posts_like">Уподобати цей допис</string>
+    <string name="mobile_posts_like_failed">Не вдалося вподобати цей допис. Спробуйте ще раз.</string>
+    <string name="mobile_posts_comments_read_only">Уподобання та відповіді на коментарі до дописів ще недоступні</string>
+    <string name="mobile_comments_just_now">Щойно</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d зображення</item>
+        <item quantity="few">%1$d зображення</item>
+        <item quantity="many">%1$d зображень</item>
+        <item quantity="other">%1$d зображення</item>
+    </plurals>
+</resources>

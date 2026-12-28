@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Чат</string>
+    <string name="party_chat_hint">Повідомлення, @ для згадування</string>
+    <string name="party_chat_note">Це можуть читати всі учасники спільного сеансу. Повідомлення проходять через сервер MeeTube, не мають наскрізного шифрування та видаляються після завершення сеансу.</string>
+    <string name="party_chat_slow">Зачекайте кілька секунд перед надсиланням наступного повідомлення</string>
+    <string name="party_chat_react">Відреагувати %s</string>
+    <string name="party_chat_delete">Видалити для всіх</string>
+</resources>

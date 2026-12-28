@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">Ліхтарик зараз недоступний</string>
+    <string name="meetune_lock_no_camera">Програму камери не знайдено</string>
+    <string name="meetune_lock_hold">Утримуйте для налаштування</string>
+    <string name="meetune_seek_glow">Світіння смуги відтворення</string>
+</resources>

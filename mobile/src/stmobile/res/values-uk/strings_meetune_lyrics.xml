@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Джерело тексту: %1$s</string>
+    <string name="meetune_lyrics_options">Переклад або транслітерація</string>
+    <string name="meetune_lyrics_translate">Перекласти текст пісні</string>
+    <string name="meetune_lyrics_translate_summary">Переклад під кожним рядком</string>
+    <string name="meetune_lyrics_translate_off">Вимкнено</string>
+    <string name="meetune_lyrics_translating">Переклад тексту пісні…</string>
+    <string name="meetune_lyrics_translate_failed">Не вдалося перекласти текст пісні. Перевірте підключення та спробуйте знову</string>
+</resources>
