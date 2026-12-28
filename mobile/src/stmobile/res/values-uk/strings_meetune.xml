@@ -162,7 +162,7 @@
         <item>Рівний</item>
         <item>Підсилення басів</item>
         <item>Послаблення басів</item>
-        <item>Підсилення високих</item>
+        <item>Підсилення високих частот</item>
         <item>Вокал</item>
         <item>Рок</item>
         <item>Поп</item>
@@ -171,7 +171,7 @@
         <item>Електронна</item>
         <item>Хіп-хоп</item>
         <item>Акустика</item>
-        <item>Гучність</item>
+        <item>Тонкомпенсація</item>
     </string-array>
     <string name="meetune_eq_bands">Смуги</string>
     <string name="meetune_eq_reset">Скинути всі смуги</string>
@@ -301,7 +301,7 @@
     <string name="meetune_start_over">Починати пісні спочатку</string>
     <string name="meetune_start_over_summary">Пісня, яку ви відтворюєте знову, починається спочатку, а не з місця зупинки</string>
     <string name="meetune_skip_silence">Пропускати тишу</string>
-    <string name="meetune_skip_silence_summary">Пропускає беззвучні частини пісень</string>
+    <string name="meetune_skip_silence_summary">Пропускає паузи в піснях</string>
     <string name="meetune_smooth_switch">Плавна зміна пісень</string>
     <string name="meetune_lyrics_line">Текст над панеллю пісні</string>
     <string name="meetune_lyrics_line_summary">Поточний рядок над панеллю пісні. Якщо вимкнено, текст доступний після натискання кнопки тексту пісні</string>

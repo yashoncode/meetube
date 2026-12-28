@@ -102,10 +102,10 @@
     <string name="mobile_settings_smart_charging_summary">Очікує підключення телефону до заряджання</string>
     <string name="mobile_settings_smart_note">Збереження відео не рахується переглядом. Відео вважається переглянутим після повного відтворення, Shorts — після запуску. Відео без доступної якості на рівні встановленої або нижче пропускається. Непереглянуті відео ніколи не видаляються для звільнення місця.</string>
     <plurals name="mobile_offline_saved_batch">
-        <item quantity="one">ОФЛАЙН: ваше %d збережене відео Smart Offline</item>
-        <item quantity="few">ОФЛАЙН: ваші %d збережені відео Smart Offline</item>
-        <item quantity="many">ОФЛАЙН: ваші %d збережених відео Smart Offline</item>
-        <item quantity="other">ОФЛАЙН: ваші %d збереженого відео Smart Offline</item>
+        <item quantity="one">ОФЛАЙН: збережено %d відео (Smart Offline)</item>
+        <item quantity="few">ОФЛАЙН: збережено %d відео (Smart Offline)</item>
+        <item quantity="many">ОФЛАЙН: збережено %d відео (Smart Offline)</item>
+        <item quantity="other">ОФЛАЙН: збережено %d відео (Smart Offline)</item>
     </plurals>
     <string name="mobile_settings_playback">Відтворення</string>
     <string name="mobile_settings_playback_summary">Автовідтворення, фонове відтворення, швидкість</string>
