@@ -62,6 +62,18 @@ public class SwipeLevelsTest {
     private CharSequence mPercent;
 
     @Test
+    public void theUprightFullscreenKeepsItsMiddleHalfForTheSwipeOut() {
+        assertEquals(SwipeLevels.BRIGHTNESS, SwipeLevels.kindAt(0.2f, true));
+        assertEquals(0, SwipeLevels.kindAt(0.3f, true));
+        assertEquals(0, SwipeLevels.kindAt(0.7f, true));
+        assertEquals(SwipeLevels.VOLUME, SwipeLevels.kindAt(0.8f, true));
+        // Sideways the zones are wider, only a quarter between them.
+        assertEquals(SwipeLevels.BRIGHTNESS, SwipeLevels.kindAt(0.3f, false));
+        assertEquals(0, SwipeLevels.kindAt(0.5f, false));
+        assertEquals(SwipeLevels.VOLUME, SwipeLevels.kindAt(0.7f, false));
+    }
+
+    @Test
     public void aRememberedBrightnessIsSavedAndShownInPercent() {
         PlayerGesturePrefs.setRememberBrightnessOn(mActivity, true);
         mLevels.begin(SwipeLevels.BRIGHTNESS, 1000f);
@@ -140,6 +152,44 @@ public class SwipeLevelsTest {
         org.robolectric.shadows.ShadowLooper.idleMainLooper(SwipeLevels.PILL_LINGER_MS,
                 java.util.concurrent.TimeUnit.MILLISECONDS);
         assertEquals(1, mHidden);
+    }
+
+    /** Android 16: the volume set is there a few ms after the call. */
+    @org.robolectric.annotation.Implements(AudioManager.class)
+    public static class LateAudioManager extends org.robolectric.shadows.ShadowAudioManager {
+        static int sPanels;
+        private int mNext = -1;
+        private int mReads;
+
+        @org.robolectric.annotation.Implementation
+        @Override
+        protected void setStreamVolume(int stream, int step, int flags) {
+            sPanels += flags & AudioManager.FLAG_SHOW_UI;
+            mNext = step;
+            mReads = 0;
+        }
+
+        @org.robolectric.annotation.Implementation
+        @Override
+        protected int getStreamVolume(int stream) {
+            if (mNext >= 0 && ++mReads > 2) {
+                super.setStreamVolume(stream, mNext, 0);
+                mNext = -1;
+            }
+            return super.getStreamVolume(stream);
+        }
+    }
+
+    @Test
+    @Config(shadows = LateAudioManager.class)
+    public void aVolumeThatArrivesLateIsNotHeldBack() {
+        for (int i = 0; i < 3; i++) mAudio.getStreamVolume(AudioManager.STREAM_MUSIC); // setUp's 6 is in
+        LateAudioManager.sPanels = 0;
+        mLevels.begin(SwipeLevels.VOLUME, 1000f);
+        mLevels.move(750f);
+        assertEquals("the system's panel stays away", 0, LateAudioManager.sPanels);
+        assertEquals(15, mAudio.getStreamVolume(AudioManager.STREAM_MUSIC));
+        assertEquals(1f, mShown.get(mShown.size() - 1), 0.001f);
     }
 
     @Test

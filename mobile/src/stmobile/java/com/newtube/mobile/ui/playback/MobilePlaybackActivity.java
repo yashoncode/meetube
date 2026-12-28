@@ -4430,7 +4430,7 @@ public class MobilePlaybackActivity extends MobileActivity
         setMargins(mSpeedModePanel, 0, holdTop + dp(12), 0, 0);
         int infoSide = Math.max(left, right) + dp(12); // the same on both sides: its middle is the video's
         setMargins(mInfoPill, infoSide, top + dp(12), infoSide, bottom + dp(12));
-        setMargins(mLevelPill, 0, top + dp(12), 0, 0);
+        placeLevelPill();
         // The playback notice sits just over the row (60 dp in portrait, as in the layout).
         // Sized to its text like the other pills (issue #237), kept off the screen edges.
         setMargins(mNoticeView, left + dp(16), 0, right + dp(16), dp(60) + bottom + lift);
@@ -4440,6 +4440,44 @@ public class MobilePlaybackActivity extends MobileActivity
                 + getResources().getDimensionPixelSize(R.dimen.mobile_player_bottom_row_margin) + dp(8));
         mSkipClearOfControls = dp(inline ? 44 : 84) + pillsWidth;
         placeSkipSegment(false);
+    }
+
+    /** The level pill stands on the right (volume) in the upright fullscreen, else on the left. */
+    private boolean mLevelOnRight;
+
+    /**
+     * Sideways the level lies in the top pill's place, away from the finger. The upright fullscreen
+     * has no room beside it there: the level stands on the finger's own side, in the upper part of
+     * the screen, over where a thumb coming from below usually is.
+     */
+    private void placeLevelPill() {
+        if (!(mLevelPill instanceof LinearLayout) || mLevelBar == null || mLevelPercent == null) {
+            return;
+        }
+        boolean upright = mPortraitFull && !isLandscape();
+        int gravity = Gravity.TOP | (!upright ? Gravity.CENTER_HORIZONTAL : mLevelOnRight ? Gravity.RIGHT : Gravity.LEFT);
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) mLevelPill.getLayoutParams();
+        if (lp.gravity != gravity) {
+            lp.gravity = gravity;
+            mLevelPill.setLayoutParams(lp);
+            ((LinearLayout) mLevelPill).setOrientation(upright ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+            ((LinearLayout) mLevelPill).setGravity(Gravity.CENTER);
+            mLevelPill.setPaddingRelative(dp(upright ? 8 : 12), dp(upright ? 14 : 8), dp(upright ? 8 : 16), dp(upright ? 14 : 8));
+            ViewGroup.MarginLayoutParams bar = (ViewGroup.MarginLayoutParams) mLevelBar.getLayoutParams();
+            bar.width = dp(upright ? 4 : 120);
+            bar.height = dp(upright ? 120 : 4);
+            bar.setMarginStart(dp(upright ? 0 : 12));
+            bar.topMargin = dp(upright ? 12 : 0);
+            mLevelBar.setLayoutParams(bar);
+            ViewGroup.MarginLayoutParams percent = (ViewGroup.MarginLayoutParams) mLevelPercent.getLayoutParams();
+            percent.setMarginStart(dp(upright ? 0 : 10));
+            percent.topMargin = dp(upright ? 10 : 0);
+            mLevelPercent.setLayoutParams(percent);
+            mLevelPercent.setGravity(upright ? Gravity.CENTER_HORIZONTAL : Gravity.END);
+        }
+        int top = mControlsRoot.getPaddingTop() + dp(12); // clear of the camera and the status bar
+        int side = dp(upright ? 16 : 0);
+        setMargins(mLevelPill, side, upright ? Math.max(top, mVideoArea.getHeight() / 5) : top, side, 0);
     }
 
     /** How far the skip pill moves in from the corner while the controls show (applySeekBarLayout). */
@@ -9063,7 +9101,8 @@ public class MobilePlaybackActivity extends MobileActivity
     // ---------------------------------------------------------------------------------
     // NEWTUBE(gestures): the player's swipes (PlayerContainerLayout.SwipeListener, issue #12).
     // Portrait: down minimizes, up goes fullscreen. Fullscreen: down comes back out, and up/down on
-    // the left or right 3/8 sets the brightness or the volume. Sideways anywhere seeks, like a
+    // the left or right side sets the brightness or the volume (SwipeLevels.kindAt), sideways and
+    // in the upright fullscreen alike. Sideways anywhere seeks, like a
     // drag on the seek bar. Nothing starts while the finger holds 2x, a seek bar drag or a morph
     // is under way, or the player is in PiP.
     // ---------------------------------------------------------------------------------
@@ -9417,6 +9456,7 @@ public class MobilePlaybackActivity extends MobileActivity
             applySystemBarsForOrientation(Configuration.ORIENTATION_PORTRAIT);
         }
         applyControlsInsets(); // the top row clears the camera band while upright-full
+        updateSwipeBrightness(); // the swiped brightness is the fullscreen's, upright too
         Haptics.threshold(mContainer, on);
     }
 
@@ -9908,6 +9948,7 @@ public class MobilePlaybackActivity extends MobileActivity
         applyWatchLayoutForOrientation(layoutOrientation());
         setResizeMode(PlayerData.instance(this).getResizeMode());
         applyAmbientSetting(); // the bands around a short glow; Shorts have their own switch (issue #446)
+        updateSwipeBrightness(); // a short opened over the upright fullscreen gives the brightness back
         updateSeekBarLine();
         if (isShortsMode()) {
             // MEETUBE(shorts): the controls a tap showed on the short above its comments (paused, they
@@ -9918,12 +9959,6 @@ public class MobilePlaybackActivity extends MobileActivity
             startProgressUpdates(); // the Shorts line is fed by the line loop
         }
     }
-    /**
-     * Fullscreen: this share of the screen on the left (brightness) and the right (volume) - the
-     * zones of ReVanced's swipe controls, which most people who swipe on YouTube learned them from.
-     * The quarter between them keeps YouTube's swipe down out of fullscreen.
-     */
-    private static final float LEVEL_ZONE = 3f / 8f;
     /** The fullscreen swipes stick and click like the minimize one; a flick this fast (dp/s) goes at once. */
     private static final float FULLSCREEN_FLICK_DP = 800f;
     private static final long FULLSCREEN_ROTATION_WAIT_MS = 700;
@@ -9980,6 +10015,10 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         if (!isLandscape()) {
             if (mPortraitFull) {
+                int level = beginLevelSwipe(downRawX, dy);
+                if (level != PlayerContainerLayout.SWIPE_NONE) {
+                    return level;
+                }
                 if (direction == PlayerContainerLayout.UP && beginPortraitExitDrag(dy)) {
                     return SWIPE_PORTRAIT_EXIT;
                 }
@@ -9993,13 +10032,8 @@ public class MobilePlaybackActivity extends MobileActivity
             }
             return beginFullscreenSwipe(SWIPE_ENTER_FULLSCREEN);
         }
-        int level = levelSwipeAt(downRawX);
+        int level = beginLevelSwipe(downRawX, dy);
         if (level != PlayerContainerLayout.SWIPE_NONE) {
-            mSwipeStartDy = dy;
-            hideControls();
-            closeSpeedMode(); // the level pill sits in the same place
-            mSwipeLevels.begin(level == SWIPE_VOLUME ? SwipeLevels.VOLUME : SwipeLevels.BRIGHTNESS,
-                    mVideoArea.getHeight());
             return level;
         }
         if (direction == PlayerContainerLayout.DOWN) {
@@ -10123,19 +10157,34 @@ public class MobilePlaybackActivity extends MobileActivity
         }
     }
 
+    /** Fullscreen, sideways or upright: the brightness or volume swipe that began at {@code rawX}, if any. */
+    private int beginLevelSwipe(float rawX, float dy) {
+        int level = levelSwipeAt(rawX);
+        if (level != PlayerContainerLayout.SWIPE_NONE) {
+            mSwipeStartDy = dy;
+            hideControls();
+            closeSpeedMode(); // the level pill sits in the same place
+            mLevelOnRight = level == SWIPE_VOLUME;
+            placeLevelPill();
+            mSwipeLevels.begin(level == SWIPE_VOLUME ? SwipeLevels.VOLUME : SwipeLevels.BRIGHTNESS,
+                    Math.min(mVideoArea.getWidth(), mVideoArea.getHeight())); // one stroke, upright too
+        }
+        return level;
+    }
+
     /** Fullscreen: SWIPE_BRIGHTNESS / SWIPE_VOLUME for a swipe that began at {@code rawX}, if any. */
     private int levelSwipeAt(float rawX) {
-        if (isCastOverlayShown()) {
+        if (isCastOverlayShown() || mMorphAnimator != null || mMorphFraction != 0f) {
             return PlayerContainerLayout.SWIPE_NONE;
         }
         int[] at = new int[2];
         mContainer.getLocationOnScreen(at);
         float width = Math.max(1, mContainer.getWidth());
-        float x = (rawX - at[0]) / width;
-        if (x < LEVEL_ZONE && PlayerGesturePrefs.isBrightnessSwipeOn(this) && mSwipeLevels.canSwipe(SwipeLevels.BRIGHTNESS)) {
+        int kind = SwipeLevels.kindAt((rawX - at[0]) / width, !isLandscape());
+        if (kind == SwipeLevels.BRIGHTNESS && PlayerGesturePrefs.isBrightnessSwipeOn(this) && mSwipeLevels.canSwipe(kind)) {
             return SWIPE_BRIGHTNESS;
         }
-        if (x > 1f - LEVEL_ZONE && PlayerGesturePrefs.isVolumeSwipeOn(this) && mSwipeLevels.canSwipe(SwipeLevels.VOLUME)) {
+        if (kind == SwipeLevels.VOLUME && PlayerGesturePrefs.isVolumeSwipeOn(this) && mSwipeLevels.canSwipe(kind)) {
             return SWIPE_VOLUME;
         }
         return PlayerContainerLayout.SWIPE_NONE;
@@ -10469,7 +10518,8 @@ public class MobilePlaybackActivity extends MobileActivity
 
     private void updateSwipeBrightness() {
         if (mSwipeLevels != null) {
-            mSwipeLevels.setBrightnessActive(isLandscape() && !mIsInPip && !mPipEnterPending);
+            boolean uprightFull = mPortraitFull && (mShorts == null || !mShorts.isActive());
+            mSwipeLevels.setBrightnessActive((isLandscape() || uprightFull) && !mIsInPip && !mPipEnterPending);
         }
     }
 
@@ -12859,6 +12909,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 mSpeedModePanel.start(Math.max(HOLD_SPEED, mExoPlayerController.getSpeed()), x));
         Haptics.longPress(mVideoArea); // the player view opts out of tap haptics
         hideControls();
+        mSwipeLevels.cancel(); // a level still lingering from a swipe just before leaves the panel alone
         fadePill(mSpeedModePanel, true);
         return true;
     }

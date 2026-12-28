@@ -25,7 +25,7 @@ import com.newtube.mobile.ui.common.Haptics;
  * <ul>
  *   <li><b>Brightness</b> is this window's own ({@link WindowManager.LayoutParams#screenBrightness}),
  *   never the phone's setting: it holds while the player is fullscreen and the phone's own level
- *   comes back as soon as it is not (portrait, PiP, another screen). The swipe is linear (issue
+ *   comes back as soon as it is not (the watch page, PiP, another screen). The swipe is linear (issue
  *   #129): half way up is half the window's brightness. It followed AOSP's slider curve until
  *   then, but OPPO/OnePlus panels map the window value through their own curve, and on top of
  *   AOSP's that left nearly all the change in the top of the stroke.</li>
@@ -34,14 +34,25 @@ import com.newtube.mobile.ui.common.Haptics;
  * </ul>
  *
  * <p>Finger travel maps onto the full range over {@link #rangePxFor} - three quarters of the
- * video's height, so one comfortable stroke goes from silent to full. A swipe starts from the
+ * video's shorter side (its height sideways), so one comfortable stroke goes from silent to full. A swipe starts from the
  * current level wherever the finger lands; the pill stays a moment after the finger lifts.</p>
  */
 final class SwipeLevels {
     static final int BRIGHTNESS = 1;
     static final int VOLUME = 2;
 
-    /** Full range for this share of the video's height. */
+    /**
+     * Sideways: this share of the screen on the left (brightness) and the right (volume) - the
+     * zones of ReVanced's swipe controls, which most people who swipe on YouTube learned them from.
+     * The quarter between them keeps YouTube's swipe down out of fullscreen.
+     */
+    private static final float ZONE = 3f / 8f;
+    /**
+     * Upright: narrower, so the middle half stays with the swipe back to the page, which a thumb
+     * draws well off the centre of a narrow screen.
+     */
+    private static final float ZONE_UPRIGHT = 1f / 4f;
+    /** Full range for this share of the video's shorter side. */
     private static final float RANGE_OF_HEIGHT = 0.75f;
     /** Past the darkest by this share of the range, brightness goes back to the phone's (Auto). */
     private static final float AUTO_OVERSHOOT = 0.08f;
@@ -105,9 +116,15 @@ final class SwipeLevels {
         mHidePill = mPill::hideLevel;
     }
 
-    /** Finger travel (px) for the full range on a video {@code videoHeightPx} tall. */
-    static float rangePxFor(float videoHeightPx) {
-        return Math.max(1f, videoHeightPx * RANGE_OF_HEIGHT);
+    /** What a swipe that began at {@code x} (0..1 of the fullscreen's width) sets; 0 between the zones. */
+    static int kindAt(float x, boolean upright) {
+        float zone = upright ? ZONE_UPRIGHT : ZONE;
+        return x < zone ? BRIGHTNESS : x > 1f - zone ? VOLUME : 0;
+    }
+
+    /** Finger travel (px) for the full range on a video {@code videoSidePx} on its shorter side. */
+    static float rangePxFor(float videoSidePx) {
+        return Math.max(1f, videoSidePx * RANGE_OF_HEIGHT);
     }
 
     /** Whether a swipe of {@code kind} can set anything here (a phone with a fixed volume cannot). */
@@ -118,10 +135,10 @@ final class SwipeLevels {
         return kind == BRIGHTNESS;
     }
 
-    /** A swipe of {@code kind} begins; {@code videoHeightPx} sizes its range. */
-    void begin(int kind, float videoHeightPx) {
+    /** A swipe of {@code kind} begins; {@code videoSidePx}, the video's shorter side, sizes its range. */
+    void begin(int kind, float videoSidePx) {
         mKind = kind;
-        mRangePx = rangePxFor(videoHeightPx);
+        mRangePx = rangePxFor(videoSidePx);
         mHapticView.removeCallbacks(mHidePill);
         if (kind == VOLUME) {
             mMinVolume = minVolume();
@@ -219,13 +236,13 @@ final class SwipeLevels {
         int now;
         try {
             mAudio.setStreamVolume(AudioManager.STREAM_MUSIC, step, 0);
-            now = currentVolume();
-            if (now < step && step > from && !mSafeVolumeAsked) {
+            now = volumeAfterSetting(step);
+            if (now < step && step > from && step == mTargetStep && !mSafeVolumeAsked) {
                 // Held back by the hearing-safety limit (headphones): only the system's own
                 // panel can ask to go past it, so let it show once - as VLC does.
                 mSafeVolumeAsked = true;
                 mAudio.setStreamVolume(AudioManager.STREAM_MUSIC, step, AudioManager.FLAG_SHOW_UI);
-                now = currentVolume();
+                now = volumeAfterSetting(step);
             }
         } catch (SecurityException e) {
             now = currentVolume(); // Do Not Disturb owns the volume
@@ -245,6 +262,20 @@ final class SwipeLevels {
                 showPill();
             }
         });
+    }
+
+    /**
+     * The volume once {@code step} was set. Android 16 sets it a few ms after the call returns: read at
+     * once it was still the old one, taken for the hearing-safety limit, and the system's panel came up
+     * over the pill in every swipe. A step really held back takes the whole wait.
+     */
+    private int volumeAfterSetting(int step) {
+        int now = currentVolume();
+        for (int i = 0; i < 10 && now != step && step == mTargetStep; i++) {
+            android.os.SystemClock.sleep(15);
+            now = currentVolume();
+        }
+        return now;
     }
 
     private int currentVolume() {

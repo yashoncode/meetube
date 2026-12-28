@@ -11,7 +11,7 @@ import androidx.annotation.Nullable;
 /**
  * NEWTUBE(gestures): the slim bar in the brightness/volume pill - a white fill on a faint white
  * track, both with round ends, as thin as the seek bar's dragged track family. No thumb: the
- * finger is on the video, not here.
+ * finger is on the video, not here. Taller than wide, it stands and fills from the bottom.
  */
 public class LevelBar extends View {
     private static final int TRACK_COLOR = 0x4DFFFFFF;
@@ -48,7 +48,8 @@ public class LevelBar extends View {
         float right = getWidth() - getPaddingRight();
         float top = getPaddingTop();
         float bottom = getHeight() - getPaddingBottom();
-        float radius = (bottom - top) / 2f;
+        boolean standing = bottom - top > right - left;
+        float radius = (standing ? right - left : bottom - top) / 2f;
         if (right <= left || bottom <= top) {
             return;
         }
@@ -56,9 +57,13 @@ public class LevelBar extends View {
         canvas.drawRoundRect(left, top, right, bottom, radius, radius, mPaint);
         if (mLevel > 0f) {
             // Never thinner than its own round ends, so a low level still reads as a dot.
-            float end = Math.max(left + 2f * radius, left + (right - left) * mLevel);
+            if (standing) {
+                top = Math.min(bottom - 2f * radius, bottom - (bottom - top) * mLevel);
+            } else {
+                right = Math.max(left + 2f * radius, left + (right - left) * mLevel);
+            }
             mPaint.setColor(FILL_COLOR);
-            canvas.drawRoundRect(left, top, end, bottom, radius, radius, mPaint);
+            canvas.drawRoundRect(left, top, right, bottom, radius, radius, mPaint);
         }
     }
 }

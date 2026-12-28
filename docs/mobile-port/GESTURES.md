@@ -15,6 +15,7 @@ Player (behaviour only: no code was taken from any of them. Since MeeTube became
 | Portrait video | up | fullscreen | `beginFullscreenSwipe(SWIPE_ENTER_FULLSCREEN)` |
 | Fullscreen, left 3/8 | up / down | brightness | `SwipeLevels` |
 | Fullscreen, right 3/8 | up / down | volume | `SwipeLevels` |
+| Upright fullscreen, left / right 1/4 | up / down | brightness / volume | `SwipeLevels` |
 | Fullscreen, centre 1/4 | down | leave fullscreen | `beginFullscreenSwipe(SWIPE_EXIT_FULLSCREEN)` |
 | Anywhere on the video | sideways | seek | `PlayerTimeBar.startSwipeScrub` |
 
@@ -48,6 +49,8 @@ same 30% cap. The commit is `toggleFullscreen()`, the button's own, and the pull
 
 ## Brightness and volume
 
+- **Upright fullscreen** (2026-12-28): the same swipes on the outer quarters; the middle half keeps
+  the swipe back to the page. The level stands on the finger's side. Never on the watch page or Shorts.
 - **Zones:** ReVanced's 3/8 | 1/4 | 3/8, which is what most people who swipe on YouTube learned.
   The centre quarter keeps YouTube's swipe down out of fullscreen. Fullscreen only, like
   ReVanced, NewPipe and LibreTube (portrait's vertical swipes are minimize and fullscreen).
