@@ -173,6 +173,12 @@ public final class MeeTuneMiniPill {
             MiniPlayerBridge.expand(mActivity);
         });
         mPlay.setOnClickListener(v -> {
+            if (mResuming && com.newtube.mobile.ui.playback.MobilePlaybackService.closedPlays()) {
+                Haptics.click(v);
+                com.newtube.mobile.ui.playback.MobilePlaybackService.pauseClosed();
+                refresh();
+                return;
+            }
             ExoPlayer player = MiniPlayerBridge.getPlayer();
             if (player == null || mResuming) {
                 if (mResuming) {
@@ -614,9 +620,15 @@ public final class MeeTuneMiniPill {
                 }
                 mResuming = true;
                 showVideo(null, false);
-                fill(last, false);
+                // The app was closed while it played, and it still does: the pill follows it.
+                boolean plays = com.newtube.mobile.ui.playback.MobilePlaybackService.closedPlays();
+                fill(last, plays);
                 long duration = saved.optLong("dur");
-                mRing.setLevel(duration > 0 ? saved.optLong("pos") / (float) duration : 0f, false);
+                mRing.setLevel(duration > 0 ? saved.optLong("pos") / (float) duration : 0f, plays);
+                if (plays) {
+                    mPill.removeCallbacks(mAfterLink);
+                    mPill.postDelayed(mAfterLink, 1_000);
+                }
                 if (mPill.getVisibility() != View.VISIBLE) {
                     mPill.setTranslationX(0f);
                     mPill.setVisibility(View.VISIBLE);

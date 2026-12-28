@@ -120,22 +120,8 @@ public class CarMediaService extends MediaLibraryService {
     @Override
     public void onCreate() {
         super.onCreate();
-        DefaultTrackSelector selector = new DefaultTrackSelector(this);
-        selector.setParameters(selector.buildUponParameters()
-                .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true) // sound only: no video is fetched
-                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-                .setMaxAudioBitrate(CarMusic.maxAudioBitrate(this)));
-        mSelector = selector;
-        mPlayer = new ExoPlayer.Builder(this)
-                .setTrackSelector(selector)
-                .setMediaSourceFactory(new CarMediaSource.Factory(this))
-                .setAudioAttributes(new AudioAttributes.Builder()
-                        .setUsage(C.USAGE_MEDIA)
-                        .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
-                        .build(), /* handleAudioFocus= */ true)
-                .setHandleAudioBecomingNoisy(true)
-                .setWakeMode(C.WAKE_MODE_NETWORK)
-                .build();
+        mPlayer = soundPlayer(this);
+        mSelector = (DefaultTrackSelector) mPlayer.getTrackSelector();
         com.newtube.mobile.player.AudioEffects.boost(this, mPlayer);
         mPlayer.addListener(new Player.Listener() {
             @Override
@@ -167,6 +153,32 @@ public class CarMediaService extends MediaLibraryService {
         mShown = new CarPlayer(mPlayer);
         mSession = new MediaLibrarySession.Builder(this, mShown, new Callback()).setId("meetune-car").build();
         updateButtons();
+    }
+
+    /** A player for {@link CarMediaSource}'s songs, sound only: the car's, and the closed app's. */
+    public static ExoPlayer soundPlayer(android.content.Context context) {
+        DefaultTrackSelector selector = new DefaultTrackSelector(context);
+        selector.setParameters(selector.buildUponParameters()
+                .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true) // sound only: no video is fetched
+                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                .setMaxAudioBitrate(CarMusic.maxAudioBitrate(context)));
+        return new ExoPlayer.Builder(context)
+                .setTrackSelector(selector)
+                .setMediaSourceFactory(new CarMediaSource.Factory(context))
+                .setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(C.USAGE_MEDIA)
+                        .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                        .build(), /* handleAudioFocus= */ true)
+                .setHandleAudioBecomingNoisy(true)
+                .setWakeMode(C.WAKE_MODE_NETWORK)
+                .build();
+    }
+
+    /** Blocking: the next /player answer for a video whose links were refused comes from another client. */
+    public static void freshRoute(String videoId) {
+        VideoInfoService.instance().anchorRouteToVideo(videoId);
+        VideoInfoService.instance().markCurrentPlaybackRouteForbidden();
+        YouTubeServiceManager.instance().applyNoPlaybackFix();
     }
 
     @Nullable
@@ -209,9 +221,7 @@ public class CarMediaService extends MediaLibraryService {
         if (index != mRetriedIndex && videoId != null && item.localConfiguration == null) {
             mRetriedIndex = index;
             mWork.execute(() -> {
-                VideoInfoService.instance().anchorRouteToVideo(videoId);
-                VideoInfoService.instance().markCurrentPlaybackRouteForbidden();
-                YouTubeServiceManager.instance().applyNoPlaybackFix();
+                freshRoute(videoId);
                 mMain.post(() -> {
                     if (mPlayer == player && index < player.getMediaItemCount()) {
                         player.replaceMediaItem(index, item);

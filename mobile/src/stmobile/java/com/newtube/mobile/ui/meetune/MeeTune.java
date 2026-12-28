@@ -902,6 +902,7 @@ public final class MeeTune {
     /** The mini player was dragged away (issue #533): the song isn't offered again until it plays again. */
     static void forgetResume(Context context, @Nullable String videoId) {
         sForgotten = videoId;
+        com.newtube.mobile.ui.playback.MobilePlaybackService.endClosed(); // saves it once more, so first
         sResumeSaved = null;
         prefs(context).edit().remove("resume").apply();
         MeeTuneWidget.idle(context);
@@ -910,6 +911,7 @@ public final class MeeTune {
     /** The saved song ({@code v, t, a, art, pos, dur}), or null. */
     @Nullable
     static org.json.JSONObject resumeState(Context context) {
+        com.newtube.mobile.ui.playback.MobilePlaybackService.saveClosed(); // still playing: where it is now
         try {
             String saved = prefs(context).getString("resume", null);
             return saved != null ? new org.json.JSONObject(saved) : null;
@@ -1240,6 +1242,13 @@ public final class MeeTune {
         video.playlistId = item.playlistId != null ? item.playlistId
                 : MeeTuneLocal.is(item.videoId) ? null : "RDAMVM" + item.videoId;
         return video;
+    }
+
+    /** A song from a list the screens never showed (its cover and names kept as theirs), as MeeTube's video. */
+    static Video known(MusicApi.Item item) {
+        ITEMS.putIfAbsent(item.videoId, item);
+        if (item.art != null) ART.putIfAbsent(item.videoId, item.art);
+        return video(ITEMS.get(item.videoId));
     }
 
     /** Who sings it, or null: an album's track says how often it was played where others name the artist (issue #711). */

@@ -61,7 +61,8 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  * that grant: {@link #attachPlayer} suppresses the teardown that swapping players would otherwise
  * trigger, and {@code startForeground} is additionally guarded against
  * {@code ForegroundServiceStartNotAllowedException} (API 31+) - see the notification listener.
- * On real finish the Activity calls {@link #detachPlayer()} which clears the player (cancelling
+ * Closed from Recents while playing, the Activity takes its player with it and {@link #playOn} goes
+ * on with one of the service's own. On real finish the Activity calls {@link #detachPlayer()} which clears the player (cancelling
  * the notification -> stopForeground) before the player itself is released.
  */
 public class MobilePlaybackService extends Service {
@@ -94,8 +95,10 @@ public class MobilePlaybackService extends Service {
     private PlayerNotificationManager mNotificationManager;
     private MediaSessionCompat mMediaSession;
     private PlaybackPresenter mPresenter;
-    // Reused player instance (owned by the Activity).
+    // Reused player instance (owned by the Activity, or mClosed's).
     private ExoPlayer mPlayer;
+    /** Plays while the app is closed, with no screen and no {@link #mPresenter}; else null. */
+    @Nullable private ClosedPlayback mClosed;
     private Player mNotificationPlayer;
     private Player.Listener mSessionSyncListener;
     private boolean mIsForeground;
@@ -226,7 +229,7 @@ public class MobilePlaybackService extends Service {
         }
 
         private boolean isSong() {
-            return mPresenter != null && com.newtube.mobile.ui.meetune.MeeTune.isMusic(mPresenter.getVideo());
+            return com.newtube.mobile.ui.meetune.MeeTune.isMusic(video());
         }
 
         @Override
@@ -287,6 +290,9 @@ public class MobilePlaybackService extends Service {
      */
     private void notifyPlayClicked() {
         restartStall();
+        if (mClosed != null) {
+            mClosed.play();
+        }
         if (mPresenter != null) {
             Utils.post(() -> mPresenter.onPlayClicked());
         }
@@ -308,12 +314,18 @@ public class MobilePlaybackService extends Service {
     }
 
     private void skipToNext() {
+        if (mClosed != null) {
+            mClosed.next();
+        }
         if (mPresenter != null) {
             Utils.post(() -> mPresenter.onNextClicked());
         }
     }
 
     private void skipToPrevious() {
+        if (mClosed != null) {
+            mClosed.previous();
+        }
         if (mPresenter != null) {
             Utils.post(() -> mPresenter.onPreviousClicked());
         }
@@ -336,6 +348,11 @@ public class MobilePlaybackService extends Service {
      * player instance; a second call re-attaches (used when the engine is restarted).
      */
     public void attachPlayer(ExoPlayer player, PlaybackPresenter presenter, PendingIntent contentIntent) {
+        attach(player, presenter, null, contentIntent);
+    }
+
+    private void attach(ExoPlayer player, @Nullable PlaybackPresenter presenter, @Nullable ClosedPlayback closed,
+                        PendingIntent contentIntent) {
         if (player == null) {
             return;
         }
@@ -352,6 +369,7 @@ public class MobilePlaybackService extends Service {
         }
 
         mPresenter = presenter;
+        mClosed = closed;
         mPlayer = player;
         mNotificationPlayer = new QueueForwardingPlayer(player);
 
@@ -395,7 +413,7 @@ public class MobilePlaybackService extends Service {
                 if (mPlayer != null) {
                     // A song that ended with Autoplay off starts again, as the notification's own Play does.
                     if (mPlayer.getPlaybackState() == Player.STATE_ENDED && !mPlayer.getPlayWhenReady()
-                            && mPresenter != null && com.newtube.mobile.ui.meetune.MeeTune.isMusic(mPresenter.getVideo())) {
+                            && (mClosed != null || com.newtube.mobile.ui.meetune.MeeTune.isMusic(video()))) {
                         mPlayer.seekTo(0);
                     }
                     mPlayer.setPlayWhenReady(true);
@@ -439,7 +457,7 @@ public class MobilePlaybackService extends Service {
 
             @Override
             public void onCustomAction(String action, android.os.Bundle extras) {
-                Video video = mPresenter != null ? mPresenter.getVideo() : null;
+                Video video = video();
                 if ((ACTION_MEETUNE_LIKE.equals(action) || ACTION_MEETUNE_UNLIKE.equals(action))
                         && video != null && com.newtube.mobile.ui.meetune.MeeTune.isMusic(video)) {
                     com.newtube.mobile.ui.meetune.MeeTune.toggleLikeFromService(
@@ -475,6 +493,15 @@ public class MobilePlaybackService extends Service {
                 // Not a SOURCE_UPDATE: the last video's media can send one after the next was picked.
                 if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) {
                     mMediaVideoId = timeline.isEmpty() ? null : currentVideoId();
+                }
+            }
+
+            @Override
+            public void onMediaItemTransition(@Nullable androidx.media3.common.MediaItem item, int reason) {
+                if (mClosed != null) { // its next song: the activity's player holds one item at a time
+                    mMediaVideoId = currentVideoId();
+                    mContentIntent = closedTap();
+                    if (mMediaSession != null) mMediaSession.setSessionActivity(mContentIntent);
                 }
             }
 
@@ -520,7 +547,7 @@ public class MobilePlaybackService extends Service {
                 .setMediaDescriptionAdapter(new PlayerNotificationManager.MediaDescriptionAdapter() {
                     @Override
                     public CharSequence getCurrentContentTitle(Player player) {
-                        Video video = mPresenter != null ? mPresenter.getVideo() : null;
+                        Video video = video();
                         return video != null ? Helpers.toString(video.getTitleFull()) : "";
                     }
 
@@ -529,13 +556,13 @@ public class MobilePlaybackService extends Service {
                     public PendingIntent createCurrentContentIntent(Player player) {
                         // MEETUBE(issue #432): while Discover's reel plays, this (paused) song's tap opens the reel
                         PendingIntent reel = com.newtube.mobile.ui.meetune.MeeTuneDiscoverService.reelActivity();
-                        return reel != null ? reel : contentIntent;
+                        return reel != null ? reel : mContentIntent;
                     }
 
                     @Nullable
                     @Override
                     public CharSequence getCurrentContentText(Player player) {
-                        Video video = mPresenter != null ? mPresenter.getVideo() : null;
+                        Video video = video();
                         return video != null ? video.getAuthor() : null;
                     }
 
@@ -580,7 +607,7 @@ public class MobilePlaybackService extends Service {
 
                     @Override
                     public java.util.List<String> getCustomActions(Player player) {
-                        Video video = mPresenter != null ? mPresenter.getVideo() : null;
+                        Video video = video();
                         if (video == null || !com.newtube.mobile.ui.meetune.MeeTune.isMusic(video)) {
                             return java.util.Collections.emptyList();
                         }
@@ -593,7 +620,7 @@ public class MobilePlaybackService extends Service {
 
                     @Override
                     public void onCustomAction(Player player, String action, Intent intent) {
-                        Video video = mPresenter != null ? mPresenter.getVideo() : null;
+                        Video video = video();
                         if ((ACTION_MEETUNE_LIKE.equals(action) || ACTION_MEETUNE_UNLIKE.equals(action))
                                 && video != null && com.newtube.mobile.ui.meetune.MeeTune.isMusic(video)) {
                             com.newtube.mobile.ui.meetune.MeeTune.toggleLikeFromService(
@@ -769,6 +796,9 @@ public class MobilePlaybackService extends Service {
         if (mPlayer != null) {
             mPlayer.setRepeatMode(Player.REPEAT_MODE_OFF);
         }
+        if (mClosed != null) {
+            mClosed.applyMode();
+        }
         syncMetadataNow();
     }
 
@@ -793,11 +823,108 @@ public class MobilePlaybackService extends Service {
         if (service == null) {
             return;
         }
-        Video video = service.mPresenter != null ? service.mPresenter.getVideo() : null;
+        Video video = service.video();
         if (video != null && video.belongsToShorts()) {
             service.postSyncSession(); // a swipe: still one sync per burst (see SYNC_COALESCE_MS)
         } else {
             service.syncMetadataNow();
+        }
+    }
+
+    /** What plays: the open player's video, or once the app is closed, {@link #mClosed}'s. */
+    @Nullable
+    private Video video() {
+        return mClosed != null ? mClosed.current() : mPresenter != null ? mPresenter.getVideo() : null;
+    }
+
+    /** Where {@link #video} is: 0 while the player still holds the one before it. */
+    long positionMs() {
+        return mPlayer == null || holdsPrevious() ? 0 : Math.max(0, mPlayer.getCurrentPosition());
+    }
+
+    /**
+     * The app was closed from Recents while {@code video} plays: its screen and player are gone, and
+     * the sound goes on here. Never let go of the foreground between the two (see {@link #attachPlayer}).
+     */
+    void playOn(Video video, java.util.List<Video> next, long positionMs,
+                androidx.media3.common.PlaybackParameters speed, boolean incognito) {
+        try {
+            startService(new Intent(this, MobilePlaybackService.class)); // outlives the screen's binding
+        } catch (IllegalStateException e) {
+            Log.e(TAG, "startService rejected on close: " + e);
+        }
+        com.liskovsoft.smartyoutubetv2.common.misc.NetPath.log("closed playback video=" + video.videoId
+                + " at=" + positionMs + " next=" + next.size());
+        ClosedPlayback closed = new ClosedPlayback(this, video, next, positionMs, speed, incognito);
+        attach(closed.player, null, closed, closedTap(this, video));
+    }
+
+    private PendingIntent closedTap() {
+        return closedTap(this, mClosed.current());
+    }
+
+    /** No screen to bring back: the tap opens the app on what plays, from where it is. */
+    private static PendingIntent closedTap(Context context, Video video) {
+        if (com.newtube.mobile.ui.meetune.MeeTune.isMusic(video)) {
+            return com.newtube.mobile.ui.common.AppShortcuts.open(context,
+                    com.newtube.mobile.ui.common.AppShortcuts.MEETUNE_RESUME);
+        }
+        return PendingIntent.getActivity(context, 0, new Intent(Intent.ACTION_VIEW,
+                        android.net.Uri.parse("https://www.youtube.com/watch?v=" + video.videoId))
+                        .setClassName(context, "com.liskovsoft.smartyoutubetv2.tv.ui.main.IntentRouterActivity")
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** Whether something plays on from before the app was closed. */
+    public static boolean closedPlays() {
+        MobilePlaybackService service = sLive;
+        return service != null && service.mClosed != null && service.mClosed.player.getPlayWhenReady()
+                && service.mClosed.player.getPlaybackState() != Player.STATE_ENDED;
+    }
+
+    /** The reopened app's pause, and a new player's start: only one is ever heard. */
+    public static void pauseClosed() {
+        MobilePlaybackService service = sLive;
+        if (service != null && service.mClosed != null) {
+            service.mClosed.player.setPlayWhenReady(false);
+            service.keepClosedPosition();
+        }
+    }
+
+    /** The user dismissed the song in the reopened app. */
+    public static void endClosed() {
+        MobilePlaybackService service = sLive;
+        if (service != null && service.mClosed != null) {
+            service.releaseInternal(true);
+            service.stopSelf();
+        }
+    }
+
+    /** What plays with the app closed is resumed from here. The widgets ask from other threads: not then. */
+    public static void saveClosed() {
+        MobilePlaybackService service = sLive;
+        if (service != null && android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+            service.keepClosedPosition();
+        }
+    }
+
+    private void keepClosedPosition() {
+        ClosedPlayback closed = mClosed;
+        if (closed == null) {
+            return;
+        }
+        Video video = closed.current();
+        long positionMs = Math.max(0, closed.player.getCurrentPosition());
+        long durationMs = Math.max(0, closed.player.getDuration());
+        if (com.newtube.mobile.ui.meetune.MeeTune.isMusic(video)) {
+            com.newtube.mobile.ui.meetune.MeeTune.saveResume(getApplicationContext(), video, positionMs, durationMs, false);
+        } else if (!closed.incognito && durationMs > 0) {
+            com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.instance(this).save(
+                    new com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State(
+                            video, positionMs, durationMs, closed.player.getPlaybackParameters().speed));
+            com.newtube.mobile.ui.common.LastSession.saveVideo(
+                    getApplicationContext(), video.videoId, video.title, video.author, positionMs, false);
         }
     }
 
@@ -817,6 +944,7 @@ public class MobilePlaybackService extends Service {
     }
 
     private void releaseInternal(boolean removeNotification) {
+        keepClosedPosition();
         if (mNotificationManager != null) {
             mNotificationManager.setPlayer(null); // triggers onNotificationCancelled -> stopForeground
             mNotificationManager = null;
@@ -851,6 +979,10 @@ public class MobilePlaybackService extends Service {
             }
             mArtTarget = null;
         }
+        if (mClosed != null) {
+            mClosed.release();
+            mClosed = null;
+        }
         mPresenter = null;
         mPlayer = null;
         mNotificationPlayer = null;
@@ -862,14 +994,15 @@ public class MobilePlaybackService extends Service {
      */
     @Override
     public void onTaskRemoved(Intent rootIntent) {
-        Video video = mPresenter != null ? mPresenter.getVideo() : null;
+        Video video = video();
         if (video != null && video.videoId != null && mPlayer != null && !MiniPlayerBridge.isClosing()) {
             long posMs = Math.max(0L, mPlayer.getCurrentPosition());
             long durMs = Math.max(0L, mPlayer.getDuration());
             if (com.newtube.mobile.ui.meetune.MeeTune.isMusic(video)) {
                 com.newtube.mobile.ui.meetune.MeeTune.saveResume(
                         getApplicationContext(), video, posMs, durMs, false);
-            } else if (!video.belongsToShorts() && !mPresenter.isIncognito(video)) {
+            } else if (!video.belongsToShorts()
+                    && !(mClosed != null ? mClosed.incognito : mPresenter.isIncognito(video))) {
                 com.newtube.mobile.ui.common.LastSession.saveVideo(
                         getApplicationContext(), video.videoId, video.title, video.author, posMs, true);
             }
@@ -908,7 +1041,7 @@ public class MobilePlaybackService extends Service {
 
     @Nullable
     private String currentVideoId() {
-        Video video = mPresenter != null ? mPresenter.getVideo() : null;
+        Video video = video();
         return video != null ? video.videoId : null;
     }
 
@@ -962,7 +1095,7 @@ public class MobilePlaybackService extends Service {
                 .setActions(SESSION_ACTIONS)
                 .setState(sessionState, previous ? 0 : mPlayer.getCurrentPosition(), mPlayer.getPlaybackParameters().speed)
                 .setBufferedPosition(previous ? 0 : mPlayer.getBufferedPosition());
-        Video currentVideo = mPresenter != null ? mPresenter.getVideo() : null;
+        Video currentVideo = video();
         if (currentVideo != null && com.newtube.mobile.ui.meetune.MeeTune.isMusic(currentVideo)) {
             boolean liked = com.newtube.mobile.ui.meetune.MeeTune.liked(currentVideo.videoId);
             stateBuilder.addCustomAction(new PlaybackStateCompat.CustomAction.Builder(
@@ -998,7 +1131,7 @@ public class MobilePlaybackService extends Service {
 
     /** MEETUBE(widget): the home screen's Now playing follows the lock screen's. */
     private void syncWidget(boolean playing) {
-        Video video = mPresenter != null ? mPresenter.getVideo() : null;
+        Video video = video();
         if (video == null) {
             return;
         }
@@ -1019,14 +1152,14 @@ public class MobilePlaybackService extends Service {
     }
 
     private String metadataKey() {
-        Video video = mPresenter != null ? mPresenter.getVideo() : null;
+        Video video = video();
         return video == null ? "" : video.videoId + '|' + video.getTitleFull() + '|' + video.getAuthor() + '|'
                 + video.getSecondTitleFull() + '|' + video.getCardImageUrl() + '|'
                 + System.identityHashCode(art(artworkUrl(video))) + '|' + durationMs();
     }
 
     private MediaMetadataCompat buildMetadata() {
-        Video video = mPresenter != null ? mPresenter.getVideo() : null;
+        Video video = video();
         if (video == null) {
             return null;
         }
@@ -1068,7 +1201,7 @@ public class MobilePlaybackService extends Service {
     /** Load the current video thumbnail as the notification/lock-screen large icon (async, cached). */
     @Nullable
     private Bitmap loadArt(PlayerNotificationManager.BitmapCallback callback) {
-        Video video = mPresenter != null ? mPresenter.getVideo() : null;
+        Video video = video();
         String url = artworkUrl(video);
 
         if (TextUtils.isEmpty(url)) {
@@ -1116,7 +1249,7 @@ public class MobilePlaybackService extends Service {
                     mArtwork.fail(request);
                     return;
                 }
-                Video selectedVideo = mPresenter != null ? mPresenter.getVideo() : null;
+                Video selectedVideo = video();
                 if (mArtwork.complete(request, artworkUrl(selectedVideo), own)) {
                     // Artwork can arrive after the last player event. Publish it to the lock screen
                     // now, with the same video identity check used by the notification cache.

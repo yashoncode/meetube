@@ -118,6 +118,17 @@ public final class CarMusic {
         return rows;
     }
 
+    /** A radio's song as the phone plays it, in the music look. Main thread. */
+    public static com.liskovsoft.smartyoutubetv2.common.app.models.data.Video video(@NonNull Row row) {
+        MusicApi.Item item = new MusicApi.Item();
+        item.kind = MusicApi.SONG;
+        item.videoId = row.videoId;
+        item.title = row.title;
+        item.artist = row.subtitle;
+        item.art = row.art;
+        return MeeTune.known(item);
+    }
+
     /** Whether the phone's music can be read (the permission is asked on the phone, in MeeTune). */
     public static boolean phoneMusicAllowed(@NonNull Context context) {
         return MeeTuneLocal.allowed(context);

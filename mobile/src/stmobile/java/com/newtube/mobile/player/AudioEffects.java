@@ -218,6 +218,30 @@ public final class AudioEffects {
         }
     }
 
+    /** The main player's equalizer and boost on the player that goes on once the app is closed, until its release. */
+    public static void follow(Context context, androidx.media3.exoplayer.ExoPlayer player) {
+        int sessionId = sharedSessionId(context);
+        if (sessionId <= 0) {
+            return;
+        }
+        useSession(player, sessionId);
+        AudioEffects effects = new AudioEffects(context);
+        effects.attach(sessionId);
+        player.addAnalyticsListener(new androidx.media3.exoplayer.analytics.AnalyticsListener() {
+            @Override
+            public void onIsPlayingChanged(@androidx.annotation.NonNull EventTime eventTime, boolean isPlaying) {
+                if (isPlaying) {
+                    effects.onSoundStarted();
+                }
+            }
+
+            @Override
+            public void onPlayerReleased(@androidx.annotation.NonNull EventTime eventTime) {
+                effects.release();
+            }
+        });
+    }
+
     /**
      * MEETUBE(issue #653): the same boost on a player of its own (Home's previews, the translated
      * voice, Android Auto), so all sound is equally loud. Call it before the player plays.

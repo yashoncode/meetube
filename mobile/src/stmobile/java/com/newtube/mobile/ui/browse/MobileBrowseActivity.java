@@ -5395,7 +5395,9 @@ public class MobileBrowseActivity extends MobileActivity
                     video.title = com.newtube.mobile.ui.common.LastSession.videoTitle(this);
                     video.author = com.newtube.mobile.ui.common.LastSession.videoAuthor(this);
                     long posMs = com.newtube.mobile.ui.common.LastSession.videoPositionMs(this);
-                    com.newtube.mobile.ui.common.LastSession.armRestoreVideoPaused(posMs);
+                    if (!com.newtube.mobile.ui.playback.MobilePlaybackService.closedPlays()) { // closed while playing: it plays on
+                        com.newtube.mobile.ui.common.LastSession.armRestoreVideoPaused(posMs);
+                    }
                     mBottomNav.post(() -> {
                         if (!isDestroyed()) {
                             PlaybackPresenter.instance(this).openVideo(video);
@@ -5421,7 +5423,9 @@ public class MobileBrowseActivity extends MobileActivity
                 video.title = com.newtube.mobile.ui.common.LastSession.videoTitle(this);
                 video.author = com.newtube.mobile.ui.common.LastSession.videoAuthor(this);
                 long posMs = com.newtube.mobile.ui.common.LastSession.videoPositionMs(this);
-                com.newtube.mobile.ui.common.LastSession.armRestoreVideoPaused(posMs);
+                if (!com.newtube.mobile.ui.playback.MobilePlaybackService.closedPlays()) { // closed while playing: it plays on
+                    com.newtube.mobile.ui.common.LastSession.armRestoreVideoPaused(posMs);
+                }
                 mBottomNav.postDelayed(() -> {
                     if (!isDestroyed()) {
                         PlaybackPresenter.instance(this).openVideo(video);
