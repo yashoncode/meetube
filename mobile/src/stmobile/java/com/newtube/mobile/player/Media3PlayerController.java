@@ -609,7 +609,7 @@ public class Media3PlayerController implements Player.Listener {
 
     public void openHlsUrl(String hlsPlaylistUrl) {
         mReadinessAnswer = null;
-        openMediaSource(mMediaSourceFactory.fromHlsPlaylist(hlsPlaylistUrl), "hls");
+        openMediaSource(mMediaSourceFactory.fromHlsPlaylist(hlsPlaylistUrl, null, pickedVoice()), "hls");
     }
 
     public void openUrlList(List<String> urlList) {
@@ -646,7 +646,12 @@ public class Media3PlayerController implements Player.Listener {
     public void openHlsVod(MediaItemFormatInfo formatInfo) {
         mReadinessAnswer = formatInfo;
         openMediaSource(mMediaSourceFactory.fromHlsPlaylist(formatInfo.getHlsManifestUrl(),
-                ReadinessGate.forAnswer(formatInfo)), "hls-vod");
+                ReadinessGate.forAnswer(formatInfo), pickedVoice()), "hls-vod");
+    }
+
+    @Nullable
+    private String pickedVoice() {
+        return mTrackAdapter != null ? mTrackAdapter.pickedAudioLanguage() : null;
     }
 
     /** NEWTUBE(readiness): the answer's progressive formats, behind its readiness gate. */

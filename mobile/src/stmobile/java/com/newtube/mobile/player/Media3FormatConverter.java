@@ -81,10 +81,19 @@ final class Media3FormatConverter {
      * "Spanish dubbed") where a BCP-47 code would normally live; media3 normalizes unknown tags
      * but keeps the raw string in {@code label}. Prefer the label so the dub picker and the
      * "prefer original audio" match keep the exact wording the legacy selector saw.
+     *
+     * <p>MEETUBE(#747): YouTube's HLS names its audio "Türkçe - dubbed", "English - original" (the role is
+     * never translated). Returned as "tr (dubbed)", "en (original)" like the other routes, so a pick
+     * or a preferred language still matches when a video falls back to HLS.
      */
     @Nullable
     static String pickLanguage(androidx.media3.common.Format format) {
         if (format.label != null && !format.label.isEmpty()) {
+            int role = format.label.lastIndexOf(" - ");
+            if (role > 0 && format.language != null
+                    && androidx.media3.common.MimeTypes.isAudio(format.sampleMimeType)) {
+                return format.language + " (" + format.label.substring(role + 3) + ")";
+            }
             return format.label;
         }
         return format.language;

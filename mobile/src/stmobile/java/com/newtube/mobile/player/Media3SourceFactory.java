@@ -1178,16 +1178,18 @@ public class Media3SourceFactory {
 
     /** Live HLS from the master playlist URL. */
     MediaSource fromHlsPlaylist(String hlsPlaylistUrl) {
-        return fromHlsPlaylist(hlsPlaylistUrl, null);
+        return fromHlsPlaylist(hlsPlaylistUrl, null, null);
     }
 
     /**
      * HLS from the master playlist URL: live, or NEWTUBE(delivery) a VOD answer with no usable
      * adaptive formats (VodDelivery), whose playlists and segments then wait out its pre-roll hold.
      */
-    MediaSource fromHlsPlaylist(String hlsPlaylistUrl, @Nullable ReadinessGate gate) {
+    MediaSource fromHlsPlaylist(String hlsPlaylistUrl, @Nullable ReadinessGate gate, @Nullable String pickedVoice) {
         return new HlsMediaSource.Factory(gate != null ? gate.wrap(mHttpDataSourceFactory) : mHttpDataSourceFactory)
                 .setAllowChunklessPreparation(true)
+                .setPlaylistParserFactory(new HlsOneVoice(pickedVoice,
+                        AudioPreferences.preferredAudioLanguages(mContext), AudioPreferences.isAutoDubAllowed(mContext)))
                 .setLoadErrorHandlingPolicy(newLoadErrorPolicy())
                 .createMediaSource(new MediaItem.Builder()
                         .setUri(hlsPlaylistUrl)

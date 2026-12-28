@@ -204,6 +204,13 @@ public class Media3TrackAdapter {
         mAutoDubs = autoDubs;
     }
 
+    /** The language of the audio track picked by hand ("tr (dubbed)"); null: none, or Auto. */
+    @Nullable
+    String pickedAudioLanguage() {
+        FormatItem picked = mTargets[FormatItem.TYPE_AUDIO];
+        return picked != null && !isAutoTarget(picked) ? picked.getLanguage() : null;
+    }
+
     /** New source opened: stale (group-bound) overrides can't apply to the next video. */
     void onSourceChanged() {
         holdVideoQuality(0); // a drag's cap never carries into the next video
@@ -641,7 +648,7 @@ public class Media3TrackAdapter {
                 }
                 if (isOriginalAudio(group.getTrackFormat(i))) {
                     int bitrate = group.getTrackFormat(i).bitrate;
-                    if (bitrate > bestBitrate) {
+                    if (isBetterBitrate(bitrate, bestBitrate)) {
                         bestBitrate = bitrate;
                         best = new TrackLocation(group, i);
                     }
@@ -698,7 +705,7 @@ public class Media3TrackAdapter {
                     continue;
                 }
                 if (rank < bestRank || (rank == bestRank && (kind < bestKind
-                        || (kind == bestKind && format.bitrate > bestBitrate)))) {
+                        || (kind == bestKind && isBetterBitrate(format.bitrate, bestBitrate))))) {
                     best = new TrackLocation(group, i);
                     bestRank = rank;
                     bestKind = kind;
@@ -709,9 +716,17 @@ public class Media3TrackAdapter {
         return best;
     }
 
-    private static final int KIND_ORIGINAL = 0;
+    /**
+     * MEETUBE(#747): HLS audio has no bitrate (NO_VALUE, -1), so "higher than -1" never took the original
+     * and media3 chose the language. With none known the later one wins: YouTube lists 48 kbps first.
+     */
+    private static boolean isBetterBitrate(int bitrate, int best) {
+        return bitrate > best || (bitrate == best && bitrate == androidx.media3.common.Format.NO_VALUE);
+    }
+
+    static final int KIND_ORIGINAL = 0;
     private static final int KIND_DUB = 1;
-    private static final int KIND_AUTO_DUB = 2;
+    static final int KIND_AUTO_DUB = 2;
 
     /** "en (original)" -> original, "es (dubbed)" -> dub, "fr (dubbed-auto)" -> AI dub; -1: never auto-picked. */
     static int audioKind(@Nullable String label, androidx.media3.common.Format format) {
