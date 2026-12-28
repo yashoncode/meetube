@@ -186,6 +186,8 @@ class DialogRowAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             {R.string.save_playlist, R.drawable.ic_player_playlist_add},
             {R.string.remove_playlist, R.drawable.ic_menu_delete},
             {R.string.clear_history, R.drawable.ic_menu_delete},
+            {R.string.remove_from_search_history, R.drawable.ic_menu_delete},
+            {R.string.clear_search_history, R.drawable.ic_meetune_broom},
             {R.string.pause_history, R.drawable.ic_player_pause},
             {R.string.resume_history, R.drawable.ic_player_play},
             {R.string.dialog_account_list, R.drawable.ic_mobile_account},
