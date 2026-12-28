@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Плъзнете нагоре, за да отключите</string>
+    <string name="meetune_lock_face_seek">Позиция в песента</string>
+    <string name="meetune_lock_face_seek_state">%1$s от %2$s</string>
+    <string name="meetune_lock_face_torch">Фенерче</string>
+    <string name="meetune_lock_face_motion">Движеща се картина</string>
+    <string name="meetune_lock_face_camera">Камера</string>
+    <string name="meetune_lock_face_charging">Зарежда се, %1$s</string>
+</resources>

@@ -1,0 +1,986 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MeeTube branding: override SmartTube's app_name for the mobile flavor only -->
+    <string name="mobile_player_back">Назад</string>
+    <string name="mobile_player_minimize">Намаляване</string>
+    <string name="mobile_player_audio_only">Само звук</string>
+    <string name="mobile_player_open_meetune">Отваряне в MeeTune</string>
+    <string name="mobile_player_audio_off">Включване на картината</string>
+    <string name="mobile_player_play">Пускане</string>
+    <string name="mobile_player_pause">Пауза</string>
+    <string name="mobile_player_replay">Повторно пускане</string>
+    <string name="mobile_player_fullscreen">Превключване на цял екран</string>
+    <string name="mobile_player_hide_actions">Скриване на действията</string>
+    <string name="mobile_player_show_actions">Показване на действията</string>
+    <string name="mobile_player_quality">Качество</string>
+    <!-- Gear-sheet row and sheet title for choosing the audio language (dubbed videos only). -->
+    <string name="mobile_player_audio_track">Аудиозапис</string>
+    <!-- MEETUBE(voice-over): Yandex voice translation (VoiceOver) -->
+    <string name="mobile_player_voice">Гласов превод</string>
+    <string name="mobile_voice_translate">Превеждане на гласа</string>
+    <string name="mobile_voice_stop">Спиране на превода</string>
+    <string name="mobile_voice_from">Език на видеоклипа</string>
+    <string name="mobile_voice_to">Превеждане на</string>
+    <string name="mobile_voice_language_auto">Автоматично разпознаване</string>
+    <string name="mobile_voice_language_auto_found">Автоматично разпознаване (%1$s)</string>
+    <string name="mobile_voice_volume">Сила на превода</string>
+    <string name="mobile_voice_original_volume">Сила на оригинала</string>
+    <string name="mobile_voice_note">Гласовете са от Yandex. MeeTube използва същата услуга като браузъра Yandex (чрез vot.js с отворен код), затова може да спре да работи, ако Yandex я промени. Адресът и звукът на видеоклипа се изпращат до Yandex.</string>
+    <string name="mobile_voice_status_off">Изключено</string>
+    <string name="mobile_voice_status_asking">Изпраща се заявка до Yandex…</string>
+    <string name="mobile_voice_status_sending">Звукът на видеоклипа се изпраща до Yandex, %1$d%%</string>
+    <string name="mobile_voice_status_translating">Превежда се. При нов видеоклип отнема няколко минути</string>
+    <string name="mobile_voice_status_translating_eta">Превежда се, остават около %1$d мин</string>
+    <string name="mobile_voice_status_playing">Преводът се пуска</string>
+    <string name="mobile_voice_status_part">Пуска се първата част, останалото се превежда</string>
+    <string name="mobile_voice_error_generic">Преводът спря</string>
+    <string name="mobile_voice_error_live">Предаванията на живо не могат да се превеждат</string>
+    <string name="mobile_voice_error_same">Видеоклипът вече е на %1$s. Изберете друг език</string>
+    <string name="mobile_voice_error_account">Yandex изисква вход в акаунт за този видеоклип</string>
+    <string name="mobile_voice_error_refused">Yandex не успя да преведе този видеоклип</string>
+    <string name="mobile_voice_error_slow">Yandex се бави твърде много. Опитайте отново по-късно</string>
+    <string name="mobile_voice_error_network">Няма връзка с Yandex. Докоснете „Превеждане“, за да опитате отново</string>
+    <string name="mobile_player_subtitles">Субтитри</string>
+    <string name="mobile_player_speed">Скорост на възпроизвеждане</string>
+    <!-- MEETUBE(sleep-timer): gear-sheet row + sheet title, and its states. -->
+    <string name="mobile_player_sleep_timer">Таймер за заспиване</string>
+    <!-- MEETUBE(feed-strip): the first chip on Home and the first avatar on Subscriptions. -->
+    <string name="mobile_feed_all">Всички</string>
+    <string name="mobile_feed_show_filters">Показване на филтрите</string>
+    <!-- MEETUBE(autoplay): gear-sheet switch over Settings > When a video ends (on = next, off = pause). -->
+    <string name="mobile_player_autoplay">Автоматично пускане</string>
+    <string name="mobile_sleep_end_of_video">Край на видеоклипа</string>
+    <string name="mobile_sleep_left">Остават %1$d мин</string>
+    <string name="mobile_sleep_toast_minutes">Видеоклипът ще спре на пауза след %1$s</string>
+    <string name="mobile_sleep_toast_end">Видеоклипът ще спре на пауза в края си</string>
+    <string name="mobile_sleep_toast_off">Таймерът за заспиване е изключен</string>
+    <!-- Spoken for the current-chapter button above the seek bar (it opens the Chapters list). -->
+    <string name="mobile_player_chapter_button">Глава: %1$s. Показване на всички глави</string>
+    <!-- NEWTUBE(seek bar): the duration after the position ("1:10 / 4:26:52"), and the current
+         chapter's title after them ("· Introduction"). -->
+    <!-- Over the video while a seek-bar drag rests on where playback was: letting go cancels. -->
+    <string name="mobile_player_release_to_cancel">Пуснете за отказ</string>
+    <!-- Player menu: opens a panel over the video where sliding picks the speed. -->
+    <string name="mobile_player_speed_mode">Режим на скоростта</string>
+    <!-- That panel's title: "2× SPEED". -->
+    <string name="mobile_player_speed_mode_title">СКОРОСТ %1$s×</string>
+    <string name="mobile_player_pip">Картина в картината</string>
+    <string name="mobile_player_previous">Предишен</string>
+    <string name="mobile_player_next">Следващ</string>
+    <string name="mobile_playlist_play_all">Пускане на всички</string>
+    <string name="mobile_playlist_shuffle">Разбъркване</string>
+    <string name="mobile_playlist_find">Търсене в плейлиста</string>
+    <!-- Shown after Shuffle, because it also turns the player's repeat mode to shuffle -->
+    <!-- Pinch-zoom hint chip, same copy as the YouTube app -->
+    <string name="mobile_player_zoom_fill">Увеличено до запълване</string>
+    <string name="mobile_player_zoom_original">Оригинал</string>
+
+    <!-- Player gear bottom-sheet menu -->
+    <string name="mobile_player_more">Още опции</string>
+    <string name="mobile_menu_more">Още</string>
+    <string name="mobile_menu_watch_regular">Гледане в обикновения плейър</string>
+    <string name="mobile_shorts_autoscroll">Автоматично превъртане</string>
+    <string name="mobile_player_skip_segment">Пропускане</string>
+    <string name="mobile_shorts_rest_title">Побеждаваш ли, синко??</string>
+    <string name="mobile_shorts_rest_message">30 минути Shorts. Време е за малко почивка :)</string>
+    <string name="mobile_shorts_rest_ok">Добре де, добре</string>
+    <!-- Trailing value on the Quality row while adaptive: "Auto (720p)". -->
+    <string name="mobile_quality_auto_current">Автоматично (%1$s)</string>
+    <string name="mobile_quality_auto_short">Авт.</string>
+    <string name="mobile_menu_repeat">Режим на повтаряне</string>
+    <string name="mobile_menu_shuffle">Разбъркване</string>
+    <string name="mobile_menu_zoom">Мащабиране</string>
+    <string name="mobile_menu_background">Възпроизвеждане на заден план</string>
+    <string name="mobile_menu_stats">Статистика за любопитни</string>
+    <string name="mobile_menu_playlist_add">Запазване в плейлист</string>
+    <string name="mobile_menu_queue">Опашка</string>
+    <string name="mobile_menu_on">Включено</string>
+    <string name="mobile_menu_off">Изключено</string>
+
+    <!-- Background playback media notification -->
+    <string name="mobile_playback_channel_name">Възпроизвеждане</string>
+    <string name="mobile_playback_channel_desc">Контроли при възпроизвеждане на заден план</string>
+
+    <!-- Watch page (portrait content area under the video) -->
+    <string name="mobile_watch_like">Харесване</string>
+    <string name="mobile_watch_dislike">Нехаресване</string>
+    <string name="mobile_watch_share">Споделяне</string>
+    <string name="mobile_lyrics">Текст</string>
+    <string name="mobile_lyrics_none">За тази песен няма текст</string>
+    <string name="mobile_lyrics_source">Източник: %1$s</string>
+    <!-- MEETUBE(lyrics): the lyrics provider chooser (LyricsSheet) -->
+    <string name="mobile_lyrics_provider_description">Източник на текста: %1$s</string>
+    <string name="mobile_lyrics_provider_choose">Избор на източник на текста</string>
+    <string name="mobile_lyrics_provider_current">Текущ източник</string>
+    <string name="mobile_lyrics_provider_found">Намерен е текст · Докоснете, за да го използвате</string>
+    <string name="mobile_lyrics_provider_fetching">Текстът се извлича&#8230;</string>
+    <string name="mobile_lyrics_provider_not_fetched">Докоснете за извличане</string>
+    <string name="mobile_lyrics_provider_not_found">Няма намерен текст</string>
+    <!-- Watch-page action pill: opens the add/remove-from-playlist sheet. "Saved" while the video
+         is in at least one playlist. -->
+    <string name="mobile_watch_save">Запазване</string>
+    <string name="mobile_watch_saved">Запазено</string>
+    <string name="mobile_watch_subscribe">Абониране</string>
+    <string name="mobile_watch_subscribed">Абонирани сте</string>
+    <string name="mobile_watch_related">Следва</string>
+    <string name="mobile_watch_chip_all">Всички</string>
+    <string name="mobile_watch_chip_channel">От %1$s</string>
+    <string name="mobile_watch_chip_new">Ново за вас</string>
+    <string name="mobile_watch_chip_watched">Продължете да гледате</string>
+    <string name="mobile_settings_watch_style">Страница за гледане</string>
+    <string name="mobile_settings_watch_style_compact">Компактна</string>
+    <string name="mobile_settings_watch_style_compact_desc">Действията са до „Абониране“, топ коментарите се сменят един по един</string>
+    <string name="mobile_settings_watch_style_classic">Класическа</string>
+    <string name="mobile_settings_watch_style_classic_desc">Бутони с надписи и ред за канала</string>
+    <string name="mobile_settings_player_buttons">Бутони на плейъра</string>
+    <string name="mobile_settings_player_buttons_summary">Кои бутони се показват, къде и как изглеждат</string>
+    <string name="mobile_settings_player_buttons_note">Промените се виждат при следващото отваряне на видеоклип.</string>
+    <string name="mobile_settings_player_buttons_top">Горна част на видеоклипа</string>
+    <string name="mobile_settings_player_buttons_center">Среда на видеоклипа</string>
+    <string name="mobile_settings_player_buttons_fullscreen">Само на цял екран</string>
+    <string name="mobile_settings_watch_buttons_order">Под видеоклипа (влачете за пренареждане)</string>
+    <string name="mobile_settings_watch_buttons_order_note">Влачете бутоните под видеоклипа в желания ред.</string>
+    <string name="mobile_settings_shorts_buttons_side">Shorts, до видеоклипа (влачете за пренареждане)</string>
+    <string name="mobile_settings_shorts_buttons_top">Shorts, горе вдясно (влачете за пренареждане)</string>
+    <string name="mobile_settings_buttons_tab_video">Видео</string>
+    <string name="mobile_settings_buttons_tab_full">Цял екран</string>
+    <string name="mobile_settings_buttons_tab_shorts">Shorts</string>
+    <string name="mobile_settings_buttons_hint_tap">Докоснете бутон, за да го скриете или покажете</string>
+    <string name="mobile_settings_buttons_hint_drag">Докоснете за скриване или показване. Задръжте и влачете за преместване</string>
+    <string name="mobile_settings_buttons_glass_all_on">Добавяне на кръг към всеки бутон</string>
+    <string name="mobile_settings_buttons_glass_all_off">Премахване на всички кръгове</string>
+    <string name="mobile_settings_buttons_mode_show">Показване или скриване</string>
+    <string name="mobile_settings_buttons_mode_glass">Стъклен кръг</string>
+    <string name="mobile_settings_buttons_hint_glass">Докоснете бутон, за да добавите или премахнете стъкления му кръг</string>
+    <string name="mobile_settings_buttons_no_glass">Този бутон няма стъклен кръг</string>
+    <string name="mobile_settings_buttons_always">Този бутон се показва винаги</string>
+    <string name="mobile_settings_shorts_buttons_note">Влачете дръжката за пренареждане. Изключете бутон, за да го скриете.</string>
+    <string name="mobile_settings_player_prev_next">Предишен и следващ</string>
+    <string name="mobile_settings_player_buttons_inline">Долна част на видеоклипа (нормален размер)</string>
+    <string name="mobile_settings_player_inline_pills">Скорост и качество</string>
+    <string name="mobile_player_lock">Заключване на екрана</string>
+    <string name="mobile_player_locked">Заключено · докоснете за отключване</string>
+    <string name="mobile_transcript">Транскрипция</string>
+    <string name="mobile_transcript_follow">Следете видеоклипа с помощта на транскрипцията.</string>
+    <string name="mobile_transcript_show">Показване на транскрипцията</string>
+    <string name="mobile_transcript_search">Търсене в транскрипцията</string>
+    <string name="mobile_transcript_none">Този видеоклип няма транскрипция.</string>
+    <string name="mobile_transcript_failed">Транскрипцията не можа да се зареди.</string>
+    <string name="mobile_transcript_copy">Копиране на транскрипцията</string>
+    <string name="mobile_transcript_copied">Транскрипцията е копирана</string>
+    <string name="mobile_transcript_line_copied">Редът е копиран</string>
+    <string name="mobile_transcript_replay">Пускане на този ред</string>
+    <string name="mobile_transcript_resync">Синхронизиране отново</string>
+    <string name="mobile_transcript_language">Език на транскрипцията</string>
+    <string name="mobile_transcript_word_failed">Преводът не бе успешен</string>
+    <string name="mobile_description_details">Подробности за видеоклипа</string>
+    <string name="mobile_description_date">Дата</string>
+    <string name="mobile_player_more_videos">Още видеоклипове</string>
+    <!-- In place of "Up next" when nothing loaded because there is no network (e.g. a download). -->
+    <string name="mobile_watch_offline">Офлайн сте</string>
+    <!-- Queue card. "%1$s" is the playlist/queue name; the position line is "3 / 48". -->
+    <string name="mobile_watch_queue_from">Пуска се от %1$s</string>
+    <string name="mobile_watch_queue_fallback">опашката</string>
+    <string name="mobile_watch_queue_now_playing">Сега свири</string>
+    <string name="mobile_watch_description">Описание</string>
+    <string name="mobile_description_likes">Харесвания</string>
+    <string name="mobile_description_views">Показвания</string>
+    <string name="mobile_watch_share_subject">Гледайте този видеоклип</string>
+    <string name="mobile_watch_share_at">Споделяне от %1$s</string>
+
+    <!-- Comments panel (under the video: CommentsPanel) -->
+    <string name="mobile_comments_entry">Коментари</string>
+    <string name="mobile_settings_card_style">Стил на картите</string>
+    <string name="mobile_you_support">Подкрепете MeeTube</string>
+    <string name="mobile_card_style_plain">Минимален</string>
+    <string name="mobile_card_style_plain_desc">Едва видимо стъкло върху черно, със стъклен ръб и без акцент</string>
+    <string name="mobile_card_style_minimal">MeeTube минимален</string>
+    <string name="mobile_card_style_minimal_desc">Меко акцентно сияние горе вдясно, ръбът се затопля долу вдясно</string>
+    <string name="mobile_card_style_ember">Жарава в ъгъла</string>
+    <string name="mobile_card_style_ember_desc">Почти черно, с една акцентна светлина долу вдясно</string>
+    <string name="mobile_card_style_frosted">Матирано стъкло</string>
+    <string name="mobile_card_style_frosted_desc">Млечно стъкло върху размазана акцентна светлина</string>
+    <string name="mobile_card_style_mist">Акцентна мъгла</string>
+    <string name="mobile_card_style_mist_desc">Лек акцентен оттенък, който се влива отляво</string>
+    <string name="mobile_card_style_rim">Осветен ръб</string>
+    <string name="mobile_card_style_rim_desc">Акцентен цвят само по горния ръб</string>
+    <string name="mobile_card_style_dual">Двойна светлина</string>
+    <string name="mobile_card_style_dual_desc">Акцентно сияние отдолу и бял отблясък отгоре</string>
+    <string name="mobile_settings_launch_animation">Анимация при стартиране</string>
+    <string name="mobile_launch_glass_tile">Стъклена плочка</string>
+    <string name="mobile_launch_glass_tile_desc">Стъклена плочка със знака за пускане и лек блясък</string>
+    <string name="mobile_launch_glass_shadow">Стъклена сянка</string>
+    <string name="mobile_launch_glass_shadow_desc">Знакът за пускане, зад който се плъзга стъклено копие</string>
+    <string name="mobile_launch_trace">Очертаване</string>
+    <string name="mobile_launch_trace_desc">Тънка линия очертава знака за пускане и после той се запълва</string>
+    <string name="mobile_launch_pill">Капсула</string>
+    <string name="mobile_launch_pill_desc">Стъклена капка се разтяга в капсула около знака за пускане</string>
+    <string name="mobile_launch_ripple">Вълна</string>
+    <string name="mobile_launch_ripple_desc">Знакът за пускане изскача и от него се разлива стъклен пръстен</string>
+    <string name="mobile_launch_off">Изключено</string>
+    <string name="mobile_launch_off_desc">Отваря се направо Начало</string>
+    <string name="mobile_hype_title">Дайте тласък на този видеоклип</string>
+    <string name="mobile_hype_points">Точки за тласък</string>
+    <string name="mobile_comments_title">Коментари</string>
+    <string name="mobile_comments_replies_title">Отговори</string>
+    <string name="mobile_comments_none">Все още няма коментари</string>
+    <string name="mobile_comments_loading">Коментарите се зареждат…</string>
+    <string name="mobile_comments_load_error">Коментарите не можаха да се заредят.</string>
+    <string name="mobile_comments_replies_load_error">Отговорите не можаха да се заредят.</string>
+    <string name="mobile_comments_sort_top">Топ</string>
+    <string name="mobile_comments_sort_top_hint">Първо най-харесваните</string>
+    <string name="mobile_comments_sort_newest">Най-нови</string>
+    <string name="mobile_comments_sort_newest_hint">Включва и възможен спам</string>
+    <string name="mobile_comments_sort_timed">По време</string>
+    <string name="mobile_comments_sort_timed_hint">Само коментари с времеви клейма</string>
+    <string name="mobile_comments_none_timed">Няма коментари с времеви клейма</string>
+    <string name="mobile_comments_timed_welcome">👋 Добре дошли в „По време“. Докато видеоклипът върви, тук се показват коментарите за това, което гледате. Следващият е в %1$s.</string>
+    <string name="mobile_comments_sort_description">Сортиране на коментарите: %1$s</string>
+    <string name="mobile_comments_close">Затваряне на коментарите</string>
+    <string name="mobile_comments_back">Назад към коментарите</string>
+    <string name="mobile_comments_read_more">Още</string>
+    <string name="mobile_comments_show_less">По-малко</string>
+    <string name="mobile_comments_open_replies">Отваряне на отговорите</string>
+    <string name="mobile_comments_copy">Копиране на коментара</string>
+    <string name="mobile_comments_copied">Коментарът е копиран</string>
+    <string name="mobile_comments_like">Харесване на коментара</string>
+    <string name="mobile_comments_unlike">Премахване на харесването</string>
+    <string name="mobile_comments_liked">Харесано</string>
+    <string name="mobile_comments_sign_in_to_like">Влезте, за да харесвате коментари</string>
+    <!-- NEWTUBE(write-comments) -->
+    <string name="mobile_comments_add_hint">Добавете коментар&#8230;</string>
+    <string name="mobile_comments_reply_hint">Добавете отговор&#8230;</string>
+    <string name="mobile_comments_reply">Отговор</string>
+    <string name="mobile_comments_post">Публикуване</string>
+    <string name="mobile_comments_posted">Коментарът е публикуван</string>
+    <string name="mobile_comments_reply_posted">Отговорът е публикуван</string>
+    <string name="mobile_comments_view_reply">Преглед</string>
+    <string name="mobile_comments_post_failed">Коментарът ви не можа да се публикува</string>
+    <string name="mobile_comments_post_failed_reason">Публикуването не бе успешно: %1$s</string>
+    <string name="mobile_comments_try_again">Нов опит</string>
+    <string name="mobile_comments_sign_in_to_comment">Влезте, за да коментирате</string>
+    <string name="mobile_comments_more">Още действия</string>
+    <string name="mobile_comments_delete">Изтриване</string>
+    <string name="mobile_comments_translate_to">Превод на %1$s</string>
+    <string name="mobile_comments_show_original">Показване на оригинала</string>
+    <string name="mobile_comments_already_translated">Вече е на вашия език</string>
+    <string name="mobile_comments_translate_failed">Коментарът не можа да се преведе</string>
+    <string name="mobile_comments_delete_title">Да се изтрие ли коментарът?</string>
+    <string name="mobile_comments_delete_reply_title">Да се изтрие ли отговорът?</string>
+    <string name="mobile_comments_delete_message">Ще бъде премахнат за всички.</string>
+    <string name="mobile_comments_delete_cancel">Отказ</string>
+    <string name="mobile_comments_deleted">Коментарът е изтрит</string>
+    <string name="mobile_comments_edit">Редактиране</string>
+    <string name="mobile_comments_edited">Коментарът е редактиран</string>
+    <string name="mobile_comments_edit_failed">Коментарът не можа да се редактира</string>
+    <string name="mobile_comments_report">Подаване на сигнал</string>
+    <string name="mobile_comments_report_title">Подаване на сигнал за коментара</string>
+    <string name="mobile_comments_reported">Сигналът е изпратен</string>
+    <string name="mobile_comments_report_failed">Сигналът за коментара не можа да се изпрати</string>
+    <string name="mobile_comments_delete_failed">Коментарът не можа да се изтрие</string>
+    <plurals name="mobile_comments_replies">
+        <item quantity="one">%1$d отговор</item>
+        <item quantity="other">%1$d отговора</item>
+    </plurals>
+
+    <!-- Live chat panel (bottom sheet) -->
+    <string name="mobile_live_chat_entry">Чат на живо</string>
+    <string name="mobile_live_chat_title">Чат на живо</string>
+    <string name="mobile_live_chat_empty">Изчакват се съобщения&#8230;</string>
+    <string name="mobile_live_chat_filter">Филтър на чата</string>
+    <string name="mobile_live_chat_top">Топ съобщения</string>
+    <string name="mobile_live_chat_top_summary">Показва повечето съобщения без вероятния спам</string>
+    <string name="mobile_live_chat_all">Всички съобщения</string>
+    <string name="mobile_live_chat_all_summary">Показва всяко съобщение, включително вероятния спам</string>
+    <string name="mobile_live_chat_gift">Изпрати подарък</string>
+    <string name="mobile_live_chat_name_copied">Копирано: %1$s</string>
+    <string name="mobile_live_chat_latest">Към най-новото съобщение</string>
+    <string name="mobile_live_chat_pin_hide">Скриване на закаченото съобщение</string>
+
+    <string name="mobile_sheet_close">Затваряне</string>
+
+    <string name="mobile_dialog_back">Назад</string>
+    <!-- Read-only fallback shown for dialog categories not yet rendered on mobile (chat / comments). -->
+    <string name="mobile_dialog_unavailable">Все още не е налично на телефона.</string>
+    <string name="mobile_back">Назад</string>
+    <string name="mobile_search_hint">Търсене на видеоклипове</string>
+    <string name="mobile_channel_search">Търсене в този канал</string>
+    <string name="mobile_channel_search_hint">Търсене в този канал</string>
+    <string name="mobile_channel_search_close">Затваряне на търсенето</string>
+    <string name="mobile_search_button">Търсене</string>
+    <string name="mobile_search_voice">Гласово търсене</string>
+    <string name="mobile_search_hum">Затананикайте, за да намерите песен</string>
+    <string name="mobile_search_hum_listening">Слушам… тананикайте, свиркайте или пейте мелодията</string>
+    <string name="mobile_search_hum_searching">Песента се търси…</string>
+    <string name="mobile_search_hum_none">Няма съвпадение. Опитайте да тананикате малко по-дълго.</string>
+    <string name="mobile_search_hum_error">Няма връзка с търсенето на песни. Проверете връзката си.</string>
+    <string name="mobile_search_hum_mic">Търсенето с тананикане изисква микрофона</string>
+    <string name="mobile_settings_hum_search">Търсене с тананикане</string>
+    <string name="mobile_settings_hum_search_summary">Нота в „Търсене“ намира песен, която тананикате, свиркате или пеете. Микрофонът се използва само докато слуша.</string>
+    <string name="mobile_settings_speed_button">Бутон за скоростта</string>
+    <string name="mobile_settings_speed_button_off">Изключено</string>
+    <string name="mobile_settings_speed_button_instead">На мястото на: %1$s</string>
+    <!-- The NW arrow on a suggestion row: puts the text into the field without searching. -->
+    <string name="mobile_search_insert">Прецизиране на търсенето</string>
+    <string name="mobile_search_clear">Изчистване на търсенето</string>
+    <string name="mobile_search_filters">Филтри за търсене</string>
+    <!-- SearchFiltersDialog: YouTube's own filter names. -->
+    <string name="mobile_search_filter_type">Вид</string>
+    <string name="mobile_search_filter_all">Всички</string>
+    <string name="mobile_search_filter_videos">Видеоклипове</string>
+    <string name="mobile_search_filter_shorts">Shorts</string>
+    <string name="mobile_search_filter_channels">Канали</string>
+    <string name="mobile_search_filter_playlists">Плейлисти</string>
+    <string name="mobile_search_filter_movies">Филми</string>
+    <string name="mobile_search_filter_duration">Продължителност</string>
+    <string name="mobile_search_filter_any">Всякаква</string>
+    <string name="mobile_search_filter_under_3">Под 3 минути</string>
+    <string name="mobile_search_filter_3_20">3 - 20 минути</string>
+    <string name="mobile_search_filter_over_20">Над 20 минути</string>
+    <string name="mobile_search_filter_upload_date">Дата на качване</string>
+    <string name="mobile_search_filter_anytime">По всяко време</string>
+    <string name="mobile_search_filter_today">Днес</string>
+    <string name="mobile_search_filter_this_week">Тази седмица</string>
+    <string name="mobile_search_filter_this_month">Този месец</string>
+    <string name="mobile_search_filter_this_year">Тази година</string>
+    <!-- The chip row over search results: uploads of this week, as YouTube's chip. -->
+    <string name="mobile_search_filter_recent">Наскоро качени</string>
+    <string name="mobile_search_filter_prioritize">Приоритет</string>
+    <string name="mobile_search_filter_relevance">Уместност</string>
+    <string name="mobile_search_filter_popularity">Популярност</string>
+    <string name="mobile_search_filter_features">Функции</string>
+    <string name="mobile_search_filter_live">На живо</string>
+    <string name="mobile_search_filter_subtitles">Субтитри/CC</string>
+    <string name="mobile_search_filter_creative_commons">Creative Commons</string>
+    <string name="mobile_search_filter_location">Местоположение</string>
+    <string name="mobile_search_filter_purchased">Купени</string>
+    <string name="mobile_search_filter_apply">Прилагане</string>
+    <!-- Zero-result / failed search (the two are indistinguishable at this seam); tap = retry. -->
+    <!-- SearchLoadState: an honest empty answer (no retry), and a failed search. -->
+    <string name="mobile_search_no_results">Няма резултати за „%1$s“</string>
+    <string name="mobile_search_error">Резултатите не можаха да се заредят.</string>
+    <!-- Fallback tab label for a channel section the API delivered without a title. -->
+    <string name="mobile_channel_tab_videos">Видеоклипове</string>
+    <!-- Tab label for the channel's untitled shortcut row (cards opening its own Videos / Live /
+         Releases / Playlists tabs), so it does not read "Videos" twice. -->
+    <string name="mobile_channel_tab_more">Още</string>
+
+    <!-- Bottom-nav "You" tab (account + extra sections + settings) -->
+    <string name="mobile_nav_you">Вие</string>
+    <!-- MEETUBE(issue #130): a held tab's hint over the bottom bar, and its confirmation. -->
+    <string name="mobile_nav_hint_tabs">Персонализиране на разделите  ›</string>
+    <string name="mobile_nav_hint_change">Промяна</string>
+    <string name="mobile_nav_hint_confirm_title">Да се персонализират ли разделите?</string>
+    <string name="mobile_nav_hint_confirm_body">Отваря настройките, за да изберете и подредите разделите в долната лента.</string>
+    <string name="mobile_nav_hint_confirm_open">Отваряне</string>
+    <string name="mobile_nav_subs">Абонаменти</string>
+    <string name="mobile_subs_all_channels">Всички абонаменти</string>
+    <!-- You-tab group label over the discovery feeds (Music, Gaming, News, ...). -->
+    <string name="mobile_you_explore">Разглеждане</string>
+    <string name="mobile_you_library">Библиотека</string>
+    <string name="mobile_you_watch_later">За гледане по-късно</string>
+    <string name="mobile_you_liked_videos">Харесани видеоклипове</string>
+
+    <!-- External-link handoff (MobileWebBrowserActivity) -->
+    <string name="mobile_no_browser">Няма намерено приложение, което да отвори този линк</string>
+
+    <!-- Companion-device / remote-control pairing (MobileAddDeviceActivity) -->
+    <string name="mobile_add_device_title">Сдвояване на устройство</string>
+    <string name="mobile_add_device_done">Готово</string>
+
+    <!-- Device-code sign-in screen (com.newtube.mobile.ui.signin.MobileSignInActivity) -->
+    <string name="mobile_quality_title">Качество</string>
+    <string name="mobile_quality_auto">Автоматично (препоръчително)</string>
+    <string name="mobile_audio_default">По подразбиране</string>
+    <!-- Audio track roles after the language name (AudioTrackLabel): "English (original)". -->
+    <string name="mobile_audio_role_original">оригинал</string>
+    <string name="mobile_audio_role_dubbed">дублиран</string>
+    <!-- YouTube's own AI dub (acont=dubbed-auto): "Spanish (auto-dubbed)". -->
+    <string name="mobile_audio_role_auto_dubbed">автоматично дублиран</string>
+    <string name="mobile_audio_role_descriptive">аудиоописание</string>
+    <!-- Snackbar after picking an audio track: "Audio track: Spanish (dubbed)". -->
+    <string name="mobile_audio_track_toast">Аудиозапис: %1$s</string>
+
+    <!-- Captions sheet (sheet_mobile_captions / showCaptionsSheet) + CC toggle snackbar -->
+    <string name="mobile_captions_off">Изключване на субтитрите</string>
+    <string name="mobile_captions_empty">За този видеоклип няма субтитри</string>
+    <string name="mobile_captions_style">Стил и размер на субтитрите</string>
+    <string name="mobile_captions_on_toast">Субтитрите са включени (%1$s)</string>
+    <string name="mobile_captions_off_toast">Субтитрите са изключени</string>
+
+    <!-- Speed sheet (sheet_mobile_speed / showSpeedSheet) -->
+    <string name="mobile_speed_normal">Нормална</string>
+    <string name="mobile_player_pitch">Височина на тона</string>
+    <string name="mobile_speed_more">Още скорости</string>
+    <string name="mobile_speed_toast">Скорост на възпроизвеждане: %1$s</string>
+    <string name="mobile_frost_off_toast">Матираните бутони не могат да размажат този видеоклип, затова при него са прозрачни</string>
+    <string name="mobile_frost_off_hdr_toast">Матираните бутони не могат да размазват HDR видеоклипове, затова при този са прозрачни</string>
+    <string name="mobile_signin_title">Вход</string>
+    <string name="mobile_signin_lead">Свържете профила си в Google, за да получите абонаментите, плейлистите и историята си.</string>
+    <string name="mobile_signin_step1_title">Докоснете „Продължаване с Google“</string>
+    <string name="mobile_signin_step1_caption">Страницата за вход на Google се отваря направо тук.</string>
+    <string name="mobile_signin_step2_title">Изберете профила си и разрешете достъпа</string>
+    <string name="mobile_signin_step2_caption">Страницата може да споменава телевизор, това е нормално. Този един вход важи и за чата на живо, публикациите и коментарите.</string>
+    <string name="mobile_signin_step3_title">Върнете се в MeeTube</string>
+    <string name="mobile_signin_step3_caption">Входът приключва сам, не е нужно да правите нищо друго.</string>
+    <string name="mobile_signin_code_label">Google ще покаже този код, проверете дали съвпада:</string>
+    <string name="mobile_signin_copy_hint">Докоснете кода, за да го копирате</string>
+    <string name="mobile_signin_code_copied">Кодът е копиран в буферната памет</string>
+    <string name="mobile_signin_open_button">Продължаване с Google</string>
+    <string name="mobile_signin_manual_hint">Бутонът не работи? Отворете този адрес в който и да е браузър и въведете кода:</string>
+    <string name="mobile_signin_notification">Влизане с Google…</string>
+    <string name="mobile_signin_waiting_title">Изчаква се Google…</string>
+    <string name="mobile_signin_waiting_caption">Довършете на страницата на Google: изберете профила си и разрешете достъпа. Тук ще влезете автоматично.</string>
+    <string name="mobile_signin_reopen_button">Отваряне на страницата за вход отново</string>
+    <string name="mobile_signin_success">Влязохте!</string>
+    <string name="mobile_signin_error">Входът не можа да приключи. Проверете връзката си и опитайте отново, ще получите нов код.</string>
+    <string name="mobile_signin_retry_button">Нов опит</string>
+
+    <!-- Accounts sheet (com.newtube.mobile.ui.browse.AccountsSheet) -->
+    <string name="mobile_accounts_title">Акаунти</string>
+    <string name="mobile_accounts_signed_out">Използване без акаунт</string>
+    <string name="mobile_accounts_sign_out">Изход</string>
+    <string name="mobile_accounts_add">Добавяне на акаунт</string>
+    <string name="mobile_accounts_sign_in_again">Влезте отново, за да го използвате навсякъде</string>
+    <string name="mobile_accounts_sign_in_first">Първо влезте в %1$s</string>
+    <string name="mobile_accounts_sign_in_again_title">Влезте отново</string>
+    <string name="mobile_accounts_sign_in_again_why">За по-добра работа MeeTube вече използва един вход вместо два. Влезте отново веднъж и коментарите, чатът на живо и MeeTune също ще използват акаунта ви.</string>
+    <string name="mobile_accounts_sign_in_again_button">Вход</string>
+    <string name="mobile_accounts_close_in">Затваряне (%1$d)</string>
+    <string name="mobile_accounts_sign_out_title">Искате ли да излезете?</string>
+    <string name="mobile_accounts_sign_out_confirm">%1$s ще бъде премахнат от това устройство. Можете да влезете отново по всяко време.</string>
+
+    <!-- Empty / sign-in-gated / errored browse section placeholders (MobileBrowseActivity) -->
+    <string name="mobile_empty_signin_section">Влезте, за да видите: %1$s</string>
+    <string name="mobile_empty_signin_generic">Влезте, за да видите това съдържание</string>
+    <!-- Per-section wording (SignInCopy) - "Sign in to see your %1$s" read "your My videos". -->
+    <string name="mobile_empty_signin_subscriptions">Абонирайте се за канал, за да виждате видеоклиповете му тук, или влезте, за да видите абонаментите в акаунта си</string>
+    <string name="mobile_empty_signin_channels">Влезте, за да видите каналите, които следвате</string>
+    <string name="mobile_empty_signin_playlists">Влезте, за да видите плейлистите си</string>
+    <string name="mobile_empty_signin_my_videos">Влезте, за да видите видеоклиповете си</string>
+    <string name="mobile_empty_signin_history">Влезте, за да видите историята си на гледане</string>
+    <string name="mobile_empty_signin_notifications">Влезте, за да видите известията си</string>
+    <!-- Overrides common's all-caps TV label ("SIGN IN") on the sign-in-gated empty state. -->
+    <string name="action_signin">Вход</string>
+    <string name="mobile_empty_generic">Тук все още няма нищо</string>
+    <string name="mobile_empty_subscriptions">Тук се показват видеоклиповете от каналите, за които сте абонирани</string>
+    <string name="mobile_empty_home_history_off">YouTube не показва емисия в Начало, докато историята на гледане е изключена за акаунта ви. Включете я в настройките за историята на YouTube, изгледайте няколко видеоклипа и плъзнете надолу за опресняване.</string>
+    <string name="mobile_empty_my_videos">Тук се показват публичните ви видеоклипове. YouTube не дава частните и скритите видеоклипове при входа за телевизор, който MeeTube използва.</string>
+    <!-- Same empty state, but the device has no working network: say so instead of blaming the feed. -->
+    <string name="mobile_empty_no_connection">Няма връзка. Проверете мрежата си и опитайте отново.</string>
+    <!-- Channel / uploads / playlist pages (MobileChannel*Activity): the first page failed with a
+         real error (not the network, not an empty answer); a next page failed (grid footer); a
+         pull-to-refresh failed over rows that stay on screen (snackbar). All retry with
+         mobile_signin_retry_button. -->
+    <string name="mobile_page_load_error">Тази страница не можа да се зареди.</string>
+    <string name="mobile_load_more_error">Останалото не можа да се зареди.</string>
+    <string name="mobile_refresh_error">Опресняването не бе успешно.</string>
+
+    <!-- In-app mini-player bar (MobileBrowseActivity + MiniPlayerBridge) -->
+    <string name="mobile_mini_play_pause">Пускане или пауза</string>
+    <!-- NEWTUBE(a11y): what TalkBack says for the mini card, the player gear, a card's ⋮ and a
+         comment's like count (was: nothing, "More options", 43 identical "More options", "12K"). -->
+    <string name="mobile_mini_expand">Разгъване на плейъра</string>
+    <!-- NEWTUBE(menu): card-menu wording for the phone (overrides common's TV sidebar/channel
+         phrasing). Pinned items live in the You tab, not a sidebar. -->
+    <string name="pin_playlist">Запазване на плейлиста във „Вие“</string>
+    <string name="pin_channel">Закачане на канала във „Вие“</string>
+    <string name="pinned_to_sidebar">Закачено във „Вие“</string>
+    <string name="unpin_from_sidebar">Откачане от „Вие“</string>
+    <string name="unpin_playlist">Премахване от запазените плейлисти</string>
+    <string name="unpinned_from_sidebar">Откачено от „Вие“</string>
+    <string name="subscribe_to_channel">Абониране</string>
+    <string name="unsubscribe_from_channel">Отписване</string>
+    <string name="subscribe_unsubscribe_from_channel">Абониране или отписване</string>
+    <string name="share_link">Споделяне</string>
+    <string name="mobile_you_pinned">Закачени</string>
+    <string name="mobile_you_pinned_channels">Закачени канали</string>
+    <string name="mobile_you_saved_playlists">Запазени плейлисти</string>
+    <string name="mobile_playlist_save">Запазване на плейлиста</string>
+    <string name="mobile_playlist_unsave">Премахване от запазените плейлисти</string>
+    <string name="mobile_playlist_saved">Запазено във „Вие“</string>
+    <string name="mobile_playlist_unsaved">Премахнато от запазените плейлисти</string>
+    <string name="pin_unpin_from_sidebar">Закачане във „Вие“</string>
+    <string name="mobile_settings_experimental">Експериментални</string>
+    <!-- NEWTUBE(gestures): Settings > Player, the switches for the optional player swipes (#12). -->
+    <string name="mobile_settings_gestures">Жестове</string>
+    <string name="mobile_settings_gesture_brightness">Плъзгане за яркост</string>
+    <string name="mobile_settings_gesture_brightness_summary">Нагоре и надолу в лявата част на видеоклипа на цял екран</string>
+    <string name="mobile_settings_gesture_remember_brightness">Запомняне на яркостта</string>
+    <string name="mobile_settings_gesture_remember_brightness_summary">Запазва зададената с плъзгане яркост за всеки видеоклип, дори след затваряне на приложението</string>
+    <string name="mobile_settings_gesture_volume">Плъзгане за сила на звука</string>
+    <string name="mobile_settings_gesture_volume_summary">Нагоре и надолу в дясната част на видеоклипа на цял екран</string>
+    <string name="mobile_settings_gesture_seek">Плъзгане за превъртане</string>
+    <string name="mobile_settings_gesture_seek_summary">Настрани върху видеоклипа</string>
+    <string name="mobile_settings_gesture_hold_speed">Задържане за скорост 2x</string>
+    <string name="mobile_settings_gesture_hold_speed_summary">Задръжте върху видеоклипа, за да се ускори, и плъзнете наляво или надясно, за да промените скоростта</string>
+    <string name="mobile_settings_auto_fullscreen">Отваряне на видеоклиповете на цял екран</string>
+    <string name="mobile_settings_auto_fullscreen_summary">Широкият видеоклип се завърта хоризонтално веднага щом започне</string>
+    <string name="mobile_settings_pull_down_action">Жест с дърпане надолу</string>
+    <string name="mobile_settings_pull_down_upright">Цял екран вертикално</string>
+    <string name="mobile_settings_pull_down_fullscreen">Цял екран</string>
+    <string name="mobile_settings_pull_down_fullscreen_summary">Широките видеоклипове се завъртат хоризонтално</string>
+    <string name="mobile_settings_double_tap_seek">Двукратно докосване за превъртане</string>
+    <!-- Default-locale twins of the values-es overrides below (lint ExtraTranslation). -->
+    <string name="subscribed_to_channel">Абонирахте се</string>
+    <string name="unsubscribed_from_channel">Отписахте се</string>
+    <string name="mobile_player_settings">Настройки</string>
+    <string name="mobile_more_options_for">Още опции за %1$s</string>
+    <string name="mobile_comment_likes">%1$s харесвания</string>
+    <string name="mobile_comment_gif">GIF</string>
+    <string name="mobile_mini_close">Затваряне на плейъра</string>
+
+    <!-- First-run session warmup (SessionWarmup): shown under the player spinner while the
+         one-time YouTube session setup is still running on a fresh install. -->
+    <string name="mobile_first_run_setup">Еднократна настройка, YouTube се подготвя…</string>
+
+    <!-- Casting (picker, TV-code pairing, session service, player overlay). Picker copy is plain
+         words - no protocol names; one row per physical device; the tradeoff explanations live in
+         the mode-chooser subtitles, shown exactly when the choice exists. -->
+    <string name="mobile_cast_button">Предаване на телевизора</string>
+    <string name="mobile_cast_picker_title">Предаване на</string>
+    <string name="mobile_cast_searching">Търсят се устройства…</string>
+    <string name="mobile_cast_empty">В тази Wi-Fi мрежа няма намерени устройства</string>
+    <!-- Cast-device row: the default mode's promise, nothing else. -->
+    <string name="mobile_cast_subtitle_no_ads">Качеството се управлява от телефона</string>
+    <!-- Lounge-only row (saved screen / DIAL TV): plain statement of what will play. -->
+    <string name="mobile_cast_subtitle_youtube_app">YouTube или MeeTube TV / SmartTube TV на телевизора</string>
+    <!-- Chooser header for a Cast device offering both modes; tapping it goes back to the list. -->
+    <string name="mobile_cast_chooser_title">Предаване на %1$s</string>
+    <!-- Chooser option 1 (default, listed first): Route A. Subtitle carries the one real cost. -->
+    <string name="mobile_cast_option_direct_title">Директно предаване</string>
+    <string name="mobile_cast_option_direct_subtitle">Качеството се управлява от телефона · без субтитри</string>
+    <!-- Chooser option 2: Lounge via saved screen or the mdx shim. -->
+    <string name="mobile_cast_option_app_title">Пускане чрез приложението на телевизора</string>
+    <string name="mobile_cast_option_app_subtitle">Нужно за предавания на живо и субтитри · качеството се управлява с дистанционното</string>
+    <!-- mdx shim in flight: launching the TV's YouTube app and reading its Lounge screenId. -->
+    <string name="mobile_cast_connecting_youtube_app">Свързване с приложението YouTube на телевизора…</string>
+    <!-- Route A load refusals: the session stays up, only this video can't be direct-cast. -->
+    <string name="mobile_cast_direct_live_unsupported">Предаванията на живо изискват YouTube или MeeTube TV / SmartTube TV на телевизора</string>
+    <string name="mobile_cast_direct_incompatible">Този видеоклип не може да се предава директно (няма формат, който телевизорът поддържа)</string>
+    <string name="mobile_cast_direct_load_failed">Този видеоклип не можа да се подготви за директно предаване</string>
+    <string name="mobile_cast_direct_no_wifi">За директно предаване телефонът и телевизорът трябва да са в една и съща Wi-Fi мрежа</string>
+    <string name="mobile_cast_link_code">Свързване с код от телевизора</string>
+    <string name="mobile_cast_car">Кола</string>
+    <string name="mobile_cast_car_subtitle">MeeTune продължава в колата</string>
+    <string name="mobile_cast_car_playing">Свири в колата</string>
+    <string name="mobile_cast_link_code_subtitle">Работи с YouTube и MeeTube TV / SmartTube TV</string>
+    <string name="mobile_cast_code_hint">12-цифрен код</string>
+    <string name="mobile_cast_code_title">Свързване на телевизор</string>
+    <string name="mobile_cast_code_app_label">Приложение на телевизора</string>
+    <string name="mobile_cast_code_choose_app">Изберете приложението, което е отворено на телевизора.</string>
+    <string name="mobile_cast_code_open_smarttube">В MeeTube TV / SmartTube TV на телевизора отворете:</string>
+    <string name="mobile_cast_code_open_youtube">В YouTube на телевизора отворете:</string>
+    <string name="mobile_cast_code_find">Намерете кода в едно от двете приложения на телевизора:</string>
+    <string name="mobile_cast_code_youtube_path">Настройки → Свързване с код от телевизора</string>
+    <string name="mobile_cast_code_smarttube_path">Настройки → Дистанционно управление</string>
+    <string name="mobile_cast_code_helper">Може да има тирета и интервали</string>
+    <string name="mobile_cast_code_smarttube_benefit">Съвет: с MeeTube TV / SmartTube TV управлявате качеството и субтитрите от телевизора.</string>
+    <string name="mobile_cast_code_positive">Свързване</string>
+    <string name="mobile_cast_code_invalid">Кодът трябва да има 12 цифри</string>
+    <string name="mobile_cast_pairing">Свързване с телевизора…</string>
+    <string name="mobile_cast_pair_failed">Свързването с този код не бе успешно. Проверете го и опитайте отново.</string>
+    <string name="mobile_cast_connecting">Свързване с %1$s…</string>
+    <string name="mobile_cast_launch_failed">Няма връзка с приложението YouTube на телевизора. Опитайте „Свързване с код от телевизора“.</string>
+    <!-- Shown until the Lounge sender lands in the MediaServiceCore fork. -->
+    <string name="mobile_cast_unavailable">Предаването все още не е налично в тази версия</string>
+    <!-- Player overlay + cast notification title: "Playing on Living room TV". -->
+    <string name="mobile_cast_playing_on">Възпроизвежда се на %1$s</string>
+    <string name="mobile_cast_disconnect">Прекъсване на връзката</string>
+    <string name="mobile_cast_channel_name">Предаване</string>
+    <string name="mobile_cast_channel_desc">Контроли за предаването на телевизора</string>
+    <!-- Volume-key routing while a session is connected: lightweight toast indicator. -->
+    <string name="mobile_cast_fallback_switching">Опитва се YouTube на телевизора…</string>
+    <string name="mobile_cast_trying_smarttube">Опитва се MeeTube TV / SmartTube TV на телевизора…</string>
+    <string name="mobile_cast_trying_direct">Опитва се директно предаване…</string>
+    <string name="mobile_cast_trying_saved">Опитва се запазеното приложение на телевизора…</string>
+    <string name="mobile_cast_checking_ad_free">Телевизорът се проверява…</string>
+    <string name="mobile_cast_smarttube_title">MeeTube TV / SmartTube TV</string>
+    <string name="mobile_cast_smarttube_subtitle">MeeTube TV / SmartTube TV · телефонът не е нужен</string>
+    <string name="mobile_cast_youtube_title">YouTube</string>
+    <string name="mobile_cast_youtube_subtitle">YouTube · резервен вариант</string>
+    <string name="mobile_cast_unknown_title">Запазено приложение на телевизора</string>
+    <string name="mobile_cast_unknown_subtitle">Приложението не е разпознато · изберете ⋮, за да го зададете</string>
+    <string name="mobile_cast_identify_app">От кое приложение на телевизора е този код?</string>
+    <string name="mobile_cast_onboarding_title">Имате ли MeeTube TV / SmartTube TV на телевизора?</string>
+    <string name="mobile_cast_onboarding_body">Сдвоете го веднъж и предаваните видеоклипове ще се отварят в MeeTube TV / SmartTube TV.</string>
+    <string name="mobile_cast_pair_smarttube">Сдвояване с MeeTube TV / SmartTube TV</string>
+    <string name="mobile_cast_receiver_no_playback">Приложението на телевизора не започна възпроизвеждането</string>
+    <string name="mobile_cast_switching_tv_app">Контролите на YouTube се отварят на телевизора…</string>
+    <string name="mobile_cast_choose_method">Избор на начин за предаване</string>
+    <string name="mobile_cast_more_options">Опции за възпроизвеждане на телевизора</string>
+    <string name="mobile_cast_controls_title">Опции за възпроизвеждане на телевизора</string>
+    <string name="mobile_cast_direct_summary">Директно предаване · качество от този телефон · за субтитри е нужно приложението на телевизора</string>
+    <string name="mobile_cast_app_summary">Приложение на телевизора · субтитри от този телефон · качество от дистанционното</string>
+    <string name="mobile_cast_quality_auto_1080">Автоматично (до 1080p)</string>
+    <string name="mobile_cast_quality_cap">До %1$dp</string>
+    <string name="mobile_cast_quality_tv_remote">Използвайте дистанционното</string>
+    <string name="mobile_cast_subtitles_need_tv_app">Превключване към приложението на телевизора</string>
+    <string name="mobile_cast_quality_receiver_help">Изберете качеството от настройките на плейъра на телевизора.</string>
+    <string name="mobile_cast_subtitles_sent">Изборът на субтитри е изпратен до телевизора</string>
+    <string name="mobile_cast_subtitles_failed">Субтитрите не можаха да се променят на този приемник</string>
+    <string name="mobile_cast_switch_subtitles_title">Да се използва ли приложението на телевизора за субтитри?</string>
+    <string name="mobile_cast_switch_subtitles_message">Приложението на телевизора поддържа субтитри, а качеството се управлява с дистанционното. Първо опитваме сдвоеното MeeTube TV / SmartTube TV, после YouTube.</string>
+    <string name="mobile_cast_switch_subtitles_positive">Превключване</string>
+    <string name="mobile_cast_tv_volume_label">Сила на звука на телевизора</string>
+
+    <!-- Downloads -->
+    <!-- Watch-page confirmations (WatchActionFeedback) -->
+    <string name="mobile_sign_in_to_rate">Влезте, за да харесвате или да не харесвате видеоклипове</string>
+    <string name="mobile_subscribed_to">Абонирахте се за %1$s</string>
+    <string name="mobile_unsubscribed_from">Отписахте се от %1$s</string>
+    <string name="mobile_subscribed">Абонирахте се</string>
+    <string name="mobile_unsubscribed">Отписахте се</string>
+    <string name="mobile_undo">Отмяна</string>
+    <string name="mobile_liked">Добавено към „Харесани видеоклипове“</string>
+    <string name="mobile_like_removed">Премахнато от „Харесани видеоклипове“</string>
+    <string name="mobile_disliked">Не харесахте този видеоклип</string>
+    <string name="mobile_dislike_removed">Нехаресването е премахнато</string>
+    <string name="mobile_rate_not_ready">Видеоклипът още се зарежда. Опитайте отново след малко.</string>
+    <string name="mobile_rating_not_saved">Оценката ви не можа да се запази. Проверете връзката си и опитайте отново.</string>
+    <string name="mobile_download_started">Изтеглянето започна</string>
+    <string name="mobile_download_started_size">Изтеглянето започна • %1$s</string>
+    <string name="mobile_download_done">Изтеглено</string>
+    <string name="mobile_download_done_size">Изтеглено • %1$s</string>
+    <string name="mobile_download_already_here">Вече е изтеглено</string>
+    <string name="mobile_download_view">Преглед</string>
+    <string name="mobile_download_preparing">Изтеглянето се подготвя…</string>
+    <string name="mobile_download_unavailable">Този видеоклип не може да се изтегли</string>
+    <string name="mobile_download_unavailable_live">Предаванията на живо не могат да се изтеглят</string>
+    <string name="mobile_download_audio_only">Само звук</string>
+    <string name="mobile_download_part">Изтегляне на част</string>
+    <string name="mobile_download_part_description">Изберете къде да започва и свършва</string>
+    <string name="mobile_download_part_start">Начало</string>
+    <string name="mobile_download_part_end">Край</string>
+    <string name="mobile_download_part_next">Напред</string>
+    <string name="mobile_download_part_invalid">Използвайте време като 1:30, краят е след началото</string>
+    <string name="mobile_download_part_title">Изтегляне на %1$s</string>
+    <string name="mobile_download_part_note">Изтегля се само тази част. При повече от 1080p първо се изтегля целият видеоклип и после се изрязва.</string>
+    <string name="mobile_download_already">вече е изтеглено</string>
+    <string name="mobile_download_state_queued">Чака да се изтегли</string>
+    <string name="mobile_download_state_downloading">Изтегля се · %1$d%% · %2$s от %3$s</string>
+    <string name="mobile_download_state_downloading_bytes">Изтегля се · %1$s</string>
+    <string name="mobile_download_time_left">Остават %1$s</string>
+    <string name="mobile_download_state_processing">Приключва се…</string>
+    <string name="mobile_download_error_generic">Изтеглянето не бе успешно. Докоснете за нов опит.</string>
+    <string name="mobile_download_error_space">Няма достатъчно място за запазване. Освободете място и докоснете за нов опит.</string>
+    <string name="mobile_download_error_save">Изтеглено е, но видеоклипът не можа да се запази (%1$s). Докоснете за нов опит.</string>
+    <string name="mobile_download_error_detail">Изтеглянето не бе успешно (%1$s). Докоснете за нов опит.</string>
+    <string name="mobile_download_error_link">Линкът за изтегляне е изтекъл. Докоснете за нов опит.</string>
+    <string name="mobile_download_done_title">Изтеглянето завърши</string>
+    <string name="mobile_download_open_folder">Отваряне в папката</string>
+    <string name="mobile_download_saved_in">Запазено в %1$s</string>
+    <string name="mobile_download_retry">Нов опит за изтегляне</string>
+    <string name="mobile_download_folder">Папка за изтегляния</string>
+    <string name="mobile_download_folder_video">Папка за видео</string>
+    <string name="mobile_download_folder_audio">Папка за музика</string>
+    <string name="mobile_download_folder_title">Запазва се в: %1$s</string>
+    <string name="mobile_download_folder_internal">Вътрешно хранилище</string>
+    <string name="mobile_download_folder_choose">Избор на папка</string>
+    <string name="mobile_download_folder_use_default">Използване на стандартната папка</string>
+    <string name="mobile_download_folder_set">Изтеглянията отиват в %1$s</string>
+    <string name="mobile_download_folder_failed">Тази папка не може да се използва</string>
+    <string name="mobile_download_cancel">Отказ на изтеглянето</string>
+    <string name="mobile_download_delete">Изтриване на изтегления файл</string>
+    <string name="mobile_download_delete_all">Изтриване на всички изтегляния</string>
+    <string name="mobile_download_play_part">Пускане на изтеглената част</string>
+    <string name="mobile_download_delete_all_title">Да се изтрият ли всички изтегляния (%1$d)?</string>
+    <string name="mobile_download_delete_all_body">Видео файловете се изтриват от това устройство. Това не може да се отмени.</string>
+    <string name="mobile_download_delete_all_button">Изтриване на всички</string>
+    <string name="mobile_download_file_missing">Изтегленият файл вече не е на това устройство</string>
+    <string name="mobile_download_pill_downloaded">Изтеглено</string>
+    <string name="mobile_downloads_empty">Тук се показват видеоклиповете, които изтегляте.\nИзползвайте „Изтегляне“ в менюто на видеоклипа или на страницата за гледане.</string>
+    <string name="mobile_download_badge_queued">На опашка</string>
+    <string name="mobile_download_badge_downloading">Изтегля се</string>
+    <string name="mobile_download_badge_failed">Неуспешно</string>
+    <string name="mobile_download_pause">Пауза на изтеглянето</string>
+    <string name="mobile_download_resume">Възобновяване на изтеглянето</string>
+    <string name="mobile_download_action_pause">Пауза</string>
+    <string name="mobile_download_state_paused">На пауза · %1$d%% · %2$s от %3$s</string>
+    <string name="mobile_download_badge_paused">На пауза</string>
+    <string name="mobile_download_channel_name">Изтегляния</string>
+    <string name="mobile_download_channel_desc">Напредък на изтеглянето на видеоклипове</string>
+
+    <!-- NEWTUBE(update-flow): the update sheet (Settings > About > Check for updates, the You tab's
+         update row) and the notices around it. -->
+    <string name="mobile_update_checking">Проверява се за актуализации…</string>
+    <string name="mobile_update_up_to_date">MeeTube е актуален</string>
+    <string name="mobile_update_version">Версия %1$s</string>
+    <string name="mobile_update_check_failed_title">Проверката за актуализации не бе успешна</string>
+    <string name="mobile_update_check_failed_body">Проверете връзката си и опитайте отново.</string>
+    <string name="mobile_update_available_title">Налице е актуализация</string>
+    <string name="mobile_update_app_version">MeeTube %1$s</string>
+    <string name="mobile_update_app_version_size">MeeTube %1$s · %2$s</string>
+    <string name="mobile_update_metered">Използвате мобилни данни.</string>
+    <string name="mobile_update_whats_new_in">Новото в %1$s</string>
+    <string name="mobile_update_release_notes">Пълни бележки към версията</string>
+    <string name="mobile_update_later">По-късно</string>
+    <string name="mobile_update_dont_ask">Без повторно питане</string>
+    <string name="mobile_update_dont_ask_done">Разбрано. Актуализирайте по всяко време от раздела „Вие“ или Настройки › Относно.</string>
+    <string name="mobile_settings_update_prompt">Прозорец за актуализация</string>
+    <string name="mobile_settings_update_prompt_summary">Питане за актуализиране, когато излезе нова версия</string>
+    <string name="mobile_update_update">Актуализиране</string>
+    <string name="mobile_update_downloading_title">Актуализацията се изтегля</string>
+    <string name="mobile_update_progress">%1$s от %2$s</string>
+    <string name="mobile_update_cancel">Отказ</string>
+    <string name="mobile_update_download_failed_title">Изтеглянето не завърши</string>
+    <string name="mobile_update_download_failed_body">Опитайте отново или вземете MeeTube %1$s от GitHub.</string>
+    <string name="mobile_update_install_failed_title">Инсталаторът не можа да се отвори</string>
+    <string name="mobile_update_github">Отваряне на GitHub</string>
+    <string name="mobile_update_try_again">Нов опит</string>
+    <string name="mobile_update_ready_title">Готово за инсталиране</string>
+    <string name="mobile_update_install">Инсталиране</string>
+    <string name="mobile_update_permission_title">Разрешете на MeeTube да инсталира актуализации</string>
+    <string name="mobile_update_permission_body">Android пита за това веднъж. На следващия екран включете „Разрешаване от този източник“ и се върнете: актуализацията се инсталира веднага.</string>
+    <string name="mobile_update_open_settings">Отваряне на настройките</string>
+    <string name="mobile_update_not_now">Не сега</string>
+    <string name="mobile_update_done">Готово</string>
+    <string name="mobile_update_whats_new">Новото</string>
+    <string name="mobile_update_updated">Актуализирано до MeeTube %1$s</string>
+    <string name="mobile_update_downloaded">Актуализацията е изтеглена</string>
+    <string name="mobile_update_row_available">Налице е актуализация</string>
+    <string name="mobile_update_row_downloading">Актуализацията се изтегля</string>
+    <string name="mobile_update_row_downloading_percent">MeeTube %1$s · %2$d%%</string>
+    <string name="mobile_update_row_ready">Актуализацията е готова за инсталиране</string>
+    <string name="mobile_update_channel_name">Актуализации на приложението</string>
+    <string name="mobile_update_channel_desc">Изтегляне на актуализация на MeeTube</string>
+    <string name="mobile_new_uploads_channel">Нови качвания</string>
+    <string name="mobile_new_uploads_channel_desc">Нови видеоклипове от каналите, за които сте абонирани</string>
+    <plurals name="mobile_new_uploads_summary">
+        <item quantity="one">%d нов видеоклип днес</item>
+        <item quantity="other">%d нови видеоклипа днес</item>
+    </plurals>
+    <!-- MEETUBE(issue #239): the bell beside Subscribed on a channel page -->
+    <string name="mobile_subs_on_phone">На телефона</string>
+    <string name="mobile_channel_bell">Известия за този канал</string>
+    <string name="mobile_channel_bell_on">Известията за този канал са включени</string>
+    <string name="mobile_channel_bell_off">Известията за този канал са изключени</string>
+    <string name="mobile_channel_bell_on_done">Ще получавате известия за новите видеоклипове от %1$s</string>
+    <string name="mobile_channel_bell_off_done">Няма да получавате повече известия от %1$s</string>
+    <string name="mobile_channel_bell_on_master_off">Известията за нови качвания са изключени в Настройки</string>
+    <string name="mobile_channel_bell_turn_on">Включване</string>
+    <string name="mobile_update_notify_channel">Нови версии</string>
+    <string name="mobile_update_notify_channel_desc">Когато излезе нова версия на MeeTube</string>
+    <string name="mobile_update_notify_title">Налице е нова актуализация ✨</string>
+    <string name="mobile_update_notify_text">MeeTube %1$s е тук. Докоснете, за да видите новото</string>
+    <string name="mobile_update_notify_love">Създадено с любов и няколко безсънни нощи. Ако MeeTube прави деня ви малко по-хубав, едно кафе ☕ помага да продължи. Без задължение ❤️</string>
+    <!-- NEWTUBE(theme): Settings > User interface > Theme. -->
+    <string name="mobile_theme">Тема</string>
+    <string name="mobile_theme_system">Според системата</string>
+    <string name="mobile_theme_light">Светла</string>
+    <string name="mobile_theme_dark">Тъмна</string>
+
+    <!-- NEWTUBE(about-growth): the last two rows of Settings > About. Tap-only: no prompt, badge
+         or counter. Never "ad-free" wording. -->
+    <string name="mobile_about_star">Дайте звезда на MeeTube в GitHub</string>
+    <string name="mobile_about_star_desc">Безплатно и с отворен код. Звездата помага и други да го открият</string>
+    <string name="mobile_about_share">Споделяне на MeeTube</string>
+    <string name="mobile_about_share_desc">Изпратете линка на някого, на когото би харесало</string>
+    <string name="mobile_about_share_text">MeeTube: клиент на YouTube за телефони, създаден върху SmartTube: %1$s</string>
+    <!-- MEETUBE(about): the card at the top of About. -->
+    <string name="mobile_about_made_by">Създадено от %1$s</string>
+    <string name="mobile_about_star_short">Звезда</string>
+    <string name="mobile_about_share_short">Споделяне</string>
+    <string name="mobile_about_log_short">Изпращане на журнала</string>
+    <string name="mobile_report_heading">Обратна връзка до MeeTube</string>
+    <string name="mobile_report_bug">Грешка</string>
+    <string name="mobile_report_idea">Идея</string>
+    <string name="mobile_report_title">Заглавие (по избор)</string>
+    <string name="mobile_report_what_happened">Какво се случи?</string>
+    <string name="mobile_report_what_idea">Какво бихте искали да прави MeeTube?</string>
+    <string name="mobile_report_video">Линк към видеоклип (по избор)</string>
+    <string name="mobile_report_how_use">Как бихте го използвали? (по избор)</string>
+    <string name="mobile_report_phone">Включване на данни за телефона</string>
+    <string name="mobile_report_open">Отваряне в GitHub</string>
+    <string name="mobile_report_needs_text">Първо ни разкажете малко</string>
+    <string name="mobile_report_log_title">Диагностичен журнал</string>
+    <string name="mobile_report_log_desc">Линковете към GitHub не могат да съдържат файлове. Споделете журнала и го прикачете към доклада.</string>
+    <string name="mobile_report_log_share">Споделяне на файла с журнала</string>
+    <string name="mobile_report_copy">Копиране</string>
+    <string name="mobile_report_copied">Докладът е копиран</string>
+    <string name="mobile_report_no_browser">Няма браузър, който да отвори GitHub</string>
+    <string name="mobile_about_creator">Автор</string>
+    <string name="mobile_about_coffee_note"><![CDATA[<font color="#FF5F56">●</font> <font color="#FFBD2E">●</font> <font color="#27C93F">●</font><br><br><font color="#4ADE80">$</font> meetube thank-you<br><font color="#E6EDF3">&#160;&#160;реклами: 0 | спонсори: пропуснати</font><br><font color="#8B949E">// създадено в 3 през нощта на чист кофеин<br>// допълване? напълно по желание :)</font>]]></string>
+    <string name="mobile_stats_today">Днес</string>
+    <string name="mobile_stats_hero_label">в MeeTube днес</string>
+    <string name="mobile_stats_videos">Видеоклипове</string>
+    <string name="mobile_stats_week_title">Последните 7 дни · %1$s</string>
+    <string name="mobile_stats_tap">Докоснете колонка, за да видите този ден</string>
+    <string name="mobile_stats_avg">Средно на ден</string>
+    <string name="mobile_stats_watched">Гледано</string>
+    <string name="mobile_stats_day">%1$s: %2$s в MeeTube, %3$s гледане, %4$s видеоклипа</string>
+    <string name="mobile_stats_storage_header">Вашата статистика</string>
+    <string name="mobile_stats_delete">Изтриване на статистиката ми</string>
+    <string name="mobile_stats_delete_confirm">Да се изтрие ли статистиката ви?</string>
+    <string name="mobile_stats_delete_body">Прекараното време, времето на гледане и преброените видеоклипове за всеки ден. Започват отново от нула.</string>
+    <string name="mobile_stats_private">Статистиката ви (време в MeeTube, време на гледане, пуснати видеоклипове) се пази само на този телефон. Никога не се качва и не се споделя: никакви данни не напускат устройството ви.</string>
+    <string name="mobile_stats_on_device">🔒 Само на този телефон. Нищо не напуска устройството ви.</string>
+    <plurals name="mobile_stats_delete_summary">
+        <item quantity="one">На този телефон се пази %d ден</item>
+        <item quantity="other">На този телефон се пазят %d дни</item>
+    </plurals>
+    <string name="mobile_about_tv_badge">НОВО</string>
+    <string name="mobile_about_tv_title">MeeTube TV е тук 📺</string>
+    <string name="mobile_about_tv_text">Всичко, което харесвате тук, вече и на големия екран. Стъклена странична лента, Shorts, които сияят в собствени карти, и вход с код. Диванът ви зове.</string>
+    <string name="mobile_about_tv_button">Инсталиране на телевизора ми</string>
+    <string name="mobile_about_tv_repo">⭐ Дайте звезда в GitHub или изтеглете APK файла сами</string>
+    <string name="mobile_about_tv_shot">Началният екран на MeeTube TV на телевизор</string>
+    <string name="mobile_about_desktop_text">MeeTube на компютъра ви, за Windows, Linux и Mac. Още е бета версия, затова ми пишете какво не работи.</string>
+    <string name="mobile_about_desktop_button">Инсталиране на компютъра ми</string>
+    <string name="mobile_about_reporters">Докладвали проблеми</string>
+    <string name="mobile_about_reporters_summary">Благодарност към всички, които докладваха проблеми</string>
+    <string name="mobile_about_reporters_note">Благодаря на всички, които отвориха доклад. Всеки доклад и идея направиха MeeTube по-добро.</string>
+    <string name="mobile_about_reporters_loading">Зарежда се от GitHub…</string>
+    <string name="mobile_about_reporters_failed">Списъкът от GitHub не можа да се зареди. Проверете връзката си и отворете страницата отново.</string>
+    <plurals name="mobile_about_reporters_count">
+        <item quantity="one">%d доклад</item>
+        <item quantity="other">%d доклада</item>
+    </plurals>
+    <string name="mobile_about_contributors">Сътрудници</string>
+    <string name="mobile_about_contributors_summary">Кой помогна за създаването на MeeTube и с какво</string>
+    <string name="mobile_about_contributors_code">Код и преводи</string>
+    <string name="mobile_about_contributors_built_on">Създадено върху</string>
+    <string name="mobile_about_credit_zh_tw">Превод на традиционен китайски (#14)</string>
+    <string name="mobile_about_credit_ru">Превод на руски (#194)</string>
+    <string name="mobile_about_credit_tr">Превод на турски (#569)</string>
+    <string name="mobile_about_credit_zh_cn">Превод на опростен китайски (#594)</string>
+    <string name="mobile_about_credit_lyrics">Текстове, които се пренасят според екрана, корекция на менюто за изтегляне (#584, #560)</string>
+    <string name="mobile_about_credit_history">Възстановяване на последната сесия и корекции за премахването от историята, харесванията в MeeTune, известието за мултимедия и линковете към Shorts (#693, #691, #690, #688, #716)</string>
+    <string name="mobile_about_credit_vi">Превод на виетнамски и списък с промените (#315)</string>
+    <string name="mobile_about_credit_signin">Корекция на уеб входа за региони, които YouTube отказва (#422)</string>
+    <string name="mobile_about_credit_storage">По-малък кеш на телефони с малко място или памет (#434)</string>
+    <string name="mobile_about_credit_icons">Икони на приложението Red CRT, Chrome Play, Pixel Play, Starry Night и GTA VI (#193)</string>
+    <string name="mobile_about_credit_smarttube">SmartTube: плейърът и връзката с YouTube, върху които работи MeeTube</string>
+    <string name="mobile_about_credit_newtube">NewTube: приложението за телефон, от което израсна MeeTube</string>
+    <string name="mobile_about_credit_backdrop">Backdrop: лещата от течно стъкло върху лентите</string>
+    <string name="mobile_about_credit_autoeq">AutoEq: корекционните профили за слушалки</string>
+    <!-- Experimental SABR playback (was strings_sabr.xml) -->
+    <string name="sabr_vod_option">Предпочитане на SABR дори когато линковете работят (експериментално, от следващия видеоклип)</string>
+    <string name="sabr_vod_stopped">Експерименталното възпроизвеждане чрез SABR спря. Докоснете бутона за пускане, за да опитате отново, или изключете SABR в Настройки.</string>
+    <!-- MEETUBE(up-next): the countdown card over an ended video. %1$d = seconds left. -->
+    <string name="mobile_next_in">Следва след %1$d</string>
+    <string name="mobile_next_play">Пускане сега</string>
+    <string name="mobile_next_cancel">Отказ</string>
+    <string name="mobile_shorts_mute">Без звук</string>
+    <string name="mobile_shorts_unmute">Включване на звука</string>
+    <!-- MEETUBE(greeting): the held brand pill's greeting, by the time of day. -->
+    <string name="mobile_greet_morning">Добро утро</string>
+    <string name="mobile_greet_afternoon">Добър ден</string>
+    <string name="mobile_greet_evening">Добър вечер</string>
+    <string name="mobile_greet_night">Лека нощ</string>
+    <!-- MEETUBE(greeting): a classic quote under the greeting, a different one on every open. -->
+    <string-array name="mobile_greet_quotes">
+        <item>„Тайната да напреднеш е да започнеш.“\nМарк Твен</item>
+        <item>„Добре направеното е по-добро от добре казаното.“\nБенджамин Франклин</item>
+        <item>„Няма значение колко бавно вървиш, стига да не спираш.“\nКонфуций</item>
+        <item>„Пътят от хиляда мили започва с една крачка.“\nЛао Дзъ</item>
+        <item>„Простотата е върховното изящество.“\nЛеонардо да Винчи</item>
+        <item>„Бъди себе си, всички останали вече са заети.“\nОскар Уайлд</item>
+        <item>„Какъвто и да си, бъди добър в това.“\nЕйбрахам Линкълн</item>
+        <item>„Насред трудността се крие възможност.“\nАлберт Айнщайн</item>
+        <item>„Да познаваш себе си е началото на всяка мъдрост.“\nАристотел</item>
+        <item>„Щастието зависи от самите нас.“\nАристотел</item>
+        <item>„Най-добрият изход винаги минава през трудностите.“\nРобърт Фрост</item>
+        <item>„Нищо няма да се получи, ако ти не се потрудиш.“\nМая Анджелоу</item>
+        <item>„Останете гладни, останете безразсъдни.“\nСтив Джобс</item>
+        <item>„Животът е това, което се случва, докато си зает с други планове.“\nДжон Ленън</item>
+        <item>„Действай така, сякаш това, което правиш, има значение. То наистина има.“\nУилям Джеймс</item>
+        <item>„Спирай се при красотата на живота.“\nМарк Аврелий</item>
+        <item>„Не губи повече време в спорове какъв трябва да е добрият човек. Бъди такъв.“\nМарк Аврелий</item>
+        <item>„Късметът е, когато подготовката срещне възможността.“\nСенека</item>
+        <item>„Докато чакаме живота, той минава.“\nСенека</item>
+        <item>„Пропускаш всеки удар, който не си направил.“\nУейн Грецки</item>
+        <item>„Превърни раните си в мъдрост.“\nОпра Уинфри</item>
+        <item>„Не всички, които скитат, са изгубени.“\nДж. Р. Р. Толкин</item>
+        <item>„Единственият начин да вършиш велика работа е да обичаш това, което правиш.“\nСтив Джобс</item>
+        <item>„Малко по малко се стига далеч.“\nДж. Р. Р. Толкин</item>
+        <item>„Ако минаваш през ада, продължавай да вървиш.“\nУинстън Чърчил</item>
+        <item>„Прави каквото можеш, с каквото имаш, там, където си.“\nТеодор Рузвелт</item>
+        <item>„Каквото мислим, такива ставаме.“\nБуда</item>
+        <item>„Всеки миг е ново начало.“\nТ. С. Елиът</item>
+    </string-array>
+    <string name="mobile_focus_idle">Таймер · %d мин</string>
+    <string name="mobile_focus_running">Таймер · %s</string>
+    <string name="mobile_focus_start">Стартиране на таймера</string>
+    <string name="mobile_focus_stop">Спиране на таймера</string>
+    <string name="mobile_focus_started">Таймерът е включен: %d мин. Ще дойда да те намеря.</string>
+    <string name="mobile_focus_title">Побеждаваш ли, синко?</string>
+    <plurals name="mobile_focus_message">
+        <item quantity="one">Твоята %d минута изтече. Време е за концентрация. Видеоклиповете ще са тук, честна дума.</item>
+        <item quantity="other">Твоите %d минути изтекоха. Време е за концентрация. Видеоклиповете ще са тук, честна дума.</item>
+    </plurals>
+    <string name="mobile_focus_win">Да, залягам</string>
+    <string name="mobile_focus_snooze">Още 5 мин</string>
+    <string name="mobile_focus_won">Браво на моето дете. Дай всичко от себе си.</string>
+    <string name="mobile_focus_snoozed">5 минути. Броя ги.</string>
+    <string name="mobile_focus_snoozed_again">Пак ли? Добре, последни 5. Може би.</string>
+    <string name="mobile_focus_custom_title">Собствен таймер</string>
+    <string name="mobile_focus_custom_hint">Минути (от 1 до 600)</string>
+    <string name="mobile_shorts_clean_on">Бутоните са скрити. Задръжте, за да ги върнете</string>
+    <string name="mobile_shorts_clean_off">Бутоните се върнаха. Задръжте, за да ги скриете</string>
+    <string name="mobile_shorts_clean_tip">Съвет: задръжте върху Short, за да скриете бутоните му</string>
+    <string name="mobile_player_most_replayed">Най-преглеждан момент</string>
+    <string name="mobile_download_subtitles">Субтитри</string>
+    <string name="mobile_download_subtitles_off">Изключено</string>
+    <string name="mobile_download_subtitles_current">Избрани</string>
+    <!-- MEETUBE(widget): the home screen's Now playing. -->
+    <string name="mobile_widget_now_playing">Сега свири</string>
+    <string name="widget_now_playing_desc">Какво се пуска в момента, с контроли</string>
+    <string name="widget_nothing_playing">Нищо не се пуска. Докоснете за отваряне</string>
+    <string name="widget_previous">Предишен</string>
+    <string name="widget_play_pause">Пускане или пауза</string>
+    <string name="widget_next">Следващ</string>
+    <string name="mobile_widget_quick_actions">Бързи действия</string>
+    <string name="widget_quick_actions_desc">Най-бързият начин да търсите и да отворите MeeTube</string>
+    <string name="widget_search_hint">Търсене в MeeTube</string>
+    <string name="widget_voice">Гласово търсене</string>
+    <string name="mobile_settings_you_nav_avatar">Снимка на профила в раздела „Вие“</string>
+    <string name="mobile_settings_you_nav_avatar_summary">В долната лента вместо иконата „Вие“ се показва снимката на акаунта ви</string>
+    <string name="mobile_settings_you_hide_email">Скриване на имейла</string>
+    <string name="mobile_settings_you_hide_email_summary">Най-горе във „Вие“ се показва само името ви</string>
+    <!-- MEETUBE(ask): Ask about this video (AskSheet), answered by Gemini with the person's own key. -->
+    <string name="mobile_ask">Въпрос</string>
+    <string name="mobile_ask_title">Попитайте за този видеоклип</string>
+    <string name="mobile_ask_note">AI може да греши, затова проверявайте отговорите.</string>
+    <string name="mobile_ask_hint">Задайте въпрос…</string>
+    <string name="mobile_ask_send">Изпращане</string>
+    <string name="mobile_ask_summarize">Обобщаване на видеоклипа</string>
+    <string name="mobile_ask_summarize_prompt">Обобщи видеоклипа.</string>
+    <string name="mobile_ask_points">Кои са основните моменти?</string>
+    <string name="mobile_ask_summarize_in">Обобщаване на %1$s</string>
+    <string name="mobile_ask_summarize_in_prompt">Обобщи видеоклипа на %1$s.</string>
+    <string name="mobile_ask_save">Запазване на този чат с видеоклипа</string>
+    <string name="mobile_ask_unsave">Премахване на запазения чат</string>
+    <string name="mobile_ask_saved">Чатът е запазен с този видеоклип</string>
+    <string name="mobile_ask_unsaved">Запазеният чат е премахнат</string>
+    <string name="mobile_ask_thinking">Мисля…</string>
+    <string name="mobile_ask_failed">Gemini не отговори. Проверете връзката си и опитайте отново.</string>
+    <string name="mobile_ask_bad_key">Този ключ за Gemini не работи. Поставете нов в Настройки, Разширени, Ключ за Gemini API.</string>
+    <string name="mobile_ask_busy">Безплатният лимит на Gemini засега е изчерпан. Опитайте отново след минута.</string>
+    <string name="mobile_ask_setup">Отговорите идват от Gemini с ваш собствен безплатен API ключ. Вземете го от Google AI Studio и го поставете по-долу.</string>
+    <string name="mobile_ask_get_key">Вземане на безплатен ключ</string>
+    <string name="mobile_ask_key_hint">Поставете своя ключ за Gemini API</string>
+    <string name="mobile_notifications_title">Известия</string>
+    <string name="mobile_notifications_all">Всички</string>
+    <string name="mobile_notifications_comments">Коментари</string>
+    <string name="mobile_notifications_mentions">Споменавания</string>
+    <string name="mobile_notifications_today">Днес</string>
+    <string name="mobile_notifications_week">Тази седмица</string>
+    <string name="mobile_notifications_older">По-стари</string>
+    <string name="mobile_notifications_empty">Тук все още няма известия</string>
+    <string name="mobile_notifications_signin">Влезте в YouTube през уеб, за да видите известията си</string>
+    <string name="mobile_notifications_account_note">Известията тук се четат с този уеб акаунт</string>
+    <string name="mobile_notifications_history">История на известията</string>
+    <string name="mobile_notifications_new_videos">Нови видеоклипове</string>
+    <string name="mobile_notifications_history_clear">Изтриване на всички</string>
+    <string name="mobile_notifications_history_clear_confirm">Да се изтрие ли цялата история на известията?</string>
+    <string name="mobile_notifications_history_empty">Няма пропуснати известия. Новите качвания, за които MeeTube ви е известил, остават тук за един ден.</string>
+    <string name="mobile_notifications_history_deleted">Премахнато от историята</string>
+    <string name="mobile_mini_needs_keep_activities">Миниплейърът изисква „Без съхраняване на дейностите“ да е изключено в „Опции за програмисти“</string>
+    <string name="mobile_search_no_voice">На този телефон няма приложение за гласово въвеждане. Инсталирайте Google или друго такова приложение, за да търсите с глас.</string>
+    <string name="mobile_incognito">Инкогнито</string>
+    <string name="mobile_incognito_turn_on">Включване на режим „Инкогнито“</string>
+    <string name="mobile_incognito_turn_off">Изключване на режим „Инкогнито“</string>
+    <string name="mobile_incognito_sub">Гледаното и търсенията не се запазват</string>
+    <string name="mobile_incognito_summary">Това, което гледате, пускате и търсите, не се запазва нито на този телефон, нито в акаунта ви, докато не изключите режима</string>
+</resources>

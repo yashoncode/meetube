@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Публикации</string>
+    <string name="mobile_channel_sort">Сортиране</string>
+    <string name="mobile_posts_title">Публикации на %1$s</string>
+    <string name="mobile_posts_empty">Все още няма публикации</string>
+    <string name="mobile_posts_image">Изображение от публикацията</string>
+    <string name="mobile_posts_likes">%1$s харесвания</string>
+    <string name="mobile_posts_replies">%1$s отговора</string>
+    <string name="mobile_posts_like">Харесване на публикацията</string>
+    <string name="mobile_posts_like_failed">Публикацията не можа да се хареса. Опитайте отново.</string>
+    <string name="mobile_posts_comments_read_only">Харесването и отговарянето на коментари към публикации все още не е възможно</string>
+    <string name="mobile_comments_just_now">Току-що</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d изображение</item>
+        <item quantity="other">%1$d изображения</item>
+    </plurals>
+</resources>

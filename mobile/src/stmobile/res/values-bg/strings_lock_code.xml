@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The passcode of MeeTune's lock screen (MeeTuneLockKeypad). -->
+<resources>
+    <string name="meetune_lock_code_enter">Въведете кода</string>
+    <string name="meetune_lock_code_choose">Изберете код</string>
+    <string name="meetune_lock_code_again">Въведете го отново</string>
+    <string name="meetune_lock_code_mismatch">Кодовете не съвпадат. Започнете отначало.</string>
+    <string name="meetune_lock_code_wrong">Грешен код</string>
+    <!-- %1$s: a number of seconds -->
+    <string name="meetune_lock_code_wait">Опитайте отново след %1$s сек</string>
+    <!-- %1$s: a number of minutes -->
+    <string name="meetune_lock_code_wait_min">Опитайте отново след %1$s мин</string>
+    <!-- %1$s: 4 or 6 -->
+    <string name="meetune_lock_code_digits">Използване на %1$s цифри</string>
+    <string name="meetune_lock_code_no_recovery">Този телефон няма заключване на екрана, затова забравен код не може да се възстанови.</string>
+    <string name="meetune_lock_code_forgot">Забравен код?</string>
+    <string name="meetune_lock_code_forgot_title">Премахване на кода на MeeTune</string>
+    <string name="meetune_lock_code_forgot_text">Отключете със заключването на екрана на телефона.</string>
+    <string name="meetune_lock_code_fingerprint">Използване на отпечатък</string>
+    <string name="meetune_lock_code_fingerprint_title">Отключване на MeeTune</string>
+    <string name="meetune_lock_code_use_code">Използване на код</string>
+    <string name="meetune_lock_code_delete">Изтриване</string>
+    <string name="meetune_lock_code_cancel">Отказ</string>
+    <!-- Read aloud: %1$s digits typed of %2$s -->
+    <string name="meetune_lock_code_dots">Въведени са %1$s от %2$s цифри</string>
+</resources>

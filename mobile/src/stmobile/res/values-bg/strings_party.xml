@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(party): watching and listening together (ui/party). -->
+<resources>
+    <string name="party_title">Парти</string>
+    <string name="party_about">Гледайте видеоклипове и слушайте песни с приятели, всички в синхрон. Започнете парти и споделете линка му или се присъединете с код.</string>
+    <string name="party_invited">Приятел ви покани. Присъединете се и телефонът ви ще пуска това, което и неговият.</string>
+    <string name="party_host_text">Каквото пуснете, поставите на пауза или прескочите, същото става и на телефоните на приятелите ви.</string>
+    <string name="party_guest_text">Домакинът избира какво се пуска. Ако пуснете нещо друго, оставате в партито, а „Наваксване“ ви връща.</string>
+    <string name="party_start">Започване на парти</string>
+    <string name="party_join">Присъединяване</string>
+    <string name="party_name_hint">Вашето име</string>
+    <string name="party_need_name">Добавете името си, за да ви познаят приятелите</string>
+    <string name="party_guest">Гост</string>
+    <!-- The host in the list of names: "Asha · Host" -->
+    <string name="party_host_name">%1$s · Домакин</string>
+    <string name="party_code_hint">Код или линк</string>
+    <string name="party_bad_code">Това не е код за парти. Кодът има шест букви и цифри.</string>
+    <string name="party_share">Споделяне на линка</string>
+    <string name="party_share_text">Гледайте и слушайте с мен в MeeTube: %1$s</string>
+    <string name="party_end">Край на партито</string>
+    <string name="party_leave">Напускане на партито</string>
+    <string name="party_connecting">Свързване…</string>
+    <string name="party_host_away">Домакинът отсъства</string>
+    <plurals name="party_people">
+        <item quantity="one">Тук е %d човек</item>
+        <item quantity="other">Тук са %d души</item>
+    </plurals>
+    <string name="party_failed">Няма връзка със сървъра за партита. Проверете връзката си или опитайте друга мрежа</string>
+    <string name="party_busy">Сървърът за партита е зает. Опитайте отново след минута</string>
+    <string name="party_none">Няма парти с този код</string>
+    <string name="party_full">Партито е пълно</string>
+    <string name="party_over">Партито приключи</string>
+    <string name="party_add">Добавяне към партито</string>
+    <string name="party_added">Добавено към партито</string>
+    <string name="party_added_before">Вече е в списъка на партито</string>
+    <string name="party_list_full">Списъкът на партито е пълен</string>
+    <string name="party_host_chooses">Само домакинът избира какво следва</string>
+    <string name="party_up_next">Следва</string>
+    <string name="party_friends_add">Приятелите могат да добавят</string>
+    <string name="party_list_empty">Все още няма нищо. Изберете „Добавяне към партито“ в менюто на видеоклип или песен</string>
+    <string name="party_list_empty_host">Все още няма нищо. Домакинът избира какво следва</string>
+    <string name="party_by">Добавено от %s</string>
+    <string name="party_remove">Премахване от списъка на партито</string>
+    <string name="party_away">Все още сте в партито, но гледате нещо друго</string>
+    <string name="party_catch_up">Наваксване</string>
+    <string name="party_rejoin">Връщане в партито %s</string>
+    <string name="party_you_host">Домакинът напусна, затова партито продължава с вас като домакин</string>
+    <string name="party_not_host">Върнахте се. Сега домакин е ваш приятел</string>
+    <!-- The animated guide, a sentence or two for each scene. -->
+    <string name="party_guide">Как работи партито</string>
+    <string name="party_guide_start">Започнете парти. Вие сте домакинът, затова вашият телефон води.</string>
+    <string name="party_guide_share">Споделете линка или шестзначния код. Приятелите ви го отварят, докосват „Присъединяване“ и са вътре.</string>
+    <string name="party_guide_in_step">Пуснете, поставете на пауза или прескочете. Телефоните на всички правят същото в същия момент.</string>
+    <string name="party_guide_up_next">Приятелите избират какво следва с „Добавяне към партито“ в менюто на видеоклип или песен. Искате да избирате сами? Изключете „Приятелите могат да добавят“.</string>
+    <string name="party_guide_handover">Ако домакинът излезе, без да приключи партито, след малко домакин става някой приятел и партито продължава.</string>
+    <string name="party_guide_next">Напред</string>
+    <string name="party_guide_done">Разбрах</string>
+    <string name="party_elsewhere">Партито продължи от друг екран</string>
+    <string name="party_only_here">Приятелите ви не чуват това. То е само на вашия телефон</string>
+    <string name="party_outline">Контур на партито</string>
+    <string name="party_outline_rainbow">Дъга</string>
+    <string name="party_outline_rainbow_desc">Четирите цвята на Google обикалят около времето и логото по време на парти</string>
+    <string name="party_outline_accent">Акцентен цвят</string>
+    <string name="party_outline_accent_desc">Акцентният цвят на приложението</string>
+    <string name="party_outline_custom">Собствен цвят</string>
+    <string name="party_outline_custom_desc">Изберете какъвто цвят искате</string>
+    <string name="party_search_words">заедно приятели гледане слушане синхрон група джем домакин код купон</string>
+    <!-- Meedot, the character of the party's page, is a name: not translated. -->
+    <string name="party_meedot">Meedot. Докоснете, за да подскочи</string>
+    <string name="party_says_hi">Здравейте, аз съм Meedot</string>
+    <string name="party_says_invited">Приятелят ви чака</string>
+    <string name="party_says_alone">Сега поканете приятелите си</string>
+    <string name="party_says_together">Всички в синхрон</string>
+    <string name="party_says_connecting">Един момент…</string>
+    <string name="party_says_name">Как се казвате?</string>
+    <string name="party_says_oops">Не се получи</string>
+    <style name="ShapeAppearance.PartyChoice" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
+    </style>
+    <dimen name="party_stage">208dp</dimen>
+</resources>

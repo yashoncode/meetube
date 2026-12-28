@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MEETUNE(lyrics): the provider and the translation on the lyrics page -->
+    <string name="meetune_lyrics_by">Текст от %1$s</string>
+    <string name="meetune_lyrics_options">Превод или латинизиране</string>
+    <string name="meetune_lyrics_translate">Превод на текста</string>
+    <string name="meetune_lyrics_translate_summary">Значението под всеки ред</string>
+    <string name="meetune_lyrics_translate_off">Изключено</string>
+    <string name="meetune_lyrics_translating">Текстът се превежда…</string>
+    <string name="meetune_lyrics_translate_failed">Текстът не можа да се преведе. Проверете връзката си и опитайте отново</string>
+</resources>

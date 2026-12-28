@@ -968,7 +968,7 @@ public final class PlayerPages {
                 .option(context.getString(none), "");
         java.util.List<String[]> languages = new java.util.ArrayList<>();
         for (String code : new String[] {"en", "hi", "te", "ta", "kn", "ml", "mr", "bn", "gu", "pa", "ur", "ar",
-                "es", "fr", "de", "it", "pt", "ru", "uk", "pl", "nl", "ro", "tr", "fa", "iw", "ja", "ko",
+                "es", "fr", "de", "it", "pt", "ru", "uk", "bg", "pl", "nl", "ro", "tr", "fa", "iw", "ja", "ko",
                 "zh-Hans", "zh-Hant", "vi", "id", "th"}) {
             java.util.Locale locale = java.util.Locale.forLanguageTag(code);
             String name = locale.getDisplayName();

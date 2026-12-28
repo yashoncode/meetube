@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUNE(lock screen music): the page that changes MeeTune's lock screen (MeeTuneLockSettings). -->
+<resources>
+    <string name="meetune_lock_title">Музика на заключен екран</string>
+    <string name="meetune_lock_summary">Часовник, движеща се обложка, текст и собствен код</string>
+
+    <!-- Topics (the others have names elsewhere in the app) -->
+    <string name="meetune_lock_set_wallpaper">Тапет</string>
+    <string name="meetune_lock_set_buttons">Бутони</string>
+    <string name="meetune_lock_set_passcode">Код</string>
+
+    <!-- The preview's song, when none was played yet -->
+    <string name="meetune_lock_set_sample_title">Вашата песен</string>
+    <string name="meetune_lock_set_sample_artist">Вашият изпълнител</string>
+    <string-array name="meetune_lock_set_sample_lines">
+        <item>Прозорецът свети и чайникът пее</item>
+        <item>Тананикам тихо, докато се прибереш</item>
+        <item>Палтото на стола, ключът до вратата</item>
+        <item>Радиото знае за какво е нощта</item>
+        <item>Остави лампата да свети и поостани</item>
+    </string-array>
+
+    <!-- Shared choices -->
+    <string name="meetune_lock_set_centre">В центъра</string>
+    <string name="meetune_lock_set_left">Вляво</string>
+    <string name="meetune_lock_set_right">Вдясно</string>
+    <string name="meetune_lock_set_hidden">Скрито</string>
+    <string name="meetune_lock_set_align">Позиция</string>
+
+    <!-- Clock -->
+    <string name="meetune_lock_set_clock_on">Показване на часовника</string>
+    <string name="meetune_lock_set_font">Шрифт</string>
+    <string name="meetune_lock_set_font_app">Шрифт на приложението</string>
+    <string name="meetune_lock_set_font_thin">Тънък</string>
+    <string name="meetune_lock_set_font_serif">Със серифи</string>
+    <string name="meetune_lock_set_font_condensed">Стеснен</string>
+    <string name="meetune_lock_set_font_mono">Равноширок</string>
+    <string name="meetune_lock_set_font_hand">Ръкописен</string>
+    <string name="meetune_lock_set_size">Размер</string>
+    <string name="meetune_lock_set_look">Вид</string>
+    <string name="meetune_lock_set_look_solid">Плътен</string>
+    <string name="meetune_lock_set_look_outline">Контур</string>
+    <string name="meetune_lock_set_song_colour">Цвят от песента</string>
+    <string name="meetune_lock_set_own_colour">Собствен цвят</string>
+    <string name="meetune_lock_set_colour">Цвят</string>
+    <string name="meetune_lock_set_colour_yellow">Жълто</string>
+    <string name="meetune_lock_set_colour_peach">Прасковено</string>
+    <string name="meetune_lock_set_colour_pink">Розово</string>
+    <string name="meetune_lock_set_colour_lilac">Лилаво</string>
+    <string name="meetune_lock_set_colour_blue">Синьо</string>
+    <string name="meetune_lock_set_colour_mint">Мента</string>
+    <string name="meetune_lock_set_hours">Часове</string>
+    <string name="meetune_lock_set_hours_phone">Както на телефона</string>
+    <string name="meetune_lock_set_hours_12">12-часов</string>
+    <string name="meetune_lock_set_hours_24">24-часов</string>
+    <string name="meetune_lock_set_seconds">Секунди</string>
+    <string name="meetune_lock_set_date">Дата</string>
+    <string name="meetune_lock_set_battery">Ниво на батерията</string>
+    <string name="meetune_lock_set_message">Съобщение под часовника</string>
+    <string name="meetune_lock_set_message_none">Ваш собствен ред, например име или напомняне</string>
+    <string name="meetune_lock_set_message_body">До %1$d знака. Оставете празно, ако не искате съобщение.</string>
+
+    <!-- Wallpaper -->
+    <string name="meetune_lock_set_wall_moving">Движеща се картина</string>
+    <string name="meetune_lock_set_wall_cover">Обложка</string>
+    <string name="meetune_lock_set_wall_blurred">Размазана обложка</string>
+    <string name="meetune_lock_set_wall_colours">Цветове от песента</string>
+    <string name="meetune_lock_set_wall_photo">Ваша снимка</string>
+    <string name="meetune_lock_set_photo_change">Промяна на снимката</string>
+    <string name="meetune_lock_set_photo_change_summary">Изберете друга снимка от този телефон</string>
+    <string name="meetune_lock_set_photo_failed">Снимката не можа да се отвори</string>
+    <string name="meetune_lock_set_blur_top">Размазване отгоре</string>
+    <string name="meetune_lock_set_blur">Размазване отдолу</string>
+    <string name="meetune_lock_set_dim">Затъмняване</string>
+    <string name="meetune_lock_set_drift">Бавно движение</string>
+    <string name="meetune_lock_set_drift_summary">Неподвижната картина леко се движи и мащабира</string>
+
+    <!-- Player -->
+    <string name="meetune_lock_set_card">Карта</string>
+    <string name="meetune_lock_set_card_clear">Прозрачна</string>
+    <string name="meetune_lock_set_card_dark">Тъмна</string>
+    <string name="meetune_lock_set_card_none">Без карта</string>
+    <string name="meetune_lock_set_corner">Заоблени ъгли</string>
+    <string name="meetune_lock_set_card_cover">Малка обложка</string>
+    <string name="meetune_lock_set_card_cover_summary">Обложката до името на песента</string>
+    <string name="meetune_lock_set_names">Име на песента</string>
+    <string name="meetune_lock_set_progress">Лента за напредъка</string>
+    <string name="meetune_lock_set_progress_slim">Тънка</string>
+    <string name="meetune_lock_set_progress_thick">Дебела</string>
+    <string name="meetune_lock_set_times">Времена</string>
+    <string name="meetune_lock_set_times_summary">Колко е минало от песента и колко остава</string>
+
+    <!-- Lyrics -->
+    <string name="meetune_lock_set_lyrics_first">Отваряне с текста</string>
+    <string name="meetune_lock_set_lyrics_first_summary">Текстът се показва първи, когато песента има такъв</string>
+    <string name="meetune_lock_set_lyrics_size">Размер на текста</string>
+    <string name="meetune_lock_set_lyrics_words">Дума по дума</string>
+    <string name="meetune_lock_set_lyrics_words_summary">Думите се запълват, докато се пеят</string>
+    <string name="meetune_lock_set_lyrics_blur">Размазване на другите редове</string>
+    <string name="meetune_lock_set_lyrics_blur_summary">Само изпяваният ред остава ясен</string>
+
+    <!-- Buttons -->
+    <string name="meetune_lock_set_button_left">Ляв бутон</string>
+    <string name="meetune_lock_set_button_right">Десен бутон</string>
+    <string name="meetune_lock_set_icon_left">Лява икона</string>
+    <string name="meetune_lock_set_icon_right">Дясна икона</string>
+    <string name="meetune_lock_set_icon_own">Собствената икона на бутона</string>
+    <string name="meetune_lock_set_icon_note">Нота</string>
+    <string name="meetune_lock_set_icon_bells">Коледни камбанки</string>
+    <string name="meetune_lock_set_icon_snowflake">Снежинка</string>
+    <string name="meetune_lock_set_icon_tree">Коледна елха</string>
+    <string name="meetune_lock_set_icon_sparkles">Искри</string>
+    <string name="meetune_lock_set_torch">Фенерче</string>
+    <string name="meetune_lock_set_camera">Камера</string>
+    <string name="meetune_lock_set_favourite">Бутон за любими</string>
+    <string name="meetune_lock_set_star">Звезда</string>
+    <string name="meetune_lock_set_heart">Сърце</string>
+    <string name="meetune_lock_set_skip">Предишна и следваща</string>
+    <string name="meetune_lock_set_lyrics_button">Бутон за текста</string>
+    <string name="meetune_lock_set_swipe">Смяна на песента с плъзгане</string>
+    <string name="meetune_lock_set_swipe_summary">Плъзнете настрани върху картата на плейъра</string>
+
+    <!-- Passcode -->
+    <string name="meetune_lock_set_passcode_summary">Искане на код преди излизане от музикалния екран</string>
+    <string name="meetune_lock_set_passcode_change">Промяна на кода</string>
+    <string name="meetune_lock_set_digits_4">4 цифри</string>
+    <string name="meetune_lock_set_digits_6">6 цифри</string>
+    <string name="meetune_lock_set_fingerprint">Отключване с отпечатък</string>
+    <string name="meetune_lock_set_fingerprint_summary">Кодът също продължава да работи</string>
+    <string name="meetune_lock_set_passcode_note">Това е собственият код на MeeTune, отделен от кода на телефона. Той заключва този музикален екран, а не телефона.</string>
+
+    <!-- More -->
+    <string name="meetune_lock_set_awake">Екранът да остава включен</string>
+    <string name="meetune_lock_set_awake_summary">Докато на този екран свири песен</string>
+    <string name="meetune_lock_set_over">Показване върху заключения екран на телефона</string>
+    <string name="meetune_lock_set_over_summary">Музиката е на екрана, когато събудите телефона</string>
+    <string name="meetune_lock_set_pin">Блокиране на „Начало“ и „Скорошни“</string>
+    <string name="meetune_lock_set_pin_summary">Android пита дали да фиксира приложението и показва как да излезете</string>
+    <string name="meetune_lock_set_hide_bar">Скриване на лентата на състоянието</string>
+    <string name="meetune_lock_set_hide_bar_summary">Без часовника и иконите на телефона най-горе</string>
+    <string name="meetune_lock_set_reset">Нулиране на облика</string>
+    <string name="meetune_lock_set_reset_summary">Всичко тук се връща в началния си вид</string>
+    <string name="meetune_lock_set_reset_body">Всеки избор на тази страница се връща в началния си вид, включително снимката. Кодът остава.</string>
+</resources>

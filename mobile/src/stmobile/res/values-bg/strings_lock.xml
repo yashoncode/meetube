@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUNE(lock screen music) -->
+<resources>
+    <string name="meetune_lock_no_torch">Фенерчето не е налично в момента</string>
+    <string name="meetune_lock_no_camera">Няма намерено приложение за камера</string>
+    <string name="meetune_lock_hold">Задръжте, за да персонализирате</string>
+    <!-- The light behind the head of the song's bar, in MeeTune's player and on its lock screen -->
+    <string name="meetune_seek_glow">Сияние на лентата за превъртане</string>
+</resources>

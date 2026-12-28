@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(party): the party's chat (ui/party/PartyChat). -->
+<resources>
+    <string name="party_chat">Чат</string>
+    <string name="party_chat_hint">Съобщение, @ за споменаване</string>
+    <string name="party_chat_note">Всички в партито могат да четат това. Съобщенията минават през сървъра на MeeTube, не са шифровани от край до край и се изтриват, когато партито приключи.</string>
+    <string name="party_chat_slow">Изчакайте няколко секунди преди следващото</string>
+    <string name="party_chat_react">Реагиране с %s</string>
+    <string name="party_chat_delete">Изтриване за всички</string>
+    <!-- "Asha: hello" on the bubble over the page -->
+</resources>
