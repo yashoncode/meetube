@@ -23,7 +23,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoDownloads;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.newtube.mobile.ui.browse.NavTabs;
@@ -230,9 +229,7 @@ final class BarEditor extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         choice.option(c.getString(R.string.mobile_settings_tabs_none), NavTabs.NONE);
         mPage.onRowClicked(choice.bind(() -> NavTabs.get(c, chosenSlot), sectionId -> {
             NavTabs.set(c, chosenSlot, sectionId);
-            if (sectionId != NavTabs.NONE) {
-                BrowsePresenter.instance(c).enableSection(sectionId, true);
-            }
+            NavTabs.enableTab(c, sectionId);
         }));
     }
 
@@ -269,9 +266,7 @@ final class BarEditor extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         NavTabs.setLayout(mContext, tabs.get(0), tabs.get(1), searchPosition, onTop);
         // A tab on the bar is switched on (#54): one turned off under You used to vanish from the bar too.
         for (int tab : tabs) {
-            if (tab != NavTabs.NONE) {
-                BrowsePresenter.instance(mContext).enableSection(tab, true);
-            }
+            NavTabs.enableTab(mContext, tab);
         }
         notifyItemChanged(mItems.indexOf(SEARCH)); // its line says where a drag would take it now
     }
@@ -456,6 +451,12 @@ final class BarEditor extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 return R.drawable.ic_nav_history;
             case MediaGroup.TYPE_TRENDING:
                 return R.drawable.ic_nav_hyped;
+            case MediaGroup.TYPE_USER_PLAYLISTS:
+                return R.drawable.ic_nav_playlists;
+            case NavTabs.WATCH_LATER:
+                return R.drawable.ic_menu_watch_later;
+            case NavTabs.LIKED_VIDEOS:
+                return R.drawable.ic_watch_thumb_up_outline;
             default:
                 return R.drawable.ic_mobile_add;
         }
@@ -510,6 +511,12 @@ final class BarEditor extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 return R.string.header_downloads;
             case MediaGroup.TYPE_TRENDING:
                 return R.string.header_trending;
+            case MediaGroup.TYPE_USER_PLAYLISTS:
+                return R.string.header_playlists;
+            case NavTabs.WATCH_LATER:
+                return R.string.mobile_you_watch_later;
+            case NavTabs.LIKED_VIDEOS:
+                return R.string.mobile_you_liked_videos;
             default:
                 return R.string.header_history;
         }

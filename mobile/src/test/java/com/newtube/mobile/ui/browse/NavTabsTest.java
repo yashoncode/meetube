@@ -1,5 +1,6 @@
 package com.newtube.mobile.ui.browse;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -48,5 +49,19 @@ public class NavTabsTest {
         NavTabs.setShownInYou(mContext, SUBS, false);
         assertFalse(NavTabs.isShownInYou(mContext, SUBS));
         assertFalse(SidebarService.instance(mContext).isSectionPinned(SUBS));
+    }
+
+    /** Issue #805: Watch later is a button, so it is never switched on as a section nor opened on. */
+    @Test
+    public void aPlaylistTabIsNoSection() {
+        NavTabs.setLayout(mContext, NavTabs.WATCH_LATER, SUBS, 1, false);
+        NavTabs.enableTab(mContext, NavTabs.WATCH_LATER);
+        assertFalse(SidebarService.instance(mContext).isSectionPinned(NavTabs.WATCH_LATER));
+
+        NavTabs.setShowHome(mContext, false);
+        assertEquals(SUBS, NavTabs.landingSectionId(mContext));
+        NavTabs.setLayout(mContext, NavTabs.LIKED_VIDEOS, NavTabs.WATCH_LATER, 1, false);
+        assertEquals(NavTabs.NONE, NavTabs.landingSectionId(mContext));
+        NavTabs.setShowHome(mContext, true);
     }
 }

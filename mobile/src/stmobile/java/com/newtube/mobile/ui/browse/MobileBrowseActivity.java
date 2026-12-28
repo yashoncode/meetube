@@ -1821,6 +1821,13 @@ public class MobileBrowseActivity extends MobileActivity
                 }
                 return false; // a button, not a place: the tab you were on stays lit
             }
+            if (isPlaylistButton(item.getItemId())) { // issue #805: Watch later and Liked videos are buttons too
+                if (!mSuppressNavCallback) {
+                    com.newtube.mobile.ui.common.Haptics.nav(mBottomNav, 40, 255);
+                    onNavItemChosen(item.getItemId());
+                }
+                return false;
+            }
             if (!mSuppressNavCallback) {
                 com.newtube.mobile.ui.common.Haptics.nav(mBottomNav, Float.isNaN(mNavDragFromX) ? 40 : 30, 255); // MEETUBE(nav haptics): tap, or let go
                 int itemId = item.getItemId();
@@ -2075,6 +2082,9 @@ public class MobileBrowseActivity extends MobileActivity
             // Search is a button, not a place: it opens, and the lens goes back to the lit tab.
             SearchPresenter.instance(this).startSearch(null);
             target = mBottomNav.getSelectedItemId();
+        } else if (isPlaylistButton(target)) {
+            onNavItemChosen(target);
+            target = mBottomNav.getSelectedItemId();
         }
         if (target != mBottomNav.getSelectedItemId()) {
             mNavDragFromX = mNavDragLens ? x : Float.NaN;
@@ -2211,7 +2221,16 @@ public class MobileBrowseActivity extends MobileActivity
                 && event.getRawY() >= at[1] && event.getRawY() < at[1] + view.getHeight();
     }
 
+    /** Issue #805: a Watch later or Liked videos tab, which opens the playlist's page and never stays lit. */
+    private static boolean isPlaylistButton(int itemId) {
+        return NavTabs.playlistId(itemId - ITEM_ID_OFFSET) != null;
+    }
+
     private void onNavItemChosen(int itemId) {
+        if (isPlaylistButton(itemId)) {
+            openLibraryPlaylist(this, NavTabs.playlistId(itemId - ITEM_ID_OFFSET));
+            return;
+        }
         // MEETUBE(shorts): like YouTube, the Shorts tab IS the vertical player - no grid. The tab
         // loads the feed (spinner only) and opens its first unseen short; leaving the player comes
         // back to the tab you were on (onResume).
@@ -2542,11 +2561,21 @@ public class MobileBrowseActivity extends MobileActivity
         decor.postDelayed(once, 150); // a tab that draws nothing new: the slide waits no longer than this
     }
 
+    /** Issue #805: the Watch later or Liked videos tab tapped on the Shorts player's bar, 0 for none. */
+    private int mPlaylistAfterShorts;
+
     /** The Shorts player was closed: back to the tab before Shorts (or the one its bar was tapped on). */
     private void leaveClosedShorts() {
         sShortsClosed = false;
         int leaveTo = sShortsLeaveTo;
         sShortsLeaveTo = 0;
+        if (isPlaylistButton(leaveTo)) {
+            // The player is still closing: the playlist opens once Browse is in front again (onResume),
+            // over the tab before Shorts. Closed onto another screen, it is dropped.
+            mPlaylistAfterShorts = leaveTo;
+            mBottomNav.postDelayed(() -> mPlaylistAfterShorts = 0, 3_000);
+            leaveTo = 0;
+        }
         if (leaveTo != 0 && mBottomNav.getMenu().findItem(leaveTo) != null) {
             if (mCurrentSectionId == MediaGroup.TYPE_SHORTS) {
                 mLastNonShortsNavItem = leaveTo; // mLeaveShortsTab below lands there
@@ -3035,14 +3064,15 @@ public class MobileBrowseActivity extends MobileActivity
                 () -> com.newtube.mobile.ui.meetune.MeeTune.closeHomeHint(this));
     }
 
-    /** MEETUBE(you page): Subscriptions and Downloads stay in Library while on the bottom bar too. */
+    /** MEETUBE(you page): Subscriptions, Downloads and Playlists stay in Library while on the bottom bar too. */
     private static boolean isAlwaysInLibrary(int sectionId) {
-        return sectionId == MediaGroup.TYPE_SUBSCRIPTIONS || sectionId == VideoDownloads.SECTION_ID;
+        return sectionId == MediaGroup.TYPE_SUBSCRIPTIONS || sectionId == VideoDownloads.SECTION_ID
+                || sectionId == MediaGroup.TYPE_USER_PLAYLISTS;
     }
 
     /**
      * MEETUBE(you order): Library follows NavTabs; Explore follows the presenter's sidebar order.
-     * Sections on the bottom bar are excluded except Subscriptions and Downloads. Pinned channels
+     * Sections on the bottom bar are excluded except the ones in {@link #isAlwaysInLibrary}. Pinned channels
      * and playlists have their own group. Long-press on a section opens its management menu.
      */
     private void rebuildYouRows() {
@@ -3295,20 +3325,25 @@ public class MobileBrowseActivity extends MobileActivity
         boolean watchLater = "WL".equals(playlistId);
         String title = getString(watchLater ? R.string.mobile_you_watch_later : R.string.mobile_you_liked_videos);
         int icon = watchLater ? R.drawable.ic_menu_watch_later : R.drawable.ic_watch_thumb_up_outline;
-        View row = addYouRow(R.layout.item_mobile_you_tile, icon, title, () -> {
-            com.newtube.mobile.ui.common.LastSession.savePlaylist(this, playlistId, title);
-            Video playlist = new Video();
-            playlist.playlistId = playlistId;
-            playlist.title = title;
-            com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelUploadsPresenter.instance(this)
-                    .openChannel(playlist);
-        });
+        View row = addYouRow(R.layout.item_mobile_you_tile, icon, title, () -> openLibraryPlaylist(this, playlistId));
         float density = getResources().getDisplayMetrics().density;
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Math.round(88 * density), 1f);
         int margin = Math.round(5 * density);
         lp.setMargins(margin, margin, margin, margin);
         row.setLayoutParams(lp);
         return row;
+    }
+
+    /** Opens Watch later ("WL") or Liked videos ("LL"), from its You row or its tab. */
+    private static void openLibraryPlaylist(Activity screen, String playlistId) {
+        String title = screen.getString("WL".equals(playlistId)
+                ? R.string.mobile_you_watch_later : R.string.mobile_you_liked_videos);
+        com.newtube.mobile.ui.common.LastSession.savePlaylist(screen, playlistId, title);
+        Video playlist = new Video();
+        playlist.playlistId = playlistId;
+        playlist.title = title;
+        com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelUploadsPresenter.instance(screen)
+                .openChannel(playlist);
     }
 
     private void openFromYou(int sectionId) {
@@ -5279,6 +5314,12 @@ public class MobileBrowseActivity extends MobileActivity
                 return R.drawable.ic_nav_downloads;
             case MediaGroup.TYPE_TRENDING:
                 return R.drawable.ic_nav_hyped;
+            case MediaGroup.TYPE_USER_PLAYLISTS:
+                return R.drawable.ic_nav_playlists;
+            case NavTabs.WATCH_LATER: // never lit, so no filled pair
+                return R.drawable.ic_menu_watch_later;
+            case NavTabs.LIKED_VIDEOS:
+                return R.drawable.ic_watch_thumb_up_outline;
             default:
                 return 0;
         }
@@ -5305,6 +5346,10 @@ public class MobileBrowseActivity extends MobileActivity
         int[] ids = {NavTabs.showHome(this) ? MediaGroup.TYPE_HOME : NavTabs.NONE, // MEETUBE(issue #213)
                 NavTabs.get(this, NavTabs.FIRST), NavTabs.get(this, NavTabs.SECOND)};
         for (int id : ids) {
+            if (NavTabs.playlistId(id) != null) { // issue #805: no section of the presenter's, only a tab
+                chosen.add(new BrowseSection(id, getString(navTitleFor(id)), BrowseSection.TYPE_GRID, navIconFor(this, id)));
+                continue;
+            }
             BrowseSection match = id == NavTabs.NONE ? null : findPreferredSection(enabledSections, chosen, id,
                     id == MediaGroup.TYPE_HOME ? R.string.header_home : 0);
 
@@ -5565,6 +5610,11 @@ public class MobileBrowseActivity extends MobileActivity
             mBottomNav.postDelayed(mLeaveShortsTab, 240);
         } else {
             maybeLaunchShorts();
+        }
+        if (mPlaylistAfterShorts != 0) {
+            int playlist = mPlaylistAfterShorts;
+            mPlaylistAfterShorts = 0;
+            mBottomNav.post(() -> onNavItemChosen(playlist));
         }
 
         updateAccountRow();
@@ -5912,6 +5962,12 @@ public class MobileBrowseActivity extends MobileActivity
                 return R.string.header_downloads;
             case MediaGroup.TYPE_TRENDING:
                 return R.string.header_trending;
+            case MediaGroup.TYPE_USER_PLAYLISTS:
+                return R.string.header_playlists;
+            case NavTabs.WATCH_LATER:
+                return R.string.mobile_you_watch_later;
+            case NavTabs.LIKED_VIDEOS:
+                return R.string.mobile_you_liked_videos;
             default:
                 return 0;
         }
@@ -5959,6 +6015,10 @@ public class MobileBrowseActivity extends MobileActivity
         boolean hasSearch = searchLit && source.findItem(SEARCH_ITEM_ID) != null;
         bar.setSelectedItemId(hasSearch ? SEARCH_ITEM_ID : browse.mBottomNav.getSelectedItemId());
         com.google.android.material.navigation.NavigationBarView.OnItemSelectedListener goBack = item -> {
+            if (isPlaylistButton(item.getItemId())) { // opens right over this screen, Back returns to it
+                openLibraryPlaylist(screen, NavTabs.playlistId(item.getItemId() - ITEM_ID_OFFSET));
+                return false;
+            }
             Object playback = PlaybackPresenter.instance(screen).getPlayer();
             Activity player = playback instanceof Activity ? (Activity) playback : null;
             boolean keepPlayer = player != null && !player.isFinishing() && !player.isDestroyed()

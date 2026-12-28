@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.text.TextUtils;
 
+import androidx.annotation.Nullable;
+
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
@@ -25,9 +27,13 @@ public final class NavTabs {
     public static final int NONE = -1;
     public static final int FIRST = 0;
     public static final int SECOND = 1;
+    /** Issue #805: the account's Watch later and Liked videos. Not sections: a tap opens the playlist's own page. */
+    public static final int WATCH_LATER = 301;
+    public static final int LIKED_VIDEOS = 302;
     /** What a slot can hold, in the order Settings lists them. */
     public static final int[] CHOICES = {MediaGroup.TYPE_SHORTS, MediaGroup.TYPE_SUBSCRIPTIONS,
-            VideoDownloads.SECTION_ID, MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_TRENDING};
+            VideoDownloads.SECTION_ID, MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_TRENDING,
+            MediaGroup.TYPE_USER_PLAYLISTS, WATCH_LATER, LIKED_VIDEOS};
     private static final String PREFS = "meetube_nav_tabs";
     private static final String[] KEYS = {"before_search", "after_search"}; // the names from when Search sat between
     private static final String KEY_SHORTS_ICON = "youtube_shorts_icon";
@@ -53,7 +59,20 @@ public final class NavTabs {
     private NavTabs() {
     }
 
-    /** The section id in {@code slot}, or {@link #NONE}. */
+    /** The playlist a tab opens ("WL", "LL"), or null when the tab is a section. */
+    @Nullable
+    public static String playlistId(int tabId) {
+        return tabId == WATCH_LATER ? "WL" : tabId == LIKED_VIDEOS ? "LL" : null;
+    }
+
+    /** A section put on the bar is switched on (#54); the playlists and an empty slot have nothing to switch. */
+    public static void enableTab(Context context, int tabId) {
+        if (tabId != NONE && playlistId(tabId) == null) {
+            BrowsePresenter.instance(context).enableSection(tabId, true);
+        }
+    }
+
+    /** What {@code slot} holds (one of {@link #CHOICES}), or {@link #NONE}. */
     public static int get(Context context, int slot) {
         int id = prefs(context).getInt(KEYS[slot], DEFAULTS[slot]);
         return id == MediaGroup.TYPE_SHORTS && com.newtube.mobile.ui.common.ShortsFilter.off(context) ? NONE : id;
@@ -134,7 +153,7 @@ public final class NavTabs {
 
     /**
      * The tab Home's place goes to: Home, or with Home removed the first bar tab that is a feed
-     * (Shorts is a player), else {@link #NONE} (You).
+     * (Shorts is a player, Watch later and Liked videos are buttons), else {@link #NONE} (You).
      */
     public static int landingSectionId(Context context) {
         if (showHome(context)) {
@@ -142,7 +161,7 @@ public final class NavTabs {
         }
         for (int slot : new int[] {FIRST, SECOND}) {
             int id = get(context, slot);
-            if (id != NONE && id != MediaGroup.TYPE_SHORTS) {
+            if (id != NONE && id != MediaGroup.TYPE_SHORTS && playlistId(id) == null) {
                 return id;
             }
         }
