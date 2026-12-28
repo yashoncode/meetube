@@ -832,6 +832,8 @@
     <string name="mobile_live_chat_all_summary">Pokazuje każdą wiadomość, także prawdopodobny spam</string>
     <string name="mobile_live_chat_gift">Wysłano prezent</string>
     <string name="mobile_live_chat_name_copied">Skopiowano: %1$s</string>
+    <string name="mobile_live_chat_copy_name">Kopiuj nazwę</string>
+    <string name="mobile_live_chat_action_failed">Nie udało się tego zrobić. Spróbuj ponownie.</string>
     <string name="mobile_live_chat_latest">Przejdź do najnowszej wiadomości</string>
     <string name="mobile_live_chat_pin_hide">Ukryj przypiętą wiadomość</string>
     <string name="mobile_player_pitch">Wysokość dźwięku</string>

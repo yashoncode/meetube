@@ -737,6 +737,8 @@
     <string name="mobile_live_chat_all_summary">Показывает все сообщения, включая вероятный спам</string>
     <string name="mobile_live_chat_gift">Отправил(а) подарок</string>
     <string name="mobile_live_chat_name_copied">%1$s скопировано</string>
+    <string name="mobile_live_chat_copy_name">Копировать имя</string>
+    <string name="mobile_live_chat_action_failed">Не удалось выполнить действие. Повторите попытку.</string>
     <string name="mobile_live_chat_latest">К новым сообщениям</string>
     <string name="mobile_live_chat_pin_hide">Скрыть закреплённое сообщение</string>
     <string name="mobile_channel_search">Поиск по каналу</string>

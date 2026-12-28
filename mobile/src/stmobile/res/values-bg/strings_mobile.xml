@@ -294,6 +294,8 @@
     <string name="mobile_live_chat_all_summary">Показва всяко съобщение, включително вероятния спам</string>
     <string name="mobile_live_chat_gift">Изпрати подарък</string>
     <string name="mobile_live_chat_name_copied">Копирано: %1$s</string>
+    <string name="mobile_live_chat_copy_name">Копиране на името</string>
+    <string name="mobile_live_chat_action_failed">Действието не бе изпълнено. Опитайте отново.</string>
     <string name="mobile_live_chat_latest">Към най-новото съобщение</string>
     <string name="mobile_live_chat_pin_hide">Скриване на закаченото съобщение</string>
 

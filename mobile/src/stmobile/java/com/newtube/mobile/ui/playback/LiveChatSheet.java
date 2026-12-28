@@ -43,7 +43,9 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.snackbar.Snackbar;
 import com.liskovsoft.mediaserviceinterfaces.data.ChatItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.youtubeapi.chat.ChatModeration;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.web.WebSessionException;
 import com.newtube.mobile.ui.common.Haptics;
@@ -53,6 +55,7 @@ import com.newtube.mobile.ui.signin.MobileWebSignInActivity;
 import com.newtube.mobile.ui.signin.WebSignInSheet;
 import com.newtube.mobile.ui.signin.WebSignInState;
 
+import java.util.Arrays;
 import java.util.List;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -74,6 +77,8 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
         List<ChatItem> getChatSnapshot();
         @Nullable Video getChatVideo();
         void onChatMessageSent(ChatItem item);
+        /** The viewer took a message down ({@link ChatItem#TYPE_REMOVED}). */
+        void onChatMessageRemoved(ChatItem removed);
         void registerChatObserver(Observer observer);
         void unregisterChatObserver(Observer observer);
         /** The panel was closed by the user: stop the live-chat stream the Activity opened for it. */
@@ -120,6 +125,7 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
     private TextView mFilter;
     private TextView mViewers;
     private View mLatest;
+    @Nullable private BottomSheetDialog mMenu;
     private ViewGroup mTickers;
     private ViewGroup mGifts;
     private View mPin;
@@ -185,7 +191,7 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
         mEmpty = view.findViewById(R.id.chat_sheet_empty);
         mList = view.findViewById(R.id.chat_sheet_list);
 
-        mAdapter = new LiveChatAdapter();
+        mAdapter = new LiveChatAdapter(this::onMessageClicked);
         LinearLayoutManager lm = new LinearLayoutManager(getContext());
         lm.setStackFromEnd(true); // newest at the bottom, list starts pinned to the end
         mList.setLayoutManager(lm);
@@ -251,12 +257,9 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
     }
 
     private void showFilter() {
-        BottomSheetDialog sheet = Haptics.watch(new BottomSheetDialog(requireContext()));
+        BottomSheetDialog sheet = listSheet(getString(R.string.mobile_live_chat_filter));
         LayoutInflater inflater = LayoutInflater.from(requireContext());
-        View content = inflater.inflate(R.layout.sheet_mobile_speed, null);
-        ((TextView) content.findViewById(R.id.speed_sheet_title)).setText(R.string.mobile_live_chat_filter);
-        content.findViewById(R.id.speed_sheet_more).setVisibility(View.GONE);
-        ViewGroup list = content.findViewById(R.id.speed_sheet_list);
+        ViewGroup list = sheet.findViewById(R.id.speed_sheet_list);
         for (boolean all : new boolean[] {false, true}) {
             View row = inflater.inflate(R.layout.item_mobile_settings_choice, list, false);
             ((RadioButton) row.findViewById(R.id.settings_choice_radio)).setChecked(all == isAllMessages(requireContext()));
@@ -271,11 +274,170 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
             });
             list.addView(row);
         }
+        sheet.show();
+    }
+
+    /** A sheet with this title and an empty {@code speed_sheet_list}, not shown yet. */
+    private BottomSheetDialog listSheet(CharSequence title) {
+        BottomSheetDialog sheet = Haptics.watch(new BottomSheetDialog(requireContext()));
+        View content = LayoutInflater.from(requireContext()).inflate(R.layout.sheet_mobile_speed, null);
+        ((TextView) content.findViewById(R.id.speed_sheet_title)).setText(title);
+        content.findViewById(R.id.speed_sheet_more).setVisibility(View.GONE);
         sheet.setContentView(content);
         sheet.getBehavior().setSkipCollapsed(true);
         sheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
         if (mColumn[0]) MobileSheets.keepSystemBarsHidden(sheet.getWindow());
+        return sheet;
+    }
+
+    // MEETUBE(live chat, issue #800): a message's menu. Its items are YouTube's for the web sign-in,
+    // so a moderator gets Remove, timeout and Hide user here, and a viewer Block.
+
+    private void onMessageClicked(ChatItem item) {
+        if (item.getMenuParams() == null || !WebSignInState.isSignedIn(requireContext())) {
+            LiveChatAdapter.copyName(requireContext(), item.getAuthorName()); // nothing to choose from
+            return;
+        }
+        BottomSheetDialog sheet = openMenu(item.getAuthorName());
+        addMenuRow(sheet, getString(R.string.mobile_live_chat_copy_name), R.drawable.ic_transcript_copy,
+                () -> LiveChatAdapter.copyName(requireContext(), item.getAuthorName()));
+        loadMenu(sheet, item);
         sheet.show();
+    }
+
+    private void loadMenu(BottomSheetDialog sheet, ChatItem item) {
+        ViewGroup list = sheet.findViewById(R.id.speed_sheet_list);
+        android.widget.ProgressBar progress = new android.widget.ProgressBar(sheet.getContext());
+        int size = Math.round(52 * getResources().getDisplayMetrics().density);
+        int pad = size / 4;
+        progress.setPadding(pad, pad, pad, pad);
+        list.addView(progress, ViewGroup.LayoutParams.MATCH_PARENT, size);
+        Disposable request = RxHelper.fromCallable(() -> ChatModeration.open(item.getMenuParams()))
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(items -> {
+                    if (mAdapter == null) return;
+                    list.removeView(progress);
+                    for (ChatModeration.Item choice : items) {
+                        addMenuRow(sheet, choice.text, menuIcon(choice.icon), () -> onMenuItem(item, choice));
+                    }
+                }, error -> {
+                    if (mAdapter == null) return;
+                    list.removeView(progress);
+                    if (isExpired(error)) {
+                        sheet.dismiss();
+                        onExpired();
+                        return;
+                    }
+                    View[] retry = new View[1];
+                    retry[0] = addMenuRow(sheet, getString(R.string.mobile_comments_try_again), 0, null);
+                    retry[0].setOnClickListener(v -> {
+                        list.removeView(retry[0]);
+                        loadMenu(sheet, item);
+                    });
+                });
+        sheet.setOnDismissListener(d -> request.dispose());
+    }
+
+    private BottomSheetDialog openMenu(CharSequence title) {
+        if (mMenu != null) mMenu.dismiss();
+        mMenu = listSheet(title);
+        return mMenu;
+    }
+
+    private View addMenuRow(BottomSheetDialog sheet, CharSequence text, int icon, @Nullable Runnable onClick) {
+        ViewGroup list = sheet.findViewById(R.id.speed_sheet_list);
+        View row = LayoutInflater.from(requireContext()).inflate(R.layout.item_mobile_dialog_row, list, false);
+        ((TextView) row.findViewById(R.id.dialog_row_title)).setText(text);
+        android.widget.ImageView image = row.findViewById(R.id.dialog_row_icon);
+        image.setVisibility(icon != 0 ? View.VISIBLE : View.INVISIBLE);
+        if (icon != 0) image.setImageResource(icon);
+        row.setOnClickListener(v -> {
+            sheet.dismiss();
+            onClick.run();
+        });
+        list.addView(row);
+        return row;
+    }
+
+    private static int menuIcon(String youTubeIcon) {
+        switch (youTubeIcon) {
+            case "DELETE": return R.drawable.ic_comment_delete;
+            case "HOURGLASS": return R.drawable.ic_player_sleep_timer;
+            case "REMOVE_CIRCLE":
+            case "BLOCK_USER":
+            case "NOT_INTERESTED": return R.drawable.ic_menu_block;
+            case "ADD_MODERATOR":
+            case "REMOVE_MODERATOR": return R.drawable.ic_chat_moderator;
+            case "KEEP":
+            case "KEEP_OFF": return R.drawable.ic_comment_pin;
+            default: return 0;
+        }
+    }
+
+    private void onMenuItem(ChatItem item, ChatModeration.Item picked) {
+        if (picked.choices.size() > 1) { // how long a timeout lasts
+            BottomSheetDialog sheet = openMenu(picked.text);
+            for (ChatModeration.Choice choice : picked.choices) {
+                addMenuRow(sheet, choice.text, 0, () -> moderate(item, picked, choice));
+            }
+            sheet.show();
+            return;
+        }
+        ChatModeration.Choice choice = picked.choices.get(0);
+        // One tap is enough for what is small or passes; hiding someone, and anything not known here, asks.
+        if (picked.question.isEmpty() && Arrays.asList("DELETE", "HOURGLASS", "KEEP", "KEEP_OFF").contains(picked.icon)) {
+            moderate(item, picked, choice);
+            return;
+        }
+        String name = item.getAuthorName();
+        Haptics.watch(new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext(), R.style.MobileAlertDialog)
+                .setTitle(picked.text)
+                .setMessage(picked.question.isEmpty() ? name : name + "\n\n" + picked.question)
+                .setNegativeButton(R.string.mobile_comments_delete_cancel, null)
+                .setPositiveButton(android.R.string.ok, (d, which) -> moderate(item, picked, choice))
+                .create()).show();
+    }
+
+    private void moderate(ChatItem item, ChatModeration.Item picked, ChatModeration.Choice choice) {
+        // Not stopped with the panel: once chosen, it goes through.
+        RxHelper.fromCallable(() -> ChatModeration.send(choice))
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(result -> {
+                    if (mAdapter == null) return;
+                    for (ChatItem removed : result.removed) mHost.onChatMessageRemoved(removed);
+                    if (result.isDone && "DELETE".equals(picked.icon)) mHost.onChatMessageRemoved(takenDown(item.getId()));
+                    if (!result.isDone && result.message.isEmpty()) {
+                        showChatError(getString(R.string.mobile_live_chat_action_failed), false);
+                    } else {
+                        showChatError(result.message.isEmpty() ? choice.text : result.message, false);
+                    }
+                }, error -> {
+                    if (mAdapter == null) return;
+                    if (isExpired(error)) onExpired();
+                    else showChatError(getString(R.string.mobile_live_chat_action_failed), false);
+                });
+    }
+
+    private static ChatItem takenDown(String id) {
+        return new ChatItem() {
+            @Override public int getType() { return TYPE_REMOVED; }
+            @Override public String getId() { return id; }
+            @Override public String getMessage() { return null; }
+            @Override public String getAuthorName() { return null; }
+            @Override public String getAuthorPhoto() { return null; }
+        };
+    }
+
+    private static boolean isExpired(Throwable error) {
+        return error instanceof WebSessionException
+                && (((WebSessionException) error).getKind() == WebSessionException.Kind.REJECTED
+                || ((WebSessionException) error).getKind() == WebSessionException.Kind.NOT_SIGNED_IN);
+    }
+
+    private void onExpired() {
+        WebSignInState.clear(requireContext());
+        bindComposer();
+        showChatError(getString(R.string.mobile_web_signin_expired), true);
     }
 
     private void pickFilter(boolean all) {
@@ -484,13 +646,12 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
                     if (isLiveChat()) mHost.onChatMessageSent(sent);
                 }, error -> {
                     mSending = false;
-                    boolean expired = error instanceof WebSessionException
-                            && (((WebSessionException) error).getKind() == WebSessionException.Kind.REJECTED
-                            || ((WebSessionException) error).getKind() == WebSessionException.Kind.NOT_SIGNED_IN);
-                    if (expired) WebSignInState.clear(requireContext());
+                    if (isExpired(error)) {
+                        onExpired();
+                        return;
+                    }
                     bindComposer();
-                    showChatError(getString(expired ? R.string.mobile_web_signin_expired
-                            : R.string.mobile_chat_send_failed), expired);
+                    showChatError(getString(R.string.mobile_chat_send_failed), false);
                 });
     }
 
@@ -523,6 +684,9 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
             return;
         }
         switch (item.getType()) {
+            case ChatItem.TYPE_REMOVED:
+                mAdapter.remove(item);
+                return;
             case ChatItem.TYPE_PINNED:
                 showPin(item);
                 return;
@@ -759,6 +923,8 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
     public void onDestroyView() {
         if (mSendAction != null) mSendAction.dispose();
         if (mFeedback != null) mFeedback.dismiss();
+        if (mMenu != null) mMenu.dismiss();
+        mMenu = null;
         mSendAction = null;
         mFeedback = null;
         mEmpty = null;

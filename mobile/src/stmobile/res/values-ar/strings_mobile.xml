@@ -651,6 +651,8 @@
     <string name="mobile_live_chat_all_summary">يعرض كل رسالة، حتى المزعجة على الأرجح</string>
     <string name="mobile_live_chat_gift">أرسل هدية</string>
     <string name="mobile_live_chat_name_copied">تم نسخ %1$s</string>
+    <string name="mobile_live_chat_copy_name">نسخ الاسم</string>
+    <string name="mobile_live_chat_action_failed">تعذّر تنفيذ ذلك. حاول مجددًا.</string>
     <string name="mobile_live_chat_latest">الانتقال إلى أحدث رسالة</string>
     <string name="mobile_live_chat_pin_hide">إخفاء الرسالة المثبّتة</string>
     <string name="mobile_channel_search">البحث في هذه القناة</string>

@@ -250,6 +250,8 @@
     <string name="mobile_comments_show_less">Mostrar menos</string>
     <string name="mobile_comments_open_replies">Abrir respuestas</string>
     <string name="mobile_comments_copy">Copiar comentario</string>
+    <string name="mobile_live_chat_copy_name">Copiar nombre</string>
+    <string name="mobile_live_chat_action_failed">No se pudo completar la acción. Inténtalo de nuevo.</string>
     <string name="mobile_comments_copied">Comentario copiado</string>
     <string name="mobile_comments_like">Me gusta el comentario</string>
     <string name="mobile_comments_unlike">Quitar me gusta</string>

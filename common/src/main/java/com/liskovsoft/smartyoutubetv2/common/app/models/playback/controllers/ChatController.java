@@ -143,6 +143,10 @@ public class ChatController extends BasePlayerController {
     }
 
     private boolean checkItem(ChatItem chatItem) {
+        if (chatItem != null && chatItem.getType() == ChatItem.TYPE_REMOVED) {
+            return true;
+        }
+
         if (chatItem == null || chatItem.getAuthorName() == null) {
             return false;
         }

@@ -114,6 +114,8 @@
     <string name="mobile_comments_show_less">收起</string>
     <string name="mobile_comments_open_replies">打开回复</string>
     <string name="mobile_comments_copy">复制评论</string>
+    <string name="mobile_live_chat_copy_name">复制名称</string>
+    <string name="mobile_live_chat_action_failed">操作失败，请重试。</string>
     <string name="mobile_comments_copied">评论已复制</string>
     <string name="mobile_comments_like">给评论点赞</string>
     <string name="mobile_comments_unlike">取消点赞</string>

@@ -146,6 +146,8 @@
     <string name="mobile_comments_show_less">收合</string>
     <string name="mobile_comments_open_replies">開啟回覆</string>
     <string name="mobile_comments_copy">複製留言</string>
+    <string name="mobile_live_chat_copy_name">複製名稱</string>
+    <string name="mobile_live_chat_action_failed">操作失敗，請再試一次。</string>
     <string name="mobile_comments_copied">已複製留言</string>
     <string name="mobile_comments_like">讚此留言</string>
     <string name="mobile_comments_unlike">取消按讚</string>

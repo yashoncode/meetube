@@ -184,6 +184,8 @@
     <string name="mobile_comments_show_less">Thu gọn</string>
     <string name="mobile_comments_open_replies">Mở phản hồi</string>
     <string name="mobile_comments_copy">Sao chép bình luận</string>
+    <string name="mobile_live_chat_copy_name">Sao chép tên</string>
+    <string name="mobile_live_chat_action_failed">Không thực hiện được. Hãy thử lại.</string>
     <string name="mobile_comments_copied">Đã sao chép bình luận</string>
     <string name="mobile_comments_like">Thích bình luận</string>
     <string name="mobile_comments_unlike">Bỏ thích</string>

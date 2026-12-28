@@ -12586,8 +12586,10 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         runOnUiThread(() -> {
             int type = item.getType();
+            if (type == ChatItem.TYPE_REMOVED) { // by a moderator, or by the viewer (LiveChatSheet's menu)
+                mChatItems.removeIf(existing -> LiveChatAdapter.isTakenDown(existing, item));
             // Pins and the Super Chat strip are not rows: only the open sheet shows them.
-            if (type != ChatItem.TYPE_PINNED && type != ChatItem.TYPE_UNPINNED && type != ChatItem.TYPE_TICKER) {
+            } else if (type != ChatItem.TYPE_PINNED && type != ChatItem.TYPE_UNPINNED && type != ChatItem.TYPE_TICKER) {
                 if (item.getId() != null && mSentChatIds.contains(item.getId())) return;
                 // A stream opened again starts with the messages already here.
                 for (ChatItem existing : mChatItems) {
@@ -14340,6 +14342,11 @@ public class MobilePlaybackActivity extends MobileActivity
             onChatItemReceived(item);
             if (id != null) mSentChatIds.add(id);
         });
+    }
+
+    @Override
+    public void onChatMessageRemoved(ChatItem removed) {
+        onChatItemReceived(removed);
     }
 
     @Override

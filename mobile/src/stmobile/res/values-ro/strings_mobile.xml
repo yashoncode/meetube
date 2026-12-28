@@ -114,6 +114,8 @@
     <string name="mobile_comments_show_less">Arată mai puține</string>
     <string name="mobile_comments_open_replies">Deschide răspunsurile</string>
     <string name="mobile_comments_copy">Copiază comentariul</string>
+    <string name="mobile_live_chat_copy_name">Copiază numele</string>
+    <string name="mobile_live_chat_action_failed">Acțiunea nu a reușit. Încearcă din nou.</string>
     <string name="mobile_comments_copied">Comentariul a fost copiat</string>
     <string name="mobile_comments_like">Apreciază comentariului</string>
     <string name="mobile_comments_unlike">Elimină aprecierea</string>
