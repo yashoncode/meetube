@@ -82,6 +82,7 @@
     <string name="meetune_lock_set_photo_change_summary">Wybierz inny obraz z tego telefonu</string>
     <string name="meetune_lock_set_photo_failed">Nie udało się otworzyć tego obrazu</string>
     <string name="meetune_lock_set_blur">Rozmycie na dole</string>
+    <string name="meetune_lock_set_blur_top">Rozmycie na górze</string>
     <string name="meetune_lock_set_dim">Przyciemnienie</string>
     <string name="meetune_lock_set_drift">Powolny ruch</string>
     <string name="meetune_lock_set_drift_summary">Nieruchomy obraz lekko się przesuwa i przybliża</string>

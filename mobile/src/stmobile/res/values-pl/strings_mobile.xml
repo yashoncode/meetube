@@ -887,4 +887,6 @@
     <string name="mobile_incognito_turn_off">Wyłącz incognito</string>
     <string name="mobile_incognito_sub">Odtwarzanie i wyszukiwania nie są zapisywane</string>
     <string name="mobile_incognito_summary">To, co oglądasz, odtwarzasz i wyszukujesz, nie jest zapisywane na tym telefonie ani na koncie, dopóki tego nie wyłączysz</string>
+    <string name="mobile_player_speed_mode">Tryb prędkości</string>
+    <string name="mobile_player_speed_mode_title">PRĘDKOŚĆ %1$s×</string>
 </resources>

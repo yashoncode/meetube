@@ -785,4 +785,8 @@
     <item quantity="many">%s sekund</item>
     <item quantity="other">%s sekundy</item>
   </plurals>
+  <string name="subscribe_on_phone">Subskrybuj na tym telefonie</string>
+  <string name="unsubscribe_on_phone">Anuluj subskrypcję na tym telefonie</string>
+  <string name="subscribed_on_phone">%1$s jest w Twoich subskrypcjach na tym telefonie</string>
+  <string name="unsubscribed_on_phone">Usunięto z tego telefonu: %1$s</string>
 </resources>
