@@ -311,7 +311,9 @@ public final class AmbientGlow implements Runnable {
         }
         boolean fill = mFillHost != null && mFillHost.isShown();
         boolean side = mSideHost != null && mSideHost.isShown();
-        if (mHost.isShown() || fill || side) {
+        // Not while the page fades to or from the mini card: copying a frame holds up the moving video.
+        boolean fading = mHost.getAlpha() < 1f;
+        if (!fading && (mHost.isShown() || fill || side)) {
             String id = mVideoId != null && colorMode(mHost.getContext()) == COLOR_COVER ? mVideoId.get() : null;
             if (id != null && !id.equals(mCoverId)) {
                 loadCover(id); // the glow holds until the new cover is in
@@ -325,7 +327,7 @@ public final class AmbientGlow implements Runnable {
                 copyTexture();
             }
         }
-        mHost.postDelayed(this, INTERVAL_MS);
+        mHost.postDelayed(this, fading ? Math.min(200, INTERVAL_MS) : INTERVAL_MS);
     }
 
     /** Cover mode reads the playing video's id from here; without it the glow follows the video. */

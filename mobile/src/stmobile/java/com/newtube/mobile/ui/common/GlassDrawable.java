@@ -245,7 +245,10 @@ public final class GlassDrawable extends Drawable {
             // re-sample when the button moves over the video (a rotation re-centres the transport)
             // ...and when the source starts or stops sampling (HDR output)
             host.getViewTreeObserver().addOnPreDrawListener(() -> {
-                if (host.isShown() && (mSampled != mSource.sampling || moved())) {
+                // The tint alone is the same wherever it sits, and a host faded to nothing (the player's
+                // buttons as the video shrinks into the mini card) would re-blur each frame unseen.
+                boolean sampling = mSource.sampling && !Glass.flat();
+                if ((mSampled != sampling || (sampling && !mPaused && moved())) && host.isShown() && !faded(host)) {
                     invalidateSelf();
                 }
                 return true;
@@ -313,6 +316,16 @@ public final class GlassDrawable extends Drawable {
             canvas.drawRoundRect(mShape, r, r, mNoise);
             canvas.drawRoundRect(mShape, r, r, mRim);
         }
+    }
+
+    /** Is {@code view}, or anything it sits in, faded out completely? */
+    private static boolean faded(View view) {
+        for (Object v = view; v instanceof View; v = ((View) v).getParent()) {
+            if (((View) v).getAlpha() <= 0f) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Refreshes where the glass sits on the source; true when that differs from the last recording. */

@@ -1500,6 +1500,12 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         mWatchContent = findViewById(R.id.mobile_watch_content);
         mWatchSide = findViewById(R.id.mobile_watch_side);
+        // Minimizing fades these every frame; without this each one is drawn to a buffer of its own first.
+        for (View faded : new View[] {mWatchContent, mWatchSide}) {
+            if (faded != null) {
+                faded.forceHasOverlappingRendering(false);
+            }
+        }
         mWatchTitle = findViewById(R.id.mobile_watch_title);
         mWatchMeta = findViewById(R.id.mobile_watch_meta);
         mWatchDescription = findViewById(R.id.mobile_watch_description);
