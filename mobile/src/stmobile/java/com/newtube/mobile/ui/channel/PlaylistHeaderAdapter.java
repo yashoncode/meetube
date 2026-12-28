@@ -163,10 +163,11 @@ class PlaylistHeaderAdapter extends RecyclerView.Adapter<PlaylistHeaderAdapter.H
     }
 
     static boolean canDownload(Video playlist) {
-        // MEETUBE(playlist page): radio mixes are unbounded; isMix also matches some finite playlist cards.
+        // MEETUBE(playlist page): radio mixes ("RD") are unbounded. Not isMix(): it matches every playlist
+        // card of a channel ("14 videos" on a first video), which then had no Download (issue #808).
         String id = playlist != null ? playlist.getPlaylistId() : null;
         return playlist != null && id != null && !playlist.isLive && !playlist.isUpcoming
-                && !id.startsWith("RD") && !(playlist.isMix() && playlist.hasVideo() && !playlist.isPlaylistCard());
+                && !id.startsWith("RD");
     }
 
     @Override
