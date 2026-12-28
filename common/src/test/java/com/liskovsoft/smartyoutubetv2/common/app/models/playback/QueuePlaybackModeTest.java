@@ -49,6 +49,22 @@ public class QueuePlaybackModeTest {
                 QueuePlaybackMode.apply(inPlaylist("PL1"), STORED));
     }
 
+    /** Issue #811: Shuffle from the player's menu shuffles a playlist too, but never a MeeTune song. */
+    @Test public void theStoredShuffleCoversPlaylistsButNotSongs() {
+        int shuffle = PlayerConstants.PLAYBACK_MODE_SHUFFLE;
+        Video song = inPlaylist("song");
+        QueuePlaybackMode.setOwnMode(video -> video == song ? STORED : -1);
+        try {
+            assertTrue(QueuePlaybackMode.isShuffling(inPlaylist("PL1"), shuffle));
+            assertFalse(QueuePlaybackMode.isShuffling(inPlaylist("PL1"), STORED));
+            assertFalse(QueuePlaybackMode.isShuffling(song, shuffle));
+            QueuePlaybackMode.shuffle("PL1");
+            assertTrue(QueuePlaybackMode.isShuffling(inPlaylist("PL1"), STORED));
+        } finally {
+            QueuePlaybackMode.setOwnMode(null);
+        }
+    }
+
     @Test public void openingAnotherPlaylistDisarmsTheOverride() {
         QueuePlaybackMode.shuffle("PL1");
         QueuePlaybackMode.onNewVideo(inPlaylist("PL2"));

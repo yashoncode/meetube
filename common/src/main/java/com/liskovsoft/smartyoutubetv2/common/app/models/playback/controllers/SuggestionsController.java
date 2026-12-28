@@ -837,13 +837,33 @@ public class SuggestionsController extends BasePlayerController {
         if (getPlayer() == null || getVideo() == null) {
             return null;
         }
-        if (com.liskovsoft.smartyoutubetv2.common.app.models.playback.QueuePlaybackMode.coversQueueOf(getVideo())) {
+        if (com.liskovsoft.smartyoutubetv2.common.app.models.playback.QueuePlaybackMode.isShuffling(
+                getVideo(), getPlayerData().getPlaybackMode())) {
+            // MEETUBE(issue #811): the pick from the whole playlist (initRandomNext) first; the card
+            // holds only the pages loaded so far, 19 of a 200-video Liked.
+            Video whole = getVideo().isShuffled && getVideo().nextMediaItem != null
+                    ? Video.from(getVideo().nextMediaItem) : null;
+            if (whole != null && !isPlayed(whole)) {
+                if (whole.playlistId == null) {
+                    whole.playlistId = getVideo().getPlaylistId(); // without it the shuffle would end there
+                }
+                return whole;
+            }
             Video shuffled = getPlayer().shuffledNext(); // MEETUBE(#345): the card's shuffle, any playlist size
             if (shuffled != null) {
                 return shuffled;
             }
         }
         return getVideo().isShuffled ? null : mNextSectionVideo;
+    }
+
+    private static boolean isPlayed(Video video) {
+        for (Video played : Playlist.instance().getAll()) {
+            if (Helpers.equals(played.videoId, video.videoId)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** MEETUBE(shorts): the short two swipes ahead in the Shorts queue, or null outside Shorts. */
