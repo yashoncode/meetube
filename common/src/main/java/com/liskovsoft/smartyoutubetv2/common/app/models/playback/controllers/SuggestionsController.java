@@ -556,7 +556,7 @@ public class SuggestionsController extends BasePlayerController {
         }
 
         NetPath.log(NetPath.context() + " live-refresh fetch");
-        loadMetadata(video, metadata -> syncCurrentVideo(metadata, video));
+        loadMetadata(video, false, metadata -> syncCurrentVideo(metadata, video));
     }
 
     private void continueGroup(VideoGroup group) {
@@ -655,7 +655,9 @@ public class SuggestionsController extends BasePlayerController {
         clearSuggestionsIfNeeded(video);
         // NEWTUBE(reopen-related): the key as of NOW, when the request starts - see rememberDocument.
         String requestKey = sEagerSuggestionsEnabled && video != null ? documentKey(video) : null;
-        loadMetadata(video, metadata -> updateSuggestions(metadata, video, requestKey));
+        // MEETUBE(#797): a Short's page has no related list; the live refresh above only reads the counts.
+        loadMetadata(video, sEagerSuggestionsEnabled && video != null && !video.isShorts,
+                metadata -> updateSuggestions(metadata, video, requestKey));
     }
 
     /**
@@ -699,7 +701,7 @@ public class SuggestionsController extends BasePlayerController {
         }
     }
 
-    private void loadMetadata(Video video, OnMetadata callback) {
+    private void loadMetadata(Video video, boolean withRelated, OnMetadata callback) {
         disposeActions();
 
         if (video == null) {
@@ -712,7 +714,9 @@ public class SuggestionsController extends BasePlayerController {
         // NOTE: Load suggestions from mediaItem isn't robust. Because playlistId may be initialized from RemoteControlManager.
         // Video might be loaded from Channels section (has playlistParams)
         mMetadataFetchVideoId = video.videoId;
-        observable = mediaItemService().getMetadataObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams);
+        observable = withRelated
+                ? mediaItemService().getWatchPageObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams)
+                : mediaItemService().getMetadataObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams);
 
         // MEETUBE(issue #759): one failed /next left the page under a playing video empty for good.
         // The retry lives inside the request, so disposeActions() (another video, a denial, leaving

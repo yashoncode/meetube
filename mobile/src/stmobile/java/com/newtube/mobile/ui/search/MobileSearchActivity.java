@@ -323,6 +323,29 @@ public class MobileSearchActivity extends MobileActivity
         View frost = findViewById(R.id.mobile_search_frost); // solid behind the status bar, fading below the chips
         frost.getLayoutParams().height += delta;
         frost.requestLayout();
+        fadeSuggestions();
+    }
+
+    /**
+     * MEETUBE(issue #797): the suggestions lie over the frost, and the pills only tint what is under
+     * them, so scrolled rows read through the search text. They melt into the page under the bar.
+     */
+    private void fadeSuggestions() {
+        float density = getResources().getDisplayMetrics().density;
+        int bar = mStatusTop + getResources().getDimensionPixelSize(R.dimen.mobile_title_bar_height);
+        int page = androidx.core.content.ContextCompat.getColor(this, R.color.mobile_color_background);
+        int solid = bar - Math.round(6 * density); // the pills' foot
+        android.graphics.drawable.LayerDrawable fade = new android.graphics.drawable.LayerDrawable(
+                new android.graphics.drawable.Drawable[] {new android.graphics.drawable.ColorDrawable(page),
+                        new android.graphics.drawable.GradientDrawable(
+                                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                                new int[] {page, page & 0xFFFFFF})});
+        fade.setLayerGravity(0, android.view.Gravity.TOP | android.view.Gravity.FILL_HORIZONTAL);
+        fade.setLayerHeight(0, solid);
+        fade.setLayerGravity(1, android.view.Gravity.TOP | android.view.Gravity.FILL_HORIZONTAL);
+        fade.setLayerInsetTop(1, solid);
+        fade.setLayerHeight(1, Math.round(18 * density));
+        mSuggestions.setForeground(fade);
     }
 
     /** The results run under the gesture bar as on Home; the floating bar and the lists lift by it instead. */
@@ -514,6 +537,7 @@ public class MobileSearchActivity extends MobileActivity
     }
 
     private void setupSuggestions() {
+        fadeSuggestions();
         mTagAdapter = new SearchTagAdapter(this::onTagClicked, this::onTagLongClicked, this::onTagInserted);
         mSuggestions.setAdapter(mTagAdapter);
     }

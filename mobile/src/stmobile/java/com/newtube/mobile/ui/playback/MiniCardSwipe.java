@@ -1,6 +1,7 @@
 package com.newtube.mobile.ui.playback;
 
 import android.annotation.SuppressLint;
+import android.os.Build;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
@@ -55,6 +56,8 @@ public final class MiniCardSwipe implements View.OnTouchListener {
     private static final float THROW_S = 0.18f;
     /** The corners keep clear of the top bar's pills. */
     private static final float TOP_CLEARANCE_DP = 80f;
+    /** The gap the card keeps over the keyboard. */
+    private static final float KEYBOARD_GAP_DP = 8f;
     /** SystemUI's snap-back spring for a notification that did not go. */
     private static final float SNAP_STIFFNESS = 550f;
     private static final float SNAP_DAMPING = 0.75f;
@@ -92,6 +95,8 @@ public final class MiniCardSwipe implements View.OnTouchListener {
     private float mTopY = Float.NaN;
     /** Where it was let go (above home): Home's top bar coming back pushes it below the chips. */
     private float mRestY = Float.NaN;
+    /** How much of the screen the keyboard covered when the card last moved for it. */
+    private int mKeyboard;
     @Nullable
     private VelocityTracker mVelocity;
 
@@ -133,7 +138,7 @@ public final class MiniCardSwipe implements View.OnTouchListener {
 
     /** Home's translationY in its laid-out corner, where every host puts the card; it may rest at the other side now. */
     public float homeY() {
-        return isPill() ? mHomeY : mCallback.homeYAt(0f); // the pill has one place, and asking moves it there
+        return isPill() ? mHomeY : homeYAt(0f); // the pill has one place, and asking moves it there
     }
 
     /** Where the card rests now (see {@link #restorePlace}): x, y, at-top, rest y. */
@@ -157,18 +162,62 @@ public final class MiniCardSwipe implements View.OnTouchListener {
      */
     public void followHome() {
         // where it is springing to, not where it passes by
-        float homeY = mCallback.homeYAt(mSnapX.isRunning() ? mSnapX.getSpring().getFinalPosition() : mCard.getTranslationX());
+        float barY = mCallback.homeYAt(mSnapX.isRunning() ? mSnapX.getSpring().getFinalPosition() : mCard.getTranslationX());
+        float homeY = aboveKeyboard(barY);
+        // at home now: the keyboard may have lifted that into the top half
+        boolean home = Math.abs((mSnapY.isRunning() ? mSnapY.getSpring().getFinalPosition() : mCard.getTranslationY()) - mHomeY) < 1f;
         mHomeY = homeY;
         View parent = (View) mCard.getParent();
         if (mDragging || mResizing || mResizeCommit != null
-                || (!Float.isNaN(mRestY) && (mAtTop || mRestY <= homeY))
+                || (!Float.isNaN(mRestY) && (mAtTop || mRestY <= barY))
                 || parent == null || mCard.getVisibility() != View.VISIBLE || !mCallback.canSwipe()
-                || mCard.getTop() + mCard.getHeight() / 2f + mCard.getTranslationY() <= parent.getHeight() / 2f) {
+                || (!home && mCard.getTop() + mCard.getHeight() / 2f + mCard.getTranslationY() <= parent.getHeight() / 2f)) {
             return;
         }
         mRestY = Float.NaN;
         mSnapY.getSpring().setStiffness(FOLLOW_STIFFNESS).setDampingRatio(FOLLOW_DAMPING);
         mSnapY.animateToFinalPosition(homeY);
+    }
+
+    private float homeYAt(float x) {
+        return aboveKeyboard(mCallback.homeYAt(x));
+    }
+
+    /** MEETUBE(issue #797): translationY {@code y}, or as much higher as clears the keyboard. */
+    private float aboveKeyboard(float y) {
+        int keyboard = keyboardOver();
+        if (keyboard == 0) {
+            return y;
+        }
+        View parent = (View) mCard.getParent();
+        float clear = parent.getHeight() - keyboard - KEYBOARD_GAP_DP * mDensity - mCard.getBottom();
+        return Math.min(y, Math.max(clear, topClearance(parent) - mCard.getTop()));
+    }
+
+    /** How much of the card's parent the keyboard covers. Android 10 and older shrink the window for it instead. */
+    private int keyboardOver() {
+        View parent = (View) mCard.getParent();
+        android.view.WindowInsets insets = parent != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                ? parent.getRootWindowInsets() : null;
+        int keyboard = insets != null ? insets.getInsets(android.view.WindowInsets.Type.ime()).bottom : 0;
+        if (keyboard == 0) {
+            return 0;
+        }
+        android.graphics.Rect box = new android.graphics.Rect(0, 0, parent.getWidth(), parent.getHeight());
+        ((ViewGroup) parent.getRootView()).offsetDescendantRectToMyCoords(parent, box);
+        return Math.max(0, keyboard - (parent.getRootView().getHeight() - box.bottom));
+    }
+
+    /** The keyboard came or went: a card in its way springs up over it, and back down after. */
+    private void followKeyboard() {
+        if (mCard.getVisibility() != View.VISIBLE || !mCallback.canSwipe()) {
+            return;
+        }
+        int keyboard = keyboardOver();
+        if (keyboard != mKeyboard) {
+            mKeyboard = keyboard;
+            followHome(); // one resting above home: followTop
+        }
     }
 
     private MiniCardSwipe(View card, Callback callback) {
@@ -229,6 +278,7 @@ public final class MiniCardSwipe implements View.OnTouchListener {
         mPinch.setQuickScaleEnabled(false);
         mPinch.setStylusScaleEnabled(false);
         card.getViewTreeObserver().addOnPreDrawListener(() -> {
+            followKeyboard();
             followTop();
             return true;
         });
@@ -291,7 +341,7 @@ public final class MiniCardSwipe implements View.OnTouchListener {
                 mCard.setTranslationX(left - mCard.getLeft());
                 mCard.setTranslationY(top - mCard.getTop());
                 boolean home = !mAtTop && Math.abs(mCard.getTranslationY() - mHomeY) < 1f;
-                mHomeY = mCallback.homeYAt(mCard.getTranslationX()); // its new width may reach a bubble, or clear one
+                mHomeY = homeYAt(mCard.getTranslationX()); // its new width may reach a bubble, or clear one
                 home |= !mAtTop && mCard.getTranslationY() > mHomeY;
                 mRestY = home ? Float.NaN : mCard.getTranslationY();
                 mTopY = mCard.getTranslationY();
@@ -482,7 +532,7 @@ public final class MiniCardSwipe implements View.OnTouchListener {
         // on: dragged off the bubble it hung over nothing, dragged onto it it covered it.
         float lastHomeY = mHomeY;
         if (!isPill()) {
-            mHomeY = mCallback.homeYAt(x);
+            mHomeY = homeYAt(x);
         }
         // MEETUBE(issue #188): it rests where it is let go (thrown a little further), anywhere from
         // the top spot down to home; near either end it snaps there.
@@ -524,7 +574,7 @@ public final class MiniCardSwipe implements View.OnTouchListener {
             return;
         }
         float top = topClearance(parent) - mCard.getTop();
-        float y = mAtTop ? top : Math.max(mRestY, top);
+        float y = mAtTop ? top : aboveKeyboard(Math.max(mRestY, top));
         if (Math.abs(y - mTopY) < 1f) {
             return;
         }
