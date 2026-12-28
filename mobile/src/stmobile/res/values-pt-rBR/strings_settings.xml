@@ -754,6 +754,8 @@
     <string name="mobile_settings_shorts_side_right">Direita</string>
     <string name="mobile_settings_shorts_side_left">Esquerda (canhotos)</string>
     <string name="mobile_settings_shorts_side_gap">Espaço entre os botões</string>
+    <string name="mobile_settings_pin_chips">Fixar os filtros de A seguir</string>
+    <string name="mobile_settings_pin_chips_summary">Os filtros de A seguir ficam logo abaixo do player enquanto você rola a página</string>
     <string name="mobile_settings_player_menu">Menu do player</string>
     <string name="mobile_settings_player_menu_summary">Quais opções o menu da engrenagem mostra, em vídeos e em Shorts</string>
     <string name="mobile_settings_player_menu_note">Desative o que você não usa no menu da engrenagem. Mais sempre fica, e cada opção só aparece onde se aplica.</string>

@@ -852,6 +852,8 @@
     <string name="mobile_settings_shorts_side_right">Sağ</string>
     <string name="mobile_settings_shorts_side_left">Sol (solaklar için)</string>
     <string name="mobile_settings_shorts_side_gap">Düğmeler arası boşluk</string>
+    <string name="mobile_settings_pin_chips">Sıradaki filtrelerini sabitle</string>
+    <string name="mobile_settings_pin_chips_summary">Sıradaki listesinin filtreleri, siz kaydırırken oynatıcının hemen altında kalır</string>
     <string name="mobile_settings_player_menu">Oynatıcı menüsü</string>
     <string name="mobile_settings_player_menu_summary">Dişli menüsünün videolarda ve Shorts\'ta hangi satırları göstereceği</string>
     <string name="mobile_settings_player_menu_note">Dişli menüsünde kullanmadıklarınızı kapatın. Diğer her zaman kalır; bir satır yalnızca geçerli olduğu yerde görünür.</string>

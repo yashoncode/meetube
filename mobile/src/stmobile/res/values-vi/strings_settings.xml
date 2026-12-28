@@ -866,6 +866,8 @@
     <string name="mobile_settings_shorts_side_right">Phải</string>
     <string name="mobile_settings_shorts_side_left">Trái (người thuận tay trái)</string>
     <string name="mobile_settings_shorts_side_gap">Khoảng cách giữa các nút</string>
+    <string name="mobile_settings_pin_chips">Ghim bộ lọc Tiếp theo</string>
+    <string name="mobile_settings_pin_chips_summary">Các bộ lọc của mục Tiếp theo nằm ngay dưới trình phát khi bạn cuộn</string>
     <string name="mobile_settings_player_menu">Menu trình phát</string>
     <string name="mobile_settings_player_menu_summary">Những mục hiện trong menu bánh răng, cho video và Shorts</string>
     <string name="mobile_settings_player_menu_note">Tắt những mục bạn không dùng trong menu bánh răng. Mục Thêm luôn được giữ lại, và mỗi mục chỉ hiện ở nơi áp dụng được.</string>

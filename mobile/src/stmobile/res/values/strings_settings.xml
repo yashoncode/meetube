@@ -1097,6 +1097,8 @@
     <string name="mobile_settings_shorts_side_right">Right</string>
     <string name="mobile_settings_shorts_side_left">Left (left-handed)</string>
     <string name="mobile_settings_shorts_side_gap">Space between buttons</string>
+    <string name="mobile_settings_pin_chips">Pin Up next filters</string>
+    <string name="mobile_settings_pin_chips_summary">The filters over Up next stay right under the player while you scroll</string>
     <string name="mobile_settings_player_menu">Player menu</string>
     <string name="mobile_settings_player_menu_summary">Which rows the gear menu shows, for videos and Shorts</string>
     <string name="mobile_settings_player_menu_note">Turn off what you don\'t use in the gear menu. More always stays, and a row only shows where it applies.</string>

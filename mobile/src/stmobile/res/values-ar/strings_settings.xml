@@ -568,6 +568,8 @@
     <string name="mobile_settings_shorts_side_right">يمين</string>
     <string name="mobile_settings_shorts_side_left">يسار (لمستخدمي اليد اليسرى)</string>
     <string name="mobile_settings_shorts_side_gap">المسافة بين الأزرار</string>
+    <string name="mobile_settings_pin_chips">تثبيت فلاتر «التالي»</string>
+    <string name="mobile_settings_pin_chips_summary">تبقى الفلاتر أعلى قائمة «التالي» أسفل المشغّل مباشرةً أثناء التمرير</string>
     <string name="mobile_settings_player_menu">قائمة المشغّل</string>
     <string name="mobile_settings_player_menu_summary">العناصر التي تظهر في قائمة الترس للفيديوهات وShorts</string>
     <string name="mobile_settings_player_menu_note">أوقف ما لا تستخدمه في قائمة الترس. يبقى خيار «المزيد» دائمًا، ولا يظهر العنصر إلا حيث ينطبق.</string>

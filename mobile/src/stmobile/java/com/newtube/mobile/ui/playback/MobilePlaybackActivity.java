@@ -423,6 +423,10 @@ public class MobilePlaybackActivity extends MobileActivity
     private TextView mNewChip;
     private TextView mWatchedChip;
     private TextView[] mRelatedChipViews;
+    /** MEETUBE(pin chips): Settings > Pin Up next filters, read on every resume. */
+    private boolean mPinChips;
+    /** The part of the Up next list below the pinned chips. */
+    private final Rect mPinnedClip = new Rect();
     /** The Up next chip whose videos show (mAllChip: the related list itself). */
     private TextView mPickedChip;
     @Nullable private MediaItemMetadata mChipMetadata;
@@ -2341,6 +2345,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
         // Related-list paging: when the content is scrolled near the bottom, page the last row.
         NestedScrollView.OnScrollChangeListener paging = (v, scrollX, scrollY, oldX, oldY) -> {
+            pinRelatedChips();
             View child = v.getChildAt(0);
             if (child == null) {
                 return;
@@ -2353,6 +2358,17 @@ public class MobilePlaybackActivity extends MobileActivity
         mWatchScroll.setOnScrollChangeListener(paging);
         // MEETUBE(issue #230): Up next in its own column
         ((NestedScrollView) findViewById(R.id.mobile_watch_side_scroll)).setOnScrollChangeListener(paging);
+        // MEETUBE(pin chips): the description opened, the list grew, another chip style: the chips' place moved
+        View.OnLayoutChangeListener moved = (v, l, t, r, b, ol, ot, or, ob) -> pinRelatedChips();
+        mWatchContent.addOnLayoutChangeListener(moved);
+        findViewById(R.id.mobile_watch_side_content).addOnLayoutChangeListener(moved);
+        mWatchRelated.addOnItemTouchListener(new RecyclerView.SimpleOnItemTouchListener() {
+            @Override
+            public boolean onInterceptTouchEvent(@NonNull RecyclerView list, @NonNull MotionEvent e) {
+                // beside the pinned bar: no tap for the card hidden there
+                return e.getActionMasked() == MotionEvent.ACTION_DOWN && e.getY() < mRelatedChips.getTranslationY();
+            }
+        });
 
         // Reflect the initial (empty) button states.
         updateButtonVisual(R.id.action_thumbs_up, BUTTON_OFF);
@@ -3108,6 +3124,8 @@ public class MobilePlaybackActivity extends MobileActivity
     protected void onResume() {
         super.onResume();
         WatchLook.arrangeWatchButtons(this); // a new order from Settings > Player buttons, the activity kept
+        mPinChips = WatchLook.pinChips(this);
+        pinRelatedChips();
         if (mMeeTune != null && mMeeTune.isShown() && !MiniPlayerBridge.isActive()
                 && mMeeTune.stale(this)) {
             updateMeeTune(getVideo()); // MEETUNE: back from Customize with another Player style
@@ -4508,7 +4526,9 @@ public class MobilePlaybackActivity extends MobileActivity
                     && !(chapterActive && isOn(mChapterButton, windowX, windowY))
                     && !isOn(mLiveChip, windowX, windowY) && !isOn(mActionsToggle, windowX, windowY)
                     && !isOn(mSpeedPill, windowX, windowY) && !isOn(mQualityPill, windowX, windowY)
-                    && !isOn(mAudioTrackPill, windowX, windowY) && !isOn(mVoicePill, windowX, windowY);
+                    && !isOn(mAudioTrackPill, windowX, windowY) && !isOn(mVoicePill, windowX, windowY)
+                    && !(mRelatedChips.getTranslationY() > 0f // pinned right under the bar
+                            && (isOn(mRelatedChips, windowX, windowY) || isOn(mRelatedTrack, windowX, windowY)));
         }
 
         @Override
@@ -15783,7 +15803,34 @@ public class MobilePlaybackActivity extends MobileActivity
             mRelatedTrack.setVisibility(View.GONE);
             syncRelatedChips();
             mRelatedChips.scrollTo(0, 0);
+            mWatchRelated.setMinimumHeight(0); // onRelatedChip's
         }
+    }
+
+    /** Where the row of Up next chips starts on its page. */
+    private int relatedChipsTop() {
+        View row = mRelatedTrack.getVisibility() == View.VISIBLE ? mRelatedTrack : mRelatedChips;
+        return row.getTop() - ((ViewGroup.MarginLayoutParams) row.getLayoutParams()).topMargin;
+    }
+
+    /**
+     * MEETUBE(pin chips): scrolled past, the Up next chips hold right under the player while the cards
+     * go on beneath them. The list is cut off below the chips, so what shows behind them is the page
+     * itself (its glow, either theme) and they need no background. Runs on every scroll: only moves views.
+     */
+    private void pinRelatedChips() {
+        if (mRelatedChips == null || mWatchRelated == null || mRelatedChips.getParent() == null) {
+            return; // the last: moving to the tablet's column (placeRelated)
+        }
+        boolean shown = (mRelatedChips.getVisibility() == View.VISIBLE || mRelatedTrack.getVisibility() == View.VISIBLE)
+                && (mRelatedSkeleton == null || mRelatedSkeleton.getVisibility() != View.VISIBLE);
+        View page = (View) mRelatedChips.getParent().getParent();
+        int offset = WatchLook.pinnedOffset(mPinChips && shown, page.getScrollY(), relatedChipsTop(), mWatchRelated.getHeight());
+        mRelatedChips.setTranslationY(offset);
+        mRelatedTrack.setTranslationY(offset);
+        mWatchRelated.setTranslationZ(offset > 0 ? -1f : 0f); // the chips get the touches first
+        mPinnedClip.set(0, offset, mWatchRelated.getWidth(), mWatchRelated.getHeight());
+        mWatchRelated.setClipBounds(offset > 0 ? mPinnedClip : null);
     }
 
     private void bindRelatedChips(MediaItemMetadata metadata) {
@@ -15803,6 +15850,15 @@ public class MobilePlaybackActivity extends MobileActivity
     private void onRelatedChip(TextView chip) {
         if (chip == mPickedChip) {
             return;
+        }
+        // MEETUBE(pin chips): picked while pinned, the new list shows from its start, and a short or still
+        // loading one keeps a screen of room, so the page doesn't jump back up.
+        View page = (View) mRelatedChips.getParent().getParent();
+        int top = relatedChipsTop();
+        boolean pinned = mPinChips && page.getScrollY() >= top;
+        mWatchRelated.setMinimumHeight(pinned ? page.getHeight() - (mWatchRelated.getTop() - top) : 0);
+        if (pinned) {
+            page.scrollTo(0, top);
         }
         RxHelper.disposeActions(mChipAction);
         mChipPage = null;

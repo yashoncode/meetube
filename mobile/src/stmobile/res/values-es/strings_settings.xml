@@ -516,6 +516,8 @@
     <string name="mobile_settings_shorts_side_right">Derecha</string>
     <string name="mobile_settings_shorts_side_left">Izquierda (zurdos)</string>
     <string name="mobile_settings_shorts_side_gap">Espacio entre botones</string>
+    <string name="mobile_settings_pin_chips">Fijar los filtros de A continuación</string>
+    <string name="mobile_settings_pin_chips_summary">Los filtros de A continuación se quedan justo debajo del reproductor al desplazarte</string>
     <string name="mobile_settings_player_menu">Menú del reproductor</string>
     <string name="mobile_settings_player_menu_summary">Qué opciones muestra el menú del engranaje, en videos y en Shorts</string>
     <string name="mobile_settings_player_menu_note">Desactiva lo que no uses del menú del engranaje. Más siempre se queda, y cada opción solo aparece donde corresponde.</string>

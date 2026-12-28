@@ -921,6 +921,8 @@
     <string name="mobile_offline_mode">离线</string>
     <string name="mobile_history_search_hint">搜索历史记录</string>
     <string name="mobile_history_search_empty">历史记录里没有与“%1$s”匹配的内容</string>
+    <string name="mobile_settings_pin_chips">固定“即将播放”筛选栏</string>
+    <string name="mobile_settings_pin_chips_summary">滚动页面时，“即将播放”的筛选栏会停留在播放器正下方</string>
     <string name="mobile_settings_player_menu">播放器菜单</string>
     <string name="mobile_settings_player_menu_summary">齿轮菜单在视频和 Shorts 中显示哪些选项</string>
     <string name="mobile_settings_player_menu_note">关闭齿轮菜单中不使用的选项。“更多”始终保留，各选项只在适用时显示。</string>

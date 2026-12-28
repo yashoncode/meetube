@@ -871,6 +871,8 @@
     <string name="mobile_settings_shorts_side_right">Справа</string>
     <string name="mobile_settings_shorts_side_left">Слева (для левшей)</string>
     <string name="mobile_settings_shorts_side_gap">Расстояние между кнопками</string>
+    <string name="mobile_settings_pin_chips">Закрепить фильтры «Далее»</string>
+    <string name="mobile_settings_pin_chips_summary">Фильтры над списком «Далее» остаются прямо под плеером при прокрутке</string>
     <string name="mobile_settings_player_menu">Меню плеера</string>
     <string name="mobile_settings_player_menu_summary">Какие пункты показывает меню с шестерёнкой для видео и Shorts</string>
     <string name="mobile_settings_player_menu_note">Отключите то, чем не пользуетесь в меню с шестерёнкой. Пункт «Ещё» остаётся всегда, а остальные видны только там, где они применимы.</string>

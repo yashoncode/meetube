@@ -866,6 +866,9 @@ public final class AppPages {
                         context.getString(R.string.mobile_settings_watch_style_classic_desc), true)
                 .bind(() -> WatchLook.isClassic(context), classic -> WatchLook.setClassic(context, classic))
                 .needsRestart(), 132, Tiles.WATCH_COMPACT, Tiles.WATCH_CLASSIC));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_pin_chips),
+                context.getString(R.string.mobile_settings_pin_chips_summary),
+                () -> WatchLook.pinChips(context), on -> WatchLook.setPinChips(context, on)));
         rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_player_buttons),
                 () -> context.getString(R.string.mobile_settings_player_buttons_summary), SettingsPages.PLAYER_BUTTONS));
         rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_player_menu),

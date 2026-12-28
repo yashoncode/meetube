@@ -930,6 +930,8 @@
     <string name="mobile_settings_shorts_side_right">Prawa</string>
     <string name="mobile_settings_shorts_side_left">Lewa (dla leworęcznych)</string>
     <string name="mobile_settings_shorts_side_gap">Odstęp między przyciskami</string>
+    <string name="mobile_settings_pin_chips">Przypnij filtry Następnych</string>
+    <string name="mobile_settings_pin_chips_summary">Filtry nad listą Następne zostają tuż pod odtwarzaczem podczas przewijania</string>
     <string name="mobile_settings_player_menu">Menu odtwarzacza</string>
     <string name="mobile_settings_player_menu_summary">Które pozycje pokazuje menu koła zębatego, dla filmów i Shorts</string>
     <string name="mobile_settings_player_menu_note">Wyłącz to, czego nie używasz w menu koła zębatego. Więcej zostaje zawsze, a pozycja pojawia się tylko tam, gdzie ma zastosowanie.</string>

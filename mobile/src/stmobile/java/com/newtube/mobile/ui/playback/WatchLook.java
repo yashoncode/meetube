@@ -29,6 +29,23 @@ public final class WatchLook {
         prefs(context).edit().putBoolean(KEY_CLASSIC, classic).apply();
     }
 
+    /** MEETUBE(pin chips): the Up next filters stay under the player while the page scrolls. */
+    public static boolean pinChips(Context context) {
+        return prefs(context).getBoolean("watch_pin_chips", true);
+    }
+
+    public static void setPinChips(Context context, boolean pin) {
+        prefs(context).edit().putBoolean("watch_pin_chips", pin).apply();
+    }
+
+    /**
+     * How far down its page a row that starts at {@code top} moves to stay in sight at
+     * {@code scrollY}: never above its own place, nor further than the {@code room} under it.
+     */
+    static int pinnedOffset(boolean on, int scrollY, int top, int room) {
+        return on ? Math.max(0, Math.min(scrollY - top, room)) : 0;
+    }
+
     /** Settings > Player buttons > Speed button: the top bar button a speed button takes the place
      *  of ("mobile_player_cast", "mobile_player_subtitles" or "mobile_player_audio"), or "" for none. */
     public static String speedReplaces(Context context) {
