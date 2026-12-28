@@ -11,10 +11,12 @@ import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
+import android.widget.ProgressBar;
 
 import androidx.annotation.Nullable;
 import androidx.dynamicanimation.animation.DynamicAnimation;
 import androidx.dynamicanimation.animation.SpringAnimation;
+import androidx.media3.common.Player;
 
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.newtube.mobile.ui.common.Haptics;
@@ -64,6 +66,8 @@ public final class MiniCardSwipe implements View.OnTouchListener {
     /** MEETUBE(issue #125): riding the nav bar, a bouncier spring - a small overshoot, then rest. */
     private static final float FOLLOW_STIFFNESS = 500f;
     private static final float FOLLOW_DAMPING = 0.55f;
+    /** A touch this close to the card's bottom edge is on its progress bar (a small card: its lowest quarter). */
+    private static final float SCRUB_ZONE_DP = 28f;
     private static final long FLY_MIN_MS = 110;
     private static final long FLY_MAX_MS = 240;
 
@@ -90,6 +94,13 @@ public final class MiniCardSwipe implements View.OnTouchListener {
     private boolean mResizing;
     private ViewTreeObserver.OnPreDrawListener mResizeCommit;
     private final View[] mButtons;
+    /** The card's progress bar: a finger on it seeks instead of opening or moving the card. */
+    @Nullable
+    private final ProgressBar mBar;
+    private final int mBarHeight;
+    private boolean mScrubbing;
+    /** What plays; the tests have their own. */
+    androidx.core.util.Supplier<Player> mPlayer = MiniPlayerBridge::getPlayer;
     /** Resting at the top: it follows Home's top bar in and out (followTop). */
     private boolean mAtTop;
     private float mTopY = Float.NaN;
@@ -116,6 +127,10 @@ public final class MiniCardSwipe implements View.OnTouchListener {
      * which a card.animate().cancel() does not reach, and ignore the rest of a touch still on it.
      */
     public void stop() {
+        if (mScrubbing) {
+            endScrub();
+            mIgnoring = true;
+        }
         if (mResizing || mResizeCommit != null) {
             mResizing = false;
             mIgnoring = true;
@@ -229,6 +244,8 @@ public final class MiniCardSwipe implements View.OnTouchListener {
         mSnapY = spring(DynamicAnimation.TRANSLATION_Y);
         mButtons = new View[] {card.findViewById(R.id.mobile_mini_play_pause),
                 card.findViewById(R.id.mobile_mini_close), card.findViewById(R.id.mobile_mini_audio)};
+        mBar = card.findViewById(R.id.mobile_mini_progress);
+        mBarHeight = mBar != null ? mBar.getLayoutParams().height : 0;
         mPinch = new ScaleGestureDetector(card.getContext(), new ScaleGestureDetector.SimpleOnScaleGestureListener() {
             @Override
             public boolean onScaleBegin(ScaleGestureDetector detector) {
@@ -364,9 +381,69 @@ public final class MiniCardSwipe implements View.OnTouchListener {
         return spring;
     }
 
+    /** A finger is on the progress bar: the host's clock leaves the bar alone. */
+    public boolean isScrubbing() {
+        return mScrubbing;
+    }
+
+    private boolean startScrub(MotionEvent event) {
+        Player player = mPlayer.get();
+        if (mBar == null || player == null || isPill() || !mCallback.canSwipe() // the pill has a ring, not a bar
+                || player.getDuration() <= 0 || !player.isCurrentMediaItemSeekable()) {
+            return false;
+        }
+        int[] at = new int[2];
+        mCard.getLocationOnScreen(at);
+        if (event.getRawY() < at[1] + mCard.getHeight() - Math.min(SCRUB_ZONE_DP * mDensity, mCard.getHeight() / 4f)) {
+            return false;
+        }
+        mScrubbing = true;
+        mCard.getParent().requestDisallowInterceptTouchEvent(true);
+        setBarHeight(Math.round(5 * mDensity));
+        scrub(event);
+        return true;
+    }
+
+    /** The bar follows the finger; lifting it seeks there. */
+    private void scrub(MotionEvent event) {
+        int[] at = new int[2];
+        mCard.getLocationOnScreen(at);
+        float f = Math.max(0f, Math.min(1f, (event.getRawX() - at[0]) / Math.max(1, mCard.getWidth())));
+        int action = event.getActionMasked();
+        if (action != MotionEvent.ACTION_CANCEL) {
+            mBar.setProgress(Math.round(f * mBar.getMax()));
+        }
+        if (action == MotionEvent.ACTION_UP) {
+            Player player = mPlayer.get();
+            if (player != null && player.getDuration() > 0) {
+                player.seekTo(Math.round((double) f * player.getDuration()));
+            }
+        }
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            endScrub();
+        }
+    }
+
+    private void endScrub() {
+        mScrubbing = false; // the host's next tick puts the bar where the video is
+        setBarHeight(mBarHeight);
+    }
+
+    private void setBarHeight(int height) {
+        mBar.getLayoutParams().height = height;
+        mBar.requestLayout();
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public boolean onTouch(View view, MotionEvent event) {
+        if (mScrubbing) {
+            if (event.getActionMasked() != MotionEvent.ACTION_POINTER_DOWN) {
+                scrub(event);
+                return true;
+            }
+            endScrub(); // a second finger: a pinch, as below
+        }
         boolean pinchable = MiniSize.type(mCard.getContext()) == MiniSize.DEFAULT;
         if (pinchable) {
             // MEETUBE(issue #233): spans in screen pixels; scaling under the fingers must not feed
@@ -389,6 +466,9 @@ public final class MiniCardSwipe implements View.OnTouchListener {
                 recycleVelocity();
                 mVelocity = VelocityTracker.obtain();
                 trackVelocity(event);
+                if (startScrub(event)) {
+                    return true;
+                }
                 return false; // the view still sees the press (ripple, click)
             case MotionEvent.ACTION_MOVE: {
                 if (mIgnoring) {

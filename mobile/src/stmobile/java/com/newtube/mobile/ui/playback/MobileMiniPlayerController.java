@@ -562,7 +562,7 @@ public final class MobileMiniPlayerController {
             return;
         }
         long duration = player.getDuration();
-        if (duration > 0) {
+        if (duration > 0 && !mSwipe.isScrubbing()) {
             mProgress.setProgress((int) (player.getCurrentPosition() * 1000 / duration));
         }
         updatePlayPause(player);

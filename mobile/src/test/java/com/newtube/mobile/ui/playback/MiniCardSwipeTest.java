@@ -1,14 +1,22 @@
 package com.newtube.mobile.ui.playback;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.ProgressBar;
+
+import androidx.media3.common.Player;
+
+import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -18,6 +26,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.ConscryptMode;
 
+import java.lang.reflect.Proxy;
 import java.time.Duration;
 
 /**
@@ -95,6 +104,62 @@ public class MiniCardSwipeTest {
         mSwipe.followHome();
         settle();
         assertRests(LEFT, OVER_BUBBLE - 500f);
+    }
+
+    /** A finger near the progress bar seeks; it neither moves the card nor leaves a tap to open the video. */
+    @Test
+    public void theProgressBarSeeks() {
+        Application app = RuntimeEnvironment.getApplication();
+        FrameLayout card = new FrameLayout(app);
+        ProgressBar bar = new ProgressBar(app, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setId(R.id.mobile_mini_progress);
+        bar.setMax(1000);
+        card.addView(bar, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 2, Gravity.BOTTOM));
+        ((FrameLayout) mCard.getParent()).addView(card, new FrameLayout.LayoutParams(400, 200));
+        card.layout(0, 0, 400, 200);
+        MiniCardSwipe swipe = MiniCardSwipe.attach(card, new MiniCardSwipe.Callback() {
+            @Override
+            public boolean canSwipe() {
+                return true;
+            }
+
+            @Override
+            public void onSwipedAway(float toTranslationX, long durationMs) {
+                throw new AssertionError("a seek must not close the card");
+            }
+
+            @Override
+            public float homeYAt(float x) {
+                return 0f;
+            }
+        });
+        long[] soughtTo = {-1};
+        swipe.mPlayer = () -> (Player) Proxy.newProxyInstance(Player.class.getClassLoader(),
+                new Class<?>[] {Player.class}, (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "getDuration": return 100_000L;
+                        case "isCurrentMediaItemSeekable": return true;
+                        case "seekTo": soughtTo[0] = (long) args[0]; return null;
+                        default: throw new AssertionError(method);
+                    }
+                });
+
+        assertTrue(swipe.onTouch(card, at(MotionEvent.ACTION_DOWN, 100f, 190f)));
+        assertTrue(swipe.isScrubbing());
+        swipe.onTouch(card, at(MotionEvent.ACTION_MOVE, 300f, 120f)); // it may stray off the bar
+        assertEquals(750, bar.getProgress());
+        assertEquals(-1, soughtTo[0]);
+        swipe.onTouch(card, at(MotionEvent.ACTION_UP, 300f, 120f));
+        assertEquals(75_000, soughtTo[0]);
+        assertFalse(swipe.isScrubbing());
+        assertEquals(0f, card.getTranslationX(), 0f);
+
+        assertFalse(swipe.onTouch(card, at(MotionEvent.ACTION_DOWN, 100f, 100f))); // the picture: a tap, as before
+        assertFalse(swipe.isScrubbing());
+    }
+
+    private static MotionEvent at(int action, float x, float y) {
+        return MotionEvent.obtain(0, SystemClock.uptimeMillis(), action, x, y, 0);
     }
 
     private void assertRests(float x, float y) {
