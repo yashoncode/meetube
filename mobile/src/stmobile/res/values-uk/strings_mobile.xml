@@ -440,7 +440,9 @@
     <string name="mobile_settings_gesture_seek">Перемотування жестом</string>
     <string name="mobile_settings_gesture_seek_summary">Убік по відео</string>
     <string name="mobile_settings_gesture_hold_speed">Утримувати для швидкості 2x</string>
-    <string name="mobile_settings_gesture_hold_speed_summary">Натисніть і утримуйте відео для прискорення відтворення, а щоб змінити швидкість, проведіть ліворуч або праворуч</string>
+    <string name="mobile_settings_gesture_hold_speed_summary">Натисніть і утримуйте відео для прискорення відтворення</string>
+    <string name="mobile_settings_gesture_hold_mode">Режим швидкості під час утримання</string>
+    <string name="mobile_settings_gesture_hold_mode_summary">Проведіть ліворуч або праворуч під час утримання, щоб змінити швидкість. Вимк.: лише 2x</string>
     <string name="mobile_settings_auto_fullscreen">Відкривати відео на весь екран</string>
     <string name="mobile_settings_auto_fullscreen_summary">Широке відео переходить в альбомну орієнтацію одразу після початку</string>
     <string name="mobile_settings_pull_down_action">Жест потягування вниз</string>
@@ -577,6 +579,11 @@
     <string name="mobile_download_open_folder">Відкрити в папці</string>
     <string name="mobile_download_saved_in">Збережено в %1$s</string>
     <string name="mobile_download_retry">Повторити завантаження</string>
+    <string name="mobile_download_again">Завантажити знову</string>
+    <string name="mobile_download_keep_both">Залишити обидва</string>
+    <string name="mobile_download_keep_both_description">Нове завантаження збережеться поруч зі старим</string>
+    <string name="mobile_download_replace">Замінити</string>
+    <string name="mobile_download_replace_description">Старе завантаження видалиться, коли нове завершиться</string>
     <string name="mobile_download_folder">Папка завантажень</string>
     <string name="mobile_download_folder_video">Папка відео</string>
     <string name="mobile_download_folder_audio">Папка музики</string>

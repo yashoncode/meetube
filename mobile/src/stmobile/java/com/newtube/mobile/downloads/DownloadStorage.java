@@ -365,9 +365,10 @@ final class DownloadStorage {
         return dir.isDirectory() ? dir : null;
     }
 
-    private static File uniqueFile(File dir, String fileName) {
+    /** Created here, so two downloads finishing at once never get the same name. */
+    private static File uniqueFile(File dir, String fileName) throws IOException {
         File file = new File(dir, fileName);
-        if (!file.exists()) {
+        if (file.createNewFile()) {
             return file;
         }
         int dot = fileName.lastIndexOf('.');
@@ -375,7 +376,7 @@ final class DownloadStorage {
         String ext = dot > 0 ? fileName.substring(dot) : "";
         for (int i = 1; i < 1000; i++) {
             File candidate = new File(dir, base + " (" + i + ")" + ext);
-            if (!candidate.exists()) {
+            if (candidate.createNewFile()) {
                 return candidate;
             }
         }

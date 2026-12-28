@@ -458,6 +458,11 @@
     <string name="mobile_download_open_folder">Otwórz w folderze</string>
     <string name="mobile_download_saved_in">Zapisano w: %1$s</string>
     <string name="mobile_download_retry">Ponów pobieranie</string>
+    <string name="mobile_download_again">Pobierz ponownie</string>
+    <string name="mobile_download_keep_both">Zachowaj oba</string>
+    <string name="mobile_download_keep_both_description">Nowy plik zostanie zapisany obok starego</string>
+    <string name="mobile_download_replace">Zastąp</string>
+    <string name="mobile_download_replace_description">Stary plik zostanie usunięty, gdy nowy się pobierze</string>
     <string name="mobile_download_folder">Folder pobierania</string>
     <string name="mobile_download_folder_video">Folder wideo</string>
     <string name="mobile_download_folder_audio">Folder muzyki</string>
@@ -845,6 +850,8 @@
     <string name="mobile_accounts_close_in">Zamknij (%1$d)</string>
     <string name="mobile_settings_gesture_hold_speed">Przytrzymaj, aby przyspieszyć 2x</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Naciśnij i przytrzymaj film, aby odtwarzać go szybciej</string>
+    <string name="mobile_settings_gesture_hold_mode">Tryb prędkości podczas przytrzymania</string>
+    <string name="mobile_settings_gesture_hold_mode_summary">Przesuń w lewo lub w prawo podczas przytrzymania, aby zmienić prędkość. Wyłączone: samo 2x</string>
     <string name="mobile_settings_auto_fullscreen">Otwieraj filmy na pełnym ekranie</string>
     <string name="mobile_settings_auto_fullscreen_summary">Szeroki film przechodzi w tryb poziomy zaraz po starcie</string>
     <string name="mobile_settings_pull_down_action">Gest przeciągnięcia w dół</string>

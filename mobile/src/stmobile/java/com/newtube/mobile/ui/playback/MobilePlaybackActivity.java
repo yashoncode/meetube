@@ -1996,7 +1996,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // double-tap seeks click per seek (YouTubeOverlay), its hold buzzes (beginHoldSpeed).
         mPlayerView.setHapticFeedbackEnabled(false);
         // NEWTUBE(hold-speed): press and hold the video = 2x for as long as the finger stays,
-        // YouTube's gesture, with its firm buzz and the Speed mode panel; letting go returns to the speed
+        // YouTube's gesture, with its firm buzz and a "2x" pill (or Speed mode's panel); letting go returns to the speed
         // that was chosen. Never saved as a speed.
         mPlayerView.setHoldListener(new DoubleTapPlayerViewImpl.HoldListener() {
             @Override
@@ -2979,7 +2979,10 @@ public class MobilePlaybackActivity extends MobileActivity
             mDebugInfoManager.show(false);
             mDebugInfoManager = null;
         }
-        mSubtitleManager = null;
+        if (mSubtitleManager != null) {
+            mSubtitleManager.clearStack();
+            mSubtitleManager = null;
+        }
         if (mDualCaptions != null) {
             mPlayer.removeListener(mDualCaptions);
             mDualCaptions = null;
@@ -12935,11 +12938,18 @@ public class MobilePlaybackActivity extends MobileActivity
 
     /** The pill over the top of the video ({@code null} hides it). */
     private void showTopPill(@Nullable CharSequence text) {
+        showTopPill(text, 0);
+    }
+
+    /** ...with {@code iconRes} after the text (0 = none). */
+    private void showTopPill(@Nullable CharSequence text, int iconRes) {
         if (mTopPill == null) {
             return;
         }
         if (text != null) {
             setTextIfChanged(mTopPill, text);
+            mTopPill.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, iconRes, 0);
+            mTopPill.setCompoundDrawablePadding(iconRes != 0 ? dp(4) : 0);
         }
         fadePill(mTopPill, text != null);
     }
@@ -12952,8 +12962,8 @@ public class MobilePlaybackActivity extends MobileActivity
     /**
      * A still finger on the video passed the long-press timeout: play at 2x until it lifts. Only
      * over local playback (live only behind its edge) that is playing; the controls step aside
-     * like YouTube's and Speed mode's panel comes up, where the finger, now at {@code x}, slides through
-     * the speeds.
+     * like YouTube's and a pill says what is happening. With Settings > Gestures > Speed mode while
+     * holding, its panel comes up instead, where the finger, now at {@code x}, slides through the speeds.
      */
     private boolean beginHoldSpeed(float x) {
         Video video = getVideo();
@@ -12966,14 +12976,22 @@ public class MobilePlaybackActivity extends MobileActivity
                 || !mExoPlayerController.getPlayWhenReady()) {
             return false;
         }
-        mSpeedModeHeld = true;
-        Utils.removeCallbacks(mCloseSpeedMode);
-        mExoPlayerController.beginHoldSpeed(
-                mSpeedModePanel.start(Math.max(HOLD_SPEED, mExoPlayerController.getSpeed()), x));
+        boolean slides = PlayerGesturePrefs.isHoldSpeedModeOn(this);
+        if (!slides && mExoPlayerController.getSpeed() >= HOLD_SPEED) {
+            return false; // already that fast
+        }
+        closeSpeedMode(); // one left open from the menu
+        mSpeedModeHeld = slides;
+        mExoPlayerController.beginHoldSpeed(slides
+                ? mSpeedModePanel.start(Math.max(HOLD_SPEED, mExoPlayerController.getSpeed()), x) : HOLD_SPEED);
         Haptics.longPress(mVideoArea); // the player view opts out of tap haptics
         hideControls();
         mSwipeLevels.cancel(); // a level still lingering from a swipe just before leaves the panel alone
-        fadePill(mSpeedModePanel, true);
+        if (slides) {
+            fadePill(mSpeedModePanel, true);
+        } else {
+            showTopPill(getString(R.string.mobile_player_hold_speed), R.drawable.ic_player_hold_speed);
+        }
         return true;
     }
 
@@ -13013,6 +13031,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         mSpeedModeHeld = false;
         closeSpeedMode();
+        showTopPill(null);
     }
 
     /**
@@ -13570,6 +13589,42 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     /**
+     * MEETUBE(issue #801): with a second CC language in Settings a tap goes caption language, the
+     * second, off. A language this video has no captions in is skipped. False: the plain toggle
+     * does this tap (turning off included).
+     */
+    private boolean cycleCaptions() {
+        String firstCode = Media3TrackAdapter.captionLanguage(this);
+        String secondCode = Media3TrackAdapter.cycleCaptionLanguage(this);
+        if (firstCode.isEmpty() || secondCode.isEmpty() || firstCode.equals(secondCode) || mExoPlayerController == null) {
+            return false;
+        }
+        FormatItem second = mExoPlayerController.getCaptionFormatIn(secondCode);
+        if (areCaptionsOn()) {
+            // Translated by "Always show captions in my language", the second's track shows the first.
+            boolean first = !Media3TrackAdapter.translateCaptionsTo().isEmpty();
+            if (second == null || second.isSelected() && !first) {
+                return false;
+            }
+        } else {
+            FormatItem first = mExoPlayerController.getCaptionFormatIn(firstCode);
+            if (first != null) {
+                Media3TrackAdapter.noteTappedCaption(first);
+                applyCaptionFormat(first);
+                return true;
+            }
+            if (second == null || !Media3TrackAdapter.alwaysCaptionLanguage().isEmpty()) {
+                return false;
+            }
+        }
+        Media3TrackAdapter.noteManualCaption(second); // this track, not the setting's language
+        // The next video starts from the first language, so the last used one stays as it was.
+        FormatItem last = PlayerData.instance(this).getLastSubtitleFormat();
+        applyCaptionFormat(second, isCaptionTrack(last) ? last : second);
+        return true;
+    }
+
+    /**
      * CC button tap: toggle like the official app - captions off, or the last-used track back on.
      * Falls through to the picker when there's no usable history yet (first use, or the remembered
      * languages don't exist on this video) and when the video has no tracks at all (the sheet
@@ -13577,6 +13632,11 @@ public class MobilePlaybackActivity extends MobileActivity
      */
     private void toggleCaptions() {
         cancelAutoHide();
+
+        if (cycleCaptions()) {
+            armAutoHide();
+            return;
+        }
 
         if (areCaptionsOn()) {
             applyCaptionFormat(FormatItem.SUBTITLE_NONE);
@@ -13627,6 +13687,11 @@ public class MobilePlaybackActivity extends MobileActivity
     private boolean mUserCaptionPick;
 
     private void applyCaptionFormat(FormatItem format) {
+        applyCaptionFormat(format, format);
+    }
+
+    /** {@code remembered}: what later videos start with. */
+    private void applyCaptionFormat(FormatItem format, FormatItem remembered) {
         boolean on = isCaptionTrack(format);
 
         mUserCaptionPick = true;
@@ -13635,13 +13700,15 @@ public class MobilePlaybackActivity extends MobileActivity
         setFormat(format);
         mUserCaptionPick = false;
         PlayerData playerData = PlayerData.instance(this);
-        playerData.setFormat(format);
+        playerData.setFormat(remembered);
 
         if (playerData.isSubtitlesPerChannelEnabled()) {
             Video video = getVideo();
             String channelId = video != null ? video.channelId : null;
             if (on) {
-                playerData.enableSubtitlesPerChannel(channelId);
+                if (!playerData.isSubtitlesPerChannelEnabled(channelId)) { // twice in the list, one "off" would leave it on
+                    playerData.enableSubtitlesPerChannel(channelId);
+                }
             } else {
                 playerData.disableSubtitlesPerChannel(channelId);
             }
@@ -15528,6 +15595,10 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         DownloadRegistry registry = DownloadRegistry.instance(this);
         DownloadItem active = registry.findActive(video.videoId);
+        DownloadItem opened = com.newtube.mobile.downloads.DownloadsBridge.instance(this).itemFor(video); // issue #803: of two copies, the one opened
+        if (active == null && opened != null && opened.isDone() && !opened.isClip() && !opened.isAudioOnly()) {
+            return opened;
+        }
         return active != null ? active : registry.findDone(video.videoId, DownloadOption.KIND_VIDEO);
     }
 

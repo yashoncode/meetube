@@ -6,6 +6,9 @@ import androidx.annotation.Nullable;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.newtube.mobile.player.MediaHttpClient;
 
 import java.io.File;
@@ -19,7 +22,7 @@ import okhttp3.Response;
 /**
  * MEETUBE(subtitles): a download can bring one subtitle track with it, the language picked in its
  * dialog (remembered for the next one). Saved as {@code subtitles/<videoId>.<lang>.<ext>} in the
- * app's files; a downloaded video's playback merges it in (Media3PlayerController.openUrlList).
+ * app's files ({@link #key}); a downloaded video's playback merges it in (Media3PlayerController.openUrlList).
  */
 public final class DownloadSubtitles {
     private static final String PREFS = "meetube_downloads";
@@ -65,13 +68,19 @@ public final class DownloadSubtitles {
         return null;
     }
 
-    /** Fetches {@code subtitle} for {@code videoId} off the main thread. Best effort: a failure saves nothing. */
-    public static void save(Context context, String videoId, @Nullable MediaSubtitle subtitle) {
-        if (subtitle == null || videoId == null) return;
+    /** What a download's track is saved under: its video, or itself for a Download again (issue #803), which has its own. */
+    static String key(DownloadItem item) {
+        return item.again ? item.id : item.videoId;
+    }
+
+    /** Fetches {@code subtitle} for {@code item} off the main thread. Best effort: a failure saves nothing. */
+    static void save(Context context, DownloadItem item, @Nullable MediaSubtitle subtitle) {
+        if (subtitle == null) return;
+        String key = key(item);
         File dir = dir(context);
         String mime = subtitle.getMimeType();
         String ext = mime != null && mime.contains("ttml") ? "ttml" : "vtt";
-        File out = new File(dir, videoId + "." + subtitle.getLanguageCode() + "." + ext);
+        File out = new File(dir, key + "." + subtitle.getLanguageCode() + "." + ext);
         String url = subtitle.getBaseUrl();
         new Thread(() -> {
             // Through the media client (the shared client's InnerTube interceptors get a 403 here too).
@@ -82,7 +91,7 @@ public final class DownloadSubtitles {
                 byte[] bytes = response.body().bytes();
                 if (bytes.length == 0) return;
                 dir.mkdirs();
-                delete(context, videoId); // one track per video
+                delete(context, key); // one track per download
                 File part = new File(dir, out.getName() + ".part");
                 try (FileOutputStream stream = new FileOutputStream(part)) {
                     stream.write(bytes);
@@ -94,24 +103,40 @@ public final class DownloadSubtitles {
         }, "download-subtitles").start();
     }
 
-    /** The saved track for {@code videoId}, or null. */
+    /** The saved track for {@code videoId}, the one of the copy being played when there are more; or null. */
     @Nullable
     public static File find(Context context, @Nullable String videoId) {
         if (videoId == null) return null;
-        File[] files = dir(context).listFiles((d, name) -> name.startsWith(videoId + ".") && !name.endsWith(".part"));
+        String uri = playingUri(context, videoId);
+        for (DownloadItem item : DownloadRegistry.instance(context).items()) {
+            if (uri != null && uri.equals(item.outputUri)) return saved(context, key(item));
+        }
+        return saved(context, videoId);
+    }
+
+    /** The local file the player has open for this video, if any. */
+    @Nullable
+    private static String playingUri(Context context, String videoId) {
+        PlaybackView player = PlaybackPresenter.instance(context).getPlayer();
+        Video video = player != null ? player.getVideo() : null;
+        return video != null && videoId.equals(video.videoId) ? video.localUri : null;
+    }
+
+    @Nullable
+    private static File saved(Context context, String key) {
+        File[] files = dir(context).listFiles((d, name) -> name.startsWith(key + ".") && !name.endsWith(".part"));
         return files != null && files.length > 0 ? files[0] : null;
     }
 
-    /** {@code <videoId>.<lang>.<ext>}: the language. */
+    /** {@code <key>.<lang>.<ext>}: the language. */
     public static String languageOf(File file) {
         String[] parts = file.getName().split("\\.");
         return parts.length >= 3 ? parts[parts.length - 2] : "und";
     }
 
-    // ponytail: keyed by video, so deleting one of two copies (two qualities) drops the shared track.
-    public static void delete(Context context, String videoId) {
+    static void delete(Context context, String key) {
         File file;
-        while ((file = find(context, videoId)) != null && file.delete()) {
+        while ((file = saved(context, key)) != null && file.delete()) {
             // every language saved for it
         }
     }

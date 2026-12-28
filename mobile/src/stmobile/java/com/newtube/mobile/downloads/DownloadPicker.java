@@ -51,12 +51,24 @@ public final class DownloadPicker {
     @Nullable private static List<com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle> sSubtitles;
     /** MEETUBE(issue #371): that video's description, saved when a download starts. */
     @Nullable private static String sDescription;
+    /** MEETUBE(issue #803): the finished download the dialog is a Download again of, else null. */
+    @Nullable private static DownloadItem sOld;
 
     private DownloadPicker() {
     }
 
     public static void show(Context context, Video video) {
-        show(context, video, context != null ? AutoDownload.defaultQuality(context) : AutoDownload.ASK, false);
+        show(context, video, context != null ? AutoDownload.defaultQuality(context) : AutoDownload.ASK, false, null);
+    }
+
+    /** MEETUBE(issue #803): the options for a video already downloaded; always asks, whatever Settings > Downloads has. */
+    static void showAgain(Context context, DownloadItem old) {
+        Video video = new Video();
+        video.videoId = old.videoId;
+        video.title = old.title;
+        video.author = old.author;
+        video.cardImageUrl = old.thumbUrl;
+        show(context, video, AutoDownload.ASK, false, old);
     }
 
     /** MEETUNE: a song's Low download (sound only, the smallest AAC); {@link AutoDownload#AUDIO} is its High ({@link DownloadOptions#song}). */
@@ -64,10 +76,10 @@ public final class DownloadPicker {
 
     /** MEETUNE: a song's Download, at MeeTune's own download quality instead of Settings > Downloads'. */
     public static void show(Context context, Video video, int quality) {
-        show(context, video, quality, true);
+        show(context, video, quality, true, null);
     }
 
-    private static void show(Context context, Video video, int quality, boolean song) {
+    private static void show(Context context, Video video, int quality, boolean song, @Nullable DownloadItem old) {
         if (context == null || video == null || video.videoId == null) {
             return;
         }
@@ -87,6 +99,7 @@ public final class DownloadPicker {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(info -> {
                     main.removeCallbacks(slowNotice);
+                    sOld = old;
                     present(context, video, info, quality, song);
                 }, error -> {
                     main.removeCallbacks(slowNotice);
@@ -176,8 +189,13 @@ public final class DownloadPicker {
             }
 
             dialog.appendSingleButton(UiOptionItem.from(label, description, optionItem -> {
+                if (sOld != null) {
+                    askKeep(context, sOld, replacesId -> start(context, video, title, author, thumb, option, false,
+                            clipStartMs, clipEndMs, bytes, false, true, replacesId));
+                    return;
+                }
                 dialog.closeDialog();
-                start(context, video, title, author, thumb, option, alreadyHere, clipStartMs, clipEndMs, bytes, false);
+                start(context, video, title, author, thumb, option, alreadyHere, clipStartMs, clipEndMs, bytes, false, false, null);
             }));
         }
 
@@ -203,6 +221,22 @@ public final class DownloadPicker {
         dialog.showDialog(clip
                 ? context.getString(R.string.mobile_download_part_title, DownloadOptions.clipLabel(clipStartMs, clipEndMs))
                 : context.getString(R.string.dialog_download));
+    }
+
+    /** MEETUBE(issue #803): what happens to the download already here; gives the id to replace, or null to keep both. */
+    private static void askKeep(Context context, DownloadItem old, androidx.core.util.Consumer<String> start) {
+        AppDialogPresenter dialog = AppDialogPresenter.instance(context);
+        dialog.appendSingleButton(UiOptionItem.from(context.getString(R.string.mobile_download_keep_both),
+                context.getString(R.string.mobile_download_keep_both_description), item -> {
+                    dialog.closeDialog();
+                    start.accept(null);
+                }));
+        dialog.appendSingleButton(UiOptionItem.from(context.getString(R.string.mobile_download_replace),
+                context.getString(R.string.mobile_download_replace_description), item -> {
+                    dialog.closeDialog();
+                    start.accept(old.id);
+                }));
+        dialog.showDialog(context.getString(R.string.mobile_download_again) + "\n" + DownloadProgressText.of(context, old));
     }
 
     /** Off, or one of the video's languages; remembered, then back to the rungs. */
@@ -367,12 +401,12 @@ public final class DownloadPicker {
 
     private static void start(Context context, Video video, String title, String author, String thumb,
                               DownloadOption option, boolean alreadyHere, boolean song) {
-        start(context, video, title, author, thumb, option, alreadyHere, 0, 0, option.totalBytes, song);
+        start(context, video, title, author, thumb, option, alreadyHere, 0, 0, option.totalBytes, song, false, null);
     }
 
     private static void start(Context context, Video video, String title, String author, String thumb,
                               DownloadOption option, boolean alreadyHere, long clipStartMs, long clipEndMs,
-                              long bytes, boolean song) {
+                              long bytes, boolean song, boolean again, @Nullable String replacesId) {
         if (song) { // MEETUNE: a song only says where it will be; MeeTune's Library has its Downloads
             if (alreadyHere) {
                 MobileSnackbar.show(context, R.string.meetune_download_already_here);
@@ -399,10 +433,12 @@ public final class DownloadPicker {
                 author, thumb, option);
         item.clipStartMs = clipStartMs;
         item.clipEndMs = clipEndMs;
+        item.again = again;
+        item.replacesId = replacesId;
         MobileDownloadService.enqueue(context, item);
         DownloadDescription.save(context, video.videoId, sDescription);
         if (clipEndMs <= clipStartMs && !option.isAudioOnly()) { // a part's times wouldn't match the track
-            DownloadSubtitles.save(context, video.videoId, DownloadSubtitles.pick(context, sSubtitles));
+            DownloadSubtitles.save(context, item, DownloadSubtitles.pick(context, sSubtitles));
         }
         if (AutoDownload.mustWait(context)) { // issue #318: queued, it starts on Wi-Fi
             MobileSnackbar.show(context, context.getString(R.string.mobile_download_wifi_wait),

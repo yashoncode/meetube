@@ -435,12 +435,15 @@
     <string name="mobile_settings_caption_style">Stil</string>
     <string name="mobile_settings_caption_size">Boyut</string>
     <string name="mobile_settings_caption_position">Alt kenardan uzaklık</string>
+    <string name="mobile_settings_caption_lines">Altyazı satırları</string>
+    <string name="mobile_settings_caption_lines_auto">Videodaki gibi. Bir sayı seçilirse satırlar o sayıya kadar birikir, sonra baştan başlar</string>
     <string name="mobile_settings_caption_second">İkinci altyazı dili</string>
     <string name="mobile_settings_caption_second_off">Kapalı</string>
     <string name="mobile_settings_caption_language">Altyazı dili</string>
     <string name="mobile_settings_caption_language_last">Son seçtiğiniz</string>
     <string name="mobile_settings_caption_always">Altyazıları her zaman dilimde göster</string>
     <string name="mobile_settings_caption_always_summary">Önce bir altyazı dili seçin. Altyazılar kendiliğinden açılır; videoda o dil yoksa kendi altyazıları Google ile çevrilir. Altyazısı olmayan videolar altyazısız kalır</string>
+    <string name="mobile_settings_caption_cycle">CC düğmesi için ikinci dil</string>
     <string name="mobile_settings_caption_shorts">Shorts\'ta altyazı</string>
     <string name="mobile_settings_caption_shorts_summary">Kapalı: Shorts altyazısız başlar</string>
     <string name="mobile_settings_caption_per_channel">Altyazı ayarını kanala göre hatırla</string>

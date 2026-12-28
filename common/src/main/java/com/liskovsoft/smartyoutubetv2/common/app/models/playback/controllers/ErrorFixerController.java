@@ -175,8 +175,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // NEWTUBE(buffer-rescue): a branch here used to read "VOD + subtitles on" as "the
         // subtitles are what's hanging", call disableSubtitles() and reload. On a slow link that
         // attribution is simply wrong - a subtitle sidecar is a few KB and is never why 20s of
-        // buffering accumulated - and the price was permanent: disableSubtitles() writes two
-        // PERSISTED preferences, so one bad tunnel left the user with captions switched off for
+        // buffering accumulated - and the price was permanent: disableSubtitles() then wrote
+        // two PERSISTED preferences, so one bad tunnel left the user with captions switched off for
         // good, silently, across restarts. Genuine subtitle failures still disable them, on the
         // two paths that have actual evidence for it (a 429/500 on the subtitle renderer and
         // ERROR_TYPE_RENDERER/RENDERER_INDEX_SUBTITLE). A long stall now falls through to the
@@ -1576,9 +1576,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         return getPlayer() != null && !FormatItem.SUBTITLE_NONE.equals(getPlayer().getSubtitleFormat());
     }
 
+    /** MEETUBE(issue #798): for this video only. Saved, one refused request (HTTP 429) turned captions off for good. */
     private void disableSubtitles() {
-        getPlayerData().setSubtitlesPerChannelEnabled(false); // Important!
-        getPlayerData().setFormat(FormatItem.SUBTITLE_NONE);
+        getPlayerData().setTempSubtitleFormat(FormatItem.SUBTITLE_NONE);
     }
 
     private boolean isStreamEnded() {

@@ -311,12 +311,15 @@
     <string name="mobile_settings_caption_style">النمط</string>
     <string name="mobile_settings_caption_size">الحجم</string>
     <string name="mobile_settings_caption_position">المسافة من أسفل الشاشة</string>
+    <string name="mobile_settings_caption_lines">عدد أسطر الترجمة</string>
+    <string name="mobile_settings_caption_lines_auto">كما هي في الفيديو. عند اختيار رقم تتجمع الأسطر حتى تبلغه ثم تبدأ من جديد</string>
     <string name="mobile_settings_caption_second">لغة الترجمة الثانية</string>
     <string name="mobile_settings_caption_second_off">إيقاف</string>
     <string name="mobile_settings_caption_language">لغة الترجمة</string>
     <string name="mobile_settings_caption_language_last">آخر لغة اخترتها</string>
     <string name="mobile_settings_caption_always">إظهار الترجمة بلغتي دائمًا</string>
     <string name="mobile_settings_caption_always_summary">اختر لغة الترجمة أولًا. تظهر الترجمة تلقائيًا، وإذا لم تتوفر لغتك تُترجَم نصوص الفيديو نفسه عبر Google. الفيديوهات التي لا تحتوي على أي نصوص تبقى بلا ترجمة</string>
+    <string name="mobile_settings_caption_cycle">اللغة الثانية لزر الترجمة CC</string>
     <string name="mobile_settings_caption_shorts">الترجمة في Shorts</string>
     <string name="mobile_settings_caption_shorts_summary">إيقاف: تبدأ Shorts بلا ترجمة</string>
     <string name="mobile_settings_caption_per_channel">تذكّر الترجمة لكل قناة</string>

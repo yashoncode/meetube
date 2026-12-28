@@ -383,12 +383,15 @@
     <string name="mobile_settings_caption_style">Styl</string>
     <string name="mobile_settings_caption_size">Rozmiar</string>
     <string name="mobile_settings_caption_position">Odległość od dołu</string>
+    <string name="mobile_settings_caption_lines">Liczba wierszy napisów</string>
+    <string name="mobile_settings_caption_lines_auto">Tak jak w filmie. Po wybraniu liczby wiersze zbierają się do niej, a potem zaczynają od nowa</string>
     <string name="mobile_settings_caption_second">Drugi język napisów</string>
     <string name="mobile_settings_caption_second_off">Wyłączone</string>
     <string name="mobile_settings_caption_language">Język napisów</string>
     <string name="mobile_settings_caption_language_last">Ostatnio wybrany</string>
     <string name="mobile_settings_caption_always">Zawsze pokazuj napisy w moim języku</string>
     <string name="mobile_settings_caption_always_summary">Najpierw wybierz język napisów. Napisy włączają się same, a gdy film nie ma tego języka, jego własne napisy tłumaczy Google. Filmy bez napisów pozostają bez nich</string>
+    <string name="mobile_settings_caption_cycle">Drugi język przycisku CC</string>
     <string name="mobile_settings_caption_shorts">Napisy w Shorts</string>
     <string name="mobile_settings_caption_shorts_summary">Wyłączone: Shorts startują bez napisów</string>
     <string name="mobile_settings_caption_per_channel">Zapamiętuj napisy dla kanału</string>

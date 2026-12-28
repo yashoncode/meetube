@@ -103,6 +103,7 @@ public final class MobileDownloadService extends Service {
     public static void cancel(Context context, DownloadItem item) {
         item.cancelRequested = true;
         if (item.state == DownloadItem.STATE_QUEUED) {
+            DownloadSubtitles.delete(context, item.id);
             DownloadRegistry.instance(context).remove(item);
         }
     }

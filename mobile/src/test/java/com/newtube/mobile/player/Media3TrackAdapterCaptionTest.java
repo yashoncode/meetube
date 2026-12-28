@@ -78,6 +78,18 @@ public class Media3TrackAdapterCaptionTest {
         assertEquals("", Media3TrackAdapter.translateCaptionsTo());
     }
 
+    /** Issue #801: the CC button's second language shows as it is, over the setting's language. */
+    @Test
+    public void theSecondCcLanguageShowsOverTheSettings() {
+        open(track(".en", "en", "English"), track(".ar", "ar", "Arabic"));
+        FormatItem english = adapter.captionFormatIn("en");
+        Media3TrackAdapter.noteManualCaption(english);
+        adapter.selectFormat(english);
+        assertEquals("English", shown());
+        assertEquals("", Media3TrackAdapter.translateCaptionsTo());
+        assertNull("no such captions", adapter.captionFormatIn("fr"));
+    }
+
     private static Format track(String id, String language, String name) {
         return new Format.Builder().setId(id).setLanguage(language).setLabel(name)
                 .setSampleMimeType(MimeTypes.TEXT_VTT).build();

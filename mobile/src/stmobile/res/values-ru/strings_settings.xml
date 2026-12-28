@@ -348,12 +348,15 @@
     <string name="mobile_settings_caption_style">Стиль</string>
     <string name="mobile_settings_caption_size">Размер</string>
     <string name="mobile_settings_caption_position">Расстояние от нижнего края</string>
+    <string name="mobile_settings_caption_lines">Число строк субтитров</string>
+    <string name="mobile_settings_caption_lines_auto">Как в видео. Если выбрать число, строки копятся до него, а затем начинаются заново</string>
     <string name="mobile_settings_caption_second">Второй язык субтитров</string>
     <string name="mobile_settings_caption_second_off">Выкл.</string>
     <string name="mobile_settings_caption_language">Язык субтитров</string>
     <string name="mobile_settings_caption_language_last">Последний выбранный</string>
     <string name="mobile_settings_caption_always">Всегда показывать субтитры на моём языке</string>
     <string name="mobile_settings_caption_always_summary">Сначала выберите язык субтитров. Они включаются сами, а если этого языка нет, субтитры видео переводит Google. Видео без субтитров останутся без них</string>
+    <string name="mobile_settings_caption_cycle">Второй язык для кнопки CC</string>
     <string name="mobile_settings_caption_shorts">Субтитры в Shorts</string>
     <string name="mobile_settings_caption_shorts_summary">Выкл.: Shorts начинаются без субтитров</string>
     <string name="mobile_settings_caption_per_channel">Запоминать субтитры для каждого канала</string>

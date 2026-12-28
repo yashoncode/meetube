@@ -14,6 +14,8 @@ final class CaptionLines {
     private String mShown;
     private List<String> mLastCues = Collections.emptyList();
     private List<String> mLastLines = Collections.emptyList();
+    private final List<String> mStack = new ArrayList<>();
+    private List<String> mSaid = Collections.emptyList();
 
     /** Another track, or a seek: nothing on screen to compare with. */
     void reset(boolean rolling) {
@@ -40,6 +42,48 @@ final class CaptionLines {
         mLastCues = new ArrayList<>(cues);
         mLastLines = lines;
         return lines;
+    }
+
+    /**
+     * Issue #806: the lines said so far, up to {@code max}; the next new line then clears them and
+     * starts again. A line also in the text before (the same cue again, or one still showing) is
+     * not new. One caption with more new lines than {@code max} keeps every word: the rest goes on
+     * its last line.
+     */
+    List<String> stack(String text, int max) {
+        List<String> said = new ArrayList<>();
+        List<String> fresh = new ArrayList<>();
+        for (String part : text.split("\n")) {
+            String line = part.trim();
+            if (line.isEmpty()) {
+                continue;
+            }
+            said.add(line);
+            if (!mSaid.contains(line)) {
+                fresh.add(line);
+            }
+        }
+        if (!fresh.isEmpty() && mStack.size() + fresh.size() > max) {
+            mStack.clear();
+            fresh = said.size() <= max ? said : fresh; // a line still being said stays
+            if (fresh.size() > max) {
+                String rest = String.join(" ", fresh.subList(max - 1, fresh.size()));
+                fresh = new ArrayList<>(fresh.subList(0, max - 1));
+                fresh.add(rest);
+            }
+        }
+        mStack.addAll(fresh);
+        mSaid = said;
+        return new ArrayList<>(mStack);
+    }
+
+    boolean hasStack() {
+        return !mStack.isEmpty();
+    }
+
+    void clearStack() {
+        mStack.clear();
+        mSaid = Collections.emptyList();
     }
 
     /** The legacy manager's cleanup, unchanged. */

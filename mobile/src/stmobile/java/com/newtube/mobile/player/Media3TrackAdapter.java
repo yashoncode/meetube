@@ -175,6 +175,19 @@ public class Media3TrackAdapter {
         sCaptionLanguage = code;
     }
 
+    /** MEETUBE(issue #801): Settings > Captions > Second language for the CC button, "" for off. */
+    private static final String KEY_CAPTION_CYCLE = "caption_cycle_language";
+
+    public static String cycleCaptionLanguage(android.content.Context context) {
+        return context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+                .getString(KEY_CAPTION_CYCLE, "");
+    }
+
+    public static void setCycleCaptionLanguage(android.content.Context context, String code) {
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit()
+                .putString(KEY_CAPTION_CYCLE, code).apply();
+    }
+
     /** MEETUBE(#596): Settings > Captions > Captions on Shorts. Off, a Short never shows them. */
     public static boolean isShortsCaptions(android.content.Context context) {
         return context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
@@ -600,6 +613,14 @@ public class Media3TrackAdapter {
             }
         }
         return best;
+    }
+
+    /** The open video's caption track in {@code code}, YouTube's translation counted; null: none. */
+    @Nullable
+    FormatItem captionFormatIn(String code) {
+        TrackLocation location = captionTrackIn(code, true);
+        return location == null ? null : toFormatItem(TrackSelectorManager.RENDERER_INDEX_SUBTITLE,
+                location.group, location.trackIndex, location.group.isTrackSelected(location.trackIndex));
     }
 
     /**

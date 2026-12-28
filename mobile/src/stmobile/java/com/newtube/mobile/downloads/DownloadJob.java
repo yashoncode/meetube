@@ -130,6 +130,7 @@ public final class DownloadJob {
         } catch (StreamFetcher.CancelledException e) {
             if (mItem.cancelRequested) {
                 deleteParts(videoPart, audioPart);
+                DownloadSubtitles.delete(mContext, mItem.id);
                 mRegistry.remove(mItem);
                 return;
             }
@@ -729,17 +730,14 @@ public final class DownloadJob {
         return fileName != null && fileName.endsWith(".m4a") ? "audio/mp4" : "video/mp4";
     }
 
-    /** One copy per video, kind and part: a re-download replaces the earlier file. */
+    /** The earlier copies this one takes the place of ({@link DownloadItem#retires}), once its own file is there. */
     private void retirePreviousCopies() {
+        if (mItem.cancelRequested || !mStorage.exists(mItem.outputUri)) { // cancelled too late: both stay
+            return;
+        }
         for (DownloadItem other : mRegistry.items()) {
-            if (other != mItem && other.isDone() && other.videoId.equals(mItem.videoId) && other.kind == mItem.kind
-                    && other.clipStartMs == mItem.clipStartMs && other.clipEndMs == mItem.clipEndMs) {
-                mStorage.delete(other.outputUri);
-                if (other.thumbPath != null) {
-                    //noinspection ResultOfMethodCallIgnored
-                    new File(other.thumbPath).delete();
-                }
-                mRegistry.remove(other);
+            if (mItem.retires(other)) {
+                DownloadMenu.delete(mContext, other);
             }
         }
     }

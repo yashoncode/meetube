@@ -191,11 +191,14 @@ public final class DownloadsBridge implements VideoDownloads.Handler {
     @Override
     @Nullable
     public String localUriFor(String videoId) {
-        DownloadItem item = DownloadRegistry.instance(mContext).findDone(videoId, DownloadOption.KIND_VIDEO);
-        if (item == null || item.outputUri == null) {
-            return null;
+        DownloadStorage storage = new DownloadStorage(mContext);
+        for (DownloadItem item : DownloadRegistry.instance(mContext).items()) { // issue #803: the first copy still here
+            if (item.isDone() && !item.isClip() && !item.isAudioOnly() && item.videoId.equals(videoId)
+                    && storage.exists(item.outputUri)) {
+                return item.outputUri;
+            }
         }
-        return new DownloadStorage(mContext).exists(item.outputUri) ? item.outputUri : null;
+        return null;
     }
 
     private final Map<String, Boolean> mShorts = new HashMap<>();

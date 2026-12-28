@@ -440,6 +440,11 @@
     <string name="mobile_download_open_folder">فتح في المجلد</string>
     <string name="mobile_download_saved_in">تم الحفظ في %1$s</string>
     <string name="mobile_download_retry">إعادة محاولة التنزيل</string>
+    <string name="mobile_download_again">التنزيل مرة أخرى</string>
+    <string name="mobile_download_keep_both">الاحتفاظ بكليهما</string>
+    <string name="mobile_download_keep_both_description">يُحفظ التنزيل الجديد إلى جانب القديم</string>
+    <string name="mobile_download_replace">استبدال</string>
+    <string name="mobile_download_replace_description">يُحذف التنزيل القديم بعد اكتمال الجديد</string>
     <string name="mobile_download_folder">مجلد التنزيل</string>
     <string name="mobile_download_folder_video">مجلد الفيديو</string>
     <string name="mobile_download_folder_audio">مجلد الموسيقى</string>
@@ -678,6 +683,8 @@
     <string name="mobile_playlist_unsaved">تمت الإزالة من قوائم التشغيل المحفوظة</string>
     <string name="mobile_settings_gesture_hold_speed">الضغط المطوّل لسرعة 2x</string>
     <string name="mobile_settings_gesture_hold_speed_summary">اضغط مطوّلًا على الفيديو لتشغيله بسرعة أكبر</string>
+    <string name="mobile_settings_gesture_hold_mode">وضع السرعة أثناء الضغط</string>
+    <string name="mobile_settings_gesture_hold_mode_summary">مرّر يسارًا أو يمينًا أثناء الضغط لتغيير السرعة. عند الإيقاف: 2x فقط</string>
     <string name="mobile_settings_auto_fullscreen">فتح الفيديوهات بملء الشاشة</string>
     <string name="mobile_settings_auto_fullscreen_summary">يتحوّل الفيديو العريض إلى الوضع الأفقي فور بدئه</string>
     <string name="mobile_settings_pull_down_action">إيماءة السحب للأسفل</string>

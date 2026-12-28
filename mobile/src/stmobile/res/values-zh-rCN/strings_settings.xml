@@ -544,12 +544,15 @@
     <string name="mobile_settings_caption_style">样式</string>
     <string name="mobile_settings_caption_size">大小</string>
     <string name="mobile_settings_caption_position">与底部的距离</string>
+    <string name="mobile_settings_caption_lines">字幕行数</string>
+    <string name="mobile_settings_caption_lines_auto">与视频中一致。选择数字后，字幕会累积到该行数，然后重新开始</string>
     <string name="mobile_settings_caption_second">第二字幕语言</string>
     <string name="mobile_settings_caption_second_off">关</string>
     <string name="mobile_settings_caption_language">字幕语言</string>
     <string name="mobile_settings_caption_language_last">上次选择的</string>
     <string name="mobile_settings_caption_always">始终以我的语言显示字幕</string>
     <string name="mobile_settings_caption_always_summary">请先选择字幕语言。字幕会自动开启；如果视频没有该语言，则由 Google 翻译视频自带的字幕。没有字幕的视频仍不显示字幕</string>
+    <string name="mobile_settings_caption_cycle">CC 按钮的第二语言</string>
     <string name="mobile_settings_caption_shorts">Shorts 字幕</string>
     <string name="mobile_settings_caption_shorts_summary">关闭时，Shorts 播放时不显示字幕</string>
     <string name="mobile_settings_caption_per_channel">按频道记住字幕</string>

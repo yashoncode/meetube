@@ -640,12 +640,15 @@
     <string name="mobile_settings_caption_style">Стиль</string>
     <string name="mobile_settings_caption_size">Розмір</string>
     <string name="mobile_settings_caption_position">Відстань від нижнього краю</string>
+    <string name="mobile_settings_caption_lines">Кількість рядків субтитрів</string>
+    <string name="mobile_settings_caption_lines_auto">Як у відео. Якщо вибрати число, рядки накопичуються до нього, а потім починаються знову</string>
     <string name="mobile_settings_caption_second">Друга мова субтитрів</string>
     <string name="mobile_settings_caption_second_off">Вимкнено</string>
     <string name="mobile_settings_caption_language">Мова субтитрів</string>
     <string name="mobile_settings_caption_language_last">Остання вибрана</string>
     <string name="mobile_settings_caption_always">Завжди показувати субтитри моєю мовою</string>
     <string name="mobile_settings_caption_always_summary">Спочатку виберіть мову субтитрів. Субтитри вмикатимуться автоматично, а якщо вибраної мови немає, Google перекладе наявні субтитри відео. Відео без субтитрів залишаться без них</string>
+    <string name="mobile_settings_caption_cycle">Друга мова для кнопки CC</string>
     <string name="mobile_settings_caption_shorts">Субтитри в Shorts</string>
     <string name="mobile_settings_caption_shorts_summary">Якщо вимкнено, Shorts починаються без субтитрів</string>
     <string name="mobile_settings_caption_per_channel">Запам’ятовувати субтитри для кожного каналу</string>

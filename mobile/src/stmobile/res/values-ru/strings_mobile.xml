@@ -367,6 +367,11 @@
     <string name="mobile_download_error_link">Ссылка для загрузки истекла. Нажмите, чтобы повторить.</string>
     <string name="mobile_download_done_title">Загрузка завершена</string>
     <string name="mobile_download_retry">Повторить загрузку</string>
+    <string name="mobile_download_again">Загрузить снова</string>
+    <string name="mobile_download_keep_both">Оставить обе</string>
+    <string name="mobile_download_keep_both_description">Новая загрузка сохранится рядом со старой</string>
+    <string name="mobile_download_replace">Заменить</string>
+    <string name="mobile_download_replace_description">Старая загрузка удалится, когда новая завершится</string>
     <string name="mobile_download_cancel">Отменить загрузку</string>
     <string name="mobile_download_delete">Удалить загрузку</string>
     <string name="mobile_download_delete_all">Удалить все загрузки</string>
@@ -755,6 +760,8 @@
     <string name="mobile_accounts_close_in">Закрыть (%1$d)</string>
     <string name="mobile_settings_gesture_hold_speed">Удержание для скорости 2x</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Нажмите и удерживайте видео, чтобы ускорить его</string>
+    <string name="mobile_settings_gesture_hold_mode">Режим скорости при удержании</string>
+    <string name="mobile_settings_gesture_hold_mode_summary">Проведите влево или вправо при удержании, чтобы изменить скорость. Выкл.: только 2x</string>
     <string name="mobile_settings_auto_fullscreen">Открывать видео на весь экран</string>
     <string name="mobile_settings_auto_fullscreen_summary">Широкое видео переходит в горизонтальный режим сразу после запуска</string>
     <string name="mobile_settings_pull_down_action">Жест «потянуть вниз»</string>

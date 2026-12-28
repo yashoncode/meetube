@@ -74,6 +74,7 @@ public class VideoStateController extends BasePlayerController {
             // user's pick survives instead of silently reverting to Auto a few seconds later.
             getPlayerData().setTempVideoFormat(null);
             getPlayerData().setTempAudioFormat(null);
+            getPlayerData().setTempSubtitleFormat(null);
         } else {
             mPrevGate.onStopped(nowMs()); // a reload of this video: its loading isn't watching
         }
@@ -527,6 +528,10 @@ public class VideoStateController extends BasePlayerController {
         if (getPlayerData().isSubtitlesPerChannelEnabled()) {
             result = getPlayerData().isSubtitlesPerChannelEnabled(getPlayer().getVideo().channelId)
                     ? getPlayerData().getLastSubtitleFormat() : FormatItem.SUBTITLE_NONE;
+        }
+
+        if (getPlayerData().getTempSubtitleFormat() != null) {
+            result = getPlayerData().getTempSubtitleFormat();
         }
 
         getPlayer().setFormat(result);

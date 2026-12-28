@@ -481,6 +481,11 @@
     <string name="mobile_download_error_link">El enlace de descarga ha caducado. Toca para reintentar.</string>
     <string name="mobile_download_done_title">Descarga completada</string>
     <string name="mobile_download_retry">Reintentar la descarga</string>
+    <string name="mobile_download_again">Descargar de nuevo</string>
+    <string name="mobile_download_keep_both">Conservar ambas</string>
+    <string name="mobile_download_keep_both_description">La nueva descarga se guarda junto a la anterior</string>
+    <string name="mobile_download_replace">Reemplazar</string>
+    <string name="mobile_download_replace_description">La descarga anterior se elimina cuando termina la nueva</string>
     <string name="mobile_download_cancel">Cancelar la descarga</string>
     <string name="mobile_download_delete">Eliminar la descarga</string>
     <string name="mobile_download_delete_all">Eliminar todas las descargas</string>

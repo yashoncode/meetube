@@ -508,6 +508,8 @@
     <string name="mobile_settings_gesture_seek_summary">Videoda sağa veya sola kaydırın</string>
     <string name="mobile_settings_gesture_hold_speed">2 kat hız için basılı tut</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Daha hızlı oynatmak için videoya basılı tutun</string>
+    <string name="mobile_settings_gesture_hold_mode">Basılı tutarken hız modu</string>
+    <string name="mobile_settings_gesture_hold_mode_summary">Hızı değiştirmek için basılı tutarken sola veya sağa kaydırın. Kapalı: yalnızca 2x</string>
     <string name="mobile_settings_auto_fullscreen">Videoları tam ekranda aç</string>
     <string name="mobile_settings_auto_fullscreen_summary">Geniş ekranlı bir video başladığında ekran yatay konuma geçer</string>
     <string name="mobile_settings_pull_down_action">Aşağı çekme hareketi</string>
@@ -665,6 +667,11 @@
     <string name="mobile_download_open_folder">Klasörde aç</string>
     <string name="mobile_download_saved_in">Şuraya kaydedildi: %1$s</string>
     <string name="mobile_download_retry">İndirmeyi yeniden dene</string>
+    <string name="mobile_download_again">Yeniden indir</string>
+    <string name="mobile_download_keep_both">İkisini de tut</string>
+    <string name="mobile_download_keep_both_description">Yeni indirme eskisinin yanına kaydedilir</string>
+    <string name="mobile_download_replace">Değiştir</string>
+    <string name="mobile_download_replace_description">Yeni indirme bitince eskisi silinir</string>
     <string name="mobile_download_folder">İndirme klasörü</string>
     <string name="mobile_download_folder_video">Video klasörü</string>
     <string name="mobile_download_folder_audio">Müzik klasörü</string>

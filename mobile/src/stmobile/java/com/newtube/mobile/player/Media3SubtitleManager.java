@@ -58,6 +58,27 @@ public class Media3SubtitleManager implements Player.Listener, OnDataChange {
     private android.widget.FrameLayout mGlassBox;
     private boolean mGlass;
 
+    /** MEETUBE(issue #806): Settings > Captions > Caption lines; 0 shows captions as they come. */
+    private static volatile int sMaxLines;
+    private static final String PREFS = "meetube_player";
+    private static final String KEY_MAX_LINES = "caption_lines";
+    /** How long collected lines stay when nobody speaks. */
+    private static final long SILENCE_MS = 3_000;
+    private final Runnable mSilence = this::clearStack;
+    private boolean mInGap;
+    private boolean mPlaying = true;
+    private List<Cue> mDrawn = java.util.Collections.emptyList();
+
+    public static int maxLines(Context context) {
+        sMaxLines = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_MAX_LINES, 0);
+        return sMaxLines;
+    }
+
+    public static void setMaxLines(Context context, int lines) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_MAX_LINES, lines).apply();
+        sMaxLines = lines;
+    }
+
     public Media3SubtitleManager(SubtitleView subtitleView) {
         this(subtitleView, null);
     }
@@ -70,6 +91,7 @@ public class Media3SubtitleManager implements Player.Listener, OnDataChange {
         if (source != null && source.getParent() instanceof android.view.ViewGroup) {
             addGlassCard((android.view.ViewGroup) source.getParent(), source);
         }
+        maxLines(mContext); // loads it
         mPlayerData.setOnChange(this);
         configureSubtitleView();
     }
@@ -156,6 +178,7 @@ public class Media3SubtitleManager implements Player.Listener, OnDataChange {
         }
         if (!java.util.Objects.equals(selected, mTextFormat)) {
             mTextFormat = selected;
+            clearStack();
             mLines.reset(selected == null || mayRepeatLines(selected));
         }
     }
@@ -178,27 +201,67 @@ public class Media3SubtitleManager implements Player.Listener, OnDataChange {
     @Override
     public void onPositionDiscontinuity(Player.PositionInfo oldPosition, Player.PositionInfo newPosition, int reason) {
         if (reason == Player.DISCONTINUITY_REASON_SEEK) {
+            clearStack();
             mLines.reset(mTextFormat == null || mayRepeatLines(mTextFormat));
         }
     }
 
     @Override
+    public void onMediaItemTransition(@androidx.annotation.Nullable androidx.media3.common.MediaItem item, int reason) {
+        clearStack(); // the next video's track can look the same
+    }
+
+    /** Paused in a silence, the lines wait to be read. */
+    @Override
+    public void onIsPlayingChanged(boolean playing) {
+        mPlaying = playing;
+        awaitSilence();
+    }
+
+    @Override
     public void onCues(CueGroup cueGroup) {
         if (mSubtitleView != null) {
-            List<Cue> cues = forceCenterAlignment(cueGroup.cues);
-            if (mGlass && mGlassCard != null) {
-                CharSequence text = null;
-                for (Cue cue : cues) {
-                    if (cue.text != null) {
-                        text = cue.text;
-                    }
-                }
-                mSubtitleView.setCues(java.util.Collections.emptyList());
-                mGlassCard.setText(text);
-                showGlass(!TextUtils.isEmpty(text));
-            } else {
-                mSubtitleView.setCues(cues);
+            if (sMaxLines == 0) {
+                mLines.clearStack();
             }
+            List<Cue> cues = forceCenterAlignment(cueGroup.cues);
+            mInGap = cueGroup.cues.isEmpty();
+            awaitSilence();
+            // Nothing new said: the collected lines stay (PlayerView has just blanked its view).
+            draw(cues.isEmpty() && mLines.hasStack() ? mDrawn : cues);
+        }
+    }
+
+    private void awaitSilence() {
+        mSubtitleView.removeCallbacks(mSilence);
+        if (mInGap && mPlaying && mLines.hasStack()) {
+            mSubtitleView.postDelayed(mSilence, SILENCE_MS);
+        }
+    }
+
+    /** Drops the collected lines, on screen too. Also for a player going away. */
+    public void clearStack() {
+        mSubtitleView.removeCallbacks(mSilence);
+        if (mLines.hasStack()) {
+            mLines.clearStack();
+            draw(java.util.Collections.emptyList());
+        }
+    }
+
+    private void draw(List<Cue> cues) {
+        mDrawn = cues;
+        if (mGlass && mGlassCard != null) {
+            CharSequence text = null;
+            for (Cue cue : cues) {
+                if (cue.text != null) {
+                    text = cue.text;
+                }
+            }
+            mSubtitleView.setCues(java.util.Collections.emptyList());
+            mGlassCard.setText(text);
+            showGlass(!TextUtils.isEmpty(text));
+        } else {
+            mSubtitleView.setCues(cues);
         }
     }
 
@@ -254,7 +317,11 @@ public class Media3SubtitleManager implements Player.Listener, OnDataChange {
             lines = new SpannableStringBuilder(second);
             second = original;
         }
-        if (!TextUtils.isEmpty(second) && !TextUtils.equals(second.toString().trim(), lines.toString().trim())) {
+        String said = lines.toString();
+        if (sMaxLines > 0 && lines.length() > 0) {
+            lines = new SpannableStringBuilder(TextUtils.join("\n", mLines.stack(said, sMaxLines)));
+        }
+        if (!TextUtils.isEmpty(second) && !TextUtils.equals(second.toString().trim(), said.trim())) {
             // Smaller and a little faded under the original, so the eye reads the original first.
             int start = lines.length() + 1;
             lines.append("\n").append(second);

@@ -48,6 +48,26 @@ public class CaptionLinesTest {
         assertEquals(Collections.emptyList(), lines.lines(Collections.emptyList()));
     }
 
+    /** Issue #806: lines add up to the picked number, then start again. */
+    @Test
+    public void linesAddUpThenStartAgain() {
+        assertEquals("one", stack("one", 2));
+        assertEquals("the same cue again", "one", stack("one", 2));
+        assertEquals("one|two", stack("two", 2));
+        assertEquals("three", stack("three", 2));
+        assertEquals("overlapping cues", "three|four", stack("three\nfour", 2));
+        assertEquals("a line still being said stays", "four|five", stack("four\nfive", 2));
+        assertEquals("no word is dropped", "a|b c", stack("a\nb\nc", 2));
+        assertEquals("the long cue again", "a|b c", stack("a\nb\nc", 2));
+        assertEquals("only one line", "four five", stack("four\nfive", 1));
+        lines.clearStack();
+        assertEquals("after a clear the same line is new", "five", stack("five", 3));
+    }
+
+    private String stack(String text, int max) {
+        return String.join("|", lines.stack(text, max));
+    }
+
     /** Tracks of our manifest: DirectMpdEquivalenceTest, through the manifest itself. */
     @Test
     public void aTrackThatDoesNotSayIsCleaned() {

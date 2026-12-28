@@ -116,6 +116,22 @@ public class VideoStateControllerTempFormatTest {
         assertNull(playerData.getTempAudioFormat());
     }
 
+    @Test
+    public void refusedCaptionsAreOffForThatVideoAlone() {
+        currentVideo = video("refused-video");
+        playerData.setTempSubtitleFormat(FormatItem.SUBTITLE_NONE);
+
+        controller.onNewVideo(currentVideo); // the error's own reload
+        assertSame(FormatItem.SUBTITLE_NONE, playerData.getTempSubtitleFormat());
+
+        controller.onNewVideo(video("next-video"));
+        assertNull(playerData.getTempSubtitleFormat());
+
+        playerData.setTempSubtitleFormat(FormatItem.SUBTITLE_NONE);
+        playerData.setFormat(FormatItem.SUBTITLE_NONE); // any pick by hand
+        assertNull(playerData.getTempSubtitleFormat());
+    }
+
     /** Two Videos with the same id are equal (content hash), which is what a reload dispatch sends. */
     private static Video video(String id) {
         Video video = new Video();

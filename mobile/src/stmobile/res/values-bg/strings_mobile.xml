@@ -515,7 +515,9 @@
     <string name="mobile_settings_gesture_seek">Плъзгане за превъртане</string>
     <string name="mobile_settings_gesture_seek_summary">Настрани върху видеоклипа</string>
     <string name="mobile_settings_gesture_hold_speed">Задържане за скорост 2x</string>
-    <string name="mobile_settings_gesture_hold_speed_summary">Задръжте върху видеоклипа, за да се ускори, и плъзнете наляво или надясно, за да промените скоростта</string>
+    <string name="mobile_settings_gesture_hold_speed_summary">Задръжте върху видеоклипа, за да се ускори</string>
+    <string name="mobile_settings_gesture_hold_mode">Режим на скоростта при задържане</string>
+    <string name="mobile_settings_gesture_hold_mode_summary">Плъзнете наляво или надясно при задържане, за да промените скоростта. Изкл.: само 2x</string>
     <string name="mobile_settings_auto_fullscreen">Отваряне на видеоклиповете на цял екран</string>
     <string name="mobile_settings_auto_fullscreen_summary">Широкият видеоклип се завърта хоризонтално веднага щом започне</string>
     <string name="mobile_settings_pull_down_action">Жест с дърпане надолу</string>
@@ -673,6 +675,11 @@
     <string name="mobile_download_open_folder">Отваряне в папката</string>
     <string name="mobile_download_saved_in">Запазено в %1$s</string>
     <string name="mobile_download_retry">Нов опит за изтегляне</string>
+    <string name="mobile_download_again">Изтегляне отново</string>
+    <string name="mobile_download_keep_both">Запазване и на двете</string>
+    <string name="mobile_download_keep_both_description">Новото изтегляне се запазва до старото</string>
+    <string name="mobile_download_replace">Замяна</string>
+    <string name="mobile_download_replace_description">Старото изтегляне се изтрива, след като новото завърши</string>
     <string name="mobile_download_folder">Папка за изтегляния</string>
     <string name="mobile_download_folder_video">Папка за видео</string>
     <string name="mobile_download_folder_audio">Папка за музика</string>

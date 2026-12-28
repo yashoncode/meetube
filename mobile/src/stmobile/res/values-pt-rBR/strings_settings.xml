@@ -374,12 +374,15 @@
     <string name="mobile_settings_caption_style">Estilo</string>
     <string name="mobile_settings_caption_size">Tamanho</string>
     <string name="mobile_settings_caption_position">Distância da parte de baixo</string>
+    <string name="mobile_settings_caption_lines">Linhas de legenda</string>
+    <string name="mobile_settings_caption_lines_auto">Como estão no vídeo. Com um número, as linhas se acumulam até ele e recomeçam</string>
     <string name="mobile_settings_caption_second">Segundo idioma das legendas</string>
     <string name="mobile_settings_caption_second_off">Desativado</string>
     <string name="mobile_settings_caption_language">Idioma das legendas</string>
     <string name="mobile_settings_caption_language_last">O último escolhido</string>
     <string name="mobile_settings_caption_always">Sempre mostrar legendas no meu idioma</string>
     <string name="mobile_settings_caption_always_summary">Escolha antes um idioma das legendas. Elas aparecem sozinhas e, se o vídeo não tiver esse idioma, o Google traduz as legendas dele. Vídeos sem legendas continuam sem</string>
+    <string name="mobile_settings_caption_cycle">Segundo idioma do botão CC</string>
     <string name="mobile_settings_caption_shorts">Legendas nos Shorts</string>
     <string name="mobile_settings_caption_shorts_summary">Desativado: os Shorts começam sem legendas</string>
     <string name="mobile_settings_caption_per_channel">Lembrar legendas por canal</string>

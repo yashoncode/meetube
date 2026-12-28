@@ -51,6 +51,35 @@ public class DownloadRegistryTest {
         assertNull(registry.findActive("clip-video", DownloadOption.KIND_VIDEO));
     }
 
+    /** Issue #803: Download again drops only the copy it was told to replace, and only once it is done. */
+    @Test public void downloadAgainRetiresOnlyTheCopyItReplaces() throws Exception {
+        DownloadItem old = item("old", "v", DownloadOption.KIND_VIDEO, DownloadItem.STATE_DONE, 0, 0);
+        DownloadItem kept = item("kept", "v", DownloadOption.KIND_VIDEO, DownloadItem.STATE_DONE, 0, 0);
+        DownloadItem part = item("part", "v", DownloadOption.KIND_VIDEO, DownloadItem.STATE_DOWNLOADING, 1, 2);
+        part.again = true;
+        part.replacesId = "old";
+        part = DownloadItem.fromJson(part.toJson()); // a restart in between keeps the choice
+
+        assertFalse(part.retires(old));
+        part.state = DownloadItem.STATE_FAILED;
+        assertFalse(part.retires(old));
+        part.state = DownloadItem.STATE_DONE;
+        assertTrue(part.retires(old)); // a part may take the whole video's place
+        assertFalse(part.retires(kept));
+        assertFalse(part.retires(part));
+
+        DownloadItem both = item("both", "v", DownloadOption.KIND_VIDEO, DownloadItem.STATE_DONE, 0, 0);
+        assertTrue(both.retires(old)); // an ordinary download: one copy per video, as before
+        both.again = true;
+        assertFalse(both.retires(old));
+
+        DownloadItem saved = DownloadItem.fromJson(old.toJson()); // no new fields in it
+        assertFalse(saved.again);
+        assertNull(saved.replacesId);
+        assertEquals("v", DownloadSubtitles.key(saved));
+        assertEquals("both", DownloadSubtitles.key(both));
+    }
+
     private static DownloadItem item(String id, int state) {
         return item(id, id + "-video", DownloadOption.KIND_VIDEO, state, 0, 0);
     }

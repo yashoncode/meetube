@@ -1373,7 +1373,8 @@ public class Media3PlayerController implements Player.Listener {
         FormatItem tempVideo = playerData.getTempVideoFormat();
         selectFormat(tempVideo != null ? tempVideo : playerData.getFormat(FormatItem.TYPE_VIDEO));
         selectFormat(playerData.getStoredAudioPreference()); // never a stored language pick (#52)
-        selectFormat(playerData.getFormat(FormatItem.TYPE_SUBTITLE));
+        FormatItem tempSubtitle = playerData.getTempSubtitleFormat();
+        selectFormat(tempSubtitle != null ? tempSubtitle : playerData.getFormat(FormatItem.TYPE_SUBTITLE));
     }
 
     public Media3SourceFactory getMediaSourceFactory() {
@@ -1524,6 +1525,11 @@ public class Media3PlayerController implements Player.Listener {
 
     public List<FormatItem> getSubtitleFormats() {
         return mTrackAdapter != null ? mTrackAdapter.getFormats(TrackSelectorManager.RENDERER_INDEX_SUBTITLE) : null;
+    }
+
+    @androidx.annotation.Nullable
+    public FormatItem getCaptionFormatIn(String code) {
+        return mTrackAdapter != null ? mTrackAdapter.captionFormatIn(code) : null;
     }
 
     /** MEETUBE(issue #388): Wi-Fi <-> mobile data mid-video; on main, from MeteredNetworkMonitor. */

@@ -579,6 +579,11 @@
     <string name="mobile_download_open_folder">Mở trong thư mục</string>
     <string name="mobile_download_saved_in">Đã lưu tại %1$s</string>
     <string name="mobile_download_retry">Thử tải lại</string>
+    <string name="mobile_download_again">Tải xuống lại</string>
+    <string name="mobile_download_keep_both">Giữ cả hai</string>
+    <string name="mobile_download_keep_both_description">Bản tải mới được lưu cạnh bản cũ</string>
+    <string name="mobile_download_replace">Thay thế</string>
+    <string name="mobile_download_replace_description">Bản tải cũ bị xóa sau khi bản mới tải xong</string>
     <string name="mobile_download_folder">Thư mục tải xuống</string>
     <string name="mobile_download_folder_video">Thư mục video</string>
     <string name="mobile_download_folder_audio">Thư mục nhạc</string>

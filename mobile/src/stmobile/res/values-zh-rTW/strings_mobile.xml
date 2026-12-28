@@ -490,6 +490,11 @@
     <string name="mobile_download_error_link">下載連結已過期。點一下可重試。</string>
     <string name="mobile_download_done_title">下載完成</string>
     <string name="mobile_download_retry">重試下載</string>
+    <string name="mobile_download_again">重新下載</string>
+    <string name="mobile_download_keep_both">兩個都保留</string>
+    <string name="mobile_download_keep_both_description">新下載會與舊下載一起保存</string>
+    <string name="mobile_download_replace">取代</string>
+    <string name="mobile_download_replace_description">新下載完成後會刪除舊下載</string>
     <string name="mobile_download_cancel">取消下載</string>
     <string name="mobile_download_delete">刪除下載</string>
     <string name="mobile_download_delete_all">刪除所有下載</string>

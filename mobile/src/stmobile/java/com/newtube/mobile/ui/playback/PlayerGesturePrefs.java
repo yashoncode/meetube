@@ -23,6 +23,7 @@ public final class PlayerGesturePrefs {
     private static final String KEY_REMEMBER_BRIGHTNESS = "remember_brightness";
     private static final String KEY_BRIGHTNESS = "brightness";
     private static final String KEY_HOLD_SPEED = "hold_speed";
+    private static final String KEY_HOLD_SPEED_MODE = "hold_speed_mode";
     private static final String KEY_AUTO_FULLSCREEN = "auto_fullscreen";
     private static final String KEY_PULL_DOWN_ACTION = "pull_down_action";
     /** Full screen without turning the phone, for every video. */
@@ -99,6 +100,15 @@ public final class PlayerGesturePrefs {
 
     public static void setHoldSpeedOn(Context context, boolean on) {
         prefs(context).edit().putBoolean(KEY_HOLD_SPEED, on).apply();
+    }
+
+    /** That hold opens Speed mode's panel, to slide to another speed; off (the default) it is plain 2x. */
+    public static boolean isHoldSpeedModeOn(Context context) {
+        return prefs(context).getBoolean(KEY_HOLD_SPEED_MODE, false);
+    }
+
+    public static void setHoldSpeedModeOn(Context context, boolean on) {
+        prefs(context).edit().putBoolean(KEY_HOLD_SPEED_MODE, on).apply();
     }
 
     /** A wide video goes straight to landscape full screen when it opens upright; off by default. */

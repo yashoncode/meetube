@@ -658,12 +658,15 @@
     <string name="mobile_settings_caption_style">Стил</string>
     <string name="mobile_settings_caption_size">Размер</string>
     <string name="mobile_settings_caption_position">Разстояние от долния край</string>
+    <string name="mobile_settings_caption_lines">Редове субтитри</string>
+    <string name="mobile_settings_caption_lines_auto">Както са във видеото. При избрано число редовете се събират до него и започват отначало</string>
     <string name="mobile_settings_caption_second">Втори език на субтитрите</string>
     <string name="mobile_settings_caption_second_off">Изключено</string>
     <string name="mobile_settings_caption_language">Език на субтитрите</string>
     <string name="mobile_settings_caption_language_last">Последно избран</string>
     <string name="mobile_settings_caption_always">Субтитрите винаги да са на моя език</string>
     <string name="mobile_settings_caption_always_summary">Първо изберете език на субтитрите. Субтитрите се включват сами, а ако видеоклипът няма този език, собствените му субтитри се превеждат от Google. Видеоклиповете без субтитри остават без тях</string>
+    <string name="mobile_settings_caption_cycle">Втори език за бутона CC</string>
     <string name="mobile_settings_caption_shorts">Субтитри при Shorts</string>
     <string name="mobile_settings_caption_shorts_summary">Изключено: Shorts започват без субтитри</string>
     <string name="mobile_settings_caption_per_channel">Запомняне на субтитрите за всеки канал</string>

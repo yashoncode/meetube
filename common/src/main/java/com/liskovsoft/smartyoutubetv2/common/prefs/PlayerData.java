@@ -76,6 +76,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private FormatItem mAudioFormat;
     // NEWTUBE(pin-rescue): session-scoped audio override, mirrors mTempVideoFormat (never persisted).
     private FormatItem mTempAudioFormat;
+    // MEETUBE(issue #798): captions off for this video only, after YouTube refused them.
+    private FormatItem mTempSubtitleFormat;
     private FormatItem mVideoVideoFormat;
     private String mVideoVideoFormatVideoId;
     private FormatItem mVideoAudioFormat;
@@ -436,6 +438,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
             case FormatItem.TYPE_SUBTITLE:
                 setLastSubtitleFormat(format);
                 mSubtitleFormat = format;
+                mTempSubtitleFormat = null; // the user's pick wins
                 break;
         }
         
@@ -512,6 +515,14 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     public FormatItem getTempAudioFormat() {
         return mTempAudioFormat;
+    }
+
+    public void setTempSubtitleFormat(FormatItem format) {
+        mTempSubtitleFormat = format;
+    }
+
+    public FormatItem getTempSubtitleFormat() {
+        return mTempSubtitleFormat;
     }
 
     /**

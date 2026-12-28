@@ -446,12 +446,15 @@
     <string name="mobile_settings_caption_style">Kiểu dáng</string>
     <string name="mobile_settings_caption_size">Kích thước</string>
     <string name="mobile_settings_caption_position">Khoảng cách từ cạnh dưới</string>
+    <string name="mobile_settings_caption_lines">Số dòng phụ đề</string>
+    <string name="mobile_settings_caption_lines_auto">Giống như trong video. Khi chọn một số, các dòng dồn lại đến số đó rồi bắt đầu lại</string>
     <string name="mobile_settings_caption_second">Ngôn ngữ phụ đề thứ hai</string>
     <string name="mobile_settings_caption_second_off">Tắt</string>
     <string name="mobile_settings_caption_language">Ngôn ngữ phụ đề</string>
     <string name="mobile_settings_caption_language_last">Lần chọn gần nhất</string>
     <string name="mobile_settings_caption_always">Luôn hiện phụ đề bằng ngôn ngữ của tôi</string>
     <string name="mobile_settings_caption_always_summary">Hãy chọn ngôn ngữ phụ đề trước. Phụ đề tự bật, và nếu video không có ngôn ngữ đó, phụ đề gốc sẽ được Google dịch. Video không có phụ đề vẫn không có</string>
+    <string name="mobile_settings_caption_cycle">Ngôn ngữ thứ hai cho nút CC</string>
     <string name="mobile_settings_caption_shorts">Phụ đề trên Shorts</string>
     <string name="mobile_settings_caption_shorts_summary">Tắt: Shorts phát mà không có phụ đề</string>
     <string name="mobile_settings_caption_per_channel">Nhớ phụ đề theo từng kênh</string>

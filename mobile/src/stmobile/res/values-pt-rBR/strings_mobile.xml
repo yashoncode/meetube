@@ -472,6 +472,11 @@
     <string name="mobile_download_open_folder">Abrir na pasta</string>
     <string name="mobile_download_saved_in">Salvo em %1$s</string>
     <string name="mobile_download_retry">Tentar o download de novo</string>
+    <string name="mobile_download_again">Baixar de novo</string>
+    <string name="mobile_download_keep_both">Manter os dois</string>
+    <string name="mobile_download_keep_both_description">O novo download é salvo ao lado do antigo</string>
+    <string name="mobile_download_replace">Substituir</string>
+    <string name="mobile_download_replace_description">O download antigo é excluído quando o novo terminar</string>
     <string name="mobile_download_folder">Pasta de downloads</string>
     <string name="mobile_download_folder_video">Pasta de vídeos</string>
     <string name="mobile_download_folder_audio">Pasta de músicas</string>

@@ -50,6 +50,10 @@ public final class DownloadItem {
     @Nullable public volatile String album;
     @Nullable public volatile String albumArtist;
     public volatile int track;
+    /** MEETUBE(issue #803): made by Download again, so an earlier copy of the video stays unless {@link #replacesId} names it. */
+    public volatile boolean again;
+    /** The download this one takes the place of once it has finished; null keeps both. */
+    @Nullable public volatile String replacesId;
     /** {@link SongTags#of}, once read. */
     @Nullable transient volatile SongTags tags;
 
@@ -141,6 +145,16 @@ public final class DownloadItem {
         return state == STATE_PAUSED;
     }
 
+    /**
+     * Whether {@code other} goes now that this one has finished. One copy per video, kind and part;
+     * a Download again drops only the copy it was told to replace.
+     */
+    boolean retires(DownloadItem other) {
+        if (other == this || !isDone() || !other.isDone() || !other.videoId.equals(videoId)) return false;
+        if (again) return other.id.equals(replacesId);
+        return other.kind == kind && other.clipStartMs == clipStartMs && other.clipEndMs == clipEndMs;
+    }
+
     /** MEETUBE(issue #265): bytes a second while downloading, smoothed; 0 until known. Not saved. */
     public transient volatile float bytesPerSec;
     private transient long mSpeedAtMs;
@@ -209,6 +223,8 @@ public final class DownloadItem {
         json.putOpt("album", album);
         json.putOpt("albumArtist", albumArtist);
         if (track > 0) json.put("track", track);
+        if (again) json.put("again", true);
+        json.putOpt("replacesId", replacesId);
         return json;
     }
 
@@ -233,6 +249,8 @@ public final class DownloadItem {
         item.album = optString(json, "album");
         item.albumArtist = optString(json, "albumArtist");
         item.track = json.optInt("track", 0);
+        item.again = json.optBoolean("again", false);
+        item.replacesId = optString(json, "replacesId");
         return item;
     }
 

@@ -111,7 +111,7 @@ public final class DownloadDescription {
         }
     }
 
-    // ponytail: keyed by video like DownloadSubtitles, so deleting one of two copies drops it for both.
+    /** Shared by every copy of the video: {@link DownloadMenu#delete} calls it for the last one. */
     public static void delete(Context context, @Nullable String videoId) {
         if (videoId != null) file(context, videoId).delete();
     }

@@ -167,7 +167,7 @@ public final class DownloadRegistry {
         DownloadItem item = findDone(videoId, kind);
         if (item != null && item.outputUri != null && !new DownloadStorage(mContext).exists(item.outputUri)) {
             DownloadMenu.delete(mContext, item);
-            return null;
+            return findKept(videoId, kind); // issue #803: another copy may still be here
         }
         return item;
     }

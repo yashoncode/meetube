@@ -47,6 +47,13 @@ public final class DownloadMenu {
                             openFolder(context, item);
                         }));
             }
+            if (!item.song) { // MEETUBE(issue #803): other quality, captions or part
+                dialog.appendSingleButton(UiOptionItem.from(context.getString(R.string.mobile_download_again),
+                        optionItem -> {
+                            dialog.closeDialog();
+                            DownloadPicker.showAgain(context, item);
+                        }));
+            }
         }
         if (PartialPlay.canPlay(context, item)) { // MEETUBE(issue #619)
             dialog.appendSingleButton(UiOptionItem.from(context.getString(R.string.mobile_download_play_part),
@@ -157,8 +164,15 @@ public final class DownloadMenu {
     public static void delete(Context context, DownloadItem item) {
         DownloadStorage storage = new DownloadStorage(context);
         storage.delete(item.outputUri);
-        DownloadSubtitles.delete(context, item.videoId);
-        DownloadDescription.delete(context, item.videoId);
+        // Another copy of the video still needs what they share.
+        boolean lastCopy = true, ownSubtitles = true;
+        for (DownloadItem other : DownloadRegistry.instance(context).items()) {
+            if (other == item || !other.videoId.equals(item.videoId)) continue;
+            lastCopy = false;
+            ownSubtitles &= !DownloadSubtitles.key(other).equals(DownloadSubtitles.key(item));
+        }
+        if (ownSubtitles) DownloadSubtitles.delete(context, DownloadSubtitles.key(item));
+        if (lastCopy) DownloadDescription.delete(context, item.videoId);
         if (item.thumbPath != null) {
             //noinspection ResultOfMethodCallIgnored
             new File(item.thumbPath).delete();

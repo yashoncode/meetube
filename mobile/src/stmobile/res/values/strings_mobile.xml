@@ -65,6 +65,8 @@
     <string name="mobile_player_chapter_title" translatable="false">·\u0020%1$s</string>
     <!-- Over the video while a seek-bar drag rests on where playback was: letting go cancels. -->
     <string name="mobile_player_release_to_cancel">Release to cancel</string>
+    <!-- Pill over the video while press-and-hold plays it at double speed. -->
+    <string name="mobile_player_hold_speed" translatable="false">2x</string>
     <!-- Player menu: opens a panel over the video where sliding picks the speed. -->
     <string name="mobile_player_speed_mode">Speed mode</string>
     <!-- That panel's title: "2× SPEED". -->
@@ -529,7 +531,9 @@
     <string name="mobile_settings_gesture_seek">Swipe to seek</string>
     <string name="mobile_settings_gesture_seek_summary">Sideways on the video</string>
     <string name="mobile_settings_gesture_hold_speed">Hold for 2x speed</string>
-    <string name="mobile_settings_gesture_hold_speed_summary">Press and hold the video to play it faster, and slide left or right to change the speed</string>
+    <string name="mobile_settings_gesture_hold_speed_summary">Press and hold the video to play it faster</string>
+    <string name="mobile_settings_gesture_hold_mode">Speed mode while holding</string>
+    <string name="mobile_settings_gesture_hold_mode_summary">Slide left or right during the hold to change the speed. Off: plain 2x</string>
     <string name="mobile_settings_auto_fullscreen">Open videos in full screen</string>
     <string name="mobile_settings_auto_fullscreen_summary">A wide video turns to landscape as soon as it starts</string>
     <string name="mobile_settings_pull_down_action">Pull down gesture</string>
@@ -689,6 +693,11 @@
     <string name="mobile_download_open_folder">Open in folder</string>
     <string name="mobile_download_saved_in">Saved in %1$s</string>
     <string name="mobile_download_retry">Retry download</string>
+    <string name="mobile_download_again">Download again</string>
+    <string name="mobile_download_keep_both">Keep both</string>
+    <string name="mobile_download_keep_both_description">The new download is saved next to the old one</string>
+    <string name="mobile_download_replace">Replace</string>
+    <string name="mobile_download_replace_description">The old download is deleted once the new one has finished</string>
     <string name="mobile_download_folder">Download folder</string>
     <string name="mobile_download_folder_video">Video folder</string>
     <string name="mobile_download_folder_audio">Music folder</string>

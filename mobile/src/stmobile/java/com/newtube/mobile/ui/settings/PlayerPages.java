@@ -276,6 +276,11 @@ public final class PlayerPages {
                 context.getString(R.string.mobile_settings_gesture_hold_speed_summary),
                 () -> PlayerGesturePrefs.isHoldSpeedOn(context),
                 on -> PlayerGesturePrefs.setHoldSpeedOn(context, on)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_gesture_hold_mode),
+                context.getString(R.string.mobile_settings_gesture_hold_mode_summary),
+                () -> PlayerGesturePrefs.isHoldSpeedModeOn(context),
+                on -> PlayerGesturePrefs.setHoldSpeedModeOn(context, on))
+                .enabledWhen(() -> PlayerGesturePrefs.isHoldSpeedOn(context)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_auto_fullscreen),
                 context.getString(R.string.mobile_settings_auto_fullscreen_summary),
                 () -> PlayerGesturePrefs.isAutoFullscreenOn(context),
@@ -962,13 +967,33 @@ public final class PlayerPages {
                         code -> com.newtube.mobile.player.Media3TrackAdapter.setCaptionLanguage(context, code));
     }
 
+    /** MEETUBE(issue #801): the CC button goes caption language, this one, off. */
+    private static SettingsRow cycleLanguage(Context context) {
+        return languageChoice(context, R.string.mobile_settings_caption_cycle, R.string.mobile_settings_caption_second_off)
+                .bind(() -> com.newtube.mobile.player.Media3TrackAdapter.cycleCaptionLanguage(context),
+                        code -> com.newtube.mobile.player.Media3TrackAdapter.setCycleCaptionLanguage(context, code))
+                .enabledWhen(() -> !com.newtube.mobile.player.Media3TrackAdapter.captionLanguage(context).isEmpty());
+    }
+
+    /** MEETUBE(issue #806): how many lines collect on screen before they start again. */
+    private static SettingsRow captionLines(Context context) {
+        SettingsRow.Choice<Integer> choice = SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_caption_lines))
+                .option(context.getString(R.string.mobile_settings_codec_auto),
+                        context.getString(R.string.mobile_settings_caption_lines_auto), 0);
+        for (int lines = 1; lines <= 4; lines++) {
+            choice.option(String.valueOf(lines), lines);
+        }
+        return choice.bind(() -> com.newtube.mobile.player.Media3SubtitleManager.maxLines(context),
+                lines -> com.newtube.mobile.player.Media3SubtitleManager.setMaxLines(context, lines));
+    }
+
     /** A caption language picker: "" first (titled {@code none}), then the languages A to Z. */
     private static SettingsRow.Choice<String> languageChoice(Context context, int title, int none) {
         SettingsRow.Choice<String> choice = SettingsRow.<String>choice(context.getString(title))
                 .option(context.getString(none), "");
         java.util.List<String[]> languages = new java.util.ArrayList<>();
         for (String code : new String[] {"en", "hi", "te", "ta", "kn", "ml", "mr", "bn", "gu", "pa", "ur", "ar",
-                "es", "fr", "de", "it", "pt", "ru", "uk", "bg", "pl", "nl", "ro", "tr", "fa", "iw", "ja", "ko",
+                "es", "fr", "de", "it", "pt", "ru", "uk", "bg", "el", "pl", "nl", "ro", "tr", "fa", "iw", "ja", "ko",
                 "zh-Hans", "zh-Hant", "vi", "id", "th"}) {
             java.util.Locale locale = java.util.Locale.forLanguageTag(code);
             String name = locale.getDisplayName();
@@ -993,12 +1018,14 @@ public final class PlayerPages {
                 context.getString(R.string.mobile_settings_caption_size)));
         rows.add(SettingsRow.fromRadio(AppDialogUtil.createSubtitlePositionCategory(context),
                 context.getString(R.string.mobile_settings_caption_position)));
+        rows.add(captionLines(context));
         rows.add(captionLanguage(context));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_caption_always),
                 context.getString(R.string.mobile_settings_caption_always_summary),
                 () -> com.newtube.mobile.player.Media3TrackAdapter.isCaptionAlways(context),
                 on -> com.newtube.mobile.player.Media3TrackAdapter.setCaptionAlways(context, on))
                 .enabledWhen(() -> !com.newtube.mobile.player.Media3TrackAdapter.captionLanguage(context).isEmpty()));
+        rows.add(cycleLanguage(context));
         rows.add(dualCaptions(context));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_caption_shorts),
                 context.getString(R.string.mobile_settings_caption_shorts_summary),
