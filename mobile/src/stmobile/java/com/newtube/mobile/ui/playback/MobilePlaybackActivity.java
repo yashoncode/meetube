@@ -14620,6 +14620,9 @@ public class MobilePlaybackActivity extends MobileActivity
                     metadata.getAuthor(), metadata.getAuthorImageUrl()); // MEETUBE(card avatars)
 
             // Counts: prefer the real values already synced onto the Video; fall back to metadata.
+            // Shown again: a page that sat offline hid them (onRelatedSkeletonTimeout), issue #759.
+            mWatchLikeCount.setVisibility(View.VISIBLE);
+            mWatchDislikeCount.setVisibility(showsDislikeCount() ? View.VISIBLE : View.GONE);
             if (isCountUnset(mWatchLikeCount) && !TextUtils.isEmpty(metadata.getLikeCount())) {
                 mLikeCountRaw = metadata.getLikeCount();
             }

@@ -34,12 +34,14 @@ import com.liskovsoft.smartyoutubetv2.common.misc.PhoneUi;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.disposables.Disposable;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 public class SuggestionsController extends BasePlayerController {
     private static final String TAG = SuggestionsController.class.getSimpleName();
@@ -55,6 +57,8 @@ public class SuggestionsController extends BasePlayerController {
     private final Runnable mChapterHandler = this::startChapterNotificationServiceIfNeededInt;
     private static final int MAX_PLAYLIST_CONTINUATIONS = 20;
     private static final int CHAPTER_NOTIFICATION_Id = 565;
+    /** MEETUBE(issue #759): waits before asking /next again; when they run out the page stays as it is. */
+    private static final int[] METADATA_RETRY_SEC = {1, 3, 10, 30};
 
     // NEWTUBE(mobile): the touch watch page flattens every suggestion row into one scrolling list
     // that pages itself on scroll (onScrollEnd), so the TV-style "top up small rows right away"
@@ -710,7 +714,26 @@ public class SuggestionsController extends BasePlayerController {
         mMetadataFetchVideoId = video.videoId;
         observable = mediaItemService().getMetadataObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams);
 
+        // MEETUBE(issue #759): one failed /next left the page under a playing video empty for good.
+        // The retry lives inside the request, so disposeActions() (another video, a denial, leaving
+        // the page) cancels it, and everything that checks for a running request sees it as one.
+        int[] retries = {0};
         Disposable metadataAction = observable
+                .doOnNext(metadata -> {
+                    // The last answer is delivered whatever it holds, as before.
+                    if (isEmptyDocument(metadata) && retries[0] < METADATA_RETRY_SEC.length) {
+                        throw new IllegalStateException("empty /next document");
+                    }
+                })
+                .retryWhen(errors -> errors.flatMap(error -> {
+                    if (retries[0] >= METADATA_RETRY_SEC.length) {
+                        return Observable.<Long>error(error);
+                    }
+                    int delaySec = METADATA_RETRY_SEC[retries[0]++];
+                    NetPath.log(NetPath.context() + " suggest retry " + retries[0] + " in " + delaySec
+                            + "s: " + error.getMessage());
+                    return Observable.timer(delaySec, TimeUnit.SECONDS, AndroidSchedulers.mainThread());
+                }))
                 .subscribe(
                         callback::onMetadata,
                         error -> {
@@ -729,6 +752,12 @@ public class SuggestionsController extends BasePlayerController {
                 );
 
         mActions.add(metadataAction);
+    }
+
+    private static boolean isEmptyDocument(MediaItemMetadata metadata) {
+        List<MediaGroup> suggestions = metadata.getSuggestions();
+        return metadata.getTitle() == null && metadata.getChannelId() == null
+                && (suggestions == null || suggestions.isEmpty());
     }
 
     /**
