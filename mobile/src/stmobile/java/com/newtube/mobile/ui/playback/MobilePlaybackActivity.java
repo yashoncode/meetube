@@ -3136,6 +3136,9 @@ public class MobilePlaybackActivity extends MobileActivity
     @Override
     protected void onResume() {
         super.onResume();
+        if (mHdrOutput && com.newtube.mobile.player.VideoColors.isOn(this)) {
+            updateHdrOutput(); // colours picked in Settings meanwhile
+        }
         WatchLook.arrangeWatchButtons(this); // a new order from Settings > Player buttons, the activity kept
         mPinChips = WatchLook.pinChips(this);
         pinRelatedChips();
@@ -3274,6 +3277,7 @@ public class MobilePlaybackActivity extends MobileActivity
             // place it over the source rect, then grow it into the watch page while Browse remains
             // visible through the rest of our window.
             showHandoffStill(launch.frame);
+            mVideoStill.clearColorFilter();
             mStillAwaitFrame = false; // do not lift the source image before the morph completes
             if (fromMini) {
                 // The old stream is still producing frames after its texture was re-parented.
@@ -7141,6 +7145,8 @@ public class MobilePlaybackActivity extends MobileActivity
         addGearRow(content, sheet, R.drawable.ic_player_equalizer, R.string.mobile_settings_equalizer,
                 com.newtube.mobile.ui.settings.EqualizerSheet.summary(this).toString(), true,
                 () -> showPlayerSheet(com.newtube.mobile.ui.settings.EqualizerSheet.create(this)));
+        addGearRow(content, sheet, R.drawable.ic_player_colors, R.string.video_colors_title,
+                com.newtube.mobile.ui.settings.VideoColorsSheet.summary(this), true, this::showVideoColors);
         // Settings > Audio's Volume boost, here too: louder than recorded, or as recorded.
         addGearSwitchRow(content, sheet, R.drawable.ic_player_volume_up, R.string.mobile_settings_volume_boost,
                 com.newtube.mobile.player.AudioPreferences.isVolumeBoostEnabled(this), this::toggleVolumeBoost);
@@ -8391,6 +8397,7 @@ public class MobilePlaybackActivity extends MobileActivity
     private void updateHdrOutput() {
         // Shorts stay on the texture (SDR): the SurfaceView fought the overlay's glass, peek and paging
         boolean want = mPlayer != null && mHdrTrack && mMorphFraction == 0f && !MiniPlayerBridge.isActive()
+                && !com.newtube.mobile.player.VideoColors.isOn(this) // the picked colours can only be put on the texture
                 && (mShorts == null || !mShorts.isActive())
                 // a video song draws in MeeTune's own card: taking its picture left it, and the next video, black
                 && !(com.newtube.mobile.ui.meetune.MeeTune.isMusic(getVideo())
@@ -8591,6 +8598,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // after a paused seek) punched through an OPAQUE TextureView and the translucent player
         // window, showing Home inside the video box. Blended, such a frame shows the black box.
         mVideoTexture.setOpaque(false);
+        com.newtube.mobile.player.VideoColors.track(mVideoTexture);
         mVideoTexture.setSurfaceTextureListener(mVideoTextureListener);
         contentFrame.addView(mVideoTexture, 0, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -8660,6 +8668,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         if (mShortFreeze == null) {
             mShortFreeze = new ImageView(this);
+            com.newtube.mobile.player.VideoColors.track(mShortFreeze);
             mShortFreeze.setScaleType(ImageView.ScaleType.FIT_XY);
             mPlayerView.getContentFrame().addView(mShortFreeze, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -8944,6 +8953,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mStillAwaitFrame = false;
         android.graphics.drawable.Drawable seed = takeStillSeed(item.videoId);
         mVideoStill.animate().cancel();
+        mVideoStill.clearColorFilter();
         mVideoStill.setImageDrawable(seed); // the seed, or solid black, until the thumbnail lands
         mVideoStill.setAlpha(1f);
         mVideoStill.setVisibility(View.VISIBLE);
@@ -9070,6 +9080,8 @@ public class MobilePlaybackActivity extends MobileActivity
         mStillAwaitFrame = true;
         mVideoStill.animate().cancel();
         mVideoStill.setImageBitmap(frame);
+        // A raw frame of the video; a thumbnail (below, and the tapped one at the open) keeps its own colours.
+        mVideoStill.setColorFilter(com.newtube.mobile.player.VideoColors.filter(com.newtube.mobile.player.VideoColors.get(this)));
         mVideoStill.setAlpha(1f);
         mVideoStill.setVisibility(View.VISIBLE);
     }
@@ -13070,6 +13082,28 @@ public class MobilePlaybackActivity extends MobileActivity
             pill.animate().alpha(0f).setDuration(Motion.FADE_OUT_MS).setInterpolator(Motion.STANDARD_ACCELERATE)
                     .withEndAction(() -> pill.setVisibility(View.GONE)).start();
         }
+    }
+
+    /** MEETUBE(video colours): under the video upright, a card beside it sideways, so each change is seen. */
+    private void showVideoColors() {
+        Bitmap frame = null;
+        if (mVideoTexture != null && mVideoTexture.getWidth() > 0) {
+            int height = Math.min(512, 256 * mVideoTexture.getHeight() / mVideoTexture.getWidth());
+            frame = height <= 0 ? null : mHdrOutput ? copyHdrFrame(256, height)
+                    : mVideoTexture.isAvailable() ? mVideoTexture.getBitmap(256, height) : null;
+        }
+        BottomSheetDialog dialog = com.newtube.mobile.ui.settings.VideoColorsSheet.create(this, frame, this::updateHdrOutput);
+        if (!isLandscape()) {
+            int below = sheetHeightBelowVideo();
+            dialog.getBehavior().setMaxHeight(below > 0 ? below : getWindow().getDecorView().getHeight() / 2);
+        }
+        showPlayerSheet(dialog, true);
+        Window window = dialog.getWindow();
+        if (window != null) { // after show: the Mist sheet style dims and blurs what is behind
+            window.setDimAmount(0f);
+            window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+        }
+        hideControls(); // the picture is what is being set
     }
 
     /** In portrait, a sheet's cap that stops it at the bottom of the video; 0 (no cap) otherwise. */

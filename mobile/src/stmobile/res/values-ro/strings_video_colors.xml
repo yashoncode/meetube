@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(video colours): player/VideoColors, ui/settings/VideoColorsSheet. -->
+<resources>
+    <string name="video_colors_title">Culorile videoclipului</string>
+    <string name="video_colors_compare">Ține apăsat pentru a compara</string>
+    <string name="video_colors_note">Pentru toate videoclipurile, Shorts și mini playerul. Cât timp un stil este activ, videoclipurile HDR sunt redate în culori standard.</string>
+    <string name="video_colors_search_words">culori video saturație contrast luminozitate expunere căldură nuanță tentă viu filtru imagine</string>
+    <string name="video_colors_exposure">Expunere</string>
+    <string name="video_colors_brightness">Luminozitate</string>
+    <string name="video_colors_contrast">Contrast</string>
+    <string name="video_colors_saturation">Saturație</string>
+    <string name="video_colors_hue">Nuanță</string>
+    <string name="video_colors_warmth">Căldură</string>
+    <string name="video_colors_tint">Tentă</string>
+    <string name="video_colors_original">Original</string>
+    <string name="video_colors_vivid">Viu</string>
+    <string name="video_colors_punchy">Intens</string>
+    <string name="video_colors_anime">Anime</string>
+    <string name="video_colors_cinema">Cinema</string>
+    <string name="video_colors_warm">Cald</string>
+    <string name="video_colors_cool">Rece</string>
+    <string name="video_colors_soft">Moale</string>
+    <string name="video_colors_bright">Luminos</string>
+    <string name="video_colors_night">Noapte</string>
+    <string name="video_colors_sunset">Apus</string>
+    <string name="video_colors_ocean">Ocean</string>
+    <string name="video_colors_vintage">Vintage</string>
+    <string name="video_colors_faded">Estompat</string>
+    <string name="video_colors_sepia">Sepia</string>
+    <string name="video_colors_bw">Alb-negru</string>
+    <string name="video_colors_noir">Noir</string>
+</resources>

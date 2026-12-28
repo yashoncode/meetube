@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(video colours): player/VideoColors, ui/settings/VideoColorsSheet. -->
+<resources>
+    <string name="video_colors_title">Video colours</string>
+    <string name="video_colors_compare">Hold to compare</string>
+    <string name="video_colors_note">For every video, Shorts and the mini player. While a look is on, HDR videos play in standard colours.</string>
+    <string name="video_colors_search_words">video colors colours saturation contrast brightness exposure warmth hue tint vivid preset filter picture look</string>
+    <string name="video_colors_exposure">Exposure</string>
+    <string name="video_colors_brightness">Brightness</string>
+    <string name="video_colors_contrast">Contrast</string>
+    <string name="video_colors_saturation">Saturation</string>
+    <string name="video_colors_hue">Hue</string>
+    <string name="video_colors_warmth">Warmth</string>
+    <string name="video_colors_tint">Tint</string>
+    <string name="video_colors_original">Original</string>
+    <string name="video_colors_vivid">Vivid</string>
+    <string name="video_colors_punchy">Punchy</string>
+    <string name="video_colors_anime">Anime</string>
+    <string name="video_colors_cinema">Cinema</string>
+    <string name="video_colors_warm">Warm</string>
+    <string name="video_colors_cool">Cool</string>
+    <string name="video_colors_soft">Soft</string>
+    <string name="video_colors_bright">Bright</string>
+    <string name="video_colors_night">Night</string>
+    <string name="video_colors_sunset">Sunset</string>
+    <string name="video_colors_ocean">Ocean</string>
+    <string name="video_colors_vintage">Vintage</string>
+    <string name="video_colors_faded">Faded</string>
+    <string name="video_colors_sepia">Sepia</string>
+    <string name="video_colors_bw">Black and white</string>
+    <string name="video_colors_noir">Noir</string>
+</resources>

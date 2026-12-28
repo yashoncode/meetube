@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(video colours): player/VideoColors, ui/settings/VideoColorsSheet. -->
+<resources>
+    <string name="video_colors_title">Colores del vídeo</string>
+    <string name="video_colors_compare">Mantén para comparar</string>
+    <string name="video_colors_note">Para todos los vídeos, Shorts y el minirreproductor. Con un estilo activo, los vídeos HDR se ven en colores estándar.</string>
+    <string name="video_colors_search_words">colores vídeo saturación contraste brillo exposición calidez tono matiz vivo filtro imagen</string>
+    <string name="video_colors_exposure">Exposición</string>
+    <string name="video_colors_brightness">Brillo</string>
+    <string name="video_colors_contrast">Contraste</string>
+    <string name="video_colors_saturation">Saturación</string>
+    <string name="video_colors_hue">Tono</string>
+    <string name="video_colors_warmth">Calidez</string>
+    <string name="video_colors_tint">Matiz</string>
+    <string name="video_colors_original">Original</string>
+    <string name="video_colors_vivid">Vivo</string>
+    <string name="video_colors_punchy">Intenso</string>
+    <string name="video_colors_anime">Anime</string>
+    <string name="video_colors_cinema">Cine</string>
+    <string name="video_colors_warm">Cálido</string>
+    <string name="video_colors_cool">Frío</string>
+    <string name="video_colors_soft">Suave</string>
+    <string name="video_colors_bright">Luminoso</string>
+    <string name="video_colors_night">Noche</string>
+    <string name="video_colors_sunset">Atardecer</string>
+    <string name="video_colors_ocean">Océano</string>
+    <string name="video_colors_vintage">Vintage</string>
+    <string name="video_colors_faded">Desvaído</string>
+    <string name="video_colors_sepia">Sepia</string>
+    <string name="video_colors_bw">Blanco y negro</string>
+    <string name="video_colors_noir">Noir</string>
+</resources>

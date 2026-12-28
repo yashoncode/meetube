@@ -243,6 +243,7 @@ final class ShortsOverlay {
         addBehindHeart(root.getContext());
         mPeek = root.findViewById(R.id.mobile_shorts_peek);
         mPeekFrame = root.findViewById(R.id.mobile_shorts_peek_video);
+        com.newtube.mobile.player.VideoColors.track(mPeekFrame);
         mPeekFrame.setTranslationY(PARKED);
         mPeekPlayer = new ShortsPeekPlayer(root.getContext(), mPeekFrame, this::onPeekFrame);
         mProgress = root.findViewById(R.id.mobile_shorts_progress);

@@ -77,6 +77,7 @@ final class SettingsSearch {
             {R.string.mobile_settings_links, R.string.mobile_settings_search_kw_links},
             {R.string.mobile_settings_solid, R.string.mobile_settings_search_kw_solid},
             {R.string.mobile_settings_renderer, R.string.mobile_settings_search_kw_renderer},
+            {R.string.video_colors_title, R.string.video_colors_search_words},
             {R.string.mobile_settings_battery_manual, R.string.mobile_settings_search_kw_lite},
             {R.string.mobile_settings_start_screen, R.string.mobile_settings_search_kw_start_screen},
             {R.string.mobile_settings_interface_size, R.string.mobile_settings_search_kw_interface_size},

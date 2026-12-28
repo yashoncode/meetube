@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(video colours): player/VideoColors, ui/settings/VideoColorsSheet. -->
+<resources>
+    <string name="video_colors_title">Video renkleri</string>
+    <string name="video_colors_compare">Karşılaştırmak için basılı tut</string>
+    <string name="video_colors_note">Tüm videolar, Shorts ve mini oynatıcı için. Bir görünüm açıkken HDR videolar standart renklerle oynatılır.</string>
+    <string name="video_colors_search_words">video renkleri doygunluk kontrast parlaklık pozlama sıcaklık ton canlı filtre görüntü</string>
+    <string name="video_colors_exposure">Pozlama</string>
+    <string name="video_colors_brightness">Parlaklık</string>
+    <string name="video_colors_contrast">Kontrast</string>
+    <string name="video_colors_saturation">Doygunluk</string>
+    <string name="video_colors_hue">Renk tonu</string>
+    <string name="video_colors_warmth">Sıcaklık</string>
+    <string name="video_colors_tint">Renk dengesi</string>
+    <string name="video_colors_original">Orijinal</string>
+    <string name="video_colors_vivid">Canlı</string>
+    <string name="video_colors_punchy">Çarpıcı</string>
+    <string name="video_colors_anime">Anime</string>
+    <string name="video_colors_cinema">Sinema</string>
+    <string name="video_colors_warm">Sıcak</string>
+    <string name="video_colors_cool">Soğuk</string>
+    <string name="video_colors_soft">Yumuşak</string>
+    <string name="video_colors_bright">Aydınlık</string>
+    <string name="video_colors_night">Gece</string>
+    <string name="video_colors_sunset">Gün batımı</string>
+    <string name="video_colors_ocean">Okyanus</string>
+    <string name="video_colors_vintage">Vintage</string>
+    <string name="video_colors_faded">Soluk</string>
+    <string name="video_colors_sepia">Sepya</string>
+    <string name="video_colors_bw">Siyah beyaz</string>
+    <string name="video_colors_noir">Noir</string>
+</resources>

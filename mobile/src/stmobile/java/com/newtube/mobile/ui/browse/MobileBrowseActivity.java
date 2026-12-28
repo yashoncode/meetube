@@ -625,6 +625,7 @@ public class MobileBrowseActivity extends MobileActivity
         mMiniPlayerBar = findViewById(R.id.mobile_mini_player);
         mMiniPlayerFrame = findViewById(R.id.mobile_mini_player_frame);
         mMiniFreeze = findViewById(R.id.mobile_mini_freeze);
+        com.newtube.mobile.player.VideoColors.track(mMiniFreeze);
         mMiniPlayPause = findViewById(R.id.mobile_mini_play_pause);
         mMiniProgress = findViewById(R.id.mobile_mini_progress);
         com.newtube.mobile.ui.playback.MobileMiniPlayerController.glassButtons(this);
@@ -1274,6 +1275,7 @@ public class MobileBrowseActivity extends MobileActivity
             // nulls the field, so every show adopts the CURRENT session texture cleanly.
             final TextureView textureView = new TextureView(this);
             textureView.setOpaque(false); // NEWTUBE(texture-opaque): see MobilePlaybackActivity
+            com.newtube.mobile.player.VideoColors.track(textureView);
             textureView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
                 /** The session texture this view adopted: the player's, never released here. */
                 private SurfaceTexture mAdopted;

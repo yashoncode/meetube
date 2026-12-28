@@ -718,6 +718,8 @@ public final class PlayerPages {
                 .option("SurfaceView", context.getString(R.string.mobile_settings_renderer_surface_desc), com.newtube.mobile.player.VideoRenderer.SURFACE)
                 .bind(() -> com.newtube.mobile.player.VideoRenderer.get(context),
                         value -> com.newtube.mobile.player.VideoRenderer.set(context, value)));
+        rows.add(SettingsRow.action(0, context.getString(R.string.video_colors_title),
+                () -> VideoColorsSheet.summary(context), VideoColorsSheet::show));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_format_info),
                 context.getString(R.string.mobile_settings_format_info_summary),
                 () -> showFormatInfo(context), show -> setShowFormatInfo(context, show)));

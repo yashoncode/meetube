@@ -21,9 +21,12 @@ import android.view.Surface;
 import android.view.SurfaceView;
 import android.view.TextureView;
 import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
+import com.newtube.mobile.player.VideoColors;
 
 /**
  * MEETUBE(ambient): YouTube's ambient mode. Every couple of seconds a tiny frame is read off the
@@ -527,6 +530,14 @@ public final class AmbientGlow implements Runnable {
     }
 
     private void show(@Nullable Bitmap frame) {
+        // The video's own frame comes without the picked video colours; an accent or a cover stays as it is.
+        ColorFilter look = frame == null || mStaticFrame != null ? null
+                : VideoColors.filter(VideoColors.get(mHost.getContext()));
+        if (look != null) {
+            Paint paint = new Paint();
+            paint.setColorFilter(look);
+            new Canvas(frame).drawBitmap(frame.copy(Bitmap.Config.ARGB_8888, false), 0, 0, paint);
+        }
         // Paused, the same frame comes back every tick: fading it into itself blinked the glow.
         if (frame != null && mLastFrame != null && frame.sameAs(mLastFrame)) {
             return;
@@ -592,6 +603,7 @@ public final class AmbientGlow implements Runnable {
     private final class FillDrawable extends Drawable {
         private final Paint mFrame = new Paint(Paint.FILTER_BITMAP_FLAG);
         private final Rect mHole = new Rect();
+        private final Rect mBox = new Rect();
         @Nullable private Bitmap mCurrent;
         @Nullable private Bitmap mPrevious;
         private float mMix = 1f;
@@ -624,7 +636,14 @@ public final class AmbientGlow implements Runnable {
         public void draw(@NonNull Canvas canvas) {
             // Its own box only: the video area does not clip its children's parent (clipChildren
             // off), so a whole-canvas fill blacked out the comments beside a landscape video.
-            Rect box = getBounds();
+            // And the margin it gives a side card (setChatColumn): the glow runs on behind the card.
+            Rect box = mBox;
+            box.set(getBounds());
+            if (mFillHost != null && mFillHost.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) mFillHost.getLayoutParams();
+                box.left -= lp.leftMargin;
+                box.right += lp.rightMargin;
+            }
             if (!videoHole(mHole)) {
                 paint(canvas, box.left, box.top, box.right, box.bottom);
                 return;
@@ -657,13 +676,13 @@ public final class AmbientGlow implements Runnable {
                 if (mixing) {
                     // the new frame fades in over the old one (opaque), so no black pass under both
                     mFrame.setAlpha(255);
-                    canvas.drawBitmap(mPrevious, null, getBounds(), mFrame);
+                    canvas.drawBitmap(mPrevious, null, mBox, mFrame);
                 }
                 mFrame.setAlpha(Math.round(255 * mMix));
-                canvas.drawBitmap(mCurrent, null, getBounds(), mFrame);
+                canvas.drawBitmap(mCurrent, null, mBox, mFrame);
             }
             if (mGrain != null) {
-                canvas.drawRect(getBounds(), mGrain);
+                canvas.drawRect(mBox, mGrain);
             }
             canvas.restoreToCount(save);
         }

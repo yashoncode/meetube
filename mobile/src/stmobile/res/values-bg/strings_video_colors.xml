@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(video colours): player/VideoColors, ui/settings/VideoColorsSheet. -->
+<resources>
+    <string name="video_colors_title">Цветове на видеото</string>
+    <string name="video_colors_compare">Задръж за сравнение</string>
+    <string name="video_colors_note">За всички видеа, Shorts и мини плейъра. Докато е избран стил, HDR видеата се възпроизвеждат със стандартни цветове.</string>
+    <string name="video_colors_search_words">цветове видео наситеност контраст яркост експозиция топлина оттенък ярки филтър картина</string>
+    <string name="video_colors_exposure">Експозиция</string>
+    <string name="video_colors_brightness">Яркост</string>
+    <string name="video_colors_contrast">Контраст</string>
+    <string name="video_colors_saturation">Наситеност</string>
+    <string name="video_colors_hue">Нюанс</string>
+    <string name="video_colors_warmth">Топлина</string>
+    <string name="video_colors_tint">Оттенък</string>
+    <string name="video_colors_original">Оригинални</string>
+    <string name="video_colors_vivid">Живи</string>
+    <string name="video_colors_punchy">Силни</string>
+    <string name="video_colors_anime">Аниме</string>
+    <string name="video_colors_cinema">Кино</string>
+    <string name="video_colors_warm">Топли</string>
+    <string name="video_colors_cool">Студени</string>
+    <string name="video_colors_soft">Меки</string>
+    <string name="video_colors_bright">Светли</string>
+    <string name="video_colors_night">Нощ</string>
+    <string name="video_colors_sunset">Залез</string>
+    <string name="video_colors_ocean">Океан</string>
+    <string name="video_colors_vintage">Ретро</string>
+    <string name="video_colors_faded">Избледнели</string>
+    <string name="video_colors_sepia">Сепия</string>
+    <string name="video_colors_bw">Черно-бяло</string>
+    <string name="video_colors_noir">Ноар</string>
+</resources>

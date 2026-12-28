@@ -92,6 +92,7 @@ public final class MobileMiniPlayerController {
         mBar = activity.findViewById(R.id.mobile_mini_player);
         mFrame = activity.findViewById(R.id.mobile_mini_player_frame);
         mFreeze = activity.findViewById(R.id.mobile_mini_freeze);
+        com.newtube.mobile.player.VideoColors.track(mFreeze);
         mPlayPause = activity.findViewById(R.id.mobile_mini_play_pause);
         mClose = activity.findViewById(R.id.mobile_mini_close);
         mProgress = activity.findViewById(R.id.mobile_mini_progress);
@@ -427,6 +428,7 @@ public final class MobileMiniPlayerController {
         if (mTexture == null) {
             final TextureView texture = new TextureView(mActivity);
             texture.setOpaque(false); // NEWTUBE(texture-opaque): see MobilePlaybackActivity
+            com.newtube.mobile.player.VideoColors.track(texture);
             texture.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
                 /** The session texture this view adopted: the player's, never released here. */
                 private SurfaceTexture mAdopted;

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(video colours): player/VideoColors, ui/settings/VideoColorsSheet. -->
+<resources>
+    <string name="video_colors_title">ألوان الفيديو</string>
+    <string name="video_colors_compare">اضغط مطولاً للمقارنة</string>
+    <string name="video_colors_note">لكل الفيديوهات وShorts والمشغّل المصغّر. عند تفعيل مظهر، تُعرض فيديوهات HDR بألوان عادية.</string>
+    <string name="video_colors_search_words">ألوان الفيديو تشبع تباين سطوع تعريض دفء صبغة زاهي فلتر صورة</string>
+    <string name="video_colors_exposure">التعريض</string>
+    <string name="video_colors_brightness">السطوع</string>
+    <string name="video_colors_contrast">التباين</string>
+    <string name="video_colors_saturation">التشبّع</string>
+    <string name="video_colors_hue">تدرّج اللون</string>
+    <string name="video_colors_warmth">الدفء</string>
+    <string name="video_colors_tint">الصبغة</string>
+    <string name="video_colors_original">الأصلي</string>
+    <string name="video_colors_vivid">زاهٍ</string>
+    <string name="video_colors_punchy">قوي</string>
+    <string name="video_colors_anime">أنمي</string>
+    <string name="video_colors_cinema">سينما</string>
+    <string name="video_colors_warm">دافئ</string>
+    <string name="video_colors_cool">بارد</string>
+    <string name="video_colors_soft">ناعم</string>
+    <string name="video_colors_bright">ساطع</string>
+    <string name="video_colors_night">ليلي</string>
+    <string name="video_colors_sunset">غروب</string>
+    <string name="video_colors_ocean">محيط</string>
+    <string name="video_colors_vintage">عتيق</string>
+    <string name="video_colors_faded">باهت</string>
+    <string name="video_colors_sepia">بني داكن</string>
+    <string name="video_colors_bw">أبيض وأسود</string>
+    <string name="video_colors_noir">نوار</string>
+</resources>

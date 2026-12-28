@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(video colours): player/VideoColors, ui/settings/VideoColorsSheet. -->
+<resources>
+    <string name="video_colors_title">视频色彩</string>
+    <string name="video_colors_compare">按住对比</string>
+    <string name="video_colors_note">适用于所有视频、Shorts 和迷你播放器。启用色彩风格时，HDR 视频以标准色彩播放。</string>
+    <string name="video_colors_search_words">视频 色彩 颜色 饱和度 对比度 亮度 曝光 色温 色调 鲜艳 滤镜 画面</string>
+    <string name="video_colors_exposure">曝光</string>
+    <string name="video_colors_brightness">亮度</string>
+    <string name="video_colors_contrast">对比度</string>
+    <string name="video_colors_saturation">饱和度</string>
+    <string name="video_colors_hue">色相</string>
+    <string name="video_colors_warmth">色温</string>
+    <string name="video_colors_tint">色调</string>
+    <string name="video_colors_original">原始</string>
+    <string name="video_colors_vivid">鲜艳</string>
+    <string name="video_colors_punchy">浓郁</string>
+    <string name="video_colors_anime">动漫</string>
+    <string name="video_colors_cinema">电影</string>
+    <string name="video_colors_warm">暖色</string>
+    <string name="video_colors_cool">冷色</string>
+    <string name="video_colors_soft">柔和</string>
+    <string name="video_colors_bright">明亮</string>
+    <string name="video_colors_night">夜间</string>
+    <string name="video_colors_sunset">日落</string>
+    <string name="video_colors_ocean">海洋</string>
+    <string name="video_colors_vintage">复古</string>
+    <string name="video_colors_faded">褪色</string>
+    <string name="video_colors_sepia">怀旧棕</string>
+    <string name="video_colors_bw">黑白</string>
+    <string name="video_colors_noir">黑色电影</string>
+</resources>
