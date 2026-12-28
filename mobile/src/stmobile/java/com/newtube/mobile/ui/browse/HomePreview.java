@@ -408,7 +408,7 @@ public final class HomePreview implements HomePreviewPlayer.Callback {
         mScrub.setVisibility(View.GONE);
         mThumb.setVisibility(View.GONE);
         mDragging = false;
-        mProgress.getLayoutParams().height = dp(3);
+        thicken(false);
         mMute.setVisibility(View.GONE);
         mCc.setVisibility(View.GONE);
         attach(card);
@@ -505,7 +505,7 @@ public final class HomePreview implements HomePreviewPlayer.Callback {
             case MotionEvent.ACTION_MOVE:
                 if (!mDragging) {
                     mDragging = true;
-                    mProgress.getLayoutParams().height = dp(5);
+                    thicken(true);
                     mThumb.setVisibility(View.VISIBLE);
                 }
                 showProgress(f);
@@ -515,13 +515,20 @@ public final class HomePreview implements HomePreviewPlayer.Callback {
                 // fall through
             case MotionEvent.ACTION_CANCEL:
                 mDragging = false;
-                mProgress.getLayoutParams().height = dp(3);
+                thicken(false);
                 mThumb.setVisibility(View.GONE);
                 showProgress(e.getActionMasked() == MotionEvent.ACTION_UP ? f : mPlayer.progress());
                 break;
             default:
                 break;
         }
+    }
+
+    /** Under the finger the line is thicker, and raised onto the dot's middle: the thumbnail would cut a lower dot off. */
+    private void thicken(boolean on) {
+        FrameLayout.LayoutParams line = (FrameLayout.LayoutParams) mProgress.getLayoutParams();
+        line.height = dp(on ? 5 : 3);
+        line.bottomMargin = on ? (dp(12) - dp(5)) / 2 : 0;
     }
 
     private void showProgress(float fraction) {
