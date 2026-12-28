@@ -166,6 +166,11 @@ public final class MeeTuneEq {
         sPlaying = playing;
     }
 
+    /** Whether the player skips silence now: MeeTune songs only, and never in a party (everyone hears the same second). */
+    public static boolean skipsSilence(boolean on, boolean party) {
+        return sPlaying && on && !party;
+    }
+
     /** A MeeTune song is playing now (MeeTuneSpatial follows it too). */
     static boolean isPlaying() {
         return sPlaying;

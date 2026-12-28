@@ -2,6 +2,7 @@ package com.newtube.mobile.ui.meetune;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import androidx.media3.common.C;
@@ -28,6 +29,16 @@ public class MeeTuneSlowedTest {
         assertArrayEquals(in, run(MeeTuneSlowed.processor(0f, 0f), in), 0f);
         MeeTuneEq.setPlaying(false); // a MeeTube video, the effect set
         assertArrayEquals(in, run(MeeTuneSlowed.processor(1f, 1f), in), 0f);
+    }
+
+    @Test
+    public void silenceIsSkippedInSongsOnlyAndNotInAParty() {
+        MeeTuneEq.setPlaying(true);
+        assertTrue(MeeTuneEq.skipsSilence(true, false));
+        assertFalse(MeeTuneEq.skipsSilence(false, false));
+        assertFalse(MeeTuneEq.skipsSilence(true, true));
+        MeeTuneEq.setPlaying(false); // a MeeTube video, the switch on
+        assertFalse(MeeTuneEq.skipsSilence(true, false));
     }
 
     /** Full reverb and bass on a loud tone: a tail after it stops, and never a clip. */

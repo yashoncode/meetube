@@ -277,6 +277,8 @@
     <string name="meetune_loudness_summary">将每首歌调整到相同响度。关闭则保留专辑中歌曲原有的音量大小。从下一首歌开始生效</string>
     <string name="meetune_start_over">歌曲从头播放</string>
     <string name="meetune_start_over_summary">重播歌曲时从头开始，而不是从上次位置继续</string>
+    <string name="meetune_skip_silence">跳过静音</string>
+    <string name="meetune_skip_silence_summary">跳过歌曲中的无声部分</string>
     <string name="meetune_smooth_switch">平滑切歌</string>
     <string name="meetune_lyrics_line">进度条上方的歌词</string>
     <string name="meetune_lyrics_line_summary">在进度条上方显示正在唱的歌词行。关闭后，点歌词按钮仍可查看歌词</string>

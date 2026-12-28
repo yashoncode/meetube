@@ -372,6 +372,8 @@
     <string name="meetune_loudness_summary">Приводит все песни к одной громкости. Если выкл., тихие и громкие песни альбома звучат как записаны. Начнёт работать со следующей песни</string>
     <string name="meetune_start_over">Начинать песни сначала</string>
     <string name="meetune_start_over_summary">Повторно включённая песня начинается сначала, а не с места, где вы остановились</string>
+    <string name="meetune_skip_silence">Пропуск тишины</string>
+    <string name="meetune_skip_silence_summary">Пропускает беззвучные части песен</string>
     <string name="meetune_smooth_switch">Плавная смена песен</string>
     <string name="meetune_lyrics_line">Текст над панелью песни</string>
     <string name="meetune_lyrics_line_summary">Строка, которая сейчас поётся, над панелью песни. Если выкл., текст открывается кнопкой «Текст»</string>

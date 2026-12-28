@@ -2147,6 +2147,15 @@ public final class MeeTune {
         prefs(context).edit().putBoolean("loudness", on).apply();
     }
 
+    /** The silent parts of songs skipped (off by default). */
+    public static boolean skipSilence(Context context) {
+        return prefs(context).getBoolean("skip_silence", false);
+    }
+
+    static void setSkipSilence(Context context, boolean on) {
+        prefs(context).edit().putBoolean("skip_silence", on).apply();
+    }
+
     /** Home's "Listen again" as Speed dial, pages of 3x3 square tiles as YT Music has it (issue #264). Off: Home as it was. */
     static boolean speedDial(Context context) {
         return prefs(context).getBoolean("speed_dial", false);

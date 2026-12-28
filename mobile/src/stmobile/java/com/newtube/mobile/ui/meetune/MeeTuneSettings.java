@@ -334,6 +334,12 @@ final class MeeTuneSettings {
         tip(playback, R.drawable.ic_player_volume_up, getString(R.string.meetune_smooth_switch),
                 getString(R.string.meetune_smooth_switch_summary), MeeTune.smoothSwitch(mActivity), false,
                 v -> MeeTune.setSmoothSwitch(mActivity, !MeeTune.smoothSwitch(mActivity)));
+        playback.addView(divider());
+        tip(playback, R.drawable.ic_meetune_forward, getString(R.string.meetune_skip_silence),
+                getString(R.string.meetune_skip_silence_summary), MeeTune.skipSilence(mActivity), false, v -> {
+                    MeeTune.setSkipSilence(mActivity, !MeeTune.skipSilence(mActivity));
+                    com.newtube.mobile.ui.playback.MiniPlayerBridge.applySkipSilence(); // the playing song too
+                });
         if (!com.newtube.mobile.ui.common.LastSession.isEnabled(mActivity)) {
             playback.addView(divider());
             tip(playback, R.drawable.ic_player_replay, getString(R.string.meetune_start_over),

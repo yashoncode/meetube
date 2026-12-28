@@ -429,6 +429,7 @@ final class MeeTuneCrossfade {
             mTail = Media3PlayerInitializer.createTailPlayer(mContext, mHost.maxAudioBitrate(), mTailBass);
             mTail.setMediaSource(com.newtube.mobile.ui.meetune.MeeTuneAddons.same(mContext, id, source), handoff);
             mTail.setPlayWhenReady(false);
+            mTail.setSkipSilenceEnabled(controller.getExoPlayer() != null && controller.getExoPlayer().getSkipSilenceEnabled());
             mTail.prepare();
         });
     }

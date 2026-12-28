@@ -2777,6 +2777,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
         mPlayer = mPlayerInitializer.createPlayer(
                 trackSelector, mExoPlayerController.getMediaSourceFactory().getBandwidthMeter());
+        applySkipSilence(); // MEETUNE: a restarted engine starts with it off
         // NEWTUBE(diagnostics): media3's stock per-event logcat tap (tag EventLogger) - track/ABR
         // switches, renderer state, loadError. Debug builds only, kept permanently.
         // NOTE: stock EventLogger does NOT emit loadStarted/loadCompleted lines, so per-chunk
@@ -5109,10 +5110,20 @@ public class MobilePlaybackActivity extends MobileActivity
         }
     }
 
+    /** MeeTune's Skip silence: its songs only, a MeeTube video always plays whole. */
+    void applySkipSilence() {
+        boolean skip = com.newtube.mobile.ui.meetune.MeeTuneEq.skipsSilence(
+                com.newtube.mobile.ui.meetune.MeeTune.skipSilence(this), com.newtube.mobile.ui.party.Party.isOn());
+        if (mPlayer == null || mPlayer.getSkipSilenceEnabled() == skip) return;
+        mPlayer.setSkipSilenceEnabled(skip);
+        NetPath.log("skip-silence=" + (skip ? "on" : "off"));
+    }
+
     private void updateMeeTune(@Nullable Video item) {
         boolean music = item != null && com.newtube.mobile.ui.meetune.MeeTune.isMusic(item)
                 && com.newtube.mobile.ui.meetune.MeeTune.musicPlayer(this);
         com.newtube.mobile.ui.meetune.MeeTuneEq.setPlaying(music); // MeeTune's equalizer: its songs only
+        applySkipSilence();
         if (mExoPlayerController != null) { // MeeTune's Streaming quality: its songs only
             mExoPlayerController.setMaxAudioBitrate(music
                     ? com.newtube.mobile.ui.meetune.MeeTune.maxAudioBitrate(this) : Integer.MAX_VALUE);

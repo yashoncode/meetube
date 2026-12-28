@@ -2127,6 +2127,9 @@ public class Media3PlayerController implements Player.Listener {
             NetPath.log(NetPath.context() + " resume-seek cancelled reason=other-seek to="
                     + newPosition.positionMs);
         }
+        if (reason == Player.DISCONTINUITY_REASON_SILENCE_SKIP) {
+            DiscordPresence.update(mContext, this); // MEETUNE(skip silence): its bar runs on the clock
+        }
         if (reason == Player.DISCONTINUITY_REASON_SEEK || reason == Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT) {
             if (mNextPreloader != null) {
                 mNextPreloader.onSeek();

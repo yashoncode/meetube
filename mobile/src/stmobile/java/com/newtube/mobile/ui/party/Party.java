@@ -518,6 +518,7 @@ public final class Party {
 
     private static void changed(Context context, int message) {
         lightParty();
+        com.newtube.mobile.ui.playback.MiniPlayerBridge.applySkipSilence(); // off in a party, back after it
         if (sParty == null) PartyChat.hideBubble();
         if (sChat != null) sChat.run();
         if (sSheet != null) sSheet.accept(message); // a snackbar would lie under it

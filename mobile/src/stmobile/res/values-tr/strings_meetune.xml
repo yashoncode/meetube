@@ -325,6 +325,8 @@
     <string name="meetune_loudness_summary">Her şarkıyı aynı ses yüksekliğine getirir. Kapalıyken bir albümün sessiz ve yüksek şarkıları kaydedildiği gibi kalır. Sonraki şarkıyla başlar</string>
     <string name="meetune_start_over">Şarkıları baştan başlat</string>
     <string name="meetune_start_over_summary">Tekrar çaldığın bir şarkı, bıraktığın yerden devam etmek yerine baştan başlar</string>
+    <string name="meetune_skip_silence">Sessizliği atla</string>
+    <string name="meetune_skip_silence_summary">Şarkıların sessiz bölümlerini atlar</string>
     <string name="meetune_smooth_switch">Yumuşak şarkı geçişleri</string>
     <string name="meetune_lyrics_line">Şarkı çubuğunun üstünde sözler</string>
     <string name="meetune_lyrics_line_summary">Söylenen satır, şarkı çubuğunun üstünde. Kapalıyken sözler Şarkı sözleri düğmesiyle bir dokunuş uzakta</string>

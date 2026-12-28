@@ -299,6 +299,8 @@
     <string name="meetune_loudness_summary">يوحّد مستوى صوت كل الأغاني. عند إيقافه تبقى أغاني الألبوم الهادئة والصاخبة كما سُجّلت. يبدأ مع الأغنية التالية</string>
     <string name="meetune_start_over">بدء الأغاني من البداية</string>
     <string name="meetune_start_over_summary">الأغنية التي تشغّلها مجددًا تبدأ من أولها بدلًا من المتابعة من حيث توقفت</string>
+    <string name="meetune_skip_silence">تخطّي الصمت</string>
+    <string name="meetune_skip_silence_summary">يتخطّى الأجزاء الصامتة من الأغاني</string>
     <string name="meetune_smooth_switch">انتقال سلس بين الأغاني</string>
     <string name="meetune_lyrics_line">الكلمات فوق شريط الأغنية</string>
     <string name="meetune_lyrics_line_summary">السطر الذي يُغنّى الآن فوق شريط الأغنية. عند إيقافه تبقى الكلمات على بُعد نقرة من زر الكلمات</string>
