@@ -499,6 +499,8 @@
     <string name="meetune_car_autoplay_summary">Когато избраните от вас песни свършат, продължават подобни.</string>
     <string name="meetune_car_lyrics">Текст на екрана в колата</string>
     <string name="meetune_car_lyrics_summary">Редът, който се пее, се показва на мястото на заглавието. Плейърът в колата има същия превключвател.</string>
+    <string name="meetune_car_playlists_first">Първо вашите плейлисти</string>
+    <string name="meetune_car_playlists_first_summary">В библиотеката в колата вашите плейлисти са преди харесаната музика, изтеглянията и другите постоянни плочки.</string>
     <string name="meetune_car_note">Колата използва избраното от вас качество на стрийминга. Кажете \"Hey Google, play my liked songs on MeeTune\" (или my downloads, my recents, my mix, или някоя песен или изпълнител).</string>
     <string name="meetune_car_show">Показване на MeeTune в Android Auto</string>
     <string name="meetune_car_show_summary">Android Auto скрива приложенията, които не са от Google Play, докато не ги разрешите. Докоснете тук, за да отворите настройките му, превъртете надолу и докоснете „Версия“ около 10 пъти. После отворете менюто с трите точки, „Настройки за програмисти“ и включете „Неизвестни източници“. Свържете отново колата и MeeTune ще се появи при другите ви музикални приложения.</string>

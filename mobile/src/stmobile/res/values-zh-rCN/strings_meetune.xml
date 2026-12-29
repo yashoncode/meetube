@@ -434,6 +434,8 @@
     <string name="meetune_car_autoplay_summary">你选的歌曲播完后，继续播放相似歌曲。</string>
     <string name="meetune_car_lyrics">车机屏幕显示歌词</string>
     <string name="meetune_car_lyrics_summary">正在唱的那句歌词会显示在歌曲标题位置。车机播放器也有同样的开关。</string>
+    <string name="meetune_car_playlists_first">你的歌单排在最前</string>
+    <string name="meetune_car_playlists_first_summary">在车机的媒体库中，你的歌单会排在喜欢的音乐、下载和其他固定入口之前。</string>
     <string name="meetune_car_note">车机按你的串流音质播放。说“Hey Google, play my liked songs on MeeTune”（也可以说 my downloads、my recents、my mix，或任意歌曲、艺人）。</string>
     <string name="meetune_car_show">在 Android Auto 中显示 MeeTune</string>
     <string name="meetune_car_show_summary">Android Auto 默认隐藏非 Play 商店来源的应用，需手动允许。点按此处打开它的设置，向下滚动并点按 Version 约 10 次，然后打开三点菜单、开发者设置，开启未知来源。重新连接汽车后，MeeTune 会与其他音乐应用一起显示。</string>

@@ -502,6 +502,8 @@
     <string name="meetune_car_autoplay_summary">Коли вибрані вами пісні закінчаться, продовжать відтворюватися схожі.</string>
     <string name="meetune_car_lyrics">Текст пісні на екрані автомобіля</string>
     <string name="meetune_car_lyrics_summary">Замість назви пісні відображається поточний рядок тексту. В автомобільному плеєрі є такий самий перемикач.</string>
+    <string name="meetune_car_playlists_first">Спочатку ваші списки відтворення</string>
+    <string name="meetune_car_playlists_first_summary">У медіатеці в автомобілі ваші списки відтворення йдуть перед вподобаною музикою, завантаженнями та іншими постійними плитками.</string>
     <string name="meetune_car_note">В автомобілі використовується вибрана якість потокового відтворення. Скажіть \"Hey Google, play my liked songs on MeeTune\" (або my downloads, my recents, my mix чи назву пісні або виконавця).</string>
     <string name="meetune_car_show">Показувати MeeTune в Android Auto</string>
     <string name="meetune_car_show_summary">Android Auto приховує програми не з Play Store, доки ви не дозволите їх. Торкніться, щоб відкрити налаштування, прокрутіть униз і торкніться версії приблизно 10 разів. Потім відкрийте меню з трьома крапками, налаштування розробника й увімкніть невідомі джерела. Підключіться до автомобіля знову, і MeeTune з’явиться серед інших музичних програм.</string>

@@ -519,6 +519,8 @@
     <string name="meetune_car_autoplay_summary">Seçtiğin şarkılar bitince benzer şarkılar çalmaya devam eder.</string>
     <string name="meetune_car_lyrics">Araba ekranında şarkı sözleri</string>
     <string name="meetune_car_lyrics_summary">Söylenen satır, şarkı başlığının yerinde görünür. Araba oynatıcısında da aynı anahtar var.</string>
+    <string name="meetune_car_playlists_first">Önce oynatma listelerin</string>
+    <string name="meetune_car_playlists_first_summary">Arabadaki kitaplıkta oynatma listelerin, beğenilen müzikler, indirilenler ve diğer sabit kutulardan önce gelir.</string>
     <string name="meetune_car_note">Araba, Akış kalitesi ayarında çalar. \"Hey Google, MeeTune\'da beğendiğim şarkıları çal\" de (veya indirdiklerimi, son çalınanları, mix\'imi ya da herhangi bir şarkı veya sanatçıyı).</string>
     <string name="meetune_car_show">MeeTune\'u Android Auto\'da göster</string>
     <string name="meetune_car_show_summary">Android Auto, Play Store\'dan gelmeyen uygulamaları sen izin verene kadar gizler. Ayarlarını açmak için buraya dokun, aşağı kaydır ve Sürüm\'e yaklaşık 10 kez dokun, sonra üç nokta menüsünü aç, Geliştirici ayarları\'na gir ve Bilinmeyen kaynaklar\'ı aç. Arabaya yeniden bağlan, MeeTune diğer müzik uygulamalarınla birlikte görünür.</string>

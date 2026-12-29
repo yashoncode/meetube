@@ -283,6 +283,37 @@ public final class CarMusic {
         MeeTune.prefs(context).edit().putBoolean("car_lyrics", on).apply();
     }
 
+    /** The user's playlists above Liked music, Downloads and the like in the car's Library (issue #791). */
+    public static boolean playlistsFirst(@NonNull Context context) {
+        return MeeTune.prefs(context).getBoolean("car_playlists_first", false);
+    }
+
+    static void setPlaylistsFirst(@NonNull Context context, boolean on) {
+        MeeTune.prefs(context).edit().putBoolean("car_playlists_first", on).apply();
+    }
+
+    /**
+     * Takes the user's playlists out of the Library's rows, in order, one saved on the phone and in the
+     * account once. YouTube's own (Liked Music, Episodes for later, New Episodes), albums and artists stay.
+     */
+    @NonNull
+    public static List<Row> takePlaylists(@NonNull List<Row> library) {
+        List<Row> playlists = new ArrayList<>();
+        Set<String> seen = new LinkedHashSet<>();
+        library.removeIf(row -> {
+            String id = row.browseId;
+            if (id == null || !(id.startsWith("VL") || id.startsWith(MeeTuneLibrary.PLAYLIST))
+                    || LIKED.equals(id) || "VLSE".equals(id) || "VLRDPN".equals(id)) {
+                return false;
+            }
+            if (seen.add(id)) {
+                playlists.add(row);
+            }
+            return true;
+        });
+        return playlists;
+    }
+
     /** The sound the car fetches at most: MeeTune's Streaming quality for the network it is on. */
     public static int maxAudioBitrate(@NonNull Context context) {
         return MeeTune.maxAudioBitrate(context);

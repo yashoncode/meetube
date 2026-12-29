@@ -576,6 +576,12 @@ final class MeeTuneSettings {
         tip(card, R.drawable.ic_meetune_lyrics, getString(R.string.meetune_car_lyrics),
                 getString(R.string.meetune_car_lyrics_summary), CarMusic.lyrics(mActivity), false,
                 v -> CarMusic.setLyrics(mActivity, !CarMusic.lyrics(mActivity)));
+        card.addView(divider());
+        tip(card, R.drawable.ic_meetune_library, getString(R.string.meetune_car_playlists_first),
+                getString(R.string.meetune_car_playlists_first_summary), CarMusic.playlistsFirst(mActivity), false, v -> {
+                    CarMusic.setPlaylistsFirst(mActivity, !CarMusic.playlistsFirst(mActivity));
+                    com.newtube.mobile.car.CarMediaService.refreshLibrary();
+                });
         note(R.string.meetune_car_note);
     }
 

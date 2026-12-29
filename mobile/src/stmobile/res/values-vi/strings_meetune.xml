@@ -347,6 +347,8 @@
     <string name="meetune_car_autoplay_summary">Khi phát hết các bài bạn đã chọn, các bài tương tự sẽ tự động phát tiếp.</string>
     <string name="meetune_car_lyrics">Lời bài hát trên màn hình ô tô</string>
     <string name="meetune_car_lyrics_summary">Câu hát hiện tại sẽ hiển thị thay cho tên bài hát. Trình phát trên ô tô cũng có nút bật/tắt tương tự.</string>
+    <string name="meetune_car_playlists_first">Danh sách phát của bạn lên đầu</string>
+    <string name="meetune_car_playlists_first_summary">Trong Thư viện trên ô tô, danh sách phát của bạn đứng trước nhạc đã thích, nội dung tải xuống và các ô cố định khác.</string>
     <string name="meetune_car_note">Trên ô tô sẽ phát theo mức Chất lượng phát nhạc của bạn. Bạn có thể nói \"Hey Google, play my liked songs on MeeTune\" (hoặc my downloads, my recents, my mix, hoặc tên bài hát hay nghệ sĩ bất kỳ).</string>
     <string name="meetune_car_show">Hiện MeeTune trong Android Auto</string>
     <string name="meetune_car_show_summary">Android Auto sẽ ẩn các ứng dụng không cài từ Play Store cho đến khi bạn cho phép. Chạm vào đây để mở cài đặt của Android Auto, cuộn xuống và nhấn vào mục Phiên bản khoảng 10 lần, sau đó mở menu ba chấm &gt; Cài đặt cho nhà phát triển rồi bật Nguồn không xác định. Kết nối lại với ô tô, MeeTune sẽ xuất hiện cùng các ứng dụng nghe nhạc khác.</string>

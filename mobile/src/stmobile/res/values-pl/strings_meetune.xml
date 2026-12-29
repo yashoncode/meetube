@@ -469,6 +469,8 @@
     <string name="meetune_car_autoplay_summary">Gdy skończą się wybrane przez Ciebie utwory, usłyszysz podobną muzykę.</string>
     <string name="meetune_car_lyrics">Tekst utworu na ekranie samochodu</string>
     <string name="meetune_car_lyrics_summary">W miejscu tytułu utworu zobaczysz aktualnie śpiewany wers. Tę opcję możesz też włączyć w odtwarzaczu samochodowym.</string>
+    <string name="meetune_car_playlists_first">Najpierw Twoje playlisty</string>
+    <string name="meetune_car_playlists_first_summary">W bibliotece w samochodzie Twoje playlisty są przed polubionymi utworami, pobranymi i pozostałymi stałymi kafelkami.</string>
     <string name="meetune_car_note">Muzyka w samochodzie jest odtwarzana z wybraną jakością strumieniowania. Powiedz \"OK Google, odtwórz moje polubione utwory w MeeTune\". Możesz też poprosić o pobrane lub ostatnio odtwarzane utwory, swój miks albo dowolny utwór lub wykonawcę.</string>
     <string name="meetune_car_show">Pokaż MeeTune w Android Auto</string>
     <string name="meetune_car_show_summary">Android Auto domyślnie ukrywa aplikacje spoza Sklepu Play. Dotknij tutaj, aby otworzyć ustawienia Android Auto. Przewiń w dół i dotknij opcji „Wersja” około 10 razy. Otwórz menu z trzema kropkami, wybierz „Ustawienia programisty” i włącz „Nieznane źródła”. Ponownie połącz telefon z samochodem. MeeTune pojawi się wśród aplikacji muzycznych.</string>

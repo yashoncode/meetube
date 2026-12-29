@@ -509,6 +509,8 @@
     <string name="meetune_car_autoplay_summary">عند انتهاء الأغاني التي اخترتها، يستمر تشغيل أغانٍ مشابهة.</string>
     <string name="meetune_car_lyrics">الكلمات على شاشة السيارة</string>
     <string name="meetune_car_lyrics_summary">يظهر السطر الذي يُغنّى مكان عنوان الأغنية. يوجد المفتاح نفسه في مشغّل السيارة.</string>
+    <string name="meetune_car_playlists_first">قوائم التشغيل الخاصة بك أولاً</string>
+    <string name="meetune_car_playlists_first_summary">في مكتبة السيارة، تظهر قوائم التشغيل الخاصة بك قبل الأغاني التي أعجبتك والتنزيلات وبقية العناصر الثابتة.</string>
     <string name="meetune_car_note">تستخدم السيارة جودة البث التي اخترتها. قل \"Hey Google, play my liked songs on MeeTune\" (أو my downloads أو my recents أو my mix أو اسم أي أغنية أو فنان).</string>
     <string name="meetune_car_show">إظهار MeeTune في Android Auto</string>
     <string name="meetune_car_show_summary">يخفي Android Auto التطبيقات التي ليست من متجر Play حتى تسمح بها. انقر هنا لفتح إعداداته، ثم مرّر لأسفل وانقر على «الإصدار» نحو 10 مرات، ثم افتح قائمة النقاط الثلاث واختر «إعدادات المطوّر» وفعّل «مصادر غير معروفة». أعِد الاتصال بالسيارة وسيظهر MeeTune مع تطبيقات الموسيقى الأخرى.</string>

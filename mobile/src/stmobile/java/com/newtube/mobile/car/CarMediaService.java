@@ -536,34 +536,39 @@ public class CarMediaService extends MediaLibraryService {
         } else if (LIBRARY.equals(parentId)) {
             boolean account = CarMusic.signedIn(this);
             String likedPage = CarMusic.likedPage(this); // signed out, the phone playlist the heart fills
+            // The library on this phone (no account needed), then the account's.
+            List<CarMusic.Row> library = CarMusic.phoneLibrary(this);
+            library.removeIf(row -> row.browseId == null || row.browseId.equals(likedPage)); // that one is the tile below
+            if (account) {
+                library.addAll(CarMusic.page(this, CarMusic.LIBRARY, null));
+            }
+            String tiles = null; // the fixed tiles' heading: they need one only under the playlists
+            if (CarMusic.playlistsFirst(this)) { // issue #791
+                List<CarMusic.Row> playlists = CarMusic.takePlaylists(library);
+                if (!playlists.isEmpty()) {
+                    addRows(rows, parentId, playlists, getString(R.string.meetune_filter_playlists));
+                    tiles = getString(R.string.meetune_library);
+                }
+            }
             if (likedPage != null) {
                 rows.add(folder(page(likedPage, null), getString(R.string.meetune_liked), null,
-                        CarArtProvider.tile(this, "ic_meetune_heart_filled", 0xFFFF2D55, 0xFF9E0F35), null));
+                        CarArtProvider.tile(this, "ic_meetune_heart_filled", 0xFFFF2D55, 0xFF9E0F35), tiles));
             }
             rows.add(folder(DOWNLOADS, getString(R.string.meetune_downloads), null,
-                    CarArtProvider.tile(this, "ic_meetune_download", 0xFF2D9CFF, 0xFF1446A8), null));
+                    CarArtProvider.tile(this, "ic_meetune_download", 0xFF2D9CFF, 0xFF1446A8), tiles));
             rows.add(folder(page(CarMusic.CACHED, null), getString(R.string.meetune_cached),
                     getString(R.string.meetune_cached_summary),
-                    CarArtProvider.tile(this, "ic_settings_storage", 0xFF1FC98E, 0xFF0B6E5A), null));
+                    CarArtProvider.tile(this, "ic_settings_storage", 0xFF1FC98E, 0xFF0B6E5A), tiles));
             if (CarMusic.phoneMusicAllowed(this)) {
                 rows.add(folder(page(CarMusic.LOCAL, null), getString(R.string.meetune_local),
                         getString(R.string.meetune_local_summary),
-                        CarArtProvider.tile(this, "ic_menu_folder", 0xFFFF9F2D, 0xFFB0480F), null));
+                        CarArtProvider.tile(this, "ic_menu_folder", 0xFFFF9F2D, 0xFFB0480F), tiles));
             }
             if (account) {
                 rows.add(folder(page(CarMusic.HISTORY, null), getString(R.string.meetune_history), null,
-                        CarArtProvider.tile(this, "ic_meetune_history", 0xFF9B5CFF, 0xFF4316A0), null));
+                        CarArtProvider.tile(this, "ic_meetune_history", 0xFF9B5CFF, 0xFF4316A0), tiles));
             }
-            // The library on this phone (no account needed), then the account's.
-            for (CarMusic.Row row : CarMusic.phoneLibrary(this)) {
-                if (row.browseId != null && !row.browseId.equals(likedPage)) { // that one is the tile above
-                    rows.add(folder(page(row.browseId, row.params), row.title, row.subtitle, artOrTile(row.art), row.group));
-                }
-            }
-
-            if (account) {
-                addPage(rows, parentId, CarMusic.LIBRARY, null);
-            }
+            addRows(rows, parentId, library, null);
         } else if (RECENTS.equals(parentId)) {
             for (CarMusic.Row row : CarMusic.recents(this)) {
                 if (row.videoId != null && rows.size() < 100) {
@@ -756,6 +761,14 @@ public class CarMediaService extends MediaLibraryService {
         return sConnected != null;
     }
 
+    /** Main thread. A connected car asks for its Library again (its order was changed in settings). */
+    public static void refreshLibrary() {
+        CarMediaService car = sConnected;
+        if (car != null && car.mSession != null) {
+            car.mSession.notifyChildrenChanged(LIBRARY, Integer.MAX_VALUE, null);
+        }
+    }
+
     /**
      * Main thread, the user's pick in the cast sheet: the car carries on with what MeeTune plays on
      * the phone, the same song from the same moment, then its Up next, and the phone's player pauses.
@@ -918,10 +931,16 @@ public class CarMediaService extends MediaLibraryService {
     }
 
     private void addPage(List<MediaItem> rows, String parentId, String browseId, @Nullable String params) throws Exception {
-        for (CarMusic.Row row : CarMusic.page(this, browseId, params)) {
+        addRows(rows, parentId, CarMusic.page(this, browseId, params), null);
+    }
+
+    /** The rows under {@code heading}, or (null) each under its own shelf's. */
+    private void addRows(List<MediaItem> rows, String parentId, List<CarMusic.Row> from, @Nullable String heading) {
+        for (CarMusic.Row row : from) {
+            String group = heading != null ? heading : row.group;
             rows.add(row.videoId != null
-                    ? song(parentId, row.videoId, row.title, row.subtitle, row.art, null, row.group)
-                    : folder(page(row.browseId, row.params), row.title, row.subtitle, artOrTile(row.art), row.group));
+                    ? song(parentId, row.videoId, row.title, row.subtitle, row.art, null, group)
+                    : folder(page(row.browseId, row.params), row.title, row.subtitle, artOrTile(row.art), group));
         }
     }
 
