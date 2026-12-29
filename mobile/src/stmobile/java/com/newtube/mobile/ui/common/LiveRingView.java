@@ -51,6 +51,7 @@ public final class LiveRingView extends View {
     @Nullable private SweepGradient mSweep;
     @Nullable private ValueAnimator mLoop;
     private float mPhase;
+    private long mDrawnAt;
     private float mRingRadius;
 
     public LiveRingView(Context context, @Nullable AttributeSet attrs) {
@@ -145,6 +146,11 @@ public final class LiveRingView extends View {
             mLoop.setRepeatCount(ValueAnimator.INFINITE);
             mLoop.setInterpolator(new LinearInterpolator());
             mLoop.addUpdateListener(a -> {
+                // 30 a second: at the screen's 120 a still page never rested, and any glass over the
+                // ring blurred it again each time.
+                long now = android.os.SystemClock.uptimeMillis();
+                if (now - mDrawnAt < 30) return;
+                mDrawnAt = now;
                 mPhase = (float) a.getAnimatedValue();
                 invalidate();
             });

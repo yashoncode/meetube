@@ -63,6 +63,9 @@ public final class GlassDrawable extends Drawable {
     private int mRecordedY = Integer.MIN_VALUE;
     @Nullable
     private final RenderNode mNode;
+    /** The blurred page inside {@link #mNode}, {@link #mScale} times smaller (GlassView.downscale); the clip stays sharp. */
+    private RenderNode mSoft;
+    private int mScale = 1;
     private boolean mPaused;
     private boolean mSampled = true;
     /** 0: {@link #TINT}. */
@@ -239,7 +242,10 @@ public final class GlassDrawable extends Drawable {
             saturate.setSaturation(SATURATION);
             // a message pill: frosted as heavily as the app's (SheetGlass), the video only colour under it
             float blur = (tint != 0 ? PILL_BLUR_DP : page ? PAGE_BLUR_DP : BLUR_DP) * mDensity;
-            mNode.setRenderEffect(RenderEffect.createBlurEffect(blur, blur,
+            mScale = GlassView.downscale(blur);
+            blur /= mScale;
+            mSoft = new RenderNode("MeeTube glass button soft");
+            mSoft.setRenderEffect(RenderEffect.createBlurEffect(blur, blur,
                     RenderEffect.createColorFilterEffect(new ColorMatrixColorFilter(saturate)), Shader.TileMode.CLAMP));
             mNode.setClipToOutline(true);
             // re-sample when the button moves over the video (a rotation re-centres the transport)
@@ -294,7 +300,9 @@ public final class GlassDrawable extends Drawable {
             Outline outline = new Outline();
             outline.setRoundRect(0, 0, w, h, r);
             mNode.setOutline(outline);
-            Canvas recording = mNode.beginRecording();
+            mSoft.setPosition(0, 0, (w + mScale - 1) / mScale, (h + mScale - 1) / mScale);
+            Canvas recording = mSoft.beginRecording();
+            recording.scale(1f / mScale, 1f / mScale);
             recording.translate(-mRecordedX, -mRecordedY);
             // MEETUBE(issue #250): the source's own ground first, as GlassView does: text on a bare
             // background blurs to near-transparent and the sharp page showed through the pill.
@@ -303,6 +311,10 @@ public final class GlassDrawable extends Drawable {
                 ground.draw(recording);
             }
             recording.drawRenderNode(mSource.node);
+            mSoft.endRecording();
+            recording = mNode.beginRecording();
+            recording.scale(mScale, mScale);
+            recording.drawRenderNode(mSoft);
             mNode.endRecording();
             int save = canvas.save();
             canvas.translate(mShape.left, mShape.top);
