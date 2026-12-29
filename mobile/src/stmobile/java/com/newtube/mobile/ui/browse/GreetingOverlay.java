@@ -9,6 +9,9 @@ import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AppUpdatePresenter;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -43,6 +46,7 @@ public final class GreetingOverlay {
     private final boolean mMeeTune;
     private final View mOverlay;
     private final View mBlurTarget;
+    private final View mScroll;
     private final ViewGroup mContent;
     private final TextView mTitle;
     private final TextView mLine;
@@ -62,11 +66,23 @@ public final class GreetingOverlay {
         mMeeTune = meeTune;
         mOverlay = overlay;
         mBlurTarget = blurTarget;
+        mScroll = overlay.findViewById(R.id.mobile_greet_scroll);
         mContent = overlay.findViewById(R.id.mobile_greet_content);
         mTitle = overlay.findViewById(R.id.mobile_greet_title);
         mLine = overlay.findViewById(R.id.mobile_greet_line);
         Glass.blur(mOverlay, mBlurTarget);
-        mOverlay.setOnClickListener(v -> hide());
+        mContent.setOnClickListener(v -> hide()); // it fills the page: the scroll view would eat the overlay's taps
+        // MEETUBE(edge to edge): the frost runs under the system bars, the content stays between them.
+        // MeeTune's page is already moved below the status bar, MeeTube's isn't: only the rest is added.
+        View page = activity.findViewById(android.R.id.content);
+        ViewCompat.setOnApplyWindowInsetsListener(mScroll, (v, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(0, Math.max(0, bars.top - page.getPaddingTop()),
+                    0, Math.max(0, bars.bottom - page.getPaddingBottom()));
+            return windowInsets;
+        });
+        ViewCompat.requestApplyInsets(mScroll);
 
         mStats = LayoutInflater.from(activity).inflate(R.layout.item_mobile_greet_stats, mContent, false);
         mContent.addView(mStats);
@@ -135,6 +151,7 @@ public final class GreetingOverlay {
         mLine.setText(quotes[sLastQuote]);
         bindStats();
         bindTimer();
+        mScroll.scrollTo(0, 0);
 
         mBack.remove(); // re-added last, so it is the callback Back reaches first
         mActivity.getOnBackPressedDispatcher().addCallback(mBack);

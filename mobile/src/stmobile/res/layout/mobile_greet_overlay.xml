@@ -15,36 +15,46 @@
     app:glassLiquid="false"
     app:glassTint="@color/meetube_glass_tint">
 
-    <LinearLayout
-        android:id="@+id/mobile_greet_content"
+    <!-- Centred while it fits; taller than the space between the system bars (large text), it scrolls. -->
+    <ScrollView
+        android:id="@+id/mobile_greet_scroll"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:orientation="vertical"
-        android:paddingHorizontal="40dp">
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:scrollbars="none">
 
-        <TextView
-            android:id="@+id/mobile_greet_title"
+        <LinearLayout
+            android:id="@+id/mobile_greet_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="cursive"
-            android:gravity="center"
-            android:textColor="@color/mobile_color_on_surface"
-            android:textSize="44sp"
-            android:textStyle="bold"
-            tools:text="Good evening" />
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:paddingHorizontal="40dp">
 
-        <TextView
-            android:id="@+id/mobile_greet_line"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="28dp"
-            android:gravity="center"
-            android:textColor="@color/mobile_color_on_surface_secondary"
-            android:textSize="16sp"
-            tools:text="Wind down with something good" />
+            <TextView
+                android:id="@+id/mobile_greet_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="cursive"
+                android:gravity="center"
+                android:textColor="@color/mobile_color_on_surface"
+                android:textSize="44sp"
+                android:textStyle="bold"
+                tools:text="Good evening" />
 
-    </LinearLayout>
+            <TextView
+                android:id="@+id/mobile_greet_line"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="16dp"
+                android:gravity="center"
+                android:textColor="@color/mobile_color_on_surface_secondary"
+                android:textSize="16sp"
+                tools:text="Wind down with something good" />
+
+        </LinearLayout>
+
+    </ScrollView>
 
 </com.newtube.mobile.ui.common.GlassView>
