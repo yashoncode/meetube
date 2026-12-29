@@ -351,6 +351,8 @@
     <string name="mobile_dislike_removed">S-a eliminat „Nu-mi place”</string>
     <string name="mobile_rate_not_ready">Se încarcă încă acest videoclip. Încearcă din nou peste câteva momente.</string>
     <string name="mobile_rating_not_saved">Nu s-a putut salva evaluarea ta. Verifică conexiunea și încearcă din nou.</string>
+    <string name="mobile_download_waiting_title">Descărcări în pauză deocamdată</string>
+    <string name="mobile_download_waiting_text">Rămase de descărcat: %1$d. Restul continuă de la sine.</string>
     <string name="mobile_download_started">Descărcarea a început</string>
     <string name="mobile_download_started_size">Descărcarea a început • %1$s</string>
     <string name="mobile_download_done">Descărcat</string>

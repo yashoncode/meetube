@@ -91,7 +91,10 @@ public final class AutoDownload {
 
     /** Wi-Fi only for all downloads, and the network now is metered (mobile data, a hotspot): wait. */
     public static boolean mustWait(Context context) {
-        if (!wifiOnlyAll(context)) return false;
+        return wifiOnlyAll(context) && metered(context);
+    }
+
+    static boolean metered(Context context) {
         android.net.ConnectivityManager cm = (android.net.ConnectivityManager)
                 context.getSystemService(Context.CONNECTIVITY_SERVICE);
         return cm == null || cm.isActiveNetworkMetered();
@@ -200,10 +203,19 @@ public final class AutoDownload {
      * time; a stopped one is run again by WorkManager, as soon as the constraints allow.
      */
     static void resumeQueue(Context context) {
+        resumeQueue(context, 0);
+    }
+
+    /** {@code minutes}: not before then, in place of a resume already pending; 0 = as soon as it can. */
+    static void resumeQueue(Context context, int minutes) {
         try {
-            WorkManager.getInstance(context).enqueueUniqueWork(WORK + "_resume", ExistingWorkPolicy.KEEP,
+            WorkManager.getInstance(context).enqueueUniqueWork(WORK + "_resume",
+                    minutes > 0 ? ExistingWorkPolicy.REPLACE : ExistingWorkPolicy.KEEP,
                     new OneTimeWorkRequest.Builder(AutoDownloadWorker.class)
                             .setInputData(new androidx.work.Data.Builder().putBoolean(AutoDownloadWorker.DRAIN_ONLY, true).build())
+                            .setInitialDelay(minutes, TimeUnit.MINUTES)
+                            // Issue #780: a long queue takes many short windows; doubling waits grew to 5 hours.
+                            .setBackoffCriteria(androidx.work.BackoffPolicy.LINEAR, 30, TimeUnit.SECONDS)
                             .setConstraints(constraints(context)).build());
         } catch (IllegalStateException e) { // WorkManager not initialized yet (too early in the process)
             Log.w("AutoDownload", "resume not scheduled: " + e);

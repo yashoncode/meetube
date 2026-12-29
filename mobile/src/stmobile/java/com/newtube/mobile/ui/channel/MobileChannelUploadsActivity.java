@@ -45,8 +45,6 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import io.reactivex.rxjava3.disposables.Disposable;
-
 /**
  * Touch Channel-Uploads list (Wave 4a).
  *
@@ -126,7 +124,6 @@ public class MobileChannelUploadsActivity extends MobileActivity
     private boolean mPageLoading;
     private boolean mQueueingDownloads;
     private final Set<String> mBulkPageKeys = new HashSet<>();
-    @Nullable private Disposable mDownloadTask;
     private int mLastPaginationTriggerCount = -1;
     /** NEWTUBE(shorts): pages this list fetches itself when its dropped Shorts left it short. */
     private final FilteredPageTopUp mTopUp = new FilteredPageTopUp();
@@ -1098,18 +1095,15 @@ public class MobileChannelUploadsActivity extends MobileActivity
         mQueueingDownloads = true;
         updatePlaylistBusy();
         int generation = mPlaylistGeneration;
-        mDownloadTask = PlaylistDownloads.enqueue(this, videos, mDownloadQuality,
-                (queued, unavailable) -> {
-                    if (generation != mPlaylistGeneration || mTornDown) {
-                        return;
-                    }
-                    mDownloadTask = null;
-                    mQueueingDownloads = false;
-                    updatePlaylistBusy();
-                    String result = unavailable == 0 ? getString(R.string.mobile_playlist_download_queued, queued)
-                            : getString(R.string.mobile_playlist_download_skipped, queued, unavailable);
-                    MobileSnackbar.show(this, result, null, null);
-                });
+        PlaylistDownloads.enqueue(this, videos, mDownloadQuality, queued -> {
+            if (generation != mPlaylistGeneration || mTornDown) {
+                return;
+            }
+            mQueueingDownloads = false;
+            updatePlaylistBusy();
+            MobileSnackbar.show(this, queued == 0
+                    ? getString(R.string.mobile_download_already_here) : getString(R.string.mobile_playlist_download_queued, queued), null, null);
+        });
     }
 
     private void failPlaylistLoad() {
@@ -1126,10 +1120,6 @@ public class MobileChannelUploadsActivity extends MobileActivity
         mBulkAction = BULK_NONE;
         mBulkPageKeys.clear();
         mQueueingDownloads = false;
-        if (mDownloadTask != null) {
-            mDownloadTask.dispose();
-            mDownloadTask = null;
-        }
         updatePlaylistBusy();
     }
 

@@ -662,6 +662,8 @@
     <string name="mobile_dislike_removed">Dislike removed</string>
     <string name="mobile_rate_not_ready">Still loading this video. Try again in a moment.</string>
     <string name="mobile_rating_not_saved">Couldn\'t save your rating. Check your connection and try again.</string>
+    <string name="mobile_download_waiting_title">Downloads paused for now</string>
+    <string name="mobile_download_waiting_text">Left to download: %1$d. The rest continues by itself.</string>
     <string name="mobile_download_started">Download started</string>
     <string name="mobile_download_started_size">Download started • %1$s</string>
     <string name="mobile_download_done">Downloaded</string>

@@ -2025,10 +2025,10 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             else videos.add(MeeTune.video(song));
         }
         if (videos.isEmpty()) return;
-        com.newtube.mobile.downloads.PlaylistDownloads.enqueue(this, videos, MeeTune.downloadQuality(this), true, (queued, unavailable) -> {
+        com.newtube.mobile.downloads.PlaylistDownloads.enqueue(this, videos, MeeTune.downloadQuality(this), true, queued -> {
             if (isFinishing()) return;
-            com.newtube.mobile.ui.common.MobileSnackbar.show(this, unavailable == 0 ? getString(R.string.meetune_download_all_queued, queued)
-                    : getString(R.string.meetune_download_all_skipped, queued, unavailable), null, null);
+            com.newtube.mobile.ui.common.MobileSnackbar.show(this, queued == 0
+                    ? getString(R.string.meetune_download_already_here) : getString(R.string.meetune_download_all_queued, queued), null, null);
             downloadsChanged();
         });
     }
@@ -2720,6 +2720,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     protected void onStart() {
         super.onStart();
         com.newtube.mobile.downloads.DownloadRegistry.instance(this).addListener(mDownloadProgress);
+        com.newtube.mobile.downloads.MobileDownloadService.onAppVisible(this); // issue #780
     }
 
     @Override

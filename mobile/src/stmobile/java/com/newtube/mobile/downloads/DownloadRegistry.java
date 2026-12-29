@@ -213,8 +213,23 @@ public final class DownloadRegistry {
 
     @Nullable
     public synchronized DownloadItem nextQueued() {
+        DownloadItem waiting = null;
         for (DownloadItem item : mItems) {
             if (item.state == DownloadItem.STATE_QUEUED && !item.cancelRequested) {
+                if (item.wanted == 0) {
+                    return item; // issue #780: a single download doesn't wait behind a whole playlist
+                }
+                if (waiting == null) waiting = item;
+            }
+        }
+        return waiting;
+    }
+
+    /** Issue #780: the failed whole-video download that Download on the playlist runs again. */
+    @Nullable
+    synchronized DownloadItem findFailed(String videoId, boolean song) {
+        for (DownloadItem item : mItems) {
+            if (item.isFailed() && !item.isClip() && item.song == song && item.videoId.equals(videoId)) {
                 return item;
             }
         }

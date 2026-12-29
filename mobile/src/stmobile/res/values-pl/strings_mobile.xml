@@ -438,6 +438,8 @@
     <string name="mobile_dislike_removed">Usunięto ocenę negatywną</string>
     <string name="mobile_rate_not_ready">Film nadal się wczytuje. Spróbuj za chwilę.</string>
     <string name="mobile_rating_not_saved">Nie udało się zapisać oceny. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="mobile_download_waiting_title">Pobieranie chwilowo wstrzymane</string>
+    <string name="mobile_download_waiting_text">Pozostało do pobrania: %1$d. Reszta pobierze się sama.</string>
     <string name="mobile_download_started">Rozpoczęto pobieranie</string>
     <string name="mobile_download_started_size">Rozpoczęto pobieranie • %1$s</string>
     <string name="mobile_download_done">Pobrano</string>

@@ -472,6 +472,8 @@
     <string name="mobile_dislike_removed">已取消倒讚</string>
     <string name="mobile_rate_not_ready">這支影片還在載入。請稍後再試。</string>
     <string name="mobile_rating_not_saved">無法儲存你的評價。請檢查網路後再試一次。</string>
+    <string name="mobile_download_waiting_title">下載暫時暫停</string>
+    <string name="mobile_download_waiting_text">剩餘待下載：%1$d。其餘內容會自動繼續下載。</string>
     <string name="mobile_download_started">已開始下載</string>
     <string name="mobile_download_started_size">已開始下載・%1$s</string>
     <string name="mobile_download_done">下載完成</string>

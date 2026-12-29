@@ -420,6 +420,8 @@
     <string name="mobile_dislike_removed">تمت إزالة عدم الإعجاب</string>
     <string name="mobile_rate_not_ready">لا يزال الفيديو قيد التحميل. أعِد المحاولة بعد قليل.</string>
     <string name="mobile_rating_not_saved">تعذّر حفظ تقييمك. تحقّق من اتصالك وأعِد المحاولة.</string>
+    <string name="mobile_download_waiting_title">التنزيلات متوقفة مؤقتًا</string>
+    <string name="mobile_download_waiting_text">المتبقي للتنزيل: %1$d. سيُستكمل الباقي تلقائيًا.</string>
     <string name="mobile_download_started">بدأ التنزيل</string>
     <string name="mobile_download_started_size">بدأ التنزيل • %1$s</string>
     <string name="mobile_download_done">تم التنزيل</string>

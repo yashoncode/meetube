@@ -15,6 +15,7 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
+import androidx.core.app.ServiceCompat;
 import androidx.core.content.ContextCompat;
 
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -67,21 +68,70 @@ public final class MobileDownloadService extends Service {
     private final Set<DownloadItem> mRunning = Collections.newSetFromMap(new ConcurrentHashMap<>());
     /** Android 15+'s daily dataSync limit was reached: the drain stops and the queue waits for a resume. */
     private volatile boolean mTimedOut;
+    /** Every download fails now ({@link #refused}): the drain stops and the queue waits. */
+    private volatile boolean mRefused;
 
     /** Adds the item to the registry and makes sure the queue is being drained. */
     public static void enqueue(Context context, DownloadItem item) {
         DownloadRegistry.instance(context).add(item);
-        start(context);
+        startOrLater(context);
     }
 
     /** Re-runs a paused or failed item (part files, if any, resume where they stopped). */
     public static void resume(Context context, DownloadItem item) {
-        item.state = DownloadItem.STATE_QUEUED;
+        requeueFailed(item);
+        DownloadRegistry.instance(context).notifyChanged();
+        startOrLater(context);
+    }
+
+    /** Asked for by the user, so it counts as a first try. */
+    static void requeueFailed(DownloadItem item) {
         item.error = null;
         item.cancelRequested = false;
         item.pauseRequested = false;
-        DownloadRegistry.instance(context).notifyChanged();
-        start(context);
+        item.retries = 0;
+        item.state = DownloadItem.STATE_QUEUED;
+    }
+
+    /** The app was opened, which starts Android's daily limit over: a queue it had stopped goes on at full speed. */
+    public static void onAppVisible(Context context) {
+        Context app = context.getApplicationContext();
+        new Thread(() -> {
+            DownloadItem next = DownloadRegistry.instance(app).nextQueued();
+            if (next == null || next.retries > 0) return; // refused a moment ago: its own resume check is set
+            if ((AutoDownload.wifiOnly(app) || AutoDownload.wifiOnlyAll(app)) && AutoDownload.metered(app)) return;
+            startOrLater(app);
+        }, "DownloadsResume").start();
+    }
+
+    private static final int REFUSED_IN_A_ROW = 10;
+    private static final int REFUSED_WAIT_MINUTES = 60;
+    private static final int MAX_RETRIES = 3;
+    /** Failures since the last download that worked. */
+    private static final List<DownloadItem> sFailures = new ArrayList<>();
+
+    /**
+     * Issue #780: this many failures in a row are not the videos' fault (no network, or YouTube limits the
+     * account): they go back in the queue, a few times at most, and the caller stops for a while. Going on
+     * would fail the whole rest of a long playlist in minutes.
+     *
+     * @param stopping the queue is stopping for this already, and this one was still running
+     */
+    static boolean refused(DownloadItem item, boolean stopping) {
+        synchronized (sFailures) {
+            if (item.isDone()) sFailures.clear();
+            if (!item.isFailed()) return false;
+            sFailures.add(item);
+            if (!stopping && sFailures.size() < REFUSED_IN_A_ROW) return false;
+            for (DownloadItem failure : sFailures) {
+                if (failure.isFailed() && ++failure.retries <= MAX_RETRIES) {
+                    failure.error = null;
+                    failure.state = DownloadItem.STATE_QUEUED;
+                }
+            }
+            sFailures.clear();
+            return true;
+        }
     }
 
     /**
@@ -130,7 +180,8 @@ public final class MobileDownloadService extends Service {
         createChannel(context, notifications);
         DownloadItem next;
         long[] lastCheck = {0};
-        while (!stopped.getAsBoolean() && !AutoDownload.mustWait(context) && (next = registry.claimNextQueued()) != null) {
+        boolean refused = false;
+        while (!refused && !stopped.getAsBoolean() && !AutoDownload.mustWait(context) && (next = registry.claimNextQueued()) != null) {
             boolean[] cut = {false};
             notifyProgress(context, notifications, next);
             new DownloadJob(context, next, registry, item -> {
@@ -147,12 +198,14 @@ public final class MobileDownloadService extends Service {
             if (next.isDone()) {
                 postDoneNotification(context, notifications, next);
             }
+            refused = refused(next, false);
         }
-        if (notifications != null) {
-            notifications.cancel(NOTIFICATION_ID);
-        }
+        if (refused) registry.notifyChanged();
         if (registry.nextQueued() != null) {
-            AutoDownload.resumeQueue(context);
+            notifyWaiting(context, notifications);
+            AutoDownload.resumeQueue(context, refused ? REFUSED_WAIT_MINUTES : 0);
+        } else if (notifications != null) {
+            notifications.cancel(NOTIFICATION_ID);
         }
     }
 
@@ -171,10 +224,20 @@ public final class MobileDownloadService extends Service {
         }
     }
 
-    /** Starts the queue if anything waits in it (Settings turned Wi-Fi only off). */
+    /** Starts the queue if anything waits in it (Settings turned Wi-Fi only off, a playlist was added). */
     static void kick(Context context) {
         if (DownloadRegistry.instance(context).nextQueued() != null) {
+            startOrLater(context);
+        }
+    }
+
+    /** Android refuses a start while the app is not in front: a resume check takes the queue on then. */
+    private static void startOrLater(Context context) {
+        try {
             start(context);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "background start refused, left to a resume check: " + e);
+            AutoDownload.resumeQueue(context);
         }
     }
 
@@ -229,6 +292,10 @@ public final class MobileDownloadService extends Service {
             return START_NOT_STICKY;
         }
 
+        if (!mForeground) { // refused (the daily limit): the system may stop this service any time, the queue must not end with it
+            AutoDownload.resumeQueue(this, 15);
+        }
+        mRefused = false;
         drainIfIdle();
         return START_NOT_STICKY;
     }
@@ -252,7 +319,7 @@ public final class MobileDownloadService extends Service {
         boolean last = false;
         try {
             long[] lastCheck = {0};
-            while (!mTimedOut) {
+            while (!mTimedOut && !mRefused) {
                 if (AutoDownload.mustWait(this)) { // issue #318: the queue waits; Wi-Fi resumes it
                     AutoDownload.resumeQueue(this);
                     break;
@@ -275,6 +342,10 @@ public final class MobileDownloadService extends Service {
                 if (running.isDone()) {
                     postDoneNotification(this, mNotifications, running);
                 }
+                if (refused(running, mRefused)) {
+                    mRefused = true;
+                    mRegistry.notifyChanged();
+                }
                 updateProgressNotification(null);
             }
         } finally {
@@ -282,7 +353,7 @@ public final class MobileDownloadService extends Service {
                 mDrainers--;
                 // Re-check under the lock: an enqueue that raced this loop's empty claim must not be
                 // stranded with no loop left to take it (drainIfIdle saw this loop still counted).
-                if (mDrainers == 0 && !mTimedOut && mRegistry.nextQueued() != null && !AutoDownload.mustWait(this)) {
+                if (mDrainers == 0 && !mTimedOut && !mRefused && mRegistry.nextQueued() != null && !AutoDownload.mustWait(this)) {
                     mDrainers++;
                     mWorker.execute(this::drain);
                 } else {
@@ -291,7 +362,14 @@ public final class MobileDownloadService extends Service {
             }
             if (last) {
                 releaseWakeLock();
-                stopForegroundCompat();
+                if (mRefused) {
+                    AutoDownload.resumeQueue(this, REFUSED_WAIT_MINUTES);
+                }
+                if (mTimedOut || mRefused) {
+                    leaveWaitingNotice();
+                } else {
+                    stopForegroundCompat();
+                }
                 stopSelf();
             }
         }
@@ -309,9 +387,18 @@ public final class MobileDownloadService extends Service {
         for (DownloadItem running : mRunning) {
             running.pauseRequested = true;
         }
-        stopForegroundCompat();
+        leaveWaitingNotice();
         stopSelf();
         AutoDownload.resumeQueue(this);
+    }
+
+    /** Issue #780: out of the foreground, and its notification now says that the rest goes on by itself. */
+    private void leaveWaitingNotice() {
+        if (mForeground) {
+            mForeground = false;
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH);
+        }
+        notifyWaiting(this, mNotifications);
     }
 
     // ---------------------------------------------------------------------------------
@@ -413,6 +500,30 @@ public final class MobileDownloadService extends Service {
                     actionIntent(context, item, ACTION_CANCEL));
         }
         return builder.build();
+    }
+
+    /** In the progress notification's place, so it shows even when the finished ones fill the app's 50. */
+    private static void notifyWaiting(Context context, @Nullable NotificationManager notifications) {
+        if (notifications == null) {
+            return;
+        }
+        int left = 0;
+        for (DownloadItem item : DownloadRegistry.instance(context).items()) {
+            if (item.isActive()) left++;
+        }
+        if (left == 0) {
+            notifications.cancel(NOTIFICATION_ID);
+            return;
+        }
+        notifications.notify(NOTIFICATION_ID, new NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_nav_downloads_fill)
+                .setContentTitle(context.getString(R.string.mobile_download_waiting_title))
+                .setContentText(context.getString(R.string.mobile_download_waiting_text, left))
+                .setContentIntent(openDownloadsIntent(context))
+                .setAutoCancel(true)
+                .setSilent(true)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .build());
     }
 
     private static void postDoneNotification(Context context, @Nullable NotificationManager notifications, DownloadItem item) {

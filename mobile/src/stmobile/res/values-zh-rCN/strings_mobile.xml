@@ -348,6 +348,8 @@
     <string name="mobile_dislike_removed">已取消踩</string>
     <string name="mobile_rate_not_ready">此视频仍在加载。稍后再试。</string>
     <string name="mobile_rating_not_saved">无法保存你的评价。检查连接后重试。</string>
+    <string name="mobile_download_waiting_title">下载暂时暂停</string>
+    <string name="mobile_download_waiting_text">剩余待下载：%1$d。其余内容会自动继续下载。</string>
     <string name="mobile_download_started">下载已开始</string>
     <string name="mobile_download_started_size">下载已开始 • %1$s</string>
     <string name="mobile_download_done">已下载</string>

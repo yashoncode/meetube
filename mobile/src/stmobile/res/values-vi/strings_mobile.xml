@@ -548,6 +548,8 @@
     <string name="mobile_dislike_removed">Đã bỏ không thích</string>
     <string name="mobile_rate_not_ready">Đang tải video này. Hãy thử lại sau giây lát.</string>
     <string name="mobile_rating_not_saved">Không thể lưu đánh giá. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="mobile_download_waiting_title">Tạm dừng tải xuống</string>
+    <string name="mobile_download_waiting_text">Còn lại cần tải: %1$d. Phần còn lại sẽ tự tiếp tục.</string>
     <string name="mobile_download_started">Đã bắt đầu tải xuống</string>
     <string name="mobile_download_started_size">Đã bắt đầu tải • %1$s</string>
     <string name="mobile_download_done">Đã tải xuống</string>

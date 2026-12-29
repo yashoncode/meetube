@@ -644,6 +644,8 @@
     <string name="mobile_dislike_removed">Нехаресването е премахнато</string>
     <string name="mobile_rate_not_ready">Видеоклипът още се зарежда. Опитайте отново след малко.</string>
     <string name="mobile_rating_not_saved">Оценката ви не можа да се запази. Проверете връзката си и опитайте отново.</string>
+    <string name="mobile_download_waiting_title">Изтеглянията са на пауза засега</string>
+    <string name="mobile_download_waiting_text">Остават за изтегляне: %1$d. Останалото ще продължи само.</string>
     <string name="mobile_download_started">Изтеглянето започна</string>
     <string name="mobile_download_started_size">Изтеглянето започна • %1$s</string>
     <string name="mobile_download_done">Изтеглено</string>

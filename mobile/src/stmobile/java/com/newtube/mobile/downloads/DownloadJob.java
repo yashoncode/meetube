@@ -98,6 +98,10 @@ public final class DownloadJob {
         mItem.state = DownloadItem.STATE_DOWNLOADING;
         mItem.error = null;
         mRegistry.notifyChanged();
+        if (mItem.wanted != 0 && !pickFormats()) {
+            mRegistry.notifyChanged();
+            return;
+        }
 
         File videoPart = mItem.isAudioOnly() ? null : new File(DownloadRegistry.partsDir(mContext), mItem.id + ".video");
         File audioPart = mItem.audioItag != null ? new File(DownloadRegistry.partsDir(mContext), mItem.id + ".audio") : null;
@@ -149,6 +153,38 @@ public final class DownloadJob {
 
         await(thumbnail); // thumbPath lands before the final save
         mRegistry.notifyChanged();
+    }
+
+    /** Issue #780: a playlist's track knows only its quality until now. False: it goes no further, its state says why. */
+    private boolean pickFormats() {
+        try {
+            MediaItemFormatInfo info = YouTubeMediaItemService.instance().getFormatInfo(mItem.videoId);
+            DownloadOption option = info == null || info.isUnplayable() ? null
+                    : PlaylistDownloads.option(mContext, info, mItem.wanted, mItem.song);
+            if (option == null) {
+                throw new IOException("video unavailable");
+            }
+            // A failed one asked for again may have parts of other formats.
+            File parts = DownloadRegistry.partsDir(mContext);
+            deleteParts(new File(parts, mItem.id + ".video"), new File(parts, mItem.id + ".audio"));
+            mItem.bytesDone = 0;
+            mItem.take(option);
+            if (mItem.title.equals(mItem.videoId) && info.getTitle() != null) mItem.title = info.getTitle();
+            if (mItem.author == null) mItem.author = info.getAuthor();
+            DownloadDescription.save(mContext, mItem.videoId, info.getDescription());
+        } catch (IOException | RuntimeException e) {
+            Log.w(TAG, "no formats for " + mItem.videoId + ": " + e);
+            fail(reason(e));
+        }
+        if (mItem.cancelRequested) {
+            mRegistry.remove(mItem);
+            return false;
+        }
+        if (mItem.pauseRequested) {
+            mItem.state = DownloadItem.STATE_PAUSED;
+            mItem.error = null;
+        }
+        return mItem.state == DownloadItem.STATE_DOWNLOADING;
     }
 
     private static void await(Future<?> task) {

@@ -452,6 +452,8 @@
     <string name="mobile_dislike_removed">“Não gostei” removido</string>
     <string name="mobile_rate_not_ready">Este vídeo ainda está carregando. Tente de novo em instantes.</string>
     <string name="mobile_rating_not_saved">Não foi possível salvar sua avaliação. Verifique sua conexão e tente de novo.</string>
+    <string name="mobile_download_waiting_title">Downloads pausados por enquanto</string>
+    <string name="mobile_download_waiting_text">Faltam baixar: %1$d. O restante continua sozinho.</string>
     <string name="mobile_download_started">Download iniciado</string>
     <string name="mobile_download_started_size">Download iniciado • %1$s</string>
     <string name="mobile_download_done">Baixado</string>

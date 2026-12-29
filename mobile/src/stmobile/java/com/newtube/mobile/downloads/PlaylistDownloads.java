@@ -2,11 +2,12 @@ package com.newtube.mobile.downloads;
 
 import android.content.Context;
 
+import androidx.annotation.Nullable;
+
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoDownloads;
-import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
@@ -15,8 +16,7 @@ import java.util.List;
 import java.util.Set;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
-import io.reactivex.rxjava3.core.Observable;
-import io.reactivex.rxjava3.disposables.Disposable;
+import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 /** MEETUBE(playlist page): one quality choice, then the same format selection and queue as DownloadPicker. */
@@ -26,7 +26,7 @@ public final class PlaylistDownloads {
     }
 
     public interface Callback {
-        void onQueued(int queued, int unavailable);
+        void onQueued(int queued);
     }
 
     private PlaylistDownloads() {
@@ -54,68 +54,62 @@ public final class PlaylistDownloads {
         }));
     }
 
-    public static Disposable enqueue(Context context, List<Video> videos, int quality, Callback callback) {
-        return enqueue(context, videos, quality, false, callback);
+    public static void enqueue(Context context, List<Video> videos, int quality, Callback callback) {
+        enqueue(context, videos, quality, false, callback);
     }
 
-    /** {@code song}: MeeTune's, sound only at {@code quality} (AUDIO or AUDIO_LOW), listed in its Library > Downloads. */
-    public static Disposable enqueue(Context context, List<Video> videos, int quality, boolean song, Callback callback) {
+    /**
+     * {@code song}: MeeTune's, sound only at {@code quality} (AUDIO or AUDIO_LOW), listed in its Library > Downloads.
+     *
+     * <p>Issue #780: every track goes in the saved list at once, and each one's formats are looked up at its
+     * turn ({@link DownloadJob}). Looked up here, one by one, the tracks not reached yet were lost when the
+     * process died or the page closed.
+     */
+    public static void enqueue(Context context, List<Video> videos, int quality, boolean song, Callback callback) {
         Context app = context.getApplicationContext();
-        return Observable.<int[]>create(emitter -> {
+        Single.fromCallable(() -> {
             DownloadRegistry registry = DownloadRegistry.instance(app);
             Set<String> seen = new HashSet<>();
             int queued = 0;
-            int unavailable = 0;
             for (Video video : videos) {
-                if (emitter.isDisposed()) {
-                    return;
-                }
-                if (!VideoDownloads.canDownload(video) || !seen.add(video.videoId) || alreadyHere(registry, video.videoId, song)) {
+                if (!VideoDownloads.canDownload(video) || !seen.add(video.videoId)) {
                     continue;
                 }
-                try {
-                    MediaItemFormatInfo info = YouTubeMediaItemService.instance().getFormatInfo(video.videoId);
-                    if (info == null || info.isUnplayable()) {
-                        unavailable++;
+                synchronized (registry) {
+                    if (alreadyHere(registry, video.videoId, song)) {
                         continue;
                     }
-                    List<DownloadOption> options = DownloadOptions.build(info.getAdaptiveFormats(), info.getUrlFormats(),
-                            com.newtube.mobile.player.VideoCodec.forDownloads(app));
-                    DownloadOption option = quality == DownloadPicker.AUDIO_LOW || song && quality == AutoDownload.AUDIO
-                            ? DownloadOptions.song(info.getAdaptiveFormats(), quality == DownloadPicker.AUDIO_LOW)
-                            : AutoDownload.pick(options, quality);
-                    if (option == null) {
-                        unavailable++;
-                        continue;
-                    }
-                    if (emitter.isDisposed()) {
-                        return;
-                    }
-                    // MEETUBE(playlist page): a single download may have been queued while formats loaded.
-                    String title = video.getTitle() != null ? video.getTitle() : info.getTitle();
-                    String author = video.getAuthor() != null ? video.getAuthor() : info.getAuthor();
-                    String thumb = video.getCardImageUrl();
-                    if (thumb == null || !thumb.startsWith("http")) {
-                        thumb = "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg";
-                    }
-                    synchronized (registry) {
-                        if (!alreadyHere(registry, video.videoId, song)) {
-                            DownloadItem item = DownloadItem.create(video.videoId,
-                                    title != null ? title : video.videoId, author, thumb, option);
-                            item.song = song;
-                            MobileDownloadService.enqueue(app, item);
-                            DownloadDescription.save(app, video.videoId, info.getDescription());
-                            queued++;
+                    DownloadItem failed = registry.findFailed(video.videoId, song);
+                    if (failed != null) { // again, in the quality asked now
+                        failed.wanted = quality;
+                        MobileDownloadService.requeueFailed(failed);
+                    } else {
+                        String thumb = video.getCardImageUrl();
+                        if (thumb == null || !thumb.startsWith("http")) {
+                            thumb = "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg";
                         }
+                        registry.add(DownloadItem.waiting(video.videoId, video.getTitle() != null ? video.getTitle() : video.videoId,
+                                video.getAuthor(), thumb, quality, song));
                     }
-                } catch (Exception error) {
-                    unavailable++;
+                    queued++;
                 }
             }
-            emitter.onNext(new int[] {queued, unavailable});
-            emitter.onComplete();
+            if (queued > 0) {
+                registry.notifyChanged();
+                MobileDownloadService.kick(app);
+            }
+            return queued;
         }).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread())
-                .subscribe(result -> callback.onQueued(result[0], result[1]), error -> callback.onQueued(0, videos.size()));
+                .subscribe(callback::onQueued, error -> callback.onQueued(0));
+    }
+
+    /** The format a download in {@code quality} takes; null when the video has none. */
+    @Nullable
+    static DownloadOption option(Context context, MediaItemFormatInfo info, int quality, boolean song) {
+        return quality == DownloadPicker.AUDIO_LOW || song && quality == AutoDownload.AUDIO
+                ? DownloadOptions.song(info.getAdaptiveFormats(), quality == DownloadPicker.AUDIO_LOW)
+                : AutoDownload.pick(DownloadOptions.build(info.getAdaptiveFormats(), info.getUrlFormats(),
+                        com.newtube.mobile.player.VideoCodec.forDownloads(context)), quality);
     }
 
     private static boolean alreadyHere(DownloadRegistry registry, String videoId, boolean song) {

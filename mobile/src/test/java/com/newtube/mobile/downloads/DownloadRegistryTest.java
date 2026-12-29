@@ -80,6 +80,40 @@ public class DownloadRegistryTest {
         assertEquals("both", DownloadSubtitles.key(both));
     }
 
+    /** Issue #780: a playlist's track waits with only its quality, also after a restart. */
+    @Test public void waitingTrackKeepsItsQuality() throws Exception {
+        DownloadItem song = DownloadItem.fromJson(DownloadItem.waiting("v", "t", "a", null, DownloadPicker.AUDIO_LOW, true).toJson());
+        assertEquals(DownloadPicker.AUDIO_LOW, song.wanted);
+        assertEquals(DownloadItem.STATE_QUEUED, song.state);
+        assertTrue(song.song);
+        assertTrue(song.isAudioOnly());
+        assertFalse(DownloadItem.waiting("v", "t", "a", null, 720, false).isAudioOnly());
+    }
+
+    /** Issue #780: ten failures in a row stop the queue and wait in it, three times; fewer stay failed. */
+    @Test public void onlyFailuresInARowGoBackInTheQueue() {
+        DownloadItem done = item("done", DownloadItem.STATE_DONE);
+        DownloadItem alone = item("alone", DownloadItem.STATE_FAILED);
+        assertFalse(MobileDownloadService.refused(done, false));
+        assertFalse(MobileDownloadService.refused(alone, false));
+        assertFalse(MobileDownloadService.refused(done, false));
+
+        DownloadItem[] row = new DownloadItem[10];
+        for (int i = 0; i < 10; i++) row[i] = item("row" + i, DownloadItem.STATE_FAILED);
+        for (int round = 1; round <= 4; round++) {
+            for (int i = 0; i < 10; i++) {
+                row[i].state = DownloadItem.STATE_FAILED;
+                assertEquals(i == 9, MobileDownloadService.refused(row[i], false));
+            }
+            assertEquals(round <= 3 ? DownloadItem.STATE_QUEUED : DownloadItem.STATE_FAILED, row[0].state);
+        }
+        assertTrue(alone.isFailed());
+
+        DownloadItem straggler = item("straggler", DownloadItem.STATE_FAILED);
+        assertTrue(MobileDownloadService.refused(straggler, true));
+        assertEquals(DownloadItem.STATE_QUEUED, straggler.state);
+    }
+
     private static DownloadItem item(String id, int state) {
         return item(id, id + "-video", DownloadOption.KIND_VIDEO, state, 0, 0);
     }

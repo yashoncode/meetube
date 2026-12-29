@@ -349,6 +349,8 @@
     <string name="mobile_dislike_removed">Дизлайк убран</string>
     <string name="mobile_rate_not_ready">Видео ещё загружается. Попробуйте через несколько секунд.</string>
     <string name="mobile_rating_not_saved">Не удалось сохранить вашу оценку. Проверьте подключение и попробуйте снова.</string>
+    <string name="mobile_download_waiting_title">Загрузки пока на паузе</string>
+    <string name="mobile_download_waiting_text">Осталось скачать: %1$d. Остальное скачается само.</string>
     <string name="mobile_download_started">Загрузка началась</string>
     <string name="mobile_download_started_size">Загрузка началась • %1$s</string>
     <string name="mobile_download_done">Загружено</string>

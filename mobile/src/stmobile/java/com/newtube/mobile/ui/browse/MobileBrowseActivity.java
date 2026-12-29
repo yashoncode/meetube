@@ -5537,6 +5537,7 @@ public class MobileBrowseActivity extends MobileActivity
         mTopBar.syncMark(this);
         com.newtube.mobile.ui.playback.WatchLook.lightParty(this);
         com.newtube.mobile.downloads.SmartOffline.onAppVisible(this); // MEETUBE(issue #301)
+        com.newtube.mobile.downloads.MobileDownloadService.onAppVisible(this); // MEETUBE(issue #780)
         if (mOfflineWatch == null) mOfflineWatch = new com.newtube.mobile.ui.common.OfflineWatch(this, this::syncOffline);
         mOfflineWatch.start();
         com.newtube.mobile.downloads.DownloadRegistry.saveMissingSponsorBlock(this); // MEETUBE(issue #366)

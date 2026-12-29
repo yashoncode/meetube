@@ -548,6 +548,8 @@
     <string name="mobile_dislike_removed">Позначку «Не подобається» прибрано</string>
     <string name="mobile_rate_not_ready">Це відео ще завантажується. Спробуйте за мить.</string>
     <string name="mobile_rating_not_saved">Не вдалося зберегти оцінку. Перевірте підключення та спробуйте ще раз.</string>
+    <string name="mobile_download_waiting_title">Завантаження поки що призупинено</string>
+    <string name="mobile_download_waiting_text">Залишилося завантажити: %1$d. Решта завантажиться сама.</string>
     <string name="mobile_download_started">Завантаження розпочато</string>
     <string name="mobile_download_started_size">Завантаження розпочато • %1$s</string>
     <string name="mobile_download_done">Завантажено</string>

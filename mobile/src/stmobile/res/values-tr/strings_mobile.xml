@@ -636,6 +636,8 @@
     <string name="mobile_dislike_removed">Beğenmeme işareti kaldırıldı</string>
     <string name="mobile_rate_not_ready">Video hâlâ yükleniyor. Birazdan tekrar deneyin.</string>
     <string name="mobile_rating_not_saved">Değerlendirmeniz kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="mobile_download_waiting_title">İndirmeler şimdilik duraklatıldı</string>
+    <string name="mobile_download_waiting_text">İndirilecek kalan: %1$d. Gerisi kendiliğinden devam eder.</string>
     <string name="mobile_download_started">İndirme başladı</string>
     <string name="mobile_download_started_size">İndirme başladı • %1$s</string>
     <string name="mobile_download_done">İndirildi</string>
