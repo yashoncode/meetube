@@ -31,7 +31,8 @@ public final class ShortsFilter {
      * Home shelf, search block, Shorts chip or channel Shorts tab, and every list drops them.
      */
     public static boolean off(android.content.Context context) {
-        return context.getSharedPreferences("meetube_shorts", android.content.Context.MODE_PRIVATE).getBoolean("off", false);
+        return com.newtube.mobile.Profiles.hidesShorts() // MEETUBE(profiles)
+                || context.getSharedPreferences("meetube_shorts", android.content.Context.MODE_PRIVATE).getBoolean("off", false);
     }
 
     public static void setOff(android.content.Context context, boolean off) {

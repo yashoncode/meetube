@@ -18,7 +18,9 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.YTSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.newtube.mobile.Profiles;
 import com.newtube.mobile.ui.common.Haptics;
+import com.newtube.mobile.ui.profiles.ProfilePickerActivity;
 import com.newtube.mobile.ui.signin.WebSignInSheet;
 import com.newtube.mobile.ui.signin.OneAccount;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
@@ -48,9 +50,14 @@ public final class AccountsSheet {
 
     /**
      * Entry point: always the sheet, even when browsing signed-out, so a stored account is always
-     * re-selectable.
+     * re-selectable. In a Kids profile its PIN comes first.
      */
     public static void show(Activity activity, Runnable onAccountsChanged) {
+        Profiles.guard(activity, () -> open(activity, onAccountsChanged));
+    }
+
+    /** MEETUBE(profiles): for a screen that asked for the Kids PIN itself. */
+    public static void open(Activity activity, Runnable onAccountsChanged) {
         MediaServiceManager.instance().loadAccounts(accounts -> {
             if (activity.isFinishing() || activity.isDestroyed()) {
                 return;
@@ -61,6 +68,10 @@ public final class AccountsSheet {
     }
 
     private static void buildAndShow(Activity activity, List<Account> accounts, Runnable onAccountsChanged) {
+        if (Profiles.isIncognito()) { // MEETUBE(profiles): nobody signs in there, the way out is another profile
+            ProfilePickerActivity.open(activity);
+            return;
+        }
         BottomSheetDialog sheet = Haptics.watch(new BottomSheetDialog(activity));
         View content = LayoutInflater.from(activity).inflate(R.layout.sheet_mobile_accounts, null);
         LinearLayout list = content.findViewById(R.id.accounts_sheet_list);

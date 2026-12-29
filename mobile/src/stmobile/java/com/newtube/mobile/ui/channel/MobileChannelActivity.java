@@ -458,6 +458,10 @@ public class MobileChannelActivity extends MobileActivity
     }
 
     private void onOnPhoneTapped() {
+        com.liskovsoft.smartyoutubetv2.common.misc.ProfileLimits.guardSubscribe(this::toggleOnPhone); // MEETUBE(profiles)
+    }
+
+    private void toggleOnPhone() {
         String id = mHeaderChannelId;
         if (id == null) {
             return;
@@ -484,6 +488,7 @@ public class MobileChannelActivity extends MobileActivity
                                     onOnPhoneTapped();
                                 }
                             });
+                    reloadIfApproved(); // last: it empties the header the lines above read
                 }));
     }
 
@@ -557,6 +562,17 @@ public class MobileChannelActivity extends MobileActivity
 
     /** The watch page's Subscribe: flips at once with its splash, put back if YouTube refuses. */
     private void onSubscribeTapped() {
+        com.liskovsoft.smartyoutubetv2.common.misc.ProfileLimits.guardSubscribe(this::toggleSubscribe);
+    }
+
+    /** MEETUBE(profiles): subscribing just let this channel's videos in, or took them out. */
+    private void reloadIfApproved() {
+        if (com.newtube.mobile.Profiles.isApprovedOnly()) {
+            mPresenter.reload(false);
+        }
+    }
+
+    private void toggleSubscribe() {
         String id = mHeaderChannelId;
         if (id == null) {
             return;
@@ -592,6 +608,7 @@ public class MobileChannelActivity extends MobileActivity
                                     onSubscribeTapped();
                                 }
                             });
+                    reloadIfApproved();
                 }));
         // NEWTUBE(reopen-related): kept watch-page documents carry the old subscribe state.
         com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SuggestionsController.onUserStateChanged();
@@ -1797,7 +1814,7 @@ public class MobileChannelActivity extends MobileActivity
      * (#63). ShortsFilter drops the tiles that lead to a Shorts list; this is the safety net.
      */
     private void showEmptyIfShortsLeftNothing() {
-        if (mShortsEmptied && !hasContent() && !mLoadState.isShowing()) {
+        if ((mShortsEmptied || com.newtube.mobile.Profiles.isApprovedOnly()) && !hasContent() && !mLoadState.isShowing()) {
             mGrid.setVisibility(View.GONE);
             mLoadState.show(LoadFailure.EMPTY);
             onNoVideos();

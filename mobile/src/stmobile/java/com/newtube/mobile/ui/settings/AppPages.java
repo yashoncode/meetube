@@ -1386,9 +1386,11 @@ public final class AppPages {
         List<SettingsRow> rows = new ArrayList<>();
         MainUIData mainUIData = MainUIData.instance(context);
 
-        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_home_feed),
-                context.getString(R.string.mobile_settings_home_feed_summary),
-                () -> homeFeed(context), on -> setHomeFeed(context, on)));
+        if (!com.newtube.mobile.Profiles.hidesHomeFeed()) { // MEETUBE(profiles): off whatever this says
+            rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_home_feed),
+                    context.getString(R.string.mobile_settings_home_feed_summary),
+                    () -> homeFeed(context), on -> setHomeFeed(context, on)));
+        }
         rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_hidden),
                 () -> hiddenSummary(context), SettingsPages.FEEDS_HIDDEN).summary(() -> hiddenSummary(context))); // a count: stays in sight
 
@@ -1430,7 +1432,7 @@ public final class AppPages {
     private static void setHomeFeed(Context context, boolean on) {
         android.preference.PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
                 .edit().putBoolean("home_feed", on).apply();
-        BrowsePresenter.setHomeFeedOff(!on);
+        BrowsePresenter.setHomeFeedOff(!on || com.newtube.mobile.Profiles.hidesHomeFeed());
         if (BrowsePresenter.instance(context).isHomeSection()) {
             BrowsePresenter.instance(context).refresh(false);
         }
@@ -1650,6 +1652,7 @@ public final class AppPages {
         GeneralData generalData = GeneralData.instance(context);
         SearchData searchData = SearchData.instance(context);
         boolean signedIn = MediaServiceManager.instance().getSelectedAccount() != null;
+        boolean ownFeed = com.liskovsoft.youtubeapi.app.ProfileScope.sOwnFeed;
 
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_incognito),
                 context.getString(R.string.mobile_incognito_summary),
@@ -1677,9 +1680,9 @@ public final class AppPages {
                 hide -> com.newtube.mobile.PhoneOnlyPrefs.setHidesHistoryShorts(context, hide)));
         if (signedIn) {
             rows.add(SettingsRow.action(context.getString(R.string.mobile_settings_clear_watch_history),
-                    context.getString(R.string.mobile_settings_clear_watch_history_summary),
+                    context.getString(ownFeed ? R.string.profile_clear_history : R.string.mobile_settings_clear_watch_history_summary),
                     page -> confirm(page, R.string.mobile_settings_clear_watch_history_confirm,
-                            R.string.mobile_settings_clear_watch_history_body, R.string.mobile_settings_clear,
+                            ownFeed ? R.string.profile_clear_history : R.string.mobile_settings_clear_watch_history_body, R.string.mobile_settings_clear,
                             () -> MediaServiceManager.instance().clearHistory(context, () ->
                                     MobileSnackbar.show(context, R.string.mobile_settings_cleared)))));
         }

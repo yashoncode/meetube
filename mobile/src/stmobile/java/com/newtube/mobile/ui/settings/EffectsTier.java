@@ -17,7 +17,7 @@ import com.newtube.mobile.ui.search.SiriGlow;
  * cores and top clock ({@link NavLens#lowEnd}, {@link NavLens#highEnd}). It only writes the switches
  * Settings already has, so each can still be changed on its own afterwards.
  */
-final class EffectsTier {
+public final class EffectsTier {
     static final int LIGHT = 0;
     static final int BALANCED = 1;
     static final int FULL = 2;
@@ -39,6 +39,11 @@ final class EffectsTier {
     @StringRes
     static int name(int tier) {
         return tier == FULL ? R.string.setup_tier_full : tier == LIGHT ? R.string.setup_tier_light : R.string.setup_tier_balanced;
+    }
+
+    /** MEETUBE(profiles): a new profile never sees the setup, so it gets the look the setup would have proposed. */
+    public static void applyRecommended(Context context) {
+        apply(context, recommended(context));
     }
 
     static void apply(Context context, int tier) {

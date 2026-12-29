@@ -19,6 +19,14 @@ public final class BackupExclusions {
     private BackupExclusions() {
     }
 
+    /**
+     * MEETUBE(profiles): what stays out of the zip: sign-ins, and the added profiles' files ("p1~name"). The backup
+     * is the main profile's, and a restore takes any "..._preferences.xml" for its settings (fixFileNames).
+     */
+    public static boolean isLeftOut(File file) {
+        return isSignInFile(file) || file != null && file.getName().matches("p\\d+~.*");
+    }
+
     public static boolean isSignInFile(File file) {
         if (file == null) {
             return false;

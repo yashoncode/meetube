@@ -3,6 +3,7 @@ package com.newtube.mobile.ui.settings;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -10,6 +11,8 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.newtube.mobile.ProfilePin;
+import com.newtube.mobile.Profiles;
 import com.newtube.mobile.ui.browse.AccountsSheet;
 import com.newtube.mobile.ui.common.FrostTransition;
 import com.newtube.mobile.ui.common.MobileActivity;
@@ -32,6 +35,9 @@ import com.newtube.mobile.ui.common.MobileActivity;
 public class MobileSettingsActivity extends MobileActivity {
     /** Open straight on this page (e.g. Captions from the player), with the top level behind it. */
     public static final String EXTRA_PAGE = "newtube:settings_page";
+
+    /** For the Settings that are open: a theme change recreates them. */
+    private static boolean sKidsPinTyped;
 
     public static Intent intent(@NonNull Context context, @Nullable String pageId) {
         Intent intent = new Intent(context, MobileSettingsActivity.class);
@@ -69,6 +75,26 @@ public class MobileSettingsActivity extends MobileActivity {
                 openPage(null, page, false, null);
             }
         }
+        askKidsPin(savedInstanceState != null && sKidsPinTyped);
+    }
+
+    /** MEETUBE(profiles): here and not at each way in: Settings open from a dozen places. */
+    private void askKidsPin(boolean typed) {
+        String profile = Profiles.active(this).id;
+        if (typed || !Profiles.isKids() || !ProfilePin.isSet(this, profile)) {
+            return;
+        }
+        sKidsPinTyped = false;
+        View content = findViewById(android.R.id.content);
+        content.setVisibility(View.INVISIBLE);
+        content.post(() -> {
+            if (!isFinishing() && !isDestroyed()) {
+                ProfilePin.ask(this, profile, () -> {
+                    sKidsPinTyped = true;
+                    content.setVisibility(View.VISIBLE);
+                }, this::finish);
+            }
+        });
     }
 
     /** Opens a page of the tree on top of {@code from}, the page whose row was tapped. */
@@ -87,7 +113,7 @@ public class MobileSettingsActivity extends MobileActivity {
      */
     void openResult(@NonNull Fragment from, @NonNull SettingsSearch.Entry entry) {
         if (entry.account) {
-            AccountsSheet.show(this, () -> { }); // the account row's "page"
+            AccountsSheet.open(this, () -> { }); // the account row's "page"
         } else if (entry.opens != null) {
             openPage(from, entry.opens, true, null);
         } else {

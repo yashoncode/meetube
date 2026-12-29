@@ -125,7 +125,7 @@ public final class MeeTuneOffline {
     }
 
     private static void run(Context context) {
-        if (!enabled(context)) return;
+        if (!enabled(context) || com.newtube.mobile.Profiles.hidesBackgroundWork()) return;
         List<String> ids = new ArrayList<>();
         if (liked(context)) ids.add(LIKED);
         ids.addAll(sources(context).keySet());

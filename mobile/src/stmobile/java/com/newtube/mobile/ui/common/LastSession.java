@@ -52,6 +52,11 @@ public final class LastSession {
     private LastSession() {
     }
 
+    /** MEETUBE(profiles): opened from its icon in a new process, and nothing was restored yet. */
+    public static boolean isColdLauncherStart() {
+        return sColdStartAllowed && !sColdStartHandled;
+    }
+
     private static SharedPreferences prefs(Context context) {
         return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }

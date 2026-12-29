@@ -40,7 +40,7 @@ public final class AutoDownloadWorker extends Worker {
     @Override
     public Result doWork() {
         Context context = getApplicationContext();
-        if (!getInputData().getBoolean(DRAIN_ONLY, false)) {
+        if (!getInputData().getBoolean(DRAIN_ONLY, false) && !com.newtube.mobile.Profiles.hidesBackgroundWork()) {
             discover(context);
         }
         MobileDownloadService.startOrDrain(context, this::isStopped);

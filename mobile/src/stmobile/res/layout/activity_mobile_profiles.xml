@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): "Who's watching?" (ProfilePickerActivity). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mobile_color_background">
+
+    <!-- The You page's corner light and the background effect, behind it all. -->
+    <com.newtube.mobile.ui.common.RgbGlow
+        android:layout_width="match_parent"
+        android:layout_height="420dp" />
+
+    <com.newtube.mobile.ui.common.HomeEffect
+        android:id="@+id/profiles_effect"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/profiles_page"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/profiles_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="60dp"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="6dp">
+
+            <ImageButton
+                android:id="@+id/profiles_back"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_glass_circle"
+                android:contentDescription="@string/mobile_back"
+                android:foreground="@drawable/glass_press_pill"
+                android:padding="12dp"
+                android:src="@drawable/ic_mobile_back_arrow"
+                android:stateListAnimator="@animator/press_3d" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/profiles_edit"
+                android:layout_width="wrap_content"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_glass_pill"
+                android:fontFamily="?attr/appFontMedium"
+                android:foreground="@drawable/glass_press_pill"
+                android:gravity="center"
+                android:minWidth="72dp"
+                android:paddingHorizontal="20dp"
+                android:stateListAnimator="@animator/press_3d"
+                android:textColor="@color/mobile_color_on_surface"
+                android:textSize="15sp" />
+
+        </LinearLayout>
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/profiles_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingBottom="24dp">
+
+                <TextView
+                    android:id="@+id/profiles_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:fontFamily="?attr/appFontMedium"
+                    android:gravity="center_horizontal"
+                    android:paddingHorizontal="24dp"
+                    android:text="@string/profiles_who"
+                    android:textColor="@color/mobile_color_on_surface"
+                    android:textSize="26sp"
+                    android:textStyle="bold"
+                    tools:targetApi="p" />
+
+                <TextView
+                    android:id="@+id/profiles_intro"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_horizontal"
+                    android:paddingHorizontal="32dp"
+                    android:textColor="@color/mobile_color_on_surface_secondary"
+                    android:textSize="15sp"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/profiles_grid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="11dp" />
+
+                <!-- "Ask at start", while editing. -->
+                <FrameLayout
+                    android:id="@+id/profiles_ask"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_glass_card"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
+        </androidx.core.widget.NestedScrollView>
+
+    </LinearLayout>
+
+    <!-- "Switching to ...", until the app restarts. -->
+    <LinearLayout
+        android:id="@+id/profiles_switching"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:accessibilityLiveRegion="polite"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/profiles_switching_avatar"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/profiles_switching_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center_horizontal"
+            android:textColor="@color/mobile_color_on_surface"
+            android:textSize="18sp" />
+
+        <ProgressBar
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginTop="20dp"
+            android:indeterminateTint="?attr/colorPrimary" />
+
+    </LinearLayout>
+
+</FrameLayout>

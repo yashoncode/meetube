@@ -22,6 +22,7 @@ import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.misc.PhoneUi;
+import com.liskovsoft.smartyoutubetv2.common.misc.ProfileLimits;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.googlecommon.common.helpers.ServiceHelper;
@@ -962,7 +963,13 @@ public final class Video {
         // NEWTUBE(shorts): no Shorts on the phone - autoplay never lands on one (ShortsAutoplay).
         if (PhoneUi.isEnabled()) {
             nextVideo = ShortsAutoplay.pick(nextVideo, metadata.getSuggestions(), videoId,
-                    item -> VideoGroup.isChannelBlocked(Video.from(item)));
+                    item -> VideoGroup.isChannelBlocked(Video.from(item)) || ProfileLimits.hides(Video.from(item), -1));
+        }
+
+        // MEETUBE(profiles): only the playlist being played goes on, never into a suggestion.
+        if (ProfileLimits.sNoSuggestions && nextVideo != null && !isRemote
+                && (getPlaylistId() == null || !getPlaylistId().equals(nextVideo.getPlaylistId()))) {
+            nextVideo = null;
         }
 
         return nextVideo;

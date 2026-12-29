@@ -53,6 +53,8 @@ public final class DownloadItem {
     public volatile long clipEndMs;
     /** MEETUNE: downloaded from MeeTune: listed on its Library's Downloads, not on MeeTube's. */
     public volatile boolean song;
+    /** MEETUBE(profiles): the profile it was made in, by scope; empty for the main one, which Incognito's go to. */
+    public volatile String profile = com.newtube.mobile.Profiles.isIncognito() ? "" : com.newtube.mobile.Profiles.file("");
     /** MEETUBE(issue #711): the album page's word on the song; null or 0 when it came from elsewhere. */
     @Nullable public volatile String album;
     @Nullable public volatile String albumArtist;
@@ -177,6 +179,7 @@ public final class DownloadItem {
     boolean retires(DownloadItem other) {
         if (other == this || !isDone() || !other.isDone() || !other.videoId.equals(videoId)) return false;
         if (again) return other.id.equals(replacesId);
+        if (!other.profile.equals(profile)) return false; // Kids doesn't see the other copy, so can't take its place
         return other.kind == kind && other.clipStartMs == clipStartMs && other.clipEndMs == clipEndMs;
     }
 
@@ -245,6 +248,7 @@ public final class DownloadItem {
         json.put("durationMs", durationMs);
         json.putOpt("error", error);
         if (song) json.put("song", true);
+        if (!profile.isEmpty()) json.put("profile", profile);
         json.putOpt("album", album);
         json.putOpt("albumArtist", albumArtist);
         if (track > 0) json.put("track", track);
@@ -273,6 +277,7 @@ public final class DownloadItem {
         item.durationMs = json.optLong("durationMs", 0);
         item.error = optString(json, "error");
         item.song = json.optBoolean("song", false);
+        item.profile = json.optString("profile", "");
         item.album = optString(json, "album");
         item.albumArtist = optString(json, "albumArtist");
         item.track = json.optInt("track", 0);

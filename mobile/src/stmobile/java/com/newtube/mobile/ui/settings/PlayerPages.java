@@ -352,9 +352,11 @@ public final class PlayerPages {
                 context.getString(R.string.mobile_settings_shorts_sharp_ends_summary),
                 () -> com.newtube.mobile.ui.playback.AmbientGlow.isShortsSharpEnds(context),
                 on -> com.newtube.mobile.ui.playback.AmbientGlow.setShortsSharpEnds(context, on)));
-        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_hide_related),
-                context.getString(R.string.mobile_settings_hide_related_summary),
-                tweaks::isSuggestionsDisabled, tweaks::setSuggestionsDisabled));
+        if (!com.newtube.mobile.Profiles.hidesSuggestions()) { // MEETUBE(profiles): hidden whatever this says
+            rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_hide_related),
+                    context.getString(R.string.mobile_settings_hide_related_summary),
+                    tweaks::isSuggestionsDisabled, tweaks::setSuggestionsDisabled));
+        }
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_dislikes),
                 context.getString(R.string.mobile_settings_dislikes_summary),
                 tweaks::isReturnYouTubeDislikeEnabled, tweaks::setReturnYouTubeDislikeEnabled));
@@ -1379,14 +1381,18 @@ public final class PlayerPages {
 
         // MEETUBE(parts off): MeeTune and Shorts can each go away entirely.
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_parts)));
-        rows.add(SettingsRow.toggle(context.getString(R.string.meetune_name),
-                context.getString(R.string.mobile_settings_meetune_on_summary),
-                () -> !com.newtube.mobile.ui.meetune.MeeTune.off(context),
-                on -> com.newtube.mobile.ui.meetune.MeeTune.setOff(context, !on)));
-        rows.add(SettingsRow.toggle(context.getString(R.string.header_shorts),
-                context.getString(R.string.mobile_settings_shorts_on_summary),
-                () -> !com.newtube.mobile.ui.common.ShortsFilter.off(context),
-                on -> com.newtube.mobile.ui.common.ShortsFilter.setOff(context, !on)));
+        if (!com.newtube.mobile.Profiles.hidesMeeTune()) { // MEETUBE(profiles): off whatever this says
+            rows.add(SettingsRow.toggle(context.getString(R.string.meetune_name),
+                    context.getString(R.string.mobile_settings_meetune_on_summary),
+                    () -> !com.newtube.mobile.ui.meetune.MeeTune.off(context),
+                    on -> com.newtube.mobile.ui.meetune.MeeTune.setOff(context, !on)));
+        }
+        if (!com.newtube.mobile.Profiles.hidesShorts()) {
+            rows.add(SettingsRow.toggle(context.getString(R.string.header_shorts),
+                    context.getString(R.string.mobile_settings_shorts_on_summary),
+                    () -> !com.newtube.mobile.ui.common.ShortsFilter.off(context),
+                    on -> com.newtube.mobile.ui.common.ShortsFilter.setOff(context, !on)));
+        }
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_music_videos), // issue #482
                 context.getString(R.string.mobile_settings_music_videos_on_summary),
                 () -> !com.newtube.mobile.PhoneOnlyPrefs.hidesMusic(context),

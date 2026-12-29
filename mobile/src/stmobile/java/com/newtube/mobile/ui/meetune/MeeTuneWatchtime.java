@@ -110,7 +110,8 @@ public final class MeeTuneWatchtime {
 
     private void send(String song, long fromMs, long toMs, boolean playing, boolean last) {
         String[] tracking = TRACKING.get(song);
-        if (tracking == null || toMs < fromMs || com.liskovsoft.youtubeapi.app.Incognito.sOn) return;
+        if (tracking == null || toMs < fromMs || com.liskovsoft.youtubeapi.app.Incognito.sOn
+                || com.liskovsoft.youtubeapi.app.ProfileScope.sOwnFeed) return; // the account is another profile's too
         String url = tracking[0] + "&ver=2&c=WEB_REMIX&cpn=" + tracking[1]
                 + "&cmt=" + seconds(toMs) + "&st=" + seconds(fromMs) + "&et=" + seconds(toMs)
                 + (mLength > 0 ? "&len=" + seconds(mLength) : "")

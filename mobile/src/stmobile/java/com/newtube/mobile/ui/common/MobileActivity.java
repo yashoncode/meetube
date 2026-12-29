@@ -174,7 +174,7 @@ public abstract class MobileActivity extends MotherActivity {
     }
 
     /** MEETUNE(lock screen music): the lock screen is over this screen now, so nothing else asks for its passcode. */
-    protected boolean showsLockScreen() {
+    public boolean showsLockScreen() {
         return false;
     }
 

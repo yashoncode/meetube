@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): what a Kids or Student profile goes without. -->
+<resources>
+    <string name="mobile_profile_home_off">الصفحة الرئيسية متوقفة في هذا الملف الشخصي. ابحث عن الفيديوهات في البحث والاشتراكات.</string>
+    <string name="mobile_profile_approved_empty">لا يوجد شيء هنا من القنوات الموافق عليها. يوافق شخص بالغ على القناة بالاشتراك فيها.</string>
+    <string name="mobile_profile_not_approved">لم تتم الموافقة على هذه القناة</string>
+    <string name="mobile_profile_not_approved_text">يمكن لشخص بالغ الموافقة على %1$s. بعدها تعمل فيديوهاتها في هذا الملف الشخصي.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">يمكن لشخص بالغ الموافقة عليها. بعدها تعمل فيديوهاتها في هذا الملف الشخصي.</string>
+    <string name="mobile_profile_approve">الموافقة على القناة</string>
+</resources>

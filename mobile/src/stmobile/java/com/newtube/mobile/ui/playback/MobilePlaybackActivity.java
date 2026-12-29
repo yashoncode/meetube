@@ -3378,7 +3378,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
     /** MEETUNE(lock screen music): it shows its own passcode question. */
     @Override
-    protected boolean showsLockScreen() {
+    public boolean showsLockScreen() {
         return mLockScreen != null;
     }
 
@@ -5394,6 +5394,7 @@ public class MobilePlaybackActivity extends MobileActivity
             mLockScreen = null;
             updatePipActions(); // Home may open PiP again
             applyKeepScreenOn(isActivelyPlaying());
+            com.newtube.mobile.ProfileLock.check(this); // MEETUBE(profiles)
         });
         mLockScreen.show(auto);
         updatePipActions();
@@ -11734,7 +11735,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mNoticeView.setVisibility(show ? View.VISIBLE : View.GONE);
         // A video's own denial (payment, age) is sorted out on YouTube; a lost connection is not,
         // and its taps still reach the video area behind.
-        boolean tappable = show && openOnYouTube;
+        boolean tappable = show && openOnYouTube && !com.newtube.mobile.Profiles.isKids(); // MEETUBE(profiles): stays in the app
         mNoticeView.setOnClickListener(tappable ? v -> openOnYouTube() : null);
         mNoticeView.setClickable(tappable);
         syncPlayPauseWithSpinner(); // with a notice up, play is the retry: never hide it
@@ -14788,7 +14789,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mLiveChatKey = null;
         if (mMeeTune != null) mMeeTune.commentsChanged(); // MEETUNE: its Comments button waits for the key
         if (mWatchCommentsEntry != null) {
-            setCommentsEntryVisibility(View.VISIBLE); // reserved; see above
+            setCommentsEntryVisibility(com.newtube.mobile.Profiles.hidesComments() ? View.GONE : View.VISIBLE); // reserved; see above
         }
         if (mWatchCommentsCount != null) {
             mWatchCommentsCount.setText(null);
@@ -14956,8 +14957,8 @@ public class MobilePlaybackActivity extends MobileActivity
 
             // Comments / live-chat availability. A non-null comments key = comments enabled; a
             // non-null live-chat key = live stream. Reuse the same keys the TV controllers use.
-            mCommentsKey = metadata.getCommentsKey();
-            mLiveChatKey = metadata.getLiveChatKey();
+            mCommentsKey = com.newtube.mobile.Profiles.hidesComments() ? null : metadata.getCommentsKey(); // MEETUBE(profiles)
+            mLiveChatKey = com.newtube.mobile.Profiles.hidesLiveChat() ? null : metadata.getLiveChatKey();
             if (mMeeTune != null) mMeeTune.commentsChanged();
             if (mWatchCommentsEntry != null) {
                 setCommentsEntryVisibility(mCommentsKey != null ? View.VISIBLE : View.GONE);
@@ -15599,6 +15600,10 @@ public class MobilePlaybackActivity extends MobileActivity
 
     /** Subscribe/Unsubscribe, confirmed only when the controller actually flipped the state. */
     private void onSubscribeTapped() {
+        com.liskovsoft.smartyoutubetv2.common.misc.ProfileLimits.guardSubscribe(this::toggleSubscribe); // MEETUBE(profiles)
+    }
+
+    private void toggleSubscribe() {
         int before = getButtonState(R.id.action_subscribe);
         onActionButtonClicked(R.id.action_subscribe);
         int after = getButtonState(R.id.action_subscribe); // set synchronously by the controller
@@ -16244,7 +16249,8 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         mChipPage = group;
         Video current = getVideo();
-        for (Video v : VideoGroup.from(group).getVideos()) {
+        for (Video v : com.liskovsoft.smartyoutubetv2.common.misc.ProfileLimits.onPageOf( // MEETUBE(profiles)
+                current != null ? current.channelId : null, () -> VideoGroup.from(group)).getVideos()) {
             if (v != null && !com.newtube.mobile.ui.common.ShortsFilter.isShort(v)
                     && (current == null || !Helpers.equals(current.videoId, v.videoId))) {
                 target.add(v);

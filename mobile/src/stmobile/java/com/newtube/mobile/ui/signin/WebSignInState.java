@@ -17,6 +17,9 @@ import java.util.List;
  * Google account signed in there; each one is reached by its slot (X-Goog-AuthUser).
  */
 public final class WebSignInState {
+    /** Each profile has its own (Profiles#file). */
+    private static final String SLOT = "selected_slot";
+
     private WebSignInState() {}
 
     public static final class Account {
@@ -56,12 +59,13 @@ public final class WebSignInState {
         return accounts;
     }
 
+    /** Signed in on the web, and this profile (MEETUBE(profiles)) may speak as that account. */
     public static boolean isSignedIn(Context context) {
-        return !accounts(context).isEmpty();
+        return !com.liskovsoft.youtubeapi.app.ProfileScope.sWebOff && !accounts(context).isEmpty();
     }
 
     public static int selectedSlot(Context context) {
-        return prefs(context).getInt("selected_slot", 0);
+        return prefs(context).getInt(com.newtube.mobile.Profiles.file(SLOT), 0);
     }
 
     public static String accountName(Context context) {
@@ -82,8 +86,14 @@ public final class WebSignInState {
     }
 
     public static void select(Context context, int slot) {
-        prefs(context).edit().putInt("selected_slot", slot).apply();
+        prefs(context).edit().putInt(com.newtube.mobile.Profiles.file(SLOT), slot).apply();
         WebSession.setAuthUser(slot);
+    }
+
+    /** MEETUBE(profiles): the slot of the profile the app starts as next; this process keeps its own. */
+    @android.annotation.SuppressLint("ApplySharedPref")
+    public static void selectForNextStart(Context context, String scope, int slot) {
+        prefs(context).edit().putInt(scope + SLOT, slot).commit();
     }
 
     /** Applies the saved choice to the web session (app start). */
@@ -97,6 +107,7 @@ public final class WebSignInState {
     /** Adds (or renames) the account in that slot and makes it the one that speaks. */
     static void signedIn(Context context, int slot, String name, String photo) {
         sSignIns++;
+        com.liskovsoft.youtubeapi.app.ProfileScope.sWebOff = false; // MEETUBE(profiles): signed in from this one
         save(context, slot, name, photo);
         select(context, slot);
     }

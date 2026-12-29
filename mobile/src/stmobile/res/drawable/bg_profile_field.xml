@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): the name field. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/mobile_color_divider" />
+    <corners android:radius="24dp" />
+</shape>

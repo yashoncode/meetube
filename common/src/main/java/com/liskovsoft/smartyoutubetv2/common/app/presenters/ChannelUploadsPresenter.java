@@ -23,6 +23,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGrou
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelUploadsView;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.ProfileLimits;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnComplete;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnError;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnMediaGroup;
@@ -240,7 +241,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
                             if (getView() == null) {
                                 return;
                             }
-                            VideoGroup newGroup = VideoGroup.from(group, continueMediaGroup);
+                            VideoGroup newGroup = ProfileLimits.onPageOf(pageChannel(), () -> VideoGroup.from(group, continueMediaGroup));
                             getView().update(newGroup);
                             mBrowseProcessor.process(newGroup);
                         },
@@ -347,6 +348,11 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         view.showLoadFailure(LoadFailure.classify(getContext(), error));
     }
 
+    /** MEETUBE(profiles): whose videos the page lists; a playlist holds anybody's. */
+    private String pageChannel() {
+        return mChannel != null && mChannel.playlistId == null ? mChannel.channelId : null;
+    }
+
     public void update(MediaGroup mediaGroup) {
         // The view could be running in the background
         getViewManager().startView(ChannelUploadsView.class);
@@ -356,7 +362,8 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
             return;
         }
 
-        mBaseGroup = mBaseGroup != null ? VideoGroup.from(mBaseGroup, mediaGroup) : VideoGroup.from(mediaGroup);
+        mBaseGroup = ProfileLimits.onPageOf(pageChannel(), () ->
+                mBaseGroup != null ? VideoGroup.from(mBaseGroup, mediaGroup) : VideoGroup.from(mediaGroup));
         if (mChannel != null && TextUtils.isEmpty(mBaseGroup.getTitle())) {
             mBaseGroup.setTitle(mChannel.getTitle());
         }

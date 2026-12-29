@@ -10,6 +10,8 @@ import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener;
+import com.liskovsoft.smartyoutubetv2.common.misc.ProfileSettings;
+import com.liskovsoft.youtubeapi.app.ProfileScope;
 
 public class AppPrefs extends SharedPreferencesBase implements AccountChangeListener {
     private static final String TAG = AppPrefs.class.getSimpleName();
@@ -34,7 +36,7 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
 
     private AppPrefs(Context context) {
         //super(context, R.xml.app_prefs); // IndexOutOfBoundsException on Google Streamer
-        super(context);
+        super(context.getApplicationContext()); // MEETUBE(profiles): the one that knows whose settings (ProfileSettings)
 
         initProfiles();
     }
@@ -134,23 +136,24 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     //}
 
     public String getWebProxyUri() {
-        return getString(WEB_PROXY_URI, "");
+        return ProfileSettings.shared(getContext()).getString(WEB_PROXY_URI, ""); // MEETUBE(profiles): the phone's
     }
 
     public void setWebProxyUri(String uri) {
-        putString(WEB_PROXY_URI, uri);
+        ProfileSettings.shared(getContext()).edit().putString(WEB_PROXY_URI, uri).apply();
     }
 
     public boolean isWebProxyEnabled() {
-        return getBoolean(WEB_PROXY_ENABLED, false);
+        return ProfileSettings.shared(getContext()).getBoolean(WEB_PROXY_ENABLED, false); // MEETUBE(profiles): the phone's
     }
 
     public void setWebProxyEnabled(boolean enabled) {
-        putBoolean(WEB_PROXY_ENABLED, enabled);
+        ProfileSettings.shared(getContext()).edit().putBoolean(WEB_PROXY_ENABLED, enabled).apply();
     }
 
     private String getProfileName() {
-        return getString(LAST_PROFILE_NAME, null);
+        // MEETUBE(profiles): an added profile starts signed out, so its data stays under one name from the start.
+        return getString(LAST_PROFILE_NAME, ProfileScope.isMain() ? null : ANONYMOUS_PROFILE_NAME);
     }
 
     private void setProfileName(String profileName) {
@@ -201,6 +204,12 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
         return key;
     }
     
+    /** MEETUBE(profiles): the scope is always first, so a profile's files are found by it. */
+    @Override
+    protected String getStorageKey(String key) {
+        return ProfileScope.sKey + key;
+    }
+
     @Override
     protected String getPrefsDir() {
         return PREFS_DIR;

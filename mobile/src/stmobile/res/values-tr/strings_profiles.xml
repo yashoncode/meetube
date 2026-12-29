@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): "Who's watching?" (ui/profiles) and the PIN of a profile. -->
+<resources>
+    <string name="profiles_title">Profiller</string>
+    <string name="profiles_search_words">profiles kids student pin kim izliyor kişi kişiler çocuk çocuklar öğrenci ders gizli mod değiştir kullanıcı aile ebeveyn denetimi kod kilit</string>
+    <string name="profiles_who">Kim izliyor?</string>
+    <string name="profiles_intro">Her profilin kendi ana sayfası, geçmişi, aramaları ve ayarları vardır; hepsi için tek bir Google hesabı yeterlidir.</string>
+    <string name="profiles_hold_hint">Profil değiştirmek için “%1$s” sekmesini basılı tut</string>
+    <string name="profiles_edit">Düzenle</string>
+    <string name="profiles_done">Bitti</string>
+    <string name="profiles_edit_title">Profilleri düzenle</string>
+    <string name="profiles_add">Profil ekle</string>
+    <string name="profiles_switching">%1$s açılıyor…</string>
+    <string name="profiles_ask_at_start">Başlangıçta kimin izlediğini sor</string>
+    <string name="profiles_ask_at_start_summary">Uygulama her açıldığında, hiçbir şey gösterilmeden önce</string>
+    <string name="profile_main">Ana profil</string>
+    <string name="profile_default_name">Profil %1$s</string>
+    <string name="profile_in_use">Kullanılıyor</string>
+    <string name="profile_edit_named">Düzenle: %1$s</string>
+    <string name="profile_kind_normal">Normal</string>
+    <string name="profile_kind_normal_summary">Kendi ana sayfası, geçmişi, aramaları ve ayarları</string>
+    <string name="profile_kind_kids">Çocuk</string>
+    <string name="profile_kind_kids_summary">Shorts, yorumlar, canlı sohbet ve MeeTune yok. Kısıtlı Mod yetişkinlere yönelik videoların çoğunu gizler ama YouTube bazılarını kaçırabilir.</string>
+    <string name="profile_kind_student">Öğrenci</string>
+    <string name="profile_kind_student_summary">Ana sayfa akışı, Shorts ve önerilen videolar yok. Arama, abonelikler ve oynatma listeleri kalır.</string>
+    <string name="profile_kind_incognito_summary">Boş başlar ve çıktığında her şeyi unutur</string>
+    <string name="profile_name">Ad</string>
+    <string name="profile_color">Renk %1$s</string>
+    <string name="profile_add_button">Ekle</string>
+    <string name="profile_save">Kaydet</string>
+    <string name="profile_account">YouTube hesabı</string>
+    <string name="profile_account_none">Yalnızca bu telefonda</string>
+    <string name="profile_account_none_summary">Abonelikler ve geçmiş burada tutulur. Oynatma listeleri için hesap gerekir.</string>
+    <string name="profile_account_note">Profiller aynı hesabı kullanabilir. Aboneliklerini ve oynatma listelerini paylaşırlar; ana sayfa, geçmiş ve aramalar her birinde ayrıdır.</string>
+    <string name="profile_approved_only">Yalnızca onayladığım kanallar</string>
+    <string name="profile_approved_only_summary">Yalnızca bu profil için onayladığın kanalları gösterir</string>
+    <string name="profile_pin">PIN</string>
+    <string name="profile_pin_set">PIN belirle</string>
+    <string name="profile_pin_change_or_remove">PIN\'i değiştir veya kaldır</string>
+    <string name="profile_pin_change">PIN\'i değiştir</string>
+    <string name="profile_pin_remove">PIN\'i kaldır</string>
+    <string name="profile_pin_summary">Bu profil açılırken sorulur</string>
+    <string name="profile_pin_kids_summary">Çocuk profilinden çıkarken veya Ayarlar açılırken sorulur</string>
+    <string name="profile_pin_enter">PIN: %1$s</string>
+    <string name="profile_pin_choose">PIN seç: %1$s</string>
+    <string name="profile_pin_mismatch">PIN\'ler eşleşmedi. Baştan başla.</string>
+    <string name="profile_pin_wrong">Yanlış PIN</string>
+    <string name="profile_pin_no_recovery">Bu telefonda ekran kilidi yok, bu yüzden unutulan PIN kurtarılamaz.</string>
+    <string name="profile_pin_forgot">PIN\'i unuttun mu?</string>
+    <string name="profile_pin_forgot_title">PIN\'i kaldır: %1$s</string>
+    <string name="profile_delete">Profili sil</string>
+    <string name="profile_delete_title">%1$s silinsin mi?</string>
+    <string name="profile_delete_text">Bu telefondaki geçmişi, aramaları ve ayarları da silinir. YouTube hesabı olduğu gibi kalır.</string>
+    <string name="profile_clear_history">Yalnızca bu profilde izlenenler. Hesabın kendi geçmişi kalır.</string>
+</resources>

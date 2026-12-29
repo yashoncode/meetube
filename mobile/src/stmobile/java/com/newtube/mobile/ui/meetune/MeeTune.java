@@ -911,6 +911,7 @@ public final class MeeTune {
     /** The saved song ({@code v, t, a, art, pos, dur}), or null. */
     @Nullable
     static org.json.JSONObject resumeState(Context context) {
+        if (com.newtube.mobile.Profiles.hidesMeeTune()) return null; // MEETUBE(profiles): the widget goes blank too
         com.newtube.mobile.ui.playback.MobilePlaybackService.saveClosed(); // still playing: where it is now
         try {
             String saved = prefs(context).getString("resume", null);
@@ -1729,7 +1730,7 @@ public final class MeeTune {
 
     /** MEETUBE(meetune off): Settings > Advanced - MeeTube shows no way into MeeTune at all. */
     public static boolean off(Context context) {
-        return prefs(context).getBoolean("off", false);
+        return com.newtube.mobile.Profiles.hidesMeeTune() || prefs(context).getBoolean("off", false); // MEETUBE(profiles)
     }
 
     public static void setOff(Context context, boolean off) {
@@ -2242,6 +2243,7 @@ public final class MeeTune {
 
     /** History syncs now: switched on, and signed in. */
     static boolean syncingHistory(Context context) {
-        return historySync(context) && MusicApi.signedIn(context);
+        return historySync(context) && MusicApi.signedIn(context)
+                && !com.liskovsoft.youtubeapi.app.ProfileScope.sOwnFeed; // the account is another profile's too
     }
 }

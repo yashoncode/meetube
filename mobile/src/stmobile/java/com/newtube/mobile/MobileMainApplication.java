@@ -156,6 +156,8 @@ public class MobileMainApplication extends MainApplication {
         if (isPhoenixProcess()) {
             return;
         }
+        Profiles.install(this); // MEETUBE(profiles): before anything reads a setting or an account
+        ProfileLock.install(this);
         com.newtube.mobile.ui.settings.StoragePage.autoClear(this); // MEETUBE(issue #474)
         // MEETUNE(play mode): songs play by MeeTune's own mode; MeeTube's Autoplay is for videos.
         com.liskovsoft.smartyoutubetv2.common.app.models.playback.QueuePlaybackMode.setOwnMode(video ->
@@ -179,6 +181,12 @@ public class MobileMainApplication extends MainApplication {
         // Optional WEB auth: installing the bridge does not load WebView or construct OkHttp.
         com.liskovsoft.youtubeapi.web.WebSession.setCookieStore(new com.liskovsoft.youtubeapi.web.CookieStore() {
             @Override public String get(String url) {
+                // MEETUBE(profiles): a profile without an account reads as signed out everywhere; the main one's
+                // cookies stay. Not while the sign-in page is open: it has to see the account coming in.
+                if (com.liskovsoft.youtubeapi.app.ProfileScope.sWebOff
+                        && com.newtube.mobile.ui.signin.MobileWebSignInActivity.sOpen == 0) {
+                    return null;
+                }
                 return android.webkit.CookieManager.getInstance().getCookie(url);
             }
             @Override public void put(String url, String setCookie) {
@@ -284,8 +292,12 @@ public class MobileMainApplication extends MainApplication {
         // 2026-07 leaves an entry on its first launch (ThemeMode.isExistingInstall).
         boolean existingInstall = ThemeMode.isExistingInstall(this, migrations);
         ThemeMode.init(this, existingInstall);
+        if (!Profiles.isMain() && migrations.getAll().isEmpty()) { // MEETUBE(profiles): its first start
+            com.newtube.mobile.ui.settings.EffectsTier.applyRecommended(this);
+        }
         // The marker outlives a restore, which drops the migrations file: no second setup after one.
-        if (!existingInstall && com.newtube.mobile.ui.settings.MobileSetupActivity.markOffered(this)) {
+        // Nor for an added profile, which starts from the defaults (MEETUBE(profiles)).
+        if (Profiles.isMain() && !existingInstall && com.newtube.mobile.ui.settings.MobileSetupActivity.markOffered(this)) {
             com.newtube.mobile.ui.settings.MobileSetupActivity.setDue(this, true); // MEETUBE(setup)
         }
         com.newtube.mobile.ui.common.AppFont.applyTo(this, getTheme()); // MEETUBE(font): views built on the app context
@@ -784,7 +796,9 @@ public class MobileMainApplication extends MainApplication {
         if (System.currentTimeMillis() - home.getLong("at", 0) < HOME_RESUME_MS) {
             com.liskovsoft.youtubeapi.browse.v2.BrowseServiceGates.setWebHomeResume(home.getString("page", null));
         }
-        com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.setHomeFeedOff(!com.newtube.mobile.ui.settings.AppPages.homeFeed(this)); // issue #545
+        com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.setHomeFeedOff(Profiles.hidesHomeFeed()
+                || !com.newtube.mobile.ui.settings.AppPages.homeFeed(this)); // issue #545
+        ApprovedChannels.install(this); // MEETUBE(profiles): what this profile goes without, for the code in common
 
         // SEARCH HISTORY (mobile-only): a typed query the suggest endpoint has nothing for used to
         // list the user's WHOLE search history as its suggestions; now only the past searches that
@@ -827,6 +841,9 @@ public class MobileMainApplication extends MainApplication {
         com.newtube.mobile.update.UpdateNotifyWorker.schedule(this);
         // MEETUBE(issue #220): new uploads from subscriptions in the notification shade
         com.newtube.mobile.notify.NewUploadsWorker.schedule(this);
+        if (Profiles.isUsed(this)) { // MEETUBE(profiles): what downloads by itself is a setting of each profile
+            com.newtube.mobile.downloads.AutoDownload.schedule(this);
+        }
 
         // FEED FIRST-PAINT (mobile-only, round 2): Home's eager row-pad continuations exist to
         // fill short TV shelf rows to MIN_ROW_GROUP_SIZE=5; the phone flattens every row into one
@@ -1058,6 +1075,7 @@ public class MobileMainApplication extends MainApplication {
                 (context, intent) -> com.newtube.mobile.ui.party.Party.openLink(context, intent) // MEETUBE(party)
                         || com.newtube.mobile.ui.meetune.MeeTune.openLink(context, intent);
         MediaServiceManager.instance().addAccountListener(account -> {
+            Profiles.onAccount(this, account); // MEETUBE(profiles)
             FeedCache.clear();
             getSharedPreferences(HOME_PREFS, MODE_PRIVATE).edit().clear().apply(); // issue #678: the old account's Home page
         });

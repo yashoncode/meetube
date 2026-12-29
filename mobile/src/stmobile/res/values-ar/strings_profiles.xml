@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): "Who's watching?" (ui/profiles) and the PIN of a profile. -->
+<resources>
+    <string name="profiles_title">الملفات الشخصية</string>
+    <string name="profiles_search_words">profiles kids student pin من يشاهد شخص أشخاص أطفال طفل طالب التصفح المتخفي تبديل مستخدم عائلة رقابة أبوية رمز قفل</string>
+    <string name="profiles_who">من يشاهد الآن؟</string>
+    <string name="profiles_intro">لكل ملف شخصي صفحته الرئيسية وسجلّه وعمليات بحثه وإعداداته، ويكفي حساب Google واحد لها جميعًا.</string>
+    <string name="profiles_hold_hint">اضغط مطولًا على علامة التبويب «%1$s» للتبديل بين الملفات الشخصية</string>
+    <string name="profiles_edit">تعديل</string>
+    <string name="profiles_done">تم</string>
+    <string name="profiles_edit_title">تعديل الملفات الشخصية</string>
+    <string name="profiles_add">إضافة ملف شخصي</string>
+    <string name="profiles_switching">جارٍ فتح %1$s…</string>
+    <string name="profiles_ask_at_start">السؤال عمّن يشاهد عند البدء</string>
+    <string name="profiles_ask_at_start_summary">في كل مرة يُفتح فيها التطبيق، قبل عرض أي شيء</string>
+    <string name="profile_main">الملف الشخصي الرئيسي</string>
+    <string name="profile_default_name">الملف الشخصي %1$s</string>
+    <string name="profile_in_use">قيد الاستخدام</string>
+    <string name="profile_edit_named">تعديل %1$s</string>
+    <string name="profile_kind_normal">عادي</string>
+    <string name="profile_kind_normal_summary">له صفحته الرئيسية وسجلّه وعمليات بحثه وإعداداته</string>
+    <string name="profile_kind_kids">أطفال</string>
+    <string name="profile_kind_kids_summary">بلا Shorts أو تعليقات أو دردشة مباشرة أو MeeTune. يُخفي وضع تقييد المحتوى معظم فيديوهات البالغين، لكن قد يفوت YouTube بعضها.</string>
+    <string name="profile_kind_student">طالب</string>
+    <string name="profile_kind_student_summary">بلا صفحة رئيسية أو Shorts أو فيديوهات مقترحة. يبقى البحث والاشتراكات وقوائم التشغيل.</string>
+    <string name="profile_kind_incognito_summary">يبدأ فارغًا وينسى كل شيء عند الخروج منه</string>
+    <string name="profile_name">الاسم</string>
+    <string name="profile_color">اللون %1$s</string>
+    <string name="profile_add_button">إضافة</string>
+    <string name="profile_save">حفظ</string>
+    <string name="profile_account">حساب YouTube</string>
+    <string name="profile_account_none">على هذا الهاتف فقط</string>
+    <string name="profile_account_none_summary">تُحفظ الاشتراكات والسجلّ هنا. أما قوائم التشغيل فتحتاج إلى حساب.</string>
+    <string name="profile_account_note">يمكن للملفات الشخصية استخدام الحساب نفسه. تتشارك اشتراكاته وقوائم تشغيله، ويحتفظ كل منها بصفحته الرئيسية وسجلّه وعمليات بحثه.</string>
+    <string name="profile_approved_only">القنوات التي أوافق عليها فقط</string>
+    <string name="profile_approved_only_summary">يعرض فقط القنوات التي توافق عليها لهذا الملف الشخصي</string>
+    <string name="profile_pin">رقم PIN</string>
+    <string name="profile_pin_set">تعيين رقم PIN</string>
+    <string name="profile_pin_change_or_remove">تغيير رقم PIN أو إزالته</string>
+    <string name="profile_pin_change">تغيير رقم PIN</string>
+    <string name="profile_pin_remove">إزالة رقم PIN</string>
+    <string name="profile_pin_summary">يُطلب عند فتح هذا الملف الشخصي</string>
+    <string name="profile_pin_kids_summary">يُطلب عند مغادرة وضع الأطفال أو فتح الإعدادات</string>
+    <string name="profile_pin_enter">رقم PIN الخاص بـ %1$s</string>
+    <string name="profile_pin_choose">اختر رقم PIN لـ %1$s</string>
+    <string name="profile_pin_mismatch">رقما PIN غير متطابقين. ابدأ من جديد.</string>
+    <string name="profile_pin_wrong">رقم PIN غير صحيح</string>
+    <string name="profile_pin_no_recovery">لا يوجد قفل شاشة على هذا الهاتف، لذا لا يمكن استرداد رقم PIN إذا نُسي.</string>
+    <string name="profile_pin_forgot">هل نسيت رقم PIN؟</string>
+    <string name="profile_pin_forgot_title">إزالة رقم PIN الخاص بـ %1$s</string>
+    <string name="profile_delete">حذف الملف الشخصي</string>
+    <string name="profile_delete_title">هل تريد حذف %1$s؟</string>
+    <string name="profile_delete_text">سيُحذف أيضًا سجلّه وعمليات بحثه وإعداداته على هذا الهاتف. ويبقى حساب YouTube كما هو.</string>
+    <string name="profile_clear_history">ما شوهد في هذا الملف الشخصي فقط. ويبقى سجلّ الحساب كما هو.</string>
+</resources>

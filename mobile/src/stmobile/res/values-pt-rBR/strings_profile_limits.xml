@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): what a Kids or Student profile goes without. -->
+<resources>
+    <string name="mobile_profile_home_off">O Início está desativado neste perfil. Encontre vídeos em Buscar e Inscrições.</string>
+    <string name="mobile_profile_approved_empty">Nada aqui de canais aprovados. Um adulto aprova um canal ao se inscrever nele.</string>
+    <string name="mobile_profile_not_approved">Este canal não está aprovado</string>
+    <string name="mobile_profile_not_approved_text">Um adulto pode aprovar %1$s. Os vídeos dele passam a tocar neste perfil.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Um adulto pode aprová-lo. Os vídeos dele passam a tocar neste perfil.</string>
+    <string name="mobile_profile_approve">Aprovar canal</string>
+</resources>

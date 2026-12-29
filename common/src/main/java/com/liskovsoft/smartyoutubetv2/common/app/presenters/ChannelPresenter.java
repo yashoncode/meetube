@@ -19,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGrou
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.ProfileLimits;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadFailure;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
@@ -405,7 +406,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                 continue;
             }
 
-            VideoGroup group = VideoGroup.from(mediaGroup);
+            VideoGroup group = ProfileLimits.onPageOf(getChannelId(), () -> VideoGroup.from(mediaGroup));
             getView().update(group);
             mBrowseProcessor.process(group);
         }
@@ -450,7 +451,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                             if (getView() == null) {
                                 return;
                             }
-                            VideoGroup newGroup = VideoGroup.from(group, continueMediaGroup);
+                            VideoGroup newGroup = ProfileLimits.onPageOf(getChannelId(),
+                                    () -> VideoGroup.from(group, continueMediaGroup));
                             getView().update(newGroup);
                             mBrowseProcessor.process(newGroup);
                         },
@@ -591,7 +593,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                                 sorted[0] = true;
                                 LoadingManager.showLoading(getContext(), false);
 
-                                VideoGroup replace = VideoGroup.from(mediaGroup);
+                                VideoGroup replace = ProfileLimits.onPageOf(getChannelId(), () -> VideoGroup.from(mediaGroup));
                                 replace.setId(144);
                                 replace.setTitle(group.getTitle()); // MEETUBE(#295): the phone's sort pill shows it
                                 replace.setPosition(0);
@@ -654,7 +656,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                         return;
                     }
 
-                    VideoGroup update = VideoGroup.from(items);
+                    VideoGroup update = ProfileLimits.onPageOf(channelId, () -> VideoGroup.from(items));
 
                     if (update.isEmpty()) {
                         MessageHelpers.showMessage(getContext(), R.string.nothing_found);

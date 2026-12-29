@@ -501,13 +501,18 @@ public class MediaServiceManager implements OnAccountChange {
         return groupTooSmall;
     }
 
+    /** History is the phone's own list: signed out, or a further profile on an account another profile has. */
+    public boolean hasPhoneHistory() {
+        return getSelectedAccount() == null || com.liskovsoft.youtubeapi.app.ProfileScope.sOwnFeed;
+    }
+
     public void enableHistory(boolean enable) {
         // Signed in, a pause would stop history on the account's other devices too. Signed out (issue #340) the
         // history is this phone's own, and YouTube records it from /player itself, so only a pause keeps it out.
         if (!enable) {
             mHistoryUpdates.clear();
         }
-        if (enable || getSelectedAccount() == null) {
+        if (enable || hasPhoneHistory()) {
             RxHelper.runAsyncUser(() -> mContentService.enableHistory(enable));
         }
     }

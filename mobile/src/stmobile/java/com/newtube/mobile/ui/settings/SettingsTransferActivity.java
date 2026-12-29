@@ -15,6 +15,7 @@ import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.newtube.mobile.Profiles;
 import com.newtube.mobile.ui.common.AppIcon;
 import com.newtube.mobile.ui.common.LocalizedPickerActivity;
 
@@ -348,11 +349,11 @@ public final class SettingsTransferActivity extends LocalizedPickerActivity {
     private static File dataFile(Context context, String key, boolean profile) {
         File dir = new File(context.getFilesDir(), "app_prefs");
         if (!profile) {
-            return new File(dir, key);
+            return new File(dir, Profiles.file(key));
         }
         String name = context.getSharedPreferences(context.getPackageName() + "_preferences", Context.MODE_PRIVATE)
-                .getString("last_profile_name", null);
-        return TextUtils.isEmpty(name) ? null : new File(dir, name + "_" + key);
+                .getString("last_profile_name", Profiles.isMain() ? null : "anonymous"); // as AppPrefs has it
+        return TextUtils.isEmpty(name) ? null : new File(dir, Profiles.file(name + "_" + key));
     }
 
     private static String contents(File file) {

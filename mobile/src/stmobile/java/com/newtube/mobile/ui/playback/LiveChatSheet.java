@@ -435,7 +435,8 @@ public class LiveChatSheet extends BottomSheetDialogFragment {
     }
 
     private void onExpired() {
-        WebSignInState.clear(requireContext());
+        // MEETUBE(profiles): one without an account was never signed in; the others' accounts stay.
+        if (!com.liskovsoft.youtubeapi.app.ProfileScope.sWebOff) WebSignInState.clear(requireContext());
         bindComposer();
         showChatError(getString(R.string.mobile_web_signin_expired), true);
     }

@@ -269,7 +269,7 @@ public final class SmartOffline {
         List<Video> cards = new ArrayList<>();
         for (String entry : batch) {
             DownloadItem item = done.contains(entry) ? null : registry.find(entry.substring(1));
-            if (item != null && item.isDone()) {
+            if (item != null && item.isDone() && DownloadRegistry.visible(item)) {
                 cards.add(DownloadsBridge.instance(context).videoFor(item));
             }
         }
@@ -306,19 +306,21 @@ public final class SmartOffline {
 
     /** One fill: a new batch, saved in feed order, if this one is used up or {@code fresh}. */
     private static void build(Context context, boolean fresh) {
-        if (!enabled(context)) return;
+        if (!enabled(context) || com.newtube.mobile.Profiles.hidesBackgroundWork()) return;
         int[] progress = progress(context);
         if (!fresh && progress[0] > 0) return; // no refresh until the batch is used up
         // Each picked feed, in this order, with its share of the batch; what one can't fill goes to the next.
         ContentService content = YouTubeServiceManager.instance().getContentService();
         int size = size(context);
         List<Map<String, Boolean>> feeds = new ArrayList<>(); // each: video id -> is a Short, feed order
-        if (home(context)) feeds.add(feed(content, false, 2 * size));
-        if (subscriptions(context)) feeds.add(feed(content, false, 2 * size, SUBSCRIPTIONS));
+        // MEETUBE(profiles): no feed the profile goes without; approved only, Home is its subscriptions
+        boolean onlySubs = com.newtube.mobile.Profiles.isApprovedOnly() && home(context);
+        if (home(context) && !onlySubs && !com.newtube.mobile.Profiles.hidesHomeFeed()) feeds.add(feed(content, false, 2 * size));
+        if (onlySubs || subscriptions(context)) feeds.add(feed(content, false, 2 * size, SUBSCRIPTIONS));
         for (String playlistId : playlists(context).keySet()) {
             feeds.add(feed(content, false, 2 * size, playlistId));
         }
-        if (shorts(context)) feeds.add(feed(content, true, 2 * size));
+        if (shorts(context) && !com.newtube.mobile.Profiles.hidesShorts()) feeds.add(feed(content, true, 2 * size));
         boolean any = false;
         for (Map<String, Boolean> feed : feeds) any |= !feed.isEmpty();
         if (!any) return; // offline, signed out or nothing picked: keep the old batch
@@ -407,7 +409,8 @@ public final class SmartOffline {
                     last = group;
                     for (MediaItem item : group.getMediaItems()) {
                         String id = item.getVideoId();
-                        if (id != null && !item.isLive() && !item.isUpcoming() && !wanted.containsKey(id)) {
+                        if (id != null && !item.isLive() && !item.isUpcoming() && !wanted.containsKey(id)
+                                && !com.liskovsoft.smartyoutubetv2.common.misc.ProfileLimits.hides(Video.from(item), -1)) {
                             wanted.put(id, shorts || item.isShorts());
                         }
                     }

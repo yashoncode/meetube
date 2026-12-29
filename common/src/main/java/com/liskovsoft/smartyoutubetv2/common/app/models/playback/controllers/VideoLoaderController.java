@@ -28,6 +28,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.LiveStartPollPolicy;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoDownloads;
 import com.liskovsoft.smartyoutubetv2.common.misc.NetPath;
+import com.liskovsoft.smartyoutubetv2.common.misc.ProfileLimits;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -40,6 +41,8 @@ public class VideoLoaderController extends BasePlayerController {
     private static final int URL_REMINT_RELOAD_DELAY_MS = 100;
     private final Playlist mPlaylist;
     private Video mPendingVideo;
+    /** MEETUBE(profiles): waits for a grown-up to approve its channel. */
+    private Video mHeld;
     private SuggestionsController mSuggestionsController;
     private ErrorFixerController mErrorFixerController;
     private long mSleepTimerStartMs;
@@ -196,7 +199,18 @@ public class VideoLoaderController extends BasePlayerController {
 
     @Override
     public void onPlayClicked() {
+        if (mHeld != null && mHeld == getVideo()) { // MEETUBE(profiles): asks again
+            loadVideo(mHeld);
+            return;
+        }
         retryPreMediaDenial();
+    }
+
+    /** MEETUBE(profiles): only the metadata named the channel, and it isn't approved: stops what plays and asks. */
+    void onChannelKnown(Video video) {
+        if (video == getVideo() && ProfileLimits.isHeld(video)) {
+            loadVideo(video);
+        }
     }
 
     /** The video was refused before it had any media: only Play asks for it again. */
@@ -528,6 +542,20 @@ public class VideoLoaderController extends BasePlayerController {
         Utils.post(mShowProgressBar);
         disposeActions();
 
+        // MEETUBE(profiles): every video that starts comes by here.
+        if (ProfileLimits.holds(video, () -> {
+            if (video == getVideo()) {
+                loadVideo(video);
+            }
+        })) {
+            mHeld = video;
+            return;
+        }
+        if (mHeld != null) {
+            mHeld = null;
+            getPlayer().showPlaybackNotice(null);
+        }
+
         // NEWTUBE(downloads): a downloaded video plays straight from its file. There is nothing to
         // resolve and nothing to fail over to, so the whole /player path is skipped.
         // MEETUBE(#353): offline, a downloaded copy plays at once instead of after /player fails.
@@ -590,6 +618,13 @@ public class VideoLoaderController extends BasePlayerController {
         boolean hadTitle = !TextUtils.isEmpty(getVideo().getTitleFull());
 
         getVideo().sync(formatInfo);
+        if (ProfileLimits.sApproval != null && getVideo().channelId == null) { // MEETUBE(profiles): opened by its id
+            getVideo().channelId = formatInfo.getChannelId();
+            if (ProfileLimits.isHeld(getVideo())) {
+                loadVideo(getVideo());
+                return;
+            }
+        }
 
         // A deep-link open starts with an id-only Video, so nothing has painted a title yet. If the
         // sync above took one from /player's videoDetails, push it now instead of waiting for /next.

@@ -48,7 +48,7 @@ public final class PhoneOnlyPrefs implements AppPrefs.ProfileChangeListener {
 
     /** Applies the values now and again on every profile change (keep a reference: listeners are weak). */
     void install() {
-        com.liskovsoft.youtubeapi.app.Incognito.sOn = mContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        com.liskovsoft.youtubeapi.app.Incognito.sOn = Profiles.isIncognito() || mContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .getBoolean(INCOGNITO, false); // kept: a restart must not start saving behind the user's back
         apply();
         AppPrefs.instance(mContext).addListener(this);
@@ -147,6 +147,9 @@ public final class PhoneOnlyPrefs implements AppPrefs.ProfileChangeListener {
 
     /** The app-wide incognito mode (the accounts sheet, Settings > History and privacy). */
     public static void setIncognito(Context context, boolean on) {
+        if (Profiles.isIncognito()) {
+            return; // MEETUBE(profiles): always on there, and the switch is the other profiles'
+        }
         com.liskovsoft.youtubeapi.app.Incognito.sOn = on;
         context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putBoolean(INCOGNITO, on).apply();

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): "Who's watching?" (ui/profiles) and the PIN of a profile. -->
+<resources>
+    <string name="profiles_title">個人資料</string>
+    <string name="profiles_search_words">profiles kids student pin 誰在觀看 使用者 成員 兒童 孩子 學生 學習 無痕 切換 家庭 家長監護 密碼 鎖定</string>
+    <string name="profiles_who">誰在觀看？</string>
+    <string name="profiles_intro">每個個人資料都有自己的首頁、觀看紀錄、搜尋和設定，一個 Google 帳號就夠所有人使用。</string>
+    <string name="profiles_hold_hint">長按「%1$s」分頁即可切換個人資料</string>
+    <string name="profiles_edit">編輯</string>
+    <string name="profiles_done">完成</string>
+    <string name="profiles_edit_title">編輯個人資料</string>
+    <string name="profiles_add">新增個人資料</string>
+    <string name="profiles_switching">正在開啟 %1$s…</string>
+    <string name="profiles_ask_at_start">啟動時詢問誰在觀看</string>
+    <string name="profiles_ask_at_start_summary">每次開啟應用程式時，在顯示任何內容之前</string>
+    <string name="profile_main">主要個人資料</string>
+    <string name="profile_default_name">個人資料 %1$s</string>
+    <string name="profile_in_use">使用中</string>
+    <string name="profile_edit_named">編輯 %1$s</string>
+    <string name="profile_kind_normal">一般</string>
+    <string name="profile_kind_normal_summary">有自己的首頁、觀看紀錄、搜尋和設定</string>
+    <string name="profile_kind_kids">兒童</string>
+    <string name="profile_kind_kids_summary">沒有 Shorts、留言、聊天室和 MeeTune。嚴格篩選模式會隱藏大部分成人影片，但 YouTube 可能會有遺漏。</string>
+    <string name="profile_kind_student">學生</string>
+    <string name="profile_kind_student_summary">沒有首頁推薦、Shorts 和推薦影片。搜尋、訂閱內容和播放清單保留。</string>
+    <string name="profile_kind_incognito_summary">每次從空白開始，離開時忘記一切</string>
+    <string name="profile_name">名稱</string>
+    <string name="profile_color">顏色 %1$s</string>
+    <string name="profile_add_button">新增</string>
+    <string name="profile_save">儲存</string>
+    <string name="profile_account">YouTube 帳號</string>
+    <string name="profile_account_none">僅在這支手機上</string>
+    <string name="profile_account_none_summary">訂閱內容和觀看紀錄儲存在這裡。播放清單需要帳號。</string>
+    <string name="profile_account_note">多個個人資料可以使用同一個帳號。它們共用該帳號的訂閱和播放清單，首頁、觀看紀錄和搜尋則各自獨立。</string>
+    <string name="profile_approved_only">僅限我核准的頻道</string>
+    <string name="profile_approved_only_summary">只顯示你為這個個人資料核准的頻道</string>
+    <string name="profile_pin">PIN 碼</string>
+    <string name="profile_pin_set">設定 PIN 碼</string>
+    <string name="profile_pin_change_or_remove">變更或移除 PIN 碼</string>
+    <string name="profile_pin_change">變更 PIN 碼</string>
+    <string name="profile_pin_remove">移除 PIN 碼</string>
+    <string name="profile_pin_summary">開啟這個個人資料時需要輸入</string>
+    <string name="profile_pin_kids_summary">離開兒童資料或開啟設定時需要輸入</string>
+    <string name="profile_pin_enter">%1$s 的 PIN 碼</string>
+    <string name="profile_pin_choose">為 %1$s 選擇 PIN 碼</string>
+    <string name="profile_pin_mismatch">兩次 PIN 碼不一致，請重新開始。</string>
+    <string name="profile_pin_wrong">PIN 碼錯誤</string>
+    <string name="profile_pin_no_recovery">這支手機沒有螢幕鎖定，忘記的 PIN 碼無法復原。</string>
+    <string name="profile_pin_forgot">忘記 PIN 碼？</string>
+    <string name="profile_pin_forgot_title">移除 %1$s 的 PIN 碼</string>
+    <string name="profile_delete">刪除個人資料</string>
+    <string name="profile_delete_title">要刪除 %1$s 嗎？</string>
+    <string name="profile_delete_text">它在這支手機上的觀看紀錄、搜尋和設定也會一併刪除。YouTube 帳號維持不變。</string>
+    <string name="profile_clear_history">僅限在這個個人資料中觀看的內容。帳號本身的觀看紀錄會保留。</string>
+</resources>

@@ -15,6 +15,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelUploadsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter.VideoMenuCallback;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.ProfileLimits;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.rxjava3.disposables.Disposable;
 
@@ -107,7 +108,7 @@ public class ChannelUploadsMenuPresenter extends BaseMenuPresenter {
         }
 
         mDialogPresenter.appendSingleButton(
-                UiOptionItem.from(getContext().getString(R.string.unsubscribe_from_channel), optionItem -> {
+                UiOptionItem.from(getContext().getString(R.string.unsubscribe_from_channel), optionItem -> ProfileLimits.guardSubscribe(() -> {
                     // Maybe this is subscribed items view
                     ChannelUploadsPresenter.instance(getContext())
                             .obtainGroup(mVideo, group -> {
@@ -136,7 +137,7 @@ public class ChannelUploadsMenuPresenter extends BaseMenuPresenter {
                                 unsubscribe(group.getChannelId());
                                 mVideo.channelId = group.getChannelId();
                             });
-                }));
+                })));
     }
 
     private void appendMarkAsWatched() {

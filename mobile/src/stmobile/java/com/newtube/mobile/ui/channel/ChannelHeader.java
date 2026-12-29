@@ -327,7 +327,8 @@ final class ChannelHeader {
             // The feeds' own hl (BCP-47: zh-TW, not "zh", which YouTube answers in Simplified).
             body.put("context", new JSONObject().put("client", new JSONObject()
                     .put("clientName", "MWEB").put("clientVersion", "2.20251015.01.00")
-                    .put("hl", com.liskovsoft.googlecommon.common.locale.LocaleManager.instance().getLanguage())));
+                    .put("hl", com.liskovsoft.googlecommon.common.locale.LocaleManager.instance().getLanguage()))
+                    .put("user", com.liskovsoft.youtubeapi.app.ProfileScope.restrictedUser()));
             Request request = new Request.Builder()
                     .url("https://www.youtube.com/youtubei/v1/" + endpoint + "?prettyPrint=false")
                     .post(RequestBody.create(body.toString(), MediaType.get("application/json")))

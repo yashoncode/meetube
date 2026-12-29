@@ -62,6 +62,15 @@ public class VideoStateService implements ProfileChangeListener {
         return mStates;
     }
 
+    /** MEETUBE(history): what was watched on this phone, newest first, as History lists it. */
+    public List<Video> getHistory() {
+        List<Video> videos = new ArrayList<>();
+        for (State state : mStates) {
+            videos.add(0, state.forHistory());
+        }
+        return videos;
+    }
+
     public @Nullable State getLastState() {
         if (isEmpty()) {
             return null;

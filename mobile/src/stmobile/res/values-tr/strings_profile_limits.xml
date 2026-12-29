@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): what a Kids or Student profile goes without. -->
+<resources>
+    <string name="mobile_profile_home_off">Bu profilde Ana Sayfa kapalı. Videoları Arama ve Abonelikler bölümünde bulabilirsiniz.</string>
+    <string name="mobile_profile_approved_empty">Burada onaylı kanallardan bir şey yok. Bir yetişkin, abone olarak kanalı onaylar.</string>
+    <string name="mobile_profile_not_approved">Bu kanal onaylı değil</string>
+    <string name="mobile_profile_not_approved_text">Bir yetişkin %1$s kanalını onaylayabilir. Videoları o zaman bu profilde oynatılır.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Bir yetişkin bu kanalı onaylayabilir. Videoları o zaman bu profilde oynatılır.</string>
+    <string name="mobile_profile_approve">Kanalı onayla</string>
+</resources>

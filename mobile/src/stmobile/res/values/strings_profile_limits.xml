@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): what a Kids or Student profile goes without. -->
+<resources>
+    <string name="mobile_profile_home_off">Home is off in this profile. Find videos in Search and Subscriptions.</string>
+    <string name="mobile_profile_approved_empty">Nothing here from approved channels. A grown-up approves a channel by subscribing to it.</string>
+    <string name="mobile_profile_not_approved">This channel isn\'t approved</string>
+    <string name="mobile_profile_not_approved_text">A grown-up can approve %1$s. Its videos then play in this profile.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">A grown-up can approve it. Its videos then play in this profile.</string>
+    <string name="mobile_profile_approve">Approve channel</string>
+</resources>

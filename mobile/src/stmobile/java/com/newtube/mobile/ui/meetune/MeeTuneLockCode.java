@@ -27,9 +27,10 @@ import javax.crypto.spec.PBEKeySpec;
  * MEETUNE(lock screen music): the lock screen's own passcode, nothing to do with the phone's. Only a salted
  * hash of it is kept, in a file of its own; the code itself is never stored or logged. The screen that asks
  * for it is {@link MeeTuneLockKeypad}.
+ * MEETUBE(profiles): a profile's PIN is the same thing in another file ({@code file}, ProfilePin).
  */
 public final class MeeTuneLockCode {
-    private static final String FILE = "meetune_lock_code";
+    static final String FILE = "meetune_lock_code";
     private static final String ALGORITHM = "algorithm";
     private static final String ITERATIONS = "iterations";
     private static final String SALT = "salt";
@@ -52,26 +53,38 @@ public final class MeeTuneLockCode {
     private MeeTuneLockCode() {
     }
 
-    private static SharedPreferences prefs(Context context) {
-        return context.getApplicationContext().getSharedPreferences(FILE, Context.MODE_PRIVATE);
+    private static SharedPreferences prefs(Context context, String file) {
+        return context.getApplicationContext().getSharedPreferences(file, Context.MODE_PRIVATE);
     }
 
     public static boolean isSet(@NonNull Context context) {
-        return prefs(context).contains(HASH);
+        return isSet(context, FILE);
+    }
+
+    public static boolean isSet(@NonNull Context context, @NonNull String file) {
+        return prefs(context, file).contains(HASH);
     }
 
     /** 4 or 6. */
     public static int length(@NonNull Context context) {
-        return prefs(context).getInt(LENGTH, 4);
+        return length(context, FILE);
+    }
+
+    static int length(Context context, String file) {
+        return prefs(context, file).getInt(LENGTH, 4);
     }
 
     /** Keeps a new code; {@code done} runs on the main thread once it is on disk. */
-    @SuppressLint("ApplySharedPref")
     public static void set(@NonNull Context context, @NonNull String code, @NonNull Runnable done) {
+        set(context, FILE, code, done);
+    }
+
+    @SuppressLint("ApplySharedPref")
+    static void set(Context context, String file, String code, Runnable done) {
         if (!code.matches("[0-9]{4}|[0-9]{6}")) {
             throw new IllegalArgumentException("A passcode is 4 or 6 digits");
         }
-        SharedPreferences prefs = prefs(context);
+        SharedPreferences prefs = prefs(context, file);
         inBackground(() -> {
             byte[] salt = new byte[16];
             new SecureRandom().nextBytes(salt);
@@ -101,17 +114,25 @@ public final class MeeTuneLockCode {
 
     /** No passcode any more, and no fingerprint. */
     public static void clear(@NonNull Context context) {
-        prefs(context).edit().clear().apply();
+        clear(context, FILE);
+    }
+
+    public static void clear(@NonNull Context context, @NonNull String file) {
+        prefs(context, file).edit().clear().apply();
     }
 
     /** Whether this is the code, told on the main thread. Always false during a wait ({@link #waitMs}). */
-    @SuppressLint("ApplySharedPref")
     public static void check(@NonNull Context context, @NonNull String code, @NonNull Consumer<Boolean> done) {
+        check(context, FILE, code, done);
+    }
+
+    @SuppressLint("ApplySharedPref")
+    static void check(Context context, String file, String code, Consumer<Boolean> done) {
         Context app = context.getApplicationContext();
         inBackground(() -> {
             boolean right = false;
-            if (isSet(app) && waitMs(app) == 0) {
-                SharedPreferences prefs = prefs(app);
+            if (isSet(app, file) && waitMs(app, file) == 0) {
+                SharedPreferences prefs = prefs(app, file);
                 // Counted before the check, so closing the app halfway doesn't give a free try.
                 prefs.edit()
                         .putInt(TRIES, prefs.getInt(TRIES, 0) + 1)
@@ -120,7 +141,7 @@ public final class MeeTuneLockCode {
                         .commit();
                 right = matches(prefs, code);
                 if (right) {
-                    forgetTries(app);
+                    forgetTries(app, file);
                 }
             }
             boolean result = right;
@@ -129,13 +150,17 @@ public final class MeeTuneLockCode {
     }
 
     /** The owner got in: the wrong tries before that no longer count. */
-    static void forgetTries(Context context) {
-        prefs(context).edit().remove(TRIES).remove(TRIED_AT).remove(TRIED_BOOT).apply();
+    static void forgetTries(Context context, String file) {
+        prefs(context, file).edit().remove(TRIES).remove(TRIED_AT).remove(TRIED_BOOT).apply();
     }
 
     /** How long until the next try is allowed, 0 when it is now. */
     public static long waitMs(@NonNull Context context) {
-        SharedPreferences prefs = prefs(context);
+        return waitMs(context, FILE);
+    }
+
+    static long waitMs(Context context, String file) {
+        SharedPreferences prefs = prefs(context, file);
         long wait = waitAfter(prefs.getInt(TRIES, 0));
         return wait == 0 ? 0 : remaining(wait, prefs.getLong(TRIED_AT, 0), prefs.getInt(TRIED_BOOT, 0),
                 SystemClock.elapsedRealtime(), boot(context));
@@ -156,11 +181,15 @@ public final class MeeTuneLockCode {
     }
 
     public static boolean fingerprint(@NonNull Context context) {
-        return prefs(context).getBoolean(FINGERPRINT, false);
+        return fingerprint(context, FILE);
+    }
+
+    static boolean fingerprint(Context context, String file) {
+        return prefs(context, file).getBoolean(FINGERPRINT, false);
     }
 
     public static void setFingerprint(@NonNull Context context, boolean on) {
-        prefs(context).edit().putBoolean(FINGERPRINT, on).apply();
+        prefs(context, FILE).edit().putBoolean(FINGERPRINT, on).apply();
     }
 
     /** The phone has a reader with a finger enrolled, and the system prompt for it (Android 9). */

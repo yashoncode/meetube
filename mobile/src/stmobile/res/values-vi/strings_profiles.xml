@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): "Who's watching?" (ui/profiles) and the PIN of a profile. -->
+<resources>
+    <string name="profiles_title">Hồ sơ</string>
+    <string name="profiles_search_words">profiles kids student pin ai đang xem người trẻ em con học sinh sinh viên ẩn danh chuyển người dùng gia đình kiểm soát của phụ huynh mã khóa</string>
+    <string name="profiles_who">Ai đang xem?</string>
+    <string name="profiles_intro">Mỗi hồ sơ có trang chủ, lịch sử, tìm kiếm và cài đặt riêng, và chỉ cần một tài khoản Google cho tất cả.</string>
+    <string name="profiles_hold_hint">Giữ thẻ “%1$s” để đổi hồ sơ</string>
+    <string name="profiles_edit">Sửa</string>
+    <string name="profiles_done">Xong</string>
+    <string name="profiles_edit_title">Sửa hồ sơ</string>
+    <string name="profiles_add">Thêm hồ sơ</string>
+    <string name="profiles_switching">Đang mở %1$s…</string>
+    <string name="profiles_ask_at_start">Hỏi ai đang xem khi khởi động</string>
+    <string name="profiles_ask_at_start_summary">Mỗi lần mở ứng dụng, trước khi hiện bất cứ thứ gì</string>
+    <string name="profile_main">Hồ sơ chính</string>
+    <string name="profile_default_name">Hồ sơ %1$s</string>
+    <string name="profile_in_use">Đang dùng</string>
+    <string name="profile_edit_named">Sửa %1$s</string>
+    <string name="profile_kind_normal">Thường</string>
+    <string name="profile_kind_normal_summary">Trang chủ, lịch sử, tìm kiếm và cài đặt riêng</string>
+    <string name="profile_kind_kids">Trẻ em</string>
+    <string name="profile_kind_kids_summary">Không có Shorts, bình luận, trò chuyện trực tiếp hay MeeTune. Chế độ hạn chế ẩn hầu hết video người lớn, nhưng YouTube có thể bỏ sót.</string>
+    <string name="profile_kind_student">Học tập</string>
+    <string name="profile_kind_student_summary">Không có trang chủ, Shorts hay video đề xuất. Vẫn có tìm kiếm, kênh đăng ký và danh sách phát.</string>
+    <string name="profile_kind_incognito_summary">Bắt đầu trống và quên mọi thứ khi bạn rời đi</string>
+    <string name="profile_name">Tên</string>
+    <string name="profile_color">Màu %1$s</string>
+    <string name="profile_add_button">Thêm</string>
+    <string name="profile_save">Lưu</string>
+    <string name="profile_account">Tài khoản YouTube</string>
+    <string name="profile_account_none">Chỉ trên điện thoại này</string>
+    <string name="profile_account_none_summary">Kênh đăng ký và lịch sử được lưu ở đây. Danh sách phát cần có tài khoản.</string>
+    <string name="profile_account_note">Các hồ sơ có thể dùng cùng một tài khoản. Chúng dùng chung kênh đăng ký và danh sách phát, còn trang chủ, lịch sử và tìm kiếm thì riêng.</string>
+    <string name="profile_approved_only">Chỉ kênh tôi duyệt</string>
+    <string name="profile_approved_only_summary">Chỉ hiện các kênh bạn duyệt cho hồ sơ này</string>
+    <string name="profile_pin">Mã PIN</string>
+    <string name="profile_pin_set">Đặt mã PIN</string>
+    <string name="profile_pin_change_or_remove">Đổi hoặc xóa mã PIN</string>
+    <string name="profile_pin_change">Đổi mã PIN</string>
+    <string name="profile_pin_remove">Xóa mã PIN</string>
+    <string name="profile_pin_summary">Được hỏi khi mở hồ sơ này</string>
+    <string name="profile_pin_kids_summary">Được hỏi khi rời hồ sơ Trẻ em hoặc mở Cài đặt</string>
+    <string name="profile_pin_enter">Mã PIN của %1$s</string>
+    <string name="profile_pin_choose">Chọn mã PIN cho %1$s</string>
+    <string name="profile_pin_mismatch">Mã PIN không khớp. Hãy bắt đầu lại.</string>
+    <string name="profile_pin_wrong">Sai mã PIN</string>
+    <string name="profile_pin_no_recovery">Điện thoại này không có khóa màn hình nên không thể khôi phục mã PIN đã quên.</string>
+    <string name="profile_pin_forgot">Quên mã PIN?</string>
+    <string name="profile_pin_forgot_title">Xóa mã PIN của %1$s</string>
+    <string name="profile_delete">Xóa hồ sơ</string>
+    <string name="profile_delete_title">Xóa %1$s?</string>
+    <string name="profile_delete_text">Lịch sử, tìm kiếm và cài đặt của hồ sơ trên điện thoại này cũng bị xóa. Tài khoản YouTube vẫn giữ nguyên.</string>
+    <string name="profile_clear_history">Chỉ những gì đã xem trong hồ sơ này. Lịch sử của tài khoản vẫn giữ nguyên.</string>
+</resources>

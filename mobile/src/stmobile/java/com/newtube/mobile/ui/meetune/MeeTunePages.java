@@ -65,7 +65,7 @@ final class MeeTunePages {
     }
 
     private static File dir(Context context) {
-        return new File(context.getApplicationContext().getFilesDir(), "meetune_pages");
+        return new File(context.getApplicationContext().getFilesDir(), com.newtube.mobile.Profiles.file("meetune_pages"));
     }
 
     private static String account(Context context) {

@@ -424,7 +424,8 @@ public final class ChannelAvatars {
             return null;
         }
         body.put("context", new org.json.JSONObject().put("client", new org.json.JSONObject()
-                .put("clientName", "MWEB").put("clientVersion", "2.20251015.01.00").put("hl", "en")));
+                .put("clientName", "MWEB").put("clientVersion", "2.20251015.01.00").put("hl", "en"))
+                .put("user", com.liskovsoft.youtubeapi.app.ProfileScope.restrictedUser()));
         Request request = new Request.Builder()
                 .url("https://www.youtube.com/youtubei/v1/" + endpoint + "?prettyPrint=false")
                 .post(RequestBody.create(body.toString(), MediaType.get("application/json")))

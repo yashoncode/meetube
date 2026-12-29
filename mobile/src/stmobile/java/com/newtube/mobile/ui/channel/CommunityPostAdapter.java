@@ -203,9 +203,10 @@ public final class CommunityPostAdapter extends ListAdapter<CommunityPost, Commu
             bindText(post);
             bindCounts(post, false);
             likes.setOnClickListener(v -> mLike.accept(post));
-            replies.setVisibility(post.commentsParams == null ? View.GONE : View.VISIBLE);
+            boolean comments = post.commentsParams != null && !com.newtube.mobile.Profiles.hidesComments(); // MEETUBE(profiles)
+            replies.setVisibility(comments ? View.VISIBLE : View.GONE);
             replies.setOnClickListener(v -> mOpenComments.accept(post));
-            itemView.setOnClickListener(post.commentsParams == null ? null : v -> mOpenComments.accept(post));
+            itemView.setOnClickListener(!comments ? null : v -> mOpenComments.accept(post));
             bindAttachment(post.attachment);
         }
 

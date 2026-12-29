@@ -114,7 +114,7 @@ public class MobileSignInActivity extends MobileActivity implements SignInView {
 
         mSignInPresenter = YTSignInPresenter.instance(this);
         mSignInPresenter.setView(this);
-        mSignInPresenter.onViewInitialized();
+        com.newtube.mobile.Profiles.guardScreen(this, mSignInPresenter::onViewInitialized); // MEETUBE(profiles)
     }
 
     private void bindViews() {

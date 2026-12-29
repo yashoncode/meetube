@@ -39,7 +39,7 @@ public final class SeekThumb extends LocalizedPickerActivity {
     private static final String EXTRA_MUSIC = "music";
 
     private static File file(Context context, boolean music) {
-        return new File(context.getFilesDir(), music ? "meetune_seek_thumb" : "seek_thumb");
+        return new File(context.getFilesDir(), com.newtube.mobile.Profiles.file(music ? "meetune_seek_thumb" : "seek_thumb"));
     }
 
     public static int type(Context context) {

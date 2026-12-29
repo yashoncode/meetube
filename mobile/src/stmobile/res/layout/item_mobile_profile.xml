@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): one person in "Who's watching?" (ProfilePickerActivity): their face and name. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="6dp"
+    android:paddingVertical="12dp"
+    android:stateListAnimator="@animator/press_3d">
+
+    <FrameLayout
+        android:layout_width="118dp"
+        android:layout_height="118dp">
+
+        <View
+            android:id="@+id/profile_ring"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_profile_ring"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/profile_avatar"
+            android:layout_width="104dp"
+            android:layout_height="104dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
+
+        <!-- A lock, or a pencil while editing. -->
+        <ImageView
+            android:id="@+id/profile_badge"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_gravity="end|bottom"
+            android:layout_margin="4dp"
+            android:background="@drawable/bg_profile_badge"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:padding="8dp"
+            android:tint="@color/mobile_color_on_surface"
+            android:visibility="gone" />
+
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/profile_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:ellipsize="end"
+        android:fontFamily="?attr/appFontMedium"
+        android:gravity="center_horizontal"
+        android:maxLines="2"
+        android:textColor="@color/mobile_color_on_surface"
+        android:textSize="16sp"
+        tools:text="Main" />
+
+</LinearLayout>

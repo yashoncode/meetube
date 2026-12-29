@@ -48,6 +48,7 @@ import com.newtube.mobile.ui.common.Motion;
  * MEETUNE(lock screen music): the passcode screen, laid out like the iPhone's: a title, a row of dots and round
  * glass keys over the blurred picture. {@link #ask} asks for the passcode, {@link #create} picks a new one; the
  * code itself lives in {@link MeeTuneLockCode}. White on dark in both of the app's themes.
+ * MEETUBE(profiles): it asks for a profile's PIN too, kept in another file and with other words.
  */
 public final class MeeTuneLockKeypad {
     private static final int SCRIM = 0x99000000;
@@ -59,6 +60,9 @@ public final class MeeTuneLockKeypad {
             {null, "", "ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ"};
 
     private final Activity mActivity;
+    private final String mFile;
+    /** The profile whose PIN this is, null for MeeTune's passcode. */
+    @Nullable private final CharSequence mProfile;
     private final Dialog mDialog;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final FrameLayout mRoot;
@@ -97,9 +101,15 @@ public final class MeeTuneLockKeypad {
     @NonNull
     public static Dialog ask(@NonNull Activity a, @Nullable Bitmap backdrop, boolean cancellable,
             @NonNull Runnable right, @Nullable Runnable cancelled) {
-        MeeTuneLockKeypad keypad = new MeeTuneLockKeypad(a, backdrop, cancellable, false,
-                MeeTuneLockCode.length(a), right, cancelled);
-        if (MeeTuneLockCode.isSet(a)) {
+        return ask(a, MeeTuneLockCode.FILE, null, backdrop, cancellable, right, cancelled);
+    }
+
+    @NonNull
+    public static Dialog ask(@NonNull Activity a, @NonNull String file, @Nullable CharSequence profile,
+            @Nullable Bitmap backdrop, boolean cancellable, @NonNull Runnable right, @Nullable Runnable cancelled) {
+        MeeTuneLockKeypad keypad = new MeeTuneLockKeypad(a, file, profile, backdrop, cancellable, false,
+                MeeTuneLockCode.length(a, file), right, cancelled);
+        if (MeeTuneLockCode.isSet(a, file)) {
             keypad.show();
         } else {
             right.run(); // no code to ask for: never lock anyone in
@@ -109,12 +119,19 @@ public final class MeeTuneLockKeypad {
 
     /** Picks a new passcode of 4 or 6 digits, typed twice. {@code done} runs once it is kept. */
     public static void create(@NonNull Activity a, @Nullable Bitmap backdrop, int digits, @NonNull Runnable done) {
-        new MeeTuneLockKeypad(a, backdrop, true, true, digits == 6 ? 6 : 4, done, null).show();
+        create(a, MeeTuneLockCode.FILE, null, backdrop, digits, done);
     }
 
-    private MeeTuneLockKeypad(Activity activity, @Nullable Bitmap backdrop, boolean cancellable, boolean creating,
-            int digits, Runnable right, @Nullable Runnable cancelled) {
+    public static void create(@NonNull Activity a, @NonNull String file, @Nullable CharSequence profile,
+            @Nullable Bitmap backdrop, int digits, @NonNull Runnable done) {
+        new MeeTuneLockKeypad(a, file, profile, backdrop, true, true, digits == 6 ? 6 : 4, done, null).show();
+    }
+
+    private MeeTuneLockKeypad(Activity activity, String file, @Nullable CharSequence profile, @Nullable Bitmap backdrop,
+            boolean cancellable, boolean creating, int digits, Runnable right, @Nullable Runnable cancelled) {
         mActivity = activity;
+        mFile = file;
+        mProfile = profile;
         mCancellable = cancellable;
         mCreating = creating;
         mDigits = digits;
@@ -154,7 +171,7 @@ public final class MeeTuneLockKeypad {
         mFinger.setScaleType(ImageView.ScaleType.FIT_CENTER);
         mFinger.setBackground(glass(mFinger));
         mFinger.setContentDescription(activity.getString(R.string.meetune_lock_code_fingerprint));
-        boolean finger = !creating && MeeTuneLockCode.fingerprint(activity) && MeeTuneLockCode.canFingerprint(activity);
+        boolean finger = !creating && MeeTuneLockCode.fingerprint(activity, file) && MeeTuneLockCode.canFingerprint(activity);
         mFinger.setVisibility(finger ? View.VISIBLE : View.INVISIBLE);
         mFinger.setOnClickListener(v -> askFinger());
         mBoard.addView(mFinger);
@@ -203,11 +220,11 @@ public final class MeeTuneLockKeypad {
         dressWindow();
 
         if (creating) {
-            choose(phoneIsLocked() ? "" : activity.getString(R.string.meetune_lock_code_no_recovery));
+            choose(phoneIsLocked() ? "" : words(R.string.meetune_lock_code_no_recovery, R.string.profile_pin_no_recovery));
         } else {
-            title(R.string.meetune_lock_code_enter);
+            title(words(R.string.meetune_lock_code_enter, R.string.profile_pin_enter));
             message("");
-            mFoot.setText(R.string.meetune_lock_code_forgot);
+            mFoot.setText(words(R.string.meetune_lock_code_forgot, R.string.profile_pin_forgot));
             mFoot.setVisibility(View.INVISIBLE);
         }
         empty();
@@ -226,7 +243,7 @@ public final class MeeTuneLockKeypad {
         if (mCreating) {
             return;
         }
-        if (MeeTuneLockCode.waitMs(mActivity) > 0) {
+        if (MeeTuneLockCode.waitMs(mActivity, mFile) > 0) {
             offerForgot();
             countDown();
         }
@@ -266,7 +283,7 @@ public final class MeeTuneLockKeypad {
         String code = mTyped.toString();
         mBusy = true;
         if (!mCreating) {
-            MeeTuneLockCode.check(mActivity, code, this::checked);
+            MeeTuneLockCode.check(mActivity, mFile, code, this::checked);
         } else {
             mHandler.postDelayed(() -> chosen(code), 150); // the last dot is seen filled
         }
@@ -305,10 +322,10 @@ public final class MeeTuneLockKeypad {
         empty();
         refuse();
         offerForgot();
-        if (MeeTuneLockCode.waitMs(mActivity) > 0) {
+        if (MeeTuneLockCode.waitMs(mActivity, mFile) > 0) {
             countDown();
         } else {
-            message(mActivity.getString(R.string.meetune_lock_code_wrong));
+            message(words(R.string.meetune_lock_code_wrong, R.string.profile_pin_wrong));
         }
     }
 
@@ -322,7 +339,7 @@ public final class MeeTuneLockKeypad {
 
     /** Too many wrong tries: the keys are off and the message counts down. */
     private void countDown() {
-        long left = MeeTuneLockCode.waitMs(mActivity);
+        long left = MeeTuneLockCode.waitMs(mActivity, mFile);
         boolean started = !mWaiting;
         mWaiting = left > 0;
         for (Key key : mKeys) {
@@ -378,8 +395,8 @@ public final class MeeTuneLockKeypad {
         }
         CancellationSignal signal = new CancellationSignal();
         BiometricPrompt.Builder builder = new BiometricPrompt.Builder(mActivity)
-                .setTitle(mActivity.getString(forgot ? R.string.meetune_lock_code_forgot_title
-                        : R.string.meetune_lock_code_fingerprint_title));
+                .setTitle(forgot ? words(R.string.meetune_lock_code_forgot_title, R.string.profile_pin_forgot_title)
+                        : mActivity.getString(R.string.meetune_lock_code_fingerprint_title));
         if (!forgot) {
             builder.setNegativeButton(mActivity.getString(R.string.meetune_lock_code_use_code),
                     mActivity.getMainExecutor(), (d, which) -> promptOver(signal));
@@ -406,9 +423,9 @@ public final class MeeTuneLockKeypad {
                                 return;
                             }
                             if (forgot) {
-                                MeeTuneLockCode.clear(mActivity);
+                                MeeTuneLockCode.clear(mActivity, mFile);
                             } else {
-                                MeeTuneLockCode.forgetTries(mActivity);
+                                MeeTuneLockCode.forgetTries(mActivity, mFile);
                             }
                             finish(mRight);
                         }
@@ -438,7 +455,7 @@ public final class MeeTuneLockKeypad {
 
     private void choose(CharSequence message) {
         mFirst = null;
-        title(R.string.meetune_lock_code_choose);
+        title(words(R.string.meetune_lock_code_choose, R.string.profile_pin_choose));
         message(message);
         mFoot.setText(mActivity.getString(R.string.meetune_lock_code_digits, String.valueOf(mDigits == 4 ? 6 : 4)));
         mFoot.setVisibility(View.VISIBLE);
@@ -459,19 +476,19 @@ public final class MeeTuneLockKeypad {
         }
         if (code.equals(mFirst)) {
             mDialog.setCancelable(false); // it is being kept: too late to back out
-            MeeTuneLockCode.set(mActivity, code, () -> finish(mRight));
+            MeeTuneLockCode.set(mActivity, mFile, code, () -> finish(mRight));
             return;
         }
         mBusy = false;
         empty();
         if (mFirst == null) {
             mFirst = code;
-            title(R.string.meetune_lock_code_again);
+            title(mActivity.getString(R.string.meetune_lock_code_again));
             message("");
             mFoot.setVisibility(View.INVISIBLE);
         } else {
             refuse();
-            choose(mActivity.getString(R.string.meetune_lock_code_mismatch));
+            choose(words(R.string.meetune_lock_code_mismatch, R.string.profile_pin_mismatch));
         }
     }
 
@@ -565,7 +582,12 @@ public final class MeeTuneLockKeypad {
         bars.setAppearanceLightNavigationBars(false);
     }
 
-    private void title(int text) {
+    /** MeeTune's passcode, or the PIN of a profile (%1$s its name). */
+    private CharSequence words(int meeTune, int profile) {
+        return mProfile == null ? mActivity.getString(meeTune) : mActivity.getString(profile, mProfile);
+    }
+
+    private void title(CharSequence text) {
         mTitle.setText(text);
         mDialog.setTitle(text); // what TalkBack calls the window
     }

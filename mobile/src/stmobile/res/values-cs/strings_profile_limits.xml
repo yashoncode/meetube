@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Domovská stránka je v tomto profilu vypnutá. Videa najdete v Hledání a Odběrech.</string>
+    <string name="mobile_profile_approved_empty">Ze schválených kanálů tu nic není. Dospělý kanál schválí tím, že ho začne odebírat.</string>
+    <string name="mobile_profile_not_approved">Tento kanál není schválený</string>
+    <string name="mobile_profile_not_approved_text">Dospělý může schválit %1$s. Videa z tohoto kanálu se pak v tomto profilu přehrají.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Dospělý ho může schválit. Jeho videa se pak v tomto profilu přehrají.</string>
+    <string name="mobile_profile_approve">Schválit kanál</string>
+</resources>

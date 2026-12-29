@@ -311,7 +311,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
                 boolean incognito = IntentExtractor.isIncognitoIntent(intent);
                 // MEETUBE(shorts): a /shorts/ link opens the Shorts player, the Shorts feed after it
                 // (ShortsOverlay), unless Settings > Advanced turned Shorts off (the phone's ShortsFilter.off).
-                if (IntentExtractor.isShortsUrl(intent) && !getContext()
+                if (IntentExtractor.isShortsUrl(intent) && !com.liskovsoft.smartyoutubetv2.common.misc.ProfileLimits.sNoShorts && !getContext()
                         .getSharedPreferences("meetube_shorts", Context.MODE_PRIVATE).getBoolean("off", false)) {
                     Video video = Video.from(videoId);
                     video.isShorts = true;

@@ -190,7 +190,7 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         if (mSharedPrefsDir.isDirectory() && !FileHelpers.isEmpty(mSharedPrefsDir)) {
             File destination = new File(target, mSharedPrefsDir.getName());
             FileHelpers.copy(mSharedPrefsDir, destination,
-                    file -> Helpers.endsWithAny(file.getName(), Utils.BACKUP_PREFS) && !BackupExclusions.isSignInFile(file), null);
+                    file -> Helpers.endsWithAny(file.getName(), Utils.BACKUP_PREFS) && !BackupExclusions.isLeftOut(file), null);
 
             // Don't store unique id
             FileHelpers.delete(new File(destination, HiddenPrefs.SHARED_PREFERENCES_NAME + ".xml"));
@@ -199,7 +199,7 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         if (mFilesDir.isDirectory() && !FileHelpers.isEmpty(mFilesDir)) {
             File destination = new File(target, mFilesDir.getName());
             // NEWTUBE(backup): sign-in tokens stay out of the zip (shared storage)
-            FileHelpers.copy(mFilesDir, destination, file -> !BackupExclusions.isSignInFile(file), dir -> Helpers.equalsAny(dir.getName(), Utils.BACKUP_DIRS));
+            FileHelpers.copy(mFilesDir, destination, file -> !BackupExclusions.isLeftOut(file), dir -> Helpers.equalsAny(dir.getName(), Utils.BACKUP_DIRS));
         }
     }
 

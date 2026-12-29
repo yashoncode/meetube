@@ -30,6 +30,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.NetPath;
+import com.liskovsoft.smartyoutubetv2.common.misc.ProfileLimits;
 import com.liskovsoft.smartyoutubetv2.common.misc.PhoneUi;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -625,7 +626,12 @@ public class SuggestionsController extends BasePlayerController {
             return;
         }
 
+        String channelBefore = video.channelId;
         video.sync(mediaItemMetadata);
+        // MEETUBE(profiles): once per channel, or a held video would ask in a loop.
+        if (ProfileLimits.sApproval != null && !Helpers.equals(channelBefore, video.channelId)) {
+            getController(VideoLoaderController.class).onChannelKnown(video);
+        }
         // NEWTUBE(kids-channel): /next names the channel of a video opened by its id alone (a
         // share link), for a kids-channel proof whose /player answers named none.
         MediaServiceManager.noteChannel(video);

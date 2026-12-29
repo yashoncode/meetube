@@ -42,6 +42,8 @@ public class MobileWebSignInActivity extends MobileActivity {
      */
     public static final String EXTRA_THEN_URL = "then_url";
     private static final int MAX_SLOTS = 10;
+    /** MEETUBE(profiles): how many of this page are open; while one is, a profile without an account sees the cookies. */
+    public static volatile int sOpen;
     private static final String TAG = "WebSignIn";
 
     private final ExecutorService mWorker = Executors.newSingleThreadExecutor();
@@ -62,6 +64,7 @@ public class MobileWebSignInActivity extends MobileActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        sOpen++;
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         setContentView(R.layout.activity_mobile_web_signin);
         mStatus = findViewById(R.id.web_signin_status);
@@ -81,7 +84,7 @@ public class MobileWebSignInActivity extends MobileActivity {
         // Signed in on the web a moment ago (OneAccount): straight to the approval page.
         mWebDone = mThenUrl != null && !getIntent().getBooleanExtra(EXTRA_ADD, false)
                 && WebSignInState.isSignedIn(this);
-        startSignIn();
+        com.newtube.mobile.Profiles.guardScreen(this, this::startSignIn); // MEETUBE(profiles)
     }
 
     @Override protected boolean isBackStackScreen() { return false; }
@@ -248,7 +251,9 @@ public class MobileWebSignInActivity extends MobileActivity {
     }
 
     private boolean isAdding() {
-        return getIntent().getBooleanExtra(EXTRA_ADD, false) && WebSignInState.isSignedIn(this);
+        // MEETUBE(profiles): the accounts of the other profiles stay signed in, so there it always adds.
+        return (getIntent().getBooleanExtra(EXTRA_ADD, false) || !com.newtube.mobile.Profiles.isMain())
+                && !WebSignInState.accounts(this).isEmpty();
     }
 
     /**
@@ -317,6 +322,7 @@ public class MobileWebSignInActivity extends MobileActivity {
 
     @Override protected void onDestroy() {
         mClosed = true;
+        sOpen--;
         mWorker.shutdownNow();
         destroyWebView();
         super.onDestroy();

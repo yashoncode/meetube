@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): "Who's watching?" (ui/profiles) and the PIN of a profile. -->
+<resources>
+    <string name="profiles_title">Профілі</string>
+    <string name="profiles_search_words">profiles kids student pin хто дивиться людина люди діти дитина учень навчання інкогніто змінити користувач родина батьківський контроль код блокування</string>
+    <string name="profiles_who">Хто дивиться?</string>
+    <string name="profiles_intro">Кожен профіль має власну головну сторінку, історію, пошук і налаштування, і на всіх вистачає одного облікового запису Google.</string>
+    <string name="profiles_hold_hint">Утримуйте вкладку «%1$s», щоб змінити профіль</string>
+    <string name="profiles_edit">Змінити</string>
+    <string name="profiles_done">Готово</string>
+    <string name="profiles_edit_title">Зміна профілів</string>
+    <string name="profiles_add">Додати профіль</string>
+    <string name="profiles_switching">Відкривається %1$s…</string>
+    <string name="profiles_ask_at_start">Запитувати під час запуску, хто дивиться</string>
+    <string name="profiles_ask_at_start_summary">Щоразу, коли відкривається застосунок, перш ніж щось з\'явиться</string>
+    <string name="profile_main">Основний профіль</string>
+    <string name="profile_default_name">Профіль %1$s</string>
+    <string name="profile_in_use">Використовується</string>
+    <string name="profile_edit_named">Змінити: %1$s</string>
+    <string name="profile_kind_normal">Звичайний</string>
+    <string name="profile_kind_normal_summary">Власні головна сторінка, історія, пошук і налаштування</string>
+    <string name="profile_kind_kids">Дитячий</string>
+    <string name="profile_kind_kids_summary">Без Shorts, коментарів, чату трансляцій і MeeTune. Безпечний режим приховує більшість відео для дорослих, але YouTube може щось пропустити.</string>
+    <string name="profile_kind_student">Навчання</string>
+    <string name="profile_kind_student_summary">Без головної сторінки, Shorts і запропонованих відео. Пошук, підписки й плейлисти залишаються.</string>
+    <string name="profile_kind_incognito_summary">Починається порожнім і забуває все, коли ви з нього виходите</string>
+    <string name="profile_name">Ім\'я</string>
+    <string name="profile_color">Колір %1$s</string>
+    <string name="profile_add_button">Додати</string>
+    <string name="profile_save">Зберегти</string>
+    <string name="profile_account">Обліковий запис YouTube</string>
+    <string name="profile_account_none">Лише на цьому телефоні</string>
+    <string name="profile_account_none_summary">Підписки й історія зберігаються тут. Для плейлистів потрібен обліковий запис.</string>
+    <string name="profile_account_note">Профілі можуть використовувати один обліковий запис. Підписки й плейлисти в них спільні, а головна сторінка, історія та пошук у кожного свої.</string>
+    <string name="profile_approved_only">Лише канали, які я схвалю</string>
+    <string name="profile_approved_only_summary">Показує лише канали, які ви схвалите для цього профілю</string>
+    <string name="profile_pin">PIN-код</string>
+    <string name="profile_pin_set">Установити PIN-код</string>
+    <string name="profile_pin_change_or_remove">Змінити або прибрати PIN-код</string>
+    <string name="profile_pin_change">Змінити PIN-код</string>
+    <string name="profile_pin_remove">Прибрати PIN-код</string>
+    <string name="profile_pin_summary">Потрібен, щоб відкрити цей профіль</string>
+    <string name="profile_pin_kids_summary">Потрібен, щоб вийти з дитячого профілю або відкрити налаштування</string>
+    <string name="profile_pin_enter">PIN-код: %1$s</string>
+    <string name="profile_pin_choose">Виберіть PIN-код: %1$s</string>
+    <string name="profile_pin_mismatch">PIN-коди не збігаються. Почніть знову.</string>
+    <string name="profile_pin_wrong">Неправильний PIN-код</string>
+    <string name="profile_pin_no_recovery">На цьому телефоні немає блокування екрана, тому забутий PIN-код не відновити.</string>
+    <string name="profile_pin_forgot">Забули PIN-код?</string>
+    <string name="profile_pin_forgot_title">Прибрати PIN-код: %1$s</string>
+    <string name="profile_delete">Видалити профіль</string>
+    <string name="profile_delete_title">Видалити %1$s?</string>
+    <string name="profile_delete_text">Його історію, пошукові запити й налаштування на цьому телефоні теж буде видалено. Обліковий запис YouTube залишиться без змін.</string>
+    <string name="profile_clear_history">Лише те, що дивилися в цьому профілі. Історія облікового запису залишиться.</string>
+</resources>

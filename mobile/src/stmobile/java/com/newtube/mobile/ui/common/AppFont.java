@@ -158,7 +158,7 @@ public final class AppFont {
     }
 
     private static File file(Context context) {
-        return new File(context.getApplicationContext().getFilesDir(), "custom_font");
+        return new File(context.getApplicationContext().getFilesDir(), com.newtube.mobile.Profiles.file("custom_font"));
     }
 
     public static boolean isEmojiSupported() {
@@ -190,7 +190,7 @@ public final class AppFont {
     }
 
     private static File emojiFile(Context context) {
-        return new File(context.getApplicationContext().getFilesDir(), "custom_emoji");
+        return new File(context.getApplicationContext().getFilesDir(), com.newtube.mobile.Profiles.file("custom_emoji"));
     }
 
     /** True when {@code file} is a font that draws 😀 itself. */

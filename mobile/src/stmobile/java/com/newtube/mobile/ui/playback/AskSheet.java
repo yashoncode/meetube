@@ -550,7 +550,7 @@ public final class AskSheet {
     // ---------------------------------------------------------------------------------------------
 
     private static File file(Context context, String videoId) {
-        return new File(new File(context.getFilesDir(), "ask"), videoId.replaceAll("[^A-Za-z0-9_-]", "_") + ".json");
+        return new File(new File(context.getFilesDir(), com.newtube.mobile.Profiles.file("ask")), videoId.replaceAll("[^A-Za-z0-9_-]", "_") + ".json");
     }
 
     private static Session load(Context context, String videoId) {

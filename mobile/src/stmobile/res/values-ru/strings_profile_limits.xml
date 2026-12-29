@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): what a Kids or Student profile goes without. -->
+<resources>
+    <string name="mobile_profile_home_off">Главная отключена в этом профиле. Видео можно найти в поиске и подписках.</string>
+    <string name="mobile_profile_approved_empty">Здесь нет ничего с одобренных каналов. Взрослый одобряет канал, подписавшись на него.</string>
+    <string name="mobile_profile_not_approved">Этот канал не одобрен</string>
+    <string name="mobile_profile_not_approved_text">Взрослый может одобрить %1$s. После этого видео канала будут доступны в этом профиле.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Взрослый может его одобрить. После этого видео канала будут доступны в этом профиле.</string>
+    <string name="mobile_profile_approve">Одобрить канал</string>
+</resources>

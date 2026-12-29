@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): "Who's watching?" (ui/profiles) and the PIN of a profile. -->
+<resources>
+    <string name="profiles_title">个人资料</string>
+    <string name="profiles_search_words">profiles kids student pin 谁在观看 用户 成员 儿童 孩子 学生 学习 无痕 切换 家庭 家长控制 密码 锁定</string>
+    <string name="profiles_who">谁在观看？</string>
+    <string name="profiles_intro">每个个人资料都有自己的首页、历史记录、搜索和设置，一个 Google 账号就够所有人使用。</string>
+    <string name="profiles_hold_hint">长按“%1$s”标签即可切换个人资料</string>
+    <string name="profiles_edit">编辑</string>
+    <string name="profiles_done">完成</string>
+    <string name="profiles_edit_title">编辑个人资料</string>
+    <string name="profiles_add">添加个人资料</string>
+    <string name="profiles_switching">正在打开 %1$s…</string>
+    <string name="profiles_ask_at_start">启动时询问谁在观看</string>
+    <string name="profiles_ask_at_start_summary">每次打开应用时，在显示任何内容之前</string>
+    <string name="profile_main">主要个人资料</string>
+    <string name="profile_default_name">个人资料 %1$s</string>
+    <string name="profile_in_use">使用中</string>
+    <string name="profile_edit_named">编辑 %1$s</string>
+    <string name="profile_kind_normal">普通</string>
+    <string name="profile_kind_normal_summary">有自己的首页、历史记录、搜索和设置</string>
+    <string name="profile_kind_kids">儿童</string>
+    <string name="profile_kind_kids_summary">没有 Shorts、评论、实时聊天和 MeeTune。受限模式会隐藏大部分成人视频，但 YouTube 可能会有遗漏。</string>
+    <string name="profile_kind_student">学生</string>
+    <string name="profile_kind_student_summary">没有首页推荐、Shorts 和推荐视频。搜索、订阅和播放列表保留。</string>
+    <string name="profile_kind_incognito_summary">每次从空白开始，离开时忘记一切</string>
+    <string name="profile_name">名称</string>
+    <string name="profile_color">颜色 %1$s</string>
+    <string name="profile_add_button">添加</string>
+    <string name="profile_save">保存</string>
+    <string name="profile_account">YouTube 账号</string>
+    <string name="profile_account_none">仅在此手机上</string>
+    <string name="profile_account_none_summary">订阅和历史记录保存在这里。播放列表需要账号。</string>
+    <string name="profile_account_note">多个个人资料可以使用同一个账号。它们共享该账号的订阅和播放列表，首页、历史记录和搜索则各自独立。</string>
+    <string name="profile_approved_only">仅限我批准的频道</string>
+    <string name="profile_approved_only_summary">只显示你为此个人资料批准的频道</string>
+    <string name="profile_pin">PIN 码</string>
+    <string name="profile_pin_set">设置 PIN 码</string>
+    <string name="profile_pin_change_or_remove">更改或移除 PIN 码</string>
+    <string name="profile_pin_change">更改 PIN 码</string>
+    <string name="profile_pin_remove">移除 PIN 码</string>
+    <string name="profile_pin_summary">打开此个人资料时需要输入</string>
+    <string name="profile_pin_kids_summary">离开儿童资料或打开设置时需要输入</string>
+    <string name="profile_pin_enter">%1$s 的 PIN 码</string>
+    <string name="profile_pin_choose">为 %1$s 选择 PIN 码</string>
+    <string name="profile_pin_mismatch">两次 PIN 码不一致，请重新开始。</string>
+    <string name="profile_pin_wrong">PIN 码错误</string>
+    <string name="profile_pin_no_recovery">此手机没有屏幕锁定，忘记的 PIN 码无法找回。</string>
+    <string name="profile_pin_forgot">忘记 PIN 码？</string>
+    <string name="profile_pin_forgot_title">移除 %1$s 的 PIN 码</string>
+    <string name="profile_delete">删除个人资料</string>
+    <string name="profile_delete_title">删除 %1$s？</string>
+    <string name="profile_delete_text">它在此手机上的历史记录、搜索和设置也会被删除。YouTube 账号保持不变。</string>
+    <string name="profile_clear_history">仅限在此个人资料中观看的内容。账号自己的历史记录会保留。</string>
+</resources>

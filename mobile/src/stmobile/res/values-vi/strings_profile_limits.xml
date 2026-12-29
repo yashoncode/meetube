@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): what a Kids or Student profile goes without. -->
+<resources>
+    <string name="mobile_profile_home_off">Trang chủ đang tắt trong hồ sơ này. Hãy tìm video ở Tìm kiếm và Kênh đăng ký.</string>
+    <string name="mobile_profile_approved_empty">Không có gì từ các kênh được duyệt. Người lớn duyệt một kênh bằng cách đăng ký kênh đó.</string>
+    <string name="mobile_profile_not_approved">Kênh này chưa được duyệt</string>
+    <string name="mobile_profile_not_approved_text">Người lớn có thể duyệt %1$s. Sau đó video của kênh sẽ phát được trong hồ sơ này.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Người lớn có thể duyệt kênh. Sau đó video của kênh sẽ phát được trong hồ sơ này.</string>
+    <string name="mobile_profile_approve">Duyệt kênh</string>
+</resources>

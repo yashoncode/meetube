@@ -184,6 +184,12 @@ public class MotherActivity extends FragmentActivity {
         }
     }
 
+    /** MEETUBE(profiles): each added profile has its own settings files. */
+    @Override
+    public android.content.SharedPreferences getSharedPreferences(String name, int mode) {
+        return super.getSharedPreferences(ProfileSettings.file(name), mode);
+    }
+
     @Override
     protected void attachBaseContext(Context context) {
         Context contextWrapper = null;

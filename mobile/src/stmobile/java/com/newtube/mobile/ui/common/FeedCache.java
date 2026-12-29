@@ -253,6 +253,6 @@ public final class FeedCache {
     }
 
     private static File snapshotDir(Context context) {
-        return new File(context.getFilesDir(), SNAPSHOT_DIR);
+        return new File(context.getFilesDir(), com.newtube.mobile.Profiles.file(SNAPSHOT_DIR));
     }
 }

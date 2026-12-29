@@ -72,7 +72,7 @@ public class MobileChannelPostsActivity extends MobileActivity implements MiniPl
             });
 
     private void openComments(CommunityPost post) {
-        if (post.commentsParams == null) return;
+        if (post.commentsParams == null || com.newtube.mobile.Profiles.hidesComments()) return; // MEETUBE(profiles)
         mCommentsPost = post;
         mComments.setSource(post.id, "post:detail:" + post.commentsParams, null, post.replyCountText);
         mComments.open();

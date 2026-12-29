@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): what a Kids or Student profile goes without. -->
+<resources>
+    <string name="mobile_profile_home_off">此个人资料已关闭首页。可在搜索和订阅中查找视频。</string>
+    <string name="mobile_profile_approved_empty">这里没有已批准频道的内容。家长订阅频道即表示批准。</string>
+    <string name="mobile_profile_not_approved">此频道未获批准</string>
+    <string name="mobile_profile_not_approved_text">家长可以批准 %1$s。之后即可在此个人资料中播放其视频。</string>
+    <string name="mobile_profile_not_approved_text_unnamed">家长可以批准该频道。之后即可在此个人资料中播放其视频。</string>
+    <string name="mobile_profile_approve">批准频道</string>
+</resources>

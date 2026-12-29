@@ -259,6 +259,12 @@ public final class MobileDownloadService extends Service {
         ContextCompat.startForegroundService(context, intent);
     }
 
+    /** MEETUBE(profiles): each added profile has its own settings files. */
+    @Override
+    public android.content.SharedPreferences getSharedPreferences(String name, int mode) {
+        return super.getSharedPreferences(com.liskovsoft.smartyoutubetv2.common.misc.ProfileSettings.file(name), mode);
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();

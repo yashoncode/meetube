@@ -9,6 +9,7 @@ import androidx.annotation.Nullable;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SponsorBlockOffline;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadFailure;
+import com.newtube.mobile.Profiles;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -122,13 +123,22 @@ public final class DownloadRegistry {
         }, "SponsorBlockBackfill").start();
     }
 
+    /** Everyone's: what lists or plays them to someone asks {@link #visible} too. */
     public synchronized List<DownloadItem> items() {
         return new ArrayList<>(mItems);
     }
 
+    /** MEETUBE(profiles): Kids sees only what was downloaded in it; everyone else sees all of them. */
+    public static boolean visible(DownloadItem item) {
+        return !Profiles.isKids() || Profiles.file("").equals(item.profile);
+    }
+
     /** Newest first, the order the screen shows. */
     public synchronized List<DownloadItem> itemsNewestFirst() {
-        List<DownloadItem> result = new ArrayList<>(mItems);
+        List<DownloadItem> result = new ArrayList<>();
+        for (DownloadItem item : mItems) {
+            if (visible(item)) result.add(item);
+        }
         java.util.Collections.reverse(result);
         return result;
     }
@@ -150,7 +160,7 @@ public final class DownloadRegistry {
     @Nullable
     public synchronized DownloadItem findDone(String videoId, int kind) {
         for (DownloadItem item : mItems) {
-            if (item.isDone() && !item.isClip() && item.videoId.equals(videoId) && item.kind == kind) {
+            if (item.isDone() && !item.isClip() && item.videoId.equals(videoId) && item.kind == kind && visible(item)) {
                 return item;
             }
         }
@@ -176,7 +186,7 @@ public final class DownloadRegistry {
     @Nullable
     public synchronized DownloadItem findActive(String videoId) {
         for (DownloadItem item : mItems) {
-            if ((item.isActive() || item.isPaused()) && item.videoId.equals(videoId)) {
+            if ((item.isActive() || item.isPaused()) && item.videoId.equals(videoId) && visible(item)) {
                 return item;
             }
         }
@@ -191,7 +201,7 @@ public final class DownloadRegistry {
     public synchronized DownloadItem findActive(String videoId, int kind) {
         for (DownloadItem item : mItems) {
             if ((item.isActive() || item.isPaused()) && !item.isClip()
-                    && item.kind == kind && item.videoId.equals(videoId)) {
+                    && item.kind == kind && item.videoId.equals(videoId) && visible(item)) {
                 return item;
             }
         }
@@ -229,7 +239,7 @@ public final class DownloadRegistry {
     @Nullable
     synchronized DownloadItem findFailed(String videoId, boolean song) {
         for (DownloadItem item : mItems) {
-            if (item.isFailed() && !item.isClip() && item.song == song && item.videoId.equals(videoId)) {
+            if (item.isFailed() && !item.isClip() && item.song == song && item.videoId.equals(videoId) && visible(item)) {
                 return item;
             }
         }

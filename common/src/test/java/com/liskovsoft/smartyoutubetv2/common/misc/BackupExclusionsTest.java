@@ -33,4 +33,12 @@ public class BackupExclusionsTest {
         assertFalse(BackupExclusions.isSignInFile(new File("AuthTokenCache.xml")));
         assertFalse(BackupExclusions.isSignInFile(null));
     }
+
+    @Test
+    public void addedProfiles_areLeftOut() {
+        assertTrue(BackupExclusions.isLeftOut(new File(PREFS, "p1~io.github.aleixrodriala.arc_preferences.xml")));
+        assertTrue(BackupExclusions.isLeftOut(new File(FILES, "app_prefs/p12~general_data")));
+        assertFalse(BackupExclusions.isLeftOut(new File(FILES, "app_prefs/general_data")));
+        assertFalse(BackupExclusions.isLeftOut(new File(FILES, "app_prefs/Pop~Star_general_data"))); // an account's name
+    }
 }

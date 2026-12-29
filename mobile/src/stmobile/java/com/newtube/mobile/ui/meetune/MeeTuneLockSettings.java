@@ -625,7 +625,7 @@ public final class MeeTuneLockSettings extends MobileActivity {
         if (uri == null) return; // cancelled: the wallpaper stays as it was
         Context app = getApplicationContext();
         new Thread(() -> {
-            File dir = new File(app.getFilesDir(), "meetune_lock");
+            File dir = new File(app.getFilesDir(), com.newtube.mobile.Profiles.file("meetune_lock"));
             File file = new File(dir, "photo_" + System.currentTimeMillis() + ".jpg");
             boolean saved = false;
             try {

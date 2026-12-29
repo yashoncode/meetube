@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): around the profile in use, in the accent's two colours (ProfilePickerActivity). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:innerRadius="55dp"
+    android:shape="ring"
+    android:thickness="3dp"
+    android:useLevel="false">
+    <gradient
+        android:angle="315"
+        android:endColor="?attr/colorPrimary"
+        android:startColor="?attr/colorPrimary" />
+</shape>

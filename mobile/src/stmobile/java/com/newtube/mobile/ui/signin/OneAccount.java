@@ -30,6 +30,7 @@ public final class OneAccount {
     }
 
     public static void follow(Context context, @Nullable Account account) {
+        com.newtube.mobile.Profiles.onAccount(context, account); // MEETUBE(profiles)
         WebSignInState.Account web = webFor(context, account);
         if (web != null && web.slot != WebSignInState.selectedSlot(context)) {
             WebSignInState.select(context, web.slot);
@@ -153,6 +154,12 @@ public final class OneAccount {
     static void finishEverywhere(android.app.Activity activity, @Nullable String webName) {
         for (Account account : accounts()) {
             if (webName != null && account.getName() != null && account.getName().trim().equalsIgnoreCase(webName.trim())) {
+                if (!com.newtube.mobile.Profiles.isMain() && !account.isSelected()) {
+                    // MEETUBE(profiles): signed in already for another profile: this one uses it from now on.
+                    com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter
+                            .instance(activity).selectAccount(account);
+                    follow(activity, account);
+                }
                 return;
             }
         }

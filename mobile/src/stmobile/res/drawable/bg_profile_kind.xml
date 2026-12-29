@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): the kind picked while adding a profile. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/mobile_color_divider" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+</selector>

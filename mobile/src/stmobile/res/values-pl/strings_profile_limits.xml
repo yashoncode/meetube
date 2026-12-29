@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): what a Kids or Student profile goes without. -->
+<resources>
+    <string name="mobile_profile_home_off">Strona główna jest wyłączona w tym profilu. Filmy znajdziesz w Szukaj i Subskrypcjach.</string>
+    <string name="mobile_profile_approved_empty">Nie ma tu nic z zatwierdzonych kanałów. Dorosły zatwierdza kanał, subskrybując go.</string>
+    <string name="mobile_profile_not_approved">Ten kanał nie jest zatwierdzony</string>
+    <string name="mobile_profile_not_approved_text">Dorosły może zatwierdzić kanał %1$s. Jego filmy będą wtedy działać w tym profilu.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Dorosły może go zatwierdzić. Jego filmy będą wtedy działać w tym profilu.</string>
+    <string name="mobile_profile_approve">Zatwierdź kanał</string>
+</resources>

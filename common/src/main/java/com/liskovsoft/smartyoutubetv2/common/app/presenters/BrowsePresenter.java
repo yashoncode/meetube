@@ -392,7 +392,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     private void initRowAndGridMapping() {
-        mRowMapping.put(MediaGroup.TYPE_HOME, getContentService().getHomeObserve());
+        mRowMapping.put(MediaGroup.TYPE_HOME, com.liskovsoft.smartyoutubetv2.common.misc.ProfileLimits.sApproval == null
+                ? getContentService().getHomeObserve()
+                // MEETUBE(profiles): only approved channels are shown, so their videos are Home; YouTube's would lose nearly all
+                : getContentService().getSubscriptionsObserve().map(java.util.Collections::singletonList));
         mRowMapping.put(MediaGroup.TYPE_TRENDING, getContentService().getTrendingObserve());
         mRowMapping.put(MediaGroup.TYPE_KIDS_HOME, getContentService().getKidsHomeObserve());
         mRowMapping.put(MediaGroup.TYPE_SPORTS, getContentService().getSportsObserve());
@@ -1018,7 +1021,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         if (sHomeFeedOff && section.getId() == MediaGroup.TYPE_HOME) {
             getView().showProgressBar(false);
             getView().showError(null); // the page that says it's off
-            if (groups != null && !sHomeShortsAsked) {
+            if (groups != null && !sHomeShortsAsked && !com.liskovsoft.smartyoutubetv2.common.misc.ProfileLimits.sNoShorts) {
                 // The Shorts tab's picks for the account come out of Home's first page: once, unseen.
                 sHomeShortsAsked = true;
                 Disposable unused = groups.take(1).subscribe(page -> {}, error -> sHomeShortsAsked = false);
@@ -1529,10 +1532,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         if (isHistorySection() && GeneralData.instance(getContext()).getHistoryState() == GeneralData.HISTORY_DISABLED) {
             getView().showProgressBar(false); // issue #340: "Don't save" shows no History, signed in or not
-        } else if (getSignInService().isSigned()) {
+        } else if (getSignInService().isSigned() && !(isHistorySection() && MediaServiceManager.instance().hasPhoneHistory())) {
             callback.run();
         } else if (getView() != null) {
-            if (isHistorySection() && !VideoStateService.instance(getContext()).isEmpty()) {
+            if (isHistorySection() && (getSignInService().isSigned() || !VideoStateService.instance(getContext()).isEmpty())) {
                 getView().showProgressBar(false);
                 VideoGroup videoGroup = VideoGroup.from(getCurrentSection());
                 appendLocalHistory(videoGroup);

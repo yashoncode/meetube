@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): "Who's watching?" (ui/profiles) and the PIN of a profile. -->
+<resources>
+    <string name="profiles_title">Profile</string>
+    <string name="profiles_search_words">profiles kids student pin kto ogląda osoba osoby dzieci dziecko uczeń nauka incognito przełącz użytkownik rodzina kontrola rodzicielska kod blokada</string>
+    <string name="profiles_who">Kto ogląda?</string>
+    <string name="profiles_intro">Każdy profil ma własną stronę główną, historię, wyszukiwania i ustawienia, a wszystkim wystarczy jedno konto Google.</string>
+    <string name="profiles_hold_hint">Przytrzymaj kartę „%1$s”, aby zmienić profil</string>
+    <string name="profiles_edit">Edytuj</string>
+    <string name="profiles_done">Gotowe</string>
+    <string name="profiles_edit_title">Edytuj profile</string>
+    <string name="profiles_add">Dodaj profil</string>
+    <string name="profiles_switching">Otwieranie: %1$s…</string>
+    <string name="profiles_ask_at_start">Pytaj na starcie, kto ogląda</string>
+    <string name="profiles_ask_at_start_summary">Przy każdym otwarciu aplikacji, zanim cokolwiek się pokaże</string>
+    <string name="profile_main">Profil główny</string>
+    <string name="profile_default_name">Profil %1$s</string>
+    <string name="profile_in_use">W użyciu</string>
+    <string name="profile_edit_named">Edytuj: %1$s</string>
+    <string name="profile_kind_normal">Zwykły</string>
+    <string name="profile_kind_normal_summary">Własna strona główna, historia, wyszukiwania i ustawienia</string>
+    <string name="profile_kind_kids">Dzieci</string>
+    <string name="profile_kind_kids_summary">Bez Shorts, komentarzy, czatu na żywo i MeeTune. Tryb ograniczonego dostępu ukrywa większość filmów dla dorosłych, ale YouTube może niektóre przeoczyć.</string>
+    <string name="profile_kind_student">Uczeń</string>
+    <string name="profile_kind_student_summary">Bez strony głównej, Shorts i proponowanych filmów. Wyszukiwarka, subskrypcje i playlisty zostają.</string>
+    <string name="profile_kind_incognito_summary">Zaczyna pusty i zapomina wszystko, gdy z niego wyjdziesz</string>
+    <string name="profile_name">Nazwa</string>
+    <string name="profile_color">Kolor %1$s</string>
+    <string name="profile_add_button">Dodaj</string>
+    <string name="profile_save">Zapisz</string>
+    <string name="profile_account">Konto YouTube</string>
+    <string name="profile_account_none">Tylko na tym telefonie</string>
+    <string name="profile_account_none_summary">Subskrypcje i historia są zapisywane tutaj. Playlisty wymagają konta.</string>
+    <string name="profile_account_note">Profile mogą używać tego samego konta. Mają wspólne subskrypcje i playlisty, a stronę główną, historię i wyszukiwania każdy ma własne.</string>
+    <string name="profile_approved_only">Tylko kanały, które zatwierdzę</string>
+    <string name="profile_approved_only_summary">Pokazuje tylko kanały zatwierdzone przez Ciebie dla tego profilu</string>
+    <string name="profile_pin">PIN</string>
+    <string name="profile_pin_set">Ustaw PIN</string>
+    <string name="profile_pin_change_or_remove">Zmień lub usuń PIN</string>
+    <string name="profile_pin_change">Zmień PIN</string>
+    <string name="profile_pin_remove">Usuń PIN</string>
+    <string name="profile_pin_summary">Wymagany przy otwieraniu tego profilu</string>
+    <string name="profile_pin_kids_summary">Wymagany przy wychodzeniu z profilu dziecięcego i otwieraniu ustawień</string>
+    <string name="profile_pin_enter">PIN: %1$s</string>
+    <string name="profile_pin_choose">Wybierz PIN: %1$s</string>
+    <string name="profile_pin_mismatch">Kody PIN się różnią. Zacznij od nowa.</string>
+    <string name="profile_pin_wrong">Nieprawidłowy PIN</string>
+    <string name="profile_pin_no_recovery">Ten telefon nie ma blokady ekranu, więc zapomnianego kodu PIN nie da się odzyskać.</string>
+    <string name="profile_pin_forgot">Nie pamiętasz PIN-u?</string>
+    <string name="profile_pin_forgot_title">Usuń PIN: %1$s</string>
+    <string name="profile_delete">Usuń profil</string>
+    <string name="profile_delete_title">Usunąć %1$s?</string>
+    <string name="profile_delete_text">Usunięte zostaną też jego historia, wyszukiwania i ustawienia na tym telefonie. Konto YouTube pozostanie bez zmian.</string>
+    <string name="profile_clear_history">Tylko to, co oglądano w tym profilu. Historia konta zostaje.</string>
+</resources>

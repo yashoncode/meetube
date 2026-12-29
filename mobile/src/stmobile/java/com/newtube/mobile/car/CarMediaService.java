@@ -115,6 +115,12 @@ public class CarMediaService extends MediaLibraryService {
     private final Runnable mLyricTick = this::showLyricLine;
     private final RouteRecovery mRecovery = new RouteRecovery();
 
+    /** MEETUBE(profiles): each added profile has its own settings files. */
+    @Override
+    public android.content.SharedPreferences getSharedPreferences(String name, int mode) {
+        return super.getSharedPreferences(com.liskovsoft.smartyoutubetv2.common.misc.ProfileSettings.file(name), mode);
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -176,7 +182,7 @@ public class CarMediaService extends MediaLibraryService {
     @Nullable
     @Override
     public MediaLibrarySession onGetSession(@NonNull MediaSession.ControllerInfo controller) {
-        return mSession;
+        return com.newtube.mobile.Profiles.hidesMeeTune() ? null : mSession; // MEETUBE(profiles): the car is MeeTune only
     }
 
     @Override
