@@ -37,6 +37,8 @@
 
     <!-- Watch page (portrait content under the video) -->
     <dimen name="mobile_watch_content_padding">12dp</dimen>
+    <!-- How far the pinned Up next chips' frost melts into the cards below them. -->
+    <dimen name="mobile_watch_frost_fade">28dp</dimen>
     <dimen name="mobile_watch_avatar_size">40dp</dimen>
     <dimen name="mobile_watch_related_thumb_width">160dp</dimen>
     <dimen name="mobile_watch_related_thumb_height">90dp</dimen>

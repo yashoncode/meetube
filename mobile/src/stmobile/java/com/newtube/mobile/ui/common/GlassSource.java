@@ -60,7 +60,9 @@ public class GlassSource extends FrameLayout {
     /** What a glass over this source frosts first: its opaque background, kept while it is see-through. */
     @Nullable
     public android.graphics.drawable.Drawable ground() {
-        return mGround != null ? mGround : getBackground();
+        if (mGround == null) return getBackground();
+        mGround.setBounds(0, 0, getWidth(), getHeight()); // kept before the first layout, it had no size yet
+        return mGround;
     }
 
     /**

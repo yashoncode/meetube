@@ -47,6 +47,12 @@ public final class WatchLook {
         return on ? Math.max(0, Math.min(scrollY - top, room)) : 0;
     }
 
+    /** How docked a row {@code height} tall is once it moved {@code offset}: 0 to 1 over its own height, eased. */
+    static float docked(int offset, int height) {
+        float t = height > 0 ? Math.max(0f, Math.min(1f, offset / (float) height)) : offset > 0 ? 1f : 0f;
+        return t * t * (3f - 2f * t);
+    }
+
     /** Settings > Player buttons > Speed button: the top bar button a speed button takes the place
      *  of ("mobile_player_cast", "mobile_player_subtitles" or "mobile_player_audio"), or "" for none. */
     public static String speedReplaces(Context context) {

@@ -15,4 +15,13 @@ public class PinnedChipsTest {
         assertEquals(0, WatchLook.pinnedOffset(true, 1500, 900, 0)); // no list, nothing to pin over
         assertEquals(0, WatchLook.pinnedOffset(false, 1500, 900, 4000)); // switched off
     }
+
+    @Test
+    public void theFrostComesInOverTheRowsOwnHeight() {
+        assertEquals(0f, WatchLook.docked(0, 100), 0f);
+        assertEquals(.5f, WatchLook.docked(50, 100), .001f);
+        assertEquals(1f, WatchLook.docked(100, 100), 0f);
+        assertEquals(1f, WatchLook.docked(4000, 100), 0f);
+        assertEquals(1f, WatchLook.docked(10, 0), 0f); // not laid out: no division by zero
+    }
 }

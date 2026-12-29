@@ -1249,6 +1249,19 @@
                     android:textSize="16sp"
                     android:fontFamily="?attr/appFontMedium" />
 
+                <!-- MEETUBE(pin chips): the frost behind the pinned chips. The cards blur away under it and
+                     its foot melts into them (pinRelatedChips). It takes no room on the page. -->
+                <com.newtube.mobile.ui.common.GlassView
+                    android:id="@+id/mobile_watch_related_frost"
+                    android:layout_width="match_parent"
+                    android:layout_height="112dp"
+                    android:layout_marginBottom="-112dp"
+                    android:visibility="invisible"
+                    app:glassCornerRadius="0dp"
+                    app:glassFadeBottom="@dimen/mobile_watch_frost_fade"
+                    app:glassLiquid="false"
+                    app:glassTopBar="true" />
+
                 <!-- MEETUBE(issue #74): All / From <channel> over the related list. -->
                 <HorizontalScrollView
                     android:id="@+id/mobile_watch_related_chips"
@@ -1304,12 +1317,19 @@
                     layout="@layout/mobile_watch_related_skeleton"
                     android:visibility="gone" />
 
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/mobile_watch_related"
+                <com.newtube.mobile.ui.common.GlassSource
+                    android:id="@+id/mobile_watch_related_source"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false"
-                    tools:listitem="@layout/item_mobile_related_video" />
+                    android:layout_height="wrap_content">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/mobile_watch_related"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:nestedScrollingEnabled="false"
+                        tools:listitem="@layout/item_mobile_related_video" />
+
+                </com.newtube.mobile.ui.common.GlassSource>
 
             </LinearLayout>
 
