@@ -3420,6 +3420,7 @@ public class MobilePlaybackActivity extends MobileActivity
         MobileSheets.setPlayerShown(false, false); // onResume's bars pass sets it again
         applyKeepScreenOn(false); // a hidden window must not hold the screen; onStart re-applies
         stopProgressUpdates();
+        updateSwipeBrightness(); // nor its brightness: the phone wakes at its own (issue #737)
         Utils.removeCallbacks(mInfoPillRunnable);
         cancelAutoHide();
         if (mShorts != null) {
@@ -10621,7 +10622,8 @@ public class MobilePlaybackActivity extends MobileActivity
     private void updateSwipeBrightness() {
         if (mSwipeLevels != null) {
             boolean uprightFull = mPortraitFull && (mShorts == null || !mShorts.isActive());
-            mSwipeLevels.setBrightnessActive((isLandscape() || uprightFull) && !mIsInPip && !mPipEnterPending);
+            mSwipeLevels.setBrightnessActive((isLandscape() || uprightFull) && !mIsInPip && !mPipEnterPending
+                    && !mIsStopped);
         }
     }
 

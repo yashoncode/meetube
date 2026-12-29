@@ -353,6 +353,9 @@ final class SwipeLevels {
     }
 
     private void applyWindowBrightness(float value) {
+        if (value == 0f) {
+            value = 0.01f; // the darkest, never 0: some phones switch the backlight off there (issue #737)
+        }
         WindowManager.LayoutParams params = mWindow.getAttributes();
         if (params.screenBrightness != value) {
             params.screenBrightness = value;
