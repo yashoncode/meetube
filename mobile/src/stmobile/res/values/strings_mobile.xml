@@ -522,6 +522,8 @@
     <string name="mobile_settings_experimental">Experimental</string>
     <!-- NEWTUBE(gestures): Settings > Player, the switches for the optional player swipes (#12). -->
     <string name="mobile_settings_gestures">Gestures</string>
+    <string name="mobile_settings_gesture_fullscreen">Swipe for full screen</string>
+    <string name="mobile_settings_gesture_fullscreen_summary">Up on the video to enter, down in the middle to leave</string>
     <string name="mobile_settings_gesture_brightness">Swipe for brightness</string>
     <string name="mobile_settings_gesture_brightness_summary">Up and down on the left of the fullscreen video</string>
     <string name="mobile_settings_gesture_remember_brightness">Remember brightness</string>

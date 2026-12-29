@@ -246,6 +246,8 @@
     <string name="pin_unpin_from_sidebar">添加至侧边栏或从中移除</string>
     <string name="mobile_settings_experimental">实验性</string>
     <string name="mobile_settings_gestures">手势</string>
+    <string name="mobile_settings_gesture_fullscreen">滑动切换全屏</string>
+    <string name="mobile_settings_gesture_fullscreen_summary">在视频上向上滑动进入，在中间向下滑动退出</string>
     <string name="mobile_settings_gesture_brightness">滑动调节亮度</string>
     <string name="mobile_settings_gesture_brightness_summary">在全屏视频左侧上下滑动</string>
     <string name="mobile_settings_gesture_remember_brightness">记住亮度</string>

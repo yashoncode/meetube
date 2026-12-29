@@ -250,6 +250,8 @@
     <string name="mobile_you_pinned">Fixat</string>
     <string name="mobile_settings_experimental">Experimental</string>
     <string name="mobile_settings_gestures">Gesturi</string>
+    <string name="mobile_settings_gesture_fullscreen">Glisează pentru ecran complet</string>
+    <string name="mobile_settings_gesture_fullscreen_summary">În sus pe videoclip pentru a intra, în jos la mijloc pentru a ieși</string>
     <string name="mobile_settings_gesture_brightness">Glisează pentru luminozitate</string>
     <string name="mobile_settings_gesture_brightness_summary">Sus și jos, în stânga videoclipului afișat pe ecranul complet</string>
     <string name="mobile_settings_gesture_remember_brightness">Ține minte luminozitatea</string>

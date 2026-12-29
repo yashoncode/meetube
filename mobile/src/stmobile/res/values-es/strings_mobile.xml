@@ -182,6 +182,8 @@
     <string name="pin_unpin_from_sidebar">Fijar en Tú</string>
     <string name="mobile_settings_experimental">Experimental</string>
     <string name="mobile_settings_gestures">Gestos</string>
+    <string name="mobile_settings_gesture_fullscreen">Deslizar para la pantalla completa</string>
+    <string name="mobile_settings_gesture_fullscreen_summary">Hacia arriba sobre el vídeo para entrar, hacia abajo en el centro para salir</string>
     <string name="mobile_settings_gesture_brightness">Deslizar para el brillo</string>
     <string name="mobile_settings_gesture_brightness_summary">Arriba y abajo a la izquierda del vídeo a pantalla completa</string>
     <string name="mobile_settings_gesture_remember_brightness">Recordar el brillo</string>

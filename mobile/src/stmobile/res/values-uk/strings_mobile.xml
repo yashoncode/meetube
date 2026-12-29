@@ -431,6 +431,8 @@
     <string name="pin_unpin_from_sidebar">Закріпити в розділі «Ви»</string>
     <string name="mobile_settings_experimental">Експериментальні</string>
     <string name="mobile_settings_gestures">Жести</string>
+    <string name="mobile_settings_gesture_fullscreen">Повний екран жестом</string>
+    <string name="mobile_settings_gesture_fullscreen_summary">Угору по відео, щоб увійти, униз посередині, щоб вийти</string>
     <string name="mobile_settings_gesture_brightness">Яскравість жестом</string>
     <string name="mobile_settings_gesture_brightness_summary">Угору й униз ліворуч від повноекранного відео</string>
     <string name="mobile_settings_gesture_remember_brightness">Запам’ятовувати яскравість</string>

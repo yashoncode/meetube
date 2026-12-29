@@ -420,6 +420,8 @@
     <string name="mobile_settings_experimental">Thử nghiệm</string>
     <!-- NEWTUBE(gestures): Settings > Player, the switches for the optional player swipes (#12). -->
     <string name="mobile_settings_gestures">Cử chỉ</string>
+    <string name="mobile_settings_gesture_fullscreen">Vuốt để xem toàn màn hình</string>
+    <string name="mobile_settings_gesture_fullscreen_summary">Vuốt lên trên video để vào, vuốt xuống ở giữa để thoát</string>
     <string name="mobile_settings_gesture_brightness">Vuốt để chỉnh độ sáng</string>
     <string name="mobile_settings_gesture_brightness_summary">Vuốt lên và xuống ở bên trái video toàn màn hình</string>
     <string name="mobile_settings_gesture_remember_brightness">Ghi nhớ độ sáng</string>

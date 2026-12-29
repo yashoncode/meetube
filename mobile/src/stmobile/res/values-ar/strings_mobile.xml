@@ -316,6 +316,8 @@
     <string name="pin_unpin_from_sidebar">تثبيت في «أنت»</string>
     <string name="mobile_settings_experimental">تجريبية</string>
     <string name="mobile_settings_gestures">الإيماءات</string>
+    <string name="mobile_settings_gesture_fullscreen">السحب لملء الشاشة</string>
+    <string name="mobile_settings_gesture_fullscreen_summary">لأعلى على الفيديو للدخول، ولأسفل في المنتصف للخروج</string>
     <string name="mobile_settings_gesture_brightness">السحب لضبط السطوع</string>
     <string name="mobile_settings_gesture_brightness_summary">لأعلى أو لأسفل على يسار الفيديو في وضع ملء الشاشة</string>
     <string name="mobile_settings_gesture_remember_brightness">تذكّر السطوع</string>

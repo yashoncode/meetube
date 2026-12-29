@@ -10333,7 +10333,7 @@ public class MobilePlaybackActivity extends MobileActivity
      */
     private boolean beginPortraitExitDrag(float dy) {
         if (mPlayer == null || mWatchScroll == null || mWatchRoot == null || mMorphAnimator != null
-                || mMorphFraction != 0f) {
+                || mMorphFraction != 0f || !PlayerGesturePrefs.isFullscreenSwipeOn(this)) {
             return false;
         }
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) mVideoArea.getLayoutParams();
@@ -10435,7 +10435,8 @@ public class MobilePlaybackActivity extends MobileActivity
      * no haptics); past it, letting go rotates - the fullscreen button's own toggle.
      */
     private int beginFullscreenSwipe(int swipe) {
-        if (mPlayer == null || mMorphAnimator != null || mMorphFraction != 0f) {
+        if (mPlayer == null || mMorphAnimator != null || mMorphFraction != 0f
+                || !PlayerGesturePrefs.isFullscreenSwipeOn(this)) { // Settings > Gestures can turn it off
             return PlayerContainerLayout.SWIPE_NONE;
         }
         if (mFullscreenSettle != null) {

@@ -334,6 +334,8 @@
     <string name="pin_unpin_from_sidebar">Przypnij w Moim profilu</string>
     <string name="mobile_settings_experimental">Eksperymentalne</string>
     <string name="mobile_settings_gestures">Gesty</string>
+    <string name="mobile_settings_gesture_fullscreen">Przesuń, aby włączyć pełny ekran</string>
+    <string name="mobile_settings_gesture_fullscreen_summary">W górę na filmie, aby włączyć, w dół na środku, aby wyjść</string>
     <string name="mobile_settings_gesture_brightness">Przesuń, aby zmienić jasność</string>
     <string name="mobile_settings_gesture_brightness_summary">W górę i w dół po lewej stronie filmu na pełnym ekranie</string>
     <string name="mobile_settings_gesture_remember_brightness">Zapamiętaj jasność</string>

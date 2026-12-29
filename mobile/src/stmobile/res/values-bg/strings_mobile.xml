@@ -506,6 +506,8 @@
     <string name="mobile_settings_experimental">Експериментални</string>
     <!-- NEWTUBE(gestures): Settings > Player, the switches for the optional player swipes (#12). -->
     <string name="mobile_settings_gestures">Жестове</string>
+    <string name="mobile_settings_gesture_fullscreen">Плъзгане за цял екран</string>
+    <string name="mobile_settings_gesture_fullscreen_summary">Нагоре върху видеоклипа за вход, надолу в средата за изход</string>
     <string name="mobile_settings_gesture_brightness">Плъзгане за яркост</string>
     <string name="mobile_settings_gesture_brightness_summary">Нагоре и надолу в лявата част на видеоклипа на цял екран</string>
     <string name="mobile_settings_gesture_remember_brightness">Запомняне на яркостта</string>

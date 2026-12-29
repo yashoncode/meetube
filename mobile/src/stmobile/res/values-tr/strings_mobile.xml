@@ -498,6 +498,8 @@
     <string name="mobile_settings_experimental">Deneysel</string>
     <!-- NEWTUBE(gestures): Settings > Player, the switches for the optional player swipes (#12). -->
     <string name="mobile_settings_gestures">Hareketler</string>
+    <string name="mobile_settings_gesture_fullscreen">Tam ekran için kaydır</string>
+    <string name="mobile_settings_gesture_fullscreen_summary">Girmek için videoda yukarı, çıkmak için ortada aşağı kaydırın</string>
     <string name="mobile_settings_gesture_brightness">Parlaklık için kaydır</string>
     <string name="mobile_settings_gesture_brightness_summary">Tam ekranda videonun solunda yukarı veya aşağı kaydırın</string>
     <string name="mobile_settings_gesture_remember_brightness">Parlaklığı hatırla</string>

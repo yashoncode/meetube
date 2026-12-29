@@ -245,8 +245,13 @@ public final class PlayerPages {
                 tweaks::isRememberPositionOfLiveVideosEnabled, tweaks::setRememberPositionOfLiveVideosEnabled));
 
         // NEWTUBE(gestures): the optional player swipes (#12), on by default (PlayerGesturePrefs);
-        // the fullscreen and minimize swipes are always on.
+        // the minimize swipe is always on.
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_gestures)));
+        // MEETUBE(issue #710): it was always on, with no row here to show it.
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_gesture_fullscreen),
+                context.getString(R.string.mobile_settings_gesture_fullscreen_summary),
+                () -> PlayerGesturePrefs.isFullscreenSwipeOn(context),
+                on -> PlayerGesturePrefs.setFullscreenSwipeOn(context, on)));
         // MEETUBE(issue #333): brightness and volume each on their own.
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_gesture_brightness),
                 context.getString(R.string.mobile_settings_gesture_brightness_summary),
