@@ -116,19 +116,22 @@
 
         </LinearLayout>
 
-        <LinearLayout
+        <com.newtube.mobile.ui.channel.PlaylistActionsRow
             android:id="@+id/mobile_channel_uploads_actions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="horizontal">
+            android:layout_marginTop="16dp">
 
             <!-- The place of Play all: PlayAllPill is drawn over it. -->
             <Space
                 android:id="@+id/mobile_channel_uploads_header_play_all"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1" />
+                android:layout_width="match_parent"
+                android:layout_height="48dp" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
 
             <!-- MEETUBE(playlist page): + on Watch later and your own playlists, search to add. -->
             <androidx.appcompat.widget.AppCompatImageButton
@@ -189,7 +192,9 @@
                 android:src="@drawable/ic_mobile_search"
                 app:tint="@color/mobile_color_on_surface" />
 
-        </LinearLayout>
+            </LinearLayout>
+
+        </com.newtube.mobile.ui.channel.PlaylistActionsRow>
 
         <!-- MEETUBE(playlist find): the search icon opens this; it filters the cards by title and channel. -->
         <FrameLayout

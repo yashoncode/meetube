@@ -806,7 +806,7 @@ public class MobileChannelUploadsActivity extends MobileActivity
 
     private void maybeTriggerPagination(boolean userScroll) {
         // A failed next page waits for Try again instead of re-firing on every scroll frame.
-        if (mVideos.isEmpty() || mPresenter == null || mLoadMoreFooter.isFailed() || playlistBusy() || mPageLoading) {
+        if (mVideos.isEmpty() || mPresenter == null || mLoadMoreFooter.isFailed() || playlistBusy() || pageLoading()) {
             return;
         }
 
@@ -979,13 +979,17 @@ public class MobileChannelUploadsActivity extends MobileActivity
      * video ticked, so the whole list is one tap away and any video can be left out first.
      */
     private void downloadAll() {
-        if (playlistBusy() || !PlaylistHeaderAdapter.canDownload(mPresenter.getChannel())) {
+        if (playlistBusy()) {
             return;
+        }
+        if (mLastGroup != null && mLastGroup.getNextPageKey() != null) { // a long list takes a while (issue #789)
+            MobileSnackbar.show(this, R.string.mobile_playlist_loading);
         }
         loadPlaylist(BULK_SELECT);
     }
 
     private void openSelection() {
+        MobileSnackbar.dismiss(); // "Loading playlist" would lie over the bar
         if (mSelection == null) {
             mSelection = new com.newtube.mobile.ui.common.ListSelection<>(findViewById(R.id.mobile_channel_uploads_root),
                     findViewById(R.id.mobile_channel_uploads_glass), mGrid,
@@ -1043,6 +1047,14 @@ public class MobileChannelUploadsActivity extends MobileActivity
         return videos != null && !videos.isEmpty() ? videos.get(videos.size() - 1) : null;
     }
 
+    /**
+     * A page load cancelled from elsewhere (Home shares the presenter) never says it ended, so ask:
+     * Download, Sort and the next page waited for it for good (issue #789).
+     */
+    private boolean pageLoading() {
+        return mPageLoading && mPresenter.hasPendingActions();
+    }
+
     private void loadPlaylist(int action) {
         if (playlistBusy() || mTornDown) {
             return;
@@ -1055,9 +1067,10 @@ public class MobileChannelUploadsActivity extends MobileActivity
     }
 
     private void continuePlaylistLoad() {
-        if (mBulkAction == BULK_NONE || mTornDown || mPageLoading) {
+        if (mBulkAction == BULK_NONE || mTornDown || pageLoading()) {
             return;
         }
+        mPageLoading = false;
         if (mLoadMoreFooter.isFailed() || mLastGroup == null) {
             failPlaylistLoad();
             return;
@@ -1076,6 +1089,9 @@ public class MobileChannelUploadsActivity extends MobileActivity
             mBulkPageKeys.add(key);
             // MEETUBE(playlist page): use the presenter's continuation, anchored in server order.
             mPresenter.onScrollEnd(anchor);
+            if (!mPageLoading) { // it didn't start: say so rather than wait for good
+                failPlaylistLoad();
+            }
             return;
         }
         int action = mBulkAction;

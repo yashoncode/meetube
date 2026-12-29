@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.util.AttributeSet;
+import android.view.MotionEvent;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -40,6 +41,22 @@ public class PlayAllPill extends MaterialButton {
             mExtra = extra;
             invalidate();
         }
+    }
+
+    /** How wide the icon and the words are with the pill drawn at a height. */
+    float wordsWidth(int height) {
+        return (getPaint().measureText(getText().toString()) + getIconSize() + getIconPadding())
+                * height / (40 * getResources().getDisplayMetrics().density);
+    }
+
+    /** Only the drawn pill takes touches: the view can be wider, over the button beside it (issue #808). */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN
+                && (event.getX() < -mExtra || event.getX() > getWidth() + mExtra)) {
+            return false;
+        }
+        return super.dispatchTouchEvent(event);
     }
 
     @Override

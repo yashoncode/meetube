@@ -261,6 +261,14 @@ public final class MobileSnackbar {
         }
     }
 
+    /** Takes the message on screen away, for something that opens in its place. */
+    public static void dismiss() {
+        Snackbar last = sLast != null ? sLast.get() : null;
+        if (last != null) {
+            last.dismiss();
+        }
+    }
+
     private static boolean canHost(@Nullable Activity activity) {
         return activity != null && !activity.isFinishing() && !activity.isDestroyed()
                 && !isOverlay(activity);
