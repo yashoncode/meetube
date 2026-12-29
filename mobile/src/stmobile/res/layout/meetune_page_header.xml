@@ -54,6 +54,23 @@
         android:textColor="@color/mobile_color_on_surface_secondary"
         android:textSize="12sp" />
 
+    <!-- An artist's (issue #772): the app's Subscribe pill, glass once subscribed. -->
+    <TextView
+        android:id="@+id/meetune_subscribe"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_watch_subscribe"
+        android:fontFamily="?attr/appFontMedium"
+        android:gravity="center"
+        android:maxLines="1"
+        android:minWidth="128dp"
+        android:paddingHorizontal="24dp"
+        android:text="@string/mobile_watch_subscribe"
+        android:textColor="@color/mobile_color_on_inverse_surface"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/meetune_header_actions"
         android:layout_width="wrap_content"

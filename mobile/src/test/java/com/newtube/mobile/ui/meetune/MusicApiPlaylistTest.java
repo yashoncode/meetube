@@ -98,6 +98,24 @@ public class MusicApiPlaylistTest {
         assertFalse("no likes yet", MusicApi.asksSignIn(new JSONObject().put("contents", new JSONObject())));
     }
 
+    /** Issue #772: an artist's head has its Subscribe, and its state is not the top song's like. */
+    @Test
+    public void anArtistHeadKnowsWhetherItIsSubscribed() throws Exception {
+        MusicApi.Item head = MusicApi.shelves(artist(true, "INDIFFERENT"), "UCx").get(0).items.get(0);
+        assertEquals("UCx", head.subscribeId);
+        assertTrue(head.saved);
+        assertFalse(MusicApi.shelves(artist(false, "LIKE"), "UCx").get(0).items.get(0).saved);
+    }
+
+    private static JSONObject artist(boolean subscribed, String topSong) throws Exception {
+        JSONObject like = new JSONObject().put("likeButtonRenderer", new JSONObject().put("likeStatus", topSong));
+        JSONObject button = new JSONObject().put("channelId", "UCx").put("subscribed", subscribed);
+        return new JSONObject().put("contents", new JSONArray().put(like))
+                .put("header", new JSONObject().put("musicImmersiveHeaderRenderer", new JSONObject()
+                        .put("title", new JSONObject().put("simpleText", "Artist"))
+                        .put("subscriptionButton", new JSONObject().put("subscribeButtonRenderer", button))));
+    }
+
     @Test
     public void aCopyIsNotTheKeptPage() throws Exception {
         MusicApi.Shelf kept = MusicApi.shelves(playlist(rows("a")), "VLx").get(0);

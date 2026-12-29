@@ -78,6 +78,8 @@ final class MusicApi {
         boolean saved;
         /** Signed out, an album or playlist head whose Add saves the page on the phone (#331). */
         boolean phoneSave;
+        /** An artist head's channel, for its Subscribe (issue #772); {@link #saved} then says subscribed. */
+        String subscribeId;
         /** The album and the first artist its line links to: the song menu's Open album and Open artist. */
         String album;
         String albumId;
@@ -161,7 +163,8 @@ final class MusicApi {
 
     @SuppressWarnings("unchecked")
     static List<Shelf> browse(Context context, String browseId, @Nullable String params) throws Exception {
-        String key = browseId + "|" + params + "|" + signedIn(context);
+        String key = browseId + "|" + params + "|"
+                + (signedIn(context) ? MeeTune.slot(context) : ""); // what is saved or subscribed is the account's
         Object[] kept = keep(browseId) ? PAGES.get(key) : null;
         if (kept != null && System.currentTimeMillis() - (Long) kept[0] < PAGE_TTL_MS) {
             return copy((List<Shelf>) kept[1]);
@@ -513,6 +516,14 @@ final class MusicApi {
         post(context, save ? "like/like" : "like/removelike",
                 new JSONObject().put("target", new JSONObject().put("playlistId", playlistId)));
         return save;
+    }
+
+    /** Subscribes MeeTune's account to an artist, or unsubscribes; {@code browseId}: the page it was tapped on. */
+    static boolean subscribe(Context context, String channelId, String browseId, boolean on) throws Exception {
+        post(context, on ? "subscription/subscribe" : "subscription/unsubscribe",
+                new JSONObject().put("channelIds", new JSONArray().put(channelId)));
+        PAGES.keySet().removeIf(key -> key.startsWith(browseId + "|")); // kept with the old state
+        return true;
     }
 
     /** Deletes a playlist the account made. Someone else's playlist is refused (an HTTP error throws). */
@@ -1177,6 +1188,12 @@ final class MusicApi {
             Object id = path(like, "target", "playlistId");
             if (id instanceof String) item.saveId = (String) id;
             item.saved = "LIKE".equals(like.optString("likeStatus"));
+        }
+        // After the like: an artist page's first like button is its top song's.
+        JSONObject subscribe = obj(found, "subscriptionButton", "subscribeButtonRenderer");
+        if (subscribe != null) {
+            item.subscribeId = subscribe.optString("channelId", null);
+            item.saved = subscribe.optBoolean("subscribed");
         }
         Object thumbnail = path(found, "thumbnail", "musicThumbnailRenderer");
         if (thumbnail == null) thumbnail = path(found, "thumbnail", "croppedSquareThumbnailRenderer");
