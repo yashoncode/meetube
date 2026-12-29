@@ -51,6 +51,7 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- MeeTune's Phone music (issue #383): the songs already on the phone. -->
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <!-- MEETUBE(tv install): finding and reaching the TV on the Wi-Fi (asked for on Android 17+). -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 

@@ -300,6 +300,13 @@ public final class MeeTune {
         });
     }
 
+    /** The You page's Local Music entry: open MeeTune directly on its MediaStore-backed phone music page. */
+    public static void openLocal(Activity from) {
+        if (off(from)) return;
+        openOnReturn(MeeTuneLocal.PAGE);
+        open(from);
+    }
+
     /** MeeTune back to MeeTube, the same way round: MeeTune blurs away, MeeTube comes back into focus. */
     static void leave(Activity meetune) {
         // a playing song plays on into MeeTube, in its pill there (MeeTubeSongPill, from MiniPlayerBridge.claim)

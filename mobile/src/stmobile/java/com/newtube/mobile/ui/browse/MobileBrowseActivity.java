@@ -3153,6 +3153,7 @@ public class MobileBrowseActivity extends MobileActivity
                 library.add(youSectionRow(personal.get(key), true));
             }
         }
+        library.add(youLocalMusicRow());
         // MEETUBE(issue #242): saved playlists and pinned channels right under History, on a glass
         // card like Library's; two tiles a line so a playlist's name has room.
         if (!savedPlaylists.isEmpty()) {
@@ -3342,6 +3343,20 @@ public class MobileBrowseActivity extends MobileActivity
         String title = getString(watchLater ? R.string.mobile_you_watch_later : R.string.mobile_you_liked_videos);
         int icon = watchLater ? R.drawable.ic_menu_watch_later : R.drawable.ic_watch_thumb_up_outline;
         View row = addYouRow(R.layout.item_mobile_you_tile, icon, title, () -> openLibraryPlaylist(this, playlistId));
+        float density = getResources().getDisplayMetrics().density;
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Math.round(88 * density), 1f);
+        int margin = Math.round(5 * density);
+        lp.setMargins(margin, margin, margin, margin);
+        row.setLayoutParams(lp);
+        return row;
+    }
+
+    /** Local on-device audio, kept in the You page's Library alongside online library entries. */
+    private View youLocalMusicRow() {
+        View row = addYouRow(R.layout.item_mobile_you_tile,
+                R.drawable.ic_meetune_card_local,
+                getString(R.string.mobile_you_local_music),
+                () -> com.newtube.mobile.ui.meetune.MeeTune.openLocal(this));
         float density = getResources().getDisplayMetrics().density;
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Math.round(88 * density), 1f);
         int margin = Math.round(5 * density);

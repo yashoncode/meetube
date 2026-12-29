@@ -399,6 +399,7 @@
     <string name="mobile_you_library">Library</string>
     <string name="mobile_you_watch_later">Watch later</string>
     <string name="mobile_you_liked_videos">Liked videos</string>
+    <string name="mobile_you_local_music">Local Music</string>
 
     <!-- External-link handoff (MobileWebBrowserActivity) -->
     <string name="mobile_no_browser">No app found to open this link</string>
