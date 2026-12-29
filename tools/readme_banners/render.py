@@ -3,7 +3,8 @@
     python tools/readme_banners/render.py [name ...] [--out folder]
 
 No names renders all of them, into .github/assets/meetube/readme/ by default. The words, colours and
-screenshots of the six seek bar posters are the P list in poster.html; support, tv, community and the
+screenshots of the six seek bar posters are the P list in poster.html; release is the changelog poster
+(link it by tag, it changes every release) and release.html#telegram the 1080x1350 Telegram one; support, tv, community and the
 buttons have their own files. Needs Chrome (or CHROME=path), Pillow and the internet (font, TV screenshot).
 The QR code in support.html is a finished drawing of https://buymeacoffee.com/yashwynth: a new link needs
 a new one.
@@ -21,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 CHROME = os.environ.get('CHROME', 'C:/Program Files/Google/Chrome/Application/chrome.exe')
 BANNERS = {  # name: page, width, height, webp quality
     **{n: ('poster.html#' + n, 1800, 920, 88) for n in ('hero', 'watch', 'listen', 'party', 'swipe', 'keep')},
+    'release': ('release.html#changelog', 1800, 2776, 88),
     'tv': ('tv.html', 1800, 920, 88),
     'community': ('community.html', 1800, 500, 88),
     'support': ('support.html', 1800, 900, 92),
