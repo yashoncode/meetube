@@ -273,6 +273,8 @@
     <string name="meetune_loudness_summary">Wszystkie utwory grają równie głośno. Wyłącz tę opcję, aby zachować różnice głośności między utworami na albumie. Zmiana działa od następnego utworu</string>
     <string name="meetune_skip_silence">Pomijanie ciszy</string>
     <string name="meetune_skip_silence_summary">Pomija fragmenty utworów, w których panuje cisza</string>
+    <string name="meetune_play_closed">Graj dalej po zamknięciu aplikacji</string>
+    <string name="meetune_play_closed_summary">Utwór i kolejka po nim grają dalej po usunięciu MeeTube z ostatnich aplikacji. Wyłączone: muzyka zatrzymuje się razem z aplikacją</string>
     <string name="meetune_smooth_switch">Płynna zmiana utworów</string>
     <string name="meetune_smooth_switch_summary">Gdy pomijasz utwór, wracasz do poprzedniego lub wybierasz inny, głośność bieżącego utworu stopniowo maleje, a wybranego rośnie</string>
     <string name="meetune_bit_perfect">Tryb bit-perfect przez USB DAC</string>

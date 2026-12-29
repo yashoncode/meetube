@@ -303,6 +303,8 @@
     <string name="meetune_start_over_summary">Песен, която пуснете отново, започва отначало, вместо оттам, където сте я спрели</string>
     <string name="meetune_skip_silence">Пропускане на тишината</string>
     <string name="meetune_skip_silence_summary">Пропуска тихите части на песните</string>
+    <string name="meetune_play_closed">Продължаване след затваряне</string>
+    <string name="meetune_play_closed_summary">Песента и опашката след нея продължават, когато премахнете MeeTube от скорошните приложения. Когато е изключено, музиката спира заедно с приложението</string>
     <string name="meetune_smooth_switch">Плавна смяна на песните</string>
     <string name="meetune_lyrics_line">Текст над лентата с песента</string>
     <string name="meetune_lyrics_line_summary">Редът, който се пее в момента, над лентата с песента. Ако е изключено, текстът е на едно докосване от бутона „Текст“</string>

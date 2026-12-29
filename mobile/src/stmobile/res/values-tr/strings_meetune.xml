@@ -327,6 +327,8 @@
     <string name="meetune_start_over_summary">Tekrar çaldığın bir şarkı, bıraktığın yerden devam etmek yerine baştan başlar</string>
     <string name="meetune_skip_silence">Sessizliği atla</string>
     <string name="meetune_skip_silence_summary">Şarkıların sessiz bölümlerini atlar</string>
+    <string name="meetune_play_closed">Uygulama kapanınca çalmaya devam et</string>
+    <string name="meetune_play_closed_summary">MeeTube\'u son uygulamalardan kaldırınca şarkı ve ardındaki sıra çalmaya devam eder. Kapalıysa müzik uygulamayla birlikte durur</string>
     <string name="meetune_smooth_switch">Yumuşak şarkı geçişleri</string>
     <string name="meetune_lyrics_line">Şarkı çubuğunun üstünde sözler</string>
     <string name="meetune_lyrics_line_summary">Söylenen satır, şarkı çubuğunun üstünde. Kapalıyken sözler Şarkı sözleri düğmesiyle bir dokunuş uzakta</string>

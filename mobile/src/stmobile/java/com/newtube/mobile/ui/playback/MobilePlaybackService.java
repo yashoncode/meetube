@@ -1009,10 +1009,8 @@ public class MobilePlaybackService extends Service {
         }
         // Reset cold-start flags even if background audio keeps the process alive.
         com.newtube.mobile.ui.common.LastSession.markTaskRemoved();
-        // Background play off (issue #469): a video stops with the app too; MeeTune's songs play on.
-        boolean playOn = com.newtube.mobile.ui.settings.PlayerPages.backgroundPlay(this)
-                || com.newtube.mobile.ui.meetune.MeeTune.isMusic(video);
-        if (mPlayer == null || !mPlayer.getPlayWhenReady() || !playOn
+        // Background play off (issue #469): a video stops with the app too; a song by MeeTune's own switch.
+        if (mPlayer == null || !mPlayer.getPlayWhenReady() || !ClosedPlayback.allowed(this, video)
                 || mPlayer.getPlaybackState() == Player.STATE_ENDED) {
             cancelDemote();
             releaseInternal(true);

@@ -295,6 +295,12 @@ final class ClosedPlayback implements Player.Listener {
         return playWhenReady && state != Player.STATE_ENDED && !live && !shorts && allowed;
     }
 
+    /** The setting for it: MeeTune's own for a song (issue #770), Background play for a video. */
+    static boolean allowed(Context context, @Nullable Video video) {
+        return MeeTune.isMusic(video) ? MeeTune.playClosed(context)
+                : com.newtube.mobile.ui.settings.PlayerPages.backgroundPlay(context);
+    }
+
     /** What follows {@code playing}: the queue, then for a song its Up next. */
     static List<Video> next(Video playing) {
         // ponytail: a video's playlist or suggestions don't follow it, only what the user queued.

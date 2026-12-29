@@ -304,6 +304,8 @@
     <string name="meetune_start_over_summary">A song you play again starts over instead of going on from where you left it</string>
     <string name="meetune_skip_silence">Skip silence</string>
     <string name="meetune_skip_silence_summary">Skips the silent parts of songs</string>
+    <string name="meetune_play_closed">Keep playing when closed</string>
+    <string name="meetune_play_closed_summary">The song and the queue after it play on when you clear MeeTube from recent apps. Off, the music stops with the app</string>
     <string name="meetune_smooth_switch">Smooth song changes</string>
     <string name="meetune_lyrics_line">Lyrics over the song bar</string>
     <string name="meetune_lyrics_line_summary">The line being sung, above the song bar. Off, the lyrics are one tap away on the Lyrics button</string>

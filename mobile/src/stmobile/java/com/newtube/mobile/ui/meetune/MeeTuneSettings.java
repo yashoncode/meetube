@@ -331,6 +331,10 @@ final class MeeTuneSettings {
                 v -> MeeTune.setLoudness(mActivity, !MeeTune.loudness(mActivity)));
         header(R.string.meetune_set_playback);
         LinearLayout playback = card();
+        tip(playback, R.drawable.ic_meetune_play, getString(R.string.meetune_play_closed),
+                getString(R.string.meetune_play_closed_summary), MeeTune.playClosed(mActivity), false,
+                v -> MeeTune.setPlayClosed(mActivity, !MeeTune.playClosed(mActivity))); // issue #770
+        playback.addView(divider());
         tip(playback, R.drawable.ic_player_volume_up, getString(R.string.meetune_smooth_switch),
                 getString(R.string.meetune_smooth_switch_summary), MeeTune.smoothSwitch(mActivity), false,
                 v -> MeeTune.setSmoothSwitch(mActivity, !MeeTune.smoothSwitch(mActivity)));

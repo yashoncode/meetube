@@ -2165,6 +2165,15 @@ public final class MeeTune {
         prefs(context).edit().putBoolean("skip_silence", on).apply();
     }
 
+    /** Music plays on once the app is closed from recent apps (on by default, issue #770). */
+    public static boolean playClosed(Context context) {
+        return prefs(context).getBoolean("play_closed", true);
+    }
+
+    static void setPlayClosed(Context context, boolean on) {
+        prefs(context).edit().putBoolean("play_closed", on).apply();
+    }
+
     /** Home's "Listen again" as Speed dial, pages of 3x3 square tiles as YT Music has it (issue #264). Off: Home as it was. */
     static boolean speedDial(Context context) {
         return prefs(context).getBoolean("speed_dial", false);
