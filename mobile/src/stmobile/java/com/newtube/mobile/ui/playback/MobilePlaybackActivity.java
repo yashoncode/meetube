@@ -2815,6 +2815,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // NEWTUBE(quality-start): video rung switches, every build (a user's diagnostic log too).
         mPlayer.addAnalyticsListener(new com.newtube.mobile.player.VideoRungLog());
         mPlayer.addAnalyticsListener(mDropWatch); // MEETUBE(issue #396)
+        mPlayer.addAnalyticsListener(mHdrReport); // MEETUBE(issue #727)
         if (BuildConfig.DEBUG) {
             mPlayer.addAnalyticsListener(new androidx.media3.exoplayer.util.EventLogger());
             mPlayer.addAnalyticsListener(new NetPathLoadListener(this));
@@ -8306,6 +8307,9 @@ public class MobilePlaybackActivity extends MobileActivity
                     liftLoadingStill("hdr");
                 }
             }
+            if (mPlayer != null) {
+                mHdrReport.log(MobilePlaybackActivity.this, mPlayer, mHdrOutput, videoOutput()); // MEETUBE(issue #727)
+            }
             maybeLiftStillAtFrame();
             onVideoShapeKnown();
             MiniPlayerBridge.releaseFreeze(); // back from a short: the card may show the video now
@@ -8396,6 +8400,13 @@ public class MobilePlaybackActivity extends MobileActivity
     private static final java.util.Set<Integer> sFrostOffShown = new java.util.HashSet<>();
     /** Switched output, waiting for its first frame to retire the old one. */
     private boolean mHdrSwapPending;
+    /** MEETUBE(issue #727): the HDR decision, for the diagnostic log and Stats for nerds. */
+    private final com.newtube.mobile.player.HdrReport mHdrReport = new com.newtube.mobile.player.HdrReport();
+
+    private String videoOutput() {
+        return mHdrOutput ? "SurfaceView" : isShortsMode() ? "TextureView/short"
+                : MiniPlayerBridge.isActive() ? "TextureView/mini" : "TextureView";
+    }
 
     private void updateHdrOutput() {
         // Shorts stay on the texture (SDR): the SurfaceView fought the overlay's glass, peek and paging
@@ -12391,7 +12402,8 @@ public class MobilePlaybackActivity extends MobileActivity
             return;
         }
         mDebugInfoManager = new Media3DebugInfoManager(mDebugViewGroup, mPlayer,
-                mExoPlayerController.getMediaSourceFactory().getBandwidthMeter());
+                mExoPlayerController.getMediaSourceFactory().getBandwidthMeter(),
+                () -> mPlayer != null ? mHdrReport.describe(this, mPlayer, mHdrOutput, videoOutput()) : "");
     }
 
     @Override

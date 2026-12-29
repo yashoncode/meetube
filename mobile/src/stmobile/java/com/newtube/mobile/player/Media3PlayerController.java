@@ -1660,10 +1660,15 @@ public class Media3PlayerController implements Player.Listener {
     }
 
     public static boolean isHdrDisplay(android.content.Context context) {
+        android.view.Display display = defaultDisplay(context);
+        return android.os.Build.VERSION.SDK_INT >= 26 && display != null && display.isHdr();
+    }
+
+    @Nullable
+    static android.view.Display defaultDisplay(android.content.Context context) {
         android.hardware.display.DisplayManager displays = (android.hardware.display.DisplayManager)
                 context.getSystemService(android.content.Context.DISPLAY_SERVICE);
-        android.view.Display display = displays != null ? displays.getDisplay(android.view.Display.DEFAULT_DISPLAY) : null;
-        return android.os.Build.VERSION.SDK_INT >= 26 && display != null && display.isHdr();
+        return displays != null ? displays.getDisplay(android.view.Display.DEFAULT_DISPLAY) : null;
     }
 
     /**

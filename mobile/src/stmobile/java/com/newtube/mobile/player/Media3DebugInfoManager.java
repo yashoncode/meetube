@@ -27,12 +27,15 @@ public class Media3DebugInfoManager {
     private final BandwidthMeter mBandwidthMeter;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final Runnable mUpdateRunnable = this::update;
+    private final java.util.function.Supplier<String> mHdrReport;
     private TextView mTextView;
 
-    public Media3DebugInfoManager(ViewGroup debugViewGroup, ExoPlayer player, BandwidthMeter bandwidthMeter) {
+    public Media3DebugInfoManager(ViewGroup debugViewGroup, ExoPlayer player, BandwidthMeter bandwidthMeter,
+            java.util.function.Supplier<String> hdrReport) {
         mDebugViewGroup = debugViewGroup;
         mPlayer = player;
         mBandwidthMeter = bandwidthMeter;
+        mHdrReport = hdrReport;
     }
 
     public void show(boolean show) {
@@ -84,7 +87,7 @@ public class Media3DebugInfoManager {
                 .append(mBandwidthMeter.getBitrateEstimate() / 1000).append(" kbps\n");
         info.append("buffered ahead: ")
                 .append(Math.max(0, mPlayer.getBufferedPosition() - mPlayer.getCurrentPosition()) / 1000)
-                .append(" s");
+                .append(" s\n").append(mHdrReport.get()); // MEETUBE(issue #727)
 
         mTextView.setText(info);
 
