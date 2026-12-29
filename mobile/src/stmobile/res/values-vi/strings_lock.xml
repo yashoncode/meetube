@@ -133,6 +133,8 @@
     <string name="meetune_lock_set_passcode_note">Đây là mật mã riêng của MeeTune, tách biệt với mật mã điện thoại. Nó khóa màn hình nhạc này, không khóa điện thoại.</string>
     <string name="meetune_lock_set_awake">Giữ màn hình sáng</string>
     <string name="meetune_lock_set_awake_summary">Khi có bài hát đang phát trên màn hình này</string>
+    <string name="meetune_lock_set_auto">Mở khi màn hình tắt</string>
+    <string name="meetune_lock_set_auto_summary">Khi bài hát đang phát và trình phát MeeTune đang mở</string>
     <string name="meetune_lock_set_over">Hiện trên màn hình khóa của điện thoại</string>
     <string name="meetune_lock_set_over_summary">Nhạc có sẵn khi bạn bật sáng điện thoại</string>
     <string name="meetune_lock_set_pin">Giữ nút Trang chủ và Gần đây</string>

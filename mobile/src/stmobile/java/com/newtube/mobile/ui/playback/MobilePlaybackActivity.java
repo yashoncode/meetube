@@ -3037,7 +3037,7 @@ public class MobilePlaybackActivity extends MobileActivity
         if (window == null) {
             return;
         }
-        boolean want = on && !mIsStopped;
+        boolean want = on && !mIsStopped && mLockScreen == null; // MEETUNE: its lock screen has a switch for this
         if (want == ((window.getAttributes().flags & android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) != 0)) {
             // an unchanged setFlags still re-lays out the whole window
         } else if (want) {
@@ -3383,6 +3383,7 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mVideoArea != null) {
             mVideoArea.removeCallbacks(mShortsSingleTap); // MEETUBE(issue #172): no tap after leaving.
         }
+        openLockScreenIfAsleep(); // before the pause below, which may stop the song
         if (mPresenter != null) {
             mPresenter.onViewPaused();
         }
@@ -3419,8 +3420,8 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mLockScreen != null) mLockScreen.setVisible(false);
         MobileSheets.setPlayerShown(false, false); // onResume's bars pass sets it again
         applyKeepScreenOn(false); // a hidden window must not hold the screen; onStart re-applies
-        stopProgressUpdates();
         updateSwipeBrightness(); // nor its brightness: the phone wakes at its own (issue #737)
+        stopProgressUpdates();
         Utils.removeCallbacks(mInfoPillRunnable);
         cancelAutoHide();
         if (mShorts != null) {
@@ -5351,7 +5352,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 showMeeTuneMenu();
             }
             @Override public void lockScreen() {
-                openLockScreen();
+                openLockScreen(false);
             }
             @Override public void openArtist() {
                 if (getVideo() != null) {
@@ -5376,14 +5377,24 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     /** MEETUNE(lock screen music): the audio pill's long press and the menu's row. */
-    private void openLockScreen() {
+    private void openLockScreen(boolean auto) {
         if (mMeeTune == null || !mMeeTune.isShown() || mLockScreen != null || mIsInPip || isFinishing()) return;
         mLockScreen = new MeeTuneLockScreen(this, mMeeTune, meeTuneControls(), this::showSleepTimerSheet, () -> {
             mLockScreen = null;
             updatePipActions(); // Home may open PiP again
+            applyKeepScreenOn(isActivelyPlaying());
         });
-        mLockScreen.show();
+        mLockScreen.show(auto);
         updatePipActions();
+        applyKeepScreenOn(isActivelyPlaying());
+    }
+
+    /** MEETUNE(lock screen music): this pause is the screen turning off, with a song playing in the open player. */
+    private void openLockScreenIfAsleep() {
+        if (!com.newtube.mobile.ui.meetune.MeeTuneLock.on(this, com.newtube.mobile.ui.meetune.MeeTuneLock.AUTO)
+                || !meeTuneSong() || !isActivelyPlaying()) return;
+        android.os.PowerManager power = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+        if (power != null && !power.isInteractive()) openLockScreen(true);
     }
 
     private void showMeeTuneMenu() {
@@ -5413,7 +5424,7 @@ public class MobilePlaybackActivity extends MobileActivity
                         R.string.mobile_player_speed, this::showSpeedSheet),
                 com.newtube.mobile.ui.meetune.MeeTuneSongMenu.karaoke(this),
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_bar_lock, R.string.meetune_lock_title,
-                        () -> getString(R.string.meetune_lock_hold), this::openLockScreen).onLongPress(() -> com.newtube.mobile.ui.meetune.MeeTuneLockSettings.open(this)),
+                        () -> getString(R.string.meetune_lock_hold), () -> openLockScreen(false)).onLongPress(() -> com.newtube.mobile.ui.meetune.MeeTuneLockSettings.open(this)),
                 new com.newtube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_meetune_video, R.string.meetune_canvas,
                         () -> com.newtube.mobile.ui.meetune.MeeTuneSongMenu.canvas(this, video, mMeeTune.canvasIsLoop(),
                                 () -> mMeeTune.reloadCanvas(video))),

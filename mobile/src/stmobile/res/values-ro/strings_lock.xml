@@ -133,6 +133,8 @@
     <string name="meetune_lock_set_passcode_note">Acesta este codul propriu MeeTune, separat de cel al telefonului. Blochează acest ecran de muzică, nu telefonul.</string>
     <string name="meetune_lock_set_awake">Ține ecranul aprins</string>
     <string name="meetune_lock_set_awake_summary">Cât timp se redă o melodie pe acest ecran</string>
+    <string name="meetune_lock_set_auto">Deschide când se stinge ecranul</string>
+    <string name="meetune_lock_set_auto_summary">Când se redă o melodie și playerul MeeTune este deschis</string>
     <string name="meetune_lock_set_over">Arată peste ecranul de blocare al telefonului</string>
     <string name="meetune_lock_set_over_summary">Muzica e acolo când aprinzi telefonul</string>
     <string name="meetune_lock_set_pin">Reține Acasă și Recente</string>

@@ -132,6 +132,8 @@
     <!-- More -->
     <string name="meetune_lock_set_awake">Keep the screen on</string>
     <string name="meetune_lock_set_awake_summary">While a song plays on this screen</string>
+    <string name="meetune_lock_set_auto">Open when the screen turns off</string>
+    <string name="meetune_lock_set_auto_summary">When a song is playing in MeeTune\'s open player</string>
     <string name="meetune_lock_set_over">Show over the phone\'s lock screen</string>
     <string name="meetune_lock_set_over_summary">The music is there when you wake the phone</string>
     <string name="meetune_lock_set_pin">Hold Home and Recents</string>

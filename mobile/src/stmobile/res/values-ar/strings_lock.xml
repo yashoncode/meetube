@@ -133,6 +133,8 @@
     <string name="meetune_lock_set_passcode_note">هذا رمز مرور خاص بـ MeeTune ومنفصل عن رمز هاتفك. إنه يقفل شاشة الموسيقى هذه، وليس هاتفك.</string>
     <string name="meetune_lock_set_awake">إبقاء الشاشة مضاءة</string>
     <string name="meetune_lock_set_awake_summary">أثناء تشغيل أغنية على هذه الشاشة</string>
+    <string name="meetune_lock_set_auto">فتحها عند إطفاء الشاشة</string>
+    <string name="meetune_lock_set_auto_summary">عندما تعمل أغنية ومشغّل MeeTune مفتوح</string>
     <string name="meetune_lock_set_over">إظهارها فوق شاشة قفل الهاتف</string>
     <string name="meetune_lock_set_over_summary">تجد الموسيقى أمامك عند تنشيط الهاتف</string>
     <string name="meetune_lock_set_pin">تعطيل زري الرئيسية والتطبيقات الأخيرة</string>

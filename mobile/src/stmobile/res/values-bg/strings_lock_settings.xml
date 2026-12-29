@@ -132,6 +132,8 @@
     <!-- More -->
     <string name="meetune_lock_set_awake">Екранът да остава включен</string>
     <string name="meetune_lock_set_awake_summary">Докато на този екран свири песен</string>
+    <string name="meetune_lock_set_auto">Отваряне при изгасване на екрана</string>
+    <string name="meetune_lock_set_auto_summary">Когато свири песен и плейърът на MeeTune е отворен</string>
     <string name="meetune_lock_set_over">Показване върху заключения екран на телефона</string>
     <string name="meetune_lock_set_over_summary">Музиката е на екрана, когато събудите телефона</string>
     <string name="meetune_lock_set_pin">Блокиране на „Начало“ и „Скорошни“</string>

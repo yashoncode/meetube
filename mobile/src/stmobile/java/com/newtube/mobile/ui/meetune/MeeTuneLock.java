@@ -96,6 +96,8 @@ public final class MeeTuneLock {
     // -------------------------------------------------------------- behaviour
     /** The screen stays lit while the lock screen shows and the song plays. */
     public static final String AWAKE = key("awake", 1);
+    /** It opens by itself when the screen turns off while a song plays in the open player. */
+    public static final String AUTO = key("auto", 0);
     /** It shows over the phone's own lock screen when the phone wakes. */
     public static final String OVER_PHONE = key("over_phone", 1);
     /** Home and Recents are held too, with Android's app pinning. */

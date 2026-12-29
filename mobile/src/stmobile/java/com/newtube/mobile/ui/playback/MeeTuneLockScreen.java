@@ -3,8 +3,10 @@ package com.newtube.mobile.ui.playback;
 import android.app.Activity;
 import android.app.Dialog;
 import android.app.KeyguardManager;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
@@ -24,6 +26,7 @@ import androidx.activity.ComponentDialog;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -87,6 +90,23 @@ public final class MeeTuneLockScreen implements MeeTuneLockFace.Host {
     private boolean mMotion = true;
     private boolean mClipFound;
     private boolean mPinned;
+    /** It opened by itself, as the screen turned off. */
+    private boolean mAuto;
+    /** The player's screen is on show, and this over it. */
+    private boolean mVisible = true;
+    /** The phone's own lock is being asked to open for this: what comes after is decided already. */
+    private boolean mAsking;
+    private boolean mWatchesUnlock;
+    /** The phone was unlocked (its fingerprint, say): this has nothing left to stand over. */
+    private final BroadcastReceiver mPhoneUnlocked = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            // Without a secure lock Android says this at every wake, so there it stays until the swipe up.
+            if (!isShowing() || mAsking || mCustomizing || !phoneOpen() || MeeTuneLockCode.isSet(mActivity)) return;
+            if (mVisible) freed();
+            else drop();
+        }
+    };
     /** Its settings are open over it; and the wallpaper choice they opened with. */
     private boolean mCustomizing;
     private int mWallpaper;
@@ -129,14 +149,16 @@ public final class MeeTuneLockScreen implements MeeTuneLockFace.Host {
         });
     }
 
-    void show() {
+    /** {@code auto}: the screen just turned off, so it is simply there at the next wake. */
+    void show(boolean auto) {
+        mAuto = auto;
         Window window = mDialog.getWindow();
         if (window == null || mActivity.isFinishing()) return;
         sLocked = MeeTuneLockCode.isSet(mActivity);
         window.setFormat(PixelFormat.TRANSLUCENT); // from the start: changing it as the face lifts costs a frame
         window.setBackgroundDrawable(mBehind);
-        mBehind.setAlpha(0);
-        mFace.rise();
+        mBehind.setAlpha(auto ? 255 : 0);
+        if (!auto) mFace.rise();
         window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
         if (Build.VERSION.SDK_INT >= 28) {
             WindowManager.LayoutParams params = window.getAttributes();
@@ -166,8 +188,11 @@ public final class MeeTuneLockScreen implements MeeTuneLockFace.Host {
         mDialog.show();
         ViewCompat.requestApplyInsets(mFace);
         mSkin.underLock(true); // its own moving cover rests under this one
-        overPhone(MeeTuneLock.on(mActivity, MeeTuneLock.OVER_PHONE));
-        if (MeeTuneLock.on(mActivity, MeeTuneLock.PIN_APP)) {
+        overPhone(auto || MeeTuneLock.on(mActivity, MeeTuneLock.OVER_PHONE));
+        ContextCompat.registerReceiver(mActivity, mPhoneUnlocked, new IntentFilter(Intent.ACTION_USER_PRESENT),
+                ContextCompat.RECEIVER_NOT_EXPORTED);
+        mWatchesUnlock = true;
+        if (!auto && MeeTuneLock.on(mActivity, MeeTuneLock.PIN_APP)) { // by itself it would ask at every wake
             try {
                 mActivity.startLockTask(); // Android asks, and says how to leave
                 mPinned = true;
@@ -189,7 +214,12 @@ public final class MeeTuneLockScreen implements MeeTuneLockFace.Host {
 
     /** The player's screen left (Home, the phone's lock) or is back. */
     void setVisible(boolean visible) {
+        mVisible = visible;
         mHandler.removeCallbacks(mTick);
+        if (visible && mAuto && !mCustomizing && phoneOpen() && !MeeTuneLockCode.isSet(mActivity)) {
+            drop(); // woken before the phone locked, or by a quick fingerprint
+            return;
+        }
         if (visible && mCustomizing) {
             mCustomizing = false;
             sLocked = MeeTuneLockCode.isSet(mActivity);
@@ -213,6 +243,10 @@ public final class MeeTuneLockScreen implements MeeTuneLockFace.Host {
         }
         if (mCameras != null) mCameras.unregisterTorchCallback(mTorchSeen);
         mCameras = null;
+        if (mWatchesUnlock) {
+            mWatchesUnlock = false;
+            mActivity.unregisterReceiver(mPhoneUnlocked);
+        }
         if (mPinned) {
             mPinned = false;
             try {
@@ -249,7 +283,8 @@ public final class MeeTuneLockScreen implements MeeTuneLockFace.Host {
         if (mClip != null && mClip.getPlayWhenReady() != (playing && mMotion)) mClip.setPlayWhenReady(playing && mMotion);
         Window window = mDialog.getWindow();
         if (window != null) {
-            boolean awake = playing && MeeTuneLock.on(mActivity, MeeTuneLock.AWAKE);
+            // Not when it opened by itself: a wake in the pocket would keep the screen lit for the whole song.
+            boolean awake = playing && !mAuto && MeeTuneLock.on(mActivity, MeeTuneLock.AWAKE);
             boolean is = (window.getAttributes().flags & WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) != 0;
             if (awake && !is) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             else if (!awake && is) window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -510,12 +545,30 @@ public final class MeeTuneLockScreen implements MeeTuneLockFace.Host {
             then.run();
             return;
         }
+        mAsking = true;
         keyguard.requestDismissKeyguard(mActivity, new KeyguardManager.KeyguardDismissCallback() {
             @Override
             public void onDismissSucceeded() {
                 then.run();
+                mAsking = false;
+            }
+
+            @Override
+            public void onDismissCancelled() {
+                mAsking = false;
+            }
+
+            @Override
+            public void onDismissError() {
+                mAsking = false;
             }
         });
+    }
+
+    /** The phone has a lock of its own (a code, a fingerprint), and it is open now. */
+    private boolean phoneOpen() {
+        KeyguardManager keyguard = (KeyguardManager) mActivity.getSystemService(Context.KEYGUARD_SERVICE);
+        return keyguard != null && keyguard.isKeyguardSecure() && !keyguard.isKeyguardLocked();
     }
 
     private void freed() {

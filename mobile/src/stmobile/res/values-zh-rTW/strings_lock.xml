@@ -133,6 +133,8 @@
     <string name="meetune_lock_set_passcode_note">這是 MeeTune 自己的密碼，與手機密碼分開。它鎖定的是這個音樂畫面，而不是你的手機。</string>
     <string name="meetune_lock_set_awake">保持螢幕開啟</string>
     <string name="meetune_lock_set_awake_summary">在此畫面播放歌曲時</string>
+    <string name="meetune_lock_set_auto">螢幕關閉時開啟</string>
+    <string name="meetune_lock_set_auto_summary">正在播放歌曲且 MeeTune 播放器已開啟時</string>
     <string name="meetune_lock_set_over">顯示在手機鎖定畫面之上</string>
     <string name="meetune_lock_set_over_summary">喚醒手機就能看到音樂</string>
     <string name="meetune_lock_set_pin">鎖住主畫面鍵和最近使用鍵</string>

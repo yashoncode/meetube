@@ -133,6 +133,8 @@
     <string name="meetune_lock_set_passcode_note">Este es el código propio de MeeTune, distinto del que usa tu teléfono. Bloquea esta pantalla de música, no tu teléfono.</string>
     <string name="meetune_lock_set_awake">Mantener la pantalla encendida</string>
     <string name="meetune_lock_set_awake_summary">Mientras suena una canción en esta pantalla</string>
+    <string name="meetune_lock_set_auto">Abrir al apagarse la pantalla</string>
+    <string name="meetune_lock_set_auto_summary">Si suena una canción con el reproductor de MeeTune abierto</string>
     <string name="meetune_lock_set_over">Mostrar sobre el bloqueo del teléfono</string>
     <string name="meetune_lock_set_over_summary">La música está ahí al encender la pantalla</string>
     <string name="meetune_lock_set_pin">Retener Inicio y Recientes</string>

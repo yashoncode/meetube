@@ -133,6 +133,8 @@
     <string name="meetune_lock_set_passcode_note">Bu, MeeTune\'un kendi kodudur ve telefonunun kodundan ayrıdır. Telefonunu değil, bu müzik ekranını kilitler.</string>
     <string name="meetune_lock_set_awake">Ekranı açık tut</string>
     <string name="meetune_lock_set_awake_summary">Bu ekranda şarkı çalarken</string>
+    <string name="meetune_lock_set_auto">Ekran kapanınca aç</string>
+    <string name="meetune_lock_set_auto_summary">Bir şarkı çalarken MeeTune oynatıcısı açıksa</string>
     <string name="meetune_lock_set_over">Telefonun kilit ekranının üzerinde göster</string>
     <string name="meetune_lock_set_over_summary">Telefonu uyandırdığında müzik karşında olur</string>
     <string name="meetune_lock_set_pin">Ana Ekran ve Son Uygulamalar\'ı tut</string>

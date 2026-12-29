@@ -133,6 +133,8 @@
     <string name="meetune_lock_set_passcode_note">Esta é a senha própria do MeeTune, separada da que o celular usa. Ela bloqueia esta tela de música, não o celular.</string>
     <string name="meetune_lock_set_awake">Manter a tela ligada</string>
     <string name="meetune_lock_set_awake_summary">Enquanto uma música toca nesta tela</string>
+    <string name="meetune_lock_set_auto">Abrir quando a tela apagar</string>
+    <string name="meetune_lock_set_auto_summary">Se uma música estiver tocando com o player do MeeTune aberto</string>
     <string name="meetune_lock_set_over">Mostrar sobre a tela de bloqueio do celular</string>
     <string name="meetune_lock_set_over_summary">A música está lá quando você acende a tela</string>
     <string name="meetune_lock_set_pin">Segurar Início e Recentes</string>

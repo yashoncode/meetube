@@ -134,6 +134,8 @@
     <string name="meetune_lock_set_passcode_note">Это собственный код MeeTune, отдельный от кода телефона. Он блокирует этот экран музыки, а не телефон.</string>
     <string name="meetune_lock_set_awake">Не гасить экран</string>
     <string name="meetune_lock_set_awake_summary">Пока на этом экране играет песня</string>
+    <string name="meetune_lock_set_auto">Открывать при выключении экрана</string>
+    <string name="meetune_lock_set_auto_summary">Когда играет песня и открыт плеер MeeTune</string>
     <string name="meetune_lock_set_over">Показывать поверх блокировки телефона</string>
     <string name="meetune_lock_set_over_summary">Музыка видна сразу, как только включится экран</string>
     <string name="meetune_lock_set_pin">Удерживать «Домой» и «Недавние»</string>
