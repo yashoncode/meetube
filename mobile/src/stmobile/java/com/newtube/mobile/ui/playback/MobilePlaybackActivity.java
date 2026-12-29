@@ -1637,7 +1637,7 @@ public class MobilePlaybackActivity extends MobileActivity
         footBlur.setPlain();
         footBlur.setFadeUp();
         footBlur.setBlur(28); // wide, so the short's foot bleeds on down under the bar
-        footBlur.setDownscale(4); // 28dp of blur hides the 4x; full size it was half the swipe jank
+        footBlur.setDownscale(16); // 28dp of blur hides it; at 4x the blur was 14 passes a frame (#766)
         com.newtube.mobile.ui.common.Glass.blur(footBlur, findViewById(R.id.mobile_player_glass));
         ViewCompat.setOnApplyWindowInsetsListener(shortsOverlay, (v, insets) -> {
             // MEETUBE(shorts): the content is edge to edge only while a short fills the screen.
@@ -1705,6 +1705,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 mPlayerView.controller(on ? null : mYouTubeOverlay);
                 if (on) {
                     setupShortsNav(); // Browse's tabs as they are now
+                    if (mCommentTeaser != null) stopTeaserPulse(); // started before this was known to be a short
                     if (mShortLow == 0f && !shortComing()) {
                         com.newtube.mobile.ui.browse.MobileBrowseActivity.shortsOpening(); // not opened by the move
                     }
@@ -14271,7 +14272,9 @@ public class MobilePlaybackActivity extends MobileActivity
         mCommentTeaser.setTranslationY(0f);
         mCommentTeaser.setVisibility(View.VISIBLE);
         stopTeaserPulse();
-        if (textRes == R.string.mobile_comments_loading) {
+        // MEETUBE(issue #766): not under a short, where nothing ends it: it asked for a frame on every
+        // refresh of the screen for as long as Shorts played.
+        if (textRes == R.string.mobile_comments_loading && !isShortsMode()) {
             // A slow breath while the first page loads, so the line reads as waiting, not stuck.
             mTeaserPulse = android.animation.ObjectAnimator.ofFloat(mCommentTeaserText, View.ALPHA, 1f, 0.4f);
             mTeaserPulse.setDuration(900);

@@ -1118,6 +1118,11 @@ public class SuggestionsController extends BasePlayerController {
             suggestRows = video.hasPlaylist() ? 1 : 0;
         }
 
+        // MEETUBE(#766): the Shorts player shows no related list, and building one here cost the swipe frames.
+        if (video.belongsToShorts()) {
+            suggestRows = 0;
+        }
+
         for (MediaGroup group : suggestions) {
             groupIndex++;
 
