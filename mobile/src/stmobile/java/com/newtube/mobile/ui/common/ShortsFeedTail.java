@@ -26,8 +26,11 @@ import java.util.Set;
  * swipe nears its end. Main thread only.
  */
 public final class ShortsFeedTail {
-    /** Pages in a row that added nothing (all seen or already queued) before giving up. */
-    private static final int MAX_EMPTY_PAGES = 5;
+    /**
+     * Pages of only watched shorts skipped per ask. The feed starts at its top again for each queue, and
+     * its first hundreds are kept in memory: 5 pages ended the swipe after ~100 watched (issue #781).
+     */
+    private static final int MAX_EMPTY_PAGES = 20;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     /** The last short of the queue this tail extends; another queue does not hold it. */
@@ -38,6 +41,8 @@ public final class ShortsFeedTail {
     private static MediaGroup sPage;
     private static boolean sFetching;
     private static int sEmptyPages;
+    /** The last request failed; a second failure in a row starts the feed over. */
+    private static boolean sFailed;
 
     private ShortsFeedTail() {
     }
@@ -48,37 +53,65 @@ public final class ShortsFeedTail {
         sTail = queue.isEmpty() ? null : queue.get(queue.size() - 1);
         sPage = null;
         sEmptyPages = 0;
+        sFailed = false;
     }
 
     /** Fetches the feed's next page into the playing queue. False when the queue is not this tail's. */
     public static boolean extend() {
+        if (!sFetching) {
+            sEmptyPages = 0; // each short opened, or swipe at the end, asks afresh
+        }
+        return fetch();
+    }
+
+    private static boolean fetch() {
         Video tail = sTail;
         if (tail == null || !holds(Playlist.instance().getAll(), tail)) {
             return false;
         }
-        if (sFetching || (sPage != null && sPage.getNextPageKey() == null)) {
+        if (sFetching) {
             return true;
         }
         sFetching = true;
         ContentService content = YouTubeServiceManager.instance().getContentService();
         int[] added = {0};
-        RxHelper.execute(sPage == null ? content.getShortsObserve() : content.continueGroupObserve(sPage),
-                group -> MAIN.post(() -> added[0] += onPage(tail, group)),
+        boolean[] skippable = {false};
+        // A feed that ran out starts over: YouTube deals new shorts each time.
+        boolean more = sPage != null && sPage.getNextPageKey() != null;
+        RxHelper.execute(more ? content.continueGroupObserve(sPage) : content.getShortsObserve(),
+                group -> MAIN.post(() -> {
+                    skippable[0] |= group != null && !group.isEmpty() && group.getNextPageKey() != null;
+                    added[0] += onPage(tail, group);
+                }),
                 error -> MAIN.post(() -> {
-                    sFetching = false; // the next short opened asks again
+                    sFetching = false; // the next short opened, or swipe at the end, asks again
                     android.util.Log.w("ShortsFeedTail", "Shorts feed page: " + error);
+                    if (tail != sTail) {
+                        fetch(); // the queue armed meanwhile was waiting for this one
+                        return;
+                    }
+                    if (sFailed) {
+                        sPage = null;
+                    }
+                    sFailed = true;
                 }),
                 () -> MAIN.post(() -> {
                     sFetching = false;
+                    sFailed = false;
                     if (tail != sTail && added[0] == 0) {
-                        return; // another queue was armed meanwhile
+                        fetch(); // another queue was armed meanwhile, and waited for this one
+                        return;
                     }
-                    sEmptyPages = added[0] > 0 ? 0 : sEmptyPages + 1;
-                    if (added[0] == 0 && sEmptyPages < MAX_EMPTY_PAGES) {
-                        extend(); // a page of watched shorts: the next one, or the swipe stops here
+                    if (added[0] == 0 && skipsOn(skippable[0], ++sEmptyPages)) {
+                        fetch(); // a page of watched shorts: the next one, or the swipe stops here
                     }
                 }));
         return true;
+    }
+
+    /** After a page that added nothing: on to the next if it had (watched) shorts and has one; a blank page is a failure. */
+    static boolean skipsOn(boolean skippable, int emptyPages) {
+        return skippable && emptyPages < MAX_EMPTY_PAGES;
     }
 
     private static int onPage(Video tail, @Nullable MediaGroup group) {

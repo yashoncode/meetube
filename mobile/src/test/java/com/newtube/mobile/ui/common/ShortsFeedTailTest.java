@@ -1,6 +1,8 @@
 package com.newtube.mobile.ui.common;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
 
@@ -32,6 +34,14 @@ public class ShortsFeedTailTest {
                 Arrays.asList(video("queued"), fresh, video("fresh"), watched, video("seen"), video(null), null),
                 Collections.singletonList(queued)));
         assertEquals(Collections.emptyList(), ShortsFeedTail.fresh(null, Collections.singletonList(queued)));
+    }
+
+    /** MEETUBE(issue #781): watched pages are skipped, but not without end, and a blank page stops it. */
+    @Test
+    public void watchedPagesAreSkippedWithinABound() {
+        assertTrue(ShortsFeedTail.skipsOn(true, 6)); // ~100 watched shorts used to end the feed
+        assertFalse(ShortsFeedTail.skipsOn(true, 20));
+        assertFalse(ShortsFeedTail.skipsOn(false, 1));
     }
 
     private static Video video(String id) {

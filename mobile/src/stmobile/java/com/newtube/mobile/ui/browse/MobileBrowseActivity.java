@@ -2300,8 +2300,9 @@ public class MobileBrowseActivity extends MobileActivity
             return;
         }
         // Three pages of nothing new: play what there is rather than spin forever (the YT client's
-        // last pass of its freshness filter does the same).
-        boolean anyShort = mShortsLaunchPages >= 3;
+        // last pass of its freshness filter does the same). MEETUBE(issue #781): a page of watched shorts
+        // (16 more cards) allows one more, up to 20, so the tab does not open on them again.
+        boolean anyShort = mShortsLaunchPages >= Math.min(20, 3 + mCurrentVideos.size() / 16);
         for (Video video : mCurrentVideos) {
             if (isFreshShort(video) || (anyShort && video.belongsToShorts() && video.hasVideo())) {
                 launchShort(video);

@@ -841,6 +841,9 @@ final class ShortsOverlay {
         }
         mDragFrom = Float.NaN;
         boolean fling = Math.abs(yVelocity) > FLING_PX_PER_S && Math.signum(yVelocity) == Math.signum(dy);
+        if (dy < 0 && mPeekVideo == null) {
+            pageQueueIfLow(); // MEETUBE(issue #781): a swipe at the queue's end asks again, or it stays the end
+        }
         if (dy == 0 || mPeekVideo == null || !(far || fling)) {
             mVideo.animate().translationY(0f).setDuration(IN_MS).setInterpolator(new DecelerateInterpolator())
                     .withEndAction(this::hidePeek).start();
@@ -1175,10 +1178,15 @@ final class ShortsOverlay {
             return;
         }
         // MEETUBE(issue #227): a Home shelf's queue grows from the Shorts feed; Home itself has no page for it.
-        if (queue.size() == 1) {
-            com.newtube.mobile.ui.common.ShortsFeedTail.arm(); // a lone short (a /shorts/ link): the feed follows it
+        if (com.newtube.mobile.ui.common.ShortsFeedTail.extend()) {
+            return;
         }
-        if (!com.newtube.mobile.ui.common.ShortsFeedTail.extend() && last != mPagedFrom) {
+        // Nothing after this one: a lone short (a /shorts/ link), or MEETUBE(issue #781) a list that ran out
+        // (a channel's, a search's, a page that failed). The feed follows it; not after a list of downloads.
+        if (queue.size() == 1 || (last.equals(mCurrent) && !last.isLocal())) {
+            com.newtube.mobile.ui.common.ShortsFeedTail.arm();
+            com.newtube.mobile.ui.common.ShortsFeedTail.extend();
+        } else if (last != mPagedFrom) {
             mPagedFrom = last; // one request per page
             BrowsePresenter.instance(mOverlay.getContext().getApplicationContext()).onScrollEnd(last);
         }
