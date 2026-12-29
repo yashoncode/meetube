@@ -810,7 +810,7 @@
     <string name="mobile_settings_seek_preview_quality_default">Mặc định</string>
     <string name="mobile_settings_seek_preview_quality_same">Giống video</string>
     <string name="mobile_settings_background_play">Phát trong nền</string>
-    <string name="mobile_settings_background_play_summary">Âm thanh tiếp tục phát khi bạn rời MeeTube, khóa màn hình hoặc vuốt bỏ ứng dụng. Khi tắt, video sẽ tạm dừng (bài hát MeeTune vẫn phát)</string>
+    <string name="mobile_settings_background_play_summary">Âm thanh tiếp tục phát khi bạn rời MeeTube hoặc khóa màn hình, và dừng khi bạn vuốt bỏ ứng dụng. Khi tắt, video sẽ tạm dừng (bài hát MeeTune vẫn phát)</string>
     <string name="mobile_settings_smart_offline">Smart Offline</string>
     <string name="mobile_settings_on">Bật</string>
     <string name="mobile_settings_smart_offline_summary">Lưu một đợt video từ Trang chủ, Shorts, kênh đăng ký hoặc danh sách phát qua Wi-Fi để xem khi không có mạng. Đợt tiếp theo chỉ đến khi bạn đã xem hoặc xóa mọi video của đợt này.</string>

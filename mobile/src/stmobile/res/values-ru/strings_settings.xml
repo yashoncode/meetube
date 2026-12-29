@@ -812,7 +812,7 @@
     <string name="mobile_settings_seek_preview_quality_default">По умолчанию</string>
     <string name="mobile_settings_seek_preview_quality_same">Как у видео</string>
     <string name="mobile_settings_background_play">Фоновое воспроизведение</string>
-    <string name="mobile_settings_background_play_summary">Звук продолжает играть, когда вы выходите из MeeTube, блокируете экран или убираете приложение из недавних. При выключении видео ставится на паузу (песни MeeTune играют дальше)</string>
+    <string name="mobile_settings_background_play_summary">Звук продолжает играть, когда вы выходите из MeeTube или блокируете экран, и останавливается, когда вы убираете приложение из недавних. При выключении видео ставится на паузу (песни MeeTune играют дальше)</string>
     <string name="mobile_settings_smart_offline">Smart Offline</string>
     <string name="mobile_settings_on">Вкл.</string>
     <string name="mobile_settings_smart_offline_summary">Сохраняет по Wi-Fi пакет видео из Главной, Shorts, подписок или плейлистов, чтобы смотреть без сети. Следующий пакет придёт, только когда вы посмотрите или удалите все видео этого.</string>

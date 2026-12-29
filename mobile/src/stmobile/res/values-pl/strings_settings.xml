@@ -887,7 +887,7 @@
     <string name="mobile_settings_seek_preview_quality_default">Domyślna</string>
     <string name="mobile_settings_seek_preview_quality_same">Taka jak film</string>
     <string name="mobile_settings_background_play">Odtwarzanie w tle</string>
-    <string name="mobile_settings_background_play_summary">Dźwięk gra dalej po wyjściu z MeeTube, zablokowaniu ekranu lub usunięciu z ostatnich aplikacji. Wyłączone: film się zatrzymuje (utwory MeeTune grają dalej)</string>
+    <string name="mobile_settings_background_play_summary">Dźwięk gra dalej po wyjściu z MeeTube lub zablokowaniu ekranu, a po usunięciu z ostatnich aplikacji milknie. Wyłączone: film się zatrzymuje (utwory MeeTune grają dalej)</string>
     <string name="mobile_settings_smart_offline">Smart Offline</string>
     <string name="mobile_settings_on">Wł.</string>
     <string name="mobile_settings_smart_offline_summary">Zapisuje przez Wi-Fi paczkę filmów z Głównej, Shorts, subskrypcji lub playlist do oglądania bez połączenia. Następna paczka przychodzi dopiero, gdy obejrzysz lub usuniesz wszystkie filmy z tej.</string>

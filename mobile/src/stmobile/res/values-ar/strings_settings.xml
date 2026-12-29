@@ -507,7 +507,7 @@
     <string name="mobile_settings_seek_preview_quality_default">افتراضي</string>
     <string name="mobile_settings_seek_preview_quality_same">نفس جودة الفيديو</string>
     <string name="mobile_settings_background_play">التشغيل في الخلفية</string>
-    <string name="mobile_settings_background_play_summary">يستمر الصوت عند مغادرة MeeTube أو قفل الشاشة أو إزالته من التطبيقات الأخيرة. عند الإيقاف، يتوقف الفيديو مؤقتًا (تستمر أغاني MeeTune)</string>
+    <string name="mobile_settings_background_play_summary">يستمر الصوت عند مغادرة MeeTube أو قفل الشاشة، ويتوقف عند إزالته من التطبيقات الأخيرة. عند الإيقاف، يتوقف الفيديو مؤقتًا (تستمر أغاني MeeTune)</string>
     <string name="mobile_settings_smart_offline">Smart Offline</string>
     <string name="mobile_settings_on">تشغيل</string>
     <string name="mobile_settings_smart_offline_summary">يحفظ عبر Wi-Fi دفعة من الرئيسية أو Shorts أو الاشتراكات أو قوائم التشغيل لمشاهدتها دون اتصال. لا تأتي الدفعة التالية إلا بعد أن تشاهد كل فيديوهات هذه الدفعة أو تحذفها.</string>

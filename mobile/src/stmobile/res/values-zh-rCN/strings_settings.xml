@@ -920,7 +920,7 @@
     <string name="mobile_settings_seek_preview_quality_default">默认</string>
     <string name="mobile_settings_seek_preview_quality_same">与视频相同</string>
     <string name="mobile_settings_background_play">后台播放</string>
-    <string name="mobile_settings_background_play_summary">离开 MeeTube、锁屏或划掉它时，声音继续播放。关闭时视频改为暂停（MeeTune 的歌曲仍会播放）</string>
+    <string name="mobile_settings_background_play_summary">离开 MeeTube 或锁屏时，声音继续播放；划掉它时停止。关闭时视频改为暂停（MeeTune 的歌曲仍会播放）</string>
     <string name="mobile_offline_mode">离线</string>
     <string name="mobile_history_search_hint">搜索历史记录</string>
     <string name="mobile_history_search_empty">历史记录里没有与“%1$s”匹配的内容</string>

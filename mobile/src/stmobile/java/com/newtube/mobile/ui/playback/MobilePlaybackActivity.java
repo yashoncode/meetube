@@ -5912,8 +5912,8 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     /**
-     * The app closed from Recents destroys this screen and its player, playing or not. While it plays
-     * (and its setting allows it) the service goes on with a player of its own: what to run
+     * The app closed from Recents destroys this screen and its player, playing or not. A video ends there.
+     * While a song plays (and its setting allows it) the service goes on with a player of its own: what to run
      * once this one is released, or null when playback ends here.
      */
     @Nullable
@@ -5924,7 +5924,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 || mClosing || mClosedByUser || mIsInPip || mPipDismissPending || MiniPlayerBridge.isClosing()
                 || !ClosedPlayback.playsOn(mExoPlayerController.getPlayWhenReady(), mPlayer.getPlaybackState(),
                         video.isLive || mPlayer.isCurrentMediaItemLive(), video.belongsToShorts(),
-                        ClosedPlayback.allowed(this, video))) {
+                        com.newtube.mobile.ui.meetune.MeeTune.isMusic(video) && ClosedPlayback.allowed(this, video))) {
             return null;
         }
         // Another screen of the app opening over this one can finish it too, with the app's task still there.

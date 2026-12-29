@@ -697,7 +697,7 @@
     <string name="mobile_settings_seek_preview_quality_default">Padrão</string>
     <string name="mobile_settings_seek_preview_quality_same">Igual ao vídeo</string>
     <string name="mobile_settings_background_play">Reprodução em segundo plano</string>
-    <string name="mobile_settings_background_play_summary">O som continua quando você sai do MeeTube, bloqueia a tela ou o remove dos Recentes. Desligado, o vídeo pausa (as músicas do MeeTune continuam)</string>
+    <string name="mobile_settings_background_play_summary">O som continua quando você sai do MeeTube ou bloqueia a tela, e para quando você o remove dos Recentes. Desligado, o vídeo pausa (as músicas do MeeTune continuam)</string>
     <string name="mobile_settings_smart_offline">Smart Offline</string>
     <string name="mobile_settings_on">Ativado</string>
     <string name="mobile_settings_smart_offline_summary">Salva no Wi-Fi um lote do seu Início, Shorts, inscrições ou playlists para assistir sem conexão. O próximo lote só vem depois que você assistir ou apagar todos os vídeos deste.</string>

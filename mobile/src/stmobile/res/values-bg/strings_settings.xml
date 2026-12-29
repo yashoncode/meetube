@@ -1087,7 +1087,7 @@
     <string name="mobile_settings_seek_preview_quality_default">По подразбиране</string>
     <string name="mobile_settings_seek_preview_quality_same">Като на видеоклипа</string>
     <string name="mobile_settings_background_play">Възпроизвеждане на заден план</string>
-    <string name="mobile_settings_background_play_summary">Звукът продължава, когато напуснете MeeTube, заключите екрана или затворите приложението с плъзгане. Когато е изключено, видеоклипът спира на пауза (песните в MeeTune продължават)</string>
+    <string name="mobile_settings_background_play_summary">Звукът продължава, когато напуснете MeeTube или заключите екрана, и спира, когато затворите приложението с плъзгане. Когато е изключено, видеоклипът спира на пауза (песните в MeeTune продължават)</string>
     <string name="mobile_offline_mode">Офлайн</string>
     <string name="mobile_history_search_hint">Търсене в историята</string>
     <string name="mobile_history_search_empty">Няма нищо в историята ви за „%1$s“</string>
