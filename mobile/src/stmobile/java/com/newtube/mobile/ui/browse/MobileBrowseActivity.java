@@ -6172,6 +6172,9 @@ public class MobileBrowseActivity extends MobileActivity
         }
         if (mSectionFromYou && !mYouShowing) {
             showYouPanel();
+            mSuppressNavCallback = true;
+            reassertNavHighlight(mBottomNav.getMenu(), false); // Subs or Downloads opened from a tile had lit its own tab
+            mSuppressNavCallback = false;
             return;
         }
         // MEETUBE(issue #86): Subscriptions narrowed to one channel - Back widens it to All first.
