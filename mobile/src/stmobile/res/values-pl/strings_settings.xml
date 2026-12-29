@@ -938,8 +938,9 @@
     <string name="mobile_settings_pin_chips">Przypnij filtry Następnych</string>
     <string name="mobile_settings_pin_chips_summary">Filtry nad listą Następne zostają tuż pod odtwarzaczem podczas przewijania</string>
     <string name="mobile_settings_player_menu">Menu odtwarzacza</string>
-    <string name="mobile_settings_player_menu_summary">Które pozycje pokazuje menu koła zębatego, dla filmów i Shorts</string>
-    <string name="mobile_settings_player_menu_note">Wyłącz to, czego nie używasz w menu koła zębatego. Więcej zostaje zawsze, a pozycja pojawia się tylko tam, gdzie ma zastosowanie.</string>
+    <string name="mobile_settings_player_menu_summary">Które pozycje są w menu koła zębatego, w sekcji Więcej lub ukryte, dla filmów i Shorts</string>
+    <string name="mobile_settings_player_menu_note">Wybierz miejsce każdej pozycji: samo menu koła zębatego, sekcja Więcej albo ukryta. Pozycja pojawia się tylko tam, gdzie ma zastosowanie.</string>
+    <string name="mobile_settings_player_menu_main">Menu główne</string>
     <string name="mobile_feed_new_uploads">Nowe filmy: %d</string>
     <string name="mobile_settings_romanized_lyrics">Tekst piosenek alfabetem łacińskim</string>
     <string name="mobile_settings_romanized_lyrics_summary">Pod każdym wersem po tamilsku, w hindi, po koreańsku i w innych pismach te same słowa łacińskimi literami</string>

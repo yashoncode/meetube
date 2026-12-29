@@ -35,6 +35,7 @@
     <string name="mobile_player_zoom_original">Original</string>
     <string name="mobile_player_more">Mais opções</string>
     <string name="mobile_menu_more">Mais</string>
+    <string name="mobile_menu_customize">Personalizar menu</string>
     <string name="mobile_menu_watch_regular">Assistir no player normal</string>
     <string name="mobile_shorts_autoscroll">Rolagem automática</string>
     <string name="mobile_player_skip_segment">Pular</string>

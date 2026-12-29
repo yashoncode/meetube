@@ -49,6 +49,7 @@
     <!-- Player gear bottom-sheet menu -->
     <string name="mobile_player_more">Tùy chọn khác</string>
     <string name="mobile_menu_more">Thêm</string>
+    <string name="mobile_menu_customize">Tùy chỉnh menu</string>
     <string name="mobile_menu_watch_regular">Xem ở trình phát thường</string>
     <string name="mobile_shorts_autoscroll">Tự động cuộn</string>
     <string name="mobile_player_skip_segment">Bỏ qua</string>

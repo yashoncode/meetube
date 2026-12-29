@@ -85,6 +85,7 @@
     <!-- Player gear bottom-sheet menu -->
     <string name="mobile_player_more">More options</string>
     <string name="mobile_menu_more">More</string>
+    <string name="mobile_menu_customize">Customize menu</string>
     <string name="mobile_menu_watch_regular">Watch in normal player</string>
     <string name="mobile_shorts_autoscroll">Auto-scroll</string>
     <string name="mobile_player_skip_segment">Skip</string>

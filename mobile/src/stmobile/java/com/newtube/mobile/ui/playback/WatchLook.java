@@ -13,6 +13,7 @@ public final class WatchLook {
     private static final String PREFS = "meetube_ui";
     private static final String KEY_CLASSIC = "watch_classic";
     private static final String KEY_HIDDEN = "player_button_hidden_";
+    private static final String KEY_IN_MORE = "menu_in_more_";
 
     private WatchLook() {
     }
@@ -78,16 +79,53 @@ public final class WatchLook {
         prefs(context).edit().putBoolean("player_pills_icons", icons).apply();
     }
 
-    // MEETUBE(issue #597): the gear menu's rows, by label, for videos and for Shorts each. "More" has no
-    // switch, so the sheet is never empty.
+    // MEETUBE(issue #597): the gear menu's rows, by label, for videos and for Shorts each: on its first
+    // level, under More, or hidden. "More" itself always stays.
+    public static final int MENU_MAIN = 0;
+    public static final int MENU_MORE = 1;
+    public static final int MENU_HIDDEN = 2;
     public static final int[] VIDEO_MENU = {R.string.mobile_player_quality, R.string.mobile_player_audio_track,
             R.string.mobile_player_subtitles, R.string.mobile_transcript, R.string.mobile_ask_title,
-            R.string.mobile_player_speed, R.string.mobile_player_speed_mode, R.string.mobile_settings_equalizer, R.string.mobile_settings_volume_boost,
+            R.string.mobile_player_speed, R.string.mobile_player_speed_mode, R.string.mobile_settings_equalizer,
+            R.string.video_colors_title, R.string.mobile_settings_volume_boost,
             R.string.mobile_player_autoplay, R.string.mobile_player_sleep_timer, R.string.party_title, R.string.mobile_player_pip,
             R.string.mobile_settings_ambient};
     /** Shorts have all of those, and these. */
     public static final int[] SHORTS_MENU = {R.string.mobile_menu_watch_regular, R.string.mobile_shorts_autoscroll,
             R.string.not_interested, R.string.not_recommend_channel};
+
+    /** The rows after those, for videos and Shorts both. */
+    public static final int[] MORE_MENU = {R.string.mobile_menu_repeat, R.string.mobile_menu_shuffle,
+            R.string.mobile_menu_zoom, R.string.mobile_menu_playlist_add, R.string.dialog_download,
+            R.string.mobile_menu_queue, R.string.mobile_menu_stats};
+    /** What starts under More: all of MORE_MENU, and these. */
+    private static final int[] STARTS_IN_MORE = {R.string.mobile_ask_title, R.string.mobile_player_speed_mode,
+            R.string.mobile_player_sleep_timer, R.string.mobile_player_pip};
+
+    /** Where a gear menu row is: MENU_MAIN, MENU_MORE or MENU_HIDDEN. */
+    public static int menuPlace(Context context, boolean shorts, int label) {
+        String key = menuKey(context, shorts, label);
+        if (!isShown(context, key)) {
+            return MENU_HIDDEN;
+        }
+        return prefs(context).getBoolean(KEY_IN_MORE + key, contains(MORE_MENU, label) || contains(STARTS_IN_MORE, label))
+                ? MENU_MORE : MENU_MAIN;
+    }
+
+    public static void setMenuPlace(Context context, boolean shorts, int label, int place) {
+        String key = menuKey(context, shorts, label);
+        setShown(context, key, place != MENU_HIDDEN);
+        if (place != MENU_HIDDEN) {
+            prefs(context).edit().putBoolean(KEY_IN_MORE + key, place == MENU_MORE).apply();
+        }
+    }
+
+    private static boolean contains(int[] labels, int label) {
+        for (int l : labels) {
+            if (l == label) return true;
+        }
+        return false;
+    }
 
     /** What a gear menu row is called in {@link #isShown}. */
     public static String menuKey(Context context, boolean shorts, int label) {

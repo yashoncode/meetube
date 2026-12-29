@@ -1525,23 +1525,28 @@ public final class AppPages {
                 });
     }
 
-    /** MEETUBE(issue #597): the player's gear menu, one switch per row, for videos and for Shorts each. */
+    /** MEETUBE(issue #597): the player's gear menu: where each row is, for videos and for Shorts each. */
     static SettingsPages.Page playerMenu(Context context) {
         List<SettingsRow> rows = new ArrayList<>();
         rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_player_menu_note)));
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_group_videos)));
         playerMenuRows(context, rows, false, WatchLook.VIDEO_MENU);
+        playerMenuRows(context, rows, false, WatchLook.MORE_MENU);
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_group_shorts)));
         playerMenuRows(context, rows, true, WatchLook.VIDEO_MENU);
         playerMenuRows(context, rows, true, WatchLook.SHORTS_MENU);
+        playerMenuRows(context, rows, true, WatchLook.MORE_MENU);
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_player_menu), rows);
     }
 
     private static void playerMenuRows(Context context, List<SettingsRow> rows, boolean shorts, int[] labels) {
         for (int label : labels) {
-            String key = WatchLook.menuKey(context, shorts, label);
-            rows.add(SettingsRow.toggle(context.getString(label), null,
-                    () -> WatchLook.isShown(context, key), on -> WatchLook.setShown(context, key, on)));
+            rows.add(SettingsRow.<Integer>choice(context.getString(label))
+                    .option(context, R.string.mobile_settings_player_menu_main, WatchLook.MENU_MAIN)
+                    .option(context, R.string.mobile_menu_more, WatchLook.MENU_MORE)
+                    .option(context, R.string.meetune_lock_set_hidden, WatchLook.MENU_HIDDEN)
+                    .bind(() -> WatchLook.menuPlace(context, shorts, label),
+                            place -> WatchLook.setMenuPlace(context, shorts, label, place)));
         }
     }
 

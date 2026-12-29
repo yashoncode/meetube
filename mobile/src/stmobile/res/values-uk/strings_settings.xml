@@ -1065,8 +1065,9 @@
     <string name="mobile_settings_pin_chips">Закріпити фільтри «Далі»</string>
     <string name="mobile_settings_pin_chips_summary">Фільтри над списком «Далі» залишаються під плеєром під час прокручування</string>
     <string name="mobile_settings_player_menu">Меню плеєра</string>
-    <string name="mobile_settings_player_menu_summary">Які рядки відображає меню шестірні для відео та Shorts</string>
-    <string name="mobile_settings_player_menu_note">Вимкніть те, чим не користуєтеся в меню шестірні. «Більше» завжди залишається, а рядок показується лише там, де застосовується.</string>
+    <string name="mobile_settings_player_menu_summary">Які рядки є в меню шестірні, у розділі «Більше» або приховані, для відео та Shorts</string>
+    <string name="mobile_settings_player_menu_note">Виберіть місце для кожного рядка: саме меню шестірні, розділ «Більше» або приховати. Рядок показується лише там, де застосовується.</string>
+    <string name="mobile_settings_player_menu_main">Головне меню</string>
     <string name="mobile_feed_new_uploads">Нових відео: %d</string>
     <string name="mobile_settings_romanized_lyrics">Текст пісні латиницею</string>
     <string name="mobile_settings_romanized_lyrics_summary">Під кожним рядком тамільського, гінді, корейського та інших письм — ті самі слова латинськими літерами</string>

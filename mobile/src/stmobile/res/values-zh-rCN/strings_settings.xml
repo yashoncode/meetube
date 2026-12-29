@@ -927,8 +927,9 @@
     <string name="mobile_settings_pin_chips">固定“即将播放”筛选栏</string>
     <string name="mobile_settings_pin_chips_summary">滚动页面时，“即将播放”的筛选栏会停留在播放器正下方</string>
     <string name="mobile_settings_player_menu">播放器菜单</string>
-    <string name="mobile_settings_player_menu_summary">齿轮菜单在视频和 Shorts 中显示哪些选项</string>
-    <string name="mobile_settings_player_menu_note">关闭齿轮菜单中不使用的选项。“更多”始终保留，各选项只在适用时显示。</string>
+    <string name="mobile_settings_player_menu_summary">设置视频和 Shorts 的各选项位于齿轮菜单、“更多”中还是隐藏</string>
+    <string name="mobile_settings_player_menu_note">选择每个选项的位置：齿轮菜单、“更多”或隐藏。各选项只在适用时显示。</string>
+    <string name="mobile_settings_player_menu_main">主菜单</string>
     <string name="mobile_feed_new_uploads">新视频：%d</string>
     <string name="mobile_settings_romanized_lyrics">歌词罗马音</string>
     <string name="mobile_settings_romanized_lyrics_summary">在泰米尔语、印地语、韩语等文字的每行歌词下方，用拉丁字母显示相同的词</string>

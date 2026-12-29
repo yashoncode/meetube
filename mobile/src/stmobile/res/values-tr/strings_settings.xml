@@ -858,8 +858,9 @@
     <string name="mobile_settings_pin_chips">Sıradaki filtrelerini sabitle</string>
     <string name="mobile_settings_pin_chips_summary">Sıradaki listesinin filtreleri, siz kaydırırken oynatıcının hemen altında kalır</string>
     <string name="mobile_settings_player_menu">Oynatıcı menüsü</string>
-    <string name="mobile_settings_player_menu_summary">Dişli menüsünün videolarda ve Shorts\'ta hangi satırları göstereceği</string>
-    <string name="mobile_settings_player_menu_note">Dişli menüsünde kullanmadıklarınızı kapatın. Diğer her zaman kalır; bir satır yalnızca geçerli olduğu yerde görünür.</string>
+    <string name="mobile_settings_player_menu_summary">Videolarda ve Shorts\'ta hangi satırların dişli menüsünde, Diğer bölümünde veya gizli olacağı</string>
+    <string name="mobile_settings_player_menu_note">Her satırın yerini seçin: dişli menüsünün kendisi, Diğer bölümü veya gizli. Bir satır yalnızca geçerli olduğu yerde görünür.</string>
+    <string name="mobile_settings_player_menu_main">Ana menü</string>
     <string name="mobile_feed_new_uploads">Yeni videolar: %d</string>
     <string name="mobile_settings_romanized_lyrics">Latin harfleriyle şarkı sözleri</string>
     <string name="mobile_settings_romanized_lyrics_summary">Tamilce, Hintçe, Korece ve diğer yazılardaki her satırın altında aynı sözler Latin harfleriyle</string>

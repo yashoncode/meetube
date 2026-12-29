@@ -78,6 +78,7 @@
     <!-- Player gear bottom-sheet menu -->
     <string name="mobile_player_more">Още опции</string>
     <string name="mobile_menu_more">Още</string>
+    <string name="mobile_menu_customize">Персонализиране на менюто</string>
     <string name="mobile_menu_watch_regular">Гледане в обикновения плейър</string>
     <string name="mobile_shorts_autoscroll">Автоматично превъртане</string>
     <string name="mobile_player_skip_segment">Пропускане</string>

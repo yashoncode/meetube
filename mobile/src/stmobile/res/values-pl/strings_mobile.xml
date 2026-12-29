@@ -35,6 +35,7 @@
     <string name="mobile_player_zoom_original">Oryginalny</string>
     <string name="mobile_player_more">Więcej opcji</string>
     <string name="mobile_menu_more">Więcej</string>
+    <string name="mobile_menu_customize">Dostosuj menu</string>
     <string name="mobile_menu_watch_regular">Oglądaj w zwykłym odtwarzaczu</string>
     <string name="mobile_shorts_autoscroll">Autoprzewijanie</string>
     <string name="mobile_player_skip_segment">Pomiń</string>

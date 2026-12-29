@@ -7106,6 +7106,14 @@ public class MobilePlaybackActivity extends MobileActivity
     // ---------------------------------------------------------------------------------
 
     private void openPlayerMenu() {
+        openPlayerMenu(WatchLook.MENU_MAIN);
+    }
+
+    /**
+     * The gear sheet's first level, or its "More" level ({@code WatchLook.MENU_MORE}): the same rows,
+     * each on the level Settings > Player menu puts it on.
+     */
+    private void openPlayerMenu(int level) {
         if (mPresenter == null) {
             return;
         }
@@ -7114,6 +7122,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
         BottomSheetDialog sheet = Haptics.watch(new BottomSheetDialog(this));
         LinearLayout content = createSheetContent();
+        content.setTag(level); // addGearRow reads it
 
         // Mirrors the official app's gear sheet: no title, a handful of everyday rows, icon +
         // current value on every everyday action; the long tail nests behind "More". Quality opens
@@ -7188,11 +7197,55 @@ public class MobilePlaybackActivity extends MobileActivity
             addShortFeedbackRow(content, sheet, false, R.drawable.ic_menu_block, R.string.not_interested);
             addShortFeedbackRow(content, sheet, true, R.drawable.ic_menu_remove, R.string.not_recommend_channel);
         }
-        addMenuRow(content, sheet, R.drawable.ic_mobile_settings, R.string.mobile_menu_more,
-                null, true, this::openPlayerMoreMenu);
+        // Effective, not stored: a Shuffle started from the playlist page is scoped to that queue
+        // (QueuePlaybackMode) and never reaches PlayerData, so reading the stored mode alone would
+        // show "Off" while the queue is visibly shuffling.
+        boolean shuffleOn = isShuffling();
+        boolean statsOn = getButtonState(R.id.action_video_stats) == BUTTON_ON;
+
+        // Repeat mode -> playback-mode dialog (long-click path always opens the picker; the plain
+        // click just cycles). The dialog includes Shuffle among its radio options too.
+        addGearRow(content, sheet, R.drawable.ic_player_repeat, R.string.mobile_menu_repeat,
+                null, true, () -> openPlayerOption(R.id.action_repeat, true));
+        // Dedicated Shuffle toggle (SHUFFLE <-> ALL) for quick access.
+        addGearSwitchRow(content, sheet, R.drawable.ic_player_shuffle, R.string.mobile_menu_shuffle,
+                shuffleOn, this::toggleShuffleMode);
+        // Video zoom: how the picture fills the player (PlayerUIController.onVideoZoom).
+        addGearRow(content, sheet, R.drawable.ic_player_zoom, R.string.mobile_menu_zoom,
+                zoomLabel(), true, () -> openPlayerOption(R.id.action_video_zoom, false));
+        // (No screen-off/dimming row: the TV screensaver doesn't exist on mobile - power button +
+        // background playback cover that use case.)
+        // Add to playlist.
+        addGearRow(content, sheet, R.drawable.ic_player_playlist_add, R.string.mobile_menu_playlist_add,
+                null, true, () -> openPlayerOption(R.id.action_playlist_add, false));
+        // Download (same target as the watch-page pill), with its state as the trailing value.
+        if (VideoDownloads.canDownload(getVideo()) || currentDownload() != null) {
+            addGearRow(content, sheet, R.drawable.ic_watch_download, R.string.dialog_download,
+                    downloadStateLabel(), true, this::onDownloadTapped);
+        }
+        // Playback queue.
+        addGearRow(content, sheet, R.drawable.ic_player_queue, R.string.mobile_menu_queue,
+                null, true, () -> openPlayerOption(R.id.action_playback_queue, false));
+        // Stats for nerds (debug overlay) toggle.
+        addGearSwitchRow(content, sheet, R.drawable.ic_player_stats, R.string.mobile_menu_stats,
+                statsOn, () -> openPlayerOption(R.id.action_video_stats, false));
+        if (level == WatchLook.MENU_MAIN) {
+            addMenuRow(content, sheet, R.drawable.ic_mobile_settings, R.string.mobile_menu_more,
+                    null, true, () -> openPlayerMenu(WatchLook.MENU_MORE));
+        } else {
+            addMenuRow(content, sheet, R.drawable.ic_mobile_settings, R.string.mobile_menu_customize,
+                    null, true, this::openMenuSettings);
+        }
 
         sheet.setContentView(sheetRoot(content));
         showPlayerSheet(sheet);
+    }
+
+    /** Settings > Player menu, over the player: not the viewer leaving, so no picture-in-picture. */
+    private void openMenuSettings() {
+        startActivity(com.newtube.mobile.ui.settings.MobileSettingsActivity.intent(this,
+                com.newtube.mobile.ui.settings.SettingsPages.PLAYER_MENU)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NO_USER_ACTION));
     }
 
     /**
@@ -7302,54 +7355,6 @@ public class MobilePlaybackActivity extends MobileActivity
     private void toggleAmbient() {
         AmbientGlow.setOn(this, isShortsMode(), !AmbientGlow.isOn(this, isShortsMode()));
         applyAmbientSetting();
-    }
-
-    /** The gear sheet's "More" level: the long tail of SmartTube player actions. */
-    private void openPlayerMoreMenu() {
-        if (mPresenter == null) {
-            return;
-        }
-
-        cancelAutoHide();
-
-        BottomSheetDialog sheet = Haptics.watch(new BottomSheetDialog(this));
-        LinearLayout content = createSheetContent();
-
-        // Effective, not stored: a Shuffle started from the playlist page is scoped to that queue
-        // (QueuePlaybackMode) and never reaches PlayerData, so reading the stored mode alone would
-        // show "Off" while the queue is visibly shuffling.
-        boolean shuffleOn = isShuffling();
-        boolean statsOn = getButtonState(R.id.action_video_stats) == BUTTON_ON;
-
-        // Repeat mode -> playback-mode dialog (long-click path always opens the picker; the plain
-        // click just cycles). The dialog includes Shuffle among its radio options too.
-        addMenuRow(content, sheet, R.drawable.ic_player_repeat, R.string.mobile_menu_repeat,
-                null, true, () -> openPlayerOption(R.id.action_repeat, true));
-        // Dedicated Shuffle toggle (SHUFFLE <-> ALL) for quick access.
-        addSwitchRow(content, sheet, R.drawable.ic_player_shuffle, R.string.mobile_menu_shuffle,
-                shuffleOn, this::toggleShuffleMode);
-        // Video zoom: how the picture fills the player (PlayerUIController.onVideoZoom).
-        addMenuRow(content, sheet, R.drawable.ic_player_zoom, R.string.mobile_menu_zoom,
-                zoomLabel(), true, () -> openPlayerOption(R.id.action_video_zoom, false));
-        // (No screen-off/dimming row: the TV screensaver doesn't exist on mobile - power button +
-        // background playback cover that use case.)
-        // Add to playlist.
-        addMenuRow(content, sheet, R.drawable.ic_player_playlist_add, R.string.mobile_menu_playlist_add,
-                null, true, () -> openPlayerOption(R.id.action_playlist_add, false));
-        // Download (same target as the watch-page pill), with its state as the trailing value.
-        if (VideoDownloads.canDownload(getVideo()) || currentDownload() != null) {
-            addMenuRow(content, sheet, R.drawable.ic_watch_download, R.string.dialog_download,
-                    downloadStateLabel(), true, this::onDownloadTapped);
-        }
-        // Playback queue.
-        addMenuRow(content, sheet, R.drawable.ic_player_queue, R.string.mobile_menu_queue,
-                null, true, () -> openPlayerOption(R.id.action_playback_queue, false));
-        // Stats for nerds (debug overlay) toggle.
-        addSwitchRow(content, sheet, R.drawable.ic_player_stats, R.string.mobile_menu_stats,
-                statsOn, () -> openPlayerOption(R.id.action_video_stats, false));
-
-        sheet.setContentView(sheetRoot(content));
-        showPlayerSheet(sheet);
     }
 
     /**
@@ -7695,19 +7700,19 @@ public class MobilePlaybackActivity extends MobileActivity
         }
     }
 
-    /** MEETUBE(issue #597): a row of the gear sheet's first level, unless Settings > Player menu hides it (then null). */
+    /** MEETUBE(issue #597): a gear sheet row, if Settings > Player menu puts it on the level being built (else null). */
     @Nullable
     private View addGearRow(LinearLayout container, BottomSheetDialog sheet, int iconRes,
                             int labelRes, String trailing, boolean chevron, Runnable action) {
         boolean shorts = mShorts != null && mShorts.isActive();
-        return WatchLook.isShown(this, WatchLook.menuKey(this, shorts, labelRes))
+        return container.getTag().equals(WatchLook.menuPlace(this, shorts, labelRes))
                 ? addMenuRow(container, sheet, iconRes, labelRes, trailing, chevron, action) : null;
     }
 
     private View addGearSwitchRow(LinearLayout container, BottomSheetDialog sheet, int iconRes,
                                   int labelRes, boolean on, Runnable toggle) {
         boolean shorts = mShorts != null && mShorts.isActive();
-        return WatchLook.isShown(this, WatchLook.menuKey(this, shorts, labelRes))
+        return container.getTag().equals(WatchLook.menuPlace(this, shorts, labelRes))
                 ? addSwitchRow(container, sheet, iconRes, labelRes, on, toggle) : null;
     }
 

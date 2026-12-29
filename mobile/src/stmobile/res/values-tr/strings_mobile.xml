@@ -74,6 +74,7 @@
     <!-- Player gear bottom-sheet menu -->
     <string name="mobile_player_more">Diğer seçenekler</string>
     <string name="mobile_menu_more">Diğer</string>
+    <string name="mobile_menu_customize">Menüyü özelleştir</string>
     <string name="mobile_menu_watch_regular">Normal oynatıcıda izle</string>
     <string name="mobile_shorts_autoscroll">Otomatik kaydırma</string>
     <string name="mobile_player_skip_segment">Atla</string>
