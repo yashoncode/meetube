@@ -1053,6 +1053,7 @@
     <string name="discord_addon_remove">Remove</string>
     <string name="discord_account">Discord account</string>
     <string name="discord_signed_out">Not signed in</string>
+    <string name="discord_signed_out_by">Discord ended this login. Sign in again</string>
     <string name="discord_signed_in">Signed in as %1$s</string>
     <string name="discord_signed_in_plain">Signed in</string>
     <string name="discord_signin_title">Sign in to Discord?</string>

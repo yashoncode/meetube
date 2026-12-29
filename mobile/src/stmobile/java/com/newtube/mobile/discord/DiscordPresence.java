@@ -1,7 +1,6 @@
 package com.newtube.mobile.discord;
 
 import android.content.Context;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -129,11 +128,18 @@ public final class DiscordPresence {
     }
 
     private static boolean open() {
+        if (!DiscordAddon.installed(sContext)) { // signed in with an older build of the add-on: get this app's
+            DiscordAddon.download(sContext, ok -> {
+                if (ok) refresh();
+            });
+            return false;
+        }
         Class<?> entry = DiscordAddon.entry(sContext);
         String token = entry != null ? DiscordAddon.token(sContext) : null;
         if (token == null) return false;
         try {
-            sPresence = entry.getConstructor(String.class, String.class).newInstance(token, Build.DEVICE);
+            sPresence = entry.getConstructor(String.class, String.class, Runnable.class).newInstance(token,
+                    DiscordAddon.agent(sContext), (Runnable) () -> DiscordAddon.refused(sContext, token));
             return true;
         } catch (Exception | LinkageError e) {
             Log.e(TAG, "could not start", e);

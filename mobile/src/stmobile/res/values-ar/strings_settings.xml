@@ -1074,6 +1074,7 @@
     <string name="discord_addon_remove">إزالة</string>
     <string name="discord_account">حساب Discord</string>
     <string name="discord_signed_out">لم يتم تسجيل الدخول</string>
+    <string name="discord_signed_out_by">أنهى Discord جلسة الدخول هذه. سجّل الدخول من جديد</string>
     <string name="discord_signed_in">مسجّل الدخول باسم %1$s</string>
     <string name="discord_signed_in_plain">تم تسجيل الدخول</string>
     <string name="discord_signin_title">هل تريد تسجيل الدخول إلى Discord؟</string>

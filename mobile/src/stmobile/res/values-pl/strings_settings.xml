@@ -853,6 +853,7 @@
     <string name="discord_addon_remove">Usuń</string>
     <string name="discord_account">Konto Discord</string>
     <string name="discord_signed_out">Nie zalogowano</string>
+    <string name="discord_signed_out_by">Discord zakończył to logowanie. Zaloguj się ponownie</string>
     <string name="discord_signed_in">Zalogowano jako %1$s</string>
     <string name="discord_signed_in_plain">Zalogowano</string>
     <string name="discord_signin_title">Zalogować się do Discorda?</string>

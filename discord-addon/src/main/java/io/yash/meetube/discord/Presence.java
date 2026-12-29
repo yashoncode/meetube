@@ -11,11 +11,12 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
@@ -31,7 +32,10 @@ import okhttp3.WebSocketListener;
  * (contract in docs/discord-presence/README.md); OkHttp and org.json are the app's own.
  *
  * Discord has no API that lets another app set a user's presence, so this logs in to the gateway
- * with the user's token and identifies as Discord Android. Presence only: it never reads or sends messages.
+ * with the user's token. The token comes from a sign in on discord.com, so everything here says it is
+ * that website in Chrome on Android, with the user agent of the WebView that signed in: Discord ends a
+ * website login that turns up as its Android app (gateway close 4004, then 401 from REST).
+ * Presence only: it never reads or sends messages.
  *
  * Every field is touched only on {@link #exec}, so there are no locks. Behaviour that matters on
  * a phone in a pocket: a heartbeat that goes unacknowledged drops the socket (a dead TCP link is
@@ -43,14 +47,16 @@ public final class Presence {
     private static final String TAG = "DiscordPresence";
     private static final String GATEWAY = "wss://gateway.discord.gg/?v=9&encoding=json";
     private static final String API = "https://discord.com/api/v9/";
-    private static final String AGENT = "Discord-Android/314013;RNA";
+    private static final String OS = "Android";
+    private static final String BROWSER = "Android Chrome";
+    private static final int WEB_BUILD = 352675;
     private static final MediaType JSON = MediaType.get("application/json");
     private static final OkHttpClient HTTP = new OkHttpClient.Builder()
             .connectTimeout(10, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build();
-    private static volatile String sProperties;
 
     private final String token;
-    private final String device;
+    private final String agent;
+    private final Runnable refused;
     private final ScheduledExecutorService exec = Executors.newSingleThreadScheduledExecutor(r -> new Thread(r, TAG));
     private final Map<String, String> art = new HashMap<>();
 
@@ -72,9 +78,11 @@ public final class Presence {
     private JSONObject wanted;
     private String delivered;
 
-    public Presence(String token, String device) {
+    /** {@code refused} runs (off the main thread) when Discord no longer takes the token; nothing works after it. */
+    public Presence(String token, String agent, Runnable refused) {
         this.token = token;
-        this.device = device;
+        this.agent = agent;
+        this.refused = refused;
     }
 
     /** Shows the activity; see the README for the fields. Returns at once. */
@@ -194,7 +202,7 @@ public final class Presence {
         cancel(retry);
         opened = false;
         Request request = new Request.Builder().url(resumeUrl != null ? resumeUrl : GATEWAY)
-                .header("User-Agent", AGENT).header("Accept-Language", "en-US").build();
+                .header("User-Agent", agent).header("Accept-Language", "en-US").build();
         socket = HTTP.newWebSocket(request, new Listener());
     }
 
@@ -296,7 +304,7 @@ public final class Presence {
 
     private void identify() {
         try {
-            JSONObject properties = new JSONObject().put("os", "Android").put("browser", "Discord Android").put("device", device);
+            JSONObject properties = new JSONObject().put("os", OS).put("browser", BROWSER).put("device", "");
             send(2, new JSONObject()
                     .put("token", token)
                     .put("capabilities", 16381)
@@ -371,6 +379,8 @@ public final class Presence {
         if (code == 4004) { // the token no longer works (password change, sign out elsewhere)
             Log.w(TAG, "authentication failed; not retrying");
             closed = true;
+            exec.shutdown();
+            refused.run();
             return;
         }
         // Never opened: the resume URL may be stale. 4007/4009: the session cannot be resumed.
@@ -406,8 +416,8 @@ public final class Presence {
     }
 
     /** The account's display name, or null. Blocking. */
-    public static String userName(String token) {
-        try (Response response = HTTP.newCall(restStatic(token, API + "users/@me").build()).execute()) {
+    public static String userName(String token, String agent) {
+        try (Response response = HTTP.newCall(restStatic(token, agent, API + "users/@me").build()).execute()) {
             if (!response.isSuccessful()) return null;
             JSONObject me = new JSONObject(response.body().string());
             String name = me.optString("global_name");
@@ -418,8 +428,8 @@ public final class Presence {
     }
 
     /** Invalidates the token on Discord's side, as Discord's own sign out does. Blocking, best effort. */
-    public static void logout(String token) {
-        try (Response ignored = HTTP.newCall(restStatic(token, API + "auth/logout")
+    public static void logout(String token, String agent) {
+        try (Response ignored = HTTP.newCall(restStatic(token, agent, API + "auth/logout")
                 .post(RequestBody.create("{\"provider\":null,\"voip_provider\":null}", JSON)).build()).execute()) {
             Log.i(TAG, "logout HTTP " + ignored.code());
         } catch (Exception e) {
@@ -428,41 +438,37 @@ public final class Presence {
     }
 
     private Request.Builder rest(String url) {
-        return restStatic(token, url);
+        return restStatic(token, agent, url);
     }
 
-    /** Discord's REST answers a request with no client fingerprint with 401s, so it gets the Android app's. */
-    private static Request.Builder restStatic(String token, String url) {
+    /** Discord's REST answers a request with no client fingerprint with 401s, so it gets the website's. */
+    private static Request.Builder restStatic(String token, String agent, String url) {
         return new Request.Builder().url(url)
                 .header("Authorization", token)
-                .header("User-Agent", AGENT)
-                .header("X-Super-Properties", properties());
+                .header("User-Agent", agent)
+                .header("X-Super-Properties", properties(agent));
     }
 
-    /** Discord Android 314.13's X-Super-Properties, with ids made once per process like the real client. */
-    private static String properties() {
-        if (sProperties == null) {
-            try {
-                JSONObject p = new JSONObject()
-                        .put("os", "Android")
-                        .put("browser", "Discord Android")
-                        .put("device", Build.DEVICE)
-                        .put("system_locale", Locale.getDefault().toString())
-                        .put("client_version", "314.13 - Stable")
-                        .put("release_channel", "googleRelease")
-                        .put("device_vendor_id", UUID.randomUUID().toString())
-                        .put("client_uuid", UUID.randomUUID().toString())
-                        .put("client_launch_id", UUID.randomUUID().toString())
-                        .put("os_version", Build.VERSION.RELEASE)
-                        .put("os_sdk_version", String.valueOf(Build.VERSION.SDK_INT))
-                        .put("client_build_number", 314013)
-                        .put("client_event_source", JSONObject.NULL)
-                        .put("design_id", 0);
-                sProperties = Base64.encodeToString(p.toString().getBytes("UTF-8"), Base64.NO_WRAP);
-            } catch (Exception e) {
-                sProperties = "";
-            }
+    /** The X-Super-Properties discord.com sends from Chrome on Android. */
+    private static String properties(String agent) {
+        try {
+            Matcher chrome = Pattern.compile("Chrome/([\\d.]+)").matcher(agent);
+            JSONObject p = new JSONObject()
+                    .put("os", OS)
+                    .put("browser", BROWSER)
+                    .put("device", "")
+                    .put("system_locale", Locale.getDefault().toLanguageTag())
+                    .put("browser_user_agent", agent)
+                    .put("browser_version", chrome.find() ? chrome.group(1) : "")
+                    .put("os_version", Build.VERSION.RELEASE)
+                    .put("referrer", "")
+                    .put("referring_domain", "")
+                    .put("release_channel", "stable")
+                    .put("client_build_number", WEB_BUILD)
+                    .put("client_event_source", JSONObject.NULL);
+            return Base64.encodeToString(p.toString().getBytes("UTF-8"), Base64.NO_WRAP);
+        } catch (Exception e) {
+            return "";
         }
-        return sProperties;
     }
 }

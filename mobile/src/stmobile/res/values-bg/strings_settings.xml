@@ -1047,6 +1047,7 @@
     <string name="discord_addon_remove">Премахване</string>
     <string name="discord_account">Акаунт в Discord</string>
     <string name="discord_signed_out">Не сте влезли</string>
+    <string name="discord_signed_out_by">Discord прекрати този вход. Влезте отново</string>
     <string name="discord_signed_in">Влезли сте като %1$s</string>
     <string name="discord_signed_in_plain">Влезли сте</string>
     <string name="discord_signin_title">Да се влезе ли в Discord?</string>

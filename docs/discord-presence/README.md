@@ -12,7 +12,7 @@ of it.
 |---|---|
 | Sign in | A full-screen WebView opens `discord.com/login`; Discord's own page handles password, 2FA and passkeys. Once the URL leaves the sign-in pages, the add-on's script adds a fresh iframe, reads `localStorage.token` from it (Discord removes `localStorage` from the top window after boot) and hands it out through `alert()`, caught in `onJsAlert` and accepted only from discord.com and only if it looks like a token. 12 tries, 500 ms apart. The WebView user agent loses `; wv` and `Version/x`, or Discord serves a page that never draws the form. |
 | Token storage | Encrypted with an AES-256-GCM key in the Android Keystore, kept in `shared_prefs/discord.xml`. |
-| Talking to Discord | The user gateway, `wss://gateway.discord.gg/?v=9&encoding=json`, logged in with the user's token and identifying as the Discord Android app (`os=Android`, `browser=Discord Android`, `X-Super-Properties` of client 314.13, user agent `Discord-Android/314013;RNA`). Heartbeats with an ACK watchdog (an unanswered heartbeat drops the socket), RESUME on the `resume_gateway_url`, reconnect backoff 1 s to 60 s, and the wanted presence replayed on every READY/RESUMED. With nothing to show, a dropped socket is not redialled, and an idle session closes after 5 minutes. |
+| Talking to Discord | The user gateway, `wss://gateway.discord.gg/?v=9&encoding=json`, logged in with the user's token and identifying as what the token was made by: discord.com in Chrome on Android, with the user agent of the sign-in page. (Version 1 said it was the Discord Android app; Discord ends a website login used that way, with gateway close code 4004 and then HTTP 401.) On 4004 the add-on stops and Settings says that Discord ended the login. Heartbeats with an ACK watchdog (an unanswered heartbeat drops the socket), RESUME on the `resume_gateway_url`, reconnect backoff 1 s to 60 s, and the wanted presence replayed on every READY/RESUMED. With nothing to show, a dropped socket is not redialled, and an idle session closes after 5 minutes. |
 | Publishing | Opcode 3 PRESENCE_UPDATE with one activity: `name`, `type` (2 Listening, 3 Watching), `details` (title), `state` (channel or artist), `timestamps.start/end`, `assets.large_image`, `buttons` + `metadata.button_urls`, `application_id`, `status_display_type`. Clearing is an activity-less presence. |
 | Artwork | `POST /api/v9/applications/{app id}/external-assets {"urls":[...]}` returns a Discord media proxy path, sent as `mp:<path>`. |
 | Application ids | MeeTube `1575206723822682123`, MeeTune `1575206880567890100` (`DiscordPresence.MEETUBE_APP_ID` / `MEETUNE_APP_ID`); artwork and the button need them. |
@@ -24,7 +24,7 @@ duration/speed. A card published once stays right until something changes, so up
 only on play, pause, seek, speed change and track change, never on a timer.
 
 **The add-on is a downloaded dex.** The client lives in `discord-addon/`, is built to one dex, and
-is published as the release asset `discord-status-addon-v1/discord-presence-1.dex`. The app pins
+is published as the release asset `discord-status-addon-v2/discord-presence-2.dex`. The app pins
 its size and SHA-256, checks both on download and again before every load, and loads it with
 `DexClassLoader`, the way Karaoke loads its runtime (`KaraokePack`). The APK keeps only what has
 to exist before the add-on does: the settings page, the download, the login WebView and the
@@ -47,15 +47,16 @@ and storage are wiped right after the token is read.
 
 Class `io.yash.meetube.discord.Presence`:
 
-- `Presence(String token, String device)`; `publish(String activityJson)`; `clear()`; `close()`
-- `static String tokenScript()`; `static String userName(String token)`; `static void logout(String token)`
+- `Presence(String token, String agent, Runnable refused)`; `publish(String activityJson)`; `clear()`; `close()`
+- `static String tokenScript()`; `static String userName(String token, String agent)`;
+  `static void logout(String token, String agent)`
 
 `activityJson`: `{type: "watching"|"listening", appId, name, details, state, image, url, button, start, end}`.
 A new add-on build keeps this contract, or the app changes together with it.
 
 ### Publishing a new add-on build
 
-1. `./gradlew :discord-addon:addonDex` writes `discord-addon/build/addon/discord-presence-1.dex`.
+1. `./gradlew :discord-addon:addonDex` writes `discord-addon/build/addon/discord-presence-2.dex`.
 2. Put its size and SHA-256 into `DiscordAddon.SIZE` / `SHA256`.
 3. Upload it to a new pre-release of yashoncode/meetube (not marked latest) and point
    `DiscordAddon.URL` at it. A published asset is never replaced: phones on older versions pin
@@ -71,7 +72,7 @@ user's presence, which is why the add-on needs it.
 
 **Terms of service.** Logging in to the gateway with a user token from anything that is not
 Discord's own client is "self-botting" under Discord's terms, and the add-on identifies itself as
-Discord Android. An account can be limited or banned for it. The settings page says this before
+discord.com in a phone's browser. An account can be limited or banned for it. The settings page says this before
 the sign in.
 
 **What the add-on does with it.** The token is sent only to `discord.com` and

@@ -59,7 +59,9 @@ final class DiscordPages {
     }
 
     private static CharSequence accountSummary(Context context) {
-        if (!DiscordAddon.signedIn(context)) return context.getString(R.string.discord_signed_out);
+        if (!DiscordAddon.signedIn(context)) {
+            return context.getString(DiscordAddon.wasRefused(context) ? R.string.discord_signed_out_by : R.string.discord_signed_out);
+        }
         String name = DiscordAddon.userName(context);
         return name != null ? context.getString(R.string.discord_signed_in, name) : context.getString(R.string.discord_signed_in_plain);
     }
@@ -134,7 +136,7 @@ final class DiscordPages {
         WebView web = new WebView(activity);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
-        web.getSettings().setUserAgentString(browserAgent(web.getSettings().getUserAgentString()));
+        web.getSettings().setUserAgentString(DiscordAddon.agent(app));
         boolean[] captured = {false};
         int[] attempts = {0};
         Runnable harvest = () -> {
@@ -206,15 +208,6 @@ final class DiscordPages {
 
     private static boolean signedIn(String url) {
         return url != null && url.startsWith(DISCORD + "/") && !url.contains("/login") && !url.contains("/register");
-    }
-
-    /**
-     * Without "; wv" and "Version/4.0": Discord reads that pair as Android Browser 4.0 and serves a
-     * page that never draws the form.
-     */
-    static String browserAgent(String agent) {
-        if (agent == null) return null;
-        return agent.replace("; wv", "").replaceAll("Version/\\d+(\\.\\d+)*\\s*", "").replace("  ", " ").trim();
     }
 
     /** discord.com's cookies and storage in the WebView go (each cookie by name: there is no per-site clear). */

@@ -16,7 +16,7 @@ dependencies {
     compileOnly files(androidJar)
 }
 
-// ./gradlew :discord-addon:addonDex -> build/addon/discord-presence-1.dex
+// ./gradlew :discord-addon:addonDex -> build/addon/discord-presence-2.dex
 tasks.register('addonDex', Exec) {
     dependsOn tasks.named('jar')
     def out = layout.buildDirectory.dir('addon').get().asFile
@@ -31,6 +31,6 @@ tasks.register('addonDex', Exec) {
     configurations.compileClasspath.files.each { if (it.absolutePath != new File(androidJar).absolutePath) args += ['--classpath', it.absolutePath] }
     commandLine(args + [jar.absolutePath])
     doLast {
-        new File(out, 'classes.dex').renameTo(new File(out, 'discord-presence-1.dex'))
+        new File(out, 'classes.dex').renameTo(new File(out, 'discord-presence-2.dex'))
     }
 }

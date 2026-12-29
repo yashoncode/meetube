@@ -8,6 +8,7 @@ import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.util.Base64;
 import android.util.Log;
+import android.webkit.WebSettings;
 
 import androidx.annotation.Nullable;
 
@@ -44,9 +45,9 @@ import dalvik.system.DexClassLoader;
  */
 public final class DiscordAddon {
     private static final String TAG = "DiscordAddon";
-    private static final String URL = "https://github.com/yashoncode/meetube/releases/download/discord-status-addon-v1/discord-presence-1.dex";
-    public static final long SIZE = 18988;
-    private static final String SHA256 = "2b010dd28467188bbee8bc47468b46fca37c8f046478ca597b426a05814b969f";
+    private static final String URL = "https://github.com/yashoncode/meetube/releases/download/discord-status-addon-v2/discord-presence-2.dex";
+    public static final long SIZE = 19088;
+    private static final String SHA256 = "060a365ab0a16b4b451c2c4cb3bc36fa4fdb1c13f901b83add979d2312612c2a";
     private static final String ENTRY = "io.yash.meetube.discord.Presence";
     private static final String PREFS = "discord";
     private static final String KEY_ALIAS = "meetube_discord";
@@ -54,18 +55,20 @@ public final class DiscordAddon {
     private static final String NAME = "name";
     private static final String VIDEOS = "videos";
     private static final String MUSIC = "music";
+    private static final String REFUSED = "refused";
 
     public static final Executor WORKER = Executors.newSingleThreadExecutor(r -> new Thread(r, TAG));
     private static final AtomicBoolean sDownloading = new AtomicBoolean();
     /** Every caller's callback, so joining an in-flight download still gets its answer. */
     private static final List<Consumer<Boolean>> sDoneCallbacks = new ArrayList<>();
     private static Class<?> sEntry;
+    private static String sAgent;
 
     private DiscordAddon() {
     }
 
     private static File file(Context context) {
-        return new File(context.getFilesDir(), "discord/discord-presence-1.dex");
+        return new File(context.getFilesDir(), "discord/discord-presence-2.dex");
     }
 
     private static SharedPreferences prefs(Context context) {
@@ -90,12 +93,12 @@ public final class DiscordAddon {
         WORKER.execute(() -> {
             boolean ok = false;
             File target = file(app);
-            File part = new File(app.getCacheDir(), "discord-presence-1.dex.part");
+            File part = new File(app.getCacheDir(), "discord-presence-2.dex.part");
             try {
                 fetch(part);
                 File dir = target.getParentFile();
                 if (dir == null || (!dir.isDirectory() && !dir.mkdirs())) throw new IOException("no folder");
-                target.delete();
+                deleteFiles(app); // an older build of it too
                 if (!part.renameTo(target) || !target.setReadOnly()) throw new IOException("could not publish");
                 ok = true;
             } catch (Exception e) {
@@ -146,9 +149,16 @@ public final class DiscordAddon {
     /** Signs out (revoking the token), then deletes the add-on. Blocking: from {@link #WORKER}. */
     public static void remove(Context context) {
         signOut(context);
-        File f = file(context);
-        f.setWritable(true);
-        f.delete();
+        deleteFiles(context);
+    }
+
+    private static void deleteFiles(Context context) {
+        File[] files = file(context).getParentFile().listFiles(File::isFile);
+        if (files == null) return;
+        for (File f : files) {
+            f.setWritable(true);
+            f.delete();
+        }
     }
 
     /** The add-on's entry class, verified again before the first load; null when missing or altered. */
@@ -207,8 +217,8 @@ public final class DiscordAddon {
     /** Stores the token and looks up who it belongs to. Blocking: from {@link #WORKER}. */
     public static void signIn(Context context, String token) {
         try {
-            prefs(context).edit().putString(TOKEN, encrypt(token)).apply();
-            prefs(context).edit().putString(NAME, call(context, "userName", token)).apply();
+            prefs(context).edit().putString(TOKEN, encrypt(token)).remove(REFUSED).apply();
+            prefs(context).edit().putString(NAME, call(context, "userName", token, agent(context))).apply();
         } catch (Exception e) {
             Log.e(TAG, "could not store the token", e);
         }
@@ -218,9 +228,35 @@ public final class DiscordAddon {
     /** Revokes the token on Discord (best effort), then forgets it. Blocking: from {@link #WORKER}. */
     public static void signOut(Context context) {
         String token = token(context);
-        prefs(context).edit().remove(TOKEN).remove(NAME).apply();
+        prefs(context).edit().remove(TOKEN).remove(NAME).remove(REFUSED).apply();
         DiscordPresence.restart();
-        if (token != null) call(context, "logout", token);
+        if (token != null) call(context, "logout", token, agent(context));
+    }
+
+    /** Discord ended this login: forgotten here too, so Settings asks to sign in again. From any thread. */
+    static void refused(Context context, String token) {
+        WORKER.execute(() -> {
+            if (!token.equals(token(context))) return; // signed in again meanwhile
+            prefs(context).edit().remove(TOKEN).remove(NAME).putBoolean(REFUSED, true).apply();
+            DiscordPresence.restart();
+        });
+    }
+
+    public static boolean wasRefused(Context context) {
+        return prefs(context).getBoolean(REFUSED, false);
+    }
+
+    /**
+     * Who the sign in page and the add-on say they are: this phone's WebView, as Chrome. Without "; wv" and
+     * "Version/4.0", because Discord reads that pair as Android Browser 4.0 and serves a page that never draws the
+     * form. The add-on has to say the same as the page did, or Discord ends the login.
+     */
+    public static synchronized String agent(Context context) {
+        if (sAgent == null) {
+            sAgent = WebSettings.getDefaultUserAgent(context).replace("; wv", "")
+                    .replaceAll("Version/\\d+(\\.\\d+)*\\s*", "").replace("  ", " ").trim();
+        }
+        return sAgent;
     }
 
     @Nullable

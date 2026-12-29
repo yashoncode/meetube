@@ -1015,6 +1015,7 @@
     <string name="discord_addon_remove">Видалити</string>
     <string name="discord_account">Обліковий запис Discord</string>
     <string name="discord_signed_out">Вхід не виконано</string>
+    <string name="discord_signed_out_by">Discord завершив цей вхід. Увійдіть знову</string>
     <string name="discord_signed_in">Вхід виконано як %1$s</string>
     <string name="discord_signed_in_plain">Вхід виконано</string>
     <string name="discord_signin_title">Увійти в Discord?</string>

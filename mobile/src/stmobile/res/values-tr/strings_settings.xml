@@ -1057,6 +1057,7 @@
     <string name="discord_addon_remove">Kaldır</string>
     <string name="discord_account">Discord hesabı</string>
     <string name="discord_signed_out">Oturum açık değil</string>
+    <string name="discord_signed_out_by">Discord bu oturumu sonlandırdı. Yeniden giriş yap</string>
     <string name="discord_signed_in">%1$s olarak oturum açıldı</string>
     <string name="discord_signed_in_plain">Oturum açık</string>
     <string name="discord_signin_title">Discord oturumu açılsın mı?</string>
