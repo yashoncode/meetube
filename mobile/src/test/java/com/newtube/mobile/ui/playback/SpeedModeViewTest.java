@@ -22,6 +22,7 @@ public class SpeedModeViewTest {
         float stop = 35 * RuntimeEnvironment.getApplication().getResources().getDisplayMetrics().density;
 
         assertEquals(2f, view.start(2f, 100), 0);
+        assertEquals("2x", view.label());
         assertFalse(view.slideTo(100 + stop * 0.4f));
         assertTrue(view.slideTo(100 + stop));
         assertEquals(2.5f, view.speed(), 0);

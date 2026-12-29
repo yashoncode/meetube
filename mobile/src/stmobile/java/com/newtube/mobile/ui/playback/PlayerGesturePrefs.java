@@ -112,9 +112,9 @@ public final class PlayerGesturePrefs {
         prefs(context).edit().putBoolean(KEY_HOLD_SPEED, on).apply();
     }
 
-    /** That hold opens Speed mode's panel, to slide to another speed; off (the default) it is plain 2x. */
+    /** Sliding during that hold opens Speed mode's panel, for another speed (the default); off, it is plain 2x. */
     public static boolean isHoldSpeedModeOn(Context context) {
-        return prefs(context).getBoolean(KEY_HOLD_SPEED_MODE, false);
+        return prefs(context).getBoolean(KEY_HOLD_SPEED_MODE, true);
     }
 
     public static void setHoldSpeedModeOn(Context context, boolean on) {

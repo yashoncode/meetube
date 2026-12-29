@@ -2030,8 +2030,19 @@ public class MobilePlaybackActivity extends MobileActivity
             @Override
             public void onHoldMove(float x) {
                 // the panel can outlive its hold by a fade: a hold cancelled under the finger stays over
-                if (mSpeedModePanel != null && mSpeedModeHeld && mExoPlayerController != null
-                        && mExoPlayerController.isHoldSpeedOn() && mSpeedModePanel.slideTo(x)) {
+                if (mSpeedModePanel == null || !mSpeedModeHeld || mExoPlayerController == null
+                        || !mExoPlayerController.isHoldSpeedOn()) {
+                    return;
+                }
+                if (!mSpeedModeSlid) {
+                    if (Math.abs(x - mHoldX) < dp(HOLD_SLIDE_DP)) {
+                        return; // a resting finger: the small pill stays
+                    }
+                    mSpeedModeSlid = true;
+                    showTopPill(null);
+                    fadePill(mSpeedModePanel, true);
+                }
+                if (mSpeedModePanel.slideTo(x)) {
                     mExoPlayerController.beginHoldSpeed(mSpeedModePanel.speed());
                     Haptics.tick(mVideoArea);
                 }
@@ -13010,12 +13021,19 @@ public class MobilePlaybackActivity extends MobileActivity
     private static final float HOLD_SPEED = 2f;
     /** The hold under way is Speed mode's. */
     private boolean mSpeedModeHeld;
+    /** ...and its finger has slid, so the panel took the small pill's place. */
+    private boolean mSpeedModeSlid;
+    /** Where that finger went down. */
+    private float mHoldX;
+    /** How far it slides before the panel opens; under half the way to the next speed. */
+    private static final int HOLD_SLIDE_DP = 12;
 
     /**
      * A still finger on the video passed the long-press timeout: play at 2x until it lifts. Only
      * over local playback (live only behind its edge) that is playing; the controls step aside
      * like YouTube's and a pill says what is happening. With Settings > Gestures > Speed mode while
-     * holding, its panel comes up instead, where the finger, now at {@code x}, slides through the speeds.
+     * holding (the default), sliding the finger, now at {@code x}, opens its panel in the pill's place
+     * and goes through the speeds.
      */
     private boolean beginHoldSpeed(float x) {
         Video video = getVideo();
@@ -13034,16 +13052,15 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         closeSpeedMode(); // one left open from the menu
         mSpeedModeHeld = slides;
+        mSpeedModeSlid = false;
+        mHoldX = x;
         mExoPlayerController.beginHoldSpeed(slides
                 ? mSpeedModePanel.start(Math.max(HOLD_SPEED, mExoPlayerController.getSpeed()), x) : HOLD_SPEED);
         Haptics.longPress(mVideoArea); // the player view opts out of tap haptics
         hideControls();
         mSwipeLevels.cancel(); // a level still lingering from a swipe just before leaves the panel alone
-        if (slides) {
-            fadePill(mSpeedModePanel, true);
-        } else {
-            showTopPill(getString(R.string.mobile_player_hold_speed), R.drawable.ic_player_hold_speed);
-        }
+        showTopPill(slides ? mSpeedModePanel.label() : getString(R.string.mobile_player_hold_speed),
+                R.drawable.ic_player_hold_speed);
         return true;
     }
 

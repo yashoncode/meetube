@@ -168,6 +168,11 @@ public final class SpeedModeView extends View {
         return SPEEDS[mStop];
     }
 
+    /** The speed for the small pill a hold starts with: "2x". */
+    String label() {
+        return LABELS[mStop] + "x";
+    }
+
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         setMeasuredDimension(Math.round((2 * SIDE_DP + (SPEEDS.length - 1 - mFirst) * STOP_DP) * mDp),
