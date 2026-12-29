@@ -77,6 +77,7 @@ public final class KaraokePack {
 
     private static final AtomicBoolean migrationQueued = new AtomicBoolean();
     private static final AtomicBoolean downloading = new AtomicBoolean();
+    private static final AtomicBoolean deleteRequested = new AtomicBoolean();
     private static final CopyOnWriteArrayList<Runnable> listeners = new CopyOnWriteArrayList<>();
     private static volatile int percent;
     // Serialize disk changes.
@@ -166,6 +167,7 @@ public final class KaraokePack {
 
     static boolean download(Context context, Consumer<Boolean> done) {
         if (!downloading.compareAndSet(false, true)) return false;
+        deleteRequested.set(false);
         percent = 0;
         notifyListeners();
         Context app = context.getApplicationContext();
@@ -180,7 +182,7 @@ public final class KaraokePack {
                     long total = engineBytes + BEST.size;
                     if (engineBytes > 0) install(app, runtime, bytes -> progress(bytes, total));
                     if (!installed(app, MODEL)) install(app, BEST, bytes -> progress(engineBytes + bytes, total));
-                    success = true;
+                    success = !deleteRequested.get();
                 }
             } catch (Exception e) {
                 Log.e(TAG, "Could not install Karaoke", e);
@@ -207,19 +209,23 @@ public final class KaraokePack {
             remove(dir);
             if (!staging.mkdirs()) throw new IOException("Could not create " + staging);
             fetch(asset, archive, progress);
+            if (deleteRequested.get()) throw new IOException("Karaoke download cancelled");
             unpack(archive, staging, asset.files);
             if (RUNTIME.equals(asset.directory) && !new File(staging, DEX).setReadOnly()) {
                 throw new IOException("Could not protect " + DEX);
             }
-            File[] versions = root.listFiles();
-            if (versions == null) throw new IOException("Could not list " + root);
-            for (File other : versions) {
-                if (other.isDirectory() && !staging.equals(other)) remove(other);
+            synchronized (KaraokePack.class) {
+                if (deleteRequested.get()) throw new IOException("Karaoke download cancelled");
+                File[] versions = root.listFiles();
+                if (versions == null) throw new IOException("Could not list " + root);
+                for (File other : versions) {
+                    if (other.isDirectory() && !staging.equals(other)) remove(other);
+                }
+                remove(archive);
+                if (!new File(staging, "ok").createNewFile()) throw new IOException("Could not mark " + dir + " ready");
+                if (!staging.renameTo(dir)) throw new IOException("Could not publish " + dir);
+                installed = true;
             }
-            remove(archive);
-            if (!new File(staging, "ok").createNewFile()) throw new IOException("Could not mark " + dir + " ready");
-            if (!staging.renameTo(dir)) throw new IOException("Could not publish " + dir);
-            installed = true;
         } finally {
             if (!installed) {
                 cleanUp(archive);
@@ -244,6 +250,7 @@ public final class KaraokePack {
                 byte[] buffer = new byte[64 * 1024];
                 int n;
                 while ((n = in.read(buffer)) != -1) {
+                    if (deleteRequested.get()) throw new IOException("Karaoke download cancelled");
                     received += n;
                     if (received > size) throw new IOException("Karaoke archive is too large");
                     sha.update(buffer, 0, n);
@@ -331,6 +338,7 @@ public final class KaraokePack {
 
     /** Turns karaoke off. A song still separating keeps the session until its worker stops. */
     static synchronized boolean delete(Context context) {
+        deleteRequested.set(true);
         File model = directory(context, MODEL);
         File runtime = directory(context, RUNTIME);
         if (!cleanUp(new File(model, "ok"))) return false;

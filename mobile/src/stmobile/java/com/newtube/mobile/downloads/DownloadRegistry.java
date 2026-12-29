@@ -214,11 +214,45 @@ public final class DownloadRegistry {
     @Nullable
     public synchronized DownloadItem nextQueued() {
         for (DownloadItem item : mItems) {
-            if (item.state == DownloadItem.STATE_QUEUED && !item.cancelRequested) {
+            if (item.state == DownloadItem.STATE_QUEUED && !item.cancelRequested && !item.pauseRequested) {
                 return item;
             }
         }
         return null;
+    }
+
+    void resumeItem(DownloadItem item) {
+        synchronized (this) {
+            item.state = DownloadItem.STATE_QUEUED;
+            item.error = null;
+            item.cancelRequested = false;
+            item.pauseRequested = false;
+        }
+        notifyChanged();
+    }
+
+    void pauseItem(DownloadItem item) {
+        boolean changed = false;
+        synchronized (this) {
+            item.pauseRequested = true;
+            if (item.state == DownloadItem.STATE_QUEUED) {
+                item.state = DownloadItem.STATE_PAUSED;
+                changed = true;
+            }
+        }
+        if (changed) notifyChanged();
+    }
+
+    void cancelItem(DownloadItem item) {
+        boolean removed = false;
+        synchronized (this) {
+            item.cancelRequested = true;
+            if (item.state == DownloadItem.STATE_QUEUED) {
+                mItems.remove(item);
+                removed = true;
+            }
+        }
+        if (removed) notifyChanged();
     }
 
     /** Issue #623: a failed copy waits for Retry; an auto download adding it again failed it again. */

@@ -11,8 +11,10 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
+import androidx.annotation.OptIn
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.SubtitleView
 
@@ -28,6 +30,7 @@ import androidx.media3.ui.SubtitleView
  * (the Activity parents its session TextureView into it), a [SubtitleView], video-size driven
  * aspect ratio, and the double-tap gesture detection.
  */
+@OptIn(UnstableApi::class)
 open class DoubleTapPlayerViewImpl @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 ) : FrameLayout(context, attrs, defStyleAttr), DoubleTapPlayerView {

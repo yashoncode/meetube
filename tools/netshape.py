@@ -319,6 +319,7 @@ async def control_handler(reader, writer, shape: Shape, stats: Stats):
 
 async def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=18080)
     ap.add_argument("--control", type=int, default=18081)
     ap.add_argument("--down-kbps", type=float, default=0, help="0 = unlimited")
@@ -331,10 +332,10 @@ async def main():
     stats = Stats()
     proxy = Proxy(shape, stats, args.verbose)
 
-    srv = await asyncio.start_server(proxy.handle, "0.0.0.0", args.port)
+    srv = await asyncio.start_server(proxy.handle, args.host, args.port)
     ctl = await asyncio.start_server(
-        lambda r, w: control_handler(r, w, shape, stats), "0.0.0.0", args.control)
-    print(f"netshape proxy=:{args.port} control=:{args.control} {shape.describe()}",
+        lambda r, w: control_handler(r, w, shape, stats), args.host, args.control)
+    print(f"netshape host={args.host} proxy=:{args.port} control=:{args.control} {shape.describe()}",
           flush=True)
     async with srv, ctl:
         await asyncio.gather(srv.serve_forever(), ctl.serve_forever())

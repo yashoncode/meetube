@@ -98,7 +98,7 @@ final class NotificationPages {
     private static void pickChannels(SettingsPageFragment page) {
         Context context = page.requireContext();
         android.app.Dialog loading = page.showLoading(R.string.mobile_settings_notify_channels);
-        YouTubeServiceManager.instance().getContentService().getSubscribedChannelsByNameObserve()
+        page.track(YouTubeServiceManager.instance().getContentService().getSubscribedChannelsByNameObserve()
                 .observeOn(AndroidSchedulers.mainThread()).subscribe(group -> {
                     if (!page.isAdded() || !loading.isShowing()) {
                         return;
@@ -159,7 +159,7 @@ final class NotificationPages {
                         loading.dismiss();
                         MobileSnackbar.show(context, R.string.mobile_settings_notify_no_channels);
                     }
-                });
+                }));
     }
 
     private static Map<String, String> channels(MediaGroup group) {

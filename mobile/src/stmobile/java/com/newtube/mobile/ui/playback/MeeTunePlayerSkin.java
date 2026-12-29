@@ -4816,6 +4816,7 @@ public final class MeeTunePlayerSkin {
             if (mDisc != 0) invalidate(); // a menu closed: it turns on
         }
 
+        @android.annotation.SuppressLint("WrongCall")
         private void drawDisc(Canvas canvas) {
             if (mSpinning && awake(this) && mStraight == 0f) {
                 long now = android.os.SystemClock.uptimeMillis();

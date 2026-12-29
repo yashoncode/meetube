@@ -742,7 +742,7 @@ public class Media3TrackAdapter {
         if (codec == null) {
             return new String[0];
         }
-        String lower = codec.toLowerCase();
+        String lower = codec.toLowerCase(java.util.Locale.ROOT);
         if (lower.contains("vp9") || lower.contains("vp09")) {
             return new String[]{androidx.media3.common.MimeTypes.VIDEO_VP9};
         }
@@ -1078,7 +1078,7 @@ public class Media3TrackAdapter {
         if (haystack == null || needle == null) {
             return false;
         }
-        return haystack.toLowerCase().contains(needle.toLowerCase());
+        return haystack.toLowerCase(java.util.Locale.ROOT).contains(needle.toLowerCase(java.util.Locale.ROOT));
     }
 
     // ---------------------------------------------------------------------------------

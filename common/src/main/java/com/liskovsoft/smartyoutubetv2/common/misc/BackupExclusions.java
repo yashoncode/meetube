@@ -13,7 +13,13 @@ public final class BackupExclusions {
     private static final String[][] SIGN_IN_FILES = {
             {"global_prefs", "media_service_account_data"}, // YouTube accounts with refresh tokens
             {"global_prefs", "oauth2_account_data"},        // Google Drive backup sign-in
-            {"shared_prefs", "AuthTokenCache.xml"}          // cached access header + refresh token
+            {"shared_prefs", "AuthTokenCache.xml"},         // cached access header + refresh token
+            {"shared_prefs", "gemini_secrets.xml"},         // user's Gemini API key (Keystore-sealed)
+            {"shared_prefs", "discord.xml"},                // Discord token (Keystore-sealed)
+            {"shared_prefs", "youtube_web_signin.xml"},     // YouTube WebView sign-in state
+            {"shared_prefs", "meetune_lock_code.xml"},      // MeeTune lock passcode hash
+            {"shared_prefs", "car_art_hmac.xml"},           // CarArtProvider HMAC secret
+            {"adb", "adbkey"}                               // persistent TV ADB private key
     };
 
     private BackupExclusions() {

@@ -146,6 +146,9 @@ public final class DiscordAddon {
     /** Signs out (revoking the token), then deletes the add-on. Blocking: from {@link #WORKER}. */
     public static void remove(Context context) {
         signOut(context);
+        synchronized (DiscordAddon.class) {
+            sEntry = null;
+        }
         File f = file(context);
         f.setWritable(true);
         f.delete();

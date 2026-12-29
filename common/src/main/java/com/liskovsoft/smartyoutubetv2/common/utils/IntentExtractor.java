@@ -321,7 +321,7 @@ public class IntentExtractor {
         long multiplier = 1;
 
         if (unit != null && !unit.isEmpty()) {
-            switch (unit.toLowerCase()) {
+            switch (unit.toLowerCase(java.util.Locale.ROOT)) {
                 case "s":
                     multiplier = 1000;
                     break;

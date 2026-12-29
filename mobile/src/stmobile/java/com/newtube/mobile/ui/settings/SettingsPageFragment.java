@@ -50,6 +50,8 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
     private RecyclerView mList;
     private TextView mTitle;
     @Nullable private Dialog mDialog;
+    private final io.reactivex.rxjava3.disposables.CompositeDisposable mDisposables =
+            new io.reactivex.rxjava3.disposables.CompositeDisposable();
     /** The row's title and path. */
     @Nullable private String[] mHighlight;
 
@@ -230,11 +232,16 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
 
     @Override
     public void onDestroyView() {
+        mDisposables.clear();
         if (mDialog != null) {
             mDialog.dismiss();
             mDialog = null;
         }
         super.onDestroyView();
+    }
+
+    void track(io.reactivex.rxjava3.disposables.Disposable disposable) {
+        mDisposables.add(disposable);
     }
 
     /** Builds the page again: its rows, and which of them exist, may depend on other values. */

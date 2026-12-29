@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Network security policy replacing global usesCleartextTraffic="true".
+    base-config remains permitted only for dynamic RFC1918 LAN IP addresses used by
+    DIAL/SSDP TV casting (DialDiscovery/CastProxyServer) and local LAN MeeTuneAddons,
+    since Android network-security-config does not support private-IP CIDR wildcards.
+    All public internet domains used by the app strictly require HTTPS.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">youtube.com</domain>
+        <domain includeSubdomains="true">youtu.be</domain>
+        <domain includeSubdomains="true">googlevideo.com</domain>
+        <domain includeSubdomains="true">googleapis.com</domain>
+        <domain includeSubdomains="true">google.com</domain>
+        <domain includeSubdomains="true">ytimg.com</domain>
+        <domain includeSubdomains="true">ggpht.com</domain>
+        <domain includeSubdomains="true">googleusercontent.com</domain>
+        <domain includeSubdomains="true">github.com</domain>
+        <domain includeSubdomains="true">githubusercontent.com</domain>
+        <domain includeSubdomains="true">spotify.com</domain>
+        <domain includeSubdomains="true">scdn.co</domain>
+        <domain includeSubdomains="true">spotifycdn.com</domain>
+        <domain includeSubdomains="true">discord.com</domain>
+        <domain includeSubdomains="true">ajay.app</domain>
+        <domain includeSubdomains="true">returnyoutubedislikeapi.com</domain>
+        <domain includeSubdomains="true">yandex.ru</domain>
+        <domain includeSubdomains="true">yandex.net</domain>
+        <domain includeSubdomains="true">flagcdn.com</domain>
+        <domain includeSubdomains="true">meetubeapp.workers.dev</domain>
+    </domain-config>
+</network-security-config>

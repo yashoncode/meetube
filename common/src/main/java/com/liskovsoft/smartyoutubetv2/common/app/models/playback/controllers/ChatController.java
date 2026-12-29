@@ -150,7 +150,7 @@ public class ChatController extends BasePlayerController {
         String authorName = chatItem.getAuthorName();
 
         for (String spammer : BLACK_LIST) {
-            if (authorName.toLowerCase().contains(spammer.toLowerCase())) {
+            if (authorName.toLowerCase(java.util.Locale.ROOT).contains(spammer.toLowerCase(java.util.Locale.ROOT))) {
                 return false;
             }
         }

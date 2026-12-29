@@ -22,5 +22,8 @@
     <exclude domain="sharedpref" path="AuthTokenCache.xml" />
     <exclude domain="sharedpref" path="discord.xml" />
     <exclude domain="sharedpref" path="meetune_lock_code.xml" />
+    <exclude domain="sharedpref" path="gemini_secrets.xml" />
+    <exclude domain="sharedpref" path="car_art_hmac.xml" />
     <exclude domain="file" path="discord/" />
+    <exclude domain="file" path="adb/" />
 </full-backup-content>

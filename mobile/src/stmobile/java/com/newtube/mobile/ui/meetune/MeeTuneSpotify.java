@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.webkit.ConsoleMessage;
 import android.webkit.CookieManager;
 import android.webkit.WebResourceRequest;
@@ -29,9 +30,11 @@ import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
@@ -92,7 +95,14 @@ public final class MeeTuneSpotify {
     /** Spotify's sign-in page, full screen; {@code closed} when it goes, signed in or backed out of ({@link #signedIn}). */
     @SuppressLint("SetJavaScriptEnabled")
     public static void signIn(Activity activity, Runnable closed) {
-        WebView web = new WebView(activity);
+        WebView web;
+        try {
+            web = new WebView(activity);
+        } catch (RuntimeException e) {
+            Log.w("MeeTuneSpotify", "WebView unavailable for sign-in", e);
+            closed.run();
+            return;
+        }
         int version = chromeVersion(web.getSettings().getUserAgentString());
         if (version > 0 && version < MIN_WEBVIEW) {
             web.destroy();
@@ -102,6 +112,8 @@ public final class MeeTuneSpotify {
         Dialog dialog = new Dialog(activity, android.R.style.Theme_DeviceDefault_NoActionBar);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
+        web.getSettings().setAllowFileAccess(false);
+        web.getSettings().setAllowContentAccess(false);
         web.getSettings().setUserAgentString(agent(web.getSettings().getUserAgentString()));
         CookieManager.getInstance().setAcceptCookie(true);
         // The reCAPTCHA check behind Continue runs in a google.com frame; without its cookies Spotify
@@ -419,13 +431,22 @@ public final class MeeTuneSpotify {
         }
     }
 
+    /** Matches exact Spotify domains or real subdomains (leading dot prevents evilspotify.com). */
+    static boolean isAllowedHost(@Nullable String host) {
+        if (host == null || host.isEmpty()) return false;
+        String lower = host.toLowerCase(Locale.ROOT);
+        return lower.equals("spotify.com") || lower.endsWith(".spotify.com")
+                || lower.equals("scdn.co") || lower.endsWith(".scdn.co")
+                || lower.equals("spotifycdn.com") || lower.endsWith(".spotifycdn.com");
+    }
+
     /** The session's token: the kept one while it lasts, else the one Spotify's own page asks for. */
     @Nullable
     private static synchronized String token(Context context) throws InterruptedException {
         long now = System.currentTimeMillis();
         if (sToken != null && now < sTokenUntil - 60_000) return sToken;
         if (now < sNoTokenBefore) return null;
-        String[] got = new String[2]; // token, expiry
+        AtomicReference<String[]> got = new AtomicReference<>(); // {token, expiry}
         CountDownLatch answered = new CountDownLatch(1);
         WebView[] web = new WebView[1];
         Handler main = new Handler(Looper.getMainLooper());
@@ -437,28 +458,38 @@ public final class MeeTuneSpotify {
                 web[0].destroy();
             }
         });
-        if (!ok || got[0] == null) {
+        String[] res = ok ? got.get() : null;
+        if (res == null || res[0] == null) {
             sNoTokenBefore = now + 10 * 60_000;
             return null;
         }
-        sToken = got[0];
-        sTokenUntil = got[1] != null ? Long.parseLong(got[1]) : now + 30 * 60_000;
+        sToken = res[0];
+        sTokenUntil = res[1] != null ? Long.parseLong(res[1]) : now + 30 * 60_000;
         return sToken;
     }
 
+    @Nullable
     @SuppressLint("SetJavaScriptEnabled")
-    private static WebView hiddenPage(Context context, String[] got, CountDownLatch answered) {
-        WebView web = new WebView(context.getApplicationContext());
+    private static WebView hiddenPage(Context context, AtomicReference<String[]> got, CountDownLatch answered) {
+        WebView web;
+        try {
+            web = new WebView(context.getApplicationContext());
+        } catch (RuntimeException e) {
+            Log.w("MeeTuneSpotify", "WebView unavailable for hidden token page", e);
+            answered.countDown();
+            return null;
+        }
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
+        web.getSettings().setAllowFileAccess(false);
+        web.getSettings().setAllowContentAccess(false);
         web.getSettings().setMediaPlaybackRequiresUserGesture(true);
         web.getSettings().setUserAgentString(agent(web.getSettings().getUserAgentString()));
         web.setWebViewClient(new WebViewClient() {
             // On the WebView's network thread: the carried request may block here.
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                String host = request.getUrl().getHost() != null ? request.getUrl().getHost() : "";
-                if (!(host.endsWith("spotify.com") || host.endsWith("scdn.co") || host.endsWith("spotifycdn.com"))) return empty();
+                if (!isAllowedHost(request.getUrl().getHost())) return empty();
                 if (!isTokenRequest(request)) return null;
                 if (answered.getCount() > 0) {
                     carry(request, got);
@@ -480,7 +511,7 @@ public final class MeeTuneSpotify {
     }
 
     /** The page's own token request, sent on with its headers and the session's cookies. */
-    private static void carry(WebResourceRequest page, String[] got) {
+    private static void carry(WebResourceRequest page, AtomicReference<String[]> got) {
         String url = page.getUrl().toString();
         Request.Builder request = new Request.Builder().url(url);
         for (Map.Entry<String, String> h : page.getRequestHeaders().entrySet()) {
@@ -494,9 +525,9 @@ public final class MeeTuneSpotify {
             if (o.optBoolean("isAnonymous")) return; // signed out on Spotify's side
             String token = o.optString("accessToken");
             if (token.isEmpty()) return;
-            got[0] = token;
             long until = o.optLong("accessTokenExpirationTimestampMs");
-            if (until > System.currentTimeMillis()) got[1] = String.valueOf(until);
+            String untilStr = until > System.currentTimeMillis() ? String.valueOf(until) : null;
+            got.set(new String[]{token, untilStr});
         } catch (Exception ignored) {
             // no token this time
         }

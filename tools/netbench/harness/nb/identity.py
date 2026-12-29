@@ -17,7 +17,7 @@ import re
 import time
 import urllib.parse
 
-from .net import Net, looks_like_bot_wall, StopRun
+from .net import Net, looks_like_bot_wall
 from .util import fingerprint
 
 PAGE_URLS = {

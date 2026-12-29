@@ -88,12 +88,65 @@ public final class CommunityPostAdapter extends ListAdapter<CommunityPost, Commu
                 return a.id.equals(b.id);
             }
             @Override public boolean areContentsTheSame(@NonNull CommunityPost a, @NonNull CommunityPost b) {
-                return a == b;
+                return contentEquals(a, b);
             }
         });
         mOpenLink = openLink;
         mOpenComments = openComments;
         mLike = like;
+    }
+
+    private static boolean contentEquals(CommunityPost a, CommunityPost b) {
+        if (a == b) return true;
+        return java.util.Objects.equals(a.id, b.id)
+                && java.util.Objects.equals(a.author, b.author)
+                && java.util.Objects.equals(a.authorChannelId, b.authorChannelId)
+                && java.util.Objects.equals(a.avatarUrl, b.avatarUrl)
+                && java.util.Objects.equals(a.timeText, b.timeText)
+                && java.util.Objects.equals(a.likeCountText, b.likeCountText)
+                && java.util.Objects.equals(a.replyCountText, b.replyCountText)
+                && java.util.Objects.equals(a.commentsParams, b.commentsParams)
+                && a.liked == b.liked
+                && a.publishedMs == b.publishedMs
+                && textEquals(a.text, b.text)
+                && attachmentEquals(a.attachment, b.attachment);
+    }
+
+    private static boolean textEquals(java.util.List<CommunityPost.TextRun> a, java.util.List<CommunityPost.TextRun> b) {
+        if (a == b) return true;
+        if (a == null || b == null || a.size() != b.size()) return false;
+        for (int i = 0; i < a.size(); i++) {
+            CommunityPost.TextRun x = a.get(i);
+            CommunityPost.TextRun y = b.get(i);
+            if (!java.util.Objects.equals(x.text, y.text)
+                    || !java.util.Objects.equals(x.url, y.url)
+                    || !java.util.Objects.equals(x.videoId, y.videoId)
+                    || !java.util.Objects.equals(x.channelId, y.channelId)) return false;
+        }
+        return true;
+    }
+
+    private static boolean attachmentEquals(CommunityPost.Attachment a, CommunityPost.Attachment b) {
+        if (a == b) return true;
+        if (a == null || b == null) return false;
+        if ((a.images == null) != (b.images == null)) return false;
+        if (a.images != null) {
+            if (a.images.size() != b.images.size()) return false;
+            for (int i = 0; i < a.images.size(); i++) {
+                CommunityPost.Image x = a.images.get(i);
+                CommunityPost.Image y = b.images.get(i);
+                if (!java.util.Objects.equals(x.url, y.url) || x.width != y.width || x.height != y.height) return false;
+            }
+        }
+        if ((a.video == null) != (b.video == null)) return false;
+        if (a.video != null && (!java.util.Objects.equals(a.video.id, b.video.id)
+                || !java.util.Objects.equals(a.video.title, b.video.title)
+                || !java.util.Objects.equals(a.video.thumbnailUrl, b.video.thumbnailUrl)
+                || !java.util.Objects.equals(a.video.lengthText, b.video.lengthText)
+                || !java.util.Objects.equals(a.video.author, b.video.author))) return false;
+        if ((a.poll == null) != (b.poll == null)) return false;
+        return a.poll == null || (java.util.Objects.equals(a.poll.choices, b.poll.choices)
+                && java.util.Objects.equals(a.poll.totalVotesText, b.poll.totalVotesText));
     }
 
     @NonNull @Override

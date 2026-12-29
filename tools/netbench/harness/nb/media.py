@@ -527,6 +527,9 @@ def _hls_parse_media(text: str, base: str):
 def _dash_plan(text: str, base: str):
     """[(track, {id, mime, height, bandwidth, addressing, init:(url, range)|None, segment:(url, range)})]
     for the best <=720p video representation and the best audio representation."""
+    upper = text.upper()
+    if "<!DOCTYPE" in upper or "<!ENTITY" in upper:
+        return []
     try:
         root = ET.fromstring(text)
     except ET.ParseError:

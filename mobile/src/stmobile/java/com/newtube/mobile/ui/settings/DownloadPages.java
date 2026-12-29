@@ -267,7 +267,7 @@ final class DownloadPages {
         Observable<MediaGroup> fetch = channels
                 ? YouTubeServiceManager.instance().getContentService().getSubscribedChannelsByNameObserve()
                 : YouTubeServiceManager.instance().getContentService().getPlaylistsObserve();
-        fetch.observeOn(AndroidSchedulers.mainThread()).subscribe(group -> {
+        page.track(fetch.observeOn(AndroidSchedulers.mainThread()).subscribe(group -> {
             if (!page.isAdded() || !loading.isShowing()) {
                 return;
             }
@@ -315,6 +315,6 @@ final class DownloadPages {
                 loading.dismiss();
                 MobileSnackbar.show(context, R.string.mobile_settings_auto_sign_in);
             }
-        });
+        }));
     }
 }

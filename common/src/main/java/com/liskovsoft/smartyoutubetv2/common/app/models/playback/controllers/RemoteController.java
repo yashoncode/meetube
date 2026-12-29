@@ -319,8 +319,8 @@ public class RemoteController extends BasePlayerController implements OnDataChan
                         FormatItem selected = null;
                         for (FormatItem item : subs) {
                             Locale languageLocale = new Locale(langCode);
-                            String currentLocale = languageLocale.getDisplayLanguage().toLowerCase();
-                            if (item.getLanguage() != null && item.getLanguage().toLowerCase().contains(currentLocale)) {
+                            String currentLocale = languageLocale.getDisplayLanguage().toLowerCase(Locale.getDefault());
+                            if (item.getLanguage() != null && item.getLanguage().toLowerCase(Locale.getDefault()).contains(currentLocale)) {
                                 selected = item;
                                 break;
                             }
