@@ -51,10 +51,17 @@ public final class WebSignInSheet {
 
     /** MEETUBE(one sign-in): the web sign-in ends with the last account, no question asked. */
     public static void signOutQuietly(Activity activity) {
-        Completable.fromAction(() -> {
+        io.reactivex.rxjava3.disposables.Disposable[] ref = new io.reactivex.rxjava3.disposables.Disposable[1];
+        ref[0] = Completable.fromAction(() -> {
             WebSignInState.clearCookies();
             WebSignInState.clear(activity);
-        }).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).subscribe(() -> { }, error -> { });
+        }).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).subscribe(
+                () -> {
+                    if (ref[0] != null) ref[0].dispose();
+                },
+                error -> {
+                    if (ref[0] != null) ref[0].dispose();
+                });
     }
 
     /**

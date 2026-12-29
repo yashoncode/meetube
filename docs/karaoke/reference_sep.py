@@ -7,7 +7,7 @@ WIN = np.hanning(NFFT + 1)[:NFFT].astype(np.float32)  # periodic hann
 
 
 def load(path, seconds):
-    files = sorted(glob.glob(path + '/*.exo'), key=lambda f: int(f.split('.')[-4].split('\\')[-1].split('/')[-1]) if False else int(f.replace('\\', '/').split('/')[-1].split('.')[1]))
+    files = sorted(glob.glob(path + '/*.exo'), key=lambda f: int(f.replace('\\', '/').split('/')[-1].split('.')[1]))
     data = b''.join(open(f, 'rb').read() for f in files)
     c = av.open(io.BytesIO(data))
     r = av.AudioResampler(format='fltp', layout='stereo', rate=RATE)

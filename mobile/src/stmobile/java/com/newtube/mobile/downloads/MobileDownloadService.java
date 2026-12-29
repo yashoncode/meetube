@@ -76,11 +76,7 @@ public final class MobileDownloadService extends Service {
 
     /** Re-runs a paused or failed item (part files, if any, resume where they stopped). */
     public static void resume(Context context, DownloadItem item) {
-        item.state = DownloadItem.STATE_QUEUED;
-        item.error = null;
-        item.cancelRequested = false;
-        item.pauseRequested = false;
-        DownloadRegistry.instance(context).notifyChanged();
+        DownloadRegistry.instance(context).resumeItem(item);
         start(context);
     }
 
@@ -89,11 +85,7 @@ public final class MobileDownloadService extends Service {
      * progress tick and marks itself paused; a queued item is paused right away.
      */
     public static void pause(Context context, DownloadItem item) {
-        item.pauseRequested = true;
-        if (item.state == DownloadItem.STATE_QUEUED) {
-            item.state = DownloadItem.STATE_PAUSED;
-            DownloadRegistry.instance(context).notifyChanged();
-        }
+        DownloadRegistry.instance(context).pauseItem(item);
     }
 
     /**
@@ -101,10 +93,7 @@ public final class MobileDownloadService extends Service {
      * tick and drops the part files itself; a queued item simply leaves the registry.
      */
     public static void cancel(Context context, DownloadItem item) {
-        item.cancelRequested = true;
-        if (item.state == DownloadItem.STATE_QUEUED) {
-            DownloadRegistry.instance(context).remove(item);
-        }
+        DownloadRegistry.instance(context).cancelItem(item);
     }
 
     /**

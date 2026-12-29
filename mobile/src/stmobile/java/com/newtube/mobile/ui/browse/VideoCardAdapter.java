@@ -973,7 +973,7 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             } else if (video.isLive) {
                 badgeText = context.getString(R.string.badge_live);
             } else if (video.isShorts && !video.belongsToShorts()) { // the Shorts tab needs no label
-                badgeText = context.getString(R.string.header_shorts).toUpperCase();
+                badgeText = context.getString(R.string.header_shorts).toUpperCase(java.util.Locale.getDefault());
             } else {
                 badgeText = video.badge;
             }

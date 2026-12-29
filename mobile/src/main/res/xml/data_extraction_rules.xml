@@ -13,7 +13,10 @@
         <exclude domain="sharedpref" path="AuthTokenCache.xml" />
         <exclude domain="sharedpref" path="discord.xml" />
         <exclude domain="sharedpref" path="meetune_lock_code.xml" />
+        <exclude domain="sharedpref" path="gemini_secrets.xml" />
+        <exclude domain="sharedpref" path="car_art_hmac.xml" />
         <exclude domain="file" path="discord/" />
+        <exclude domain="file" path="adb/" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="global_prefs/media_service_account_data" />
@@ -23,6 +26,9 @@
         <exclude domain="sharedpref" path="AuthTokenCache.xml" />
         <exclude domain="sharedpref" path="discord.xml" />
         <exclude domain="sharedpref" path="meetune_lock_code.xml" />
+        <exclude domain="sharedpref" path="gemini_secrets.xml" />
+        <exclude domain="sharedpref" path="car_art_hmac.xml" />
         <exclude domain="file" path="discord/" />
+        <exclude domain="file" path="adb/" />
     </device-transfer>
 </data-extraction-rules>

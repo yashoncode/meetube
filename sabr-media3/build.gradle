@@ -23,7 +23,7 @@ android {
 dependencies {
     implementation 'androidx.annotation:annotation:' + annotationXVersion
     api 'androidx.media3:media3-exoplayer:' + media3Version
-    implementation 'com.google.protobuf:protobuf-javalite:3.22.3'
+    implementation 'com.google.protobuf:protobuf-javalite:3.25.5'
     testImplementation 'junit:junit:' + junitVersion
     testImplementation 'org.robolectric:robolectric:' + robolectricVersion
     testImplementation 'androidx.media3:media3-exoplayer-dash:' + media3Version
@@ -35,7 +35,7 @@ def protocArch = System.getProperty('os.arch') in ['aarch64', 'arm64'] ? 'aarch_
 def protocOs = System.getProperty('os.name').toLowerCase().contains('windows') ? 'windows-x86_64'
         : System.getProperty('os.name').toLowerCase().contains('mac') ? 'osx-' + protocArch
         : 'linux-' + protocArch
-dependencies { sabrProtoc "com.google.protobuf:protoc:3.22.3:${protocOs}@exe" }
+dependencies { sabrProtoc "com.google.protobuf:protoc:3.25.5:${protocOs}@exe" }
 def protoRoot = file('src/main/proto')
 def generatedJava = layout.buildDirectory.dir('generated/sabr/java')
 abstract class GenerateSabrProto extends Exec {

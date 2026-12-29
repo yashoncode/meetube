@@ -17,6 +17,10 @@ public class BackupExclusionsTest {
         assertTrue(BackupExclusions.isSignInFile(new File(FILES, "global_prefs/media_service_account_data")));
         assertTrue(BackupExclusions.isSignInFile(new File(FILES, "global_prefs/oauth2_account_data")));
         assertTrue(BackupExclusions.isSignInFile(new File(PREFS, "AuthTokenCache.xml")));
+        assertTrue(BackupExclusions.isSignInFile(new File(PREFS, "gemini_secrets.xml")));
+        assertTrue(BackupExclusions.isSignInFile(new File(PREFS, "discord.xml")));
+        assertTrue(BackupExclusions.isSignInFile(new File(PREFS, "car_art_hmac.xml")));
+        assertTrue(BackupExclusions.isSignInFile(new File(FILES, "adb/adbkey")));
     }
 
     @Test

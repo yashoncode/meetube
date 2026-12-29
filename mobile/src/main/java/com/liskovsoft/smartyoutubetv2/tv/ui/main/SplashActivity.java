@@ -12,6 +12,11 @@ public class SplashActivity extends MotherActivity implements SplashView {
     private SplashPresenter mPresenter;
 
     @Override
+    protected void initEdgeSlide() {
+        // Headless router activity finishes immediately; skip attaching Slidr on cold start.
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 

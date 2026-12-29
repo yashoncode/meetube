@@ -204,6 +204,7 @@ final class MeteredNetworkMonitor {
     }
 
     /** Pure: metered exactly when Android does not report the link as (temporarily) unmetered. */
+    @android.annotation.SuppressLint("WrongConstant")
     static boolean isMetered(@Nullable NetworkCapabilities capabilities) {
         if (capabilities == null) {
             return false;

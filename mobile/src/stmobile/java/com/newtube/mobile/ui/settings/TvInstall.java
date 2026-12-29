@@ -30,6 +30,7 @@ import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.ActivityResultRegistry;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
@@ -55,8 +56,10 @@ import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletionService;
 import java.util.concurrent.ExecutorCompletionService;
 import java.util.concurrent.ExecutorService;
@@ -455,11 +458,26 @@ final class TvInstall {
             JSONArray releases = new JSONArray(new String(bytes.toByteArray(), StandardCharsets.UTF_8));
             for (int i = 0; i < releases.length(); i++) {
                 JSONObject release = releases.getJSONObject(i);
-                if (!release.optBoolean("draft") && release.optString("tag_name").startsWith("tv-v")) return release;
+                if (!release.optBoolean("draft") && !release.optBoolean("prerelease")
+                        && release.optString("tag_name").startsWith("tv-v")) return release;
             }
             throw new IOException("No TV release found");
         } finally {
             connection.disconnect();
+        }
+    }
+
+    static boolean isTrustedDownloadUrl(@Nullable String url) {
+        if (url == null) return false;
+        try {
+            URL parsed = new URL(url);
+            if (!"https".equalsIgnoreCase(parsed.getProtocol())) return false;
+            String host = parsed.getHost() != null ? parsed.getHost().toLowerCase(Locale.ROOT) : "";
+            return host.equals("github.com")
+                    || host.equals("api.github.com")
+                    || host.endsWith(".githubusercontent.com");
+        } catch (Exception e) {
+            return false;
         }
     }
 
@@ -478,7 +496,9 @@ final class TvInstall {
     }
 
     private void download(JSONObject asset, String version, File apk) throws Exception {
-        HttpURLConnection connection = connection(asset.getString("browser_download_url"));
+        String downloadUrl = asset.getString("browser_download_url");
+        HttpURLConnection connection = connection(downloadUrl);
+        MessageDigest sha = MessageDigest.getInstance("SHA-256");
         try (InputStream input = connection.getInputStream(); FileOutputStream output = new FileOutputStream(apk)) {
             long size = connection.getContentLengthLong();
             if (size <= 0) size = asset.optLong("size", -1);
@@ -487,6 +507,7 @@ final class TvInstall {
             int read;
             int previous = -2;
             while ((read = input.read(buffer)) != -1) {
+                sha.update(buffer, 0, read);
                 output.write(buffer, 0, read);
                 received += read;
                 int progress = size > 0 ? (int) Math.min(100, received * 100 / size) : -1;
@@ -499,18 +520,44 @@ final class TvInstall {
                 }
             }
             if (received == 0 || (size > 0 && received != size)) throw new IOException("Incomplete TV APK download");
+            String digest = asset.optString("digest", "");
+            if (digest.regionMatches(true, 0, "sha256:", 0, 7)) {
+                String expectedHex = digest.substring(7).trim().toLowerCase(Locale.ROOT);
+                StringBuilder actualHex = new StringBuilder(64);
+                for (byte b : sha.digest()) actualHex.append(String.format(Locale.ROOT, "%02x", b));
+                if (!actualHex.toString().equals(expectedHex)) {
+                    throw new IOException("TV APK SHA-256 mismatch");
+                }
+            }
         } finally {
             connection.disconnect();
         }
     }
 
-    private static HttpURLConnection connection(String url) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
-        connection.setConnectTimeout(15000);
-        connection.setReadTimeout(30000);
-        connection.setInstanceFollowRedirects(true);
-        connection.setRequestProperty("User-Agent", "MeeTube");
-        return connection;
+    private static HttpURLConnection connection(String initialUrl) throws IOException {
+        String current = initialUrl;
+        for (int hop = 0; hop <= 5; hop++) {
+            if (!isTrustedDownloadUrl(current)) {
+                throw new IOException("Untrusted TV download URL: " + current);
+            }
+            HttpURLConnection connection = (HttpURLConnection) new URL(current).openConnection();
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(30000);
+            connection.setInstanceFollowRedirects(false);
+            connection.setRequestProperty("User-Agent", "MeeTube");
+            int code = connection.getResponseCode();
+            if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                String location = connection.getHeaderField("Location");
+                connection.disconnect();
+                if (location == null || location.isEmpty() || hop == 5) {
+                    throw new IOException("Too many or empty redirects");
+                }
+                current = new URL(new URL(current), location).toString();
+                continue;
+            }
+            return connection;
+        }
+        throw new IOException("Too many redirects");
     }
 
     private static boolean ipv4(String ip) {

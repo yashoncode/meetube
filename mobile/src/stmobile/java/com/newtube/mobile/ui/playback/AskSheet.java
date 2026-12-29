@@ -7,11 +7,14 @@ import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.preference.PreferenceManager;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextPaint;
@@ -20,6 +23,8 @@ import android.text.style.BulletSpan;
 import android.text.style.ClickableSpan;
 import android.text.style.LeadingMarginSpan;
 import android.text.style.StyleSpan;
+import android.util.Base64;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -46,11 +51,17 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 import java.util.function.LongConsumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
 
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -65,7 +76,12 @@ import okhttp3.Response;
  * which Gemini watches itself (low resolution, to stay inside the free limits).
  */
 public final class AskSheet {
+    private static final String TAG = "AskSheet";
     private static final String PREF_KEY = "gemini_api_key";
+    private static final String SECRET_PREFS = "gemini_secrets";
+    private static final String KEY_ALIAS = "meetube_gemini";
+    private static final String ENC_PREFIX = "v1:";
+    private static final String PLAIN_PREFIX = "plain:";
     /**
      * The models a question can go to, ordered by route(): Gemini's overload (503) and free per-model
      * limits (429) hit one model at a time, so another usually answers (2026-11-30: flash-latest 503
@@ -104,13 +120,90 @@ public final class AskSheet {
     private AskSheet() {
     }
 
+    private static SharedPreferences secretPrefs(Context context) {
+        return context.getApplicationContext().getSharedPreferences(SECRET_PREFS, Context.MODE_PRIVATE);
+    }
+
     public static String key(Context context) {
-        return PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext()).getString(PREF_KEY, "");
+        Context app = context.getApplicationContext();
+        SharedPreferences secrets = secretPrefs(app);
+        String stored = secrets.getString(PREF_KEY, null);
+        if (stored != null) {
+            if (stored.startsWith(ENC_PREFIX)) {
+                try {
+                    return decryptKey(stored.substring(ENC_PREFIX.length()));
+                } catch (Exception e) {
+                    Log.w(TAG, "Could not decrypt Gemini key; clearing stored value", e);
+                    secrets.edit().remove(PREF_KEY).apply();
+                    return "";
+                }
+            }
+            if (stored.startsWith(PLAIN_PREFIX)) {
+                return stored.substring(PLAIN_PREFIX.length());
+            }
+            return stored;
+        }
+        SharedPreferences legacyPrefs = PreferenceManager.getDefaultSharedPreferences(app);
+        String legacy = legacyPrefs.getString(PREF_KEY, "");
+        if (legacy != null && !legacy.trim().isEmpty()) {
+            String trimmed = legacy.trim();
+            setKey(app, trimmed);
+            return trimmed;
+        }
+        return "";
     }
 
     public static void setKey(Context context, String key) {
-        PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext()).edit()
-                .putString(PREF_KEY, key.trim()).apply();
+        Context app = context.getApplicationContext();
+        String trimmed = key != null ? key.trim() : "";
+        PreferenceManager.getDefaultSharedPreferences(app).edit().remove(PREF_KEY).apply();
+        SharedPreferences secrets = secretPrefs(app);
+        if (trimmed.isEmpty()) {
+            secrets.edit().remove(PREF_KEY).apply();
+            return;
+        }
+        String value;
+        try {
+            value = ENC_PREFIX + encryptKey(trimmed);
+        } catch (Exception e) {
+            Log.w(TAG, "AndroidKeyStore unavailable; storing Gemini key in backup-excluded prefs", e);
+            value = PLAIN_PREFIX + trimmed;
+        }
+        secrets.edit().putString(PREF_KEY, value).apply();
+    }
+
+    private static String encryptKey(String plain) throws Exception {
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.ENCRYPT_MODE, keystoreKey());
+        byte[] iv = cipher.getIV();
+        byte[] sealed = cipher.doFinal(plain.getBytes(StandardCharsets.UTF_8));
+        byte[] data = new byte[iv.length + sealed.length];
+        System.arraycopy(iv, 0, data, 0, iv.length);
+        System.arraycopy(sealed, 0, data, iv.length, sealed.length);
+        return Base64.encodeToString(data, Base64.NO_WRAP);
+    }
+
+    private static String decryptKey(String encoded) throws Exception {
+        byte[] data = Base64.decode(encoded, Base64.NO_WRAP);
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.DECRYPT_MODE, keystoreKey(), new GCMParameterSpec(128, data, 0, 12));
+        return new String(cipher.doFinal(data, 12, data.length - 12), StandardCharsets.UTF_8);
+    }
+
+    private static SecretKey keystoreKey() throws Exception {
+        KeyStore store = KeyStore.getInstance("AndroidKeyStore");
+        store.load(null);
+        if (store.containsAlias(KEY_ALIAS)) {
+            return ((KeyStore.SecretKeyEntry) store.getEntry(KEY_ALIAS, null)).getSecretKey();
+        }
+        KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+        generator.init(new KeyGenParameterSpec.Builder(KEY_ALIAS,
+                KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build());
+        return generator.generateKey();
     }
 
     /**
@@ -839,12 +932,23 @@ public final class AskSheet {
             if (!response.isSuccessful()) {
                 throw new GeminiException(response.code(), text);
             }
-            JSONArray parts = new JSONObject(text).getJSONArray("candidates").getJSONObject(0)
-                    .getJSONObject("content").getJSONArray("parts");
+            JSONObject root = new JSONObject(text);
+            JSONArray candidates = root.optJSONArray("candidates");
+            JSONObject first = candidates != null && candidates.length() > 0 ? candidates.optJSONObject(0) : null;
+            JSONObject content = first != null ? first.optJSONObject("content") : null;
+            JSONArray parts = content != null ? content.optJSONArray("parts") : null;
+            if (parts == null) {
+                String reason = first != null ? first.optString("finishReason", "") : "";
+                if (reason.isEmpty()) {
+                    JSONObject feedback = root.optJSONObject("promptFeedback");
+                    reason = feedback != null ? feedback.optString("blockReason", "") : "";
+                }
+                throw new IOException("Gemini returned no content" + (reason.isEmpty() ? "" : " (" + reason + ")"));
+            }
             StringBuilder out = new StringBuilder();
             for (int i = 0; i < parts.length(); i++) {
-                JSONObject part = parts.getJSONObject(i);
-                if (!part.optBoolean("thought")) {
+                JSONObject part = parts.optJSONObject(i);
+                if (part != null && !part.optBoolean("thought")) {
                     out.append(part.optString("text"));
                 }
             }

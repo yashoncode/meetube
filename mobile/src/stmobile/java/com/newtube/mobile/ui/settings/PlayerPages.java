@@ -973,7 +973,7 @@ public final class PlayerPages {
             java.util.Locale locale = java.util.Locale.forLanguageTag(code);
             String name = locale.getDisplayName();
             String own = locale.getDisplayName(locale);
-            languages.add(new String[] {name.substring(0, 1).toUpperCase() + name.substring(1),
+            languages.add(new String[] {name.substring(0, 1).toUpperCase(Locale.getDefault()) + name.substring(1),
                     own.equalsIgnoreCase(name) ? null : own, code});
         }
         java.util.Collections.sort(languages, (a, b) -> a[0].compareToIgnoreCase(b[0]));

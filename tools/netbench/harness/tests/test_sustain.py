@@ -13,7 +13,6 @@ import json
 import pathlib
 import sys
 import tempfile
-import time
 import types
 import unittest
 import urllib.parse

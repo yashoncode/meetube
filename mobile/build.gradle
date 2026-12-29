@@ -456,8 +456,8 @@ dependencies {
     androidTestImplementation 'androidx.test.espresso:espresso-core:' + espressoVersion
     // The older proof keeps its own test-only proto namespace. Production SABR has a separate
     // namespace/runtime dependency in :sabr-media3; no proof inspector enters release APKs.
-    androidTestImplementation 'com.google.protobuf:protobuf-javalite:3.22.3'
-    testImplementation 'com.google.protobuf:protobuf-javalite:3.22.3'
+    androidTestImplementation 'com.google.protobuf:protobuf-javalite:3.25.5'
+    testImplementation 'com.google.protobuf:protobuf-javalite:3.25.5'
 
     implementation dependencies.project(':common')
     implementation dependencies.project(':sharedutils')
@@ -474,7 +474,7 @@ dependencies {
     implementation 'com.squareup.okhttp3:okhttp:' + okhttpVersion
     // MEETUBE(voice-over): Yandex's voice translation API speaks protobuf (VoiceTranslator); the
     // same runtime sabr-media3 already ships, on this module's own compile classpath.
-    implementation 'com.google.protobuf:protobuf-javalite:3.22.3'
+    implementation 'com.google.protobuf:protobuf-javalite:3.25.5'
 
     // MEETUBE(tv install): ADB over Wi-Fi to install MeeTube TV from the phone
     implementation 'dev.mobile:dadb:2.0.0'
@@ -495,14 +495,17 @@ dependencies {
     def os = System.getProperty('os.name').toLowerCase()
     def arch = System.getProperty('os.arch') in ['aarch64', 'arm64'] ? 'aarch_64' : 'x86_64'
     def protocTarget = os.contains('win') ? 'windows-x86_64' : (os.contains('mac') ? 'osx-' + arch : 'linux-' + arch)
-    sabrProofProtoc "com.google.protobuf:protoc:3.22.3:${protocTarget}@exe"
+    sabrProofProtoc "com.google.protobuf:protoc:3.25.5:${protocTarget}@exe"
 }
 def sabrProofProtoRoot = file('src/androidTest/proto')
 def sabrProofGeneratedJava = layout.buildDirectory.dir('generated/sabrProof/java')
-def generateSabrProofProto = tasks.register('generateSabrProofProto', Exec) {
+abstract class GenerateSabrProofProto extends Exec {
+    @OutputDirectory abstract DirectoryProperty getOutputDirectory()
+}
+def generateSabrProofProto = tasks.register('generateSabrProofProto', GenerateSabrProofProto) {
     inputs.files(fileTree(sabrProofProtoRoot) { include '**/*.proto' })
     inputs.files(configurations.sabrProofProtoc)
-    outputs.dir(sabrProofGeneratedJava)
+    outputDirectory.set(sabrProofGeneratedJava)
     doFirst {
         def compiler = configurations.sabrProofProtoc.singleFile
         if (!compiler.canExecute() && !compiler.setExecutable(true)) {
@@ -516,13 +519,10 @@ def generateSabrProofProto = tasks.register('generateSabrProofProto', Exec) {
                     .sort { it.path }.collect { it.absolutePath })
     }
 }
-android.sourceSets.androidTest.java.srcDir(sabrProofGeneratedJava.get().asFile)
-android.sourceSets.test.java.srcDir(sabrProofGeneratedJava.get().asFile)
 android.sourceSets.test.java.srcDir('src/androidTest/java/com/newtube/mobile/sabrproof')
-tasks.configureEach {
-    if (name.startsWith('compile') && (name.endsWith('AndroidTestJavaWithJavac')
-            || name.endsWith('UnitTestJavaWithJavac') || name.endsWith('AndroidTestKotlin')
-            || name.endsWith('UnitTestKotlin'))) {
-        dependsOn(generateSabrProofProto)
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.unitTest?.sources?.java?.addGeneratedSourceDirectory(generateSabrProofProto, { it.outputDirectory })
+        variant.androidTest?.sources?.java?.addGeneratedSourceDirectory(generateSabrProofProto, { it.outputDirectory })
     }
 }

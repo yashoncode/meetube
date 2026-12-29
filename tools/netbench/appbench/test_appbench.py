@@ -326,7 +326,7 @@ class InCallTest(unittest.TestCase):
                 return self.calls
             if "--get" in cmd:
                 return f"[V] volume is {self.vol['bt_a2dp(80)']} in range [0..25]"
-            if "--set" in cmd:
+            if "--set" in cmd or cmd.startswith("cmd audio set-volume "):
                 self.vol["bt_a2dp(80)"] = int(cmd.split()[-1])
             return ""
         appbench.shell = fake

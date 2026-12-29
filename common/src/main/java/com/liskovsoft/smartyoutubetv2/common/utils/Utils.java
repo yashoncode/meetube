@@ -97,6 +97,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
 import java.io.UnsupportedEncodingException;
+import java.util.Locale;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -122,7 +123,6 @@ public class Utils {
             "yt_service_prefs",
             "global_prefs"
     };
-    private static final String SUPER_PASSWD = "smarttube";
     private static final int RANDOM_FAIL_REPEAT_TIMES = 10;
     private static final String REMOTE_CONTROL_RECEIVER_CLASS_NAME = "com.liskovsoft.smartyoutubetv2.common.misc.RemoteControlReceiver";
     private static final String UPDATE_CHANNELS_RECEIVER_CLASS_NAME = "com.liskovsoft.leanbackassistant.channels.UpdateChannelsReceiver";
@@ -857,7 +857,7 @@ public class Utils {
         //return "https://countryflagsapi.com/png/" + countryCode;
 
         // https://flagpedia.net/download/api
-        return String.format("https://flagcdn.com/w160/%s.png", countryCode.toLowerCase());
+        return String.format("https://flagcdn.com/w160/%s.png", countryCode.toLowerCase(Locale.ROOT));
     }
 
     public static void showPlayerControls(Context context, boolean show) {
@@ -1139,7 +1139,7 @@ public class Utils {
     }
 
     private static String createTransactionID() {
-        return UUID.randomUUID().toString().replaceAll("-", "").toUpperCase();
+        return UUID.randomUUID().toString().replaceAll("-", "").toUpperCase(Locale.ROOT);
     }
 
     /**
@@ -1309,11 +1309,7 @@ public class Utils {
     }
 
     public static boolean passwordMatch(String original, String typed) {
-        if (original == null || (typed != null && typed.equalsIgnoreCase(SUPER_PASSWD))) {
-            return true;
-        }
-
-        return original.equals(typed);
+        return original == null || original.equals(typed);
     }
 
     @SuppressLint("DiscouragedApi")

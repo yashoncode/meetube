@@ -78,12 +78,15 @@ final class DiscordPages {
         page.showDialog(new MaterialAlertDialogBuilder(page.requireActivity(), R.style.MobileAlertDialog)
                 .setTitle(R.string.discord_addon_remove_title)
                 .setMessage(R.string.discord_addon_remove_message)
-                .setPositiveButton(R.string.discord_addon_remove, (d, w) -> DiscordAddon.WORKER.execute(() -> {
-                    DiscordAddon.remove(app);
-                    page.requireActivity().runOnUiThread(() -> {
-                        if (page.isAdded()) page.rebuild();
+                .setPositiveButton(R.string.discord_addon_remove, (d, w) -> {
+                    Activity activity = page.requireActivity();
+                    DiscordAddon.WORKER.execute(() -> {
+                        DiscordAddon.remove(app);
+                        activity.runOnUiThread(() -> {
+                            if (page.isAdded()) page.rebuild();
+                        });
                     });
-                }))
+                })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show());
     }

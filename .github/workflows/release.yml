@@ -47,6 +47,11 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > keystore.properties
 
+      - name: Test
+        run: |
+          chmod +x gradlew
+          ./gradlew :mobile:testStmobileDebugUnitTest :common:testDebugUnitTest :sabr-media3:testDebugUnitTest
+
       - name: Build
         run: |
           chmod +x gradlew
