@@ -72,8 +72,7 @@ public final class HomePreviewPlayer {
     @Nullable private DefaultTrackSelector mSelector;
     @Nullable private Disposable mFetch;
     @Nullable private String mVideoId;
-    /** The video whose 403 was already recovered once: a second one leaves the thumbnail. */
-    @Nullable private String mRetried;
+    private final RouteRecovery mRecovery = new RouteRecovery();
     private int mGeneration;
     private boolean mMuted = true;
     private boolean mPaused;
@@ -152,15 +151,20 @@ public final class HomePreviewPlayer {
     }
 
     public void play(@NonNull String videoId) {
+        mRecovery.onNewPlay();
+        play(videoId, 0);
+    }
+
+    private void play(String videoId, long startMs) {
         stop();
         mVideoId = videoId;
         final int generation = mGeneration;
         mFetch = YouTubeMediaItemService.instance().getFormatInfoObserve(videoId)
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(info -> build(info, generation), error -> fail(generation, error));
+                .subscribe(info -> build(info, generation, startMs), error -> fail(generation, error));
     }
 
-    private void build(@Nullable MediaItemFormatInfo info, int generation) {
+    private void build(@Nullable MediaItemFormatInfo info, int generation, long startMs) {
         if (generation != mGeneration) {
             return;
         }
@@ -181,7 +185,7 @@ public final class HomePreviewPlayer {
             try {
                 source = live ? info.containsHlsUrl() ? factory.fromHlsPlaylist(info.getHlsManifestUrl())
                         : factory.fromDashManifestUrl(info.getDashManifestUrl())
-                        : SabrSourcePreference.isPreferred(mContext) ? null : factory.fromDashFormatInfo(info);
+                        : SabrSourcePreference.isPreferred(mContext) ? null : factory.fromVod(info);
             } catch (Throwable e) { // never kill the build thread
                 NetPath.log("home-preview build failed: " + e);
             }
@@ -195,7 +199,11 @@ public final class HomePreviewPlayer {
                     return;
                 }
                 ExoPlayer player = player();
-                player.setMediaSource(result);
+                if (startMs > 0) {
+                    player.setMediaSource(result, startMs);
+                } else {
+                    player.setMediaSource(result);
+                }
                 player.setVolume(mMuted ? 0f : 1f);
                 if (!mMuted) com.newtube.mobile.ui.meetune.MeeTubeSongPill.quiet(); // MEETUNE(song pill): the preview's sound wins
                 player.prepare();
@@ -336,6 +344,7 @@ public final class HomePreviewPlayer {
             if (mSurface != null) {
                 mPlayer.setVideoSurface(mSurface);
             }
+            mPlayer.addAnalyticsListener(mRecovery);
             mPlayer.addListener(new Player.Listener() {
                 @Override
                 public void onRenderedFirstFrame() {
@@ -398,18 +407,18 @@ public final class HomePreviewPlayer {
                 public void onPlayerError(@NonNull PlaybackException error) {
                     NetPath.log("home-preview error video=" + mVideoId + " code=" + error.getErrorCodeName());
                     String videoId = mVideoId;
-                    if (videoId != null && !videoId.equals(mRetried)
-                            && error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS) {
+                    if (videoId != null && error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
+                            && mRecovery.take(videoId)) {
                         // A media 403 is routine (the first /player client's links are often refused):
-                        // recover as the player's ErrorFixerController and the car do, then fresh links.
-                        mRetried = videoId;
+                        // recover as the player's ErrorFixerController and the car do, then go on with fresh
+                        // links from where it stopped (YouTube refuses some past one minute).
                         int generation = mGeneration;
                         BUILD.execute(() -> {
-                            com.liskovsoft.youtubeapi.videoinfo.V2.VideoInfoService.instance().anchorRouteToVideo(videoId);
-                            com.liskovsoft.youtubeapi.videoinfo.V2.VideoInfoService.instance().markCurrentPlaybackRouteForbidden();
-                            com.liskovsoft.youtubeapi.service.YouTubeServiceManager.instance().applyNoPlaybackFix();
+                            mRecovery.freshRoute(videoId, error);
                             mMain.post(() -> {
-                                if (generation == mGeneration) play(videoId);
+                                if (generation == mGeneration) {
+                                    play(videoId, mPlayer.isCurrentMediaItemLive() ? 0 : mPlayer.getCurrentPosition());
+                                }
                             });
                         });
                         return;

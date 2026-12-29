@@ -16,6 +16,7 @@ import androidx.media3.datasource.cache.CacheDataSource;
 import androidx.media3.exoplayer.drm.DrmSessionManagerProvider;
 import androidx.media3.exoplayer.source.CompositeMediaSource;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
+import androidx.media3.exoplayer.source.ForwardingTimeline;
 import androidx.media3.exoplayer.source.MediaPeriod;
 import androidx.media3.exoplayer.source.MediaSource;
 import androidx.media3.exoplayer.source.TimelineWithUpdatedMediaItem;
@@ -105,6 +106,7 @@ public final class CarMediaSource extends CompositeMediaSource<Void> {
     private final MediaItem mItem;
     private final Media3SourceFactory mDash;
     @Nullable private MediaSource mChild;
+    @Nullable private Timeline mChildTimeline;
     @Nullable private IOException mError;
     private int mGeneration;
 
@@ -132,7 +134,7 @@ public final class CarMediaSource extends CompositeMediaSource<Void> {
                 MediaItemFormatInfo info = videoId == null ? null
                         : YouTubeMediaItemService.instance().getFormatInfoObserve(videoId).blockingFirst();
                 if (info != null && !info.isUnplayable() && !info.isLive() && !info.isLiveContent()) {
-                    source = mDash.fromDashFormatInfo(info);
+                    source = mDash.fromVod(info);
                 }
             } catch (Throwable e) { // never kill the resolve thread
                 failure = e;
@@ -165,14 +167,23 @@ public final class CarMediaSource extends CompositeMediaSource<Void> {
 
     @Override
     protected void onChildSourceInfoRefreshed(Void id, MediaSource source, Timeline timeline) {
+        mChildTimeline = timeline;
         // The DASH source carries its own MediaItem: the car shows ours (title, artist, art).
-        refreshSourceInfo(TimelineWithUpdatedMediaItem.create(timeline, mItem));
+        refreshSourceInfo(TimelineWithUpdatedMediaItem.create(new SameUids(timeline), mItem));
     }
 
     @NonNull
     @Override
     public MediaPeriod createPeriod(@NonNull MediaPeriodId id, @NonNull Allocator allocator, long startPositionUs) {
-        return mChild.createPeriod(id, allocator, startPositionUs);
+        return mChild.createPeriod(id.copyWithPeriodUid(mChildTimeline.getUidOfPeriod((Integer) id.periodUid)),
+                allocator, startPositionUs);
+    }
+
+    @Nullable
+    @Override
+    protected MediaPeriodId getMediaPeriodIdForChildMediaPeriodId(Void id, @NonNull MediaPeriodId child) {
+        int index = mChildTimeline != null ? mChildTimeline.getIndexOfPeriod(child.periodUid) : C.INDEX_UNSET;
+        return index == C.INDEX_UNSET ? null : child.copyWithPeriodUid(index);
     }
 
     @Override
@@ -186,7 +197,41 @@ public final class CarMediaSource extends CompositeMediaSource<Void> {
     protected void releaseSourceInternal() {
         mGeneration++;
         mChild = null;
+        mChildTimeline = null;
         mError = null;
         super.releaseSourceInternal();
+    }
+
+    /**
+     * MEETUBE(one-minute loop): the song's periods named by their place. DASH and HLS name theirs
+     * differently, and a player whose period vanished starts the song over: links refused after a
+     * minute came back as HLS, and the song at 0.
+     */
+    static final class SameUids extends ForwardingTimeline {
+        SameUids(Timeline timeline) {
+            super(timeline);
+        }
+
+        @NonNull
+        @Override
+        public Period getPeriod(int index, @NonNull Period period, boolean setIds) {
+            super.getPeriod(index, period, setIds);
+            if (setIds) {
+                period.uid = index;
+            }
+            return period;
+        }
+
+        @Override
+        public int getIndexOfPeriod(@NonNull Object uid) {
+            return uid instanceof Integer && (Integer) uid >= 0 && (Integer) uid < getPeriodCount()
+                    ? (Integer) uid : C.INDEX_UNSET;
+        }
+
+        @NonNull
+        @Override
+        public Object getUidOfPeriod(int index) {
+            return index;
+        }
     }
 }

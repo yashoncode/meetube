@@ -1176,6 +1176,17 @@ public class Media3SourceFactory {
                         .build());
     }
 
+    /**
+     * MEETUBE(one-minute loop): a normal video for the small players (car, closed app, Home preview),
+     * chosen as the main player does: its DASH formats, or its HLS when the answer only has that.
+     */
+    @Nullable
+    MediaSource fromVod(MediaItemFormatInfo formatInfo) {
+        return formatInfo.isHlsVodSelected()
+                ? fromHlsPlaylist(formatInfo.getHlsManifestUrl(), ReadinessGate.forAnswer(formatInfo), null)
+                : fromDashFormatInfo(formatInfo);
+    }
+
     /** Live HLS from the master playlist URL. */
     MediaSource fromHlsPlaylist(String hlsPlaylistUrl) {
         return fromHlsPlaylist(hlsPlaylistUrl, null, null);

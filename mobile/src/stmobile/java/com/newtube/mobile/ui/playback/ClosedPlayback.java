@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.NetPath;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.newtube.mobile.car.CarMediaService;
 import com.newtube.mobile.player.AudioEffects;
+import com.newtube.mobile.player.RouteRecovery;
 import com.newtube.mobile.ui.meetune.CarMusic;
 import com.newtube.mobile.ui.meetune.MeeTune;
 
@@ -55,8 +56,7 @@ final class ClosedPlayback implements Player.Listener {
     private final Handler mMain = new Handler(Looper.getMainLooper());
     private final ExecutorService mWork = Executors.newSingleThreadExecutor();
     private final Runnable mRetry = this::retry;
-    /** The item already given fresh links once after an error (-1: none). */
-    private int mFreshIndex = -1;
+    private final RouteRecovery mRecovery = new RouteRecovery();
     /** Since when the network has kept it from playing, or 0. */
     private long mStuckSinceMs;
     /** The song whose radio was last asked for. */
@@ -73,6 +73,7 @@ final class ClosedPlayback implements Player.Listener {
         mVideos.add(video);
         player.setMediaItem(item(video), positionMs);
         player.setPlaybackParameters(speed);
+        player.addAnalyticsListener(mRecovery);
         player.addListener(this);
         SleepTimer.attach(player, () -> player.setPlayWhenReady(false));
         applyMode();
@@ -195,7 +196,7 @@ final class ClosedPlayback implements Player.Listener {
 
     @Override
     public void onMediaItemTransition(@Nullable MediaItem item, int reason) {
-        mFreshIndex = -1;
+        mRecovery.onNewPlay();
         Video video = current();
         if (mMusic || MeeTune.isMusic(video)) {
             MeeTune.keep(video);
@@ -223,21 +224,19 @@ final class ClosedPlayback implements Player.Listener {
 
     /**
      * No network: tried again until it is back (the service keeps the phone awake as long). Refused
-     * links are routine: once per song fresh ones, as in the car, then the next song.
+     * links are routine: fresh ones, as in the car, then the next song.
      */
     @Override
     public void onPlayerError(@NonNull PlaybackException error) {
-        int index = player.getCurrentMediaItemIndex();
         String videoId = current().videoId;
         boolean network = !online() || isNetwork(error);
         NetPath.log("closed playback error video=" + videoId + " code=" + error.getErrorCodeName() + " network=" + network);
         MediaItem item = player.getCurrentMediaItem();
         if (network) {
             retryLater();
-        } else if (index != mFreshIndex && item != null && item.localConfiguration == null) {
-            mFreshIndex = index;
+        } else if (item != null && item.localConfiguration == null && mRecovery.take(videoId)) {
             mWork.execute(() -> {
-                CarMediaService.freshRoute(videoId);
+                mRecovery.freshRoute(videoId, error);
                 mMain.post(mRetry);
             });
         } else if (player.hasNextMediaItem()) {
