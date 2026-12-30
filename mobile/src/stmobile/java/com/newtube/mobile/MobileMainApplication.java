@@ -1231,10 +1231,10 @@ public class MobileMainApplication extends MainApplication {
                     .remove("next").putString("page", homeNext).putLong("at", System.currentTimeMillis()).apply();
         }
 
-        if (level >= TRIM_MEMORY_RUNNING_LOW) {
-            if (level != TRIM_MEMORY_UI_HIDDEN) {
-                SessionWarmup.onMemoryPressure();
-            }
+        // UI_HIDDEN only says the app left the screen, not that memory is short: dropping the solver
+        // there made the first video after listening with the phone locked open ~0.9 s later.
+        if (level >= TRIM_MEMORY_RUNNING_LOW && level != TRIM_MEMORY_UI_HIDDEN) {
+            SessionWarmup.onMemoryPressure();
             VideoInfoService.releaseSigRuntime();
         }
     }
