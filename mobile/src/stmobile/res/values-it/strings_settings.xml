@@ -587,6 +587,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Nero puro in modalità scura, bianco pieno in modalità chiara</string>
     <string name="mobile_settings_sheet_mist">Foschia</string>
     <string name="mobile_settings_sheet_mist_desc">Un velo nebbioso morbido, con la pagina sfocata dietro</string>
+    <string name="mobile_settings_sheet_liquid_desc">Vetro trasparente che curva la pagina ai bordi</string>
     <string name="mobile_settings_home_effect">Effetto di sfondo</string>
     <string name="mobile_settings_home_effect_off_desc">Le pagine restano ferme</string>
     <string name="mobile_settings_home_effect_snow">Neve</string>
@@ -792,6 +793,7 @@
     <string name="mobile_settings_subs_strip_summary">Mostra la riga delle immagini dei canali in cima alle Iscrizioni</string>
     <string name="mobile_settings_subs_posts">Post della community nelle Iscrizioni</string>
     <string name="mobile_settings_subs_posts_summary">Mostra gli ultimi post dei tuoi canali tra i video</string>
+    <string name="mobile_settings_home_posts">Post della community nella Home</string>
     <string name="mobile_settings_haptics">Feedback aptico</string>
     <string name="mobile_settings_haptics_summary">Una piccola vibrazione a tocchi, trascinamenti e pressioni prolungate</string>
     <string name="mobile_settings_haptics_shorts">Scorrimento Shorts</string>

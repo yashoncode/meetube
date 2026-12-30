@@ -398,6 +398,8 @@
     <string name="meetune_canvas_mobile_summary">Preuzimaj petlje spotova i na mobilnim podacima, oko 3 MB po pjesmi</string>
     <string name="meetune_canvas_light">Lakše petlje</string>
     <string name="meetune_canvas_light_summary">Petlje iz videa od 480p, otprilike upola manje</string>
+    <string name="meetune_canvas_lyrics">Tekst pjesme na Canvasu preko cijelog zaslona</string>
+    <string name="meetune_canvas_lyrics_summary">Dodirnite Canvas da sakrijete kontrole, a tekst se prikazuje pri dnu</string>
     <string name="meetune_canvas_note">Petlja se preuzme jednom i poslije svira s telefona. Canvas miruje u štednji baterije, kad je telefon vruć i kad su animacije isključene.</string>
     <string name="meetune_canvas_song_off">Nema canvasa za ovu pjesmu</string>
     <string name="meetune_canvas_song_on">Prikaži canvas za ovu pjesmu</string>

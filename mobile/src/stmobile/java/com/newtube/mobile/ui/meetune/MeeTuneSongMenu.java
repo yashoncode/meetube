@@ -446,6 +446,8 @@ public final class MeeTuneSongMenu {
         for (Row r : tail) switches |= r != null && r.on != null;
         // a switch takes 58dp of the row: wider, "Pulse to the beat" still fits beside it
         PopupWindow popup = glassPopup(a, content, switches ? 280 : 264, 28);
+        com.newtube.mobile.ui.common.SlideLens.over((View) content.getParent(), true,
+                com.newtube.mobile.ui.common.ThemeMode.isLight(a));
         LinearLayout top = new LinearLayout(a);
         top.setPadding(MeeTuneAdapter.dp(a, 8), MeeTuneAdapter.dp(a, 6), MeeTuneAdapter.dp(a, 8), MeeTuneAdapter.dp(a, 2));
         content.addView(top);
@@ -805,8 +807,9 @@ public final class MeeTuneSongMenu {
     private static long sMenuMovedAt;
 
     /**
-     * A glass menu is up and still: the player behind it moves on. While the menu pops in, scrolls or
-     * closes the player rests, as drawing both made the menu stutter (issue #488).
+     * A glass menu is up: the player behind it moves on, also while the menu pops in and closes (its
+     * wave stood still for half a second each time). While the menu scrolls the player rests, as
+     * drawing both made the scrolling stutter (issue #488).
      */
     public static boolean resting() {
         PopupWindow menu = sMenu.get();
@@ -853,7 +856,6 @@ public final class MeeTuneSongMenu {
                     return;
                 }
                 mClosing = true;
-                menuMoved();
                 glass.animate().cancel();
                 glass.animate().setUpdateListener(null).scaleX(0.15f).scaleY(0.15f).alpha(0f).setDuration(220)
                         .setInterpolator(new android.view.animation.AnticipateInterpolator(0.8f))
@@ -908,7 +910,7 @@ public final class MeeTuneSongMenu {
             pivotY = height / 2f;
         }
         sMenu = new java.lang.ref.WeakReference<>(popup);
-        menuMoved();
+        sMenuMovedAt = 0;
         popup.setAnimationStyle(0); // the pop below instead of the window's fade
         popup.showAtLocation(decor, Gravity.TOP | Gravity.LEFT, x, y);
         glass.setPivotX(Math.max(0, Math.min(pivotX, width)));

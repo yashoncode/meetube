@@ -80,7 +80,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         volatile MeeTuneDownloads groups;
         List<MusicApi.Item> queue;
         android.os.Parcelable scroll;
-        int generation;
+        volatile int generation;
 
         Page(int tab) {
             this.tab = tab;
@@ -798,6 +798,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
                 head.item.phoneSave = page.browseId != null && (page.browseId.startsWith("MPRE") || page.browseId.startsWith("VL"));
             }
             render(page);
+            if (pushed && page.browseId != null && page.browseId.startsWith("MPSP")) loadEpisodes(page, generation);
         };
         if (!pushed && tab == HOME && mOffline) { // MEETUBE(issue #301): offline, Home is the songs on this phone
             MeeTune.run(this, () -> {
@@ -866,6 +867,38 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             }
             return grid(MeeTuneAdapter.rows(library(), false, false));
         }, done);
+    }
+
+    /** Issue #819: the rest of a podcast's episodes, into its page while the first ones show. */
+    private void loadEpisodes(Page page, int generation) {
+        new Thread(() -> { // up to a minute for a daily show: not one of MeeTune's three workers
+            try {
+                MusicApi.wholePodcast(this, page.browseId, page.params, shelves -> {
+                    List<MeeTuneAdapter.Row> rows = MeeTuneAdapter.rows(shelves, true, false);
+                    runOnUiThread(() -> addEpisodes(page, rows, generation));
+                    return page.generation == generation;
+                });
+            } catch (Exception e) { // the ones that came stay
+                android.util.Log.w("MeeTune", page.browseId + ": rest not loaded: " + e);
+            }
+        }, "podcast").start();
+    }
+
+    private void addEpisodes(Page page, List<MeeTuneAdapter.Row> rows, int generation) {
+        if (page.generation != generation) return;
+        if (isDestroyed() || !mStack.contains(page)) {
+            page.generation = 0; // left: the thread stops at its next page
+            return;
+        }
+        MeeTuneAdapter.Row old = head(page.rows);
+        MeeTuneAdapter.Row head = head(rows);
+        if (old != null && head != null) { // the head on screen stays (its Add may have been tapped since)
+            old.siblings = head.siblings;
+            rows.set(0, old);
+        }
+        page.rows = rows;
+        page.queue = null;
+        if (current() == page) mAdapter.setMore(display(page));
     }
 
     /** The Library's card rows as grids: every card on screen, three a row; this phone's four as shortcuts, two a row. */
@@ -2368,7 +2401,8 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             List<MusicApi.Item> then = new java.util.ArrayList<>();
             String id = here.browseId;
             if ((MeeTuneAddons.is(item.videoId) || id != null && (MeeTune.CACHED.equals(id) || MeeTuneDownloads.is(id) || MeeTuneLocal.PAGE.equals(id)
-                    || MeeTuneLibrary.isPlaylist(id) || id.startsWith("VL") || id.startsWith("MPRE"))) // albums, playlists (#394)
+                    || MeeTuneLibrary.isPlaylist(id) || id.startsWith("VL") || id.startsWith("MPRE")
+                    || id.startsWith("MPSP"))) // albums, playlists (#394), podcasts (#819)
                     && siblings != null) { // the songs after it on the page play on, in the order shown
                 // The tapped row's own list: a playlist's song rows carry no shelf, so scanning rows for
                 // shelves found nothing on an untitled list and the player fell back to radio.

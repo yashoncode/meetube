@@ -571,6 +571,7 @@
     <string name="mobile_settings_sheet_amoled_desc">ダークモードは真っ黒、ライトモードは真っ白</string>
     <string name="mobile_settings_sheet_mist">ミスト</string>
     <string name="mobile_settings_sheet_mist_desc">やわらかい霧のベールで、後ろのページをぼかします</string>
+    <string name="mobile_settings_sheet_liquid_desc">端でページがゆがんで見える透明なガラス</string>
     <string name="mobile_settings_home_effect">背景エフェクト</string>
     <string name="mobile_settings_home_effect_off_desc">ページは静止</string>
     <string name="mobile_settings_home_effect_snow">雪</string>
@@ -776,6 +777,7 @@
     <string name="mobile_settings_subs_strip_summary">登録チャンネルの上にチャンネル画像の列を表示します</string>
     <string name="mobile_settings_subs_posts">登録チャンネルのコミュニティ投稿</string>
     <string name="mobile_settings_subs_posts_summary">動画の間にチャンネルの最新の投稿を表示します</string>
+    <string name="mobile_settings_home_posts">ホームのコミュニティ投稿</string>
     <string name="mobile_settings_haptics">触覚フィードバック</string>
     <string name="mobile_settings_haptics_summary">タップ、ドラッグ、長押しで軽く振動します</string>
     <string name="mobile_settings_haptics_shorts">ショートのスワイプ</string>

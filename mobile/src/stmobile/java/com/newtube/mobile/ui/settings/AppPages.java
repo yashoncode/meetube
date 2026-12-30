@@ -971,6 +971,10 @@ public final class AppPages {
                 context.getString(R.string.mobile_settings_subs_posts_summary),
                 () -> com.newtube.mobile.ui.common.HomeBar.subsPostsShown(context),
                 on -> com.newtube.mobile.ui.common.HomeBar.setSubsPostsShown(context, on)), Tiles.FX_TOP_BAR));
+        rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_home_posts),
+                context.getString(R.string.mobile_settings_subs_posts_summary),
+                () -> com.newtube.mobile.ui.common.HomeBar.homePostsShown(context),
+                on -> com.newtube.mobile.ui.common.HomeBar.setHomePostsShown(context, on)), Tiles.FX_TOP_BAR));
 
         // MEETUBE(fixed bars): the top bar and the nav bar stay put while a list scrolls.
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_fixed_top),
@@ -1192,17 +1196,26 @@ public final class AppPages {
                 Tiles.HAPTIC_MEDIUM, () -> com.newtube.mobile.ui.common.Haptics.isOn(context)));
 
         rows.add(SettingsRow.divider());
-        // Sheets, side panels, menus and dialogs: frosted glass (default), AMOLED or Mist.
-        rows.add(Tiles.of(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_sheet_style))
+        // Sheets, side panels, menus and dialogs: frosted glass (default), AMOLED, Mist, or from
+        // Android 13 Liquid (MEETUBE(issue #733)).
+        SettingsRow.Choice<Integer> sheet = SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_sheet_style))
                 .option(context.getString(R.string.mobile_settings_sheet_glass),
                         context.getString(R.string.mobile_settings_sheet_glass_desc), com.newtube.mobile.ui.common.SheetGlass.STYLE_GLASS)
                 .option(context.getString(R.string.mobile_settings_sheet_amoled),
                         context.getString(R.string.mobile_settings_sheet_amoled_desc), com.newtube.mobile.ui.common.SheetGlass.STYLE_AMOLED)
                 .option(context.getString(R.string.mobile_settings_sheet_mist),
-                        context.getString(R.string.mobile_settings_sheet_mist_desc), com.newtube.mobile.ui.common.SheetGlass.STYLE_MIST)
-                .bind(() -> com.newtube.mobile.ui.common.SheetGlass.style(context),
+                        context.getString(R.string.mobile_settings_sheet_mist_desc), com.newtube.mobile.ui.common.SheetGlass.STYLE_MIST);
+        boolean liquid = com.newtube.mobile.ui.common.SheetGlass.hasLiquid();
+        if (liquid) {
+            sheet.option(context.getString(R.string.mobile_settings_nav_style_liquid),
+                    context.getString(R.string.mobile_settings_sheet_liquid_desc), com.newtube.mobile.ui.common.SheetGlass.STYLE_LIQUID);
+        }
+        int[] sheetTiles = liquid
+                ? new int[] {Tiles.SHEET_GLASS, Tiles.SHEET_AMOLED, Tiles.SHEET_MIST, Tiles.SHEET_LIQUID}
+                : new int[] {Tiles.SHEET_GLASS, Tiles.SHEET_AMOLED, Tiles.SHEET_MIST};
+        rows.add(Tiles.of(sheet.bind(() -> com.newtube.mobile.ui.common.SheetGlass.style(context),
                         style -> com.newtube.mobile.ui.common.SheetGlass.setStyle(context, style)),
-                72, Tiles.SHEET_GLASS, Tiles.SHEET_AMOLED, Tiles.SHEET_MIST));
+                72, sheetTiles));
 
         rows.add(SettingsRow.divider());
         // MEETUBE(issue #471): snow, sakura or stars behind Home's cards, MeeTube's and MeeTune's.

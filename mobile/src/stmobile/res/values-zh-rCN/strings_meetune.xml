@@ -350,6 +350,8 @@
     <string name="meetune_canvas_mobile_summary">在移动数据下也获取音乐视频循环，每首歌约 3 MB</string>
     <string name="meetune_canvas_light">轻量循环</string>
     <string name="meetune_canvas_light_summary">从 480p 视频截取循环，体积约为一半</string>
+    <string name="meetune_canvas_lyrics">全屏 Canvas 上显示歌词</string>
+    <string name="meetune_canvas_lyrics_summary">点按 Canvas 隐藏控件，歌词会显示在底部</string>
     <string name="meetune_canvas_note">循环只获取一次，之后从手机本地播放。省电模式、手机过热或关闭动画时，Canvas 会保持静止。</string>
     <string name="meetune_canvas_song_off">这首歌不显示 Canvas</string>
     <string name="meetune_canvas_song_on">为这首歌显示 Canvas</string>

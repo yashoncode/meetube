@@ -608,6 +608,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Pure black in dark mode, plain white in light mode</string>
     <string name="mobile_settings_sheet_mist">Mist</string>
     <string name="mobile_settings_sheet_mist_desc">A soft misty veil, the page behind blurred</string>
+    <string name="mobile_settings_sheet_liquid_desc">Clear glass that bends the page at its edges</string>
     <string name="mobile_settings_home_effect">Background effect</string>
     <string name="mobile_settings_home_effect_off_desc">Pages stay still</string>
     <string name="mobile_settings_home_effect_snow">Snow</string>
@@ -828,6 +829,7 @@
     <string name="mobile_settings_subs_strip_summary">Show the row of channel pictures on top of Subscriptions</string>
     <string name="mobile_settings_subs_posts">Community posts on Subscriptions</string>
     <string name="mobile_settings_subs_posts_summary">Show your channels\' latest posts between the videos</string>
+    <string name="mobile_settings_home_posts">Community posts on Home</string>
     <string name="mobile_settings_haptics">Haptics</string>
     <string name="mobile_settings_haptics_summary">A small vibration on taps, drags and long presses</string>
     <string name="mobile_settings_haptics_shorts">Shorts swipe</string>

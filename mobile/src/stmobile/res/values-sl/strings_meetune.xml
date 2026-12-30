@@ -400,6 +400,8 @@
     <string name="meetune_canvas_mobile_summary">Zanke videospotov prenesi tudi prek mobilnih podatkov, približno 3 MB na pesem</string>
     <string name="meetune_canvas_light">Lažje zanke</string>
     <string name="meetune_canvas_light_summary">Zanke izreži iz videa 480p, približno pol manjše</string>
+    <string name="meetune_canvas_lyrics">Besedilo na celozaslonskem Canvasu</string>
+    <string name="meetune_canvas_lyrics_summary">Dotaknite se Canvasa, da skrijete gumbe, in besedilo se prikaže spodaj</string>
     <string name="meetune_canvas_note">Zanka se prenese enkrat in se nato predvaja iz telefona. Canvas miruje pri varčevanju z baterijo, ko je telefon vroč in pri izklopljenih animacijah.</string>
     <string name="meetune_canvas_song_off">Za to pesem ni canvasa</string>
     <string name="meetune_canvas_song_on">Prikaži canvas za to pesem</string>

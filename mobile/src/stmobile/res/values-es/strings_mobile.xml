@@ -643,6 +643,7 @@
     <string name="mobile_sleep_toast_off">Temporizador desactivado</string>
     <string name="mobile_player_speed_mode">Modo de velocidad</string>
     <string name="mobile_player_speed_mode_title">VELOCIDAD %1$s×</string>
+    <string name="mobile_player_speed_lock">Desliza hacia abajo para bloquear</string>
     <string name="mobile_settings_watch_buttons_order">Debajo del vídeo (arrastra para reordenar)</string>
     <string name="mobile_settings_watch_buttons_order_note">Arrastra los botones de debajo del vídeo para ponerlos en el orden que quieras.</string>
     <string name="mobile_settings_shorts_buttons_side">Shorts, junto al vídeo (arrastra para reordenar)</string>

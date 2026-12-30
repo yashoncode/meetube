@@ -396,6 +396,8 @@
     <string name="meetune_canvas_mobile_summary">Hent også loops fra musikvideoer på mobildata, ca. 3 MB pr. sang</string>
     <string name="meetune_canvas_light">Lettere loops</string>
     <string name="meetune_canvas_light_summary">Klip loops fra 480p-videoen, ca. halv størrelse</string>
+    <string name="meetune_canvas_lyrics">Sangtekst på Canvas i fuld skærm</string>
+    <string name="meetune_canvas_lyrics_summary">Tryk på Canvas for at skjule knapperne, så vises sangteksten nederst</string>
     <string name="meetune_canvas_note">Et loop hentes én gang og afspilles derefter fra telefonen. Canvas står stille ved batterisparefunktion, når telefonen er varm, og med animationer slået fra.</string>
     <string name="meetune_canvas_song_off">Intet canvas til denne sang</string>
     <string name="meetune_canvas_song_on">Vis canvas for denne sang</string>

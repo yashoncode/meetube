@@ -983,6 +983,10 @@ final class MeeTuneSettings {
                     getString(R.string.meetune_canvas_light_summary), MeeTuneCanvas.lighter(mActivity), false,
                     v -> MeeTuneCanvas.setLighter(mActivity, !MeeTuneCanvas.lighter(mActivity)));
         }
+        card.addView(divider());
+        tip(card, R.drawable.ic_meetune_lyrics, getString(R.string.meetune_canvas_lyrics),
+                getString(R.string.meetune_canvas_lyrics_summary), MeeTuneCanvas.lyrics(mActivity), false,
+                v -> MeeTuneCanvas.setLyrics(mActivity, !MeeTuneCanvas.lyrics(mActivity)));
         note(R.string.meetune_canvas_note);
         header(R.string.meetune_cust_effects);
         card = card();

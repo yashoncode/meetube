@@ -595,6 +595,7 @@
     <string name="mobile_settings_subs_strip_summary">Abonelikler sayfasının üstünde kanal resimleri sırasını göster</string>
     <string name="mobile_settings_subs_posts">Aboneliklerde topluluk gönderileri</string>
     <string name="mobile_settings_subs_posts_summary">Kanallarının son gönderilerini videoların arasında göster</string>
+    <string name="mobile_settings_home_posts">Ana Sayfada topluluk gönderileri</string>
     <string name="mobile_settings_haptics">Dokunsal geri bildirim</string>
     <string name="mobile_settings_haptics_summary">Dokunurken, sürüklerken ve basılı tutarken hafifçe titrer</string>
     <string name="mobile_settings_haptics_strength">Güç</string>
@@ -1015,6 +1016,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Koyu modda tam siyah, açık modda düz beyaz</string>
     <string name="mobile_settings_sheet_mist">Sis</string>
     <string name="mobile_settings_sheet_mist_desc">Sayfa ince bir sis perdesinin ardında bulanık görünür</string>
+    <string name="mobile_settings_sheet_liquid_desc">Kenarlarda sayfayı büken saydam cam</string>
     <string name="mobile_settings_shorts_sharp_ends">Shorts videolarında belirgin üst ve alt kenarlar</string>
     <string name="mobile_settings_shorts_sharp_ends_summary">Kısa videonun üst ve alt kenarları parıltıya karışmaz. Yan kenarlar gibi belirgin ve yuvarlatılmış görünür</string>
     <string name="mobile_settings_customize_nav">Gezinme çubuğu</string>

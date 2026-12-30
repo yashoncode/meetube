@@ -394,6 +394,8 @@
     <string name="meetune_canvas_mobile_summary">ดึงลูปมิวสิกวิดีโอบนเน็ตมือถือด้วย ประมาณ 3 MB ต่อเพลง</string>
     <string name="meetune_canvas_light">ลูปขนาดเบา</string>
     <string name="meetune_canvas_light_summary">ตัดลูปจากวิดีโอ 480p ขนาดประมาณครึ่งหนึ่ง</string>
+    <string name="meetune_canvas_lyrics">เนื้อเพลงบน Canvas แบบเต็มหน้าจอ</string>
+    <string name="meetune_canvas_lyrics_summary">แตะ Canvas เพื่อซ่อนปุ่มควบคุม แล้วเนื้อเพลงจะแสดงที่ด้านล่าง</string>
     <string name="meetune_canvas_note">ลูปดึงครั้งเดียวแล้วเล่นจากโทรศัพท์ Canvas จะหยุดนิ่งในโหมดประหยัดแบตเตอรี่ เมื่อโทรศัพท์ร้อน และเมื่อปิดแอนิเมชัน</string>
     <string name="meetune_canvas_song_off">เพลงนี้ไม่มี Canvas</string>
     <string name="meetune_canvas_song_on">แสดง Canvas ของเพลงนี้</string>

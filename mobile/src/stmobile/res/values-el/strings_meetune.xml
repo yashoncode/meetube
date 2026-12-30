@@ -396,6 +396,8 @@
     <string name="meetune_canvas_mobile_summary">Λήψη λουπών βίντεο κλιπ και με δεδομένα κινητής, περίπου 3 MB ανά τραγούδι</string>
     <string name="meetune_canvas_light">Πιο ελαφριές λούπες</string>
     <string name="meetune_canvas_light_summary">Κοπή λουπών από το βίντεο 480p, περίπου στο μισό μέγεθος</string>
+    <string name="meetune_canvas_lyrics">Στίχοι στο Canvas πλήρους οθόνης</string>
+    <string name="meetune_canvas_lyrics_summary">Πατήστε στο Canvas για απόκρυψη των κουμπιών και οι στίχοι εμφανίζονται κάτω</string>
     <string name="meetune_canvas_note">Κάθε λούπα κατεβαίνει μία φορά και μετά παίζει από το τηλέφωνο. Το canvas μένει ακίνητο στην εξοικονόμηση μπαταρίας, όταν το τηλέφωνο ζεσταίνεται και με τις κινήσεις απενεργοποιημένες.</string>
     <string name="meetune_canvas_song_off">Δεν υπάρχει canvas για αυτό το τραγούδι</string>
     <string name="meetune_canvas_song_on">Εμφάνιση canvas για αυτό το τραγούδι</string>

@@ -52,6 +52,7 @@
     <string name="mobile_player_release_to_cancel">বাতিল করতে ছেড়ে দিন</string>
     <string name="mobile_player_speed_mode">স্পিড মোড</string>
     <string name="mobile_player_speed_mode_title">%1$s× গতি</string>
+    <string name="mobile_player_speed_lock">লক করতে নিচে টানুন</string>
     <string name="mobile_player_pip">পিকচার-ইন-পিকচার</string>
     <string name="mobile_player_previous">আগেরটি</string>
     <string name="mobile_player_next">পরেরটি</string>

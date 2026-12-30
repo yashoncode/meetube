@@ -400,6 +400,8 @@
     <string name="meetune_canvas_mobile_summary">Изтегляне на откъсите от видеоклипове и през мобилни данни, около 3 МБ на песен</string>
     <string name="meetune_canvas_light">По-леки откъси</string>
     <string name="meetune_canvas_light_summary">Откъсите се взимат от видеото в 480p, около два пъти по-малки</string>
+    <string name="meetune_canvas_lyrics">Текст върху Canvas на цял екран</string>
+    <string name="meetune_canvas_lyrics_summary">Докоснете Canvas, за да скриете бутоните, и текстът се показва долу</string>
     <string name="meetune_canvas_note">Откъсът се изтегля веднъж и после се пуска от телефона. Canvas не се движи при режим за запазване на батерията, когато телефонът е горещ и при изключени анимации.</string>
     <string name="meetune_canvas_song_off">Без canvas за тази песен</string>
     <string name="meetune_canvas_song_on">Показване на canvas за тази песен</string>

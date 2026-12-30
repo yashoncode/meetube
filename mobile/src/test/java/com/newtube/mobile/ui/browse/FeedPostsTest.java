@@ -36,6 +36,17 @@ public class FeedPostsTest {
         assertEquals("[v9, undated, v5, p, v4, v3]", ids(FeedPosts.mix(mVideos, posts, new HashMap<>(), false)));
     }
 
+    @Test
+    public void homeHasAPostEveryEightVideos() {
+        List<Video> videos = new ArrayList<>();
+        for (int i = 0; i < 17; i++) {
+            videos.add(video("v" + i));
+        }
+        List<Video> posts = FeedPosts.cards(Arrays.asList(post("p1", 2), post("p2", 1), post("p3", 0)));
+        assertEquals("[v0, v1, v2, v3, v4, v5, v6, p1, v7, v8, v9, v10, v11, v12, v13, v14, p2, v15, v16]",
+                ids(FeedPosts.mixHome(videos, posts)));
+    }
+
     private static Video video(String id) {
         Video video = new Video();
         video.videoId = id;

@@ -402,6 +402,8 @@
     <string name="meetune_canvas_mobile_summary">Fetch music video loops on mobile data too, about 3 MB a song</string>
     <string name="meetune_canvas_light">Lighter loops</string>
     <string name="meetune_canvas_light_summary">Cut loops from the 480p video, about half the size</string>
+    <string name="meetune_canvas_lyrics">Lyrics on the full screen canvas</string>
+    <string name="meetune_canvas_lyrics_summary">Tap the canvas to hide the controls, and the lyrics play at the bottom</string>
     <string name="meetune_canvas_note">A loop is fetched once and plays from the phone after. The canvas holds still in battery saver, when the phone is hot, and with animations off.</string>
     <string name="meetune_canvas_song_off">No canvas for this song</string>
     <string name="meetune_canvas_song_on">Show canvas for this song</string>

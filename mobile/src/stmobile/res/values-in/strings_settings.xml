@@ -571,6 +571,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Hitam pekat di mode gelap, putih polos di mode terang</string>
     <string name="mobile_settings_sheet_mist">Kabut</string>
     <string name="mobile_settings_sheet_mist_desc">Selubung kabut lembut, halaman di belakangnya diburamkan</string>
+    <string name="mobile_settings_sheet_liquid_desc">Kaca bening yang membiaskan halaman di tepinya</string>
     <string name="mobile_settings_home_effect">Efek latar belakang</string>
     <string name="mobile_settings_home_effect_off_desc">Halaman tetap diam</string>
     <string name="mobile_settings_home_effect_snow">Salju</string>
@@ -776,6 +777,7 @@
     <string name="mobile_settings_subs_strip_summary">Tampilkan baris foto channel di atas Subscription</string>
     <string name="mobile_settings_subs_posts">Postingan komunitas di Subscription</string>
     <string name="mobile_settings_subs_posts_summary">Tampilkan postingan terbaru channel Anda di antara video</string>
+    <string name="mobile_settings_home_posts">Postingan komunitas di Beranda</string>
     <string name="mobile_settings_haptics">Haptik</string>
     <string name="mobile_settings_haptics_summary">Getaran kecil saat ketuk, seret, dan tekan lama</string>
     <string name="mobile_settings_haptics_shorts">Geser Shorts</string>

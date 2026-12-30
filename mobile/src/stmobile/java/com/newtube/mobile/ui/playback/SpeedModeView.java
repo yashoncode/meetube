@@ -1,8 +1,10 @@
 package com.newtube.mobile.ui.playback;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RadialGradient;
@@ -12,6 +14,7 @@ import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -23,8 +26,9 @@ import com.newtube.mobile.ui.common.Motion;
 /**
  * MEETUBE(speed mode): the panel over the video that slides through the speeds: the speed with two
  * pulsing chevrons, and a track with a stop per speed. A held finger anywhere on the video moves it
- * ({@link #start}), or, opened from the player's menu, a finger on the panel ({@link #open}). It
- * only draws and keeps the finger's place; its owner sets the player's speed and the frosted glass.
+ * ({@link #start}) and, pulled down, asks to keep the speed ({@link #isLocking}), or, opened from
+ * the player's menu, a finger on the panel ({@link #open}). It only draws and keeps the finger's
+ * place; its owner sets the player's speed and the frosted glass.
  */
 public final class SpeedModeView extends View {
     interface Listener {
@@ -32,16 +36,23 @@ public final class SpeedModeView extends View {
         void onTouch(boolean picked, boolean up);
     }
 
-    private static final float[] SPEEDS = {1f, 1.5f, 2f, 2.5f, 3f, 4f, 5f};
-    private static final String[] LABELS = {"1", "1.5", "2", "2.5", "3", "4", "5"};
+    private static final float[] SPEEDS = {0.25f, 0.5f, 0.75f, 1f, 1.5f, 2f, 2.5f, 3f, 4f, 5f};
+    private static final String[] LABELS = {"0.25", "0.5", "0.75", "1", "1.5", "2", "2.5", "3", "4", "5"};
     /** How far past the first and last stop the thumb gives, in stops. */
     private static final float GIVE = 0.25f;
     private static final float SIDE_DP = 32.5f;
     private static final float HEIGHT_DP = 96f;
-    private static final float STOP_DP = 35f;
+    private static final float STOP_DP = 31f; // all ten fit a 360 dp wide phone
     private static final float GLOW_DP = 18f;
     private static final long ROLL_MS = 200;
     private static final long PULSE_MS = 900;
+    /** How far down a held finger pulls to lock the speed, and how far back up lets go of it. */
+    private static final float LOCK_DP = 64f;
+    private static final float UNLOCK_DP = 40f;
+    /** The small "2x" pill the panel grows out of. */
+    private static final float PILL_WIDTH_DP = 64f;
+    private static final float PILL_HEIGHT_DP = 32f;
+    private static final float CORNER_DP = 22f;
 
     private final float mDp = getResources().getDisplayMetrics().density;
     private final int mBlue = ContextCompat.getColor(getContext(), R.color.meetube_speed_mode);
@@ -53,17 +64,23 @@ public final class SpeedModeView extends View {
     private final Paint mChevron = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path mChevronPath = new Path();
 
-    /** The first stop shown: a hold has no 1x, letting go is that. */
-    private int mFirst = 1;
+    /** Between two stops, in pixels: closer together in a window too narrow for all of them. */
+    private float mStopPx = STOP_DP * mDp;
     /** The thumb, in stops. */
-    private float mPlace = 2f;
-    private int mStop = 2;
-    private int mOldStop = 2;
+    private float mPlace;
+    private int mStop;
+    private int mOldStop;
     /** The speed the panel opened at when no stop has it (1.25), until a stop is picked. */
     @Nullable private String mBetween;
     @Nullable private Listener mListener;
     private long mRollAt;
     private float mFingerX;
+    private float mFingerY;
+    private float mPull;
+    private boolean mLocking;
+    /** 0: the small pill's size, 1: open. */
+    private float mOpen = 1f;
+    @Nullable private ValueAnimator mExpand;
 
     public SpeedModeView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
@@ -86,28 +103,57 @@ public final class SpeedModeView extends View {
         mChevronPath.lineTo(0, 6 * mDp);
     }
 
-    /** A hold begins with the finger at {@code x}, on the stop nearest {@code speed}. */
-    float start(float speed, float x) {
+    /** A hold begins with the finger there, on the stop nearest {@code speed}. */
+    float start(float speed, float x, float y) {
         mListener = null;
         mFingerX = x;
-        begin(1, speed);
+        mFingerY = y;
+        mPull = 0;
+        mLocking = false;
+        begin(speed);
         mBetween = null; // the hold plays at the stop
         return SPEEDS[mStop];
     }
 
-    /** Opened from the menu at {@code speed}: the panel takes the touches itself, and 1x is a stop too. */
+    /** Opened from the menu at {@code speed}: the panel takes the touches itself. */
     void open(float speed, Listener listener) {
         mListener = listener;
-        begin(0, speed);
+        begin(speed);
     }
 
-    private void begin(int first, float speed) {
-        if (mFirst != first) {
-            mFirst = first;
-            requestLayout();
+    /** Grows from the small pill's size to its own, the stops spreading out from the middle. */
+    void expand() {
+        if (mExpand != null) {
+            mExpand.cancel();
         }
-        mStop = first;
-        for (int i = first + 1; i < SPEEDS.length; i++) {
+        setOutlineProvider(new ViewOutlineProvider() { // the glass card clips to it
+            @Override
+            public void getOutline(View view, Outline outline) {
+                float width = grown(PILL_WIDTH_DP * mDp, view.getWidth());
+                float height = grown(PILL_HEIGHT_DP * mDp, view.getHeight());
+                int left = Math.round((view.getWidth() - width) / 2f);
+                outline.setRoundRect(left, 0, view.getWidth() - left, Math.round(height),
+                        Math.min(height / 2f, CORNER_DP * mDp));
+            }
+        });
+        mExpand = ValueAnimator.ofFloat(0f, 1f).setDuration(Motion.FROST_MS);
+        mExpand.setInterpolator(Motion.EMPHASIZED_DECELERATE);
+        mExpand.addUpdateListener(animation -> {
+            mOpen = (float) animation.getAnimatedValue();
+            invalidateOutline();
+            invalidate();
+        });
+        mOpen = 0f;
+        mExpand.start();
+    }
+
+    private float grown(float from, float to) {
+        return from + (to - from) * mOpen;
+    }
+
+    private void begin(float speed) {
+        mStop = 0;
+        for (int i = 1; i < SPEEDS.length; i++) {
             if (Math.abs(SPEEDS[i] - speed) < Math.abs(SPEEDS[mStop] - speed)) {
                 mStop = i;
             }
@@ -131,7 +177,7 @@ public final class SpeedModeView extends View {
         }
         boolean up = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL;
         boolean picked = action != MotionEvent.ACTION_CANCEL
-                && moveTo(mFirst + (event.getX() - SIDE_DP * mDp) / (STOP_DP * mDp));
+                && moveTo((event.getX() - SIDE_DP * mDp) / mStopPx);
         if (up) {
             mPlace = mStop;
             invalidate();
@@ -141,19 +187,33 @@ public final class SpeedModeView extends View {
     }
 
     /**
-     * The finger is at {@code x} now: the thumb follows it, and turns back with it at once from past
-     * an end. True when that reached another speed.
+     * The finger is there now: the thumb follows it sideways, and turns back with it at once from
+     * past an end. A move more up or down than sideways is the pull that locks, and leaves the thumb
+     * alone, so neither gesture does the other's by the way. True when it reached another speed.
      */
-    boolean slideTo(float x) {
-        float place = mPlace + (x - mFingerX) / (STOP_DP * mDp);
+    boolean slideTo(float x, float y) {
+        float dx = x - mFingerX;
+        float dy = y - mFingerY;
         mFingerX = x;
-        return moveTo(place);
+        mFingerY = y;
+        if (Math.abs(dy) > Math.abs(dx)) {
+            // a little past the lock at most, so coming back up unlocks soon
+            mPull = Math.max(0, Math.min((LOCK_DP + 12) * mDp, mPull + dy));
+            mLocking = mPull >= (mLocking ? UNLOCK_DP : LOCK_DP) * mDp;
+            return false;
+        }
+        return moveTo(mPlace + dx / mStopPx);
+    }
+
+    /** The held finger is pulled down far enough: lifting it now keeps the speed. */
+    boolean isLocking() {
+        return mLocking;
     }
 
     private boolean moveTo(float place) {
-        mPlace = Math.max(mFirst - GIVE, Math.min(SPEEDS.length - 1 + GIVE, place));
+        mPlace = Math.max(-GIVE, Math.min(SPEEDS.length - 1 + GIVE, place));
         invalidate();
-        int stop = Math.max(mFirst, Math.min(SPEEDS.length - 1, Math.round(mPlace)));
+        int stop = Math.max(0, Math.min(SPEEDS.length - 1, Math.round(mPlace)));
         if (stop == mStop && mBetween == null) {
             return false;
         }
@@ -175,25 +235,30 @@ public final class SpeedModeView extends View {
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        setMeasuredDimension(Math.round((2 * SIDE_DP + (SPEEDS.length - 1 - mFirst) * STOP_DP) * mDp),
-                Math.round(HEIGHT_DP * mDp));
+        int width = resolveSize(Math.round((2 * SIDE_DP + (SPEEDS.length - 1) * STOP_DP) * mDp), widthMeasureSpec);
+        mStopPx = Math.max(1f, (width - 2 * SIDE_DP * mDp) / (SPEEDS.length - 1));
+        setMeasuredDimension(width, Math.round(HEIGHT_DP * mDp));
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
         long now = SystemClock.uptimeMillis();
+        canvas.save();
+        canvas.translate(0, -12 * mDp * (1 - mOpen)); // the title starts in the middle of the small pill
         drawTitle(canvas, now);
+        canvas.restore();
 
-        float first = SIDE_DP * mDp;
-        float last = getWidth() - first;
+        float stopPx = mStopPx * mOpen;
+        float last = (getWidth() + stopPx * (SPEEDS.length - 1)) / 2f;
+        float first = getWidth() - last;
         float y = 60 * mDp;
-        float thumb = first + (mPlace - mFirst) * STOP_DP * mDp;
+        float thumb = first + mPlace * stopPx;
         mTrack.setColor(0x33FFFFFF);
         canvas.drawLine(first, y, Math.max(last, thumb), y, mTrack);
         mTrack.setColor(mBlue);
         canvas.drawLine(Math.min(first, thumb), y, thumb, y, mTrack);
-        for (int i = mFirst; i < SPEEDS.length; i++) {
-            float x = first + (i - mFirst) * STOP_DP * mDp;
+        for (int i = 0; i < SPEEDS.length; i++) {
+            float x = first + i * stopPx;
             mFill.setColor(i <= mPlace ? Color.WHITE : 0x99FFFFFF);
             canvas.drawCircle(x, y, 2 * mDp, mFill);
             mLabel.setColor(i == mStop ? Color.WHITE : 0x99FFFFFF);

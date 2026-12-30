@@ -249,6 +249,8 @@
     <string name="meetune_canvas_mobile_summary">Tải cả các đoạn vòng lặp MV khi dùng mạng di động, khoảng 3 MB mỗi bài</string>
     <string name="meetune_canvas_light">Vòng lặp dung lượng nhẹ</string>
     <string name="meetune_canvas_light_summary">Cắt vòng lặp từ video 480p, nhẹ hơn khoảng một nửa</string>
+    <string name="meetune_canvas_lyrics">Lời bài hát trên Canvas toàn màn hình</string>
+    <string name="meetune_canvas_lyrics_summary">Chạm vào Canvas để ẩn các nút điều khiển, lời bài hát sẽ hiện ở dưới</string>
     <string name="meetune_canvas_note">Đoạn lặp chỉ tải một lần và sẽ phát lại từ máy ở những lần sau. Canvas sẽ tạm đứng yên khi bật tiết kiệm pin, khi máy nóng hoặc khi tắt hoạt ảnh.</string>
     <string name="meetune_canvas_song_off">Không hiện Canvas cho bài này</string>
     <string name="meetune_canvas_song_on">Hiện Canvas cho bài này</string>

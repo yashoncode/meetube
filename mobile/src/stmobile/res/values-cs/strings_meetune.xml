@@ -393,6 +393,8 @@
     <string name="meetune_canvas_mobile_summary">Stahovat smyčky z videoklipů i přes mobilní data, asi 3 MB na skladbu</string>
     <string name="meetune_canvas_light">Úspornější smyčky</string>
     <string name="meetune_canvas_light_summary">Smyčky se vystřihnou z videa 480p, asi poloviční velikost</string>
+    <string name="meetune_canvas_lyrics">Text skladby na Canvas přes celou obrazovku</string>
+    <string name="meetune_canvas_lyrics_summary">Klepnutím na Canvas skryjete ovládání a text se zobrazí dole</string>
     <string name="meetune_canvas_note">Smyčka se stáhne jednou a pak se přehrává z telefonu. Canvas se zastaví při spořiči baterie, když je telefon horký a když jsou vypnuté animace.</string>
     <string name="meetune_canvas_song_off">Bez canvasu u této skladby</string>
     <string name="meetune_canvas_song_on">Zobrazit canvas u této skladby</string>

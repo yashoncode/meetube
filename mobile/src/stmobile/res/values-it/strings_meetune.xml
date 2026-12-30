@@ -398,6 +398,8 @@
     <string name="meetune_canvas_mobile_summary">Scarica i loop dei videoclip anche su dati mobili, circa 3 MB a brano</string>
     <string name="meetune_canvas_light">Loop più leggeri</string>
     <string name="meetune_canvas_light_summary">Ricava i loop dal video 480p, circa metà delle dimensioni</string>
+    <string name="meetune_canvas_lyrics">Testo sul Canvas a schermo intero</string>
+    <string name="meetune_canvas_lyrics_summary">Tocca il Canvas per nascondere i controlli: il testo scorre in basso</string>
     <string name="meetune_canvas_note">Un loop si scarica una volta e poi si riproduce dal telefono. Il canvas resta fermo con il risparmio energetico, quando il telefono è caldo e con le animazioni disattivate.</string>
     <string name="meetune_canvas_song_off">Nessun canvas per questo brano</string>
     <string name="meetune_canvas_song_on">Mostra il canvas per questo brano</string>

@@ -396,6 +396,8 @@
     <string name="meetune_canvas_mobile_summary">Videóklip-részletek letöltése mobiladattal is, dalonként kb. 3 MB</string>
     <string name="meetune_canvas_light">Kisebb részletek</string>
     <string name="meetune_canvas_light_summary">A részletek a 480p-s videóból készülnek, nagyjából fele méretben</string>
+    <string name="meetune_canvas_lyrics">Dalszöveg a teljes képernyős Canvason</string>
+    <string name="meetune_canvas_lyrics_summary">Koppints a Canvasra a vezérlők elrejtéséhez, és a dalszöveg alul jelenik meg</string>
     <string name="meetune_canvas_note">Egy részlet egyszer töltődik le, utána a telefonról szól. A vászon mozdulatlan akkumulátorkímélő módban, forró telefonnál és kikapcsolt animációk esetén.</string>
     <string name="meetune_canvas_song_off">Ehhez a dalhoz nincs Canvas</string>
     <string name="meetune_canvas_song_on">Canvas megjelenítése ehhez a dalhoz</string>

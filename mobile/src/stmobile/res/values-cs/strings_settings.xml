@@ -595,6 +595,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Čistě černá v tmavém režimu, bílá ve světlém</string>
     <string name="mobile_settings_sheet_mist">Mlha</string>
     <string name="mobile_settings_sheet_mist_desc">Jemný mlžný závoj, stránka za ním je rozostřená</string>
+    <string name="mobile_settings_sheet_liquid_desc">Čiré sklo, které na okrajích ohýbá stránku</string>
     <string name="mobile_settings_home_effect">Efekt pozadí</string>
     <string name="mobile_settings_home_effect_off_desc">Stránky zůstanou v klidu</string>
     <string name="mobile_settings_home_effect_snow">Sníh</string>
@@ -800,6 +801,7 @@
     <string name="mobile_settings_subs_strip_summary">Zobrazit nahoře v Odběrech řadu s obrázky kanálů</string>
     <string name="mobile_settings_subs_posts">Příspěvky komunity v Odběrech</string>
     <string name="mobile_settings_subs_posts_summary">Zobrazit mezi videi nejnovější příspěvky vašich kanálů</string>
+    <string name="mobile_settings_home_posts">Příspěvky komunity na domovské stránce</string>
     <string name="mobile_settings_haptics">Hmatová odezva</string>
     <string name="mobile_settings_haptics_summary">Krátká vibrace při klepnutí, tažení a dlouhém stisknutí</string>
     <string name="mobile_settings_haptics_shorts">Přejíždění mezi Shorts</string>

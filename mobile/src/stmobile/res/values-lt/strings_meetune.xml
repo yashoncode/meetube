@@ -400,6 +400,8 @@
     <string name="meetune_canvas_mobile_summary">Atsisiųsti vaizdo klipų ciklus ir per mobiliuosius duomenis, apie 3 MB vienai dainai</string>
     <string name="meetune_canvas_light">Lengvesni ciklai</string>
     <string name="meetune_canvas_light_summary">Ciklai iškerpami iš 480p vaizdo, maždaug perpus mažesni</string>
+    <string name="meetune_canvas_lyrics">Dainos žodžiai viso ekrano Canvas</string>
+    <string name="meetune_canvas_lyrics_summary">Bakstelėkite Canvas, kad paslėptumėte valdiklius, ir žodžiai bus rodomi apačioje</string>
     <string name="meetune_canvas_note">Ciklas atsisiunčiamas vieną kartą ir toliau groja iš telefono. Vaizdas sustingsta taupant akumuliatorių, telefonui įkaitus ir išjungus animacijas.</string>
     <string name="meetune_canvas_song_off">Šiai dainai Canvas nėra</string>
     <string name="meetune_canvas_song_on">Rodyti Canvas šiai dainai</string>

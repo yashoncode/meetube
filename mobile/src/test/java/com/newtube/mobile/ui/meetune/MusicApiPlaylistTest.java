@@ -49,6 +49,27 @@ public class MusicApiPlaylistTest {
         assertEquals("[a]", ids(MusicApi.shelves(response, "VLx").get(0)));
     }
 
+    /** Issue #819: a podcast showed its first 20 episodes only; the rest come by the old kind of continuation. */
+    @Test
+    public void aPodcastsLaterEpisodesFollow() throws Exception {
+        JSONObject response = new JSONObject().put("contents", new JSONObject().put("musicShelfRenderer",
+                new JSONObject().put("contents", rows("a", "b")).put("continuations", more("t/1"))));
+        List<String> asked = new ArrayList<>();
+        MusicApi.restOfLibrary(response, (path, body) -> {
+            asked.add(path);
+            JSONObject rest = new JSONObject().put("contents", asked.size() == 1 ? rows("c", "d") : rows("e"));
+            if (asked.size() == 1) rest.put("continuations", more("t2"));
+            return new JSONObject().put("continuationContents", new JSONObject().put("musicShelfContinuation", rest));
+        });
+        assertEquals("[browse?ctoken=t%2F1&continuation=t%2F1&type=next, browse?ctoken=t2&continuation=t2&type=next]",
+                asked.toString());
+        assertEquals("[a, b, c, d, e]", ids(MusicApi.shelves(response, "MPSPx").get(0)));
+    }
+
+    private static JSONArray more(String token) throws Exception {
+        return new JSONArray().put(new JSONObject().put("nextContinuationData", new JSONObject().put("continuation", token)));
+    }
+
     /** One page of a long list refused: the songs before it still come, marked as not the whole list. */
     @Test
     public void aFailedPageKeepsTheTracksBeforeIt() throws Exception {

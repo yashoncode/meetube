@@ -779,7 +779,9 @@ public class MobileBrowseActivity extends MobileActivity
         List<Video> shown = mAdapter.getCurrentList();
         int last = Math.min(lastVisibleCard(), shown.size() - 1);
         for (int i = 0; i <= last; i++) {
-            seen.add(shown.get(i));
+            if (shown.get(i).communityPost == null) {
+                seen.add(shown.get(i));
+            }
         }
     }
 
@@ -3916,8 +3918,11 @@ public class MobileBrowseActivity extends MobileActivity
         boolean switched = mSegmentSectionId != mCurrentSectionId;
         mSegmentSectionId = mCurrentSectionId;
         boolean history = mCurrentSectionId == MediaGroup.TYPE_HISTORY;
+        // Issue #812: a channel picked in the strip has its playlists too
+        boolean playlists = mCurrentSectionId == MediaGroup.TYPE_SUBSCRIPTIONS && mHomeChip == null
+                && mSubsChannel != null && mSubsChannel != mPhoneFeed && mSubsChannel.channelId != null;
         // MEETUBE(shorts off): All | Videos | Shorts is one chip then: no pill (History keeps All | Music)
-        mSegment.show(isSegmentSection() && (history || !ShortsFilter.off(this)), switched, history);
+        mSegment.show(isSegmentSection() && (history || playlists || !ShortsFilter.off(this)), switched, history, playlists);
     }
 
     /** The cards the pill lets through. */
@@ -3936,6 +3941,9 @@ public class MobileBrowseActivity extends MobileActivity
                 shown.add(row);
             }
             return shown;
+        }
+        if (filter == ShortsSegment.PLAYLISTS) {
+            return new ArrayList<>(videos);
         }
         if (filter == ShortsSegment.MUSIC) { // History's: what YouTube marks music, or the watch page found was
             for (Video video : videos) {
@@ -3967,7 +3975,7 @@ public class MobileBrowseActivity extends MobileActivity
             return FeedPosts.mix(shown, mPosts, com.newtube.mobile.ui.common.NewUploads.dates(),
                     com.liskovsoft.sharedutils.rx.RxHelper.isAnyActionRunning(mRssShortsAction));
         }
-        return shown;
+        return isHomeFeed() && mPostsShown ? FeedPosts.mixHome(shown, mPosts) : shown;
     }
 
     /**
@@ -3998,6 +4006,17 @@ public class MobileBrowseActivity extends MobileActivity
     private boolean isAllSubs() {
         return mCurrentSectionId == MediaGroup.TYPE_SUBSCRIPTIONS && mSubsChannel == null && mHomeChip == null
                 && !mYouShowing;
+    }
+
+    /** Home itself as a grid (rows have no place for a post): no topic, no personal chip. */
+    private boolean isHomeFeed() {
+        return mCurrentSectionId == MediaGroup.TYPE_HOME && mSubsChannel == null && mHomeChip == null
+                && !mYouShowing && !mRowsShown;
+    }
+
+    private boolean postsWanted() {
+        return isHomeFeed() ? com.newtube.mobile.ui.common.HomeBar.homePostsShown(this)
+                : com.newtube.mobile.ui.common.HomeBar.subsPostsShown(this);
     }
 
     /**
@@ -4090,11 +4109,15 @@ public class MobileBrowseActivity extends MobileActivity
     }
 
     /**
-     * Issue #662: the latest community posts of the subscribed channels, if Settings has them on.
+     * Issue #662: the latest community posts of the subscribed channels, if Settings has them on
+     * for this page (Subscriptions, or Home: issue #735).
      * ponytail: YouTube has no feed of them, so one request per channel, the first 100 as RSS.
      */
     private void loadPosts() {
-        mPostsShown = com.newtube.mobile.ui.common.HomeBar.subsPostsShown(this);
+        mPostsShown = postsWanted();
+        if (mPostsShown && mSubsChannels == null) {
+            loadSubsChannels(); // Home: its answer comes back here
+        }
         long now = android.os.SystemClock.elapsedRealtime();
         if (!mPostsShown || mSubsChannels == null || now - mPostsAt < POSTS_EVERY_MS
                 || com.liskovsoft.sharedutils.rx.RxHelper.isAnyActionRunning(mPostsAction)) {
@@ -4115,7 +4138,7 @@ public class MobileBrowseActivity extends MobileActivity
                         .getLatestPostsObserve(ids),
                 page -> runOnUiThread(() -> {
                     mPosts = FeedPosts.cards(page.posts);
-                    if (isAllSubs() && !isDestroyed()) {
+                    if ((isAllSubs() || isHomeFeed()) && !isDestroyed()) {
                         submitGrid();
                     }
                 }),
@@ -4546,6 +4569,8 @@ public class MobileBrowseActivity extends MobileActivity
                 loadRssShorts();
                 loadPosts();
             }
+        } else if (isHomeFeed()) {
+            loadPosts();
         }
     }
 
@@ -4656,6 +4681,7 @@ public class MobileBrowseActivity extends MobileActivity
             return;
         }
         resetFilteredFeed(channel);
+        updateSegment(); // the Playlists chip comes with a channel
         Video target = channel;
         String key = stripPageKey(channel);
         MediaGroup known = mStripPages.get(key);
@@ -4689,6 +4715,17 @@ public class MobileBrowseActivity extends MobileActivity
                     error -> runOnUiThread(() -> {
                         onSubsChannelPage(target, null);
                         android.util.Log.w("MobileBrowse", "Channel Shorts: " + error);
+                    }));
+            return;
+        }
+        if (mHomeChip == null && mSegment != null && isSegmentSection() && mSegment.filter() == ShortsSegment.PLAYLISTS) {
+            mSubsAction = com.liskovsoft.sharedutils.rx.RxHelper.execute(
+                    com.liskovsoft.youtubeapi.service.YouTubeServiceManager.instance().getContentService()
+                            .getChannelPlaylistsObserve(target.channelId),
+                    onFirstPage,
+                    error -> runOnUiThread(() -> { // it has none, or no network
+                        onSubsChannelPage(target, null);
+                        android.util.Log.w("MobileBrowse", "Channel playlists: " + error);
                     }));
             return;
         }
@@ -4771,8 +4808,9 @@ public class MobileBrowseActivity extends MobileActivity
     private final android.graphics.Paint mCardVeilPaint = new android.graphics.Paint();
 
     private String stripPageKey(Video channel) {
-        boolean shorts = isSegmentSection() && mSegment.filter() == ShortsSegment.SHORTS;
-        return (channel.channelId != null ? channel.channelId : channel.getReloadPageKey()) + (shorts ? "/shorts" : "");
+        int filter = isSegmentSection() ? mSegment.filter() : ShortsSegment.ALL;
+        return (channel.channelId != null ? channel.channelId : channel.getReloadPageKey())
+                + (filter == ShortsSegment.SHORTS ? "/shorts" : filter == ShortsSegment.PLAYLISTS ? "/playlists" : "");
     }
 
     /** An empty feed with its skeleton, waiting for {@code target}'s first page. */
@@ -5615,7 +5653,7 @@ public class MobileBrowseActivity extends MobileActivity
         boolean searchOnTop = NavTabs.searchOnTop(this);
         syncTopActions();
         updateStrip();
-        if (isAllSubs() && mPostsShown != com.newtube.mobile.ui.common.HomeBar.subsPostsShown(this)) {
+        if ((isAllSubs() || isHomeFeed()) && mPostsShown != postsWanted()) {
             submitGrid(); // issue #662: switched in Settings
         }
         if (mYouShowing && mYouHistoryAdapter != null) {
@@ -6733,6 +6771,8 @@ public class MobileBrowseActivity extends MobileActivity
         markLiveChannels();
         if (isAllSubs()) {
             loadRssShorts();
+        }
+        if (isAllSubs() || isHomeFeed()) {
             loadPosts();
         }
         List<Video> list = segmented(mCurrentVideos);

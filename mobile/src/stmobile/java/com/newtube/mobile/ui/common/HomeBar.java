@@ -13,6 +13,7 @@ public final class HomeBar {
     private static final String KEY_BELL = "home_bell_button";
     private static final String KEY_SUBS_STRIP = "subs_channel_strip";
     private static final String KEY_SUBS_POSTS = "subs_community_posts";
+    private static final String KEY_HOME_POSTS = "home_community_posts";
 
     private HomeBar() {
     }
@@ -54,6 +55,15 @@ public final class HomeBar {
     /** Issue #662: community posts between the videos of Subscriptions. Off by default. */
     public static boolean subsPostsShown(Context context) {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SUBS_POSTS, false);
+    }
+
+    /** Issue #735: the same posts between Home's videos. Off by default: one request per subscribed channel. */
+    public static boolean homePostsShown(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_HOME_POSTS, false);
+    }
+
+    public static void setHomePostsShown(Context context, boolean shown) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_HOME_POSTS, shown).apply();
     }
 
     public static void setSubsPostsShown(Context context, boolean shown) {

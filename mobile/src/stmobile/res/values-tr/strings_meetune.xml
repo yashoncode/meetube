@@ -423,6 +423,8 @@
     <string name="meetune_canvas_mobile_summary">Müzik videosu döngülerini mobil veride de getir, şarkı başına yaklaşık 3 MB</string>
     <string name="meetune_canvas_light">Daha hafif döngüler</string>
     <string name="meetune_canvas_light_summary">Döngüleri 480p videodan kes, yaklaşık yarı boyutta</string>
+    <string name="meetune_canvas_lyrics">Tam ekran Canvas üzerinde şarkı sözleri</string>
+    <string name="meetune_canvas_lyrics_summary">Denetimleri gizlemek için Canvas\'a dokunun, sözler altta görünür</string>
     <string name="meetune_canvas_note">Bir döngü bir kez getirilir ve sonra telefondan oynatılır. Canvas pil tasarrufunda, telefon ısındığında ve animasyonlar kapalıyken durur.</string>
     <string name="meetune_canvas_song_off">Bu şarkı için canvas yok</string>
     <string name="meetune_canvas_song_on">Bu şarkı için canvas göster</string>

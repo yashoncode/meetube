@@ -400,6 +400,8 @@
     <string name="meetune_canvas_mobile_summary">Sťahovať slučky z videoklipov aj cez mobilné dáta, približne 3 MB na skladbu</string>
     <string name="meetune_canvas_light">Ľahšie slučky</string>
     <string name="meetune_canvas_light_summary">Strihať slučky z 480p videa, približne polovičná veľkosť</string>
+    <string name="meetune_canvas_lyrics">Text skladby na Canvas na celú obrazovku</string>
+    <string name="meetune_canvas_lyrics_summary">Klepnutím na Canvas skryjete ovládanie a text sa zobrazí dole</string>
     <string name="meetune_canvas_note">Slučka sa stiahne raz a potom sa prehráva z telefónu. Canvas stojí v šetriči batérie, pri zahriatom telefóne a pri vypnutých animáciách.</string>
     <string name="meetune_canvas_song_off">Pre túto skladbu nie je canvas</string>
     <string name="meetune_canvas_song_on">Zobraziť canvas pre túto skladbu</string>

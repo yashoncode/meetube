@@ -587,6 +587,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Negre pur en mode fosc, blanc llis en mode clar</string>
     <string name="mobile_settings_sheet_mist">Boira</string>
     <string name="mobile_settings_sheet_mist_desc">Un vel boirós suau, amb la pàgina de darrere difuminada</string>
+    <string name="mobile_settings_sheet_liquid_desc">Vidre transparent que corba la pàgina a les vores</string>
     <string name="mobile_settings_home_effect">Efecte de fons</string>
     <string name="mobile_settings_home_effect_off_desc">Les pàgines es queden quietes</string>
     <string name="mobile_settings_home_effect_snow">Neu</string>
@@ -792,6 +793,7 @@
     <string name="mobile_settings_subs_strip_summary">Mostra la fila d\'imatges dels canals a dalt de Subscripcions</string>
     <string name="mobile_settings_subs_posts">Publicacions de la comunitat a Subscripcions</string>
     <string name="mobile_settings_subs_posts_summary">Mostra les últimes publicacions dels vostres canals entre els vídeos</string>
+    <string name="mobile_settings_home_posts">Publicacions de la comunitat a Inici</string>
     <string name="mobile_settings_haptics">Resposta hàptica</string>
     <string name="mobile_settings_haptics_summary">Una petita vibració en tocar, arrossegar i mantenir premut</string>
     <string name="mobile_settings_haptics_shorts">Lliscament de Shorts</string>

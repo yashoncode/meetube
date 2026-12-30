@@ -607,6 +607,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Чисто черно в тъмната тема, чисто бяло в светлата</string>
     <string name="mobile_settings_sheet_mist">Мъгла</string>
     <string name="mobile_settings_sheet_mist_desc">Мек мъглив воал и размазана страница отзад</string>
+    <string name="mobile_settings_sheet_liquid_desc">Прозрачно стъкло, което изкривява страницата по краищата</string>
     <string name="mobile_settings_home_effect">Фонов ефект</string>
     <string name="mobile_settings_home_effect_off_desc">Страниците остават неподвижни</string>
     <string name="mobile_settings_home_effect_snow">Сняг</string>
@@ -827,6 +828,7 @@
     <string name="mobile_settings_subs_strip_summary">Показва реда със снимки на каналите най-горе в „Абонаменти“</string>
     <string name="mobile_settings_subs_posts">Публикации от общността в „Абонаменти“</string>
     <string name="mobile_settings_subs_posts_summary">Показва последните публикации на каналите ви между видеоклиповете</string>
+    <string name="mobile_settings_home_posts">Публикации от общността в „Начало“</string>
     <string name="mobile_settings_haptics">Вибрация при допир</string>
     <string name="mobile_settings_haptics_summary">Лека вибрация при докосване, влачене и задържане</string>
     <string name="mobile_settings_haptics_shorts">Плъзгане в Shorts</string>

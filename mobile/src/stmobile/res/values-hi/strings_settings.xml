@@ -579,6 +579,7 @@
     <string name="mobile_settings_sheet_amoled_desc">गहरे मोड में शुद्ध काला, हल्के मोड में सादा सफ़ेद</string>
     <string name="mobile_settings_sheet_mist">धुंध</string>
     <string name="mobile_settings_sheet_mist_desc">हल्का धुंधला परदा, पीछे का पेज धुंधला</string>
+    <string name="mobile_settings_sheet_liquid_desc">साफ़ ग्लास, जो किनारों पर पेज को मोड़ता है</string>
     <string name="mobile_settings_home_effect">पृष्ठभूमि इफ़ेक्ट</string>
     <string name="mobile_settings_home_effect_off_desc">पेज स्थिर रहते हैं</string>
     <string name="mobile_settings_home_effect_snow">बर्फ़</string>
@@ -784,6 +785,7 @@
     <string name="mobile_settings_subs_strip_summary">सदस्यताओं के ऊपर चैनल की तस्वीरों की पंक्ति दिखाएं</string>
     <string name="mobile_settings_subs_posts">सदस्यताओं पर कम्युनिटी पोस्ट</string>
     <string name="mobile_settings_subs_posts_summary">वीडियो के बीच अपने चैनलों की ताज़ा पोस्ट दिखाएं</string>
+    <string name="mobile_settings_home_posts">होम पर कम्युनिटी पोस्ट</string>
     <string name="mobile_settings_haptics">हैप्टिक्स</string>
     <string name="mobile_settings_haptics_summary">टैप, खींचने और देर तक दबाने पर हल्का कंपन</string>
     <string name="mobile_settings_haptics_shorts">Shorts स्वाइप</string>

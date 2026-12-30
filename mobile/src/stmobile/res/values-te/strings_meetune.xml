@@ -396,6 +396,8 @@
     <string name="meetune_canvas_mobile_summary">మొబైల్ డేటాలో కూడా మ్యూజిక్ వీడియో లూప్‌లు తెస్తుంది, పాటకు సుమారు 3 MB</string>
     <string name="meetune_canvas_light">తేలికైన లూప్‌లు</string>
     <string name="meetune_canvas_light_summary">480p వీడియో నుండి లూప్‌లు కత్తిరిస్తుంది, సుమారు సగం పరిమాణం</string>
+    <string name="meetune_canvas_lyrics">ఫుల్ స్క్రీన్ కాన్వాస్‌పై సాహిత్యం</string>
+    <string name="meetune_canvas_lyrics_summary">కంట్రోల్స్ దాచడానికి కాన్వాస్‌ను నొక్కండి, సాహిత్యం కింద కనిపిస్తుంది</string>
     <string name="meetune_canvas_note">లూప్ ఒకసారి తెచ్చుకుని తర్వాత ఫోన్ నుండి ప్లే అవుతుంది. బ్యాటరీ సేవర్‌లో, ఫోన్ వేడిగా ఉన్నప్పుడు, యానిమేషన్లు ఆఫ్ ఉన్నప్పుడు కాన్వాస్ కదలదు.</string>
     <string name="meetune_canvas_song_off">ఈ పాటకు కాన్వాస్ లేదు</string>
     <string name="meetune_canvas_song_on">ఈ పాటకు కాన్వాస్ చూపు</string>

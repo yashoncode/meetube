@@ -579,6 +579,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Negro puro no modo escuro, branco liso no modo claro</string>
     <string name="mobile_settings_sheet_mist">Néboa</string>
     <string name="mobile_settings_sheet_mist_desc">Un veo de néboa suave, coa páxina de detrás desenfocada</string>
+    <string name="mobile_settings_sheet_liquid_desc">Vidro transparente que curva a páxina nos bordos</string>
     <string name="mobile_settings_home_effect">Efecto de fondo</string>
     <string name="mobile_settings_home_effect_off_desc">As páxinas quedan quietas</string>
     <string name="mobile_settings_home_effect_snow">Neve</string>
@@ -784,6 +785,7 @@
     <string name="mobile_settings_subs_strip_summary">Amosar a fila de imaxes das canles arriba de Subscricións</string>
     <string name="mobile_settings_subs_posts">Publicacións da comunidade en Subscricións</string>
     <string name="mobile_settings_subs_posts_summary">Amosar as últimas publicacións das túas canles entre os vídeos</string>
+    <string name="mobile_settings_home_posts">Publicacións da comunidade en Inicio</string>
     <string name="mobile_settings_haptics">Resposta háptica</string>
     <string name="mobile_settings_haptics_summary">Unha pequena vibración ao tocar, arrastrar e manter premido</string>
     <string name="mobile_settings_haptics_shorts">Pase de Shorts</string>

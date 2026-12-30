@@ -102,6 +102,7 @@
     <!-- MEETUBE(glass): sheet surfaces - the surface, a little see-through over the blurred page. -->
     <color name="meetube_sheet_glass">#D6FFFFFF</color>
     <color name="meetube_sheet_mist">#B8F1F3F6</color>
+    <color name="meetube_sheet_liquid">#B3FFFFFF</color>
     <color name="meetube_glass_fill">#0D000000</color>
     <color name="meetube_glass_stroke">#1A000000</color>
     <color name="meetube_glass_rim">#1F000000</color>

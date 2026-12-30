@@ -52,6 +52,7 @@
     <string name="mobile_player_release_to_cancel">Slipp for å avbryte</string>
     <string name="mobile_player_speed_mode">Hastighetsmodus</string>
     <string name="mobile_player_speed_mode_title">%1$s× HASTIGHET</string>
+    <string name="mobile_player_speed_lock">Dra ned for å låse</string>
     <string name="mobile_player_pip">Bilde-i-bilde</string>
     <string name="mobile_player_previous">Forrige</string>
     <string name="mobile_player_next">Neste</string>

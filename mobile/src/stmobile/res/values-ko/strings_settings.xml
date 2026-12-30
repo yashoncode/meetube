@@ -571,6 +571,7 @@
     <string name="mobile_settings_sheet_amoled_desc">다크 모드는 순수 검정, 라이트 모드는 흰색</string>
     <string name="mobile_settings_sheet_mist">안개</string>
     <string name="mobile_settings_sheet_mist_desc">뒤 페이지를 흐리게 하는 부드러운 안개 막</string>
+    <string name="mobile_settings_sheet_liquid_desc">가장자리에서 페이지가 휘어 보이는 투명 유리</string>
     <string name="mobile_settings_home_effect">배경 효과</string>
     <string name="mobile_settings_home_effect_off_desc">페이지 정지</string>
     <string name="mobile_settings_home_effect_snow">눈</string>
@@ -776,6 +777,7 @@
     <string name="mobile_settings_subs_strip_summary">구독 위에 채널 사진 줄 표시</string>
     <string name="mobile_settings_subs_posts">구독의 커뮤니티 게시물</string>
     <string name="mobile_settings_subs_posts_summary">동영상 사이에 채널의 최신 게시물 표시</string>
+    <string name="mobile_settings_home_posts">홈의 커뮤니티 게시물</string>
     <string name="mobile_settings_haptics">햅틱</string>
     <string name="mobile_settings_haptics_summary">탭, 드래그, 길게 누를 때 가벼운 진동</string>
     <string name="mobile_settings_haptics_shorts">Shorts 스와이프</string>

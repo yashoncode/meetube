@@ -645,6 +645,7 @@
     <string name="mobile_voice_error_network">Não foi possível acessar a Yandex. Toque em Traduzir para tentar de novo</string>
     <string name="mobile_player_speed_mode">Modo de velocidade</string>
     <string name="mobile_player_speed_mode_title">VELOCIDADE %1$s×</string>
+    <string name="mobile_player_speed_lock">Puxe para baixo para bloquear</string>
     <string name="mobile_settings_watch_buttons_order">Abaixo do vídeo (arraste para reordenar)</string>
     <string name="mobile_settings_watch_buttons_order_note">Arraste os botões abaixo do vídeo para a ordem que preferir.</string>
     <string name="mobile_settings_shorts_buttons_side">Shorts, ao lado do vídeo (arraste para reordenar)</string>

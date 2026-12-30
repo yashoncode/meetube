@@ -579,6 +579,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Helt svart i mørk modus, rent hvitt i lys modus</string>
     <string name="mobile_settings_sheet_mist">Dis</string>
     <string name="mobile_settings_sheet_mist_desc">Et mykt disig slør med siden bak uskarp</string>
+    <string name="mobile_settings_sheet_liquid_desc">Klart glass som bøyer siden i kantene</string>
     <string name="mobile_settings_home_effect">Bakgrunnseffekt</string>
     <string name="mobile_settings_home_effect_off_desc">Sidene står stille</string>
     <string name="mobile_settings_home_effect_snow">Snø</string>
@@ -784,6 +785,7 @@
     <string name="mobile_settings_subs_strip_summary">Vis raden med kanalbilder øverst i Abonnementer</string>
     <string name="mobile_settings_subs_posts">Fellesskapsinnlegg i Abonnementer</string>
     <string name="mobile_settings_subs_posts_summary">Vis de nyeste innleggene fra kanalene dine mellom videoene</string>
+    <string name="mobile_settings_home_posts">Fellesskapsinnlegg på Startside</string>
     <string name="mobile_settings_haptics">Haptikk</string>
     <string name="mobile_settings_haptics_summary">En liten vibrasjon ved trykk, drag og lange trykk</string>
     <string name="mobile_settings_haptics_shorts">Shorts-sveip</string>

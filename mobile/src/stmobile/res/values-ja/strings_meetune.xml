@@ -394,6 +394,8 @@
     <string name="meetune_canvas_mobile_summary">ミュージックビデオのループをモバイルデータでも取得します（1 曲約 3 MB）</string>
     <string name="meetune_canvas_light">軽量なループ</string>
     <string name="meetune_canvas_light_summary">480p の動画からループを切り出します。サイズは約半分です</string>
+    <string name="meetune_canvas_lyrics">全画面キャンバスに歌詞を表示</string>
+    <string name="meetune_canvas_lyrics_summary">キャンバスをタップして操作ボタンを隠すと、下に歌詞が流れます</string>
     <string name="meetune_canvas_note">ループは一度取得すると、以降はスマートフォンから再生します。バッテリーセーバー中、端末が熱いとき、アニメーションがオフのときは、キャンバスは静止します。</string>
     <string name="meetune_canvas_song_off">この曲のキャンバスはありません</string>
     <string name="meetune_canvas_song_on">この曲のキャンバスを表示</string>

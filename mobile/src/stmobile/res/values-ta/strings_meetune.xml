@@ -396,6 +396,8 @@
     <string name="meetune_canvas_mobile_summary">மொபைல் டேட்டாவிலும் இசை வீடியோ லூப்களைப் பெறும், பாடலுக்குச் சுமார் 3 MB</string>
     <string name="meetune_canvas_light">சிறிய லூப்கள்</string>
     <string name="meetune_canvas_light_summary">480p வீடியோவிலிருந்து லூப்களை எடுக்கும், சுமார் பாதி அளவு</string>
+    <string name="meetune_canvas_lyrics">முழுத்திரை கேன்வாஸில் பாடல் வரிகள்</string>
+    <string name="meetune_canvas_lyrics_summary">கட்டுப்பாடுகளை மறைக்க கேன்வாஸைத் தட்டவும், வரிகள் கீழே வரும்</string>
     <string name="meetune_canvas_note">லூப் ஒருமுறை பெறப்பட்டு, பிறகு ஃபோனிலிருந்தே இயங்கும். பேட்டரி சேமிப்பானில், ஃபோன் சூடாக இருக்கும்போது, அனிமேஷன்கள் ஆஃபில் இருக்கும்போது கேன்வாஸ் அசையாமல் இருக்கும்.</string>
     <string name="meetune_canvas_song_off">இந்தப் பாடலுக்குக் கேன்வாஸ் வேண்டாம்</string>
     <string name="meetune_canvas_song_on">இந்தப் பாடலுக்குக் கேன்வாஸ் காட்டு</string>

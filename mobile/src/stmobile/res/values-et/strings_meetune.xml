@@ -396,6 +396,8 @@
     <string name="meetune_canvas_mobile_summary">Laadi muusikavideo kordused ka mobiilsidega, umbes 3 MB loo kohta</string>
     <string name="meetune_canvas_light">Kergemad kordused</string>
     <string name="meetune_canvas_light_summary">Lõika kordused 480p videost, umbes poole väiksem maht</string>
+    <string name="meetune_canvas_lyrics">Laulusõnad täisekraani Canvasel</string>
+    <string name="meetune_canvas_lyrics_summary">Puuduta Canvast, et nupud peita, ja laulusõnad ilmuvad alla</string>
     <string name="meetune_canvas_note">Kordus laaditakse ühe korra ja mängib edaspidi telefonist. Canvas seisab paigal akusäästu ajal, kuuma telefoniga ja väljalülitatud animatsioonidega.</string>
     <string name="meetune_canvas_song_off">Sellel lool pole canvast</string>
     <string name="meetune_canvas_song_on">Kuva selle loo canvas</string>

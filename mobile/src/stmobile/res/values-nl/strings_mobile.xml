@@ -52,6 +52,7 @@
     <string name="mobile_player_release_to_cancel">Loslaten om te annuleren</string>
     <string name="mobile_player_speed_mode">Snelheidsmodus</string>
     <string name="mobile_player_speed_mode_title">%1$s× SNELHEID</string>
+    <string name="mobile_player_speed_lock">Trek omlaag om te vergrendelen</string>
     <string name="mobile_player_pip">Scherm-in-scherm</string>
     <string name="mobile_player_previous">Vorige</string>
     <string name="mobile_player_next">Volgende</string>

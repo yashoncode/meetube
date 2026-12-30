@@ -52,6 +52,7 @@
     <string name="mobile_player_release_to_cancel">שחרור לביטול</string>
     <string name="mobile_player_speed_mode">מצב מהירות</string>
     <string name="mobile_player_speed_mode_title">מהירות %1$s×</string>
+    <string name="mobile_player_speed_lock">משיכה למטה לנעילה</string>
     <string name="mobile_player_pip">תמונה בתוך תמונה</string>
     <string name="mobile_player_previous">הקודם</string>
     <string name="mobile_player_next">הבא</string>

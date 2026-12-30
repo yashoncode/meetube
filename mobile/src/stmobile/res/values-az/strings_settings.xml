@@ -579,6 +579,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Tünd rejimdə tam qara, işıqlı rejimdə sadə ağ</string>
     <string name="mobile_settings_sheet_mist">Duman</string>
     <string name="mobile_settings_sheet_mist_desc">Yumşaq dumanlı örtük, arxadakı səhifə bulanıq</string>
+    <string name="mobile_settings_sheet_liquid_desc">Kənarlarında səhifəni əyən şəffaf şüşə</string>
     <string name="mobile_settings_home_effect">Fon effekti</string>
     <string name="mobile_settings_home_effect_off_desc">Səhifələr hərəkətsiz qalır</string>
     <string name="mobile_settings_home_effect_snow">Qar</string>
@@ -784,6 +785,7 @@
     <string name="mobile_settings_subs_strip_summary">Abunəliklərin yuxarısında kanal şəkilləri sırasını göstərin</string>
     <string name="mobile_settings_subs_posts">Abunəliklərdə icma paylaşımları</string>
     <string name="mobile_settings_subs_posts_summary">Kanallarınızın son paylaşımlarını videoların arasında göstərin</string>
+    <string name="mobile_settings_home_posts">Ev səhifəsində icma paylaşımları</string>
     <string name="mobile_settings_haptics">Haptika</string>
     <string name="mobile_settings_haptics_summary">Toxunma, çəkmə və uzun basmalarda kiçik vibrasiya</string>
     <string name="mobile_settings_haptics_shorts">Shorts sürüşdürməsi</string>

@@ -52,6 +52,7 @@
     <string name="mobile_player_release_to_cancel">Peruuta vapauttamalla</string>
     <string name="mobile_player_speed_mode">Nopeustila</string>
     <string name="mobile_player_speed_mode_title">%1$s× NOPEUS</string>
+    <string name="mobile_player_speed_lock">Lukitse vetämällä alas</string>
     <string name="mobile_player_pip">Kuva kuvassa</string>
     <string name="mobile_player_previous">Edellinen</string>
     <string name="mobile_player_next">Seuraava</string>

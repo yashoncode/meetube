@@ -587,6 +587,7 @@
     <string name="mobile_settings_sheet_amoled_desc">שחור מלא במצב כהה, לבן חלק במצב בהיר</string>
     <string name="mobile_settings_sheet_mist">ערפל</string>
     <string name="mobile_settings_sheet_mist_desc">צעיף ערפילי עדין, הדף שמאחור מטושטש</string>
+    <string name="mobile_settings_sheet_liquid_desc">זכוכית שקופה שמעקמת את הדף בקצוות</string>
     <string name="mobile_settings_home_effect">אפקט רקע</string>
     <string name="mobile_settings_home_effect_off_desc">הדפים נשארים דוממים</string>
     <string name="mobile_settings_home_effect_snow">שלג</string>
@@ -792,6 +793,7 @@
     <string name="mobile_settings_subs_strip_summary">הצגת שורת תמונות הערוצים בראש המינויים</string>
     <string name="mobile_settings_subs_posts">פוסטים קהילתיים במינויים</string>
     <string name="mobile_settings_subs_posts_summary">הצגת הפוסטים האחרונים של הערוצים שלך בין הסרטונים</string>
+    <string name="mobile_settings_home_posts">פוסטים קהילתיים בדף הבית</string>
     <string name="mobile_settings_haptics">משוב רטט</string>
     <string name="mobile_settings_haptics_summary">רטט קטן בהקשות, גרירות ולחיצות ארוכות</string>
     <string name="mobile_settings_haptics_shorts">החלקה ב-Shorts</string>

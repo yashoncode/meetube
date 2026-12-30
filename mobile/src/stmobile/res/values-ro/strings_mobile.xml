@@ -497,6 +497,7 @@
     <string name="mobile_sleep_toast_off">Temporizator de oprire dezactivat</string>
     <string name="mobile_player_speed_mode">Mod viteză</string>
     <string name="mobile_player_speed_mode_title">VITEZĂ %1$s×</string>
+    <string name="mobile_player_speed_lock">Trage în jos pentru blocare</string>
     <string name="mobile_shorts_autoscroll">Derulare automată</string>
     <string name="mobile_lyrics">Versuri</string>
     <string name="mobile_lyrics_none">Nu există versuri pentru această melodie</string>

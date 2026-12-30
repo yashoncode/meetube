@@ -396,6 +396,8 @@
     <string name="meetune_canvas_mobile_summary">Musiqi videosu döngülərini mobil internetdə də yükləyin, hər mahnı üçün təxminən 3 MB</string>
     <string name="meetune_canvas_light">Daha yüngül döngülər</string>
     <string name="meetune_canvas_light_summary">Döngüləri 480p videodan kəsin, ölçüsü təxminən yarıdır</string>
+    <string name="meetune_canvas_lyrics">Tam ekran Canvas üzərində mahnı sözləri</string>
+    <string name="meetune_canvas_lyrics_summary">İdarə düymələrini gizlətmək üçün Canvas-a toxunun, sözlər aşağıda görünür</string>
     <string name="meetune_canvas_note">Döngü bir dəfə yüklənir və sonra telefondan oxunur. Batareyaya qənaət rejimində, telefon qızanda və animasiyalar söndürüləndə canvas hərəkətsiz qalır.</string>
     <string name="meetune_canvas_song_off">Bu mahnı üçün canvas yoxdur</string>
     <string name="meetune_canvas_song_on">Bu mahnı üçün canvas göstərin</string>

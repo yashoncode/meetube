@@ -579,6 +579,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Καθαρό μαύρο στη σκοτεινή λειτουργία, απλό λευκό στη φωτεινή</string>
     <string name="mobile_settings_sheet_mist">Ομίχλη</string>
     <string name="mobile_settings_sheet_mist_desc">Απαλό θολό πέπλο, με θολωμένη τη σελίδα πίσω</string>
+    <string name="mobile_settings_sheet_liquid_desc">Διάφανο γυαλί που λυγίζει τη σελίδα στις άκρες</string>
     <string name="mobile_settings_home_effect">Εφέ φόντου</string>
     <string name="mobile_settings_home_effect_off_desc">Οι σελίδες μένουν ακίνητες</string>
     <string name="mobile_settings_home_effect_snow">Χιόνι</string>
@@ -784,6 +785,7 @@
     <string name="mobile_settings_subs_strip_summary">Εμφάνιση της σειράς με εικόνες καναλιών πάνω στις Εγγραφές</string>
     <string name="mobile_settings_subs_posts">Δημοσιεύσεις κοινότητας στις Εγγραφές</string>
     <string name="mobile_settings_subs_posts_summary">Εμφάνιση των τελευταίων δημοσιεύσεων των καναλιών σας ανάμεσα στα βίντεο</string>
+    <string name="mobile_settings_home_posts">Δημοσιεύσεις κοινότητας στην Αρχική</string>
     <string name="mobile_settings_haptics">Απόκριση αφής</string>
     <string name="mobile_settings_haptics_summary">Μικρή δόνηση σε πατήματα, σύρσιμο και παρατεταμένα πατήματα</string>
     <string name="mobile_settings_haptics_shorts">Σύρσιμο στα Shorts</string>

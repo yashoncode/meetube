@@ -579,6 +579,7 @@
     <string name="mobile_settings_sheet_amoled_desc">டார்க் தீமில் முழுக் கருப்பு, லைட் தீமில் வெறும் வெள்ளை</string>
     <string name="mobile_settings_sheet_mist">மூடுபனி</string>
     <string name="mobile_settings_sheet_mist_desc">மென்மையான மூடுபனித் திரை, பின்னுள்ள பக்கம் மங்கலாகும்</string>
+    <string name="mobile_settings_sheet_liquid_desc">ஓரங்களில் பக்கத்தை வளைத்துக் காட்டும் தெளிவான கண்ணாடி</string>
     <string name="mobile_settings_home_effect">பின்னணி எஃபெக்ட்</string>
     <string name="mobile_settings_home_effect_off_desc">பக்கங்கள் அசையாமல் இருக்கும்</string>
     <string name="mobile_settings_home_effect_snow">பனி</string>
@@ -784,6 +785,7 @@
     <string name="mobile_settings_subs_strip_summary">சந்தாக்களின் மேலே சேனல் படங்களின் வரிசையைக் காட்டும்</string>
     <string name="mobile_settings_subs_posts">சந்தாக்களில் சமூக இடுகைகள்</string>
     <string name="mobile_settings_subs_posts_summary">வீடியோக்களுக்கு இடையே உங்கள் சேனல்களின் சமீபத்திய இடுகைகளைக் காட்டும்</string>
+    <string name="mobile_settings_home_posts">முகப்பில் சமூக இடுகைகள்</string>
     <string name="mobile_settings_haptics">அதிர்வுகள்</string>
     <string name="mobile_settings_haptics_summary">தட்டும்போது, இழுக்கும்போது, நீண்ட நேரம் அழுத்தும்போது சிறிய அதிர்வு</string>
     <string name="mobile_settings_haptics_shorts">Shorts ஸ்வைப்</string>

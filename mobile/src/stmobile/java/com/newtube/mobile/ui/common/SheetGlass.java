@@ -59,11 +59,20 @@ public final class SheetGlass {
 
     private static WeakReference<Activity> sBackdrop = new WeakReference<>(null);
 
-    /** Settings > Customize > Effects > Sheet style: the frosted glass (default), AMOLED, or Mist. */
+    /** Settings > Customize > Effects > Sheet style: the frosted glass (default), AMOLED, Mist or Liquid. */
     public static final int STYLE_GLASS = 0;
     public static final int STYLE_AMOLED = 1;
     public static final int STYLE_MIST = 2;
+    /** MEETUBE(issue #733): clear glass that bends the page at its edge; plain glass below Android 13. */
+    public static final int STYLE_LIQUID = 3;
+    /** Liquid bends a sharp page at its edge: half size, not the frost's eighth. */
+    private static final int LIQUID_SCALE = 2;
     private static int sStyle = -1;
+
+    /** Whether this phone can draw {@link #STYLE_LIQUID}. */
+    public static boolean hasLiquid() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU;
+    }
 
     public static int style(Context context) {
         if (sStyle == -1) {
@@ -301,7 +310,11 @@ public final class SheetGlass {
             // A milky veil with a fine grain over the page, blurred like the glass.
             tint = ContextCompat.getColor(target.getContext(), R.color.meetube_sheet_mist);
         }
-        new Feed(target, page, decor, cover, cornerPx, live, tint, style == STYLE_MIST).copy();
+        boolean liquid = style == STYLE_LIQUID && hasLiquid();
+        if (liquid) {
+            tint = ContextCompat.getColor(target.getContext(), R.color.meetube_sheet_liquid);
+        }
+        new Feed(target, page, decor, cover, cornerPx, live, tint, style == STYLE_MIST, liquid).copy();
     }
 
     /** The sheet's surface with nothing blurred behind it: its tint, opaque. */
@@ -359,15 +372,20 @@ public final class SheetGlass {
         private final boolean mLive;
         private final int mTint;
         private final boolean mMist;
+        private final boolean mLiquid;
         private final Handler mMain = new Handler(Looper.getMainLooper());
         private final Bitmap[] mRing = new Bitmap[3];
+        /** Liquid: each copy again at half its size, for the softer middle of the glass. */
+        private final Bitmap[] mSoftRing = new Bitmap[3];
         private int mNext;
         @Nullable
         private Backdrop mBackdrop;
 
-        Feed(View target, Window page, View decor, View cover, float corner, boolean live, int tint, boolean mist) {
+        Feed(View target, Window page, View decor, View cover, float corner, boolean live, int tint, boolean mist,
+                boolean liquid) {
             mTint = tint;
             mMist = mist;
+            mLiquid = liquid;
             mTarget = target;
             mPage = page;
             mDecor = decor;
@@ -383,13 +401,17 @@ public final class SheetGlass {
                 if (mBackdrop == null) solid(mTarget, mCover, mCorner, mTint);
                 return;
             }
-            int w = Math.max(1, pageW / SCALE);
-            int h = Math.max(1, pageH / SCALE);
+            int scale = mLiquid ? LIQUID_SCALE : SCALE;
+            int w = Math.max(1, pageW / scale);
+            int h = Math.max(1, pageH / scale);
             Bitmap copy = mRing[mNext];
             if (copy == null || copy.getWidth() != w || copy.getHeight() != h) {
                 copy = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
                 mRing[mNext] = copy;
+                mSoftRing[mNext] = mLiquid
+                        ? Bitmap.createBitmap(Math.max(1, w / 2), Math.max(1, h / 2), Bitmap.Config.ARGB_8888) : null;
             }
+            Bitmap soft = mSoftRing[mNext];
             mNext = (mNext + 1) % mRing.length;
             int[] origin = new int[2];
             mDecor.getLocationOnScreen(origin);
@@ -398,11 +420,14 @@ public final class SheetGlass {
                 // Copied and blurred off the main thread: blurring there held a menu's pop-in for ~60 ms.
                 PixelCopy.request(mPage, page, result -> {
                     boolean copied = result == PixelCopy.SUCCESS;
-                    if (copied && !mLive) {
+                    if (copied && soft != null) {
+                        new Canvas(soft).drawBitmap(page, null, new RectF(0, 0, soft.getWidth(), soft.getHeight()),
+                                new Paint(Paint.FILTER_BITMAP_FLAG));
+                    } else if (copied && !mLive) {
                         // The message pill is frosted, not see-through: twice the blur, shapes gone.
                         blur(page, mTint != 0 && !mMist ? BLUR_RADIUS * 2 : BLUR_RADIUS);
                     }
-                    mMain.post(() -> show(copied ? page : null, origin, pageW, pageH));
+                    mMain.post(() -> show(copied ? page : null, soft, origin, pageW, pageH));
                 }, worker());
             } catch (IllegalArgumentException e) {
                 // The page's window has no surface (already gone): keep what the sheet shows, if anything.
@@ -410,7 +435,7 @@ public final class SheetGlass {
             }
         }
 
-        private void show(@Nullable Bitmap page, int[] origin, int pageW, int pageH) {
+        private void show(@Nullable Bitmap page, @Nullable Bitmap soft, int[] origin, int pageW, int pageH) {
             if (!mTarget.isAttachedToWindow()) {
                 if (mBackdrop == null && page != null) {
                     // Not there yet, not gone: a message pill queued behind the one still showing
@@ -419,7 +444,7 @@ public final class SheetGlass {
                         @Override
                         public void onViewAttachedToWindow(@NonNull View v) {
                             v.removeOnAttachStateChangeListener(this);
-                            show(page, origin, pageW, pageH);
+                            show(page, soft, origin, pageW, pageH);
                         }
 
                         @Override
@@ -434,11 +459,14 @@ public final class SheetGlass {
             }
             if (page != null) {
                 if (mBackdrop == null) {
-                    mBackdrop = new Backdrop(mTarget, mCover, mCorner, mLive, mTint, mMist);
-                    mBackdrop.setPage(page, origin, pageW, pageH);
+                    mBackdrop = new Backdrop(mTarget, mCover, mCorner, mLive && !mLiquid, mTint, mMist);
+                    if (mLiquid && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        mBackdrop.mLens = new LiquidLens(mCorner, mTint, ThemeMode.isLight(mTarget.getContext()));
+                    }
+                    mBackdrop.setPage(page, soft, origin, pageW, pageH);
                     mTarget.setBackground(mBackdrop);
                 } else {
-                    mBackdrop.setPage(page, origin, pageW, pageH);
+                    mBackdrop.setPage(page, soft, origin, pageW, pageH);
                 }
             } else if (mBackdrop == null) {
                 solid(mTarget, mCover, mCorner, mTint); // the copy failed: a live sheet's next one may not
@@ -553,6 +581,9 @@ public final class SheetGlass {
         /** Mist's film grain, tiled over the veil. */
         @Nullable
         private final Paint mGrain;
+        /** Liquid's glass, its tint included. */
+        @Nullable
+        private LiquidLens mLens;
 
         Backdrop(View target, View cover, float corner, boolean live, int tint, boolean mist) {
             mTarget = target;
@@ -598,12 +629,16 @@ public final class SheetGlass {
         }
 
         /** The page to show (blurred already, unless live), and where on screen it was copied from. */
-        void setPage(Bitmap page, int[] origin, int pageW, int pageH) {
+        void setPage(Bitmap page, @Nullable Bitmap soft, int[] origin, int pageW, int pageH) {
             mOrigin = origin;
             mScaleX = pageW / (float) page.getWidth();
             mScaleY = pageH / (float) page.getHeight();
             mShader = new BitmapShader(page, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
             mPage.setShader(mShader);
+            if (mLens != null && soft != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                mLens.setPage(mShader, soft, page.getWidth() / (float) soft.getWidth(),
+                        page.getHeight() / (float) soft.getHeight(), mScaleX);
+            }
             invalidateSelf();
         }
 
@@ -621,6 +656,13 @@ public final class SheetGlass {
             mMatrix.postTranslate(mOrigin[0] - mLoc[0], mOrigin[1] - mLoc[1]);
             mShader.setLocalMatrix(mMatrix);
             fillRect();
+            if (mLens != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                    && canvas.isHardwareAccelerated()) {
+                mPage.setShader(mLens.over(mMatrix, mRect));
+                canvas.drawRoundRect(mRect, mCorner, mCorner, mPage);
+                mPage.setShader(mShader);
+                return;
+            }
             if (mBlurNode != null && canvas.isHardwareAccelerated()) {
                 // The node holds the sheet's box unrounded, so the blur's edges clamp to the page
                 // instead of fading out; the rounding is a clip around the blurred result. It is

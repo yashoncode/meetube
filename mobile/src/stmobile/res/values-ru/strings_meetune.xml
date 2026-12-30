@@ -451,6 +451,8 @@
     <string name="meetune_canvas_mobile_summary">Загружать фрагменты клипов и в мобильной сети, около 3 МБ на песню</string>
     <string name="meetune_canvas_light">Облегчённые фрагменты</string>
     <string name="meetune_canvas_light_summary">Вырезать фрагменты из видео 480p, примерно вдвое меньше</string>
+    <string name="meetune_canvas_lyrics">Текст песни на полноэкранном Canvas</string>
+    <string name="meetune_canvas_lyrics_summary">Коснитесь Canvas, чтобы скрыть кнопки, и текст появится внизу</string>
     <string name="meetune_canvas_note">Фрагмент загружается один раз и потом играет с телефона. Canvas замирает в режиме энергосбережения, когда телефон горячий и когда анимации выключены.</string>
     <string name="meetune_canvas_song_off">Без Canvas для этой песни</string>
     <string name="meetune_canvas_song_on">Показывать Canvas для этой песни</string>

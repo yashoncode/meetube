@@ -396,6 +396,8 @@
     <string name="meetune_canvas_mobile_summary">Hae musiikkivideosilmukat myös mobiilidatalla, noin 3 Mt kappaletta kohden</string>
     <string name="meetune_canvas_light">Kevyemmät silmukat</string>
     <string name="meetune_canvas_light_summary">Leikkaa silmukat 480p-videosta, noin puolet koosta</string>
+    <string name="meetune_canvas_lyrics">Sanoitukset koko näytön Canvasissa</string>
+    <string name="meetune_canvas_lyrics_summary">Piilota painikkeet napauttamalla Canvasia, niin sanoitukset näkyvät alhaalla</string>
     <string name="meetune_canvas_note">Silmukka haetaan kerran ja toistetaan sen jälkeen puhelimesta. Canvas pysyy paikallaan virransäästössä, puhelimen kuumentuessa ja animaatioiden ollessa pois.</string>
     <string name="meetune_canvas_song_off">Tälle kappaleelle ei ole canvasta</string>
     <string name="meetune_canvas_song_on">Näytä canvas tälle kappaleelle</string>

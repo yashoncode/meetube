@@ -398,6 +398,8 @@
     <string name="meetune_canvas_mobile_summary">Baixa també els bucles de videoclips amb dades mòbils, uns 3 MB per cançó</string>
     <string name="meetune_canvas_light">Bucles més lleugers</string>
     <string name="meetune_canvas_light_summary">Retalla els bucles del vídeo de 480p, més o menys la meitat de mida</string>
+    <string name="meetune_canvas_lyrics">Lletra sobre el Canvas a pantalla completa</string>
+    <string name="meetune_canvas_lyrics_summary">Toca el Canvas per amagar els controls i la lletra es mostra a baix</string>
     <string name="meetune_canvas_note">Un bucle es baixa una vegada i després es reprodueix des del telèfon. El canvas queda quiet amb l\'estalvi de bateria, quan el telèfon està calent i amb les animacions desactivades.</string>
     <string name="meetune_canvas_song_off">No hi ha canvas per a aquesta cançó</string>
     <string name="meetune_canvas_song_on">Mostra el canvas d\'aquesta cançó</string>

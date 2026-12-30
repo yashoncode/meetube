@@ -91,6 +91,8 @@ public final class MeeTuneLockLyrics extends View {
     @Nullable private StaticLayout message;
     private Shader edge;
     @Nullable private Blur blur;
+    /** The next draw brings the lines up from below, one after another. */
+    private boolean entering;
 
     // Where it is.
     private int line = -1;
@@ -135,6 +137,12 @@ public final class MeeTuneLockLyrics extends View {
     public void setPosition(long ms, boolean playing) {
         if (clock.report(ms, playing, SystemClock.uptimeMillis())) invalidate();
         plan();
+    }
+
+    /** The lines come up from below one after another, the sung one first (the player's canvas alone on the page). */
+    public void enter() {
+        entering = snap = true;
+        invalidate();
     }
 
     public void applyPrefs() {
@@ -406,6 +414,14 @@ public final class MeeTuneLockLyrics extends View {
         if (times != null) follow(ms, up);
         else if (snap) scroll = minScroll();
         snap = false;
+        if (entering) {
+            entering = false;
+            if (animated()) {
+                for (int i = 0; i < away.length; i++) away[i] = density * (80 + 60 * Math.max(0, i - Math.max(0, line)));
+                glideAt = up;
+                movingUntil = up + GLIDE_MS + TRAIL_MS * TRAIL_LINES;
+            }
+        }
 
         int top = getPaddingTop(), bottom = getHeight() - getPaddingBottom();
         float light = Math.max(0, Math.min(1, (up - litAt) / (float) LIGHT_MS));

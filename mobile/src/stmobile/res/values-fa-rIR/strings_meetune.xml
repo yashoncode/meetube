@@ -396,6 +396,8 @@
     <string name="meetune_canvas_mobile_summary">تکه‌های موزیک ویدیو با داده تلفن همراه هم دریافت شوند، حدود ۳ مگابایت برای هر آهنگ</string>
     <string name="meetune_canvas_light">تکه‌های سبک‌تر</string>
     <string name="meetune_canvas_light_summary">تکه‌ها از ویدیوی 480p بریده شوند، با حدود نصف حجم</string>
+    <string name="meetune_canvas_lyrics">متن آهنگ روی Canvas تمام‌صفحه</string>
+    <string name="meetune_canvas_lyrics_summary">برای پنهان کردن دکمه‌ها روی Canvas ضربه بزنید تا متن آهنگ در پایین نمایش داده شود</string>
     <string name="meetune_canvas_note">هر تکه یک بار دریافت و بعد از آن از روی تلفن پخش می‌شود. در حالت ذخیره باتری، وقتی تلفن داغ است و وقتی انیمیشن‌ها خاموش‌اند، Canvas ثابت می‌ماند.</string>
     <string name="meetune_canvas_song_off">بدون Canvas برای این آهنگ</string>
     <string name="meetune_canvas_song_on">نمایش Canvas برای این آهنگ</string>

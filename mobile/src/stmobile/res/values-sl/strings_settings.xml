@@ -595,6 +595,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Čista črna v temnem načinu, navadna bela v svetlem</string>
     <string name="mobile_settings_sheet_mist">Meglica</string>
     <string name="mobile_settings_sheet_mist_desc">Mehak meglen pajčolan, stran za njim je zamegljena</string>
+    <string name="mobile_settings_sheet_liquid_desc">Prozorno steklo, ki ob robovih ukrivi stran</string>
     <string name="mobile_settings_home_effect">Učinek ozadja</string>
     <string name="mobile_settings_home_effect_off_desc">Strani ostanejo mirne</string>
     <string name="mobile_settings_home_effect_snow">Sneg</string>
@@ -800,6 +801,7 @@
     <string name="mobile_settings_subs_strip_summary">Prikaži vrstico slik kanalov na vrhu Naročnin</string>
     <string name="mobile_settings_subs_posts">Objave skupnosti v Naročninah</string>
     <string name="mobile_settings_subs_posts_summary">Med videi prikaži najnovejše objave tvojih kanalov</string>
+    <string name="mobile_settings_home_posts">Objave skupnosti na Domov</string>
     <string name="mobile_settings_haptics">Haptika</string>
     <string name="mobile_settings_haptics_summary">Kratka vibracija ob tapih, vlečenju in dolgih pritiskih</string>
     <string name="mobile_settings_haptics_shorts">Poteg pri Shorts</string>

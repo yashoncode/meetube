@@ -897,6 +897,7 @@
     <string name="mobile_incognito_summary">То, что вы смотрите, слушаете и ищете, не сохраняется ни на телефоне, ни в аккаунте, пока режим включён</string>
     <string name="mobile_player_speed_mode">Режим скорости</string>
     <string name="mobile_player_speed_mode_title">СКОРОСТЬ %1$s×</string>
+    <string name="mobile_player_speed_lock">Потяните вниз, чтобы закрепить</string>
     <string name="mobile_download_cancel_all">Отменить все загрузки</string>
     <string name="mobile_download_cancel_all_title">Отменить все загрузки (%1$d)?</string>
     <string name="mobile_download_cancel_all_body">Всё, что ещё загружается, ожидает или приостановлено, будет удалено. Завершённые загрузки останутся.</string>

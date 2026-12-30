@@ -124,6 +124,15 @@ public final class MeeTuneCanvas {
         put(c, "canvas_spotify", on);
     }
 
+    /** Issue #834: the canvas alone on the page (its controls tapped away) plays the lyrics at its foot. */
+    public static boolean lyrics(Context c) {
+        return MeeTune.prefs(c).getBoolean("canvas_lyrics", true);
+    }
+
+    public static void setLyrics(Context c, boolean on) {
+        MeeTune.prefs(c).edit().putBoolean("canvas_lyrics", on).apply();
+    }
+
     /** Music-video loops may be fetched on mobile data (off: Wi-Fi only). Data Saver never fetches them. */
     public static boolean loopsOnMobile(Context c) {
         return MeeTune.prefs(c).getBoolean("canvas_mobile", false);

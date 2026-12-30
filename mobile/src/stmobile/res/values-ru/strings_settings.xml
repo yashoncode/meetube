@@ -565,6 +565,7 @@
     <string name="mobile_settings_subs_strip_summary">Показывать ряд с картинками каналов вверху раздела «Подписки»</string>
     <string name="mobile_settings_subs_posts">Записи сообщества в подписках</string>
     <string name="mobile_settings_subs_posts_summary">Показывать новые записи ваших каналов между видео</string>
+    <string name="mobile_settings_home_posts">Записи сообщества на главной</string>
     <string name="mobile_settings_haptics">Виброотклик</string>
     <string name="mobile_settings_haptics_summary">Лёгкая вибрация при касании, перетаскивании и долгом нажатии</string>
     <string name="mobile_settings_haptics_strength">Сила</string>
@@ -1048,6 +1049,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Чисто чёрный в тёмной теме, белый в светлой</string>
     <string name="mobile_settings_sheet_mist">Дымка</string>
     <string name="mobile_settings_sheet_mist_desc">Мягкая дымка, страница позади размыта</string>
+    <string name="mobile_settings_sheet_liquid_desc">Прозрачное стекло, искривляющее страницу по краям</string>
     <string name="mobile_settings_shorts_sharp_ends">Чёткий верх и низ у Shorts</string>
     <string name="mobile_settings_shorts_sharp_ends_summary">Верх и низ Shorts получают чёткие скруглённые края, как по бокам, вместо перехода в свечение</string>
     <string name="mobile_settings_customize_nav">Панель навигации</string>

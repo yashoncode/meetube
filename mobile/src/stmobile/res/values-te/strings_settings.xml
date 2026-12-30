@@ -579,6 +579,7 @@
     <string name="mobile_settings_sheet_amoled_desc">డార్క్ మోడ్‌లో శుద్ధ నలుపు, లైట్ మోడ్‌లో సాదా తెలుపు</string>
     <string name="mobile_settings_sheet_mist">పొగమంచు</string>
     <string name="mobile_settings_sheet_mist_desc">మృదు మంచు తెర, వెనుక పేజీ అస్పష్టం</string>
+    <string name="mobile_settings_sheet_liquid_desc">అంచుల వద్ద పేజీని వంచి చూపే స్పష్టమైన గ్లాస్</string>
     <string name="mobile_settings_home_effect">నేపథ్య ఎఫెక్ట్</string>
     <string name="mobile_settings_home_effect_off_desc">పేజీలు నిలకడగా ఉంటాయి</string>
     <string name="mobile_settings_home_effect_snow">మంచు</string>
@@ -784,6 +785,7 @@
     <string name="mobile_settings_subs_strip_summary">చందాల పైన ఛానెల్ చిత్రాల వరుస చూపు</string>
     <string name="mobile_settings_subs_posts">చందాలలో కమ్యూనిటీ పోస్ట్‌లు</string>
     <string name="mobile_settings_subs_posts_summary">వీడియోల మధ్య మీ ఛానెల్‌ల తాజా పోస్ట్‌లు చూపు</string>
+    <string name="mobile_settings_home_posts">హోమ్‌లో కమ్యూనిటీ పోస్ట్‌లు</string>
     <string name="mobile_settings_haptics">హాప్టిక్స్</string>
     <string name="mobile_settings_haptics_summary">ట్యాప్, లాగడం, ఎక్కువసేపు నొక్కడంలో చిన్న వైబ్రేషన్</string>
     <string name="mobile_settings_haptics_shorts">Shorts స్వైప్</string>

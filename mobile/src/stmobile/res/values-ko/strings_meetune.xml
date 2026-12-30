@@ -394,6 +394,8 @@
     <string name="meetune_canvas_mobile_summary">모바일 데이터에서도 뮤직비디오 루프를 가져옵니다. 곡당 약 3MB</string>
     <string name="meetune_canvas_light">가벼운 루프</string>
     <string name="meetune_canvas_light_summary">480p 영상에서 루프를 잘라 크기가 약 절반입니다</string>
+    <string name="meetune_canvas_lyrics">전체 화면 캔버스에 가사 표시</string>
+    <string name="meetune_canvas_lyrics_summary">캔버스를 탭해 컨트롤을 숨기면 아래에 가사가 나옵니다</string>
     <string name="meetune_canvas_note">루프는 한 번 받으면 이후에는 휴대전화에서 재생합니다. 절전 모드, 휴대전화가 뜨거울 때, 애니메이션이 꺼져 있을 때는 캔버스가 정지합니다.</string>
     <string name="meetune_canvas_song_off">이 곡에는 캔버스가 없습니다</string>
     <string name="meetune_canvas_song_on">이 곡의 캔버스 표시</string>

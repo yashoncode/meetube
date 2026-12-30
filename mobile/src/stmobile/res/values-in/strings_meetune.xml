@@ -394,6 +394,8 @@
     <string name="meetune_canvas_mobile_summary">Ambil loop video musik di data seluler juga, sekitar 3 MB per lagu</string>
     <string name="meetune_canvas_light">Loop lebih ringan</string>
     <string name="meetune_canvas_light_summary">Potong loop dari video 480p, ukurannya sekitar setengah</string>
+    <string name="meetune_canvas_lyrics">Lirik di Canvas layar penuh</string>
+    <string name="meetune_canvas_lyrics_summary">Ketuk Canvas untuk menyembunyikan kontrol, dan lirik tampil di bawah</string>
     <string name="meetune_canvas_note">Loop diambil sekali lalu diputar dari ponsel. Canvas diam saat penghemat baterai aktif, saat ponsel panas, dan saat animasi dimatikan.</string>
     <string name="meetune_canvas_song_off">Tidak ada Canvas untuk lagu ini</string>
     <string name="meetune_canvas_song_on">Tampilkan Canvas untuk lagu ini</string>

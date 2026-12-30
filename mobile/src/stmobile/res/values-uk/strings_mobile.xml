@@ -52,6 +52,7 @@
     <string name="mobile_player_release_to_cancel">Відпустіть, щоб скасувати</string>
     <string name="mobile_player_speed_mode">Керування швидкістю</string>
     <string name="mobile_player_speed_mode_title">ШВИДКІСТЬ %1$s×</string>
+    <string name="mobile_player_speed_lock">Потягніть вниз, щоб закріпити</string>
     <string name="mobile_player_pip">Картинка в картинці</string>
     <string name="mobile_player_previous">Попереднє</string>
     <string name="mobile_player_next">Далі</string>

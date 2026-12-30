@@ -396,6 +396,8 @@
     <string name="meetune_canvas_mobile_summary">Loops uit muziekvideo\'s ook op mobiele data ophalen, ongeveer 3 MB per nummer</string>
     <string name="meetune_canvas_light">Lichtere loops</string>
     <string name="meetune_canvas_light_summary">Loops uit de 480p-video knippen, ongeveer half zo groot</string>
+    <string name="meetune_canvas_lyrics">Songtekst op Canvas in volledig scherm</string>
+    <string name="meetune_canvas_lyrics_summary">Tik op Canvas om de knoppen te verbergen, dan loopt de songtekst onderaan mee</string>
     <string name="meetune_canvas_note">Een loop wordt eenmaal opgehaald en daarna vanaf de telefoon afgespeeld. De canvas staat stil bij batterijbesparing, als de telefoon warm is en met animaties uit.</string>
     <string name="meetune_canvas_song_off">Geen canvas voor dit nummer</string>
     <string name="meetune_canvas_song_on">Canvas voor dit nummer tonen</string>

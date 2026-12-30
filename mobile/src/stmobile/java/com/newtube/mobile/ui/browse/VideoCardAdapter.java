@@ -1195,7 +1195,7 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
 
             // At the default thumb quality the primary URL IS the card URL, so a fallback request
             // would be identical - only pay the second RequestBuilder when it can actually differ.
-            String fallbackUrl = video.getCardImageUrl();
+            String fallbackUrl = video.cardImageUrl; // YouTube's: DeArrow may have no picture yet (#828)
             if (video.belongsToShorts() && video.videoId != null) {
                 int[] size = thumbSize(context, video);
                 request = request.error(shortsFallback(context, video.videoId, size[0], size[1]));

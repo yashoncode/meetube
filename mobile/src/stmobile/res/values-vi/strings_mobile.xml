@@ -848,6 +848,7 @@
     <string name="mobile_voice_error_network">Không kết nối được với Yandex. Chạm Dịch để thử lại</string>
     <string name="mobile_player_speed_mode">Chế độ tốc độ</string>
     <string name="mobile_player_speed_mode_title">TỐC ĐỘ %1$s×</string>
+    <string name="mobile_player_speed_lock">Kéo xuống để khóa</string>
     <string name="mobile_settings_watch_buttons_order">Dưới video (kéo để sắp xếp)</string>
     <string name="mobile_settings_watch_buttons_order_note">Kéo các nút dưới video theo thứ tự bạn thích.</string>
     <string name="mobile_settings_shorts_buttons_side">Shorts, cạnh video (kéo để sắp xếp)</string>

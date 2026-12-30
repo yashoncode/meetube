@@ -715,6 +715,7 @@
     <string name="mobile_voice_error_network">無法連線到 Yandex。輕觸「翻譯」再試一次</string>
     <string name="mobile_player_speed_mode">速度模式</string>
     <string name="mobile_player_speed_mode_title">%1$s× 速度</string>
+    <string name="mobile_player_speed_lock">向下拉以鎖定</string>
     <string name="mobile_shorts_autoscroll">自動捲動</string>
     <string name="mobile_settings_watch_buttons_order">影片下方（拖曳即可重新排序）</string>
     <string name="mobile_settings_watch_buttons_order_note">將影片下方的按鈕拖曳成你喜歡的順序。</string>

@@ -52,6 +52,7 @@
     <string name="mobile_player_release_to_cancel">Zum Abbrechen loslassen</string>
     <string name="mobile_player_speed_mode">Schnellmodus</string>
     <string name="mobile_player_speed_mode_title">%1$s× TEMPO</string>
+    <string name="mobile_player_speed_lock">Zum Sperren nach unten ziehen</string>
     <string name="mobile_player_pip">Bild im Bild</string>
     <string name="mobile_player_previous">Zurück</string>
     <string name="mobile_player_next">Weiter</string>

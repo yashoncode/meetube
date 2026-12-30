@@ -401,6 +401,8 @@
     <string name="meetune_canvas_mobile_summary">تحميل مقاطع الفيديو الموسيقي على بيانات الجوّال أيضًا، حوالي 3 م.ب لكل أغنية</string>
     <string name="meetune_canvas_light">مقاطع أخف</string>
     <string name="meetune_canvas_light_summary">أخذ المقاطع من فيديو 480p، بنصف الحجم تقريبًا</string>
+    <string name="meetune_canvas_lyrics">كلمات الأغنية على اللوحة المتحركة بملء الشاشة</string>
+    <string name="meetune_canvas_lyrics_summary">انقر على اللوحة المتحركة لإخفاء عناصر التحكم، فتظهر الكلمات في الأسفل</string>
     <string name="meetune_canvas_note">يتم تحميل المقطع مرة واحدة ثم يعمل من الهاتف. تتوقف اللوحة عن الحركة في وضع توفير البطارية، وعند ارتفاع حرارة الهاتف، وعند إيقاف الحركات.</string>
     <string name="meetune_canvas_song_off">بدون لوحة لهذه الأغنية</string>
     <string name="meetune_canvas_song_on">إظهار اللوحة لهذه الأغنية</string>

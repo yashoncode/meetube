@@ -571,6 +571,7 @@
     <string name="mobile_settings_sheet_amoled_desc">深色模式為純黑，淺色模式為純白</string>
     <string name="mobile_settings_sheet_mist">薄霧</string>
     <string name="mobile_settings_sheet_mist_desc">柔和的薄霧面紗，後方頁面會模糊</string>
+    <string name="mobile_settings_sheet_liquid_desc">透明玻璃，邊緣會彎折頁面</string>
     <string name="mobile_settings_home_effect">背景效果</string>
     <string name="mobile_settings_home_effect_off_desc">頁面保持靜止</string>
     <string name="mobile_settings_home_effect_snow">雪花</string>
@@ -776,6 +777,7 @@
     <string name="mobile_settings_subs_strip_summary">在訂閱內容頂端顯示一列頻道圖片</string>
     <string name="mobile_settings_subs_posts">訂閱內容中的社群貼文</string>
     <string name="mobile_settings_subs_posts_summary">在影片之間顯示你訂閱頻道的最新貼文</string>
+    <string name="mobile_settings_home_posts">首頁中的社群貼文</string>
     <string name="mobile_settings_haptics">觸覺回饋</string>
     <string name="mobile_settings_haptics_summary">輕觸、拖曳和長按時的輕微震動</string>
     <string name="mobile_settings_haptics_shorts">Shorts 滑動</string>

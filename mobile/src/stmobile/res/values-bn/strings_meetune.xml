@@ -396,6 +396,8 @@
     <string name="meetune_canvas_mobile_summary">মোবাইল ডেটাতেও মিউজিক ভিডিও লুপ আনা হবে, গান প্রতি প্রায় 3 MB</string>
     <string name="meetune_canvas_light">হালকা লুপ</string>
     <string name="meetune_canvas_light_summary">480p ভিডিও থেকে লুপ কাটা হয়, আকার প্রায় অর্ধেক</string>
+    <string name="meetune_canvas_lyrics">ফুল স্ক্রিন ক্যানভাসে লিরিক্স</string>
+    <string name="meetune_canvas_lyrics_summary">কন্ট্রোল লুকাতে ক্যানভাসে ট্যাপ করুন, লিরিক্স নিচে দেখা যাবে</string>
     <string name="meetune_canvas_note">লুপ একবারই আনা হয়, তারপর ফোন থেকেই চলে। ব্যাটারি সেভার চালু থাকলে, ফোন গরম হলে বা অ্যানিমেশন বন্ধ থাকলে ক্যানভাস স্থির থাকে।</string>
     <string name="meetune_canvas_song_off">এই গানের জন্য ক্যানভাস নয়</string>
     <string name="meetune_canvas_song_on">এই গানের ক্যানভাস দেখান</string>

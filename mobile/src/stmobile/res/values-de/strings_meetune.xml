@@ -396,6 +396,8 @@
     <string name="meetune_canvas_mobile_summary">Musikvideo-Schleifen auch mit mobilen Daten laden, etwa 3 MB pro Song</string>
     <string name="meetune_canvas_light">Kleinere Schleifen</string>
     <string name="meetune_canvas_light_summary">Schleifen aus dem 480p-Video schneiden, etwa halb so groß</string>
+    <string name="meetune_canvas_lyrics">Songtext auf dem Canvas im Vollbild</string>
+    <string name="meetune_canvas_lyrics_summary">Tippe auf den Canvas, um die Bedienelemente auszublenden. Der Songtext läuft dann unten</string>
     <string name="meetune_canvas_note">Eine Schleife wird einmal geladen und danach vom Smartphone abgespielt. Das Canvas steht im Energiesparmodus, bei heißem Smartphone und bei ausgeschalteten Animationen still.</string>
     <string name="meetune_canvas_song_off">Kein Canvas für diesen Song</string>
     <string name="meetune_canvas_song_on">Canvas für diesen Song anzeigen</string>

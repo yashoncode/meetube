@@ -367,6 +367,8 @@
     <string name="meetune_canvas_mobile_summary">Pobiera fragmenty teledysków także przez dane komórkowe. Zużywa około 3 MB na utwór</string>
     <string name="meetune_canvas_light">Mniejsze klipy</string>
     <string name="meetune_canvas_light_summary">Wykorzystuje fragmenty teledysków w jakości 480p. Zajmują około połowy miejsca</string>
+    <string name="meetune_canvas_lyrics">Tekst na pełnoekranowym Canvas</string>
+    <string name="meetune_canvas_lyrics_summary">Dotknij Canvas, aby ukryć przyciski, a tekst pojawi się na dole</string>
     <string name="meetune_canvas_note">Każdy klip jest pobierany raz, a potem odtwarzany z telefonu. Animacja zatrzymuje się w trybie oszczędzania baterii, gdy telefon jest gorący lub gdy animacje są wyłączone.</string>
     <string name="meetune_canvas_song_off">Wyłącz Canvas dla tego utworu</string>
     <string name="meetune_canvas_song_on">Pokaż Canvas dla tego utworu</string>

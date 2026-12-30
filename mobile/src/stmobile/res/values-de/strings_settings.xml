@@ -579,6 +579,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Reines Schwarz im Dunkelmodus, reines Weiß im Hellmodus</string>
     <string name="mobile_settings_sheet_mist">Nebel</string>
     <string name="mobile_settings_sheet_mist_desc">Ein weicher Nebelschleier, die Seite dahinter verschwommen</string>
+    <string name="mobile_settings_sheet_liquid_desc">Klares Glas, das die Seite an den Rändern bricht</string>
     <string name="mobile_settings_home_effect">Hintergrundeffekt</string>
     <string name="mobile_settings_home_effect_off_desc">Seiten bleiben ruhig</string>
     <string name="mobile_settings_home_effect_snow">Schnee</string>
@@ -784,6 +785,7 @@
     <string name="mobile_settings_subs_strip_summary">Die Reihe der Kanalbilder oben in Abos anzeigen</string>
     <string name="mobile_settings_subs_posts">Community-Beiträge in Abos</string>
     <string name="mobile_settings_subs_posts_summary">Die neuesten Beiträge Ihrer Kanäle zwischen den Videos anzeigen</string>
+    <string name="mobile_settings_home_posts">Community-Beiträge auf der Startseite</string>
     <string name="mobile_settings_haptics">Haptik</string>
     <string name="mobile_settings_haptics_summary">Eine kurze Vibration beim Tippen, Ziehen und langen Drücken</string>
     <string name="mobile_settings_haptics_shorts">Shorts-Wischen</string>

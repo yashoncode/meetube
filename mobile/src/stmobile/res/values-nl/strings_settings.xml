@@ -579,6 +579,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Puur zwart in de donkere modus, gewoon wit in de lichte</string>
     <string name="mobile_settings_sheet_mist">Nevel</string>
     <string name="mobile_settings_sheet_mist_desc">Een zachte mistige sluier, de pagina erachter vervaagd</string>
+    <string name="mobile_settings_sheet_liquid_desc">Helder glas dat de pagina aan de randen buigt</string>
     <string name="mobile_settings_home_effect">Achtergrondeffect</string>
     <string name="mobile_settings_home_effect_off_desc">Pagina\'s blijven stil</string>
     <string name="mobile_settings_home_effect_snow">Sneeuw</string>
@@ -784,6 +785,7 @@
     <string name="mobile_settings_subs_strip_summary">De rij met kanaalfoto\'s bovenaan Abonnementen tonen</string>
     <string name="mobile_settings_subs_posts">Communityberichten in Abonnementen</string>
     <string name="mobile_settings_subs_posts_summary">De nieuwste berichten van je kanalen tussen de video\'s tonen</string>
+    <string name="mobile_settings_home_posts">Communityberichten op Home</string>
     <string name="mobile_settings_haptics">Haptiek</string>
     <string name="mobile_settings_haptics_summary">Een korte trilling bij tikken, slepen en lang indrukken</string>
     <string name="mobile_settings_haptics_shorts">Vegen bij Shorts</string>

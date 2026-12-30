@@ -895,6 +895,7 @@
     <string name="mobile_incognito_summary">To, co oglądasz, odtwarzasz i wyszukujesz, nie jest zapisywane na tym telefonie ani na koncie, dopóki tego nie wyłączysz</string>
     <string name="mobile_player_speed_mode">Tryb prędkości</string>
     <string name="mobile_player_speed_mode_title">PRĘDKOŚĆ %1$s×</string>
+    <string name="mobile_player_speed_lock">Pociągnij w dół, aby zablokować</string>
     <string name="mobile_download_cancel_all">Anuluj wszystkie pobierania</string>
     <string name="mobile_download_cancel_all_title">Anulować wszystkie pobierania (%1$d)?</string>
     <string name="mobile_download_cancel_all_body">Wszystko, co jeszcze się pobiera, czeka lub jest wstrzymane, zostanie usunięte. Ukończone pobrania zostaną.</string>

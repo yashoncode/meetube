@@ -571,6 +571,7 @@
     <string name="mobile_settings_sheet_amoled_desc">ดำสนิทในโหมดมืด ขาวล้วนในโหมดสว่าง</string>
     <string name="mobile_settings_sheet_mist">หมอก</string>
     <string name="mobile_settings_sheet_mist_desc">ม่านหมอกนุ่มๆ หน้าด้านหลังเบลอ</string>
+    <string name="mobile_settings_sheet_liquid_desc">กระจกใสที่ทำให้หน้าโค้งงอตรงขอบ</string>
     <string name="mobile_settings_home_effect">เอฟเฟกต์พื้นหลัง</string>
     <string name="mobile_settings_home_effect_off_desc">หน้านิ่งเฉย</string>
     <string name="mobile_settings_home_effect_snow">หิมะ</string>
@@ -776,6 +777,7 @@
     <string name="mobile_settings_subs_strip_summary">แสดงแถวรูปช่องด้านบนการติดตาม</string>
     <string name="mobile_settings_subs_posts">โพสต์ชุมชนในการติดตาม</string>
     <string name="mobile_settings_subs_posts_summary">แสดงโพสต์ล่าสุดของช่องคุณแทรกระหว่างวิดีโอ</string>
+    <string name="mobile_settings_home_posts">โพสต์ชุมชนในหน้าแรก</string>
     <string name="mobile_settings_haptics">การสั่นตอบสนอง</string>
     <string name="mobile_settings_haptics_summary">สั่นเบาๆ เมื่อแตะ ลาก และกดค้าง</string>
     <string name="mobile_settings_haptics_shorts">การปัด Shorts</string>

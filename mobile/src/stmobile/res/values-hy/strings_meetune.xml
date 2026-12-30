@@ -396,6 +396,8 @@
     <string name="meetune_canvas_mobile_summary">Տեսահոլովակի հատվածները բեռնել նաև բջջային ինտերնետով, մոտ 3 ՄԲ մեկ երգի համար</string>
     <string name="meetune_canvas_light">Ավելի թեթև հատվածներ</string>
     <string name="meetune_canvas_light_summary">Հատվածները կտրել 480p տեսանյութից՝ մոտ կես չափով</string>
+    <string name="meetune_canvas_lyrics">Երգի խոսքերը լիաէկրան Canvas-ի վրա</string>
+    <string name="meetune_canvas_lyrics_summary">Հպեք Canvas-ին՝ կոճակները թաքցնելու համար, և խոսքերը կերևան ներքևում</string>
     <string name="meetune_canvas_note">Հատվածը բեռնվում է մեկ անգամ, հետո նվագում է հեռախոսից։ Canvas-ը մնում է անշարժ մարտկոցի խնայողության ժամանակ, երբ հեռախոսը տաք է կամ անիմացիաներն անջատված են։</string>
     <string name="meetune_canvas_song_off">Այս երգի համար canvas չկա</string>
     <string name="meetune_canvas_song_on">Ցույց տալ canvas այս երգի համար</string>

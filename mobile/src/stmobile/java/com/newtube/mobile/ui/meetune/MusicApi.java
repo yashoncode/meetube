@@ -163,8 +163,7 @@ final class MusicApi {
 
     @SuppressWarnings("unchecked")
     static List<Shelf> browse(Context context, String browseId, @Nullable String params) throws Exception {
-        String key = browseId + "|" + params + "|"
-                + (signedIn(context) ? MeeTune.slot(context) : ""); // what is saved or subscribed is the account's
+        String key = pageKey(context, browseId, params);
         Object[] kept = keep(browseId) ? PAGES.get(key) : null;
         if (kept != null && System.currentTimeMillis() - (Long) kept[0] < PAGE_TTL_MS) {
             return copy((List<Shelf>) kept[1]);
@@ -217,6 +216,41 @@ final class MusicApi {
         List<Shelf> shelves = shelves(response, browseId);
         if (whole && MeeTunePages.keeps(browseId)) MeeTunePages.save(context, browseId, params, shelves);
         return shelves;
+    }
+
+    interface Fuller {
+        /** The page so far; false: left, stop there. */
+        boolean came(List<Shelf> shelves);
+    }
+
+    /**
+     * Issue #819: a podcast's page has its first 20 episodes, the rest come 100 at a time, over a second each.
+     * So {@link #browse} shows those and this brings the others: after pages 1, 2, 4, 8... and at the end.
+     */
+    static void wholePodcast(Context context, String browseId, @Nullable String params, Fuller fuller) throws Exception {
+        String key = pageKey(context, browseId, params);
+        Object[] kept = PAGES.get(key);
+        if (kept != null && kept.length > 2) return; // whole already, as browse gave it
+        JSONObject body = new JSONObject().put("browseId", browseId);
+        if (params != null) body.put("params", params);
+        JSONObject response = post(context, "browse", body);
+        int[] pages = {0};
+        boolean[] left = {false};
+        restOfLibrary(response, (path, next) -> {
+            int page = pages[0]++;
+            if (page > 0 && (page & (page - 1)) == 0) left[0] = !fuller.came(shelves(response, browseId));
+            if (left[0]) throw new IOException("page left");
+            return post(context, path, next);
+        });
+        if (pages[0] == 0) return;
+        List<Shelf> shelves = shelves(response, browseId);
+        PAGES.put(key, new Object[] {System.currentTimeMillis(), copy(shelves), true});
+        fuller.came(shelves);
+    }
+
+    private static String pageKey(Context context, String browseId, @Nullable String params) {
+        return browseId + "|" + params + "|"
+                + (signedIn(context) ? MeeTune.slot(context) : ""); // what is saved or subscribed is the account's
     }
 
     /** A playlist whose later pages didn't all come: the tracks that did. */
@@ -343,6 +377,14 @@ final class MusicApi {
      * the first page's grid or list, by whichever kind of continuation it carries (a last row, or old style).
      */
     private static void restOfLibrary(Context context, JSONObject response) throws Exception {
+        restOfLibrary(response, (path, body) -> post(context, path, body));
+    }
+
+    interface Post {
+        JSONObject send(String path, JSONObject body) throws Exception;
+    }
+
+    static void restOfLibrary(JSONObject response, Post post) throws Exception {
         JSONObject list = find(response.opt("contents"), "gridRenderer", "musicShelfRenderer");
         if (list == null) return;
         String key = list.has("items") ? "items" : "contents";
@@ -354,7 +396,7 @@ final class MusicApi {
             JSONArray more;
             if (command != null) {
                 items.remove(items.length() - 1);
-                JSONObject action = find(post(context, "browse", new JSONObject().put("continuation", command.optString("token")))
+                JSONObject action = find(post.send("browse", new JSONObject().put("continuation", command.optString("token")))
                         .opt("onResponseReceivedActions"), "appendContinuationItemsAction");
                 more = action != null ? action.optJSONArray("continuationItems") : null;
             } else {
@@ -362,7 +404,7 @@ final class MusicApi {
                 String token = data != null ? data.optString("continuation", null) : null;
                 if (token == null) return;
                 String t = java.net.URLEncoder.encode(token, "UTF-8");
-                JSONObject rest = find(post(context, "browse?ctoken=" + t + "&continuation=" + t + "&type=next", new JSONObject())
+                JSONObject rest = find(post.send("browse?ctoken=" + t + "&continuation=" + t + "&type=next", new JSONObject())
                         .opt("continuationContents"), "gridContinuation", "musicShelfContinuation");
                 more = rest != null ? rest.optJSONArray(key) : null;
                 next = rest != null ? rest.optJSONArray("continuations") : null;

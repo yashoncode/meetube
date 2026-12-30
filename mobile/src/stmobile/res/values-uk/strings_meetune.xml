@@ -400,6 +400,8 @@
     <string name="meetune_canvas_mobile_summary">Завантажувати відеопетлі кліпів також через мобільну мережу, близько 3 МБ на пісню</string>
     <string name="meetune_canvas_light">Менші відеопетлі</string>
     <string name="meetune_canvas_light_summary">Фрагменти з відео 480p, приблизно вдвічі меншого розміру</string>
+    <string name="meetune_canvas_lyrics">Текст пісні на повноекранному Canvas</string>
+    <string name="meetune_canvas_lyrics_summary">Торкніться Canvas, щоб сховати кнопки, і текст з\'явиться внизу</string>
     <string name="meetune_canvas_note">Відеопетля завантажується один раз, а далі відтворюється з телефону. Canvas завмирає в режимі енергозбереження, при перегріві телефону та при вимкнених анімаціях.</string>
     <string name="meetune_canvas_song_off">Без Canvas для цієї пісні</string>
     <string name="meetune_canvas_song_on">Показувати Canvas для цієї пісні</string>

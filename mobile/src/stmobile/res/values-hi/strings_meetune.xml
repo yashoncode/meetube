@@ -396,6 +396,8 @@
     <string name="meetune_canvas_mobile_summary">मोबाइल डेटा पर भी संगीत वीडियो लूप लाएं, हर गाने पर लगभग 3 MB</string>
     <string name="meetune_canvas_light">हल्के लूप</string>
     <string name="meetune_canvas_light_summary">480p वीडियो से लूप काटें, लगभग आधा आकार</string>
+    <string name="meetune_canvas_lyrics">फ़ुल स्क्रीन कैनवास पर बोल</string>
+    <string name="meetune_canvas_lyrics_summary">कंट्रोल छिपाने के लिए कैनवास पर टैप करें, बोल नीचे दिखेंगे</string>
     <string name="meetune_canvas_note">लूप एक बार लाया जाता है और बाद में फ़ोन से चलता है. बैटरी सेवर में, फ़ोन गर्म होने पर और एनिमेशन बंद होने पर कैनवास स्थिर रहता है.</string>
     <string name="meetune_canvas_song_off">इस गाने का कोई कैनवास नहीं</string>
     <string name="meetune_canvas_song_on">इस गाने का कैनवास दिखाएं</string>

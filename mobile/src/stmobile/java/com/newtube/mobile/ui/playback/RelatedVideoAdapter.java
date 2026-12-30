@@ -377,7 +377,7 @@ public class RelatedVideoAdapter extends ListAdapter<Video, RelatedVideoAdapter.
                     // Fade network loads in over the placeholder; cache hits skip the transition.
                     .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(150));
 
-            String fallbackUrl = video.getCardImageUrl();
+            String fallbackUrl = video.cardImageUrl; // YouTube's: DeArrow may have no picture yet (#828)
             if (fallbackUrl != null && !fallbackUrl.equals(thumbnailUrl)) {
                 request = request.error(Glide.with(context)
                         .load(fallbackUrl)

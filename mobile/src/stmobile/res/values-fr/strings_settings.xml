@@ -587,6 +587,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Noir pur en mode sombre, blanc uni en mode clair</string>
     <string name="mobile_settings_sheet_mist">Brume</string>
     <string name="mobile_settings_sheet_mist_desc">Un voile de brume douce, la page floutée derrière</string>
+    <string name="mobile_settings_sheet_liquid_desc">Verre transparent qui courbe la page sur les bords</string>
     <string name="mobile_settings_home_effect">Effet d\'arrière-plan</string>
     <string name="mobile_settings_home_effect_off_desc">Les pages restent fixes</string>
     <string name="mobile_settings_home_effect_snow">Neige</string>
@@ -792,6 +793,7 @@
     <string name="mobile_settings_subs_strip_summary">Afficher la rangée des photos de chaînes en haut des abonnements</string>
     <string name="mobile_settings_subs_posts">Posts de la communauté dans Abonnements</string>
     <string name="mobile_settings_subs_posts_summary">Afficher les derniers posts de vos chaînes entre les vidéos</string>
+    <string name="mobile_settings_home_posts">Posts de la communauté dans Accueil</string>
     <string name="mobile_settings_haptics">Retour haptique</string>
     <string name="mobile_settings_haptics_summary">Une petite vibration lors des appuis, glissements et appuis longs</string>
     <string name="mobile_settings_haptics_shorts">Balayage des Shorts</string>

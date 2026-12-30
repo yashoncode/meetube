@@ -905,6 +905,7 @@
     <string name="mobile_incognito_summary">لا يُحفظ ما تشاهده أو تشغّله أو تبحث عنه، لا على هذا الهاتف ولا في حسابك، حتى توقف هذا الوضع</string>
     <string name="mobile_player_speed_mode">وضع السرعة</string>
     <string name="mobile_player_speed_mode_title">السرعة %1$s×</string>
+    <string name="mobile_player_speed_lock">اسحب للأسفل للقفل</string>
     <string name="mobile_download_cancel_all">إلغاء كل التنزيلات</string>
     <string name="mobile_download_cancel_all_title">هل تريد إلغاء كل التنزيلات (%1$d)؟</string>
     <string name="mobile_download_cancel_all_body">سيُزال كل ما يجري تنزيله أو ينتظر أو متوقف مؤقتًا. تبقى التنزيلات المكتملة.</string>

@@ -607,6 +607,7 @@
     <string name="mobile_settings_subs_strip_summary">Hiện hàng ảnh kênh ở đầu trang Kênh đăng ký</string>
     <string name="mobile_settings_subs_posts">Bài đăng cộng đồng trong Kênh đăng ký</string>
     <string name="mobile_settings_subs_posts_summary">Hiện bài đăng mới nhất của các kênh giữa các video</string>
+    <string name="mobile_settings_home_posts">Bài đăng cộng đồng trên Trang chủ</string>
     <string name="mobile_settings_haptics">Rung phản hồi</string>
     <string name="mobile_settings_haptics_summary">Rung nhẹ khi chạm, kéo hoặc nhấn giữ</string>
     <string name="mobile_settings_haptics_strength">Cường độ</string>
@@ -1057,6 +1058,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Đen tuyền ở chế độ tối, trắng trơn ở chế độ sáng</string>
     <string name="mobile_settings_sheet_mist">Sương</string>
     <string name="mobile_settings_sheet_mist_desc">Lớp sương mềm, trang phía sau được làm mờ</string>
+    <string name="mobile_settings_sheet_liquid_desc">Kính trong uốn cong trang ở các mép</string>
     <string name="mobile_settings_shorts_sharp_ends">Shorts sắc nét ở trên và dưới</string>
     <string name="mobile_settings_shorts_sharp_ends_summary">Phần trên và dưới của Shorts có góc bo sắc nét như hai bên, thay vì mờ dần vào ánh sáng</string>
     <string name="mobile_settings_customize_nav">Thanh điều hướng</string>

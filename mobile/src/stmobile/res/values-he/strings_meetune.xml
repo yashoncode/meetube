@@ -398,6 +398,8 @@
     <string name="meetune_canvas_mobile_summary">הורדת לופים מקליפים גם בנתונים סלולריים, כ-3 MB לשיר</string>
     <string name="meetune_canvas_light">לופים קלים יותר</string>
     <string name="meetune_canvas_light_summary">חיתוך לופים מסרטון 480p, בערך חצי מהגודל</string>
+    <string name="meetune_canvas_lyrics">מילות השיר על Canvas במסך מלא</string>
+    <string name="meetune_canvas_lyrics_summary">הקישו על Canvas כדי להסתיר את הפקדים, והמילים יופיעו למטה</string>
     <string name="meetune_canvas_note">לופ מורד פעם אחת ומתנגן מהטלפון לאחר מכן. ה-canvas קפוא בחיסכון בסוללה, כשהטלפון חם וכשההנפשות כבויות.</string>
     <string name="meetune_canvas_song_off">אין canvas לשיר הזה</string>
     <string name="meetune_canvas_song_on">הצגת canvas לשיר הזה</string>

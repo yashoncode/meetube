@@ -587,6 +587,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Tīri melns tumšajā režīmā, vienkārši balts gaišajā</string>
     <string name="mobile_settings_sheet_mist">Migla</string>
     <string name="mobile_settings_sheet_mist_desc">Maiga miglas plīvurs, lapa aizmugurē izpludināta</string>
+    <string name="mobile_settings_sheet_liquid_desc">Caurspīdīgs stikls, kas malās izliec lapu</string>
     <string name="mobile_settings_home_effect">Fona efekts</string>
     <string name="mobile_settings_home_effect_off_desc">Lapas paliek nekustīgas</string>
     <string name="mobile_settings_home_effect_snow">Sniegs</string>
@@ -792,6 +793,7 @@
     <string name="mobile_settings_subs_strip_summary">Rādīt kanālu attēlu rindu abonementu augšā</string>
     <string name="mobile_settings_subs_posts">Kopienas ieraksti abonementos</string>
     <string name="mobile_settings_subs_posts_summary">Rādīt tavu kanālu jaunākos ierakstus starp video</string>
+    <string name="mobile_settings_home_posts">Kopienas ieraksti Sākumā</string>
     <string name="mobile_settings_haptics">Vibrācija</string>
     <string name="mobile_settings_haptics_summary">Neliela vibrācija pieskaroties, velkot un ilgi turot</string>
     <string name="mobile_settings_haptics_shorts">Shorts pārvilkšana</string>

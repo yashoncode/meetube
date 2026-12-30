@@ -398,6 +398,8 @@
     <string name="meetune_canvas_mobile_summary">Încarcă buclele din videoclipuri și pe date mobile, cam 3 MB pe melodie</string>
     <string name="meetune_canvas_light">Bucle mai ușoare</string>
     <string name="meetune_canvas_light_summary">Decupează buclele din videoclipul 480p, cam jumătate din dimensiune</string>
+    <string name="meetune_canvas_lyrics">Versuri pe Canvas pe tot ecranul</string>
+    <string name="meetune_canvas_lyrics_summary">Atinge Canvas pentru a ascunde comenzile, iar versurile apar jos</string>
     <string name="meetune_canvas_note">O buclă se încarcă o singură dată, apoi se redă de pe telefon. Canvasul rămâne nemișcat în modul de economisire a bateriei, când telefonul e fierbinte și când animațiile sunt dezactivate.</string>
     <string name="meetune_canvas_song_off">Fără canvas la această melodie</string>
     <string name="meetune_canvas_song_on">Afișează canvasul la această melodie</string>

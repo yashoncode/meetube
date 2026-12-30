@@ -595,6 +595,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Gryna juoda tamsiame režime, paprasta balta šviesiame</string>
     <string name="mobile_settings_sheet_mist">Migla</string>
     <string name="mobile_settings_sheet_mist_desc">Švelnus miglotas šydas, puslapis už jo sulietas</string>
+    <string name="mobile_settings_sheet_liquid_desc">Skaidrus stiklas, kraštuose išlenkiantis puslapį</string>
     <string name="mobile_settings_home_effect">Fono efektas</string>
     <string name="mobile_settings_home_effect_off_desc">Puslapiai nejuda</string>
     <string name="mobile_settings_home_effect_snow">Sniegas</string>
@@ -800,6 +801,7 @@
     <string name="mobile_settings_subs_strip_summary">Rodyti kanalų paveikslų eilutę Prenumeratų viršuje</string>
     <string name="mobile_settings_subs_posts">Bendruomenės įrašai Prenumeratose</string>
     <string name="mobile_settings_subs_posts_summary">Rodyti naujausius jūsų kanalų įrašus tarp vaizdo įrašų</string>
+    <string name="mobile_settings_home_posts">Bendruomenės įrašai Pagrindiniame</string>
     <string name="mobile_settings_haptics">Haptika</string>
     <string name="mobile_settings_haptics_summary">Trumpa vibracija liečiant, velkant ir ilgai spaudžiant</string>
     <string name="mobile_settings_haptics_shorts">Shorts braukimas</string>

@@ -579,6 +579,7 @@
     <string name="mobile_settings_sheet_amoled_desc">Puhas must tumedas, puhas valge heledas režiimis</string>
     <string name="mobile_settings_sheet_mist">Udu</string>
     <string name="mobile_settings_sheet_mist_desc">Õrn udune loor, tagumine leht hägune</string>
+    <string name="mobile_settings_sheet_liquid_desc">Selge klaas, mis painutab lehte servades</string>
     <string name="mobile_settings_home_effect">Taustaefekt</string>
     <string name="mobile_settings_home_effect_off_desc">Lehed seisavad paigal</string>
     <string name="mobile_settings_home_effect_snow">Lumi</string>
@@ -784,6 +785,7 @@
     <string name="mobile_settings_subs_strip_summary">Näita tellimuste ülaosas kanalipiltide rida</string>
     <string name="mobile_settings_subs_posts">Kogukonnapostitused tellimustes</string>
     <string name="mobile_settings_subs_posts_summary">Näita videote vahel sinu kanalite uusimaid postitusi</string>
+    <string name="mobile_settings_home_posts">Kogukonnapostitused avalehel</string>
     <string name="mobile_settings_haptics">Haptiline tagasiside</string>
     <string name="mobile_settings_haptics_summary">Väike vibratsioon puudutustel, lohistamistel ja pikkadel vajutustel</string>
     <string name="mobile_settings_haptics_shorts">Shortsi pühkimine</string>

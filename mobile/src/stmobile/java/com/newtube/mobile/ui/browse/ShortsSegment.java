@@ -18,7 +18,7 @@ import java.util.Arrays;
 
 /**
  * MEETUBE(feed segment): the All | Videos | Shorts pill at the top of Subscriptions and of a
- * channel pinned to You, the playlist page's control; History's adds Music. One row in front of
+ * channel pinned to You, the playlist page's control; History's adds Music, a strip channel's Playlists. One row in front of
  * the cards, or none.
  */
 class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
@@ -26,6 +26,7 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     static final int VIDEOS = 1;
     static final int SHORTS = 2;
     static final int MUSIC = 3;
+    static final int PLAYLISTS = 4;
 
     interface Picked {
         void onPicked(int filter);
@@ -40,6 +41,7 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private boolean mShown;
     private int mFilter = ALL;
     private boolean mMusic;
+    private boolean mPlaylists;
     @androidx.annotation.Nullable private Searched mSearched;
     @androidx.annotation.Nullable private String mQuery;
 
@@ -55,19 +57,19 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         return mFilter;
     }
 
-    /** Shown or not, with History's Music chip or without; a new page starts on All. */
-    void show(boolean shown, boolean reset, boolean music) {
+    /** Shown or not, with History's Music chip or a channel's Playlists or without; a new page starts on All. */
+    void show(boolean shown, boolean reset, boolean music, boolean playlists) {
+        boolean chipsChanged = music != mMusic || playlists != mPlaylists;
+        mMusic = music;
+        mPlaylists = playlists;
         if (reset || indexOf(mFilter) < 0) {
             mFilter = ALL;
         }
         if (reset) {
             mQuery = null;
         }
-        if (music != mMusic) {
-            mMusic = music;
-            if (shown && mShown) {
-                notifyItemChanged(0); // its chips change: a holder of the other kind
-            }
+        if (chipsChanged && shown && mShown) {
+            notifyItemChanged(0); // its chips change: a holder of the other kind
         }
         if (shown != mShown) {
             mShown = shown;
@@ -90,7 +92,7 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     @Override
     public int getItemViewType(int position) {
         return Glass.chipStyle(mContext) * 2 + (mMusic ? 1 : 0) + (shortsOff() ? 1000 : 0)
-                + (Glass.chipsSpread(mContext) ? 2000 : 0);
+                + (Glass.chipsSpread(mContext) ? 2000 : 0) + (mPlaylists ? 4000 : 0);
     }
 
     private boolean shortsOff() {
@@ -102,6 +104,9 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         boolean shorts = !shortsOff();
         if (mMusic) {
             return shorts ? new int[] {ALL, VIDEOS, SHORTS, MUSIC} : new int[] {ALL, MUSIC};
+        }
+        if (mPlaylists) { // issue #812
+            return shorts ? new int[] {ALL, VIDEOS, SHORTS, PLAYLISTS} : new int[] {ALL, PLAYLISTS};
         }
         return shorts ? new int[] {ALL, VIDEOS, SHORTS} : new int[] {ALL};
     }
@@ -116,7 +121,7 @@ class ShortsSegment extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     private int[] labels() {
         int[] names = {R.string.mobile_playlist_filter_all, R.string.mobile_playlist_filter_videos,
-                R.string.mobile_playlist_filter_shorts, R.string.header_music};
+                R.string.mobile_playlist_filter_shorts, R.string.header_music, R.string.header_playlists};
         int[] filters = filters();
         int[] labels = new int[filters.length];
         for (int i = 0; i < filters.length; i++) {

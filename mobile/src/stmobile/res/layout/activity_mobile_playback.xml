@@ -722,6 +722,17 @@
                 android:importantForAccessibility="no"
                 android:visibility="gone" />
 
+            <!-- MEETUBE(issue #837): while a held finger slides through them, how to keep one. -->
+            <TextView
+                android:id="@+id/mobile_player_speed_lock"
+                style="@style/MobilePlayerPill"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="@dimen/mobile_player_scrub_pill_margin"
+                android:drawablePadding="6dp"
+                android:importantForAccessibility="no"
+                android:visibility="gone"
+                tools:text="Pull down to lock" />
+
             <!-- NEWTUBE(gestures): brightness or volume while a swipe on the side of the fullscreen
                  video sets it (SwipeLevels), in the top pill's place - the finger is on the side. -->
             <LinearLayout

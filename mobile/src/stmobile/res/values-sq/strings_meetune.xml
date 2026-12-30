@@ -396,6 +396,8 @@
     <string name="meetune_canvas_mobile_summary">Merr qarqet e videove muzikore edhe me të dhëna celulare, rreth 3 MB për këngë</string>
     <string name="meetune_canvas_light">Qarqe më të lehta</string>
     <string name="meetune_canvas_light_summary">Prit qarqet nga videoja 480p, rreth gjysma e madhësisë</string>
+    <string name="meetune_canvas_lyrics">Teksti në Canvas në ekran të plotë</string>
+    <string name="meetune_canvas_lyrics_summary">Prek Canvas për të fshehur butonat dhe teksti shfaqet poshtë</string>
     <string name="meetune_canvas_note">Një qark merret një herë dhe pastaj luan nga telefoni. Canvas qëndron i palëvizur në kursimin e baterisë, kur telefoni është i nxehtë dhe me animacionet e fikura.</string>
     <string name="meetune_canvas_song_off">Nuk ka canvas për këtë këngë</string>
     <string name="meetune_canvas_song_on">Shfaq canvas për këtë këngë</string>

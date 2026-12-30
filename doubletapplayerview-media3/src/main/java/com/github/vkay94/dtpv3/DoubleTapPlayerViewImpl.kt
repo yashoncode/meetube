@@ -60,7 +60,7 @@ open class DoubleTapPlayerViewImpl @JvmOverloads constructor(
     interface HoldListener {
         fun onHoldStart(x: Float, y: Float): Boolean
         /** MEETUBE(speed mode): the holding finger moved. */
-        fun onHoldMove(x: Float)
+        fun onHoldMove(x: Float, y: Float)
         fun onHoldEnd()
     }
 
@@ -227,7 +227,7 @@ open class DoubleTapPlayerViewImpl @JvmOverloads constructor(
         if (isHolding && ev.actionMasked == MotionEvent.ACTION_MOVE) {
             val finger = ev.findPointerIndex(holdPointerId)
             if (finger >= 0) {
-                holdListener?.onHoldMove(ev.getX(finger))
+                holdListener?.onHoldMove(ev.getX(finger), ev.getY(finger))
             }
         }
         if (isDoubleTapEnabled) {

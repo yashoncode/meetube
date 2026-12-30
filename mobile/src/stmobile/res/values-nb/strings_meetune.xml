@@ -396,6 +396,8 @@
     <string name="meetune_canvas_mobile_summary">Hent musikkvideosløyfer også på mobildata, omtrent 3 MB per sang</string>
     <string name="meetune_canvas_light">Lettere sløyfer</string>
     <string name="meetune_canvas_light_summary">Klipp sløyfene fra 480p-videoen, omtrent halve størrelsen</string>
+    <string name="meetune_canvas_lyrics">Sangtekst på Canvas i fullskjerm</string>
+    <string name="meetune_canvas_lyrics_summary">Trykk på Canvas for å skjule knappene, så vises sangteksten nederst</string>
     <string name="meetune_canvas_note">En sløyfe hentes én gang og spilles deretter fra telefonen. Canvas står stille i batterisparing, når telefonen er varm, og når animasjoner er av.</string>
     <string name="meetune_canvas_song_off">Ingen canvas til sangen</string>
     <string name="meetune_canvas_song_on">Vis canvas for sangen</string>

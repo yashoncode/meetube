@@ -579,6 +579,7 @@
     <string name="mobile_settings_sheet_amoled_desc">E zezë e plotë në modalitetin e errët, e bardhë në atë të çelët</string>
     <string name="mobile_settings_sheet_mist">Mjegull</string>
     <string name="mobile_settings_sheet_mist_desc">Një vel i butë mjegulle, me faqen pas të turbulluar</string>
+    <string name="mobile_settings_sheet_liquid_desc">Xham i tejdukshëm që e përkul faqen në skaje</string>
     <string name="mobile_settings_home_effect">Efekti i sfondit</string>
     <string name="mobile_settings_home_effect_off_desc">Faqet rrinë palëvizur</string>
     <string name="mobile_settings_home_effect_snow">Borë</string>
@@ -784,6 +785,7 @@
     <string name="mobile_settings_subs_strip_summary">Shfaq rreshtin me fotot e kanaleve sipër Abonimeve</string>
     <string name="mobile_settings_subs_posts">Postimet e komunitetit te Abonimet</string>
     <string name="mobile_settings_subs_posts_summary">Shfaq postimet e fundit të kanaleve të tua mes videove</string>
+    <string name="mobile_settings_home_posts">Postimet e komunitetit te Kryefaqja</string>
     <string name="mobile_settings_haptics">Dridhjet</string>
     <string name="mobile_settings_haptics_summary">Një dridhje e vogël te prekjet, tërheqjet dhe shtypjet e gjata</string>
     <string name="mobile_settings_haptics_shorts">Rrëshqitja në Shorts</string>

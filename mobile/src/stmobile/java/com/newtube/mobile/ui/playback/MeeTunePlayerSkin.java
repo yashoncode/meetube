@@ -226,7 +226,7 @@ public final class MeeTunePlayerSkin {
     /** Songs whose maxresdefault the next-song fetch found missing (a failed load isn't cached). */
     private static final java.util.Set<String> NO_MAXRES = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
 
-    /** The player may move: nothing is over it, or only a glass menu that is standing still. */
+    /** The player may move: nothing is over it, or only a glass menu that is not scrolling. */
     private static boolean awake(View view) {
         return view.hasWindowFocus() || com.newtube.mobile.ui.meetune.MeeTuneSongMenu.resting();
     }
@@ -441,6 +441,15 @@ public final class MeeTunePlayerSkin {
                     }
 
                     @Override
+                    public boolean onSingleTapConfirmed(@androidx.annotation.NonNull android.view.MotionEvent e) {
+                        if (!mClear && mCanvasClip != null && mCanvasLevel > 0f && !mVideoSong
+                                && (mLand ? onCover(e.getRawX(), e.getRawY()) : besideCover(e.getRawY()))) {
+                            setClear(true);
+                        }
+                        return false;
+                    }
+
+                    @Override
                     public void onLongPress(@androidx.annotation.NonNull android.view.MotionEvent e) {
                         if (!onCover(e.getRawX(), e.getRawY()) || mVideo == null) return;
                         mSwipeDown = null; // the info sheet took this touch: its release is no swipe
@@ -457,6 +466,13 @@ public final class MeeTunePlayerSkin {
                     }
                 });
         mRoot.setOnTouchListener((v, event) -> {
+            if (mClear && event.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) mClearTouch = true;
+            if (mClearTouch) { // the touch that brings the controls back does nothing else
+                setClear(false);
+                int action = event.getActionMasked();
+                if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) mClearTouch = false;
+                return false;
+            }
             taps.onTouchEvent(event);
             swipeCover(event);
             return false; // the page still takes the touch itself
@@ -1104,8 +1120,119 @@ public final class MeeTunePlayerSkin {
         fitArt();
     }
 
+    /** Issue #834: a tap on the canvas leaves it alone on the page; any touch brings the controls back. */
+    private boolean mClear;
+    private boolean mClearTouch;
+
+    private void setClear(boolean clear) {
+        if (clear == mClear) return;
+        mClear = clear;
+        fade(mControlsColumn, !clear);
+        fade(mRoot.findViewById(R.id.meetune_player_handle), !clear);
+        clearLyrics();
+    }
+
+    /** The lone canvas's lyrics: a dark foot that fades, and the lines that move in it. Built when first needed. */
+    @Nullable private android.widget.FrameLayout mClearFoot;
+    private com.newtube.mobile.ui.meetune.MeeTuneLockLyrics mClearLyrics;
+    @Nullable private android.animation.ValueAnimator mClearMove;
+    private boolean mClearShown;
+    /** What the lines were made of: other words, letters or timing make them again. */
+    @Nullable private Object mClearWords;
+
+    /** Shows, feeds or takes away the lone canvas's lyrics; every tick too, as they may come late. */
+    private void clearLyrics() {
+        Context context = mRoot.getContext();
+        boolean show = mClear && timed() && com.newtube.mobile.ui.meetune.MeeTuneCanvas.lyrics(context);
+        if (show) {
+            if (mClearFoot == null) {
+                mClearFoot = new android.widget.FrameLayout(context);
+                mClearFoot.setVisibility(View.GONE);
+                mClearLyrics = new com.newtube.mobile.ui.meetune.MeeTuneLockLyrics(context, null);
+                mClearFoot.addView(mClearLyrics);
+                ((ViewGroup) mRoot).addView(mClearFoot, ((ViewGroup) mRoot).indexOfChild(mControlsColumn));
+            }
+            Object words = java.util.Arrays.asList(mLyrics, mRomanized, mLyricsOffset);
+            if (!words.equals(mClearWords)) {
+                mClearWords = words;
+                mClearLyrics.setWords(MeeTuneLockScreen.words(mLyrics, mRomanized, mLyricsOffset), false);
+            }
+            mClearLyrics.setPosition(mControls.position(), mControls.playing());
+        }
+        if (show == mClearShown) return;
+        mClearShown = show;
+        if (show) {
+            mClearLyrics.applyPrefs();
+            placeClearLyrics();
+        }
+        moveClearLyrics(show);
+    }
+
+    /** Along the page's foot; sideways the right half, where the controls were. */
+    private void placeClearLyrics() {
+        if (mClearFoot == null) return;
+        float dp = mRoot.getResources().getDisplayMetrics().density;
+        Insets bars = bars();
+        mClearFoot.setLayoutParams(mLand
+                ? new android.widget.FrameLayout.LayoutParams(mRoot.getWidth() / 2, ViewGroup.LayoutParams.MATCH_PARENT, android.view.Gravity.END)
+                : new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        Math.round(mRoot.getHeight() * 0.48f), android.view.Gravity.BOTTOM));
+        int side = Math.round(28 * dp);
+        mClearLyrics.setPadding(side, mLand ? bars.top : Math.round(56 * dp), side + (mLand ? bars.right : 0),
+                bars.bottom + Math.round(12 * dp));
+        // white words on a bright clip: the foot darkens under them
+        mClearFoot.setBackground(new android.graphics.drawable.GradientDrawable(mLand
+                ? android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT
+                : android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0, 0x80000000, 0xB3000000}));
+    }
+
+    /**
+     * In: out of a blur, rising and growing, its lines one after another. Out: they sink back into the
+     * blur, quicker. Either way it turns around from where it is.
+     */
+    private void moveClearLyrics(boolean in) {
+        float from = mClearMove != null ? (float) mClearMove.getAnimatedValue() : in ? 0f : 1f;
+        if (mClearMove != null) {
+            mClearMove.removeAllListeners();
+            mClearMove.cancel();
+        }
+        float dp = mRoot.getResources().getDisplayMetrics().density;
+        if (in) {
+            mClearFoot.setVisibility(View.VISIBLE);
+            mClearLyrics.enter();
+        }
+        android.animation.ValueAnimator move = android.animation.ValueAnimator.ofFloat(from, in ? 1f : 0f);
+        move.setDuration(in ? 700 : 280);
+        move.setInterpolator(in ? com.newtube.mobile.ui.common.Motion.EMPHASIZED_DECELERATE
+                : com.newtube.mobile.ui.common.Motion.EMPHASIZED_ACCELERATE);
+        move.addUpdateListener(a -> clearLyricsAt((float) a.getAnimatedValue(), dp));
+        move.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                mClearMove = null;
+                if (!in) mClearFoot.setVisibility(View.GONE);
+            }
+        });
+        mClearMove = move;
+        clearLyricsAt(from, dp);
+        move.start();
+    }
+
+    /** The lone canvas's lyrics {@code f} of the way in. */
+    private void clearLyricsAt(float f, float dp) {
+        mClearFoot.setAlpha(Math.min(1f, f * 1.5f));
+        mClearLyrics.setTranslationY((1f - f) * 56 * dp);
+        mClearLyrics.setScaleX(0.92f + 0.08f * f);
+        mClearLyrics.setScaleY(0.92f + 0.08f * f);
+        if (android.os.Build.VERSION.SDK_INT < 31) return;
+        float blur = (1f - f) * 24 * dp;
+        mClearLyrics.setRenderEffect(blur < 0.5f ? null
+                : android.graphics.RenderEffect.createBlurEffect(blur, blur, android.graphics.Shader.TileMode.DECAL));
+    }
+
     /** Back to the still cover (a new song, or a clip that would not play). */
     private void stopCanvas() {
+        setClear(false);
         mCanvasClip = null;
         if (mCanvasPlayer != null) mCanvasPlayer.stop();
         if (mCanvasFade != null) mCanvasFade.cancel(); // run on, it showed this clip's last frame over the next song
@@ -1777,6 +1904,7 @@ public final class MeeTunePlayerSkin {
         mPage.setLayoutParams(page);
         mRoot.post(this::fitArt);
         padPage();
+        if (mClearShown) placeClearLyrics();
     }
 
     /**
@@ -2957,6 +3085,7 @@ public final class MeeTunePlayerSkin {
      */
     private void setMode(int mode) {
         if (mode == mMode) return;
+        setClear(false);
         int from = mMode;
         boolean queue = mode == QUEUE;
         boolean games = mode == GAMES;
@@ -3881,6 +4010,7 @@ public final class MeeTunePlayerSkin {
         }
         mLyricsButtonBg = mLyricsButton.getBackground();
         mLyricsOn = rounded(0x66FFFFFF, 26 * dp);
+        if (mGlastic) com.newtube.mobile.ui.common.SlideLens.over(mButtonRow, false, false);
         sizeGlacier(false);
         tintGlacier(0xFFF2F2F2); // until the cover's colour is known
     }
@@ -4544,6 +4674,7 @@ public final class MeeTunePlayerSkin {
             showPlayMode(modeButton, playMode); // changed from the notification or the lock screen
         }
         followLyrics(position);
+        clearLyrics();
         if (mAudio != null && !mVolume.isPressed()) { // the keys moved it, or the drag ended between steps
             int step = mAudio.getStreamVolume(AudioManager.STREAM_MUSIC);
             if (Math.round((float) mVolume.getProgress() / VOLUME_FINE) != step) mVolume.setProgress(step * VOLUME_FINE);
@@ -5124,7 +5255,7 @@ public final class MeeTunePlayerSkin {
             if (mMoving) {
                 long now = android.os.SystemClock.uptimeMillis();
                 if (mPhaseAt != 0) mPhase = (mPhase + (now - mPhaseAt) * WAVE_SPEED) % (float) (2 * Math.PI);
-                boolean flowing = awake(this); // under a sheet or a moving menu the wave holds (issue #488)
+                boolean flowing = awake(this); // under a sheet or a scrolling menu the wave holds (issue #488)
                 mPhaseAt = flowing ? now : 0; // and flows on from there, without a jump
                 if (flowing) postInvalidateOnAnimation();
             } else {

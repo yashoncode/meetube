@@ -597,6 +597,7 @@
     <string name="mobile_settings_subs_strip_summary">إظهار صف صور القنوات أعلى صفحة الاشتراكات</string>
     <string name="mobile_settings_subs_posts">منشورات المجتمع في الاشتراكات</string>
     <string name="mobile_settings_subs_posts_summary">إظهار أحدث منشورات قنواتك بين الفيديوهات</string>
+    <string name="mobile_settings_home_posts">منشورات المجتمع في الصفحة الرئيسية</string>
     <string name="mobile_settings_downloads_summary">المجلد والجودة والتنزيل التلقائي</string>
     <string name="mobile_settings_download_quality">جودة التنزيل</string>
     <string name="mobile_settings_download_audio_format">تنسيق تنزيل الصوت</string>
@@ -878,6 +879,7 @@
     <string name="mobile_settings_sheet_amoled_desc">أسود خالص في الوضع الداكن وأبيض بسيط في الوضع الفاتح</string>
     <string name="mobile_settings_sheet_mist">ضباب</string>
     <string name="mobile_settings_sheet_mist_desc">ستار ضبابي ناعم مع تمويه الصفحة خلفه</string>
+    <string name="mobile_settings_sheet_liquid_desc">زجاج شفاف يحني الصفحة عند حوافه</string>
     <string name="mobile_settings_shorts_sharp_ends">حافة علوية وسفلية واضحة في Shorts</string>
     <string name="mobile_settings_shorts_sharp_ends_summary">يحصل أعلى مقطع Short وأسفله على حواف مستديرة واضحة مثل جانبيه، بدلًا من التلاشي في التوهّج</string>
     <string name="mobile_settings_segment_ask_short">السؤال</string>

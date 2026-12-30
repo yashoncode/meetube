@@ -112,6 +112,19 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         if (rows.size() > 1) notifyItemRangeInserted(1, rows.size() - 1);
     }
 
+    /** The same page with more rows in it: what is on screen stays put, only bound anew. */
+    void setMore(List<Row> rows) {
+        int old = mRows.size();
+        if (rows.size() < old) {
+            setRows(rows);
+            return;
+        }
+        mRows.clear();
+        mRows.addAll(rows);
+        if (rows.size() > old) notifyItemRangeInserted(old, rows.size() - old);
+        if (old > 1) notifyItemRangeChanged(1, old - 1, "more"); // with a payload: no cross-fade
+    }
+
     /** Hairlines between a list's songs, from under their titles. */
     RecyclerView.ItemDecoration dividers(Context context) {
         android.graphics.Paint paint = new android.graphics.Paint();

@@ -371,7 +371,7 @@ public final class MeeTuneLockScreen implements MeeTuneLockFace.Host {
 
     /** The player's lyrics in the lock screen's own form, sooner by the song's Lyrics offset. */
     @Nullable
-    private static MeeTuneLock.Words words(@Nullable Lyrics lyrics, boolean romanized, long offset) {
+    static MeeTuneLock.Words words(@Nullable Lyrics lyrics, boolean romanized, long offset) {
         if (lyrics == null || lyrics.lines.isEmpty()) return null;
         int count = lyrics.lines.size();
         CharSequence[] lines = new CharSequence[count];
