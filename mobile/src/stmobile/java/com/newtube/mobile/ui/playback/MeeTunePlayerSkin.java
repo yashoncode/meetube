@@ -266,7 +266,7 @@ public final class MeeTunePlayerSkin {
             if (moving && !MiniPlayerBridge.isActive()) { // the ambient follows a moving picture
                 if (mVideoSong) holdVideo();
                 int speed = MeeTune.ambientSpeed(mRoot.getContext());
-                if (++mVideoTicks % AMBIENT_TICKS[speed] == 0) videoAmbient(AMBIENT_MELT_MS[speed]);
+                if (++mVideoTicks % AMBIENT_TICKS[speed] == 0) videoAmbient(AMBIENT_MELT_MS[speed], AMBIENT_TAKE[speed]);
             }
             mRoot.postDelayed(this, TICK_MS);
         }
@@ -888,7 +888,9 @@ public final class MeeTunePlayerSkin {
     private int mVideoTicks;
     /** Ambient speed: ticks between video frames (0.25 s, 0.5 s, 2 s, 4 s) and how long each melts in. */
     private static final int[] AMBIENT_TICKS = {1, 2, 8, 16};
-    private static final int[] AMBIENT_MELT_MS = {150, 400, 1200, 2000};
+    private static final int[] AMBIENT_MELT_MS = {150, 480, 1200, 2000};
+    /** How much of each new frame the ambient takes. Fast takes half: whole, every cut in the video flickered. */
+    private static final float[] AMBIENT_TAKE = {1f, 0.5f, 1f, 1f};
 
     /**
      * The card's picture back if another view took it (MeeTune's pill): ExoPlayer drops its listener
@@ -905,7 +907,7 @@ public final class MeeTunePlayerSkin {
     @Nullable private android.graphics.Bitmap mLastAmbientFrame;
 
     /** The ambient follows the video: a tiny frame of it, blurred and melted in like a new cover's. */
-    private void videoAmbient(int meltMs) {
+    private void videoAmbient(int meltMs, float take) {
         if (!MeeTune.ambient(mRoot.getContext())) return;
         View surface = mCanvasVideo.getVideoSurfaceView();
         if (!(surface instanceof android.view.TextureView) || !((android.view.TextureView) surface).isAvailable()) return;
@@ -1551,10 +1553,11 @@ public final class MeeTunePlayerSkin {
      * new one's. It had a load of its own, which could end empty while the cover showed: a black player.
      */
     private void ambient(android.graphics.drawable.Drawable art) {
-        ambient(art, 700);
+        ambient(art, 700, 1f);
     }
 
-    private void ambient(android.graphics.drawable.Drawable art, int meltMs) {
+    /** {@code take}: how much of {@code art} goes in, the rest stays what shows now. */
+    private void ambient(android.graphics.drawable.Drawable art, int meltMs, float take) {
         // Blurred once, small, here: a live blur on the view cost the GPU 10 to 20 ms a frame while the
         // player flew to the pill, and the scaled-up tiny bitmap looks the same.
         int iw = art.getIntrinsicWidth(), ih = art.getIntrinsicHeight();
@@ -1568,24 +1571,40 @@ public final class MeeTunePlayerSkin {
         int dw = Math.round(iw * fill), dh = Math.round(ih * fill);
         art.setBounds((w - dw) / 2, (h - dh) / 2, (w - dw) / 2 + dw, (h - dh) / 2 + dh);
         Canvas canvas = new Canvas(small);
+        canvas.drawColor(0xFF141414); // the player's own background: the melt needs both sides opaque
         art.draw(canvas);
         if (mTheme == MeeTune.THEME_DEFAULT && !mVideoSong && mCanvasClip == null && !mLand) carryOn(art, canvas, w, h);
         art.setBounds(bounds);
         com.newtube.mobile.ui.common.SheetGlass.blur(small, 5);
-        android.graphics.drawable.Drawable bg = new android.graphics.drawable.BitmapDrawable(mBg.getResources(), small);
         android.graphics.drawable.Drawable old = mBg.getDrawable();
         if (old instanceof android.graphics.drawable.TransitionDrawable) { // melt from the last, not a chain of melts
             old = ((android.graphics.drawable.TransitionDrawable) old).getDrawable(1);
         }
+        if (take < 1f && old instanceof android.graphics.drawable.BitmapDrawable) {
+            Paint rest = new Paint(Paint.FILTER_BITMAP_FLAG);
+            rest.setAlpha(Math.round(255 * (1f - take)));
+            canvas.drawBitmap(((android.graphics.drawable.BitmapDrawable) old).getBitmap(), null, new android.graphics.Rect(0, 0, w, h), rest);
+        }
+        android.graphics.drawable.Drawable bg = new android.graphics.drawable.BitmapDrawable(mBg.getResources(), small);
         if (old == null) {
             mBg.setImageDrawable(bg);
             return;
         }
-        android.graphics.drawable.TransitionDrawable melt =
-                new android.graphics.drawable.TransitionDrawable(new android.graphics.drawable.Drawable[] {old, bg});
-        melt.setCrossFadeEnabled(true);
+        android.graphics.drawable.TransitionDrawable melt = melt(old, bg);
         mBg.setImageDrawable(melt);
         melt.startTransition(meltMs);
+    }
+
+    /**
+     * The new one fades in over the old, which stays whole under it. A cross-fade thins both, so halfway a
+     * quarter of the near-black background came through: the ambient blinked darker on every melt.
+     */
+    static android.graphics.drawable.TransitionDrawable melt(android.graphics.drawable.Drawable old,
+            android.graphics.drawable.Drawable next) {
+        android.graphics.drawable.TransitionDrawable melt =
+                new android.graphics.drawable.TransitionDrawable(new android.graphics.drawable.Drawable[] {old, next});
+        melt.setCrossFadeEnabled(false);
+        return melt;
     }
 
     /**

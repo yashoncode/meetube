@@ -49,7 +49,7 @@ public final class AmbientGlow implements Runnable {
     // Instant keeps up with a fast colour change (issue #452): at 0.25 s plus a 150 ms fade it showed a
     // frame or two behind. Its fade ends before the next copy, so each step lands whole.
     private static final long[] INTERVALS_MS = {100, 500, 2000, 4000};
-    private static final long[] FADES_MS = {80, 400, 1200, 2000};
+    private static final long[] FADES_MS = {80, 480, 1200, 2000};
     private static long INTERVAL_MS = INTERVALS_MS[2];
     private static long FADE_MS = FADES_MS[2];
     private static final int GLOW_ALPHA = 210; // ~0.8: YouTube's glow reads strong right under the video
@@ -545,6 +545,12 @@ public final class AmbientGlow implements Runnable {
         mLastFrame = frame != null ? frame.copy(Bitmap.Config.ARGB_8888, false) : mLastFrame;
         if (frame != null) {
             blur(frame);
+            if (INTERVAL_MS == INTERVALS_MS[1] && mStaticFrame == null && mDrawable.mCurrent != null) {
+                // Fast takes half of each new frame: whole, every cut in the video flickered.
+                Paint rest = new Paint();
+                rest.setAlpha(128);
+                new Canvas(frame).drawBitmap(mDrawable.mCurrent, 0, 0, rest);
+            }
             mDrawable.push(frame);
             mSideGlow.push(frame);
             mFill.push(frame);
@@ -560,6 +566,15 @@ public final class AmbientGlow implements Runnable {
             sEdgeRight = right;
             if (mFillHost != null) mFillHost.invalidate();
         }
+    }
+
+    /**
+     * The old frame's alpha under a new one {@code mix} of the way in, so the two together stay at
+     * {@code alpha} (0 to 255) all along. Plainly fading one out and the other in let the page through
+     * halfway: the glow dipped on every frame it took.
+     */
+    static int underAlpha(float alpha, float mix) {
+        return Math.round(alpha * (1f - mix) / (1f - alpha / 255f * mix));
     }
 
     private static final int EDGE_ROWS = 6;
@@ -746,7 +761,7 @@ public final class AmbientGlow implements Runnable {
             mBand.set(bounds.left, bounds.top, bounds.right, bounds.top + top);
             mSource.set(0, 0, FRAME_W, FRAME_H / 4); // the top quarter: what the bar sits on
             if (mPrevious != null && mMix < 1f) {
-                mFrame.setAlpha(Math.round(GLOW_ALPHA * (1f - mMix) * mAlpha / 255f));
+                mFrame.setAlpha(underAlpha(GLOW_ALPHA * mAlpha / 255f, mMix));
                 canvas.drawBitmap(mPrevious, mSource, mBand, mFrame);
             }
             mFrame.setAlpha(Math.round(GLOW_ALPHA * mMix * mAlpha / 255f));
@@ -827,7 +842,7 @@ public final class AmbientGlow implements Runnable {
             canvas.save();
             canvas.clipRect(getBounds());
             if (mPrevious != null && mMix < 1f) {
-                mFrame.setAlpha(Math.round(GLOW_ALPHA * (1f - mMix)));
+                mFrame.setAlpha(underAlpha(GLOW_ALPHA, mMix));
                 canvas.drawBitmap(mPrevious, null, mFrameRect, mFrame);
             }
             mFrame.setAlpha(Math.round(GLOW_ALPHA * mMix));
