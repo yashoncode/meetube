@@ -1463,7 +1463,9 @@ public final class MeeTunePlayerSkin {
             float blur = Math.round(16 * a) * step;
             Float had = BLURRED.put(view, blur);
             if (blur == 0f || had == null || had != blur) {
-                view.setRenderEffect(blur == 0f ? null : RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP));
+                // The names (they don't turn) fade past their edge: CLAMP drew the pill's last row on as a line under it
+                view.setRenderEffect(blur == 0f ? null : RenderEffect.createBlurEffect(blur, blur,
+                        turn == 0f ? Shader.TileMode.DECAL : Shader.TileMode.CLAMP));
             }
         }
     }
