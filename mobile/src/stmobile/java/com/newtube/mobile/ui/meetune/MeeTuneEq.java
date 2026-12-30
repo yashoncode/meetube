@@ -2,11 +2,15 @@ package com.newtube.mobile.ui.meetune;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
 
 import androidx.annotation.Nullable;
 import androidx.media3.common.C;
 import androidx.media3.common.audio.AudioProcessor;
 import androidx.media3.common.audio.BaseAudioProcessor;
+
+import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import java.nio.ByteBuffer;
 import java.util.Locale;
@@ -18,13 +22,20 @@ import java.util.Locale;
  * <ul>
  *     <li>Dynamic: one point on a pad. Left/right tilts the sound warmer or brighter, down scoops the
  *     middle and up brings it forward; Broad moves wide stretches, Focused only the ends.</li>
- *     <li>Manual: the seven bands one by one, from a preset or your own.</li>
+ *     <li>Manual: the seven bands one by one, or twelve (32 Hz to 16 kHz), from a preset or your own.</li>
  * </ul>
  * Balance quietens one ear. Off, or a MeeTube video playing: the processor copies the sound untouched.
+ *
+ * <p>MEETUNE(issue #835): with "Separate for each device" on (off until the user turns it on), the phone's
+ * speaker and every pair of headphones or speaker connected to it keep settings of their own, switched to as
+ * the sound moves there. A new one starts as the phone's are then. Off, one equalizer is for everything.
  */
 public final class MeeTuneEq {
     static final int[] FREQUENCIES = {60, 150, 400, 1000, 2500, 6000, 14000};
     static final String[] LABELS = {"60", "150", "400", "1k", "2.5k", "6k", "14k"};
+    /** Manual's twelve bands, for those who want finer steps. */
+    static final int[] FINE_FREQUENCIES = {32, 64, 125, 250, 500, 1000, 2000, 4000, 6000, 8000, 12000, 16000};
+    private static final String[] FINE_LABELS = {"32", "64", "125", "250", "500", "1k", "2k", "4k", "6k", "8k", "12k", "16k"};
     static final float MAX_DB = 12f;
     /** The pad's points each way from its centre: -5..5 on both axes. */
     static final int TONE_STEPS = 5;
@@ -56,6 +67,12 @@ public final class MeeTuneEq {
     /** A MeeTune song is playing (set by the music player); MeeTube videos keep their sound. */
     private static volatile boolean sPlaying;
     private static boolean sLoaded;
+    /** Where songs play now: "" the phone itself, else the ending of that output's keys (see {@link #outputKey}). */
+    private static volatile String sOutput = "";
+    @Nullable private static volatile CharSequence sOutputName;
+    /** Main thread: the Equalizer page open now, told when the output changes. */
+    private static final java.util.List<Runnable> sOutputListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static Context sContext;
 
     private MeeTuneEq() {
     }
@@ -164,6 +181,9 @@ public final class MeeTuneEq {
     /** The player says whether what plays now is a MeeTune song. */
     public static void setPlaying(boolean playing) {
         sPlaying = playing;
+        // ponytail: the output picked in Android's own switcher with both still connected is seen here, at the
+        // next song (or on the Equalizer page): apps get no callback for that move.
+        if (playing && sContext != null) followOutput(sContext);
     }
 
     /** Whether the player skips silence now: MeeTune songs only, and never in a party (everyone hears the same second). */
@@ -177,70 +197,218 @@ public final class MeeTuneEq {
     }
 
     private static SharedPreferences prefs(Context context) {
+        start(context);
         return context.getApplicationContext().getSharedPreferences("meetune", Context.MODE_PRIVATE);
+    }
+
+    // ------------------------------------------------------------------------------ the output's own settings
+
+    private static final String[] KEYS = {"eq_enabled", "eq_mode", "eq_tone_x", "eq_tone_y", "eq_tone_focused",
+            "eq_preset", "eq_bands", "eq_balance"};
+
+    /** The current output's name for a setting. */
+    private static String key(String name) {
+        return name + sOutput;
+    }
+
+    /** "" for the phone; the same earbuds get the same key over classic Bluetooth and LE. */
+    static String outputKey(int type, @Nullable CharSequence name) {
+        switch (type) {
+            case AudioDeviceInfo.TYPE_WIRED_HEADPHONES:
+            case AudioDeviceInfo.TYPE_WIRED_HEADSET:
+                return "@wired"; // a plug has no name
+            case AudioDeviceInfo.TYPE_USB_HEADSET:
+            case AudioDeviceInfo.TYPE_USB_DEVICE:
+                return "@usb:" + name;
+            default:
+                return "@bt:" + name;
+        }
+    }
+
+    /** Follows the output from the first use on: headphones coming and going swap the curve at once. */
+    private static void start(Context context) {
+        synchronized (MeeTuneEq.class) {
+            if (sContext != null) return;
+            sContext = context.getApplicationContext();
+        }
+        Context app = sContext;
+        followOutput(app);
+        AudioManager audio = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+        if (audio == null) return;
+        audio.registerAudioDeviceCallback(new android.media.AudioDeviceCallback() {
+            @Override
+            public void onAudioDevicesAdded(AudioDeviceInfo[] added) {
+                followOutput(app);
+            }
+
+            @Override
+            public void onAudioDevicesRemoved(AudioDeviceInfo[] removed) {
+                followOutput(app);
+            }
+        }, new android.os.Handler(android.os.Looper.getMainLooper()));
+    }
+
+    static boolean isPerDevice(Context context) {
+        return context.getApplicationContext().getSharedPreferences("meetune", Context.MODE_PRIVATE)
+                .getBoolean("eq_per_device", false);
+    }
+
+    /** Off, every output is back on the phone's settings; the devices' own wait for it to be on again. */
+    static void setPerDevice(Context context, boolean on) {
+        prefs(context).edit().putBoolean("eq_per_device", on).apply();
+        followOutput(context);
+    }
+
+    static void followOutput(Context context) {
+        AudioDeviceInfo device = !isPerDevice(context) ? null : com.newtube.mobile.ui.playback.MeeTunePlayerSkin.output(
+                (AudioManager) context.getSystemService(Context.AUDIO_SERVICE));
+        String output = device == null ? "" : outputKey(device.getType(), device.getProductName());
+        synchronized (MeeTuneEq.class) {
+            if (output.equals(sOutput)) return;
+            adopt(context.getApplicationContext().getSharedPreferences("meetune", Context.MODE_PRIVATE), output);
+            sOutputName = device == null ? null : device.getProductName();
+            sOutput = output;
+            apply(context);
+        }
+        for (Runnable listener : sOutputListeners) listener.run();
+    }
+
+    /** An output heard for the first time gets a copy of the phone's settings, its own from then on. */
+    static void adopt(SharedPreferences prefs, String output) {
+        if (output.isEmpty() || prefs.contains("eq_enabled" + output)) return;
+        java.util.Map<String, ?> all = prefs.getAll();
+        SharedPreferences.Editor edit = prefs.edit().putBoolean("eq_enabled" + output, false);
+        for (String key : KEYS) {
+            Object value = all.get(key);
+            if (value instanceof Boolean) edit.putBoolean(key + output, (Boolean) value);
+            else if (value instanceof Integer) edit.putInt(key + output, (Integer) value);
+            else if (value instanceof Float) edit.putFloat(key + output, (Float) value);
+            else if (value instanceof String) edit.putString(key + output, (String) value);
+        }
+        edit.apply();
+    }
+
+    /** What the settings shown are for: "This phone", "Wired headphones" or the device's name. */
+    static String outputName(Context context) {
+        start(context);
+        CharSequence name = sOutputName;
+        if (sOutput.isEmpty()) return context.getString(R.string.meetune_this_phone);
+        return "@wired".equals(sOutput) || name == null || name.length() == 0 ? context.getString(R.string.meetune_eq_wired) : name.toString();
+    }
+
+    /** Runs {@code changed} on the main thread when the output changes, while {@code view} is on screen. */
+    static void watchOutput(android.view.View view, Runnable changed) {
+        view.addOnAttachStateChangeListener(new android.view.View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(android.view.View v) {
+                sOutputListeners.add(changed);
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(android.view.View v) {
+                sOutputListeners.remove(changed);
+            }
+        });
     }
 
     // ------------------------------------------------------------------------------ settings
 
     static boolean isEnabled(Context context) {
-        return prefs(context).getBoolean("eq_enabled", false);
+        return prefs(context).getBoolean(key("eq_enabled"), false);
     }
 
     static void setEnabled(Context context, boolean on) {
-        prefs(context).edit().putBoolean("eq_enabled", on).apply();
+        prefs(context).edit().putBoolean(key("eq_enabled"), on).apply();
         apply(context);
     }
 
     static int mode(Context context) {
-        return prefs(context).getInt("eq_mode", DYNAMIC);
+        return prefs(context).getInt(key("eq_mode"), DYNAMIC);
     }
 
     static void setMode(Context context, int mode) {
-        prefs(context).edit().putInt("eq_mode", mode).apply();
+        prefs(context).edit().putInt(key("eq_mode"), mode).apply();
         apply(context);
     }
 
     static int toneX(Context context) {
-        return prefs(context).getInt("eq_tone_x", 0);
+        return prefs(context).getInt(key("eq_tone_x"), 0);
     }
 
     static int toneY(Context context) {
-        return prefs(context).getInt("eq_tone_y", 0);
+        return prefs(context).getInt(key("eq_tone_y"), 0);
     }
 
     static void setTone(Context context, int x, int y) {
-        prefs(context).edit().putInt("eq_tone_x", clampStep(x)).putInt("eq_tone_y", clampStep(y)).apply();
+        prefs(context).edit().putInt(key("eq_tone_x"), clampStep(x)).putInt(key("eq_tone_y"), clampStep(y)).apply();
         apply(context);
     }
 
     static boolean isFocused(Context context) {
-        return prefs(context).getBoolean("eq_tone_focused", false);
+        return prefs(context).getBoolean(key("eq_tone_focused"), false);
     }
 
     static void setFocused(Context context, boolean focused) {
-        prefs(context).edit().putBoolean("eq_tone_focused", focused).apply();
+        prefs(context).edit().putBoolean(key("eq_tone_focused"), focused).apply();
         apply(context);
     }
 
     /** The Manual preset, or {@link #CUSTOM}. */
     static int preset(Context context) {
-        int preset = prefs(context).getInt("eq_preset", 0);
+        int preset = prefs(context).getInt(key("eq_preset"), 0);
         return preset >= 0 && preset < PRESETS.length ? preset : CUSTOM;
     }
 
     static void setPreset(Context context, int preset) {
-        prefs(context).edit().putInt("eq_preset", preset).apply();
+        prefs(context).edit().putInt(key("eq_preset"), preset).apply();
         apply(context);
     }
 
-    /** The Manual gains in dB: the preset's, or your own. */
+    /** Manual shows twelve bands, not seven. One choice for every output: it is how the curve is drawn, not its sound. */
+    static boolean isFine(Context context) {
+        return prefs(context).getBoolean("eq_twelve_bands", false);
+    }
+
+    static void setFine(Context context, boolean fine) {
+        prefs(context).edit().putBoolean("eq_twelve_bands", fine).apply();
+        apply(context);
+    }
+
+    private static int[] frequencies(int bands) {
+        return bands == FINE_FREQUENCIES.length ? FINE_FREQUENCIES : FREQUENCIES;
+    }
+
+    static String[] labels(int bands) {
+        return bands == FINE_LABELS.length ? FINE_LABELS : LABELS;
+    }
+
+    /** The same curve read at the other set of bands: straight lines between its points, by octave. */
+    static float[] resample(float[] gains, int bands) {
+        if (gains.length == bands) return gains.clone();
+        int[] from = frequencies(gains.length), to = frequencies(bands);
+        float[] result = new float[bands];
+        for (int i = 0; i < bands; i++) {
+            int above = 0;
+            while (above < from.length && from[above] < to[i]) above++;
+            if (above == 0) result[i] = gains[0];
+            else if (above == from.length) result[i] = gains[above - 1];
+            else {
+                double share = Math.log(to[i] / (double) from[above - 1]) / Math.log(from[above] / (double) from[above - 1]);
+                result[i] = clampDb((float) (gains[above - 1] + share * (gains[above] - gains[above - 1])));
+            }
+        }
+        return result;
+    }
+
+    /** The Manual gains in dB, for the seven or twelve bands shown: the preset's, or your own. */
     static float[] bands(Context context) {
+        int shown = frequencies(isFine(context) ? FINE_FREQUENCIES.length : 0).length;
         int preset = preset(context);
         if (preset != CUSTOM) {
-            return PRESETS[preset].clone();
+            return resample(PRESETS[preset], shown);
         }
-        float[] gains = new float[FREQUENCIES.length];
-        String[] stored = prefs(context).getString("eq_bands", "").split(",");
+        String[] stored = prefs(context).getString(key("eq_bands"), "").split(",");
+        float[] gains = new float[frequencies(stored.length).length]; // as many as were shown when it was set
         for (int i = 0; i < Math.min(gains.length, stored.length); i++) {
             try {
                 gains[i] = clampDb(Float.parseFloat(stored[i]));
@@ -248,7 +416,7 @@ public final class MeeTuneEq {
                 // a missing band starts flat
             }
         }
-        return gains;
+        return resample(gains, shown);
     }
 
     /** Moving a band leaves the preset behind: the curve becomes your own. */
@@ -260,17 +428,17 @@ public final class MeeTuneEq {
             }
             stored.append(String.format(Locale.US, "%.1f", clampDb(gain)));
         }
-        prefs(context).edit().putInt("eq_preset", CUSTOM).putString("eq_bands", stored.toString()).apply();
+        prefs(context).edit().putInt(key("eq_preset"), CUSTOM).putString(key("eq_bands"), stored.toString()).apply();
         apply(context);
     }
 
     /** -1 (left only) .. 0 (centre) .. 1 (right only). */
     static float balance(Context context) {
-        return Math.max(-1f, Math.min(1f, prefs(context).getFloat("eq_balance", 0f)));
+        return Math.max(-1f, Math.min(1f, prefs(context).getFloat(key("eq_balance"), 0f)));
     }
 
     static void setBalance(Context context, float balance) {
-        prefs(context).edit().putFloat("eq_balance", Math.max(-1f, Math.min(1f, balance))).apply();
+        prefs(context).edit().putFloat(key("eq_balance"), Math.max(-1f, Math.min(1f, balance))).apply();
         apply(context);
     }
 
@@ -313,8 +481,18 @@ public final class MeeTuneEq {
         return Math.max(-MAX_DB, Math.min(MAX_DB, Math.round(db * 2) / 2f));
     }
 
+    /** How much {@code filters} together turn {@code hz} up. */
+    static double response(double[][] filters, double hz, int sampleRate) {
+        double cos = Math.cos(2 * Math.PI * hz / sampleRate), cos2 = 2 * cos * cos - 1, power = 1;
+        for (double[] f : filters) {
+            power *= (f[0] * f[0] + f[1] * f[1] + f[2] * f[2] + 2 * (f[0] * f[1] + f[1] * f[2]) * cos + 2 * f[0] * f[2] * cos2)
+                    / (1 + f[3] * f[3] + f[4] * f[4] + 2 * (f[3] + f[3] * f[4]) * cos + 2 * f[4] * cos2);
+        }
+        return Math.sqrt(power);
+    }
+
     /** Shelves at the ends, peaks between; the preamp takes the loudest boost back so nothing clips. */
-    private static final class Curve {
+    static final class Curve {
         final double[] gainDb;
         final boolean focused;
         final double preamp;
@@ -337,14 +515,19 @@ public final class MeeTuneEq {
         /** Normalized biquads {b0, b1, b2, a1, a2} per band (RBJ Audio EQ Cookbook). */
         double[][] coefficients(int sampleRate) {
             int n = gainDb.length;
+            int[] frequencies = frequencies(n);
             double[][] result = new double[n][];
             int count = 0;
             for (int i = 0; i < n; i++) {
-                double fc = FREQUENCIES[i];
+                double fc = frequencies[i];
                 if (fc >= sampleRate / 2.0) {
                     continue;
                 }
                 double q = i == 0 || i == n - 1 ? 0.7 : focused ? 1.6 : 1.0;
+                if (n == FINE_FREQUENCIES.length && i > 0 && i < n - 1) { // as wide as the way to its neighbours
+                    double width = Math.sqrt(frequencies[i + 1] / (double) frequencies[i - 1]);
+                    q = Math.sqrt(width) / (width - 1);
+                }
                 double a = Math.pow(10, gainDb[i] / 40);
                 double w0 = 2 * Math.PI * fc / sampleRate;
                 double cos = Math.cos(w0);
@@ -377,12 +560,22 @@ public final class MeeTuneEq {
             }
             return java.util.Arrays.copyOf(result, count);
         }
+
+        /** The preamp for these filters: twelve bands overlap, so theirs takes back the loudest point of the sum. */
+        double preamp(double[][] filters, int sampleRate) {
+            if (gainDb.length != FINE_FREQUENCIES.length) return preamp;
+            double loudest = 1;
+            for (double hz = 20; hz < Math.min(20000, sampleRate / 2.0); hz *= 1.02) {
+                loudest = Math.max(loudest, response(filters, hz, sampleRate));
+            }
+            return 1 / loudest;
+        }
     }
 
     /**
      * The bands on 16-bit or float PCM: always active for those, a plain copy while off or while a
      * MeeTube video plays, so switching needs no new audio track. A change of curve keeps the filters'
-     * memory (same band count), so dragging on the pad doesn't click.
+     * memory while the band count stays the same, so dragging on the pad doesn't click.
      */
     private static final class Processor extends BaseAudioProcessor {
         @Nullable private Curve mApplied;
@@ -544,10 +737,11 @@ public final class MeeTuneEq {
             mPrepared = true;
             int channels = Math.max(1, inputAudioFormat.channelCount);
             mCoefficients = curve.coefficients(inputAudioFormat.sampleRate);
+            double preamp = curve.preamp(mCoefficients, inputAudioFormat.sampleRate);
             mGain = new double[channels];
             for (int c = 0; c < channels; c++) {
                 // Balance only on stereo: channel 0 is left, 1 is right.
-                mGain[c] = curve.preamp * (channels != 2 ? 1 : c == 0 ? curve.left : curve.right);
+                mGain[c] = preamp * (channels != 2 ? 1 : c == 0 ? curve.left : curve.right);
             }
             if (!keepState || mState.length != channels || mState[0].length != mCoefficients.length * 4) {
                 mState = new double[channels][mCoefficients.length * 4];

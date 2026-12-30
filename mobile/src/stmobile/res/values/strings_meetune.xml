@@ -147,6 +147,10 @@
     <string name="meetune_eq_sound">Sound</string>
     <string name="meetune_eq_off">Off</string>
     <string name="meetune_eq_note">Shapes MeeTune\'s songs inside the app, before they reach the phone. MeeTube videos keep their own sound.</string>
+    <string name="meetune_eq_band_count">%1$d bands</string>
+    <string name="meetune_eq_devices">Separate for each device</string>
+    <string name="meetune_eq_devices_note">Your phone and each pair of headphones or speaker keep their own equalizer. Connect one and set it here.</string>
+    <string name="meetune_eq_wired">Wired headphones</string>
     <string name="meetune_eq_dynamic">Dynamic</string>
     <string name="meetune_eq_manual">Manual</string>
     <string name="meetune_eq_tone">Tone</string>
