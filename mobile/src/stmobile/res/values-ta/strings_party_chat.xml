@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">சாட்</string>
+    <string name="party_chat_hint">மெசேஜ், குறிப்பிட @</string>
+    <string name="party_chat_note">பார்ட்டியில் உள்ள அனைவரும் இதைப் படிக்கலாம். மெசேஜ்கள் MeeTube சர்வர் வழியாகச் செல்லும், முழுமையாக என்க்ரிப்ட் செய்யப்படாது, பார்ட்டி முடிந்ததும் நீக்கப்படும்.</string>
+    <string name="party_chat_slow">அடுத்ததை அனுப்பச் சில வினாடிகள் காத்திருக்கவும்</string>
+    <string name="party_chat_react">%s மூலம் உணர்வைத் தெரிவி</string>
+    <string name="party_chat_delete">அனைவருக்கும் நீக்கு</string>
+</resources>

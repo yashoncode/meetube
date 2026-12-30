@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">இந்தப் புரொஃபைலில் முகப்பு ஆஃபில் உள்ளது. தேடலிலும் சந்தாக்களிலும் வீடியோக்களைக் காணலாம்.</string>
+    <string name="mobile_profile_approved_empty">அனுமதித்த சேனல்களிலிருந்து இங்கே எதுவும் இல்லை. பெரியவர் ஒருவர் சேனலுக்குச் சந்தா சேர்ந்து அதை அனுமதிக்கலாம்.</string>
+    <string name="mobile_profile_not_approved">இந்தச் சேனல் அனுமதிக்கப்படவில்லை</string>
+    <string name="mobile_profile_not_approved_text">பெரியவர் ஒருவர் %1$s சேனலை அனுமதிக்கலாம். பிறகு அதன் வீடியோக்கள் இந்தப் புரொஃபைலில் இயங்கும்.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">பெரியவர் ஒருவர் இதை அனுமதிக்கலாம். பிறகு இதன் வீடியோக்கள் இந்தப் புரொஃபைலில் இயங்கும்.</string>
+    <string name="mobile_profile_approve">சேனலை அனுமதி</string>
+</resources>

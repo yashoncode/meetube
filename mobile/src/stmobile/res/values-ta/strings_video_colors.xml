@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">வீடியோ நிறங்கள்</string>
+    <string name="video_colors_compare">ஒப்பிட அழுத்திப் பிடிக்கவும்</string>
+    <string name="video_colors_note">எல்லா வீடியோக்களுக்கும், Shortsக்கும், மினி பிளேயருக்கும். ஒரு தோற்றம் ஆனில் இருக்கும்போது, HDR வீடியோக்கள் வழக்கமான நிறங்களில் இயங்கும்.</string>
+    <string name="video_colors_search_words">வீடியோ நிறங்கள் செறிவு மாறுபாடு ஒளிர்வு வெப்பம் சாயல் வடிப்பான் தோற்றம் video colors colours saturation contrast brightness exposure warmth hue tint vivid preset filter picture look</string>
+    <string name="video_colors_exposure">வெளிப்பாடு</string>
+    <string name="video_colors_brightness">ஒளிர்வு</string>
+    <string name="video_colors_contrast">மாறுபாடு</string>
+    <string name="video_colors_saturation">செறிவு</string>
+    <string name="video_colors_hue">வண்ணச்சாயல்</string>
+    <string name="video_colors_warmth">வெப்பம்</string>
+    <string name="video_colors_tint">நிறச்சாயல்</string>
+    <string name="video_colors_original">அசல்</string>
+    <string name="video_colors_vivid">துடிப்பானது</string>
+    <string name="video_colors_punchy">அழுத்தமானது</string>
+    <string name="video_colors_anime">அனிமே</string>
+    <string name="video_colors_cinema">சினிமா</string>
+    <string name="video_colors_warm">வெதுவெதுப்பு</string>
+    <string name="video_colors_cool">குளிர்ச்சி</string>
+    <string name="video_colors_soft">மென்மை</string>
+    <string name="video_colors_bright">பிரகாசம்</string>
+    <string name="video_colors_night">இரவு</string>
+    <string name="video_colors_sunset">அஸ்தமனம்</string>
+    <string name="video_colors_ocean">கடல்</string>
+    <string name="video_colors_vintage">விண்டேஜ்</string>
+    <string name="video_colors_faded">மங்கியது</string>
+    <string name="video_colors_sepia">செபியா</string>
+    <string name="video_colors_bw">கருப்பு வெள்ளை</string>
+    <string name="video_colors_noir">நுவார்</string>
+</resources>

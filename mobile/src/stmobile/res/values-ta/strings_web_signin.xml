@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">YouTubeஇல் உள்நுழையவும்</string>
+    <string name="mobile_web_signin_privacy">இது Googleஇன் சொந்தப் பக்கம். உங்கள் கடவுச்சொல்லை MeeTube ஒருபோதும் பார்க்காது.</string>
+    <string name="mobile_web_signin_loading">Googleஐத் திறக்கிறது</string>
+    <string name="mobile_web_signin_finishing">உள்நுழைவை முடிக்கிறது</string>
+    <string name="mobile_web_signin_failed">YouTube உள்நுழைவை முடிக்க முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.</string>
+    <string name="mobile_web_signin_retry">மீண்டும் முயல்க</string>
+    <string name="mobile_web_signin_explain_title">இன்னும் ஓர் உள்நுழைவு</string>
+    <string name="mobile_web_signin_explain_need">நேரலைச் சாட்டில் மெசேஜ் அனுப்பவும் இடுகைகளை லைக் செய்யவும், YouTubeஇன் சொந்த இணையப் பக்கத்தில் உள்நுழைய வேண்டும். ஒரு நிமிடம்தான் ஆகும், ஒருமுறை செய்தால் போதும்.</string>
+    <string name="mobile_web_signin_explain_current">உங்கள் தற்போதைய உள்நுழைவு அப்படியே இருந்து, வீடியோக்கள், வரலாறு, சந்தாக்களைத் தொடர்ந்து கையாளும்.</string>
+    <string name="mobile_web_signin_explain_risk">அதே Google கணக்கைப் பயன்படுத்தவும். அதிகாரப்பூர்வமற்ற ஆப்ஸ்களை Google ஏற்பதில்லை, எனவே நீங்கள் பயன்படுத்தும் கணக்குக்குச் சிறிய அபாயம் உள்ளது.</string>
+    <string name="mobile_web_signin_google">Google மூலம் உள்நுழை</string>
+    <string name="mobile_web_signin_not_now">இப்போது வேண்டாம்</string>
+    <string name="mobile_web_signin_sign_out">YouTube இணைய உள்நுழைவிலிருந்து வெளியேறவா?</string>
+    <string name="mobile_web_signin_sign_out_confirm">நேரலைச் சாட்டில் மெசேஜ் அனுப்ப மீண்டும் உள்நுழைய வேண்டியிருக்கும். உங்கள் தற்போதைய MeeTube உள்நுழைவு அப்படியே இருக்கும்.</string>
+    <string name="mobile_web_signin_sign_out_failed">வெளியேற முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="mobile_web_signin_signed_out">YouTube இணைய உள்நுழைவிலிருந்து வெளியேறினீர்கள்</string>
+    <string name="mobile_web_signin_add">இணையக் கணக்கைச் சேர்</string>
+    <string name="mobile_web_signin_choose">சாட் செய்யும் கணக்கு</string>
+    <string name="mobile_web_signin_switch">இணையக் கணக்கை மாற்று</string>
+    <string name="mobile_web_signin_expired">உங்கள் YouTube இணைய உள்நுழைவு காலாவதியானது. மீண்டும் உள்நுழையவும்.</string>
+    <string name="mobile_chat_as">%1$s ஆகச் சாட் செய்</string>
+    <string name="mobile_chat_hint">ஏதாவது சொல்லுங்கள்</string>
+    <string name="mobile_chat_send">மெசேஜ் அனுப்பு</string>
+    <string name="mobile_chat_send_failed">உங்கள் மெசேஜை அனுப்ப முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="mobile_chat_not_ready">சாட் இன்னும் தயாராகவில்லை. சற்று நேரத்தில் மீண்டும் முயலவும்.</string>
+    <string name="mobile_web_account_unnamed">Google கணக்கு</string>
+</resources>

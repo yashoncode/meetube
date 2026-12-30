@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">ஸ்லோ + ரிவெர்ப்</string>
+    <string name="meetune_slowed_speed">வேகம்</string>
+    <string name="meetune_slowed_reverb">ரிவெர்ப்</string>
+    <string name="meetune_slowed_bass">பேஸ்</string>
+    <string name="meetune_slowed_keep_pitch">அசல் சுருதியை வைத்திரு</string>
+    <string name="meetune_slowed_preset">ஸ்லோ</string>
+    <string name="meetune_slowed_nightcore">நைட்கோர்</string>
+</resources>

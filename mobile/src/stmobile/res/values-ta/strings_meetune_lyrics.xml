@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">பாடல் வரிகள்: %1$s</string>
+    <string name="meetune_lyrics_options">மொழிபெயர் அல்லது ஒலிபெயர்</string>
+    <string name="meetune_lyrics_translate">பாடல் வரிகளை மொழிபெயர்</string>
+    <string name="meetune_lyrics_translate_summary">ஒவ்வொரு வரியின் கீழும் அதன் பொருள்</string>
+    <string name="meetune_lyrics_translate_off">ஆஃப்</string>
+    <string name="meetune_lyrics_translating">பாடல் வரிகளை மொழிபெயர்க்கிறது…</string>
+    <string name="meetune_lyrics_translate_failed">பாடல் வரிகளை மொழிபெயர்க்க முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்</string>
+</resources>

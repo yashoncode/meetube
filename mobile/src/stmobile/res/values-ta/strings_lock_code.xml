@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">கடவுக்குறியீட்டை உள்ளிடவும்</string>
+    <string name="meetune_lock_code_choose">கடவுக்குறியீட்டைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="meetune_lock_code_again">மீண்டும் உள்ளிடவும்</string>
+    <string name="meetune_lock_code_mismatch">கடவுக்குறியீடுகள் பொருந்தவில்லை. மீண்டும் தொடங்கவும்.</string>
+    <string name="meetune_lock_code_wrong">தவறான கடவுக்குறியீடு</string>
+    <string name="meetune_lock_code_wait">%1$s வி. கழித்து முயலவும்</string>
+    <string name="meetune_lock_code_wait_min">%1$s நிமி. கழித்து முயலவும்</string>
+    <string name="meetune_lock_code_digits">%1$s இலக்கங்களைப் பயன்படுத்து</string>
+    <string name="meetune_lock_code_no_recovery">இந்த ஃபோனில் திரைப் பூட்டு இல்லாததால், மறந்த கடவுக்குறியீட்டை மீட்க முடியாது.</string>
+    <string name="meetune_lock_code_forgot">கடவுக்குறியீடு மறந்துவிட்டதா?</string>
+    <string name="meetune_lock_code_forgot_title">MeeTune கடவுக்குறியீட்டை அகற்று</string>
+    <string name="meetune_lock_code_forgot_text">உங்கள் ஃபோனின் திரைப் பூட்டைக் கொண்டு திறக்கவும்.</string>
+    <string name="meetune_lock_code_fingerprint">கைரேகையைப் பயன்படுத்து</string>
+    <string name="meetune_lock_code_fingerprint_title">MeeTuneஐத் திற</string>
+    <string name="meetune_lock_code_use_code">கடவுக்குறியீட்டைப் பயன்படுத்து</string>
+    <string name="meetune_lock_code_delete">நீக்கு</string>
+    <string name="meetune_lock_code_cancel">ரத்துசெய்</string>
+    <string name="meetune_lock_code_dots">%2$s இல் %1$s இலக்கங்கள் உள்ளிடப்பட்டன</string>
+</resources>

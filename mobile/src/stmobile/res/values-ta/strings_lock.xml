@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">டார்ச் இப்போது கிடைக்கவில்லை</string>
+    <string name="meetune_lock_no_camera">கேமரா ஆப்ஸ் இல்லை</string>
+    <string name="meetune_lock_hold">தனிப்பயனாக்க அழுத்திப் பிடிக்கவும்</string>
+    <string name="meetune_seek_glow">முன்னேற்றப் பட்டி ஒளிர்வு</string>
+</resources>

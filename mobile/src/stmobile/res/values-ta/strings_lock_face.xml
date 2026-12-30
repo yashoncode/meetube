@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">திறக்க மேலே ஸ்வைப் செய்யவும்</string>
+    <string name="meetune_lock_face_seek">பாடலின் நிலை</string>
+    <string name="meetune_lock_face_seek_state">%1$s / %2$s</string>
+    <string name="meetune_lock_face_torch">டார்ச்</string>
+    <string name="meetune_lock_face_motion">நகரும் படம்</string>
+    <string name="meetune_lock_face_camera">கேமரா</string>
+    <string name="meetune_lock_face_charging">சார்ஜ் ஆகிறது, %1$s</string>
+</resources>
