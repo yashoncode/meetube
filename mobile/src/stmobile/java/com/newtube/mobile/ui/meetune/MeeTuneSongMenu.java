@@ -151,14 +151,15 @@ public final class MeeTuneSongMenu {
                 p -> String.format(java.util.Locale.getDefault(), "%.2fx", 0.5f + p * 0.05f));
         android.widget.SeekBar reverb = slider(content, R.string.meetune_slowed_reverb, 20, p -> p * 5 + "%");
         android.widget.SeekBar bass = slider(content, R.string.meetune_slowed_bass, 20, p -> p * 5 + "%");
-        boolean[] keep = {MeeTuneSlowed.keepPitch(a)};
+        boolean on = MeeTuneSlowed.isOn(a);
+        boolean[] keep = {on && MeeTuneSlowed.keepPitch(a)};
         TextView[] pitchRow = new TextView[1];
         Runnable showPitch = () -> setRowText(pitchRow[0], a.getString(R.string.meetune_slowed_keep_pitch),
                 a.getString(keep[0] ? R.string.mobile_menu_on : R.string.mobile_menu_off));
         // on: what the sliders say, played now (the speed through the song's own, the pitch through the hook)
-        java.util.function.Consumer<Boolean> apply = on -> {
-            MeeTune.setSpeed(a, on ? 0.5f + speed.getProgress() * 0.05f : 1f);
-            MeeTuneSlowed.set(a, on, reverb.getProgress() * 0.05f, bass.getProgress() * 0.05f, keep[0]);
+        java.util.function.Consumer<Boolean> apply = play -> {
+            MeeTune.setSpeed(a, play ? 0.5f + speed.getProgress() * 0.05f : 1f);
+            MeeTuneSlowed.set(a, play, reverb.getProgress() * 0.05f, bass.getProgress() * 0.05f, keep[0]);
             if (a instanceof com.newtube.mobile.ui.playback.MobilePlaybackActivity) {
                 com.newtube.mobile.ui.playback.MobilePlaybackActivity p = (com.newtube.mobile.ui.playback.MobilePlaybackActivity) a;
                 p.setSpeed(MeeTune.speed(a));
@@ -180,7 +181,12 @@ public final class MeeTuneSongMenu {
         button(presets, R.drawable.ic_meetune_rewind, R.string.meetune_slowed_preset, () -> preset.accept(MeeTuneSlowed.SLOWED));
         button(presets, R.drawable.ic_meetune_forward, R.string.meetune_slowed_nightcore, () -> preset.accept(MeeTuneSlowed.NIGHTCORE));
         button(presets, R.drawable.ic_meetune_broom, R.string.mobile_menu_off, () -> {
+            // Everything back, not just the speed: what stayed here came on again with the next touch
             speed.setProgress(10);
+            reverb.setProgress(0);
+            bass.setProgress(0);
+            keep[0] = false;
+            showPitch.run();
             apply.accept(false);
         });
         pitchRow[0] = row(content, R.drawable.ic_player_speed, "", null, () -> {
@@ -189,10 +195,9 @@ public final class MeeTuneSongMenu {
             apply.accept(true);
         });
         showPitch.run();
-        boolean on = MeeTuneSlowed.isOn(a);
         speed.setProgress(Math.round((MeeTune.speed(a) - 0.5f) / 0.05f));
-        reverb.setProgress(Math.round((on ? MeeTuneSlowed.reverb(a) : MeeTuneSlowed.SLOWED[1]) * 20));
-        bass.setProgress(Math.round((on ? MeeTuneSlowed.bass(a) : MeeTuneSlowed.SLOWED[2]) * 20));
+        reverb.setProgress(Math.round((on ? MeeTuneSlowed.reverb(a) : 0f) * 20));
+        bass.setProgress(Math.round((on ? MeeTuneSlowed.bass(a) : 0f) * 20));
         for (android.widget.SeekBar s : new android.widget.SeekBar[] {speed, reverb, bass}) {
             s.setTag(apply); // the slider's listener plays the change
         }
