@@ -277,6 +277,7 @@
     <string name="meetune_info_audio">Audio</string>
     <!-- Settings: Spatial sound (issue #262) -->
     <string name="meetune_spatial">Spatial sound</string>
+    <string name="meetune_spatial_and_8d">Spatial sound and 8D</string>
     <string name="meetune_spatial_off_summary">Songs as they were recorded</string>
     <string name="meetune_spatial_light">Light</string>
     <string name="meetune_spatial_light_summary">A wider stage on headphones, close to the original</string>
@@ -286,6 +287,8 @@
     <string name="meetune_spatial_cinema_summary">The widest and roomiest, with a deeper bass</string>
     <string name="meetune_spatial_wide">Wide</string>
     <string name="meetune_spatial_wide_summary">Crisp and wide, the stereo pushed out</string>
+    <string name="meetune_spatial_orbit" translatable="false">8D</string>
+    <string name="meetune_spatial_orbit_summary">The song slowly circles your head, for headphones</string>
     <string name="meetune_enhance">Enhance sound</string>
     <string name="meetune_enhanced">Enhanced sound</string>
     <string name="meetune_enhance_summary">Tunes itself to each song: gently lifts dull treble and weak bass, and calms harsh or boomy sound. Songs that already sound balanced barely change</string>

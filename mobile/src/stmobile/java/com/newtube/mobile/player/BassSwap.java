@@ -58,6 +58,17 @@ public final class BassSwap {
         return mLevel;
     }
 
+    private volatile double mOrbit;
+
+    /** MEETUNE: how far round 8D's circle this player's song is, in radians: the crossfade's second player goes on from it. */
+    public void setOrbit(double angle) {
+        mOrbit = angle;
+    }
+
+    public double getOrbit() {
+        return mOrbit;
+    }
+
     private volatile double[] mHeard;
 
     /** What Enhance sound has heard of this song so far (its own numbers), null for nothing yet. */

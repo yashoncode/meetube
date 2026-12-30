@@ -28,6 +28,10 @@ import java.nio.ByteBuffer;
  * ~200 Hz only, the middle and the bass as recorded, and its level matching ({@link BassSwap#setTrim})
  * done first, so the peak limiter has room and the beats keep their punch.
  *
+ * <p>8D (issue #835, songs only): the song circles your head once every {@link #LAP_SECONDS} s. Its left and right
+ * are two sources 70 degrees apart that go round together, louder in the ear they pass and duller behind you;
+ * the bass stays in the middle and the room stands still, which is what makes the rest seem to move.
+ *
  * <p>Head tracking (Android 13+): when it is on and the phone's own spatial audio would take this
  * song, the song is handed over as 5.1 (the room in the back channels) and Android renders it for the
  * ears and follows the head, so the head model is skipped. Decided when a song's audio starts.
@@ -38,8 +42,11 @@ public final class MeeTuneSpatial {
     public static final int STRONG = 2;
     public static final int CINEMA = 3;
     public static final int WIDE = 4;
-    private static final float[] AMOUNTS = {0f, 0.5f, 1f, 1.3f, 0f};
-    private static final float[] BASS = {0f, 0f, 0f, 1f, 0f};
+    /** 8D: MeeTune's songs only, MeeTube's own list ends at Wide. */
+    static final int ORBIT = 5;
+    private static final float[] AMOUNTS = {0f, 0.5f, 1f, 1.3f, 0f, 0f};
+    private static final float[] BASS = {0f, 0f, 0f, 1f, 0f, 0f};
+    static final int LAP_SECONDS = 10;
     /** How much wider the stereo gets: a song's Wide, and the head model's modes per amount. */
     private static final float SONG_WIDE = 1.8f;
     private static final float WIDER = 0.9f;
@@ -48,6 +55,7 @@ public final class MeeTuneSpatial {
     private static volatile float sAmount = -1f;
     private static volatile float sBass;
     private static volatile boolean sWide;
+    private static volatile boolean sOrbit;
     private static volatile boolean sHeadTracking;
     /** The same three for MeeTube videos, from MeeTube's own Spatial sound setting. */
     private static volatile float sVideoAmount;
@@ -64,6 +72,7 @@ public final class MeeTuneSpatial {
             sAmount = AMOUNTS[level];
             sBass = BASS[level];
             sWide = level == WIDE;
+            sOrbit = level == ORBIT;
             sHeadTracking = headTracking(context);
             setVideoLevel(com.newtube.mobile.player.AudioPreferences.getSpatialLevel(context));
         }
@@ -77,7 +86,7 @@ public final class MeeTuneSpatial {
 
     static int level(Context context) {
         int level = prefs(context).getInt("spatial", WIDE);
-        return level >= OFF && level <= WIDE ? level : WIDE;
+        return level >= OFF && level <= ORBIT ? level : WIDE;
     }
 
     /** A mode's stereo width for songs (1 as recorded), room (0..1) and bass (0..1), for its picture. */
@@ -93,15 +102,21 @@ public final class MeeTuneSpatial {
         return BASS[level];
     }
 
-    /** Songs play in Wide. */
+    /** How far round 8D goes in {@code ms}, in radians. */
+    public static double orbit(long ms) {
+        return 2 * Math.PI * ms / 1000 / LAP_SECONDS;
+    }
+
+    /** Songs play in Wide or 8D, whose louder peaks need the limiter's room. */
     public static boolean isWide(Context context) {
-        return level(context) == WIDE;
+        return level(context) >= WIDE;
     }
 
     static void setLevel(Context context, int level) {
         prefs(context).edit().putInt("spatial", level).apply();
         sBass = BASS[level];
         sWide = level == WIDE;
+        sOrbit = level == ORBIT;
         setAmount(AMOUNTS[level]);
     }
 
@@ -115,6 +130,10 @@ public final class MeeTuneSpatial {
 
     static void setWide(boolean on) {
         sWide = on;
+    }
+
+    static void setOrbit(boolean on) {
+        sOrbit = on;
     }
 
     static void setAmount(float amount) {
@@ -171,6 +190,12 @@ public final class MeeTuneSpatial {
         private static final float[] TAP_GAINS = {0.30f, 0.22f, 0.16f, 0.11f};
         /** Cinema's bass: +5 dB below ~110 Hz. */
         private static final float BASS_GAIN = 0.78f;
+        /** 8D: its two sources' half angle, how far a source leaves the far ear, its loudness and its room. */
+        private static final float APART_SIN = (float) Math.sin(Math.toRadians(35));
+        private static final float APART_COS = (float) Math.cos(Math.toRadians(35));
+        private static final float ORBIT_PAN = 0.95f;
+        private static final float ORBIT_GAIN = 0.8f;
+        private static final float ORBIT_ROOM = 0.5f;
 
         private final BassSwap mKnob;
         /** The song's level matching, gliding to the knob's. */
@@ -187,6 +212,16 @@ public final class MeeTuneSpatial {
         private float mWet;
         private float mBassWet;
         private float mWideWet;
+        private float mOrbitWet;
+        /** Where 8D's circle is, as the sine and cosine of its angle: front, right, behind, left. */
+        private double mOrbitSin;
+        private double mOrbitCos = 1;
+        private double mStepSin;
+        private double mStepCos = 1;
+        private float mOrbitLowL;
+        private float mOrbitLowR;
+        private float mOrbitDullL;
+        private float mOrbitDullR;
         /** Wide's crossfeed: the last 15 ms of each ear, and the dulled copy of the other one. */
         private float[] mDelayL = new float[1];
         private float[] mDelayR = new float[1];
@@ -258,11 +293,16 @@ public final class MeeTuneSpatial {
             mHistoryPos = 0;
             mSideLow = mBassLow = mRoomLow = mWideLow = 0f;
             mTrim = mKnob.getTrim(); // a new song starts at its own level
+            mOrbitSin = Math.sin(mKnob.getOrbit());
+            mOrbitCos = Math.cos(mKnob.getOrbit());
             mSong = MeeTuneEq.isPlaying() ? 1f : 0f;
             mDelayL = new float[Math.max(1, Math.round(0.015f * rate))];
             mDelayR = new float[mDelayL.length];
             mDelayPos = 0;
             mFeedL = mFeedR = 0f;
+            mStepSin = Math.sin(2 * Math.PI / (LAP_SECONDS * (double) rate));
+            mStepCos = Math.cos(2 * Math.PI / (LAP_SECONDS * (double) rate));
+            mOrbitLowL = mOrbitLowR = mOrbitDullL = mOrbitDullR = 0f;
             mLimit = 1f;
             mHold = 0;
             mHoldSamples = Math.round(0.03f * rate); // longer than a 40 Hz cycle, so a steady tone gets no ripple
@@ -274,6 +314,8 @@ public final class MeeTuneSpatial {
             mWet = 0f;
             mBassWet = 0f;
             mWideWet = 0f;
+            mOrbitWet = 0f;
+            mKnob.setOrbit(0); // the next one starts in front
             mSurround = mPendingSurround = false;
         }
 
@@ -304,11 +346,18 @@ public final class MeeTuneSpatial {
             if (Math.abs(mTrim - trim) < 1e-4f) mTrim = trim;
             float songGoal = music ? 1f : 0f;
             float wideGoal = (music ? sWide : sVideoWide) ? 1f : 0f;
+            float orbitGoal = music && sOrbit ? 1f : 0f;
+            double lap = Math.hypot(mOrbitSin, mOrbitCos); // the steps' rounding, taken out
+            mOrbitSin /= lap;
+            mOrbitCos /= lap;
+            mKnob.setOrbit(Math.atan2(mOrbitSin, mOrbitCos));
             if (goal == 0f && mWet < 1e-4f && bassGoal == 0f && mBassWet < 1e-4f
-                    && wideGoal == 0f && mWideWet < 1e-4f && trim == 1f && mTrim == 1f) {
+                    && wideGoal == 0f && mWideWet < 1e-4f
+                    && orbitGoal == 0f && mOrbitWet < 1e-4f && trim == 1f && mTrim == 1f) {
                 mWet = 0f;
                 mBassWet = 0f;
                 mWideWet = 0f;
+                mOrbitWet = 0f;
                 if (!mSurround) {
                     output.put(input);
                 } else {
@@ -358,6 +407,31 @@ public final class MeeTuneSpatial {
                     r += (wideR - r) * mWideWet;
                 }
 
+                // 8D: left and right go round you.
+                mOrbitWet += (orbitGoal - mOrbitWet) * mGlide;
+                if (mOrbitWet > 0f) {
+                    double sin = mOrbitSin * mStepCos + mOrbitCos * mStepSin;
+                    mOrbitCos = mOrbitCos * mStepCos - mOrbitSin * mStepSin;
+                    mOrbitSin = sin;
+                    mOrbitLowL = l + (mOrbitLowL - l) * mBassCoef;
+                    mOrbitLowR = r + (mOrbitLowR - r) * mBassCoef;
+                    float a = l - mOrbitLowL;
+                    float b = r - mOrbitLowR;
+                    mOrbitDullL = a + (mOrbitDullL - a) * mRoomCoef;
+                    mOrbitDullR = b + (mOrbitDullR - b) * mRoomCoef;
+                    float os = (float) mOrbitSin;
+                    float oc = (float) mOrbitCos;
+                    // ponytail: level and tone only; a delay between the ears (0.6 ms) would place it sharper.
+                    a += (mOrbitDullL - a) * 0.6f * Math.max(0f, -(oc * APART_COS + os * APART_SIN));
+                    b += (mOrbitDullR - b) * 0.6f * Math.max(0f, -(oc * APART_COS - os * APART_SIN));
+                    float panA = ORBIT_PAN * (os * APART_COS - oc * APART_SIN); // -1 left .. 1 right
+                    float panB = ORBIT_PAN * (os * APART_COS + oc * APART_SIN);
+                    float orbitL = mOrbitLowL + ORBIT_GAIN * (a * root(1f - panA) + b * root(1f - panB));
+                    float orbitR = mOrbitLowR + ORBIT_GAIN * (a * root(1f + panA) + b * root(1f + panB));
+                    l += (orbitL - l) * mOrbitWet;
+                    r += (orbitR - r) * mOrbitWet;
+                }
+
                 // Wider above the bass.
                 float mid = (l + r) * 0.5f;
                 float side = (l - r) * 0.5f;
@@ -395,6 +469,7 @@ public final class MeeTuneSpatial {
                 }
                 mHistoryPos = mHistoryPos + 1 == mHistory.length ? 0 : mHistoryPos + 1;
 
+                w += ORBIT_ROOM * mOrbitWet; // from here on w is only the room
                 float level = 1f / (1f + 0.3f * w + 0.3f * mBassWet);
                 if (mSurround) { // a centre for the voice, the room behind
                     put(output, soft((mid * 0.65f + wide) * level));
@@ -410,7 +485,8 @@ public final class MeeTuneSpatial {
                     // lookahead delay would smooth that if it is ever heard. 5.1 still uses soft() per channel.
                     float peak = Math.max(Math.abs(outL), Math.abs(outR)) * mLimit;
                     float ceiling = 0.9f + 0.085f * mSong; // a song's peaks stay straight nearly to full scale
-                    if (mWideWet > 0f && peak > ceiling) {
+                    boolean limited = mWideWet > 0f || mOrbitWet > 0f;
+                    if (limited && peak > ceiling) {
                         mLimit *= ceiling / peak;
                         mHold = mHoldSamples;
                     } else if (mHold > 0) {
@@ -418,7 +494,7 @@ public final class MeeTuneSpatial {
                     } else {
                         mLimit += (1f - mLimit) * mRelease;
                     }
-                    float straight = mWideWet > 0f ? mSong : 0f;
+                    float straight = limited ? mSong : 0f;
                     outL *= mLimit;
                     outR *= mLimit;
                     put(output, soft(outL) + (outL - soft(outL)) * straight);
@@ -426,6 +502,11 @@ public final class MeeTuneSpatial {
                 }
             }
             output.flip();
+        }
+
+        /** Half of {@code x} as a gain: the two ears' powers always add up to the source's. */
+        private static float root(float x) {
+            return (float) Math.sqrt(0.5f * x);
         }
 
         private float read(ByteBuffer input) {

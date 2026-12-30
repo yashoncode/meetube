@@ -20,6 +20,7 @@ public class MeeTuneSpatialTest {
         MeeTuneSpatial.setAmount(0f);
         MeeTuneSpatial.setBass(0f);
         MeeTuneSpatial.setWide(false);
+        MeeTuneSpatial.setOrbit(false);
         MeeTuneEq.setPlaying(false);
         MeeTuneSpatial.setVideoLevel(MeeTuneSpatial.OFF);
     }
@@ -168,6 +169,76 @@ public class MeeTuneSpatialTest {
         float[] out = run(in, knob);
         for (int i = FRAMES; i < out.length; i++) {
             assertEquals(in[i] * 0.5f, out[i], 0.001f);
+        }
+    }
+
+    /** 8D: a centred tone passes the right ear a quarter lap in and the left at three, as loud all the way round. */
+    @Test
+    public void orbitGoesRoundTheHeadAtOneLoudness() throws Exception {
+        MeeTuneEq.setPlaying(true);
+        MeeTuneSpatial.setOrbit(true);
+        float[] in = new float[MeeTuneSpatial.LAP_SECONDS * FRAMES * 2];
+        for (int f = 0; f < in.length / 2; f++) {
+            in[f * 2] = in[f * 2 + 1] = 0.2f * (float) Math.sin(2 * Math.PI * 1_000 * f / 48_000.0);
+        }
+        float[] out = run(in);
+        double inPower = 0.2 * 0.2; // both ears together, a sine's half each
+        double[] balance = new double[8];
+        for (int eighth = 0; eighth < 8; eighth++) {
+            int at = (int) (in.length / 2 * (long) eighth / 8) + (eighth == 0 ? FRAMES / 2 : 0);
+            double left = 0;
+            double right = 0;
+            int n = FRAMES / 10;
+            for (int f = at; f < at + n; f++) {
+                left += out[f * 2] * out[f * 2];
+                right += out[f * 2 + 1] * out[f * 2 + 1];
+            }
+            balance[eighth] = 10 * Math.log10(right / left);
+            double db = 10 * Math.log10((left + right) / n / inPower);
+            assertTrue("eighth " + eighth + ": " + db + " dB", Math.abs(db) < 3);
+        }
+        assertTrue("right " + balance[2] + " dB", balance[2] > 6);
+        assertTrue("left " + balance[6] + " dB", balance[6] < -6);
+        assertTrue("behind " + balance[4] + " dB", Math.abs(balance[4]) < 2);
+    }
+
+    /** Automix's second player takes the song over where its circle is, not at the front. */
+    @Test
+    public void orbitGoesOnWhereTheOtherPlayerLeftIt() throws Exception {
+        MeeTuneEq.setPlaying(true);
+        MeeTuneSpatial.setOrbit(true);
+        float[] in = new float[FRAMES * 2];
+        for (int f = 0; f < FRAMES; f++) {
+            in[f * 2] = in[f * 2 + 1] = 0.2f * (float) Math.sin(2 * Math.PI * 1_000 * f / 48_000.0);
+        }
+        com.newtube.mobile.player.BassSwap knob = new com.newtube.mobile.player.BassSwap();
+        knob.setOrbit(MeeTuneSpatial.orbit(MeeTuneSpatial.LAP_SECONDS * 250L)); // a quarter round: on the right
+        float[] out = run(in, knob);
+        double left = 0;
+        double right = 0;
+        for (int f = FRAMES / 2; f < FRAMES / 2 + 4_800; f++) {
+            left += out[f * 2] * out[f * 2];
+            right += out[f * 2 + 1] * out[f * 2 + 1];
+        }
+        assertTrue("right " + right + " left " + left, right > 4 * left);
+    }
+
+    @Test
+    public void orbitOnFullScaleSoundNeverClipsAndLeavesVideosAlone() throws Exception {
+        MeeTuneEq.setPlaying(true);
+        MeeTuneSpatial.setOrbit(true);
+        float[] in = new float[MeeTuneSpatial.LAP_SECONDS * FRAMES * 2];
+        for (int f = 0; f < in.length / 2; f++) {
+            in[f * 2] = in[f * 2 + 1] = (float) Math.sin(2 * Math.PI * 440 * f / 48_000.0);
+        }
+        for (float sample : run(in)) {
+            assertTrue("sample " + sample, Math.abs(sample) <= 1f);
+        }
+        MeeTuneEq.setPlaying(false);
+        float[] video = loudStereo();
+        float[] out = run(video);
+        for (int i = 0; i < video.length; i++) {
+            assertEquals(video[i], out[i], 0f);
         }
     }
 
