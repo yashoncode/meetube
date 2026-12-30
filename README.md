@@ -169,4 +169,4 @@ More in [BUILDING.md](docs/BUILDING.md) and [CLAUDE.md](CLAUDE.md). Want it in y
 
 <p align="center">No money? A star or a share helps just as much. Thank you.<br><sub>In India? UPI: <code>yashwynth@slc</code> or <a href=".github/assets/meetube/upi-qr.jpeg">scan the QR</a>.</sub><br><sub>In Russia? Use <a href="https://boosty.to/yashwynth/">Boosty</a>. Из России можно поддержать на <a href="https://boosty.to/yashwynth/">Boosty</a>.</sub></p>
 
-<p align="center"><sub>Not affiliated with YouTube or Google. <a href="LICENSE">GPLv3</a> © 2026 yashoncode. <a href="THIRD_PARTY_NOTICES.md">Other notices</a>.</sub></p>
+<p align="center"><sub>Not affiliated with YouTube or Google. <a href="LICENSE">GPLv3</a> © 2026 yashoncode. <a href="THIRD_PARTY_NOTICES.md">Other notices</a>.</sub><br><sub>Lyrics with help from <a href="https://clashgram.org">Lastwave Lyrics</a>. Thank you.</sub></p>
