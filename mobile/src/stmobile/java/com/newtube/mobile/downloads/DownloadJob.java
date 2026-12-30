@@ -133,9 +133,9 @@ public final class DownloadJob {
             deleteParts(videoPart, audioPart);
         } catch (StreamFetcher.CancelledException e) {
             if (mItem.cancelRequested) {
-                deleteParts(videoPart, audioPart);
-                DownloadSubtitles.delete(mContext, mItem.id);
-                mRegistry.remove(mItem);
+                mRegistry.remove(mItem); // off the list at once
+                await(thumbnail); // it may still be on its way: its file goes too
+                DownloadMenu.delete(mContext, mItem);
                 return;
             }
             // Paused: the parts stay, and Resume appends to them.
@@ -177,7 +177,7 @@ public final class DownloadJob {
             fail(reason(e));
         }
         if (mItem.cancelRequested) {
-            mRegistry.remove(mItem);
+            DownloadMenu.delete(mContext, mItem);
             return false;
         }
         if (mItem.pauseRequested) {

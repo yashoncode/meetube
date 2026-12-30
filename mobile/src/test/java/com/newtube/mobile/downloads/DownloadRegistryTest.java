@@ -49,6 +49,15 @@ public class DownloadRegistryTest {
         assertSame(registry.find("running"), registry.findActive("running-video", DownloadOption.KIND_VIDEO));
         assertSame(registry.find("audio"), registry.findActive("running-video", DownloadOption.KIND_AUDIO));
         assertNull(registry.findActive("clip-video", DownloadOption.KIND_VIDEO));
+
+        // Cancelled while it waits, it leaves no file behind: it has some from before the interruption.
+        File thumb = new File(DownloadRegistry.dir(context), "running.jpg");
+        File part = new File(DownloadRegistry.partsDir(context), "running.video");
+        assertTrue(thumb.createNewFile() && part.createNewFile());
+        registry.find("running").thumbPath = thumb.getAbsolutePath();
+        MobileDownloadService.cancel(context, registry.find("running"));
+        assertNull(registry.find("running"));
+        assertFalse(thumb.exists() || part.exists());
     }
 
     /** Issue #803: Download again drops only the copy it was told to replace, and only once it is done. */

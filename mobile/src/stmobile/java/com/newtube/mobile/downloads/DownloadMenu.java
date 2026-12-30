@@ -161,6 +161,36 @@ public final class DownloadMenu {
                 .show();
     }
 
+    /** What Cancel all stops: every download still to finish, but MeeTune's songs (not on this page). */
+    public static List<DownloadItem> cancellable(Context context) {
+        List<DownloadItem> items = new ArrayList<>();
+        for (DownloadItem item : DownloadRegistry.instance(context).items()) {
+            if (!item.song && (item.isActive() || item.isPaused()) && DownloadRegistry.visible(item)) items.add(item);
+        }
+        return items;
+    }
+
+    public static void confirmCancelAll(Context context) {
+        List<DownloadItem> items = cancellable(context);
+        Context app = context.getApplicationContext();
+        String body = context.getString(R.string.mobile_download_cancel_all_body);
+        if (SmartOffline.owns(context, items)) {
+            body += "\n\n" + context.getString(R.string.mobile_download_cancel_all_smart);
+        }
+        new MaterialAlertDialogBuilder(context, R.style.MobileAlertDialog)
+                .setTitle(context.getString(R.string.mobile_download_cancel_all_title, items.size()))
+                .setMessage(body)
+                .setPositiveButton(R.string.meetune_cancel_all, (d, which) -> new Thread(() -> {
+                    if (SmartOffline.owns(app, cancellable(app))) SmartOffline.hold(app); // first, so it adds no more
+                    for (DownloadItem item : cancellable(app)) {
+                        if (item.isActive()) MobileDownloadService.cancel(app, item);
+                        else delete(app, item);
+                    }
+                }, "CancelAllDownloads").start())
+                .setNegativeButton(R.string.mobile_download_cancel_all_keep, null)
+                .show();
+    }
+
     public static void delete(Context context, DownloadItem item) {
         DownloadStorage storage = new DownloadStorage(context);
         storage.delete(item.outputUri);

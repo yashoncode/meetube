@@ -587,6 +587,8 @@ public class MobileBrowseActivity extends MobileActivity
         mBellButton = findViewById(R.id.mobile_bell_button);
         findViewById(R.id.mobile_delete_all_button).setOnClickListener( // MEETUBE(issue #533)
                 v -> com.newtube.mobile.downloads.DownloadMenu.confirmDeleteAll(this));
+        findViewById(R.id.mobile_cancel_all_button).setOnClickListener(
+                v -> com.newtube.mobile.downloads.DownloadMenu.confirmCancelAll(this));
         // MEETUBE(notifications): the bell opens YouTube's inbox, read with the web sign-in (the TV
         // sign-in is refused it, issue #326); the upload alerts' channels stay in Settings > Notifications.
         mBellButton.setOnClickListener(v -> com.newtube.mobile.ui.notifications.MobileNotificationsActivity.open(this));
@@ -2948,7 +2950,7 @@ public class MobileBrowseActivity extends MobileActivity
 
     /**
      * The top bar's buttons: Search, Cast and Notifications as Settings say (Tabs, Customization),
-     * and Delete all on the Downloads page (issue #533). With none of them the whole pill goes.
+     * and Cancel all and Delete all on the Downloads page (issue #533). With none of them the whole pill goes.
      */
     private void syncTopActions() {
         boolean search = NavTabs.searchOnTop(this);
@@ -2956,6 +2958,8 @@ public class MobileBrowseActivity extends MobileActivity
         boolean bell = com.newtube.mobile.ui.common.HomeBar.bellShown(this);
         boolean deleteAll = isDownloadsSectionShowing()
                 && !com.newtube.mobile.downloads.DownloadMenu.deletable(this).isEmpty();
+        boolean cancelAll = isDownloadsSectionShowing()
+                && !com.newtube.mobile.downloads.DownloadMenu.cancellable(this).isEmpty();
         mSearchButton.setVisibility(search ? View.VISIBLE : View.GONE);
         mCastButton.setVisibility(cast ? View.VISIBLE : View.GONE);
         mBellButton.setVisibility(bell ? View.VISIBLE : View.GONE);
@@ -2968,7 +2972,8 @@ public class MobileBrowseActivity extends MobileActivity
         mBellButton.setContentDescription(unseen == 0 ? label : label + ", "
                 + getResources().getQuantityString(R.plurals.mobile_new_uploads_summary, unseen, unseen));
         findViewById(R.id.mobile_delete_all_button).setVisibility(deleteAll ? View.VISIBLE : View.GONE);
-        ((View) mCastButton.getParent().getParent()).setVisibility(search || cast || bell || deleteAll ? View.VISIBLE : View.GONE);
+        findViewById(R.id.mobile_cancel_all_button).setVisibility(cancelAll ? View.VISIBLE : View.GONE);
+        ((View) mCastButton.getParent().getParent()).setVisibility(search || cast || bell || deleteAll || cancelAll ? View.VISIBLE : View.GONE);
     }
 
     /**
@@ -5136,7 +5141,7 @@ public class MobileBrowseActivity extends MobileActivity
         if (!isDownloadsSectionShowing() || mPresenter == null) {
             return;
         }
-        syncTopActions(); // Delete all comes and goes with what there is to delete
+        syncTopActions(); // Cancel all and Delete all come and go with what there is for them
 
         List<DownloadItem> items = new ArrayList<>();
         for (DownloadItem item : DownloadRegistry.instance(this).itemsNewestFirst()) {

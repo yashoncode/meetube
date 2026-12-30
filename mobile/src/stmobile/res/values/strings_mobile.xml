@@ -715,6 +715,11 @@
     <string name="mobile_download_folder_set">Downloads go to %1$s</string>
     <string name="mobile_download_folder_failed">Couldn\'t use that folder</string>
     <string name="mobile_download_cancel">Cancel download</string>
+    <string name="mobile_download_cancel_all">Cancel all downloads</string>
+    <string name="mobile_download_cancel_all_title">Cancel all downloads (%1$d)?</string>
+    <string name="mobile_download_cancel_all_body">Everything still downloading, waiting or paused is removed. Finished downloads stay.</string>
+    <string name="mobile_download_cancel_all_smart">Smart Offline won\'t start another batch until you ask for one in its settings.</string>
+    <string name="mobile_download_cancel_all_keep">Keep downloading</string>
     <string name="mobile_download_delete">Delete download</string>
     <string name="mobile_download_delete_all">Delete all downloads</string>
     <string name="mobile_download_play_part">Play downloaded part</string>

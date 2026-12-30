@@ -48,7 +48,12 @@ public final class SmartOffline {
     private static final String KEY_BATCH = "so_batch";
     private static final String KEY_DONE = "so_done";
     private static final String KEY_STATUS = "so_status";
+    /** Cancel all was tapped: no new batch by itself until the user asks for one. */
+    private static final String KEY_HELD = "so_held";
     private static final int MAX_PAGES = 10;
+    private static volatile boolean sBuilding;
+    /** Counts the Cancel alls, so a batch being built sees one and stops adding. */
+    private static final java.util.concurrent.atomic.AtomicInteger sCancels = new java.util.concurrent.atomic.AtomicInteger();
     public static final int[] SIZES = {50, 100, 200, 500};
     public static final int[] LIMITS_GB = {1, 2, 5, 10, 20, 0};
 
@@ -62,7 +67,7 @@ public final class SmartOffline {
     }
 
     public static void setEnabled(Context context, boolean on) {
-        prefs(context).edit().putBoolean("so_on", on).apply();
+        prefs(context).edit().putBoolean("so_on", on).remove(KEY_HELD).apply();
         if (on) {
             fill(context, false);
         } else {
@@ -237,6 +242,11 @@ public final class SmartOffline {
      * waits for the night hours and the charger when those are set (#635).
      */
     public static void fill(Context context, boolean fresh) {
+        if (fresh) {
+            prefs(context).edit().remove(KEY_HELD).apply();
+        } else if (prefs(context).getBoolean(KEY_HELD, false)) {
+            return;
+        }
         WorkManager.getInstance(context).enqueueUniqueWork(WORK, ExistingWorkPolicy.REPLACE,
                 new OneTimeWorkRequest.Builder(Job.class)
                         .setInputData(new Data.Builder().putBoolean(FRESH, fresh).build())
@@ -249,6 +259,27 @@ public final class SmartOffline {
                                 .setRequiresCharging(!fresh && charging(context))
                                 .build())
                         .build());
+    }
+
+    /** Whether cancelling {@code items} cuts a batch short: one is being built, or they are part of it. */
+    static boolean owns(Context context, List<DownloadItem> items) {
+        if (!enabled(context)) return false;
+        if (sBuilding) return true;
+        Set<String> batch = new HashSet<>(batch(context));
+        for (DownloadItem item : items) {
+            if (batch.contains("s" + item.id) || batch.contains("v" + item.id)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Cancel all: the batch being built stops, and no other follows by itself. Cancelled items count as
+     * dismissed, so the next app start would have downloaded a whole new batch.
+     */
+    static void hold(Context context) {
+        prefs(context).edit().putBoolean(KEY_HELD, true).apply();
+        sCancels.incrementAndGet();
+        WorkManager.getInstance(context).cancelUniqueWork(WORK);
     }
 
     /** The app came to the front: a used-up batch is followed by the next one. Off the main thread. */
@@ -306,6 +337,7 @@ public final class SmartOffline {
 
     /** One fill: a new batch, saved in feed order, if this one is used up or {@code fresh}. */
     private static void build(Context context, boolean fresh) {
+        int cancels = sCancels.get();
         if (!enabled(context) || com.newtube.mobile.Profiles.hidesBackgroundWork()) return;
         int[] progress = progress(context);
         if (!fresh && progress[0] > 0) return; // no refresh until the batch is used up
@@ -331,6 +363,7 @@ public final class SmartOffline {
         boolean limited = false;
         List<String> batch = new ArrayList<>();
         Set<String> tried = new HashSet<>(); // dedupe across feeds
+        pick:
         for (int f = 0; f < feeds.size() && !limited; f++) {
             int share = (size - batch.size()) / (feeds.size() - f);
             int taken = 0;
@@ -356,6 +389,7 @@ public final class SmartOffline {
                     }
                     DownloadItem item = DownloadItem.create(videoId, info.getTitle() != null ? info.getTitle() : videoId,
                             info.getAuthor(), "https://i.ytimg.com/vi/" + videoId + "/hqdefault.jpg", option);
+                    if (sCancels.get() != cancels) break pick; // Cancel all, while this one's formats loaded
                     registry.add(item);
                     DownloadDescription.save(context, videoId, info.getDescription());
                     batch.add((isShort ? "s" : "v") + item.id);
@@ -459,7 +493,12 @@ public final class SmartOffline {
                 fill(getApplicationContext(), false); // Wi-Fi or the charger came after the night: next night
                 return Result.success();
             }
-            build(getApplicationContext(), fresh);
+            sBuilding = true;
+            try {
+                build(getApplicationContext(), fresh);
+            } finally {
+                sBuilding = false;
+            }
             MobileDownloadService.startOrDrain(getApplicationContext(), this::isStopped);
             return Result.success();
         }
