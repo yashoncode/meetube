@@ -185,6 +185,9 @@ final class ShortsOverlay {
     @Nullable
     private String mPictureUpId;
     private final Runnable mUncover = this::uncover;
+    /** The paged-to short its thumbnail still covers: no real frame was ready for the swipe. */
+    @Nullable
+    private String mThumbCoverId;
     /** Where the peek's frame waits while unused: far off screen, but laid out and drawn. */
     private static final float PARKED = 100_000f;
     private final SeekBar mProgress;
@@ -430,6 +433,10 @@ final class ShortsOverlay {
             uncover();
             return true;
         }
+        if (mThumbCoverId != null && mThumbCoverId.equals(videoId)) {
+            hidePeek();
+            return true;
+        }
         return false;
     }
 
@@ -510,7 +517,7 @@ final class ShortsOverlay {
                 mOverlay.removeCallbacks(mPreloadNeighbours);
                 mOverlay.postDelayed(mPreloadNeighbours, NEIGHBOUR_PRELOAD_DELAY_MS);
                 pageQueueIfLow();
-                if (mPeek.getVisibility() == View.VISIBLE && mPeekDir == 0) {
+                if (mPeek.getVisibility() == View.VISIBLE && mPeekDir == 0 && !item.videoId.equals(mThumbCoverId)) {
                     mOverlay.removeCallbacks(mHidePeek);
                     mOverlay.postDelayed(mHidePeek, 60); // the host's still has drawn by then
                 }
@@ -935,6 +942,11 @@ final class ShortsOverlay {
         // in for the LAST paged-to short (a swipe inside its open) is not this one: park it.
         boolean frame = mPeekCoverId == null && mPeekVideo != null && mPeekFrame.getTranslationY() != PARKED
                 && needsCover(mPeekVideo.videoId, mPictureUpId);
+        // MEETUBE(shorts swipe): with no real frame the thumbnail stays where it slid in until the video is
+        // up. The host's still took over before, in a box still shaped for the last short: it jumped there,
+        // then back as the video came.
+        mThumbCoverId = !frame && mPeekVideo != null && needsCover(mPeekVideo.videoId, mPictureUpId)
+                ? mPeekVideo.videoId : null;
         com.liskovsoft.smartyoutubetv2.common.misc.NetPath.log("shorts-paged cover=" + (frame ? "peek" : mPictureUpId != null ? "none" : "thumb"));
         mPictureUpId = null;
         mOverlay.removeCallbacks(mUncover);
@@ -951,8 +963,10 @@ final class ShortsOverlay {
         mPendingBind = null;
         if (pending != null) {
             bind(pending);
-            // Its still (or already its video) has been under the frozen frame since the open.
-            hidePeek();
+            if (mThumbCoverId == null || !mThumbCoverId.equals(pending.videoId)) {
+                // Its still (or already its video) has been under the frozen frame since the open.
+                hidePeek();
+            }
         }
     }
 
@@ -1105,6 +1119,7 @@ final class ShortsOverlay {
     }
 
     private void showPeek(int dir) {
+        mThumbCoverId = null;
         mPeekDir = dir;
         mPeekVideo = dir != 0 ? neighbour(dir) : null;
         if (mPeekVideo == null || mPeekVideo.videoId == null) {
@@ -1150,6 +1165,7 @@ final class ShortsOverlay {
     }
 
     private void hidePeek() {
+        mThumbCoverId = null;
         mOverlay.removeCallbacks(mHidePeek);
         mPeekDir = 0;
         mPeekVideo = null;

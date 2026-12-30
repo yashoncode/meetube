@@ -519,10 +519,10 @@ public class Media3TrackAdapter {
         DefaultTrackSelector.Parameters.Builder builder = mTrackSelector.buildUponParameters();
 
         if (isAutoTarget(item)) {
-            builder.clearOverridesOfType(C.TRACK_TYPE_AUDIO);
-            mTrackSelector.setParameters(builder);
-            if (mPreferOriginalAudio) {
-                applyOriginalAudioDefault();
+            // The default first: clearing a pin it is about to set again could restart the sound.
+            if (!mPreferOriginalAudio || !applyOriginalAudioDefault()) {
+                builder.clearOverridesOfType(C.TRACK_TYPE_AUDIO);
+                mTrackSelector.setParameters(builder);
             }
             return;
         }
@@ -641,9 +641,9 @@ public class Media3TrackAdapter {
 
     /**
      * No pick at all: default the audio to a preferred language's variant (issue #256), else to
-     * YouTube's untranslated ("original") one.
+     * YouTube's untranslated ("original") one. False: nothing to choose, media3's own default is right.
      */
-    private void applyOriginalAudioDefault() {
+    private boolean applyOriginalAudioDefault() {
         TrackLocation best = null;
         int bestBitrate = -1;
         boolean multipleLanguages = false;
@@ -684,11 +684,48 @@ public class Media3TrackAdapter {
                 best = preferred;
             }
         }
-        if (best != null && multipleLanguages) {
+        if (best == null || !multipleLanguages) {
+            return false;
+        }
+        if (!isAlreadyPlaying(best)) {
             mTrackSelector.setParameters(mTrackSelector.buildUponParameters()
                     .setOverrideForType(
                             new TrackSelectionOverride(best.group.getMediaTrackGroup(), best.trackIndex)));
         }
+        return true;
+    }
+
+    /** How much more bitrate is worth restarting the sound for: Premium's 256 kbps, not AAC's 130 over Opus's 127. */
+    private static final float WORTH_A_RESTART = 1.5f;
+
+    /**
+     * MEETUBE(shorts swipe): media3 picked the wanted voice by itself, in about the same quality. Pinning
+     * the other codec's track then restarts the sound as playback begins, and the picture, which follows
+     * the sound's clock, stood still for ~0.8 s on a dubbed short. Not while a track is pinned: without
+     * its pin media3 could go back to another language.
+     */
+    private boolean isAlreadyPlaying(TrackLocation wanted) {
+        for (TrackSelectionOverride override : mTrackSelector.getParameters().overrides.values()) {
+            if (override.getType() == C.TRACK_TYPE_AUDIO) {
+                return false;
+            }
+        }
+        androidx.media3.common.Format want = wanted.group.getTrackFormat(wanted.trackIndex);
+        for (Tracks.Group group : mTracks.getGroups()) {
+            if (group.getType() != C.TRACK_TYPE_AUDIO) {
+                continue;
+            }
+            for (int i = 0; i < group.length; i++) {
+                androidx.media3.common.Format format = group.getTrackFormat(i);
+                if (group.isTrackSelected(i) && isOriginalAudio(format) == isOriginalAudio(want)
+                        && TextUtils.equals(Media3FormatConverter.pickLanguage(format),
+                                Media3FormatConverter.pickLanguage(want))
+                        && want.bitrate <= format.bitrate * WORTH_A_RESTART) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**

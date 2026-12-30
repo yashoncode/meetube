@@ -132,6 +132,48 @@ public class Media3TrackAdapterAudioTest {
         assertEquals("251", playing[1]); // the best original track, not the first one listed
     }
 
+    /** An original in Opus 251 and one AAC track, beside a dub; {@code playing} is the group media3 chose. */
+    private static Tracks playing(int playing, int aacBitrate) {
+        TrackGroup[] all = {
+                new TrackGroup("es", audio("251", "opus", 158_000, "es (dubbed)", C.ROLE_FLAG_DUB)),
+                new TrackGroup("en-webm", audio("251", "opus", 127_000, "en (original)", C.ROLE_FLAG_MAIN)),
+                new TrackGroup("en-mp4", audio("140", "mp4a.40.2", aacBitrate, "en (original)", C.ROLE_FLAG_MAIN))};
+        List<Tracks.Group> groups = new ArrayList<>();
+        for (int i = 0; i < all.length; i++) {
+            groups.add(new Tracks.Group(all[i], true, new int[]{C.FORMAT_HANDLED}, new boolean[]{i == playing}));
+        }
+        return new Tracks(ImmutableList.copyOf(groups));
+    }
+
+    private boolean pinned() {
+        for (TrackSelectionOverride override : selector.getParameters().overrides.values()) {
+            if (override.getType() == C.TRACK_TYPE_AUDIO) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Test
+    public void theOriginalAlreadyPlayingIsNotRestartedForAnotherCodec() {
+        adapter.selectFormat(FormatItem.AUDIO_51_AC3);
+        adapter.onTracksChanged(playing(1, 130_000));
+        assertFalse(pinned());
+
+        adapter.onTracksChanged(playing(1, 256_000)); // Premium's AAC is worth it
+        assertEquals("140", audioOverride()[1]);
+    }
+
+    @Test
+    public void aDubPlayingGivesWayAndTheOriginalStaysPinned() {
+        adapter.selectFormat(FormatItem.AUDIO_51_AC3);
+        adapter.onTracksChanged(playing(0, 130_000));
+        assertEquals("en (original)", audioOverride()[0]);
+
+        adapter.onTracksChanged(playing(2, 130_000)); // the pin took: dropping it would bring the dub back
+        assertEquals("en (original)", audioOverride()[0]);
+    }
+
     @Test
     public void noAudioTargetAtAllAlsoPlaysTheOriginal() {
         adapter.onTracksChanged(dubbedVideo());
