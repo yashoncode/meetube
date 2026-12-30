@@ -469,11 +469,17 @@ public final class NavBloom extends Drawable {
         }
         tab.getDrawingRect(mRect);
         mBar.offsetDescendantRectToMyCoords(tab, mRect);
-        mRect.offset(Math.round(mPillX - mRect.exactCenterX()), 0);
+        // Popped only as far as the bar has room, and kept off its ends: past them it came out cut flat.
+        View bar = (View) mBar.getParent();
+        float gap = 2 * mBar.getResources().getDisplayMetrics().density;
+        float scale = Math.min(mPillScale, (bar.getHeight() - 2 * gap) / mRect.height());
+        float half = mRect.width() * scale / 2f;
+        float x = Math.max(gap + half - mBar.getLeft(), Math.min(bar.getWidth() - gap - half - mBar.getLeft(), mPillX));
+        mRect.offset(Math.round(x - mRect.exactCenterX()), 0);
         mPill.setBounds(mRect);
         mPill.setState(CHECKED);
         canvas.save();
-        canvas.scale(mPillScale, mPillScale, mPillX, mRect.exactCenterY());
+        canvas.scale(scale, scale, x, mRect.exactCenterY());
         mPill.draw(canvas);
         canvas.restore();
     }

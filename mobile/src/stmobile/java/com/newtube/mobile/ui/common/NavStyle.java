@@ -291,9 +291,10 @@ public final class NavStyle {
                 ? android.content.res.ColorStateList.valueOf(ThemeMode.isLight(context) ? 0xFF000000 : 0xFFFFFFFF) : null;
         nav.setItemIconTintList(plain != null ? plain : base.icons);
         nav.setItemTextColor(plain != null ? plain : base.text);
-        // The glow may spill past the tabs' row into the bar's padding; the pill's own rounded
-        // outline trims it, not the row's square edges.
-        bar.setClipChildren(style == MEETUBE);
+        // The glow and a dragged pill may spill past the tabs' row into the bar's padding; the bar's
+        // own rounded outline trims them, not the row's square edges.
+        bar.setClipChildren(false);
+        bar.setClipToPadding(false); // the padding cuts them flat as well
 
         boolean slim = style == LIQUID && !com.newtube.mobile.ui.browse.NavTabs.showLabels(context);
         float navDp = slim ? LIQUID_NAV_DP : NAV_DP;
