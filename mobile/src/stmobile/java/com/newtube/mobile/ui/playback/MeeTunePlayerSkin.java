@@ -920,7 +920,7 @@ public final class MeeTunePlayerSkin {
         }
         if (mLastAmbientFrame != null) mLastAmbientFrame.recycle();
         mLastAmbientFrame = frame;
-        ambient(new android.graphics.drawable.BitmapDrawable(mRoot.getResources(), frame), meltMs); // ambient draws its own copy
+        ambient(new android.graphics.drawable.BitmapDrawable(mRoot.getResources(), frame), meltMs, take); // ambient draws its own copy
     }
 
     /** Back to the cover, and the picture back to the video player (a song, or a MeeTube video). */
@@ -2478,7 +2478,7 @@ public final class MeeTunePlayerSkin {
 
     // The captions' translation languages (settings/PlayerPages.languageChoice).
     private static final String[] TRANSLATIONS = {"en", "hi", "te", "ta", "kn", "ml", "mr", "bn", "gu", "pa", "ur", "ar",
-            "es", "fr", "de", "it", "pt", "ru", "uk", "bg", "pl", "nl", "ro", "tr", "fa", "iw", "ja", "ko",
+            "es", "fr", "de", "it", "pt", "ru", "uk", "bg", "pl", "cs", "nl", "ro", "tr", "fa", "iw", "ja", "ko",
             "zh-Hans", "zh-Hant", "vi", "id", "th"};
 
     /** Romanized lyrics on or off, and the language to translate to. */
