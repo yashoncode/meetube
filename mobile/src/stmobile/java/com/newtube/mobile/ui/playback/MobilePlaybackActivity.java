@@ -13162,7 +13162,9 @@ public class MobilePlaybackActivity extends MobileActivity
         Window window = dialog.getWindow();
         if (window != null) { // after show: the Mist sheet style dims and blurs what is behind
             window.setDimAmount(0f);
-            window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+            // Not touch modal: the side card has no X, so sideways too a tap on the video closes it.
+            window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL);
+            dialog.setCanceledOnTouchOutside(true);
         }
         hideControls(); // the picture is what is being set
     }
