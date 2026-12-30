@@ -1109,7 +1109,10 @@ final class ShortsOverlay {
     /** MEETUBE(shorts): a held short shows only itself - every button and line fades until the finger lifts. */
     void setClean(boolean clean) {
         mChrome.animate().cancel();
-        mChrome.animate().alpha(clean ? 0f : 1f).setDuration(150).start();
+        mChrome.setVisibility(View.VISIBLE);
+        // Gone from the drawing once faded, not only see-through: its glass would go on being blurred (issue #840).
+        mChrome.animate().alpha(clean ? 0f : 1f).setDuration(150)
+                .withEndAction(clean ? () -> mChrome.setVisibility(View.INVISIBLE) : null).start();
     }
 
     private void showChrome(boolean show) {
