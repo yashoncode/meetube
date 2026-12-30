@@ -5160,6 +5160,15 @@ public class MobileBrowseActivity extends MobileActivity
                 }
             }
         }
+        if (sameSet && !ShortsFilter.off(this)) {
+            // One that turned out a Short once its file was here: it joins the Shorts shelf.
+            for (Video card : mCurrentVideos) {
+                if (card.shortsShelf == null && DownloadsBridge.instance(this).isShort(card)) {
+                    sameSet = false;
+                    break;
+                }
+            }
+        }
 
         if (sameSet) {
             VideoGroup sync = VideoGroup.from(DownloadsBridge.instance(this).syncCards());
@@ -6943,9 +6952,8 @@ public class MobileBrowseActivity extends MobileActivity
     }
 
     /**
-     * MEETUBE(downloads): the downloaded Shorts (portrait files, DownloadsBridge.isShort) fold into
+     * MEETUBE(downloads): the Shorts, downloaded or still coming (DownloadsBridge.isShort), fold into
      * one shelf, three across, at the first one's place - even a single one.
-     * ponytail: a download finishing later joins as a card of its own until the tab reloads.
      */
     private List<Video> withDownloadedShortsShelf(List<Video> videos) {
         DownloadsBridge bridge = DownloadsBridge.instance(this);
@@ -6953,7 +6961,7 @@ public class MobileBrowseActivity extends MobileActivity
         int at = -1;
         List<Video> result = new ArrayList<>(videos.size());
         for (Video video : videos) {
-            if (video != null && video.isLocal() && bridge.isShort(video)) {
+            if (bridge.isShort(video)) {
                 video.isShorts = true;
                 video.markShorts(); // plays in the Shorts player, drawn as a tile
                 if (at < 0) {

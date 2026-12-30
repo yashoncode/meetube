@@ -107,9 +107,11 @@ public final class AutoDownloadWorker extends Worker {
                     continue;
                 }
                 String title = item.getTitle() != null ? item.getTitle() : info.getTitle();
-                registry.add(DownloadItem.create(videoId, title != null ? title : videoId,
+                DownloadItem download = DownloadItem.create(videoId, title != null ? title : videoId,
                         item.getAuthor() != null ? item.getAuthor() : info.getAuthor(),
-                        "https://i.ytimg.com/vi/" + videoId + "/hqdefault.jpg", option));
+                        "https://i.ytimg.com/vi/" + videoId + "/hqdefault.jpg", option);
+                download.isShort = item.isShorts();
+                registry.add(download);
                 DownloadDescription.save(getApplicationContext(), videoId, info.getDescription());
             } catch (Exception e) {
                 seen.remove(videoId); // try again at the next check

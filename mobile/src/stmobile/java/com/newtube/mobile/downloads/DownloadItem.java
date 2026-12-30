@@ -53,6 +53,8 @@ public final class DownloadItem {
     public volatile long clipEndMs;
     /** MEETUNE: downloaded from MeeTune: listed on its Library's Downloads, not on MeeTube's. */
     public volatile boolean song;
+    /** MEETUBE(shorts): its feed said it is a Short, so Downloads shows it as one before its file is here to tell. */
+    public volatile boolean isShort;
     /** MEETUBE(profiles): the profile it was made in, by scope; empty for the main one, which Incognito's go to. */
     public volatile String profile = com.newtube.mobile.Profiles.isIncognito() ? "" : com.newtube.mobile.Profiles.file("");
     /** MEETUBE(issue #711): the album page's word on the song; null or 0 when it came from elsewhere. */
@@ -248,6 +250,7 @@ public final class DownloadItem {
         json.put("durationMs", durationMs);
         json.putOpt("error", error);
         if (song) json.put("song", true);
+        if (isShort) json.put("short", true);
         if (!profile.isEmpty()) json.put("profile", profile);
         json.putOpt("album", album);
         json.putOpt("albumArtist", albumArtist);
@@ -277,6 +280,7 @@ public final class DownloadItem {
         item.durationMs = json.optLong("durationMs", 0);
         item.error = optString(json, "error");
         item.song = json.optBoolean("song", false);
+        item.isShort = json.optBoolean("short", false);
         item.profile = json.optString("profile", "");
         item.album = optString(json, "album");
         item.albumArtist = optString(json, "albumArtist");

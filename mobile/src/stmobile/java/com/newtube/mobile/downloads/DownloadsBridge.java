@@ -204,11 +204,12 @@ public final class DownloadsBridge implements VideoDownloads.Handler {
     private final Map<String, Boolean> mShorts = new HashMap<>();
 
     /**
-     * MEETUBE(shorts): a downloaded short (a finished file, portrait, 3 minutes or less) plays in the
-     * Shorts player. Read from the file: a download never recorded it. Remembered per download.
+     * MEETUBE(shorts): a downloaded short plays in the Shorts player: one its feed called a Short, else a
+     * finished file, portrait, 3 minutes or less (read from the file, remembered per download).
      */
     public boolean isShort(@Nullable Video card) {
         DownloadItem item = itemFor(card);
+        if (item != null && item.isShort && !item.isAudioOnly()) return true;
         if (item == null || !item.isDone() || item.outputUri == null || item.isAudioOnly()
                 || item.durationMs <= 0 || item.durationMs > 180_000) {
             return false;

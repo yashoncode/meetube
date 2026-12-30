@@ -431,6 +431,7 @@ public final class DownloadPicker {
         String size = DownloadOptions.formatBytes(bytes);
         DownloadItem item = DownloadItem.create(video.videoId, title != null ? title : video.videoId,
                 author, thumb, option);
+        item.isShort = video.isShorts;
         item.clipStartMs = clipStartMs;
         item.clipEndMs = clipEndMs;
         item.again = again;

@@ -345,14 +345,16 @@ public final class SmartOffline {
         ContentService content = YouTubeServiceManager.instance().getContentService();
         int size = size(context);
         List<Map<String, Boolean>> feeds = new ArrayList<>(); // each: video id -> is a Short, feed order
+        boolean shorts = shorts(context) && !com.newtube.mobile.Profiles.hidesShorts();
+        if (shorts) feeds.add(feed(content, true, 2 * size)); // first: most of the batch, and small files
         // MEETUBE(profiles): no feed the profile goes without; approved only, Home is its subscriptions
         boolean onlySubs = com.newtube.mobile.Profiles.isApprovedOnly() && home(context);
         if (home(context) && !onlySubs && !com.newtube.mobile.Profiles.hidesHomeFeed()) feeds.add(feed(content, false, 2 * size));
         if (onlySubs || subscriptions(context)) feeds.add(feed(content, false, 2 * size, SUBSCRIPTIONS));
+        int firstPlaylist = feeds.size();
         for (String playlistId : playlists(context).keySet()) {
             feeds.add(feed(content, false, 2 * size, playlistId));
         }
-        if (shorts(context) && !com.newtube.mobile.Profiles.hidesShorts()) feeds.add(feed(content, true, 2 * size));
         boolean any = false;
         for (Map<String, Boolean> feed : feeds) any |= !feed.isEmpty();
         if (!any) return; // offline, signed out or nothing picked: keep the old batch
@@ -361,26 +363,33 @@ public final class SmartOffline {
         long limit = limitGb(context) * 1_000_000_000L;
         long bytes = 0;
         boolean limited = false;
+        int maxShorts = shorts ? shortsShare(size, feeds.size() > 1) : 0;
+        int shortsTaken = 0;
         List<String> batch = new ArrayList<>();
         Set<String> tried = new HashSet<>(); // dedupe across feeds
         pick:
         for (int f = 0; f < feeds.size() && !limited; f++) {
-            int share = (size - batch.size()) / (feeds.size() - f);
+            int share = shorts && f == 0 ? maxShorts : (size - batch.size()) / (feeds.size() - f);
             int taken = 0;
             for (Map.Entry<String, Boolean> candidate : feeds.get(f).entrySet()) {
                 if (taken >= share) break;
-                boolean isShort = candidate.getValue();
                 String videoId = candidate.getKey();
                 if (!tried.add(videoId) || registry.findDone(videoId, DownloadOption.KIND_VIDEO) != null
                         || registry.findActive(videoId) != null || registry.hasFailed(videoId)) {
                     continue; // already here or on its way: no format request for it
                 }
+                if (candidate.getValue() && f < firstPlaylist && shortsTaken >= maxShorts) continue; // no request for it either
                 try {
                     MediaItemFormatInfo info = YouTubeMediaItemService.instance().getFormatInfo(videoId);
                     if (info == null || info.isUnplayable()) continue;
-                    DownloadOption option = atMost(DownloadOptions.build(info.getAdaptiveFormats(), info.getUrlFormats(),
-                            com.newtube.mobile.player.VideoCodec.forDownloads(context)),
-                            isShort ? shortsQuality(context) : videoQuality(context));
+                    List<DownloadOption> options = DownloadOptions.build(info.getAdaptiveFormats(), info.getUrlFormats(),
+                            com.newtube.mobile.player.VideoCodec.forDownloads(context));
+                    // Home and Subscriptions don't mark every Short they hold
+                    boolean isShort = candidate.getValue() || looksShort(options, info.getLengthSeconds());
+                    // Home's and Subscriptions' Shorts only make up for what the Shorts feed lacked; a
+                    // picked playlist is saved as it is.
+                    if (isShort && f < firstPlaylist && shortsTaken >= maxShorts) continue;
+                    DownloadOption option = atMost(options, isShort ? shortsQuality(context) : videoQuality(context));
                     if (option == null) continue; // nothing at or under the maximum: skipped
                     long optionBytes = Math.max(0, option.totalBytes);
                     if (limit > 0 && bytes + optionBytes > limit) {
@@ -389,12 +398,14 @@ public final class SmartOffline {
                     }
                     DownloadItem item = DownloadItem.create(videoId, info.getTitle() != null ? info.getTitle() : videoId,
                             info.getAuthor(), "https://i.ytimg.com/vi/" + videoId + "/hqdefault.jpg", option);
+                    item.isShort = isShort;
                     if (sCancels.get() != cancels) break pick; // Cancel all, while this one's formats loaded
                     registry.add(item);
                     DownloadDescription.save(context, videoId, info.getDescription());
                     batch.add((isShort ? "s" : "v") + item.id);
                     bytes += optionBytes;
                     taken++;
+                    if (isShort) shortsTaken++;
                 } catch (Exception e) {
                     Log.w(TAG, videoId + ": " + e);
                 }
@@ -468,6 +479,23 @@ public final class SmartOffline {
             }
         }
         return best;
+    }
+
+    /** How many of a batch are Shorts: 35 of 50 next to other sources, all of it when they are the only one. */
+    static int shortsShare(int size, boolean otherSources) {
+        return otherSources ? size * 7 / 10 : size;
+    }
+
+    /** Portrait and 3 minutes or less, as {@link DownloadsBridge#isShort} tells from a finished file. */
+    static boolean looksShort(List<DownloadOption> options, String lengthSeconds) {
+        int seconds = com.liskovsoft.sharedutils.helpers.Helpers.parseInt(lengthSeconds);
+        if (seconds <= 0 || seconds > 180) return false;
+        for (DownloadOption option : options) {
+            if (option.video != null && option.video.getWidth() > 0) {
+                return option.video.getHeight() > option.video.getWidth();
+            }
+        }
+        return false;
     }
 
     private static int side(DownloadOption option) {
