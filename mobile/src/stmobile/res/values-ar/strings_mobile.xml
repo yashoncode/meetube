@@ -644,6 +644,7 @@
     <string name="mobile_launch_ripple_desc">يقفز رمز التشغيل وتنطلق منه حلقة زجاجية</string>
     <string name="mobile_launch_off">غير مفعّلة</string>
     <string name="mobile_launch_off_desc">يفتح الصفحة الرئيسية مباشرةً</string>
+    <string name="mobile_launch_original_desc">الأولى: يذوب رمز التشغيل ويصير زجاجًا مصنفرًا</string>
     <string name="mobile_hype_title">ادعم هذا الفيديو بالحماس</string>
     <string name="mobile_hype_points">نقاط الحماس</string>
     <string name="mobile_comments_timed_welcome">👋 مرحبًا بك في التعليقات الموقوتة. أثناء تشغيل الفيديو تظهر هنا التعليقات عمّا تشاهده. يأتي التعليق التالي عند %1$s.</string>

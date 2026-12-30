@@ -192,6 +192,7 @@
     <string name="mobile_launch_ripple_desc">Avspillingsikonet spretter frem og en glassring brer seg utover</string>
     <string name="mobile_launch_off">Av</string>
     <string name="mobile_launch_off_desc">Åpner rett på Startside</string>
+    <string name="mobile_launch_original_desc">Den første: avspillingsikonet smelter om til frostet glass</string>
     <string name="mobile_hype_title">Hype denne videoen</string>
     <string name="mobile_hype_points">Hype-poeng</string>
     <string name="mobile_comments_title">Kommentarer</string>

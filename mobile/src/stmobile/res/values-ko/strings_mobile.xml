@@ -192,6 +192,7 @@
     <string name="mobile_launch_ripple_desc">재생 아이콘이 튀어오르고 유리 고리가 퍼집니다</string>
     <string name="mobile_launch_off">사용 안 함</string>
     <string name="mobile_launch_off_desc">바로 홈으로 열립니다</string>
+    <string name="mobile_launch_original_desc">맨 처음 애니메이션: 재생 아이콘이 녹아 반투명 유리가 됩니다</string>
     <string name="mobile_hype_title">이 동영상 응원하기</string>
     <string name="mobile_hype_points">응원 포인트</string>
     <string name="mobile_comments_title">댓글</string>

@@ -192,6 +192,7 @@
     <string name="mobile_launch_ripple_desc">Tlačidlo prehrať vyskočí a rozbehne sa sklenený kruh</string>
     <string name="mobile_launch_off">Vypnutá</string>
     <string name="mobile_launch_off_desc">Otvorí sa rovno Domov</string>
+    <string name="mobile_launch_original_desc">Tá prvá: tlačidlo prehrať sa rozplynie na matné sklo</string>
     <string name="mobile_hype_title">Nadchnúť sa za toto video</string>
     <string name="mobile_hype_points">Body hype</string>
     <string name="mobile_comments_title">Komentáre</string>

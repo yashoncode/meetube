@@ -192,6 +192,7 @@
     <string name="mobile_launch_ripple_desc">Butoni i luajtjes kërcen dhe një unazë xhami përhapet</string>
     <string name="mobile_launch_off">Joaktiv</string>
     <string name="mobile_launch_off_desc">Hapet drejt e në Kryefaqe</string>
+    <string name="mobile_launch_original_desc">E para: butoni i luajtjes shkrihet në xham mat</string>
     <string name="mobile_hype_title">Bëj hype këtë video</string>
     <string name="mobile_hype_points">Pikë hype</string>
     <string name="mobile_comments_title">Komentet</string>

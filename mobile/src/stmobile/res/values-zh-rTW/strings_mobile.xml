@@ -764,6 +764,7 @@
     <string name="mobile_launch_ripple_desc">播放圖示彈出，一圈玻璃環向外擴散</string>
     <string name="mobile_launch_off">關閉</string>
     <string name="mobile_launch_off_desc">直接開啟首頁</string>
+    <string name="mobile_launch_original_desc">最初的動畫：播放圖示融化成霧面玻璃</string>
     <string name="mobile_hype_title">為這部影片加油</string>
     <string name="mobile_hype_points">加油點數</string>
     <string name="mobile_comments_timed_welcome">👋 歡迎使用「依時間」。影片播放時，與你正在看的內容相關的留言會顯示在這裡。下一則會在 %1$s 出現。</string>

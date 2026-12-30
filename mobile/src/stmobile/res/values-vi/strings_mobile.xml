@@ -880,6 +880,7 @@
     <string name="mobile_launch_ripple_desc">Biểu tượng phát bật lên và một vòng kính lan ra</string>
     <string name="mobile_launch_off">Tắt</string>
     <string name="mobile_launch_off_desc">Mở thẳng vào Trang chủ</string>
+    <string name="mobile_launch_original_desc">Kiểu đầu tiên: biểu tượng phát tan thành kính mờ</string>
     <string name="mobile_comments_timed_welcome">👋 Chào mừng đến với Theo thời gian. Khi video phát, bình luận về đoạn bạn đang xem sẽ hiện ở đây. Bình luận tiếp theo xuất hiện lúc %1$s.</string>
     <string name="mobile_comments_edit">Sửa</string>
     <string name="mobile_comments_edited">Đã sửa bình luận</string>

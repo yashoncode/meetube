@@ -527,6 +527,7 @@
     <string name="mobile_launch_ripple_desc">播放图标弹出，一圈玻璃涟漪扩散开</string>
     <string name="mobile_launch_off">关</string>
     <string name="mobile_launch_off_desc">直接打开首页</string>
+    <string name="mobile_launch_original_desc">最初的动画：播放图标融化成磨砂玻璃</string>
     <string name="mobile_hype_title">为这个视频打call</string>
     <string name="mobile_hype_points">热度值</string>
     <string name="mobile_comments_timed_welcome">⏰ 欢迎使用定时评论。视频播放时，与当前内容相关的评论会出现在这里。下一条在 %1$s。</string>

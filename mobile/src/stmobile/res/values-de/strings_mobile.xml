@@ -192,6 +192,7 @@
     <string name="mobile_launch_ripple_desc">Das Play-Symbol springt auf und ein Glasring breitet sich aus</string>
     <string name="mobile_launch_off">Aus</string>
     <string name="mobile_launch_off_desc">Öffnet direkt die Startseite</string>
+    <string name="mobile_launch_original_desc">Die erste: Das Play-Symbol zerfließt zu Milchglas</string>
     <string name="mobile_hype_title">Dieses Video hypen</string>
     <string name="mobile_hype_points">Hype-Punkte</string>
     <string name="mobile_comments_title">Kommentare</string>

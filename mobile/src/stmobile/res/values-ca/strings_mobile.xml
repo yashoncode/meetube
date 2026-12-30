@@ -192,6 +192,7 @@
     <string name="mobile_launch_ripple_desc">El triangle de reproducció salta i s\'expandeix un anell de vidre</string>
     <string name="mobile_launch_off">Desactivat</string>
     <string name="mobile_launch_off_desc">Obre directament a Inici</string>
+    <string name="mobile_launch_original_desc">La primera: el triangle de reproducció es fon en vidre glaçat</string>
     <string name="mobile_hype_title">Fes hype d\'aquest vídeo</string>
     <string name="mobile_hype_points">Punts de hype</string>
     <string name="mobile_comments_title">Comentaris</string>

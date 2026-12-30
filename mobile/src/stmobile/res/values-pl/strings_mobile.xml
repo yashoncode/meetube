@@ -658,6 +658,7 @@
     <string name="mobile_launch_ripple_desc">Przycisk odtwarzania wyskakuje, a szklany pierścień rozchodzi się falą</string>
     <string name="mobile_launch_off">Wyłączona</string>
     <string name="mobile_launch_off_desc">Od razu otwiera stronę główną</string>
+    <string name="mobile_launch_original_desc">Ta pierwsza: przycisk odtwarzania roztapia się w matowe szkło</string>
     <string name="mobile_comments_timed_welcome">👋 Witaj w komentarzach na czas. W trakcie filmu pojawiają się tu komentarze o tym, co właśnie oglądasz. Następny pojawi się o %1$s.</string>
     <string name="mobile_channel_search">Szukaj na tym kanale</string>
     <string name="mobile_channel_search_hint">Szukaj na tym kanale</string>

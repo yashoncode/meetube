@@ -192,6 +192,7 @@
     <string name="mobile_launch_ripple_desc">A lejátszás jel felpattan, és üveggyűrű terjed szét</string>
     <string name="mobile_launch_off">Ki</string>
     <string name="mobile_launch_off_desc">Egyből a Kezdőlap nyílik meg</string>
+    <string name="mobile_launch_original_desc">Az első: a lejátszás jel tejüveggé olvad</string>
     <string name="mobile_hype_title">Videó felkapása</string>
     <string name="mobile_hype_points">Felkapáspontok</string>
     <string name="mobile_comments_title">Megjegyzések</string>

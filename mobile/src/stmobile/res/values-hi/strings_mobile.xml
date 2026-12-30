@@ -192,6 +192,7 @@
     <string name="mobile_launch_ripple_desc">प्ले उभरता है और कांच का घेरा लहर की तरह फैलता है</string>
     <string name="mobile_launch_off">बंद</string>
     <string name="mobile_launch_off_desc">सीधे होम खुलता है</string>
+    <string name="mobile_launch_original_desc">सबसे पहला: प्ले पिघलकर धुंधले कांच में बदलता है</string>
     <string name="mobile_hype_title">इस वीडियो को Hype करें</string>
     <string name="mobile_hype_points">Hype पॉइंट</string>
     <string name="mobile_comments_title">टिप्पणियां</string>

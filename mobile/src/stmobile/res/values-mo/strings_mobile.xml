@@ -558,6 +558,7 @@
     <string name="mobile_launch_ripple_desc">Simbolul de redare apare brusc și un inel de sticlă se răspândește în jur</string>
     <string name="mobile_launch_off">Dezactivată</string>
     <string name="mobile_launch_off_desc">Se deschide direct în Acasă</string>
+    <string name="mobile_launch_original_desc">Prima: simbolul de redare se topește în sticlă mată</string>
     <string name="mobile_hype_title">Dă hype acestui videoclip</string>
     <string name="mobile_hype_points">Puncte hype</string>
     <string name="mobile_comments_timed_welcome">👋 Bun venit la Cu timp. Pe măsură ce videoclipul se redă, aici apar comentarii despre ce vezi. Următorul vine la %1$s.</string>

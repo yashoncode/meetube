@@ -192,6 +192,7 @@
     <string name="mobile_launch_ripple_desc">Ikon putar muncul dan cincin kaca beriak keluar</string>
     <string name="mobile_launch_off">Nonaktif</string>
     <string name="mobile_launch_off_desc">Langsung membuka Beranda</string>
+    <string name="mobile_launch_original_desc">Yang pertama: ikon putar melebur menjadi kaca buram</string>
     <string name="mobile_hype_title">Hype video ini</string>
     <string name="mobile_hype_points">Poin hype</string>
     <string name="mobile_comments_title">Komentar</string>

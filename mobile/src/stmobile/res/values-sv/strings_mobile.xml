@@ -192,6 +192,7 @@
     <string name="mobile_launch_ripple_desc">Spelsymbolen poppar upp och en glasring breder ut sig</string>
     <string name="mobile_launch_off">Av</string>
     <string name="mobile_launch_off_desc">Öppnar direkt till Hem</string>
+    <string name="mobile_launch_original_desc">Den första: spelsymbolen smälter till frostat glas</string>
     <string name="mobile_hype_title">Hajpa videon</string>
     <string name="mobile_hype_points">Hajppoäng</string>
     <string name="mobile_comments_title">Kommentarer</string>

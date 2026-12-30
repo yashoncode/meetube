@@ -192,6 +192,7 @@
     <string name="mobile_launch_ripple_desc">Toistomerkki ponnahtaa ja lasirengas leviää ulospäin</string>
     <string name="mobile_launch_off">Pois</string>
     <string name="mobile_launch_off_desc">Avautuu suoraan Kotiin</string>
+    <string name="mobile_launch_original_desc">Ensimmäinen: toistomerkki sulaa huurrelasiksi</string>
     <string name="mobile_hype_title">Hypeta tätä videota</string>
     <string name="mobile_hype_points">Hype-pisteet</string>
     <string name="mobile_comments_title">Kommentit</string>

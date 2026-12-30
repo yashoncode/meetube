@@ -192,6 +192,7 @@
     <string name="mobile_launch_ripple_desc">Trojúhelník přehrávání vyskočí a rozvlní se od něj skleněný prstenec</string>
     <string name="mobile_launch_off">Vypnuto</string>
     <string name="mobile_launch_off_desc">Otevře se rovnou domovská stránka</string>
+    <string name="mobile_launch_original_desc">Ta první: trojúhelník přehrávání se rozplyne v matné sklo</string>
     <string name="mobile_hype_title">Dát videu hype</string>
     <string name="mobile_hype_points">Body hype</string>
     <string name="mobile_comments_title">Komentáře</string>

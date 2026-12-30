@@ -192,6 +192,7 @@
     <string name="mobile_launch_ripple_desc">Tipka play iskoči i širi se stakleni prsten</string>
     <string name="mobile_launch_off">Isključeno</string>
     <string name="mobile_launch_off_desc">Otvara izravno Početnu</string>
+    <string name="mobile_launch_original_desc">Prva: tipka play topi se u mliječno staklo</string>
     <string name="mobile_hype_title">Hypeaj ovaj video</string>
     <string name="mobile_hype_points">Hype bodovi</string>
     <string name="mobile_comments_title">Komentari</string>

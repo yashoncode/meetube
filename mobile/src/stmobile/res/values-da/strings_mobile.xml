@@ -192,6 +192,7 @@
     <string name="mobile_launch_ripple_desc">Afspilningssymbolet popper frem, og en glasring breder sig</string>
     <string name="mobile_launch_off">Fra</string>
     <string name="mobile_launch_off_desc">Åbner direkte til Hjem</string>
+    <string name="mobile_launch_original_desc">Den første: afspilningssymbolet smelter om til matteret glas</string>
     <string name="mobile_hype_title">Hype denne video</string>
     <string name="mobile_hype_points">Hype-point</string>
     <string name="mobile_comments_title">Kommentarer</string>

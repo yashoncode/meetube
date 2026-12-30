@@ -192,6 +192,7 @@
     <string name="mobile_launch_ripple_desc">Значок відтворення виринає, від нього розходиться скляне кільце</string>
     <string name="mobile_launch_off">Вимкнено</string>
     <string name="mobile_launch_off_desc">Відкриває одразу головну</string>
+    <string name="mobile_launch_original_desc">Найперша: значок відтворення тане й стає матовим склом</string>
     <string name="mobile_hype_title">Підтримати це відео (Hype)</string>
     <string name="mobile_hype_points">Бали Hype</string>
     <string name="mobile_comments_title">Коментарі</string>

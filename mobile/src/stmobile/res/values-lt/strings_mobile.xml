@@ -192,6 +192,7 @@
     <string name="mobile_launch_ripple_desc">Leidimo ženklas iššoka, aplink pasklinda stiklo žiedas</string>
     <string name="mobile_launch_off">Išjungta</string>
     <string name="mobile_launch_off_desc">Atidaro iškart Pagrindinį</string>
+    <string name="mobile_launch_original_desc">Pati pirmoji: leidimo ženklas ištirpsta į matinį stiklą</string>
     <string name="mobile_hype_title">Paremti šį vaizdo įrašą (Hype)</string>
     <string name="mobile_hype_points">Hype taškai</string>
     <string name="mobile_comments_title">Komentarai</string>

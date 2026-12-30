@@ -24,9 +24,11 @@ public final class LaunchSplash {
     public static final int TRACE = 3;
     public static final int PILL = 4;
     public static final int RIPPLE = 5;
+    public static final int ORIGINAL = 6;
     private static final String PREFS = "launch_splash";
     private static final String STYLE = "style";
-    private static final long PLAY_MS = 480; // every avd_splash_*'s length
+    private static final long PLAY_MS = 480; // every avd_splash_*'s length but the original's
+    private static final long ORIGINAL_MS = 800;
     private static final long FADE_MS = 180;
     private static boolean sPlayed;
 
@@ -51,6 +53,7 @@ public final class LaunchSplash {
             case TRACE: return R.drawable.avd_splash_trace;
             case PILL: return R.drawable.avd_splash_pill;
             case RIPPLE: return R.drawable.avd_splash_ripple;
+            case ORIGINAL: return R.drawable.avd_splash_original;
             default: return R.drawable.avd_splash_glass;
         }
     }
@@ -76,7 +79,8 @@ public final class LaunchSplash {
         ((ViewGroup) activity.getWindow().getDecorView()).addView(splash,
                 new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         ((Animatable) splash.getDrawable()).start();
-        splash.animate().alpha(0f).setStartDelay(PLAY_MS).setDuration(FADE_MS).setInterpolator(Motion.STANDARD)
+        splash.animate().alpha(0f).setStartDelay(style == ORIGINAL ? ORIGINAL_MS : PLAY_MS)
+                .setDuration(FADE_MS).setInterpolator(Motion.STANDARD)
                 .withEndAction(() -> ((ViewGroup) splash.getParent()).removeView(splash));
     }
 }

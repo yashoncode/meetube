@@ -220,6 +220,7 @@
     <string name="mobile_launch_ripple_desc">Знакът за пускане изскача и от него се разлива стъклен пръстен</string>
     <string name="mobile_launch_off">Изключено</string>
     <string name="mobile_launch_off_desc">Отваря се направо Начало</string>
+    <string name="mobile_launch_original_desc">Първата: знакът за пускане се разтапя в матово стъкло</string>
     <string name="mobile_hype_title">Дайте тласък на този видеоклип</string>
     <string name="mobile_hype_points">Точки за тласък</string>
     <string name="mobile_comments_title">Коментари</string>

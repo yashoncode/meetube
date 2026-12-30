@@ -324,9 +324,11 @@ public final class AppPages {
                 .option(context.getString(R.string.mobile_launch_pill), context.getString(R.string.mobile_launch_pill_desc), R.drawable.avd_splash_pill, com.newtube.mobile.ui.common.LaunchSplash.PILL)
                 .option(context.getString(R.string.mobile_launch_ripple), context.getString(R.string.mobile_launch_ripple_desc), R.drawable.avd_splash_ripple, com.newtube.mobile.ui.common.LaunchSplash.RIPPLE)
                 .option(context.getString(R.string.mobile_launch_off), context.getString(R.string.mobile_launch_off_desc), R.drawable.ic_nav_home_outline, com.newtube.mobile.ui.common.LaunchSplash.OFF)
+                // MEETUBE(issue #839): the first one, asked back.
+                .option(context.getString(R.string.video_colors_original), context.getString(R.string.mobile_launch_original_desc), R.drawable.avd_splash_original, com.newtube.mobile.ui.common.LaunchSplash.ORIGINAL)
                 .bind(() -> com.newtube.mobile.ui.common.LaunchSplash.style(context),
                         style -> com.newtube.mobile.ui.common.LaunchSplash.setStyle(context, style)),
-                96, Tiles.SPLASH, Tiles.SPLASH, Tiles.SPLASH, Tiles.SPLASH, Tiles.SPLASH, Tiles.SPLASH));
+                96, Tiles.SPLASH, Tiles.SPLASH, Tiles.SPLASH, Tiles.SPLASH, Tiles.SPLASH, Tiles.SPLASH, Tiles.SPLASH));
 
         // MEETUBE(rgb glow): the light in the You page's top left, the accent's by default.
         rows.add(Tiles.of(SettingsRow.<Boolean>choice(context.getString(R.string.mobile_settings_you_glow))

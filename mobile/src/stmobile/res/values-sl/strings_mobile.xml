@@ -192,6 +192,7 @@
     <string name="mobile_launch_ripple_desc">Gumb poskoči in navzven se razširi steklen obroč</string>
     <string name="mobile_launch_off">Izklopljeno</string>
     <string name="mobile_launch_off_desc">Odpre se neposredno na Domov</string>
+    <string name="mobile_launch_original_desc">Prva: gumb se stopi v motno steklo</string>
     <string name="mobile_hype_title">Navduši se nad tem videom</string>
     <string name="mobile_hype_points">Točke hype</string>
     <string name="mobile_comments_title">Komentarji</string>

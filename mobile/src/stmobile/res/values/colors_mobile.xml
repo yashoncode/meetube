@@ -122,6 +122,10 @@
     <color name="splash_rim_dim">#12FF453A</color>
     <color name="splash_rim_far">#3DFF453A</color>
     <color name="splash_sheen">#BFFFFFFF</color>
+    <!-- The original one (avd_splash_original). -->
+    <color name="splash_mono">#FFFF453A</color>
+    <color name="splash_glass_start">#D9FF453A</color>
+    <color name="splash_glass_end">#59FF453A</color>
     <!-- MEETUBE(toasts): every message pill's glass and hairline - the app's (MobileSnackbar.style)
          and the player's over the video - one dark frost in both themes, white text. -->
     <color name="meetube_toast_glass">#A3303034</color>

@@ -192,6 +192,7 @@
     <string name="mobile_launch_ripple_desc">ปุ่มเล่นเด้งขึ้นและวงแหวนกระจกกระจายออก</string>
     <string name="mobile_launch_off">ปิด</string>
     <string name="mobile_launch_off_desc">เปิดเข้าหน้าแรกทันที</string>
+    <string name="mobile_launch_original_desc">แบบแรกสุด: ปุ่มเล่นละลายกลายเป็นกระจกฝ้า</string>
     <string name="mobile_hype_title">ไฮป์วิดีโอนี้</string>
     <string name="mobile_hype_points">แต้มไฮป์</string>
     <string name="mobile_comments_title">ความคิดเห็น</string>
