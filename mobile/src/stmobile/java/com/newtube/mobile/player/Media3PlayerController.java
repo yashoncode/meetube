@@ -186,6 +186,8 @@ public class Media3PlayerController implements Player.Listener {
     private float mOriginalGain = 1f;
     /** MEETUNE(crossfade): 0..1 over the user's volume while a song fades in; 1 otherwise. */
     private float mFadeGain = 1f;
+    /** MEETUBE(mini close): 0..1 over everything else while the mini player is dragged away or leaves; 1 otherwise. */
+    private float mCardGain = 1f;
     /** The crossfade drives {@link #mFadeGain} (it set it below 1): song-change fades stay out of its way. */
     private boolean mExternalFade;
     /**
@@ -1850,8 +1852,18 @@ public class Media3PlayerController implements Player.Listener {
             mPlayer.setVolume(playerVolume());
         }
         if (mAudioEffects != null) {
-            mAudioEffects.setFade(mFadeGain);
+            mAudioEffects.setFade(mFadeGain * mCardGain);
         }
+    }
+
+    /** MEETUBE(mini close): apart from the user's volume and the crossfade's fade, so putting back 1 restores both. */
+    public void setCardGain(float gain) {
+        mCardGain = Math.max(0f, Math.min(1f, gain));
+        applyFadeGain(mFadeGain);
+    }
+
+    public float getCardGain() {
+        return mCardGain;
     }
 
     /**
@@ -1860,7 +1872,7 @@ public class Media3PlayerController implements Player.Listener {
      * then this - the first two thirds of a fade only take the boost down.
      */
     private float playerVolume() {
-        return Math.min(mUserVolume * mFadeGain, 1f) * (mTrimmed ? 1f : mLoudnessGain) * mOriginalGain;
+        return Math.min(mUserVolume * mFadeGain * mCardGain, 1f) * (mTrimmed ? 1f : mLoudnessGain) * mOriginalGain;
     }
 
     /** MEETUBE(voice-over): turns the original sound down under the translated voice; 1 restores it. */

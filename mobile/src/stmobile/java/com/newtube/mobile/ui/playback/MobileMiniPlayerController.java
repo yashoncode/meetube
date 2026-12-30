@@ -145,12 +145,11 @@ public final class MobileMiniPlayerController {
     }
 
     /**
-     * NEWTUBE(motion): X - the sound stops at once and the card, frozen on its last frame, shrinks
+     * NEWTUBE(motion): X - the sound fades out with the card, which, frozen on its last frame, shrinks
      * and fades away instead of vanishing in one frame. The session closes once the card is gone
      * (see MobileBrowseActivity#closeMiniPlayer for why not first).
      */
     private boolean mClosing;
-    private float mVolumeBeforeClose = 1f;
 
     private void close() {
         close(null, 0);
@@ -163,14 +162,11 @@ public final class MobileMiniPlayerController {
         }
         mClosing = true;
         com.newtube.mobile.ui.common.LastSession.clearVideo(mActivity);
-        if (MiniPlayerBridge.isActive()) {
-            mVolumeBeforeClose = MiniPlayerBridge.getVolume();
-            MiniPlayerBridge.setVolume(0f); // released with the session right after
-        }
         MiniPlayerBridge.setClosing(this::abortClose);
         MiniPlayerBridge.clearPendingCardFold(mCardFold);
         detachTexture();
         mSwipe.stop();
+        MiniPlayerBridge.fadeCard(0f, flyToX != null ? flyMs : Motion.EXIT_MS); // released with the session right after
         mBar.animate().cancel();
         android.view.ViewPropertyAnimator exit;
         if (flyToX != null) {
@@ -199,7 +195,7 @@ public final class MobileMiniPlayerController {
         MiniPlayerBridge.setClosing(null);
         fold();
         if (MiniPlayerBridge.close()) { // MEETUNE: the other side's session lives on, paused: its sound back
-            MiniPlayerBridge.setVolume(mVolumeBeforeClose);
+            MiniPlayerBridge.fadeCard(1f, 0);
         }
     }
 
@@ -209,7 +205,7 @@ public final class MobileMiniPlayerController {
             return;
         }
         mClosing = false;
-        MiniPlayerBridge.setVolume(mVolumeBeforeClose);
+        MiniPlayerBridge.fadeCard(1f, 0);
     }
 
     /**

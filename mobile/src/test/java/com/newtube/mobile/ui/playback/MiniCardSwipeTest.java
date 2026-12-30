@@ -106,6 +106,21 @@ public class MiniCardSwipeTest {
         assertRests(LEFT, OVER_BUBBLE - 500f);
     }
 
+    /** The sound goes down only as the card leaves the screen, and comes back when it is let go short of closing. */
+    @Test
+    public void theSoundLeavesWithTheCard() {
+        float[] sound = {1f, 1f}; // now, lowest
+        mSwipe.mSound = (shown, ms) -> {
+            sound[0] = shown;
+            sound[1] = Math.min(sound[1], shown);
+        };
+        drag(LEFT, 0f); // to the other corner: on the screen all the way
+        assertEquals(1f, sound[1], 0.01f);
+        drag(-106f, 0f); // from 8 px in to a quarter of its width past the edge
+        assertEquals(0.75f, sound[1], 0.02f);
+        assertEquals(1f, sound[0], 0f);
+    }
+
     /** A finger near the progress bar seeks; it neither moves the card nor leaves a tap to open the video. */
     @Test
     public void theProgressBarSeeks() {

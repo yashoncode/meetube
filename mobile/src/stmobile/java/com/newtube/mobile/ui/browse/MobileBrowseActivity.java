@@ -1012,13 +1012,12 @@ public class MobileBrowseActivity extends MobileActivity
     }
 
     /**
-     * NEWTUBE(motion): X - the sound stops at once and the card, frozen on its last frame, shrinks
+     * NEWTUBE(motion): X - the sound fades out with the card, which, frozen on its last frame, shrinks
      * and fades away instead of vanishing in one frame. The session itself closes when the card is
      * gone: finishing the hidden player blocks this main thread for ~60 ms (Pixel 9), which ate
      * the whole animation when it ran first.
      */
     private boolean mMiniClosing;
-    private float mMiniVolumeBeforeClose = 1f;
     @androidx.annotation.Nullable
     private com.newtube.mobile.ui.playback.MiniCardSwipe mMiniSwipe;
     /** MEETUBE(mini-pip): Home with the card playing floats it in a PiP window. */
@@ -1035,10 +1034,6 @@ public class MobileBrowseActivity extends MobileActivity
         }
         mMiniClosing = true;
         com.newtube.mobile.ui.common.LastSession.clearVideo(this);
-        if (MiniPlayerBridge.isActive()) {
-            mMiniVolumeBeforeClose = MiniPlayerBridge.getVolume();
-            MiniPlayerBridge.setVolume(0f); // released with the session right after
-        }
         MiniPlayerBridge.setClosing(this::abortMiniClose);
         if (mMiniPip != null) {
             mMiniPip.update(); // MEETUBE(issue #233): disarm before detaching and fading the playing card
@@ -1046,6 +1041,7 @@ public class MobileBrowseActivity extends MobileActivity
         MiniPlayerBridge.clearPendingCardFold(mMiniCardFold);
         detachMiniTexture();
         stopMiniSwipe();
+        MiniPlayerBridge.fadeCard(0f, flyToX != null ? flyMs : Motion.EXIT_MS); // released with the session right after
         mMiniPlayerBar.animate().cancel();
         android.view.ViewPropertyAnimator exit = flyToX != null
                 ? mMiniPlayerBar.animate().translationX(flyToX).alpha(0f).setDuration(flyMs)
@@ -1070,7 +1066,7 @@ public class MobileBrowseActivity extends MobileActivity
         MiniPlayerBridge.setClosing(null);
         foldMiniCard();
         if (MiniPlayerBridge.close()) { // MEETUNE: the other side's session lives on, paused: its sound back
-            MiniPlayerBridge.setVolume(mMiniVolumeBeforeClose);
+            MiniPlayerBridge.fadeCard(1f, 0);
         }
     }
 
@@ -1080,7 +1076,7 @@ public class MobileBrowseActivity extends MobileActivity
             return;
         }
         mMiniClosing = false;
-        MiniPlayerBridge.setVolume(mMiniVolumeBeforeClose);
+        MiniPlayerBridge.fadeCard(1f, 0);
     }
 
     /** Show the card and adopt the live session texture if a mini session is active. */

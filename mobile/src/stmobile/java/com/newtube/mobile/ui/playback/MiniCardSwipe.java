@@ -70,6 +70,8 @@ public final class MiniCardSwipe implements View.OnTouchListener {
     private static final float SCRUB_ZONE_DP = 28f;
     private static final long FLY_MIN_MS = 110;
     private static final long FLY_MAX_MS = 240;
+    /** Let go without closing: the sound comes back this fast. */
+    private static final long SOUND_BACK_MS = 200;
 
     private final View mCard;
     private final Callback mCallback;
@@ -101,6 +103,8 @@ public final class MiniCardSwipe implements View.OnTouchListener {
     private boolean mScrubbing;
     /** What plays; the tests have their own. */
     androidx.core.util.Supplier<Player> mPlayer = MiniPlayerBridge::getPlayer;
+    /** The sound follows the card out (how much is left, over how long); the tests have their own. */
+    java.util.function.BiConsumer<Float, Long> mSound = MiniPlayerBridge::fadeCard;
     /** Resting at the top: it follows Home's top bar in and out (followTop). */
     private boolean mAtTop;
     private float mTopY = Float.NaN;
@@ -144,6 +148,7 @@ public final class MiniCardSwipe implements View.OnTouchListener {
             mDragging = false;
             mIgnoring = true;
             recycleVelocity();
+            mSound.accept(1f, 0L);
         }
         mSnapX.cancel();
         mSnapY.cancel();
@@ -501,7 +506,9 @@ public final class MiniCardSwipe implements View.OnTouchListener {
                 }
                 mCard.setTranslationX(mStartX + dx);
                 mCard.setTranslationY(mStartY + dy);
-                mCard.setAlpha(alphaFor());
+                float gone = goneFraction();
+                mCard.setAlpha(1f - 0.85f * gone);
+                mSound.accept(1f - gone, 0L);
                 return true;
             }
             case MotionEvent.ACTION_UP: {
@@ -532,6 +539,7 @@ public final class MiniCardSwipe implements View.OnTouchListener {
                     mDragging = false;
                     mIgnoring = true;
                     recycleVelocity();
+                    mSound.accept(1f, SOUND_BACK_MS);
                     if (!pinchable) {
                         snapToCorner(0f, 0f);
                     }
@@ -593,6 +601,7 @@ public final class MiniCardSwipe implements View.OnTouchListener {
     }
 
     private void snapToCorner(float velocityX, float velocityY, boolean corner) {
+        mSound.accept(1f, SOUND_BACK_MS);
         View parent = (View) mCard.getParent();
         if (parent == null) {
             return;
@@ -702,13 +711,13 @@ public final class MiniCardSwipe implements View.OnTouchListener {
         return Math.max(0f, right - parent.getWidth());
     }
 
-    /** The card fades as it hangs past a side edge, a hint that letting go there closes it. */
-    private float alphaFor() {
+    /** How far out the card is, 0 to 1: it and its sound fade past a side edge, a hint that letting go there closes it. */
+    private float goneFraction() {
         float fraction = Math.min(1f, Math.abs(sideOverhang()) / Math.max(1, mCard.getWidth()));
         if (isPill()) { // let go low closes it too
             fraction = Math.max(fraction, Math.min(1f, (mCard.getTranslationY() - mHomeY) / Math.max(1, mCard.getHeight())));
         }
-        return 1f - 0.85f * fraction;
+        return fraction;
     }
 
     private boolean isPill() {

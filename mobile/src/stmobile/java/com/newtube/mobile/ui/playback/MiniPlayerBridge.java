@@ -215,6 +215,11 @@ public final class MiniPlayerBridge {
 
     /** Called when the playback activity takes its surface back (expand / new video / destroy). */
     public static void deactivate() {
+        fadeCard(1f, 0); // it plays on, in the player
+        clear();
+    }
+
+    private static void clear() {
         sActive = false;
         sActivity = new WeakReference<>(null);
         sPendingNavigation = new WeakReference<>(null);
@@ -389,20 +394,35 @@ public final class MiniPlayerBridge {
         }
     }
 
-    /**
-     * NEWTUBE(loudness): the session's volume as its player controller keeps it, apart from loudness
-     * normalization (a direct ExoPlayer write would be undone by the next normalization update);
-     * -1 when no mini session is active.
-     */
-    public static float getVolume() {
-        return isActive() ? sActivity.get().getVolume() : -1;
-    }
+    @Nullable
+    private static android.animation.ValueAnimator sCardFade;
 
-    /** NEWTUBE(loudness): see {@link #getVolume()}. No-op when no mini session is active. */
-    public static void setVolume(float volume) {
-        if (isActive()) {
-            sActivity.get().setVolume(volume);
+    /**
+     * MEETUBE(mini close): the sound goes with the card. {@code shown}: how much of the card is left,
+     * 1 brings the sound back whole. Over {@code ms}, 0 at once (a finger is moving it).
+     */
+    public static void fadeCard(float shown, long ms) {
+        if (sCardFade != null) {
+            sCardFade.cancel();
+            sCardFade = null;
         }
+        MobilePlaybackActivity activity = sActivity.get();
+        if (activity == null) {
+            return;
+        }
+        float from = activity.getCardGain();
+        float to = shown * shown; // half the level is barely heard as quieter
+        if (from == to) {
+            return;
+        }
+        if (ms <= 0) {
+            activity.setCardGain(to);
+            return;
+        }
+        sCardFade = android.animation.ValueAnimator.ofFloat(from, to).setDuration(ms);
+        sCardFade.setInterpolator(new android.view.animation.LinearInterpolator());
+        sCardFade.addUpdateListener(a -> activity.setCardGain((float) a.getAnimatedValue()));
+        sCardFade.start();
     }
 
     /** Metadata of the playing video (title/author for the bar), or null. */
@@ -495,7 +515,7 @@ public final class MiniPlayerBridge {
     /**
      * Close from the bar's X. MEETUNE: when the other side (MeeTube or MeeTune) has a parked session,
      * it takes the player back, paused and hidden here, and true is returned: the caller puts back the
-     * volume it lowered for the close. Otherwise {@link #closeAll()}.
+     * sound it faded for the close ({@link #fadeCard}). Otherwise {@link #closeAll()}.
      */
     public static boolean close() {
         MobilePlaybackActivity activity = sActivity.get();
@@ -509,7 +529,7 @@ public final class MiniPlayerBridge {
     /** Stop playback and finish the hidden playback activity, the other side's parked session with it. */
     public static void closeAll() {
         MobilePlaybackActivity activity = sActivity.get();
-        deactivate();
+        clear(); // not deactivate: the faded sound would come back for the player's last moment
         if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
             activity.closeFromMiniPlayer();
         }

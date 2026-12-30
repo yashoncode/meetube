@@ -785,7 +785,7 @@ public final class MeeTuneMiniPill {
         MeeTune.forgetResume(mActivity, mVideoId);
         if (player != null) {
             player.setPlayWhenReady(false);
-            MiniPlayerBridge.close();
+            if (MiniPlayerBridge.close()) MiniPlayerBridge.fadeCard(1f, 0); // the video side lives on: its sound back
         }
         mSongAt = 0;
         refresh();
@@ -887,7 +887,9 @@ public final class MeeTuneMiniPill {
                     if (mDown) {
                         float y = Math.max(0f, dy);
                         mPill.setTranslationY(y);
-                        mPill.setAlpha(Math.max(0f, 1f - y / (2f * Math.max(1, mPill.getHeight()))));
+                        float shown = Math.max(0f, 1f - y / (2f * Math.max(1, mPill.getHeight())));
+                        mPill.setAlpha(shown);
+                        if (!mResuming) MiniPlayerBridge.fadeCard(shown, 0); // the song goes with the pill
                         return true;
                     }
                     float x = rubber(dx, mPill.getWidth());
@@ -915,10 +917,12 @@ public final class MeeTuneMiniPill {
                         if (event.getActionMasked() == android.view.MotionEvent.ACTION_UP
                                 && (dy > mPill.getHeight() / 2f || (dy > 0 && downSpeed > 800 * mDp))) {
                             Haptics.click(mPill);
+                            if (!mResuming) MiniPlayerBridge.fadeCard(0f, Motion.EXIT_MS);
                             mPill.animate().translationY(mPill.getHeight() * 1.5f).alpha(0f).setDuration(Motion.EXIT_MS)
                                     .setInterpolator(Motion.EMPHASIZED_ACCELERATE)
                                     .withEndAction(MeeTuneMiniPill.this::dismiss).start();
                         } else {
+                            MiniPlayerBridge.fadeCard(1f, Motion.EXIT_MS);
                             mPill.animate().translationY(0f).alpha(1f).setDuration(Motion.EXIT_MS).start();
                         }
                         return true;

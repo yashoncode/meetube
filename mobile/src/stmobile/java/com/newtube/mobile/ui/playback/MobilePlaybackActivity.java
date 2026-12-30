@@ -16874,6 +16874,15 @@ public class MobilePlaybackActivity extends MobileActivity
         mExoPlayerController.setVolume(volume);
     }
 
+    /** MEETUBE(mini close): see {@link MiniPlayerBridge#fadeCard}. */
+    void setCardGain(float gain) {
+        mExoPlayerController.setCardGain(gain);
+    }
+
+    float getCardGain() {
+        return mExoPlayerController.getCardGain();
+    }
+
     @Override
     public float getVolume() {
         return mShortsMuted ? mShortsVolumeBeforeMute : mExoPlayerController.getVolume();
