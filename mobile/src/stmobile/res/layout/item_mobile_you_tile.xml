@@ -32,7 +32,8 @@
             android:layout_marginTop="8dp"
             android:ellipsize="end"
             android:fontFamily="?attr/appFontRegular"
-            android:maxLines="1"
+            android:gravity="center"
+            android:maxLines="2"
             android:textColor="@color/mobile_color_on_surface"
             android:textSize="11sp" />
 
