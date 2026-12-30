@@ -56,9 +56,9 @@ import java.util.concurrent.Executors;
  * "subtitles" for Captions, "autoplay" for When a video ends), the labels of its options ("dark"
  * finds Theme), its summary, and last the pages it sits in.</p>
  */
-final class SettingsSearch {
+public final class SettingsSearch { // MEETUNE(issue #833): MeeTune's settings search matches with it too
     private static final String TAG = SettingsSearch.class.getSimpleName();
-    static final String SEPARATOR = " › ";
+    public static final String SEPARATOR = " › ";
     private static final ExecutorService BUILDER = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final int MAX_RESULTS = 50;
@@ -143,18 +143,18 @@ final class SettingsSearch {
     private static final int MAX_RECENT = 5;
 
     /** One row that search can find. */
-    static final class Entry {
+    public static final class Entry {
         /** The page the row is on. */
-        final String pageId;
+        public final String pageId;
         /** For a row that opens a page: that page (the result opens it instead of pointing at the row). */
         @Nullable final String opens;
         /** The account row: its "page" is the accounts sheet. */
         final boolean account;
-        final CharSequence title;
+        public final CharSequence title;
         /** "Tabs and feeds › Hidden videos › Live streams": the pages and the group the row sits in. */
-        final String path;
+        public final String path;
         /** The icon of the top-level section the row belongs to. */
-        @DrawableRes final int icon;
+        @DrawableRes public final int icon;
         final int order;
 
         private final String mTitle;
@@ -163,7 +163,7 @@ final class SettingsSearch {
         private final String mSummary;
         private final String mPath;
 
-        Entry(String pageId, @Nullable String opens, boolean account, CharSequence title, String path, String pathWords,
+        public Entry(String pageId, @Nullable String opens, boolean account, CharSequence title, String path, String pathWords,
               @DrawableRes int icon, int order, @Nullable String keywords, String options, @Nullable CharSequence summary) {
             this.pageId = pageId;
             this.opens = opens;
@@ -219,7 +219,7 @@ final class SettingsSearch {
 
     private final List<Entry> mEntries;
 
-    private SettingsSearch(List<Entry> entries) {
+    public SettingsSearch(List<Entry> entries) {
         mEntries = entries;
     }
 
@@ -262,13 +262,20 @@ final class SettingsSearch {
         void onBuilt(@NonNull SettingsSearch search);
     }
 
-    /** Walks the tree from the top level and indexes every row a person can act on. */
+    /** {@link #KEYWORDS} by the title they belong to. */
     @NonNull
-    static SettingsSearch build(@NonNull Context context) {
+    public static Map<String, String> keywords(@NonNull Context context) {
         Map<String, String> keywords = new HashMap<>();
         for (int[] pair : KEYWORDS) {
             keywords.put(context.getString(pair[0]), context.getString(pair[1]));
         }
+        return keywords;
+    }
+
+    /** Walks the tree from the top level and indexes every row a person can act on. */
+    @NonNull
+    static SettingsSearch build(@NonNull Context context) {
+        Map<String, String> keywords = keywords(context);
 
         List<Entry> entries = new ArrayList<>();
         Set<String> visited = new HashSet<>();
@@ -352,7 +359,7 @@ final class SettingsSearch {
 
     /** The rows that match, best first. */
     @NonNull
-    List<Entry> find(@Nullable CharSequence query) {
+    public List<Entry> find(@Nullable CharSequence query) {
         String normalized = normalize(query).trim();
         if (normalized.isEmpty()) {
             return Collections.emptyList();
@@ -400,33 +407,51 @@ final class SettingsSearch {
         return context.getSharedPreferences("meetube_settings_search", Context.MODE_PRIVATE);
     }
 
+    /** MEETUNE(issue #833): MeeTune's settings keep their own past searches, under the same privacy rules. */
+    public static final String MEETUNE = "recent_meetune";
+    private static final String MEETUBE = "recent";
+
     /** Past searches that led somewhere, newest first; none while search history is off (Privacy). */
     @NonNull
     static List<String> recent(@NonNull Context context) {
-        String saved = prefs(context).getString("recent", "");
+        return recent(context, MEETUBE);
+    }
+
+    @NonNull
+    public static List<String> recent(@NonNull Context context, String side) {
+        String saved = prefs(context).getString(side, "");
         return saved.isEmpty() || SearchData.instance(context).isSearchHistoryDisabled()
                 ? new ArrayList<>() : new ArrayList<>(Arrays.asList(saved.split("\n")));
     }
 
     static void remember(@NonNull Context context, @NonNull String query) {
+        remember(context, MEETUBE, query);
+    }
+
+    public static void remember(@NonNull Context context, String side, @NonNull String query) {
         if (!query.trim().isEmpty() && !com.liskovsoft.youtubeapi.app.Incognito.sOn && !SearchData.instance(context).isSearchHistoryDisabled()) {
-            save(context, withNewest(recent(context), query));
+            save(context, side, withNewest(recent(context, side), query));
         }
     }
 
     static void forget(@NonNull Context context, @NonNull String query) {
-        List<String> recent = recent(context);
+        forget(context, MEETUBE, query);
+    }
+
+    public static void forget(@NonNull Context context, String side, @NonNull String query) {
+        List<String> recent = recent(context, side);
         recent.remove(query);
-        save(context, recent);
+        save(context, side, recent);
     }
 
     /** With the search history (Privacy: Clear search history, Don't keep search history). */
     static void forgetAll(@NonNull Context context) {
-        save(context, Collections.emptyList());
+        save(context, MEETUBE, Collections.emptyList());
+        save(context, MEETUNE, Collections.emptyList());
     }
 
-    private static void save(Context context, List<String> recent) {
-        prefs(context).edit().putString("recent", String.join("\n", recent)).apply();
+    private static void save(Context context, String side, List<String> recent) {
+        prefs(context).edit().putString(side, String.join("\n", recent)).apply();
     }
 
     /** {@code query} first, the same words once, the oldest dropped. */
@@ -443,7 +468,7 @@ final class SettingsSearch {
 
     /** The title with the parts the query matched in bold (word starts, as the search matches). */
     @NonNull
-    static CharSequence highlight(@NonNull CharSequence title, @Nullable CharSequence query) {
+    public static CharSequence highlight(@NonNull CharSequence title, @Nullable CharSequence query) {
         int[][] map = new int[1][];
         String folded = foldMapped(title, map);
         SpannableString result = new SpannableString(title);

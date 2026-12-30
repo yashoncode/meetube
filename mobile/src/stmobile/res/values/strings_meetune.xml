@@ -214,7 +214,6 @@
     <string name="meetune_button_cast">Cast button</string>
     <string name="meetune_button_queue">Queue button</string>
     <string name="meetune_button_comments">Comments button</string>
-    <string name="meetune_button_summary">In the player\'s bottom row</string>
     <string name="meetune_best_part_pill">Best part button</string>
     <string name="meetune_fold">When the bar hides</string>
     <string name="meetune_fold_both">Home and Search</string>
@@ -330,7 +329,7 @@
     <string name="meetune_stream_mobile">On mobile data</string>
     <string name="meetune_stream_note">Mobile data also covers hotspots and other metered networks</string>
     <string name="meetune_set_group_music">Music</string>
-    <string name="meetune_set_sound_playback">Sound and playback</string>
+    <string name="meetune_set_headphones">Headphones</string>
     <string name="meetune_speed_dial">Speed dial</string>
     <string name="meetune_cover_glow">Cover glow</string>
     <string name="meetune_cover_glow_summary">A soft glow behind each cover. Turn it off for smoother scrolling</string>

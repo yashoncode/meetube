@@ -560,12 +560,24 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         show(page, false);
     }
 
+    /** Settings' search field while it is searched with, else null. */
+    @Nullable
+    private EditText settingsSearch() {
+        EditText field = findViewById(R.id.meetune_settings_search_input);
+        return field != null && (field.hasFocus() || field.length() > 0) ? field : null;
+    }
+
     private void back() {
         if (activeSelection() != null && !SELECT.equals(current().browseId)) { // that page is only for picking: Back leaves it
             activeSelection().stop();
             return;
         }
-        if (mSuggestions.getVisibility() == View.VISIBLE) { // first Back puts the suggestions away
+        EditText settingsSearch = settingsSearch();
+        if (settingsSearch != null) { // and the search in Settings
+            settingsSearch.setText("");
+            settingsSearch.clearFocus();
+            hideKeyboard(settingsSearch);
+        } else if (mSuggestions.getVisibility() == View.VISIBLE) { // first Back puts the suggestions away
             closeSuggestions();
         } else if (!mStack.isEmpty()) {
             mStack.pop();
@@ -591,7 +603,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
 
         @Override
         protected boolean canPeek() {
-            return activeSelection() == null && mSuggestions.getVisibility() != View.VISIBLE
+            return activeSelection() == null && settingsSearch() == null && mSuggestions.getVisibility() != View.VISIBLE
                     && (!mStack.isEmpty() || mTab != HOME) && android.os.Build.VERSION.SDK_INT >= 26;
         }
 
@@ -2586,7 +2598,8 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     private void syncTopChips() {
         boolean chips = mStack.isEmpty() && mTab == HOME && !MeeTune.sHomeChips.isEmpty() && mHomeChipRow != null;
         mChipBar.setActive(chips);
-        int chipsHeight = chips ? MeeTuneAdapter.dp(this, CHIPS_DP) : 0;
+        int chipsHeight = chips ? MeeTuneAdapter.dp(this, CHIPS_DP)
+                : current().settings == MeeTuneSettings.SETTINGS ? MeeTuneAdapter.dp(this, MeeTuneSettings.SEARCH_ROOM) : 0; // its search
         // A settings page wears MeeTube Settings' bar: the light frost, solid, fading over its last 20dp.
         boolean settings = !mYouTubeBar && current().settings != 0;
         int frost = mStatusTop + MeeTuneAdapter.dp(this, 64) + chipsHeight
