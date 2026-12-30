@@ -583,9 +583,10 @@ public class Media3PlayerInitializer {
                     new androidx.media3.exoplayer.audio.DefaultAudioSink.Builder(context)
                     .setEnableFloatOutput(enableFloatOutput)
                     .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+                    .setAudioTrackProvider(mBassSwap.trackProvider()) // MEETUNE(crossfade): the stock one, remembered
                     // MEETUNE(skip silence): the stock chain, its skipper tuned for music (2 s of near silence): the
                     // stock 0.1 s is for speech and would cut the rests inside a song
-                    .setAudioProcessorChain(new androidx.media3.exoplayer.audio.DefaultAudioSink.DefaultAudioProcessorChain(
+                    .setAudioProcessorChain(new OneEndSonicChain(
                             new androidx.media3.common.audio.AudioProcessor[] {
                             // MEETUNE: Enhance sound, first so it hears the song as recorded, MeeTune songs only
                             com.newtube.mobile.ui.meetune.MeeTuneEnhance.processor(context, mBassSwap),
@@ -681,11 +682,9 @@ public class Media3PlayerInitializer {
                 .setUsage(C.USAGE_MEDIA)
                 .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
                 .build(), /* handleAudioFocus= */ false);
-        int session = AudioEffects.tailSessionId(context); // MEETUBE(dolby-session)
+        int session = AudioEffects.tailSessionId(); // MEETUBE(dolby-session)
         if (session > 0) {
             AudioEffects.useSession(player, session);
-        } else {
-            AudioEffects.attachTail(context, player); // its own session: the same equalizer and boost
         }
         return player;
     }

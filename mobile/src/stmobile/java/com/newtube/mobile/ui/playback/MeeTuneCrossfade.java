@@ -341,23 +341,43 @@ final class MeeTuneCrossfade {
                     cancel(); // another song, a seek back, or paused
                     return TICK_MS;
                 }
-                if (pos >= mHandoffMs) {
-                    if (mTail != null && mTail.getPlaybackState() == Player.STATE_READY) {
-                        handoff(controller, main);
-                    } else if (pos > mHandoffMs + 400) {
-                        mDoneId = mSongId; // too late: the song ends as it always did
-                        cancel();
-                    }
+                // The tail starts where the phone's mixer is, not where the ear is: over Bluetooth that is some
+                // 600 ms further on, and starting from the ear's place played those 600 ms twice.
+                float speed = Math.max(0.25f, main.getPlaybackParameters().speed);
+                BassSwap bass = mHost.mainBass();
+                long ahead = bass != null ? bass.aheadMs() : 0;
+                long left = Math.round((mHandoffMs - pos) / speed) - ahead - sStartLagMs;
+                if (left > 0) return Math.min(TICK_MS, left);
+                if (mTail != null && mTail.getPlaybackState() == Player.STATE_READY) {
+                    Log.d(TAG, "handoff at=" + pos + " due=" + mHandoffMs + " ahead=" + ahead + "ms");
+                    handoff(controller, main);
+                } else if (left < -400) {
+                    mDoneId = mSongId; // too late: the song ends as it always did
+                    cancel();
                 }
                 return TICK_MS;
             }
             case FADING: {
                 long now = SystemClock.uptimeMillis();
                 if (mOverlapAt != 0) {
+                    if (mTailBass.mixedMs() == 0 && now - mFadeStartAt < 500) {
+                        mOverlapAt = now; // the tail is not sounding yet: the main stays as loud as it is
+                        return 10;
+                    }
+                    // The same song twice, in step: the tail takes over just what the main gives up.
                     float t = Math.min(1f, (now - mOverlapAt) / (float) OVERLAP_MS);
-                    controller.setFadeGain((float) Math.cos(Math.PI / 2 * t));
+                    float falling = (float) Math.cos(Math.PI / 2 * t);
+                    controller.setFadeGain(falling);
+                    if (mTail != null) mTail.setVolume(mTailBase * (1 - falling));
                     if (t < 1f) return TICK_MS;
                     mOverlapAt = 0;
+                    BassSwap bass = mHost.mainBass();
+                    if (bass != null) { // near 0: the two played the same moment, nothing repeated or skipped
+                        float speed = main.getPlaybackParameters().speed;
+                        long behind = Math.round(pos + bass.aheadMs() * speed - mHandoffMs - mTailBass.mixedMs() * speed);
+                        Log.d(TAG, "handoff tail behind by " + behind + "ms, started early by " + sStartLagMs + "ms");
+                        if (!main.getSkipSilenceEnabled()) sStartLagMs = startLag(sStartLagMs, behind);
+                    }
                     mHost.playEnd(); // now the next song
                     return TICK_MS;
                 }
@@ -375,18 +395,18 @@ final class MeeTuneCrossfade {
                 if (mMixIn != null && mTail != null) {
                     lockBeat(controller, main, id);
                 }
+                float in = mMainStartAt == 0 ? 0f : Math.min(1f, (now - mMainStartAt) / mMainFadeMs);
+                float p = mTail == null ? 1f
+                        : Math.min(1f, (now - mFadeStartAt) / (float) Math.max(1, mFadeEndAt - mFadeStartAt));
+                float[] levels = levels(p, in);
                 if (mTail != null) {
-                    // The outgoing song holds for the blend's first half, then fades out smoothly by its end.
-                    float p = Math.min(1f, (now - mFadeStartAt) / (float) Math.max(1, mFadeEndAt - mFadeStartAt));
-                    float fall = Math.max(0f, (p - 0.5f) / 0.5f);
-                    com.newtube.mobile.player.AudioEffects.fadeTail(mTail, mTailBase, (float) Math.cos(Math.PI / 2 * fall));
+                    mTail.setVolume(mTailBase * levels[0]);
                     if (now >= mFadeEndAt || mTail.getPlaybackState() == Player.STATE_ENDED) {
                         releaseTail();
                     }
                 }
                 if (mMainStartAt != 0) {
-                    float in = Math.min(1f, (now - mMainStartAt) / mMainFadeMs);
-                    controller.setFadeGain((float) (1 - Math.cos(Math.PI * in)) / 2); // an S-curve: gentle in, gentle on
+                    controller.setFadeGain(levels[1]);
                     if (in >= 1f && mTail == null) {
                         finish(controller);
                     }
@@ -400,6 +420,19 @@ final class MeeTuneCrossfade {
             default:
                 return IDLE_TICK_MS;
         }
+    }
+
+    /**
+     * The outgoing and the next song's volume, {@code p} and {@code in} (0..1) into their fades. The phone
+     * adds the two up, so together they stay within 1: past it loud songs are cut off flat, a crackle.
+     */
+    @androidx.annotation.VisibleForTesting
+    static float[] levels(float p, float in) {
+        // The outgoing song holds for the blend's first half, then fades out smoothly by its end.
+        float out = (float) Math.cos(Math.PI / 2 * Math.max(0f, (p - 0.5f) / 0.5f));
+        float next = (float) (1 - Math.cos(Math.PI * in)) / 2; // an S-curve: gentle in, gentle on
+        float share = 1f / Math.max(1f, out + next);
+        return new float[] {out * share, next * share};
     }
 
     private void arm(Media3PlayerController controller, String id, long handoff, long fade) {
@@ -425,6 +458,8 @@ final class MeeTuneCrossfade {
             if (bass != null) { // and enhanced alike
                 mTailBass.setEnhance(bass.getTreble(), bass.getBass(), bass.getLevel());
                 mTailBass.setHeard(bass.getHeard());
+                // The tail starts LEAD_MS on; the main's sound is made about 750 ms (its buffer) before it is heard.
+                mTailBass.setOrbit(bass.getOrbit() + com.newtube.mobile.ui.meetune.MeeTuneSpatial.orbit(LEAD_MS - 750));
             }
             mTail = Media3PlayerInitializer.createTailPlayer(mContext, mHost.maxAudioBitrate(), mTailBass);
             mTail.setMediaSource(com.newtube.mobile.ui.meetune.MeeTuneAddons.same(mContext, id, source), handoff);
@@ -438,6 +473,13 @@ final class MeeTuneCrossfade {
     private long mFadeStartAt;
     private long mOverlapAt;
     private static final long OVERLAP_MS = 300;
+    /** How long this phone takes from play() to the tail's first sound: 140 ms on a vivo, corrected at every blend. */
+    private static long sStartLagMs = 140;
+
+    /** {@code behindMs} is how far the tail came in behind the main at the last blend; one odd reading moves it little. */
+    static long startLag(long lagMs, long behindMs) {
+        return Math.max(0, Math.min(400, lagMs + Math.max(-100, Math.min(100, behindMs)) / 2));
+    }
 
     /** MEETUNE(loudness): the tail plays the main player's song, so at its level. */
     private void matchTrim() {
@@ -453,10 +495,10 @@ final class MeeTuneCrossfade {
         // at 1.0 it jumped up as the blend began.
         mTailBase = controller.getBaseVolume();
         matchTrim();
-        mTail.setVolume(mTailBase);
+        mTail.setVolume(0f); // it takes over from the main during the overlap
         mTail.play();
-        // The main keeps the song a moment longer, fading under the tail as its sound comes up; muted
-        // at once, the blend began with a ~0.75 s hole (the tail's output takes that long to start).
+        // The main keeps the song a moment longer, fading under the tail as its sound comes up: a hard cut
+        // between the two is heard as a click.
         mOverlapAt = SystemClock.uptimeMillis();
         mFadeStartAt = SystemClock.uptimeMillis();
         mFadeEndAt = mFadeStartAt + Math.round(mFadeMs / Math.max(0.25f, main.getPlaybackParameters().speed));

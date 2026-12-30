@@ -1852,7 +1852,8 @@ public class Media3PlayerController implements Player.Listener {
             mPlayer.setVolume(playerVolume());
         }
         if (mAudioEffects != null) {
-            mAudioEffects.setFade(mFadeGain * mCardGain);
+            // The crossfade's two songs share the boost: it stays up, and their volumes make the blend.
+            mAudioEffects.setFade(mExternalFade ? mCardGain : mFadeGain * mCardGain);
         }
     }
 
@@ -1869,10 +1870,13 @@ public class Media3PlayerController implements Player.Listener {
     /**
      * media3's volume: the user's (at most 1, the session effect boosts past it) times loudness.
      * MEETUNE(crossfade, issue #444): a fade comes off the boost first ({@link AudioEffects#setFade}),
-     * then this - the first two thirds of a fade only take the boost down.
+     * then this - the first two thirds of a fade only take the boost down. Not in a crossfade, whose
+     * outgoing song plays under the same boost.
      */
     private float playerVolume() {
-        return Math.min(mUserVolume * mFadeGain * mCardGain, 1f) * (mTrimmed ? 1f : mLoudnessGain) * mOriginalGain;
+        float volume = mExternalFade ? Math.min(mUserVolume * mCardGain, 1f) * mFadeGain
+                : Math.min(mUserVolume * mFadeGain * mCardGain, 1f);
+        return volume * (mTrimmed ? 1f : mLoudnessGain) * mOriginalGain;
     }
 
     /** MEETUBE(voice-over): turns the original sound down under the translated voice; 1 restores it. */

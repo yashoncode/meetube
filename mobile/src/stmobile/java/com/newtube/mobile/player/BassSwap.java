@@ -1,9 +1,14 @@
 package com.newtube.mobile.player;
 
+import android.media.AudioTimestamp;
+import android.media.AudioTrack;
+
 import androidx.media3.common.C;
 import androidx.media3.common.audio.AudioProcessor;
 import androidx.media3.common.audio.BaseAudioProcessor;
+import androidx.media3.exoplayer.audio.DefaultAudioSink;
 
+import java.lang.ref.WeakReference;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 
@@ -84,6 +89,52 @@ public final class BassSwap {
     public void setLowGain(float gain, long rampMs) {
         mRampMs = Math.max(0, rampMs);
         mTarget = Math.max(0f, Math.min(1f, gain));
+    }
+
+    private static final long MAX_AHEAD_MS = 1500;
+    private volatile WeakReference<AudioTrack> mTrack = new WeakReference<>(null);
+
+    /** The stock provider, remembering the track this player's sound goes to. */
+    DefaultAudioSink.AudioTrackProvider trackProvider() {
+        return (config, attributes, sessionId, context) -> {
+            AudioTrack track = DefaultAudioSink.AudioTrackProvider.DEFAULT.getAudioTrack(config, attributes, sessionId, context);
+            mTrack = new WeakReference<>(track);
+            return track;
+        };
+    }
+
+    /**
+     * How much of this player's sound the phone has mixed but is not heard yet, in ms: some 600 over Bluetooth.
+     * A player's position is what is heard, while its volume, and another player's start, act where the phone
+     * mixes. 0 when the phone does not say.
+     */
+    public long aheadMs() {
+        AudioTrack track = mTrack.get();
+        AudioTimestamp heard = new AudioTimestamp();
+        try {
+            if (track == null || !track.getTimestamp(heard)) return 0;
+            return aheadMs(track.getPlaybackHeadPosition(), heard.framePosition,
+                    System.nanoTime() - heard.nanoTime, track.getSampleRate());
+        } catch (IllegalStateException e) {
+            return 0; // released meanwhile
+        }
+    }
+
+    /** {@code heardFrame} was heard {@code agoNs} ago. The head is a counter that wraps at 32 bits. */
+    static long aheadMs(int head, long heardFrame, long agoNs, int rate) {
+        if (rate <= 0) return 0;
+        long ahead = (head - (int) heardFrame) * 1000L / rate - agoNs / 1_000_000;
+        return Math.max(0, Math.min(MAX_AHEAD_MS, ahead));
+    }
+
+    /** How much of its sound the phone has mixed since this player last started afresh, in ms. */
+    public long mixedMs() {
+        AudioTrack track = mTrack.get();
+        try {
+            return track == null ? 0 : (track.getPlaybackHeadPosition() & 0xffffffffL) * 1000 / Math.max(1, track.getSampleRate());
+        } catch (IllegalStateException e) {
+            return 0;
+        }
     }
 
     AudioProcessor processor() {

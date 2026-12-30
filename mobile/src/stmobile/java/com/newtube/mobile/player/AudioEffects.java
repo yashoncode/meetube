@@ -25,10 +25,6 @@ public final class AudioEffects {
     private float mVolume = FULL_VOLUME;
     /** MEETUNE(crossfade, issue #444): the fade over {@link #mVolume}; the boost fades with it. */
     private float mFade = 1f;
-    /** The crossfade tail's boost and the volume it was set for (see {@link #fadeTail}). */
-    @Nullable private static androidx.media3.exoplayer.ExoPlayer sTail;
-    @Nullable private static LoudnessEnhancer sTailBoost;
-    private static float sTailVolume = 1f;
     /** MEETUBE(issue #485): the audio session every main player of this process plays on. */
     private static int sSharedSessionId;
 
@@ -119,60 +115,6 @@ public final class AudioEffects {
 
     private static boolean boosts(float volume) {
         return boostMb(volume) > 0;
-    }
-
-    /**
-     * MEETUNE(crossfade): the main player's equalizer and volume boost on the crossfade tail's own
-     * session (see {@link #tailSessionId}), released with it. Without them the outgoing song lost
-     * the curve at the handoff, a jump in loudness and tone right where the blend starts.
-     */
-    static void attachTail(Context context, androidx.media3.exoplayer.ExoPlayer tail) {
-        AudioEffects current = sCurrent;
-        int sessionId = current != null ? newSession(context, tail) : 0;
-        if (sessionId <= 0) {
-            return;
-        }
-        Equalizer equalizer = null;
-        LoudnessEnhancer enhancer = null;
-        if (AudioPreferences.isEqualizerEnabled(context)) {
-            try {
-                equalizer = new Equalizer(0, sessionId);
-                applyEqualizer(context, equalizer, true);
-            } catch (RuntimeException e) {
-                Log.w(TAG, "Tail equalizer unavailable: " + e);
-            }
-        }
-        if (boosts(current.mVolume)) {
-            try {
-                enhancer = new LoudnessEnhancer(sessionId);
-                enhancer.setTargetGain(boostMb(current.mVolume));
-                enhancer.setEnabled(true);
-            } catch (RuntimeException e) {
-                Log.w(TAG, "Tail volume boost unavailable: " + e);
-            }
-        }
-        Equalizer eq = equalizer;
-        LoudnessEnhancer boost = enhancer;
-        sTail = tail;
-        sTailBoost = enhancer;
-        sTailVolume = current.mVolume;
-        tail.addAnalyticsListener(new androidx.media3.exoplayer.analytics.AnalyticsListener() {
-            @Override
-            public void onPlayerReleased(@androidx.annotation.NonNull EventTime eventTime) {
-                if (sTail == tail) {
-                    sTail = null;
-                    sTailBoost = null;
-                }
-                releaseEqualizer(eq);
-                if (boost != null) {
-                    try {
-                        boost.release();
-                    } catch (RuntimeException e) {
-                        Log.w(TAG, "Can't release tail volume boost: " + e);
-                    }
-                }
-            }
-        });
     }
 
     /** A session id of {@code player}'s own, known now: a new player's reads 0 until media3 makes one in the background. */
@@ -270,27 +212,6 @@ public final class AudioEffects {
             enhancer.setEnabled(true);
         } catch (RuntimeException e) {
             Log.w(TAG, "Volume boost unavailable: " + e);
-        }
-    }
-
-    /**
-     * MEETUNE(crossfade, issue #444): the outgoing song at {@code fade} of {@code base} (its volume
-     * before any fade), its boost faded with it as the main player's ({@link #setFade}).
-     */
-    public static void fadeTail(androidx.media3.exoplayer.ExoPlayer tail, float base, float fade) {
-        float volume = tail == sTail ? sTailVolume : 1f;
-        if (volume <= 0f) {
-            tail.setVolume(0f);
-            return;
-        }
-        tail.setVolume(base * Math.min(1f, volume * fade) / Math.min(1f, volume));
-        LoudnessEnhancer boost = tail == sTail ? sTailBoost : null;
-        if (boost != null) {
-            try {
-                boost.setTargetGain(boostMb(volume * fade));
-            } catch (RuntimeException e) {
-                Log.w(TAG, "Can't fade tail volume boost: " + e);
-            }
         }
     }
 
@@ -470,17 +391,13 @@ public final class AudioEffects {
     }
 
     /**
-     * The session the crossfade's tail (the outgoing song's ending) plays on: the main one, so the
-     * phone's Dolby keeps shaping it through the blend; 0 (its own) while the equalizer or the volume
-     * boost is working, as two players on one session make the platform rebuild that chain as the
-     * tail comes and goes (Prism measured it with its equalizer).
+     * The session the crossfade's tail (the outgoing song's ending) plays on: the main one, so one
+     * equalizer, volume boost and phone Dolby shape both songs through the blend. With a boost each,
+     * both songs came out at full scale and the phone added them up to twice what it can play: crackling.
      */
-    static int tailSessionId(Context context) {
+    static int tailSessionId() {
         AudioEffects current = sCurrent;
-        if (current == null || AudioPreferences.isEqualizerEnabled(context) || boosts(current.mVolume)) {
-            return 0;
-        }
-        return current.mSessionId;
+        return current != null ? current.mSessionId : 0; // 0: its own
     }
 
     private void releaseEffects() {
