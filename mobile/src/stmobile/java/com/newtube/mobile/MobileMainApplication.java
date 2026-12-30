@@ -1098,6 +1098,7 @@ public class MobileMainApplication extends MainApplication {
         }, "TubePreconnect");
         preconnect.setDaemon(true);
         if (!offlineBenchmark) preconnect.start();
+        new Thread(() -> com.newtube.mobile.player.VideoRenderer.leaveCrashingSurface(this), "SurfaceCrashCheck").start();
 
         // NEWTUBE(downloads): the shared menus offer "Download" only once a handler is installed;
         // the Downloads section reads its cards through the same seam.
