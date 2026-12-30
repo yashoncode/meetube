@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">פוסטים</string>
+    <string name="mobile_channel_sort">מיון</string>
+    <string name="mobile_posts_title">%1$s פוסטים</string>
+    <string name="mobile_posts_empty">אין עדיין פוסטים</string>
+    <string name="mobile_posts_image">תמונת הפוסט</string>
+    <string name="mobile_posts_likes">%1$s לייקים</string>
+    <string name="mobile_posts_replies">%1$s תגובות</string>
+    <string name="mobile_posts_like">לייק לפוסט הזה</string>
+    <string name="mobile_posts_like_failed">לא ניתן היה לתת לייק לפוסט. כדאי לנסות שוב.</string>
+    <string name="mobile_posts_comments_read_only">לייקים ותגובות לתגובות על פוסטים עדיין לא זמינים</string>
+    <string name="mobile_comments_just_now">הרגע</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">תמונה %1$d</item>
+        <item quantity="two">%1$d תמונות</item>
+        <item quantity="other">%1$d תמונות</item>
+    </plurals>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">이 프로필에서는 홈이 꺼져 있습니다. 검색과 구독에서 동영상을 찾으세요.</string>
+    <string name="mobile_profile_approved_empty">승인된 채널의 콘텐츠만 여기에 표시됩니다. 어른이 채널을 구독하면 승인됩니다.</string>
+    <string name="mobile_profile_not_approved">승인되지 않은 채널입니다</string>
+    <string name="mobile_profile_not_approved_text">어른이 %1$s 채널을 승인하면 이 프로필에서 동영상을 재생할 수 있습니다.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">어른이 승인하면 이 프로필에서 동영상을 재생할 수 있습니다.</string>
+    <string name="mobile_profile_approve">채널 승인</string>
+</resources>

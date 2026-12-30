@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">ช้าลง + เสียงก้อง</string>
+    <string name="meetune_slowed_speed">ความเร็ว</string>
+    <string name="meetune_slowed_reverb">เสียงก้อง</string>
+    <string name="meetune_slowed_bass">เบส</string>
+    <string name="meetune_slowed_keep_pitch">คงระดับเสียงเดิม</string>
+    <string name="meetune_slowed_preset">ช้าลง</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

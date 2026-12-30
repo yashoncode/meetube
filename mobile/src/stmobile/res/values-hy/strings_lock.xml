@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">Լապտերն այս պահին հասանելի չէ</string>
+    <string name="meetune_lock_no_camera">Տեսախցիկի հավելված չի գտնվել</string>
+    <string name="meetune_lock_hold">Հարմարեցնելու համար սեղմած պահեք</string>
+    <string name="meetune_seek_glow">Առաջընթացի գոտու փայլ</string>
+</resources>

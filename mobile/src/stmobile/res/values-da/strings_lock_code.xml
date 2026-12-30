@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Angiv adgangskode</string>
+    <string name="meetune_lock_code_choose">Vælg en adgangskode</string>
+    <string name="meetune_lock_code_again">Angiv den igen</string>
+    <string name="meetune_lock_code_mismatch">Adgangskoderne var ikke ens. Start forfra.</string>
+    <string name="meetune_lock_code_wrong">Forkert adgangskode</string>
+    <string name="meetune_lock_code_wait">Prøv igen om %1$s sek.</string>
+    <string name="meetune_lock_code_wait_min">Prøv igen om %1$s min.</string>
+    <string name="meetune_lock_code_digits">Brug %1$s cifre i stedet</string>
+    <string name="meetune_lock_code_no_recovery">Denne telefon har ingen skærmlås, så en glemt adgangskode kan ikke gendannes.</string>
+    <string name="meetune_lock_code_forgot">Glemt adgangskoden?</string>
+    <string name="meetune_lock_code_forgot_title">Fjern MeeTune-adgangskoden</string>
+    <string name="meetune_lock_code_forgot_text">Lås op med telefonens egen skærmlås.</string>
+    <string name="meetune_lock_code_fingerprint">Brug fingeraftryk</string>
+    <string name="meetune_lock_code_fingerprint_title">Lås MeeTune op</string>
+    <string name="meetune_lock_code_use_code">Brug adgangskode</string>
+    <string name="meetune_lock_code_delete">Slet</string>
+    <string name="meetune_lock_code_cancel">Annuller</string>
+    <string name="meetune_lock_code_dots">%1$s af %2$s cifre angivet</string>
+</resources>

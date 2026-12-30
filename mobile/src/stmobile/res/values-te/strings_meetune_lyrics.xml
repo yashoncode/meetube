@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">సాహిత్యం: %1$s</string>
+    <string name="meetune_lyrics_options">అనువదించు లేదా రోమన్ లిపి</string>
+    <string name="meetune_lyrics_translate">సాహిత్యం అనువదించు</string>
+    <string name="meetune_lyrics_translate_summary">ప్రతి పంక్తి కింద దాని అర్థం</string>
+    <string name="meetune_lyrics_translate_off">ఆఫ్</string>
+    <string name="meetune_lyrics_translating">సాహిత్యం అనువదిస్తోంది…</string>
+    <string name="meetune_lyrics_translate_failed">సాహిత్యం అనువదించలేకపోయాం. కనెక్షన్ చూసి మళ్ళీ ప్రయత్నించండి</string>
+</resources>

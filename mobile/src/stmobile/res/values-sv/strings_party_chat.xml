@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Chatt</string>
+    <string name="party_chat_hint">Meddelande, @ för att nämna</string>
+    <string name="party_chat_note">Alla i partyt kan läsa detta. Meddelanden går via MeeTubes server, är inte totalsträckskrypterade och raderas när partyt slutar.</string>
+    <string name="party_chat_slow">Vänta några sekunder före nästa</string>
+    <string name="party_chat_react">Reagera med %s</string>
+    <string name="party_chat_delete">Ta bort för alla</string>
+</resources>

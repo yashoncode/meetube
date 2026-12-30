@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">Senter tidak tersedia saat ini</string>
+    <string name="meetune_lock_no_camera">Aplikasi kamera tidak ditemukan</string>
+    <string name="meetune_lock_hold">Tahan untuk menyesuaikan</string>
+    <string name="meetune_seek_glow">Kilau bilah geser</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">דף הבית כבוי בפרופיל הזה. אפשר למצוא סרטונים בחיפוש ובמינויים.</string>
+    <string name="mobile_profile_approved_empty">אין כאן כלום מערוצים מאושרים. מבוגר מאשר ערוץ על ידי הרשמה אליו.</string>
+    <string name="mobile_profile_not_approved">הערוץ הזה לא מאושר</string>
+    <string name="mobile_profile_not_approved_text">מבוגר יכול לאשר את %1$s. אז הסרטונים שלו יתנגנו בפרופיל הזה.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">מבוגר יכול לאשר אותו. אז הסרטונים שלו יתנגנו בפרופיל הזה.</string>
+    <string name="mobile_profile_approve">אישור הערוץ</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Logga in på YouTube</string>
+    <string name="mobile_web_signin_privacy">Det här är Googles egen sida. MeeTube ser aldrig ditt lösenord.</string>
+    <string name="mobile_web_signin_loading">Öppnar Google</string>
+    <string name="mobile_web_signin_finishing">Slutför inloggningen</string>
+    <string name="mobile_web_signin_failed">Det gick inte att slutföra inloggningen på YouTube. Kontrollera anslutningen och försök igen.</string>
+    <string name="mobile_web_signin_retry">Försök igen</string>
+    <string name="mobile_web_signin_explain_title">En inloggning till</string>
+    <string name="mobile_web_signin_explain_need">För att skicka meddelanden i livechatten och gilla inlägg måste du logga in på YouTubes egen webbsida. Det tar en minut och du gör det bara en gång.</string>
+    <string name="mobile_web_signin_explain_current">Din nuvarande inloggning finns kvar som den är och hanterar fortfarande videor, historik och prenumerationer.</string>
+    <string name="mobile_web_signin_explain_risk">Använd samma Google-konto. Google godkänner inte inofficiella appar, så det finns en liten risk för kontot du använder.</string>
+    <string name="mobile_web_signin_google">Logga in med Google</string>
+    <string name="mobile_web_signin_not_now">Inte nu</string>
+    <string name="mobile_web_signin_sign_out">Logga ut från YouTubes webbinloggning?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Du måste logga in igen för att skicka meddelanden i livechatten. Din nuvarande MeeTube-inloggning finns kvar.</string>
+    <string name="mobile_web_signin_sign_out_failed">Det gick inte att logga ut. Försök igen.</string>
+    <string name="mobile_web_signin_signed_out">Utloggad från YouTubes webbinloggning</string>
+    <string name="mobile_web_signin_add">Lägg till webbkonto</string>
+    <string name="mobile_web_signin_choose">Chatta som</string>
+    <string name="mobile_web_signin_switch">Byt webbkonto</string>
+    <string name="mobile_web_signin_expired">Din webbinloggning på YouTube har gått ut. Logga in igen.</string>
+    <string name="mobile_chat_as">Chatta som %1$s</string>
+    <string name="mobile_chat_hint">Säg något</string>
+    <string name="mobile_chat_send">Skicka meddelande</string>
+    <string name="mobile_chat_send_failed">Det gick inte att skicka meddelandet. Försök igen.</string>
+    <string name="mobile_chat_not_ready">Chatten är inte redo än. Försök igen om en stund.</string>
+    <string name="mobile_web_account_unnamed">Google-konto</string>
+</resources>

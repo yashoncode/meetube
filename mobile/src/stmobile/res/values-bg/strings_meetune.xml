@@ -146,6 +146,10 @@
     <string name="meetune_eq_sound">Звук</string>
     <string name="meetune_eq_off">Изключено</string>
     <string name="meetune_eq_note">Оформя звука на песните от MeeTune в самото приложение, преди да стигне до телефона. Видеоклиповете в MeeTube запазват своя звук.</string>
+    <string name="meetune_eq_band_count">%1$d ленти</string>
+    <string name="meetune_eq_devices">Отделно за всяко устройство</string>
+    <string name="meetune_eq_devices_note">Телефонът и всички слушалки или колонки пазят собствен еквалайзер. Свържете ги и ги настройте тук.</string>
+    <string name="meetune_eq_wired">Слушалки с кабел</string>
     <string name="meetune_eq_dynamic">Динамично</string>
     <string name="meetune_eq_manual">Ръчно</string>
     <string name="meetune_eq_tone">Тембър</string>
@@ -209,7 +213,6 @@
     <string name="meetune_button_cast">Бутон за предаване</string>
     <string name="meetune_button_queue">Бутон за опашката</string>
     <string name="meetune_button_comments">Бутон за коментарите</string>
-    <string name="meetune_button_summary">В долния ред на плейъра</string>
     <string name="meetune_best_part_pill">Бутон за най-хубавата част</string>
     <string name="meetune_fold">Когато лентата се скрие</string>
     <string name="meetune_fold_both">Начало и Търсене</string>
@@ -276,6 +279,7 @@
     <string name="meetune_info_audio">Аудио</string>
     <!-- Settings: Spatial sound (issue #262) -->
     <string name="meetune_spatial">Пространствен звук</string>
+    <string name="meetune_spatial_and_8d">Пространствен звук и 8D</string>
     <string name="meetune_spatial_off_summary">Песните, както са записани</string>
     <string name="meetune_spatial_light">Лек</string>
     <string name="meetune_spatial_light_summary">По-широка сцена в слушалките, близо до оригинала</string>
@@ -285,6 +289,7 @@
     <string name="meetune_spatial_cinema_summary">Най-широкият и просторен, с по-дълбок бас</string>
     <string name="meetune_spatial_wide">Широк</string>
     <string name="meetune_spatial_wide_summary">Ясен и широк, с разгърнато стерео</string>
+    <string name="meetune_spatial_orbit_summary">Песента бавно обикаля около главата ви, за слушалки</string>
     <string name="meetune_enhance">Подобряване на звука</string>
     <string name="meetune_enhanced">Подобрен звук</string>
     <string name="meetune_enhance_summary">Нагажда се към всяка песен: леко повдига глухите високи и слабия бас и смекчава острия или бумтящ звук. Песните, които вече звучат балансирано, почти не се променят</string>
@@ -322,7 +327,7 @@
     <string name="meetune_stream_mobile">През мобилни данни</string>
     <string name="meetune_stream_note">Мобилните данни включват и точките за достъп и другите мрежи с отчитане на трафика</string>
     <string name="meetune_set_group_music">Музика</string>
-    <string name="meetune_set_sound_playback">Звук и възпроизвеждане</string>
+    <string name="meetune_set_headphones">Слушалки</string>
     <string name="meetune_speed_dial">Бързо избиране</string>
     <string name="meetune_cover_glow">Сияние на обложките</string>
     <string name="meetune_cover_glow_summary">Меко сияние зад всяка обложка. Изключете го за по-плавно превъртане</string>

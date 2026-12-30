@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Publicacións</string>
+    <string name="mobile_channel_sort">Ordenar</string>
+    <string name="mobile_posts_title">%1$s publicacións</string>
+    <string name="mobile_posts_empty">Aínda non hai publicacións</string>
+    <string name="mobile_posts_image">Imaxe da publicación</string>
+    <string name="mobile_posts_likes">%1$s gústames</string>
+    <string name="mobile_posts_replies">%1$s respostas</string>
+    <string name="mobile_posts_like">Marcar a publicación cun gústame</string>
+    <string name="mobile_posts_like_failed">Non se puido marcar a publicación cun gústame. Téntao de novo.</string>
+    <string name="mobile_posts_comments_read_only">Aínda non se poden marcar con gústame nin responder os comentarios das publicacións</string>
+    <string name="mobile_comments_just_now">Agora mesmo</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d imaxe</item>
+        <item quantity="other">%1$d imaxes</item>
+    </plurals>
+</resources>

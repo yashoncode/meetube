@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Se connecter à YouTube</string>
+    <string name="mobile_web_signin_privacy">C\'est la page de Google. MeeTube ne voit jamais votre mot de passe.</string>
+    <string name="mobile_web_signin_loading">Ouverture de Google</string>
+    <string name="mobile_web_signin_finishing">Finalisation de la connexion</string>
+    <string name="mobile_web_signin_failed">Impossible de terminer la connexion à YouTube. Vérifiez votre connexion et réessayez.</string>
+    <string name="mobile_web_signin_retry">Réessayer</string>
+    <string name="mobile_web_signin_explain_title">Encore une connexion</string>
+    <string name="mobile_web_signin_explain_need">Envoyer des messages dans le chat en direct et aimer des posts nécessite de vous connecter sur la page web de YouTube. Cela prend une minute et une seule fois.</string>
+    <string name="mobile_web_signin_explain_current">Votre connexion actuelle reste telle quelle et continue de gérer les vidéos, l\'historique et les abonnements.</string>
+    <string name="mobile_web_signin_explain_risk">Utilisez le même compte Google. Google n\'approuve pas les applications non officielles, il existe donc un petit risque pour le compte utilisé.</string>
+    <string name="mobile_web_signin_google">Se connecter avec Google</string>
+    <string name="mobile_web_signin_not_now">Pas maintenant</string>
+    <string name="mobile_web_signin_sign_out">Se déconnecter de la connexion web YouTube ?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Vous devrez vous reconnecter pour envoyer des messages dans le chat en direct. Votre connexion MeeTube actuelle reste telle quelle.</string>
+    <string name="mobile_web_signin_sign_out_failed">Impossible de se déconnecter. Réessayez.</string>
+    <string name="mobile_web_signin_signed_out">Déconnecté de la connexion web YouTube</string>
+    <string name="mobile_web_signin_add">Ajouter un compte web</string>
+    <string name="mobile_web_signin_choose">Discuter en tant que</string>
+    <string name="mobile_web_signin_switch">Changer de compte web</string>
+    <string name="mobile_web_signin_expired">Votre connexion web YouTube a expiré. Reconnectez-vous.</string>
+    <string name="mobile_chat_as">Discuter en tant que %1$s</string>
+    <string name="mobile_chat_hint">Dites quelque chose</string>
+    <string name="mobile_chat_send">Envoyer le message</string>
+    <string name="mobile_chat_send_failed">Impossible d\'envoyer votre message. Réessayez.</string>
+    <string name="mobile_chat_not_ready">Le chat n\'est pas encore prêt. Réessayez dans un instant.</string>
+    <string name="mobile_web_account_unnamed">Compte Google</string>
+</resources>

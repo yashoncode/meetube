@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">پست‌ها</string>
+    <string name="mobile_channel_sort">مرتب‌سازی</string>
+    <string name="mobile_posts_title">پست‌های %1$s</string>
+    <string name="mobile_posts_empty">هنوز پستی نیست</string>
+    <string name="mobile_posts_image">تصویر پست</string>
+    <string name="mobile_posts_likes">%1$s پسند</string>
+    <string name="mobile_posts_replies">%1$s پاسخ</string>
+    <string name="mobile_posts_like">پسندیدن این پست</string>
+    <string name="mobile_posts_like_failed">این پست پسندیده نشد. دوباره امتحان کنید.</string>
+    <string name="mobile_posts_comments_read_only">پسندیدن نظرات پست‌ها و پاسخ دادن به آن‌ها هنوز ممکن نیست</string>
+    <string name="mobile_comments_just_now">همین الان</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d تصویر</item>
+        <item quantity="other">%1$d تصویر</item>
+    </plurals>
+</resources>

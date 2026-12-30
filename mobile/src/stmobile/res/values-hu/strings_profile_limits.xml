@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Ebben a profilban a Kezdőlap ki van kapcsolva. Videókat a Keresésben és a Feliratkozásokban talál.</string>
+    <string name="mobile_profile_approved_empty">Jóváhagyott csatornától még nincs itt semmi. Egy felnőtt feliratkozással hagyhat jóvá csatornát.</string>
+    <string name="mobile_profile_not_approved">Ez a csatorna nincs jóváhagyva</string>
+    <string name="mobile_profile_not_approved_text">Egy felnőtt jóváhagyhatja a(z) %1$s csatornát. A videói ezután lejátszhatók ebben a profilban.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Egy felnőtt jóváhagyhatja. A videói ezután lejátszhatók ebben a profilban.</string>
+    <string name="mobile_profile_approve">Csatorna jóváhagyása</string>
+</resources>

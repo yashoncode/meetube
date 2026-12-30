@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Csevegés</string>
+    <string name="party_chat_hint">Üzenet, @ az említéshez</string>
+    <string name="party_chat_note">Ezt a buli minden résztvevője olvashatja. Az üzenetek a MeeTube szerverén mennek át, nem végpontok között titkosítottak, és a buli végén törlődnek.</string>
+    <string name="party_chat_slow">Várjon néhány másodpercet a következő előtt</string>
+    <string name="party_chat_react">Reagálás: %s</string>
+    <string name="party_chat_delete">Törlés mindenkinek</string>
+</resources>

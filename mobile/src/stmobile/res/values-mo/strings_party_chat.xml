@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Chat</string>
+    <string name="party_chat_hint">Mesaj, @ pentru a menționa</string>
+    <string name="party_chat_note">Toți cei de la petrecere pot citi ce scrii aici. Mesajele trec prin serverul MeeTube, nu sunt criptate integral și se șterg când se încheie petrecerea.</string>
+    <string name="party_chat_slow">Așteaptă câteva secunde până la următorul</string>
+    <string name="party_chat_react">Reacționează cu %s</string>
+    <string name="party_chat_delete">Șterge pentru toți</string>
+</resources>

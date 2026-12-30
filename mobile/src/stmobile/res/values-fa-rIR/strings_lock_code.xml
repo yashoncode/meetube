@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">رمز را وارد کنید</string>
+    <string name="meetune_lock_code_choose">یک رمز انتخاب کنید</string>
+    <string name="meetune_lock_code_again">دوباره وارد کنید</string>
+    <string name="meetune_lock_code_mismatch">رمزها یکی نبودند. از اول شروع کنید.</string>
+    <string name="meetune_lock_code_wrong">رمز اشتباه است</string>
+    <string name="meetune_lock_code_wait">%1$s ثانیه دیگر دوباره امتحان کنید</string>
+    <string name="meetune_lock_code_wait_min">%1$s دقیقه دیگر دوباره امتحان کنید</string>
+    <string name="meetune_lock_code_digits">استفاده از رمز %1$s رقمی</string>
+    <string name="meetune_lock_code_no_recovery">این تلفن قفل صفحه ندارد، پس اگر رمز را فراموش کنید قابل بازیابی نیست.</string>
+    <string name="meetune_lock_code_forgot">رمز را فراموش کرده‌اید؟</string>
+    <string name="meetune_lock_code_forgot_title">حذف رمز MeeTune</string>
+    <string name="meetune_lock_code_forgot_text">با قفل صفحه خود تلفن باز کنید.</string>
+    <string name="meetune_lock_code_fingerprint">استفاده از اثر انگشت</string>
+    <string name="meetune_lock_code_fingerprint_title">باز کردن قفل MeeTune</string>
+    <string name="meetune_lock_code_use_code">استفاده از رمز</string>
+    <string name="meetune_lock_code_delete">حذف</string>
+    <string name="meetune_lock_code_cancel">لغو</string>
+    <string name="meetune_lock_code_dots">%1$s رقم از %2$s رقم وارد شد</string>
+</resources>

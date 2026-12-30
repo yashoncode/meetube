@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">Sulėtinta + aidas</string>
+    <string name="meetune_slowed_speed">Greitis</string>
+    <string name="meetune_slowed_reverb">Aidas</string>
+    <string name="meetune_slowed_bass">Bosai</string>
+    <string name="meetune_slowed_keep_pitch">Išlaikyti originalų toną</string>
+    <string name="meetune_slowed_preset">Sulėtinta</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

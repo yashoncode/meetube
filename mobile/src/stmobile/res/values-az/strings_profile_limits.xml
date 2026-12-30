@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Bu profildə Ev söndürülüb. Videoları Axtarış və Abunəliklər bölməsində tapın.</string>
+    <string name="mobile_profile_approved_empty">Burada təsdiqlənmiş kanallardan heç nə yoxdur. Böyüklər kanala abunə olmaqla onu təsdiqləyir.</string>
+    <string name="mobile_profile_not_approved">Bu kanal təsdiqlənməyib</string>
+    <string name="mobile_profile_not_approved_text">Böyüklər %1$s kanalını təsdiqləyə bilər. Onda onun videoları bu profildə oxunur.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Böyüklər onu təsdiqləyə bilər. Onda onun videoları bu profildə oxunur.</string>
+    <string name="mobile_profile_approve">Kanalı təsdiqlə</string>
+</resources>

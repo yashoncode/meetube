@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Sözlər: %1$s</string>
+    <string name="meetune_lyrics_options">Tərcümə və ya latınlaşdırma</string>
+    <string name="meetune_lyrics_translate">Mahnı sözlərini tərcümə edin</string>
+    <string name="meetune_lyrics_translate_summary">Hər sətrin altında mənası</string>
+    <string name="meetune_lyrics_translate_off">Söndürülüb</string>
+    <string name="meetune_lyrics_translating">Mahnı sözləri tərcümə olunur…</string>
+    <string name="meetune_lyrics_translate_failed">Mahnı sözlərini tərcümə etmək mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin</string>
+</resources>

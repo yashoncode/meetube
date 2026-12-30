@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Laulusõnad: %1$s</string>
+    <string name="meetune_lyrics_options">Tõlgi või romaniseeri</string>
+    <string name="meetune_lyrics_translate">Tõlgi laulusõnad</string>
+    <string name="meetune_lyrics_translate_summary">Iga rea all selle tähendus</string>
+    <string name="meetune_lyrics_translate_off">Väljas</string>
+    <string name="meetune_lyrics_translating">Laulusõnade tõlkimine…</string>
+    <string name="meetune_lyrics_translate_failed">Laulusõnu ei saanud tõlkida. Kontrolli ühendust ja proovi uuesti</string>
+</resources>

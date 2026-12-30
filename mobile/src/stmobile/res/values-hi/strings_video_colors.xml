@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">वीडियो के रंग</string>
+    <string name="video_colors_compare">तुलना के लिए दबाकर रखें</string>
+    <string name="video_colors_note">हर वीडियो, Shorts और मिनी प्लेयर के लिए. कोई लुक चालू होने पर HDR वीडियो सामान्य रंगों में चलते हैं.</string>
+    <string name="video_colors_search_words">वीडियो रंग सैचुरेशन कॉन्ट्रास्ट ब्राइटनेस एक्सपोज़र गर्माहट ह्यू टिंट चटक प्रीसेट फ़िल्टर पिक्चर लुक</string>
+    <string name="video_colors_exposure">एक्सपोज़र</string>
+    <string name="video_colors_brightness">ब्राइटनेस</string>
+    <string name="video_colors_contrast">कॉन्ट्रास्ट</string>
+    <string name="video_colors_saturation">सैचुरेशन</string>
+    <string name="video_colors_hue">ह्यू</string>
+    <string name="video_colors_warmth">गर्माहट</string>
+    <string name="video_colors_tint">टिंट</string>
+    <string name="video_colors_original">मूल</string>
+    <string name="video_colors_vivid">चटक</string>
+    <string name="video_colors_punchy">दमदार</string>
+    <string name="video_colors_anime">ऐनिमे</string>
+    <string name="video_colors_cinema">सिनेमा</string>
+    <string name="video_colors_warm">गर्म</string>
+    <string name="video_colors_cool">ठंडा</string>
+    <string name="video_colors_soft">कोमल</string>
+    <string name="video_colors_bright">उजला</string>
+    <string name="video_colors_night">रात</string>
+    <string name="video_colors_sunset">सूर्यास्त</string>
+    <string name="video_colors_ocean">सागर</string>
+    <string name="video_colors_vintage">विंटेज</string>
+    <string name="video_colors_faded">फीका</string>
+    <string name="video_colors_sepia">सीपिया</string>
+    <string name="video_colors_bw">श्वेत-श्याम</string>
+    <string name="video_colors_noir">नॉयर</string>
+</resources>

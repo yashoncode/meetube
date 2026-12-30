@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Avaa pyyhkäisemällä ylös</string>
+    <string name="meetune_lock_face_seek">Kappaleen kohta</string>
+    <string name="meetune_lock_face_seek_state">%1$s/%2$s</string>
+    <string name="meetune_lock_face_torch">Taskulamppu</string>
+    <string name="meetune_lock_face_motion">Liikkuva kuva</string>
+    <string name="meetune_lock_face_camera">Kamera</string>
+    <string name="meetune_lock_face_charging">Latautuu, %1$s</string>
+</resources>

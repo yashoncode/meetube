@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Hem är avstängt i den här profilen. Hitta videor i Sök och Prenumerationer.</string>
+    <string name="mobile_profile_approved_empty">Inget här från godkända kanaler. En vuxen godkänner en kanal genom att prenumerera på den.</string>
+    <string name="mobile_profile_not_approved">Den här kanalen är inte godkänd</string>
+    <string name="mobile_profile_not_approved_text">En vuxen kan godkänna %1$s. Sedan spelas dess videor i den här profilen.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">En vuxen kan godkänna den. Sedan spelas dess videor i den här profilen.</string>
+    <string name="mobile_profile_approve">Godkänn kanalen</string>
+</resources>

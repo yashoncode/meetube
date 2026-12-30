@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">चैट</string>
+    <string name="party_chat_hint">संदेश, उल्लेख के लिए @</string>
+    <string name="party_chat_note">पार्टी का हर व्यक्ति इसे पढ़ सकता है. संदेश MeeTube के सर्वर से जाते हैं, एंड-टू-एंड एन्क्रिप्टेड नहीं होते, और पार्टी खत्म होने पर हटा दिए जाते हैं.</string>
+    <string name="party_chat_slow">अगला भेजने से पहले कुछ सेकंड रुकें</string>
+    <string name="party_chat_react">%s से प्रतिक्रिया दें</string>
+    <string name="party_chat_delete">सबके लिए हटाएं</string>
+</resources>

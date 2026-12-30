@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Текст: %1$s</string>
+    <string name="meetune_lyrics_options">Превод или латиница</string>
+    <string name="meetune_lyrics_translate">Преведи текст песме</string>
+    <string name="meetune_lyrics_translate_summary">Значење испод сваког реда</string>
+    <string name="meetune_lyrics_translate_off">Искључено</string>
+    <string name="meetune_lyrics_translating">Преводим текст песме…</string>
+    <string name="meetune_lyrics_translate_failed">Текст није могао да се преведе. Проверите везу и покушајте поново</string>
+</resources>

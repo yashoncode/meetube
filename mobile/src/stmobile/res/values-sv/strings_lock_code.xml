@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Ange lösenkod</string>
+    <string name="meetune_lock_code_choose">Välj en lösenkod</string>
+    <string name="meetune_lock_code_again">Ange den igen</string>
+    <string name="meetune_lock_code_mismatch">Lösenkoderna stämde inte överens. Börja om.</string>
+    <string name="meetune_lock_code_wrong">Fel lösenkod</string>
+    <string name="meetune_lock_code_wait">Försök igen om %1$s s</string>
+    <string name="meetune_lock_code_wait_min">Försök igen om %1$s min</string>
+    <string name="meetune_lock_code_digits">Använd %1$s siffror istället</string>
+    <string name="meetune_lock_code_no_recovery">Telefonen har inget skärmlås, så en glömd lösenkod kan inte återställas.</string>
+    <string name="meetune_lock_code_forgot">Glömt lösenkoden?</string>
+    <string name="meetune_lock_code_forgot_title">Ta bort MeeTunes lösenkod</string>
+    <string name="meetune_lock_code_forgot_text">Lås upp med telefonens eget skärmlås.</string>
+    <string name="meetune_lock_code_fingerprint">Använd fingeravtryck</string>
+    <string name="meetune_lock_code_fingerprint_title">Lås upp MeeTune</string>
+    <string name="meetune_lock_code_use_code">Använd lösenkod</string>
+    <string name="meetune_lock_code_delete">Radera</string>
+    <string name="meetune_lock_code_cancel">Avbryt</string>
+    <string name="meetune_lock_code_dots">%1$s av %2$s siffror angivna</string>
+</resources>

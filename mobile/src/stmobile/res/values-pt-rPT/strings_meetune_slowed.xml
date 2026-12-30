@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">Abrandado + reverberação</string>
+    <string name="meetune_slowed_speed">Velocidade</string>
+    <string name="meetune_slowed_reverb">Reverberação</string>
+    <string name="meetune_slowed_bass">Graves</string>
+    <string name="meetune_slowed_keep_pitch">Manter o tom original</string>
+    <string name="meetune_slowed_preset">Abrandado</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

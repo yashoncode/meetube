@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Accedi a YouTube</string>
+    <string name="mobile_web_signin_privacy">Questa è la pagina di Google. MeeTube non vede mai la tua password.</string>
+    <string name="mobile_web_signin_loading">Apertura di Google</string>
+    <string name="mobile_web_signin_finishing">Completamento accesso</string>
+    <string name="mobile_web_signin_failed">Impossibile completare l\'accesso a YouTube. Controlla la connessione e riprova.</string>
+    <string name="mobile_web_signin_retry">Riprova</string>
+    <string name="mobile_web_signin_explain_title">Ancora un accesso</string>
+    <string name="mobile_web_signin_explain_need">Per inviare messaggi nella chat dal vivo e mettere Mi piace ai post devi accedere sulla pagina web di YouTube. Ci vuole un minuto e si fa una volta sola.</string>
+    <string name="mobile_web_signin_explain_current">L\'accesso attuale resta com\'è e continua a gestire video, cronologia e iscrizioni.</string>
+    <string name="mobile_web_signin_explain_risk">Usa lo stesso account Google. Google non approva le app non ufficiali, quindi c\'è un piccolo rischio per l\'account che usi.</string>
+    <string name="mobile_web_signin_google">Accedi con Google</string>
+    <string name="mobile_web_signin_not_now">Non ora</string>
+    <string name="mobile_web_signin_sign_out">Uscire dall\'accesso web di YouTube?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Dovrai accedere di nuovo per inviare messaggi in chat. Il tuo accesso MeeTube attuale resta com\'è.</string>
+    <string name="mobile_web_signin_sign_out_failed">Impossibile uscire. Riprova.</string>
+    <string name="mobile_web_signin_signed_out">Uscito dall\'accesso web di YouTube</string>
+    <string name="mobile_web_signin_add">Aggiungi account web</string>
+    <string name="mobile_web_signin_choose">Chatta come</string>
+    <string name="mobile_web_signin_switch">Cambia account web</string>
+    <string name="mobile_web_signin_expired">L\'accesso web a YouTube è scaduto. Accedi di nuovo.</string>
+    <string name="mobile_chat_as">Chatta come %1$s</string>
+    <string name="mobile_chat_hint">Scrivi qualcosa</string>
+    <string name="mobile_chat_send">Invia messaggio</string>
+    <string name="mobile_chat_send_failed">Impossibile inviare il messaggio. Riprova.</string>
+    <string name="mobile_chat_not_ready">La chat non è ancora pronta. Riprova tra poco.</string>
+    <string name="mobile_web_account_unnamed">Account Google</string>
+</resources>

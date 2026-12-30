@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">চ্যাট</string>
+    <string name="party_chat_hint">মেসেজ, উল্লেখ করতে @ লিখুন</string>
+    <string name="party_chat_note">পার্টির সবাই এটি পড়তে পারেন। মেসেজ MeeTube-এর সার্ভার দিয়ে যায়, এন্ড-টু-এন্ড এনক্রিপ্ট করা নয় এবং পার্টি শেষ হলে মুছে যায়।</string>
+    <string name="party_chat_slow">পরের মেসেজের আগে কয়েক সেকেন্ড অপেক্ষা করুন</string>
+    <string name="party_chat_react">%s দিয়ে প্রতিক্রিয়া জানান</string>
+    <string name="party_chat_delete">সবার জন্য মুছুন</string>
+</resources>

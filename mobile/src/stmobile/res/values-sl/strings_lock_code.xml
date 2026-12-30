@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Vnesi geslo</string>
+    <string name="meetune_lock_code_choose">Izberi geslo</string>
+    <string name="meetune_lock_code_again">Vnesi ga še enkrat</string>
+    <string name="meetune_lock_code_mismatch">Gesli se ne ujemata. Začni znova.</string>
+    <string name="meetune_lock_code_wrong">Napačno geslo</string>
+    <string name="meetune_lock_code_wait">Poskusi znova čez %1$s s</string>
+    <string name="meetune_lock_code_wait_min">Poskusi znova čez %1$s min</string>
+    <string name="meetune_lock_code_digits">Raje uporabi %1$s števk</string>
+    <string name="meetune_lock_code_no_recovery">Ta telefon nima zaklepanja zaslona, zato pozabljenega gesla ni mogoče obnoviti.</string>
+    <string name="meetune_lock_code_forgot">Si pozabil geslo?</string>
+    <string name="meetune_lock_code_forgot_title">Odstrani geslo MeeTune</string>
+    <string name="meetune_lock_code_forgot_text">Odkleni z zaklepanjem zaslona svojega telefona.</string>
+    <string name="meetune_lock_code_fingerprint">Uporabi prstni odtis</string>
+    <string name="meetune_lock_code_fingerprint_title">Odkleni MeeTune</string>
+    <string name="meetune_lock_code_use_code">Uporabi geslo</string>
+    <string name="meetune_lock_code_delete">Izbriši</string>
+    <string name="meetune_lock_code_cancel">Prekliči</string>
+    <string name="meetune_lock_code_dots">Vnesenih %1$s od %2$s števk</string>
+</resources>

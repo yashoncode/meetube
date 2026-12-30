@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">%1$s</string>
+    <string name="mobile_playlist_type">Grojaraštis</string>
+    <string name="mobile_playlist_download_all">Atsisiųsti viską</string>
+    <string name="mobile_playlist_download_quality">Visų vaizdo įrašų atsisiuntimo kokybė</string>
+    <string name="mobile_playlist_download_best">Geriausia prieinama</string>
+    <string name="mobile_playlist_download_queued">Įtraukta į eilę vaizdo įrašų: %1$d</string>
+    <string name="mobile_playlist_download_skipped">Įtraukta į eilę vaizdo įrašų: %1$d. Nepasiekiama: %2$d.</string>
+    <string name="mobile_playlist_load_failed">Nepavyko įkelti viso grojaraščio. Bandykite dar kartą.</string>
+    <string name="mobile_playlist_sort">Rikiuoti pagal</string>
+    <string name="mobile_playlist_sort_manual">Rankinis</string>
+    <string name="mobile_playlist_sort_newest">Paskelbimo data (naujausi)</string>
+    <string name="mobile_playlist_sort_oldest">Paskelbimo data (seniausi)</string>
+    <string name="mobile_playlist_sort_popular">Populiariausi</string>
+    <string name="mobile_playlist_filter_all">Visi</string>
+    <string name="mobile_playlist_filter_videos">Vaizdo įrašai</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Pasirinkti visus</string>
+    <string name="mobile_playlist_selected">Pasirinkta: %1$d</string>
+    <string name="mobile_playlist_download_selected">Atsisiųsti</string>
+    <string name="mobile_playlist_add_videos">Pridėti vaizdo įrašų</string>
+    <string name="mobile_playlist_add_hint">Ieškokite, kad pridėtumėte į %1$s</string>
+    <string name="mobile_playlist_loading">Įkeliamas grojaraštis</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d vaizdo įrašas</item>
+        <item quantity="few">%d vaizdo įrašai</item>
+        <item quantity="many">%d vaizdo įrašo</item>
+        <item quantity="other">%d vaizdo įrašų</item>
+    </plurals>
+</resources>

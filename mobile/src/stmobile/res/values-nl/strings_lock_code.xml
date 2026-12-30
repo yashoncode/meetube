@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Voer toegangscode in</string>
+    <string name="meetune_lock_code_choose">Kies een toegangscode</string>
+    <string name="meetune_lock_code_again">Voer hem nog eens in</string>
+    <string name="meetune_lock_code_mismatch">De codes kwamen niet overeen. Begin opnieuw.</string>
+    <string name="meetune_lock_code_wrong">Verkeerde toegangscode</string>
+    <string name="meetune_lock_code_wait">Probeer opnieuw over %1$s s</string>
+    <string name="meetune_lock_code_wait_min">Probeer opnieuw over %1$s min</string>
+    <string name="meetune_lock_code_digits">Gebruik %1$s cijfers</string>
+    <string name="meetune_lock_code_no_recovery">Deze telefoon heeft geen schermvergrendeling, dus een vergeten toegangscode kan niet worden hersteld.</string>
+    <string name="meetune_lock_code_forgot">Toegangscode vergeten?</string>
+    <string name="meetune_lock_code_forgot_title">MeeTune-toegangscode verwijderen</string>
+    <string name="meetune_lock_code_forgot_text">Ontgrendel met de schermvergrendeling van je telefoon.</string>
+    <string name="meetune_lock_code_fingerprint">Vingerafdruk gebruiken</string>
+    <string name="meetune_lock_code_fingerprint_title">MeeTune ontgrendelen</string>
+    <string name="meetune_lock_code_use_code">Toegangscode gebruiken</string>
+    <string name="meetune_lock_code_delete">Wissen</string>
+    <string name="meetune_lock_code_cancel">Annuleren</string>
+    <string name="meetune_lock_code_dots">%1$s van %2$s cijfers ingevoerd</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Velc augšup, lai atbloķētu</string>
+    <string name="meetune_lock_face_seek">Dziesmas pozīcija</string>
+    <string name="meetune_lock_face_seek_state">%1$s no %2$s</string>
+    <string name="meetune_lock_face_torch">Lukturītis</string>
+    <string name="meetune_lock_face_motion">Kustīgs attēls</string>
+    <string name="meetune_lock_face_camera">Kamera</string>
+    <string name="meetune_lock_face_charging">Uzlāde, %1$s</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Startside er av i denne profilen. Finn videoer i Søk og Abonnementer.</string>
+    <string name="mobile_profile_approved_empty">Ingenting her fra godkjente kanaler. En voksen godkjenner en kanal ved å abonnere på den.</string>
+    <string name="mobile_profile_not_approved">Kanalen er ikke godkjent</string>
+    <string name="mobile_profile_not_approved_text">En voksen kan godkjenne %1$s. Da kan videoene spilles i denne profilen.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">En voksen kan godkjenne den. Da kan videoene spilles i denne profilen.</string>
+    <string name="mobile_profile_approve">Godkjenn kanalen</string>
+</resources>

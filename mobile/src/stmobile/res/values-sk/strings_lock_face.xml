@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Odomknete potiahnutím nahor</string>
+    <string name="meetune_lock_face_seek">Pozícia v skladbe</string>
+    <string name="meetune_lock_face_seek_state">%1$s z %2$s</string>
+    <string name="meetune_lock_face_torch">Baterka</string>
+    <string name="meetune_lock_face_motion">Pohyblivý obraz</string>
+    <string name="meetune_lock_face_camera">Fotoaparát</string>
+    <string name="meetune_lock_face_charging">Nabíja sa, %1$s</string>
+</resources>

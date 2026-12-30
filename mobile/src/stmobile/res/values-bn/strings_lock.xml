@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">টর্চ এখন ব্যবহার করা যাচ্ছে না</string>
+    <string name="meetune_lock_no_camera">কোনও ক্যামেরা অ্যাপ পাওয়া যায়নি</string>
+    <string name="meetune_lock_hold">কাস্টমাইজ করতে ধরে রাখুন</string>
+    <string name="meetune_seek_glow">সিক বারের আভা</string>
+</resources>

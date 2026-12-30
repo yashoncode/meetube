@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Introduce o código</string>
+    <string name="meetune_lock_code_choose">Escolle un código</string>
+    <string name="meetune_lock_code_again">Introdúceo outra vez</string>
+    <string name="meetune_lock_code_mismatch">Os códigos non coinciden. Comeza de novo.</string>
+    <string name="meetune_lock_code_wrong">Código incorrecto</string>
+    <string name="meetune_lock_code_wait">Téntao de novo en %1$s s</string>
+    <string name="meetune_lock_code_wait_min">Téntao de novo en %1$s min</string>
+    <string name="meetune_lock_code_digits">Usar %1$s díxitos</string>
+    <string name="meetune_lock_code_no_recovery">Este teléfono non ten bloqueo de pantalla, así que un código esquecido non se pode recuperar.</string>
+    <string name="meetune_lock_code_forgot">Esqueciches o código?</string>
+    <string name="meetune_lock_code_forgot_title">Eliminar o código de MeeTune</string>
+    <string name="meetune_lock_code_forgot_text">Desbloquea co bloqueo de pantalla do teléfono.</string>
+    <string name="meetune_lock_code_fingerprint">Usar a impresión dixital</string>
+    <string name="meetune_lock_code_fingerprint_title">Desbloquear MeeTune</string>
+    <string name="meetune_lock_code_use_code">Usar o código</string>
+    <string name="meetune_lock_code_delete">Eliminar</string>
+    <string name="meetune_lock_code_cancel">Cancelar</string>
+    <string name="meetune_lock_code_dots">%1$s de %2$s díxitos introducidos</string>
+</resources>

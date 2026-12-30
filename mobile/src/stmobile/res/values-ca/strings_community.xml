@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Publicacions</string>
+    <string name="mobile_channel_sort">Ordena</string>
+    <string name="mobile_posts_title">%1$s publicacions</string>
+    <string name="mobile_posts_empty">Encara no hi ha publicacions</string>
+    <string name="mobile_posts_image">Imatge de la publicació</string>
+    <string name="mobile_posts_likes">%1$s m\'agrada</string>
+    <string name="mobile_posts_replies">%1$s respostes</string>
+    <string name="mobile_posts_like">Fes m\'agrada a aquesta publicació</string>
+    <string name="mobile_posts_like_failed">No s\'ha pogut fer m\'agrada a la publicació. Torneu-ho a provar.</string>
+    <string name="mobile_posts_comments_read_only">Encara no es pot fer m\'agrada ni respondre als comentaris de les publicacions</string>
+    <string name="mobile_comments_just_now">Ara mateix</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d imatge</item>
+        <item quantity="many">%1$d d\'imatges</item>
+        <item quantity="other">%1$d imatges</item>
+    </plurals>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">암호 입력</string>
+    <string name="meetune_lock_code_choose">암호 설정</string>
+    <string name="meetune_lock_code_again">다시 입력하세요</string>
+    <string name="meetune_lock_code_mismatch">암호가 일치하지 않습니다. 처음부터 다시 하세요.</string>
+    <string name="meetune_lock_code_wrong">잘못된 암호</string>
+    <string name="meetune_lock_code_wait">%1$s초 후에 다시 시도하세요</string>
+    <string name="meetune_lock_code_wait_min">%1$s분 후에 다시 시도하세요</string>
+    <string name="meetune_lock_code_digits">%1$s자리 사용</string>
+    <string name="meetune_lock_code_no_recovery">이 휴대전화에는 화면 잠금이 없어 잊어버린 암호를 복구할 수 없습니다.</string>
+    <string name="meetune_lock_code_forgot">암호를 잊으셨나요?</string>
+    <string name="meetune_lock_code_forgot_title">MeeTune 암호 삭제</string>
+    <string name="meetune_lock_code_forgot_text">휴대전화의 화면 잠금으로 잠금 해제하세요.</string>
+    <string name="meetune_lock_code_fingerprint">지문 사용</string>
+    <string name="meetune_lock_code_fingerprint_title">MeeTune 잠금 해제</string>
+    <string name="meetune_lock_code_use_code">암호 사용</string>
+    <string name="meetune_lock_code_delete">삭제</string>
+    <string name="meetune_lock_code_cancel">취소</string>
+    <string name="meetune_lock_code_dots">%2$s자리 중 %1$s자리 입력됨</string>
+</resources>

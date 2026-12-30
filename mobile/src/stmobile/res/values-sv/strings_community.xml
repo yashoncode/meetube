@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Inlägg</string>
+    <string name="mobile_channel_sort">Sortera</string>
+    <string name="mobile_posts_title">%1$s inlägg</string>
+    <string name="mobile_posts_empty">Inga inlägg än</string>
+    <string name="mobile_posts_image">Bild i inlägget</string>
+    <string name="mobile_posts_likes">%1$s gilla-markeringar</string>
+    <string name="mobile_posts_replies">%1$s svar</string>
+    <string name="mobile_posts_like">Gilla inlägget</string>
+    <string name="mobile_posts_like_failed">Det gick inte att gilla inlägget. Försök igen.</string>
+    <string name="mobile_posts_comments_read_only">Det går inte att gilla och svara på kommentarer till inlägg ännu</string>
+    <string name="mobile_comments_just_now">Just nu</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d bild</item>
+        <item quantity="other">%1$d bilder</item>
+    </plurals>
+</resources>

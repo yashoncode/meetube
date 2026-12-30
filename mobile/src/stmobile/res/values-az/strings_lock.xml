@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">Fənər hazırda əlçatan deyil</string>
+    <string name="meetune_lock_no_camera">Kamera tətbiqi tapılmadı</string>
+    <string name="meetune_lock_hold">Fərdiləşdirmək üçün basıb saxlayın</string>
+    <string name="meetune_seek_glow">İrəliləmə zolağının parıltısı</string>
+</resources>

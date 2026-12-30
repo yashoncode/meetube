@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">Video krāsas</string>
+    <string name="video_colors_compare">Turi, lai salīdzinātu</string>
+    <string name="video_colors_note">Visiem video, Shorts un mazajam atskaņotājam. Kamēr izskats ir ieslēgts, HDR video atskaņojas parastās krāsās.</string>
+    <string name="video_colors_search_words">video krāsas piesātinājums kontrasts spilgtums ekspozīcija siltums nokrāsa tonis košs priekšiestatījums filtrs attēls izskats</string>
+    <string name="video_colors_exposure">Ekspozīcija</string>
+    <string name="video_colors_brightness">Spilgtums</string>
+    <string name="video_colors_contrast">Kontrasts</string>
+    <string name="video_colors_saturation">Piesātinājums</string>
+    <string name="video_colors_hue">Nokrāsa</string>
+    <string name="video_colors_warmth">Siltums</string>
+    <string name="video_colors_tint">Tonējums</string>
+    <string name="video_colors_original">Oriģināls</string>
+    <string name="video_colors_vivid">Košs</string>
+    <string name="video_colors_punchy">Sulīgs</string>
+    <string name="video_colors_anime">Anime</string>
+    <string name="video_colors_cinema">Kino</string>
+    <string name="video_colors_warm">Silts</string>
+    <string name="video_colors_cool">Vēss</string>
+    <string name="video_colors_soft">Maigs</string>
+    <string name="video_colors_bright">Spilgts</string>
+    <string name="video_colors_night">Nakts</string>
+    <string name="video_colors_sunset">Saulriets</string>
+    <string name="video_colors_ocean">Okeāns</string>
+    <string name="video_colors_vintage">Vintāža</string>
+    <string name="video_colors_faded">Izbalējis</string>
+    <string name="video_colors_sepia">Sēpija</string>
+    <string name="video_colors_bw">Melnbalts</string>
+    <string name="video_colors_noir">Noir</string>
+</resources>

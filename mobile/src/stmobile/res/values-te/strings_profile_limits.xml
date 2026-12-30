@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">ఈ ప్రొఫైల్‌లో హోమ్ ఆఫ్‌లో ఉంది. వెతుకు, చందాలలో వీడియోలు కనుగొనండి.</string>
+    <string name="mobile_profile_approved_empty">ఆమోదించిన ఛానెల్‌ల నుండి ఇక్కడ ఏమీ లేదు. పెద్దవారు ఛానెల్‌కు సభ్యత్వం పొంది ఆమోదిస్తారు.</string>
+    <string name="mobile_profile_not_approved">ఈ ఛానెల్ ఆమోదించబడలేదు</string>
+    <string name="mobile_profile_not_approved_text">పెద్దవారు %1$sను ఆమోదించవచ్చు. అప్పుడు దాని వీడియోలు ఈ ప్రొఫైల్‌లో ప్లే అవుతాయి.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">పెద్దవారు దీన్ని ఆమోదించవచ్చు. అప్పుడు దాని వీడియోలు ఈ ప్రొఫైల్‌లో ప్లే అవుతాయి.</string>
+    <string name="mobile_profile_approve">ఛానెల్ ఆమోదించు</string>
+</resources>

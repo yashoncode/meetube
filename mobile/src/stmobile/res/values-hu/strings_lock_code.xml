@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Adja meg a jelkódot</string>
+    <string name="meetune_lock_code_choose">Válasszon jelkódot</string>
+    <string name="meetune_lock_code_again">Adja meg újra</string>
+    <string name="meetune_lock_code_mismatch">A két jelkód nem egyezik. Kezdje újra.</string>
+    <string name="meetune_lock_code_wrong">Hibás jelkód</string>
+    <string name="meetune_lock_code_wait">Próbálja újra %1$s mp múlva</string>
+    <string name="meetune_lock_code_wait_min">Próbálja újra %1$s perc múlva</string>
+    <string name="meetune_lock_code_digits">Inkább %1$s számjegy</string>
+    <string name="meetune_lock_code_no_recovery">Ezen a telefonon nincs képernyőzár, ezért az elfelejtett jelkód nem állítható vissza.</string>
+    <string name="meetune_lock_code_forgot">Elfelejtette a jelkódot?</string>
+    <string name="meetune_lock_code_forgot_title">MeeTune-jelkód eltávolítása</string>
+    <string name="meetune_lock_code_forgot_text">Feloldás a telefon saját képernyőzárával.</string>
+    <string name="meetune_lock_code_fingerprint">Ujjlenyomat használata</string>
+    <string name="meetune_lock_code_fingerprint_title">MeeTune feloldása</string>
+    <string name="meetune_lock_code_use_code">Jelkód használata</string>
+    <string name="meetune_lock_code_delete">Törlés</string>
+    <string name="meetune_lock_code_cancel">Mégse</string>
+    <string name="meetune_lock_code_dots">%2$s számjegyből %1$s megadva</string>
+</resources>

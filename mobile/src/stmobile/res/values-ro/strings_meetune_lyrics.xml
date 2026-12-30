@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Versuri de la %1$s</string>
+    <string name="meetune_lyrics_options">Traducere sau transliterare</string>
+    <string name="meetune_lyrics_translate">Tradu versurile</string>
+    <string name="meetune_lyrics_translate_summary">Înțelesul, sub fiecare rând</string>
+    <string name="meetune_lyrics_translate_off">Dezactivat</string>
+    <string name="meetune_lyrics_translating">Se traduc versurile…</string>
+    <string name="meetune_lyrics_translate_failed">Versurile nu au putut fi traduse. Verifică conexiunea și încearcă din nou</string>
+</resources>

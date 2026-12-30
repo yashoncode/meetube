@@ -963,4 +963,117 @@
     <string name="mobile_settings_links_some">已开启 %1$d 个地址，共 %2$d 个。点按可添加其余地址</string>
     <string name="mobile_settings_links_off">已关闭。点按并添加所有地址。如果仍由 YouTube 应用打开，请同时关闭该应用的支持的链接</string>
     <string name="mobile_settings_links_choose">在 Android 设置中选择是否在这里打开其他应用中的 YouTube 链接</string>
+    <plurals name="mobile_settings_minutes">
+        <item quantity="other">%d 分钟</item>
+    </plurals>
+    <plurals name="mobile_settings_hours">
+        <item quantity="other">%d 小时</item>
+    </plurals>
+    <plurals name="mobile_offline_saved_batch">
+        <item quantity="other">离线：智能离线为你保存的 %d 个视频</item>
+    </plurals>
+    <string name="mobile_battery_week_label">过去 7 天的观看时长</string>
+    <string name="mobile_battery_percent">%1$d%%</string>
+    <string name="mobile_battery_per_hour">每小时</string>
+    <string name="mobile_battery_measuring">测量中</string>
+    <string name="mobile_battery_rate_measuring">拔下充电器观看 15 分钟即可查看耗电速度</string>
+    <string name="mobile_battery_rate_light">耗电较少</string>
+    <string name="mobile_battery_rate_average">耗电中等</string>
+    <string name="mobile_battery_rate_heavy">耗电较多</string>
+    <string name="mobile_battery_tile_today">今日观看</string>
+    <string name="mobile_battery_tile_battery">今日耗电</string>
+    <string name="mobile_battery_stats_note">耗电量是未充电播放期间整部手机的用量，包括屏幕。仅保存在此手机上。</string>
+    <string name="mobile_battery_save_header">省电</string>
+    <string name="mobile_battery_save_why">关闭这些项目可延长续航</string>
+    <plurals name="mobile_battery_save_count">
+        <item quantity="other">%d 项设置会额外耗电</item>
+    </plurals>
+    <string name="mobile_battery_save_done_title">一切就绪</string>
+    <string name="mobile_battery_save_done">没有额外耗电的项目</string>
+    <string name="mobile_battery_suggest_all">全部关闭</string>
+    <string name="mobile_battery_turn_off">关闭</string>
+    <string name="mobile_battery_turn_on">开启</string>
+    <string name="mobile_battery_saves_lot">省电明显</string>
+    <string name="mobile_battery_saves_some">略微省电</string>
+    <string name="mobile_battery_saving">已关闭 · 正在省电</string>
+    <string name="mobile_battery_suggest_refresh">让屏幕始终保持 %1$d Hz</string>
+    <string name="mobile_battery_suggest_ambient">照亮视频周围的空间</string>
+    <string name="mobile_battery_suggest_autoplay">滚动时播放视频</string>
+    <string name="mobile_battery_suggest_effect">雪花、花瓣或星星不停飘动</string>
+    <string name="mobile_battery_suggest_glass">底栏和顶栏上的透镜与光效</string>
+    <string name="mobile_battery_rgb">“我”页面 RGB 光效</string>
+    <string name="mobile_battery_suggest_rgb">从不停歇的彩色光效</string>
+    <string name="mobile_battery_effects_header">效果</string>
+    <plurals name="mobile_settings_notify_minutes">
+        <item quantity="other">%d 分钟</item>
+    </plurals>
+    <plurals name="mobile_settings_notify_hours">
+        <item quantity="other">%d 小时</item>
+    </plurals>
+    <plurals name="mobile_settings_notify_channels_muted">
+        <item quantity="other">除 %d 个以外的所有已订阅频道</item>
+    </plurals>
+    <plurals name="mobile_settings_hidden_count">
+        <item quantity="other">已隐藏 %d 类视频</item>
+    </plurals>
+    <string name="mobile_settings_chips_spread">标签等间距</string>
+    <string name="mobile_settings_chips_spread_summary">订阅、搜索、通知、接下来播放和频道的标签在放得下时会铺满整个宽度</string>
+    <string name="mobile_settings_player_pills_look">速度、画质和音频按钮</string>
+    <string name="mobile_settings_player_pills_text">文字</string>
+    <string name="mobile_settings_player_pills_text_desc">显示当前值的小胶囊，如 1x、1080p 和 EN</string>
+    <string name="mobile_settings_player_pills_icons">圆形图标</string>
+    <string name="mobile_settings_player_pills_icons_desc">每项一个带图标的玻璃圆圈，与 YouTube 应用类似</string>
+    <string name="mobile_settings_thread_lines">回复中的连接线</string>
+    <string name="mobile_settings_thread_lines_summary">用线条把每条回复与其所回复的评论连起来，谁在和谁说话一目了然</string>
+    <string name="mobile_settings_nav_lens_clear">透镜透明度</string>
+    <string name="mobile_settings_mini_type_pill">胶囊</string>
+    <string name="mobile_settings_mini_type_pill_desc">与 MeeTune 的一样：向下滚动时，它会收进搜索按钮和首页按钮之间</string>
+    <string name="mobile_settings_shorts_count_up">数字滚动</string>
+    <string name="mobile_settings_shorts_count_up_summary">每个 Shorts 的点赞、评论和观看次数从零开始递增。关闭后改为由模糊变清晰</string>
+    <string name="mobile_settings_shorts_smooth">更流畅的滑动</string>
+    <string name="mobile_settings_shorts_smooth_summary">关闭会拖慢滑动的效果：Shorts 的环境光模式、按钮后的玻璃以及顶部和底部的渐隐。关闭此项会恢复原样</string>
+    <string name="mobile_settings_web_home">YouTube 网页版首页</string>
+    <string name="mobile_settings_web_home_summary">登录后，首页显示 YouTube 网站的推荐和标签。关闭后显示 TV 应用的推荐</string>
+    <string name="mobile_settings_preview_delay">播放预览前的等待时间</string>
+    <string name="mobile_settings_preview_delay_now">立即</string>
+    <plurals name="mobile_settings_preview_delay_seconds">
+        <item quantity="other">%d 秒</item>
+    </plurals>
+    <string name="mobile_settings_coffee_india_emoji">🇮🇳</string>
+    <string name="mobile_settings_coffee_elsewhere_emoji">🌍</string>
+    <string name="settings_what_this_does">作用说明</string>
+    <string name="discord_status">Discord 状态</string>
+    <string name="discord_addon">Discord 插件</string>
+    <string name="discord_addon_get">未下载。点按获取（%1$s）</string>
+    <string name="discord_addon_downloading">正在下载</string>
+    <string name="discord_addon_ready">已下载。点按移除</string>
+    <string name="discord_addon_failed">无法下载 Discord 插件</string>
+    <string name="discord_addon_remove_title">移除 Discord 插件？</string>
+    <string name="discord_addon_remove_message">这会退出你的 Discord 登录并删除插件。</string>
+    <string name="discord_addon_remove">移除</string>
+    <string name="discord_account">Discord 账号</string>
+    <string name="discord_signed_out">未登录</string>
+    <string name="discord_signed_out_by">Discord 已终止此次登录。请重新登录</string>
+    <string name="discord_signed_in">已登录为 %1$s</string>
+    <string name="discord_signed_in_plain">已登录</string>
+    <string name="discord_signin_title">登录 Discord？</string>
+    <string name="discord_signin_warning">Discord 没有提供让应用设置状态的官方方式，因此 MeeTube 会像 Discord 应用那样以你的身份登录。登录信息加密保存在此手机上，只会发送给 Discord。Discord 的规则不允许这样做，账号可能因此受到限制。</string>
+    <string name="discord_signin">登录</string>
+    <string name="discord_signin_failed">无法登录 Discord</string>
+    <string name="discord_signout_title">退出 Discord？</string>
+    <string name="discord_signout_message">你的状态将不再显示，并会请求 Discord 终止此次登录。</string>
+    <string name="discord_signout">退出登录</string>
+    <string name="discord_show_videos">显示视频</string>
+    <string name="discord_show_videos_summary">正在看 MeeTube</string>
+    <string name="discord_show_music">显示音乐</string>
+    <string name="discord_show_music_summary">正在听 MeeTune</string>
+    <string name="discord_note">播放时，你的 Discord 状态会显示标题、频道或歌手以及时间。暂停后状态会消失。</string>
+    <string name="discord_button_watch">在 YouTube 上观看</string>
+    <string name="discord_button_listen">在 YouTube Music 上收听</string>
+    <string name="mobile_settings_shorts_side_place">侧边按钮</string>
+    <string name="mobile_settings_shorts_side_right">右侧</string>
+    <string name="mobile_settings_shorts_side_left">左侧（左手操作）</string>
+    <string name="mobile_settings_shorts_side_gap">按钮间距</string>
+    <string name="mobile_battery_week_used">已用电量 %1$d%%</string>
+    <string name="mobile_battery_day">%1$s：观看 %2$s，耗电 %3$d%%</string>
 </resources>

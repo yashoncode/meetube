@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Songtext von %1$s</string>
+    <string name="meetune_lyrics_options">Übersetzen oder in Lateinschrift</string>
+    <string name="meetune_lyrics_translate">Songtext übersetzen</string>
+    <string name="meetune_lyrics_translate_summary">Die Bedeutung unter jeder Zeile</string>
+    <string name="meetune_lyrics_translate_off">Aus</string>
+    <string name="meetune_lyrics_translating">Songtext wird übersetzt…</string>
+    <string name="meetune_lyrics_translate_failed">Der Songtext konnte nicht übersetzt werden. Prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal</string>
+</resources>

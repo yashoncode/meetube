@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">L\'accueil est désactivé dans ce profil. Trouvez des vidéos dans Rechercher et Abonnements.</string>
+    <string name="mobile_profile_approved_empty">Rien des chaînes approuvées ici. Un adulte approuve une chaîne en s\'y abonnant.</string>
+    <string name="mobile_profile_not_approved">Cette chaîne n\'est pas approuvée</string>
+    <string name="mobile_profile_not_approved_text">Un adulte peut approuver %1$s. Ses vidéos seront alors lues dans ce profil.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Un adulte peut l\'approuver. Ses vidéos seront alors lues dans ce profil.</string>
+    <string name="mobile_profile_approve">Approuver la chaîne</string>
+</resources>

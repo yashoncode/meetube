@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">Upočasnjeno + odmev</string>
+    <string name="meetune_slowed_speed">Hitrost</string>
+    <string name="meetune_slowed_reverb">Odmev</string>
+    <string name="meetune_slowed_bass">Nizki toni</string>
+    <string name="meetune_slowed_keep_pitch">Ohrani izvirno višino tona</string>
+    <string name="meetune_slowed_preset">Upočasnjeno</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

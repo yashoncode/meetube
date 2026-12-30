@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Conectează-te la YouTube</string>
+    <string name="mobile_web_signin_privacy">Aceasta este pagina Google. MeeTube nu îți vede niciodată parola.</string>
+    <string name="mobile_web_signin_loading">Se deschide Google</string>
+    <string name="mobile_web_signin_finishing">Se finalizează conectarea</string>
+    <string name="mobile_web_signin_failed">Conectarea la YouTube nu a putut fi finalizată. Verifică conexiunea și încearcă din nou.</string>
+    <string name="mobile_web_signin_retry">Reîncearcă</string>
+    <string name="mobile_web_signin_explain_title">Încă o conectare</string>
+    <string name="mobile_web_signin_explain_need">Pentru a trimite mesaje în chatul live și a aprecia postări trebuie să te conectezi pe pagina web YouTube. Durează un minut și o faci o singură dată.</string>
+    <string name="mobile_web_signin_explain_current">Conectarea actuală rămâne cum este și se ocupă în continuare de videoclipuri, istoric și abonamente.</string>
+    <string name="mobile_web_signin_explain_risk">Folosește același cont Google. Google nu aprobă aplicațiile neoficiale, așa că există un mic risc pentru contul folosit.</string>
+    <string name="mobile_web_signin_google">Conectează-te cu Google</string>
+    <string name="mobile_web_signin_not_now">Nu acum</string>
+    <string name="mobile_web_signin_sign_out">Te deconectezi de la YouTube web?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Va trebui să te conectezi din nou pentru a trimite mesaje în chatul live. Conectarea actuală la MeeTube rămâne cum este.</string>
+    <string name="mobile_web_signin_sign_out_failed">Deconectarea nu a reușit. Încearcă din nou.</string>
+    <string name="mobile_web_signin_signed_out">Te-ai deconectat de la YouTube web</string>
+    <string name="mobile_web_signin_add">Adaugă un cont web</string>
+    <string name="mobile_web_signin_choose">Scrie în chat ca</string>
+    <string name="mobile_web_signin_switch">Schimbă contul web</string>
+    <string name="mobile_web_signin_expired">Conectarea ta la YouTube web a expirat. Conectează-te din nou.</string>
+    <string name="mobile_chat_as">Scrie în chat ca %1$s</string>
+    <string name="mobile_chat_hint">Spune ceva</string>
+    <string name="mobile_chat_send">Trimite mesajul</string>
+    <string name="mobile_chat_send_failed">Mesajul nu a putut fi trimis. Încearcă din nou.</string>
+    <string name="mobile_chat_not_ready">Chatul nu este încă pregătit. Încearcă din nou imediat.</string>
+    <string name="mobile_web_account_unnamed">Cont Google</string>
+</resources>

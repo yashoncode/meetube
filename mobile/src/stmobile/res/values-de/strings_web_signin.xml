@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Bei YouTube anmelden</string>
+    <string name="mobile_web_signin_privacy">Dies ist Googles eigene Seite. MeeTube sieht Ihr Passwort nie.</string>
+    <string name="mobile_web_signin_loading">Google wird geöffnet</string>
+    <string name="mobile_web_signin_finishing">Anmeldung wird abgeschlossen</string>
+    <string name="mobile_web_signin_failed">Die Anmeldung bei YouTube konnte nicht abgeschlossen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal.</string>
+    <string name="mobile_web_signin_retry">Wiederholen</string>
+    <string name="mobile_web_signin_explain_title">Noch eine Anmeldung</string>
+    <string name="mobile_web_signin_explain_need">Um Nachrichten im Livechat zu senden und Beiträge zu liken, müssen Sie sich auf der Webseite von YouTube anmelden. Das dauert eine Minute und ist nur einmal nötig.</string>
+    <string name="mobile_web_signin_explain_current">Ihre jetzige Anmeldung bleibt bestehen und kümmert sich weiter um Videos, Verlauf und Abos.</string>
+    <string name="mobile_web_signin_explain_risk">Verwenden Sie dasselbe Google-Konto. Google billigt keine inoffiziellen Apps, daher besteht ein kleines Risiko für das verwendete Konto.</string>
+    <string name="mobile_web_signin_google">Mit Google anmelden</string>
+    <string name="mobile_web_signin_not_now">Jetzt nicht</string>
+    <string name="mobile_web_signin_sign_out">Von der YouTube-Webanmeldung abmelden?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Zum Senden von Nachrichten im Livechat müssen Sie sich erneut anmelden. Ihre jetzige MeeTube-Anmeldung bleibt bestehen.</string>
+    <string name="mobile_web_signin_sign_out_failed">Abmelden fehlgeschlagen. Versuchen Sie es noch einmal.</string>
+    <string name="mobile_web_signin_signed_out">Von der YouTube-Webanmeldung abgemeldet</string>
+    <string name="mobile_web_signin_add">Web-Konto hinzufügen</string>
+    <string name="mobile_web_signin_choose">Chatten als</string>
+    <string name="mobile_web_signin_switch">Web-Konto wechseln</string>
+    <string name="mobile_web_signin_expired">Ihre YouTube-Webanmeldung ist abgelaufen. Melden Sie sich erneut an.</string>
+    <string name="mobile_chat_as">Chatten als %1$s</string>
+    <string name="mobile_chat_hint">Schreiben Sie etwas</string>
+    <string name="mobile_chat_send">Nachricht senden</string>
+    <string name="mobile_chat_send_failed">Ihre Nachricht konnte nicht gesendet werden. Versuchen Sie es noch einmal.</string>
+    <string name="mobile_chat_not_ready">Der Chat ist noch nicht bereit. Versuchen Sie es gleich noch einmal.</string>
+    <string name="mobile_web_account_unnamed">Google-Konto</string>
+</resources>

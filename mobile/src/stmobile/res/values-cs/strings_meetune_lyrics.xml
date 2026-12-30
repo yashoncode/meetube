@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Text: %1$s</string>
+    <string name="meetune_lyrics_options">Přeložit nebo přepsat latinkou</string>
+    <string name="meetune_lyrics_translate">Přeložit text</string>
+    <string name="meetune_lyrics_translate_summary">Význam pod každým řádkem</string>
+    <string name="meetune_lyrics_translate_off">Vypnuto</string>
+    <string name="meetune_lyrics_translating">Text se překládá…</string>
+    <string name="meetune_lyrics_translate_failed">Text se nepodařilo přeložit. Zkontrolujte připojení a zkuste to znovu</string>
+</resources>

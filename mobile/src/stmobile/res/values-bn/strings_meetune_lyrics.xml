@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">লিরিক্স: %1$s</string>
+    <string name="meetune_lyrics_options">অনুবাদ বা রোমান হরফ</string>
+    <string name="meetune_lyrics_translate">লিরিক্স অনুবাদ করুন</string>
+    <string name="meetune_lyrics_translate_summary">প্রতিটি লাইনের নিচে তার অর্থ</string>
+    <string name="meetune_lyrics_translate_off">বন্ধ</string>
+    <string name="meetune_lyrics_translating">লিরিক্স অনুবাদ করা হচ্ছে…</string>
+    <string name="meetune_lyrics_translate_failed">লিরিক্স অনুবাদ করা যায়নি। কানেকশন দেখে আবার চেষ্টা করুন</string>
+</resources>

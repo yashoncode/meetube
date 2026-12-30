@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">チャット</string>
+    <string name="party_chat_hint">メッセージ（@ でメンション）</string>
+    <string name="party_chat_note">パーティーの全員がこれを読めます。メッセージは MeeTube のサーバーを経由し、エンドツーエンド暗号化されず、パーティー終了時に削除されます。</string>
+    <string name="party_chat_slow">次を送るまで数秒お待ちください</string>
+    <string name="party_chat_react">%s でリアクション</string>
+    <string name="party_chat_delete">全員から削除</string>
+</resources>

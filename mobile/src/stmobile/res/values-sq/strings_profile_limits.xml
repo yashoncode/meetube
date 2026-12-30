@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Kryefaqja është joaktive në këtë profil. Gjej video te Kërkimi dhe Abonimet.</string>
+    <string name="mobile_profile_approved_empty">Këtu s\'ka asgjë nga kanalet e miratuara. Një i rritur e miraton një kanal duke u abonuar në të.</string>
+    <string name="mobile_profile_not_approved">Ky kanal nuk është i miratuar</string>
+    <string name="mobile_profile_not_approved_text">Një i rritur mund ta miratojë %1$s. Pastaj videot e tij luajnë në këtë profil.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Një i rritur mund ta miratojë. Pastaj videot e tij luajnë në këtë profil.</string>
+    <string name="mobile_profile_approve">Mirato kanalin</string>
+</resources>

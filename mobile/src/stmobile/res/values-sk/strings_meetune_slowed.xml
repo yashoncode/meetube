@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">Spomalené + dozvuk</string>
+    <string name="meetune_slowed_speed">Rýchlosť</string>
+    <string name="meetune_slowed_reverb">Dozvuk</string>
+    <string name="meetune_slowed_bass">Basy</string>
+    <string name="meetune_slowed_keep_pitch">Zachovať pôvodnú výšku tónu</string>
+    <string name="meetune_slowed_preset">Spomalené</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

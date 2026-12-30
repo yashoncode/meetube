@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">聊天</string>
+    <string name="party_chat_hint">輸入訊息，用 @ 提及</string>
+    <string name="party_chat_note">派對中的每個人都能看到。訊息會經過 MeeTube 的伺服器，沒有端對端加密，並會在派對結束時刪除。</string>
+    <string name="party_chat_slow">請等幾秒再傳送下一則</string>
+    <string name="party_chat_react">用 %s 回應</string>
+    <string name="party_chat_delete">為所有人刪除</string>
+</resources>

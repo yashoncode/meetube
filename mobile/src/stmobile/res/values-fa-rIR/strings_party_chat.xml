@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">چت</string>
+    <string name="party_chat_hint">پیام بنویسید، @ برای نام بردن</string>
+    <string name="party_chat_note">همه افراد دورهمی می‌توانند این را بخوانند. پیام‌ها از سرور MeeTube می‌گذرند، رمزگذاری سرتاسری ندارند و با پایان دورهمی حذف می‌شوند.</string>
+    <string name="party_chat_slow">پیش از پیام بعدی چند ثانیه صبر کنید</string>
+    <string name="party_chat_react">واکنش با %s</string>
+    <string name="party_chat_delete">حذف برای همه</string>
+</resources>

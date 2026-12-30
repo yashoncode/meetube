@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">رنگ‌های ویدیو</string>
+    <string name="video_colors_compare">برای مقایسه نگه دارید</string>
+    <string name="video_colors_note">برای همه ویدیوها، Shorts و پخش‌کننده کوچک. وقتی یک جلوه رنگی روشن است، ویدیوهای HDR با رنگ‌های معمولی پخش می‌شوند.</string>
+    <string name="video_colors_search_words">رنگ‌های ویدیو رنگ اشباع کنتراست روشنایی نوردهی گرمی فام ته‌رنگ زنده پیش‌تنظیم فیلتر تصویر جلوه</string>
+    <string name="video_colors_exposure">نوردهی</string>
+    <string name="video_colors_brightness">روشنایی</string>
+    <string name="video_colors_contrast">کنتراست</string>
+    <string name="video_colors_saturation">اشباع رنگ</string>
+    <string name="video_colors_hue">فام</string>
+    <string name="video_colors_warmth">گرمی</string>
+    <string name="video_colors_tint">ته‌رنگ</string>
+    <string name="video_colors_original">اصلی</string>
+    <string name="video_colors_vivid">زنده</string>
+    <string name="video_colors_punchy">پررنگ</string>
+    <string name="video_colors_anime">انیمه</string>
+    <string name="video_colors_cinema">سینمایی</string>
+    <string name="video_colors_warm">گرم</string>
+    <string name="video_colors_cool">سرد</string>
+    <string name="video_colors_soft">ملایم</string>
+    <string name="video_colors_bright">روشن</string>
+    <string name="video_colors_night">شب</string>
+    <string name="video_colors_sunset">غروب</string>
+    <string name="video_colors_ocean">اقیانوس</string>
+    <string name="video_colors_vintage">قدیمی</string>
+    <string name="video_colors_faded">رنگ‌پریده</string>
+    <string name="video_colors_sepia">سپیا</string>
+    <string name="video_colors_bw">سیاه و سفید</string>
+    <string name="video_colors_noir">نوآر</string>
+</resources>

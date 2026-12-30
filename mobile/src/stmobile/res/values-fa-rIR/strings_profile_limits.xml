@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">خانه در این نمایه خاموش است. ویدیوها را در جستجو و اشتراک‌ها پیدا کنید.</string>
+    <string name="mobile_profile_approved_empty">از کانال‌های تأییدشده چیزی اینجا نیست. بزرگ‌ترها با مشترک شدن در کانال آن را تأیید می‌کنند.</string>
+    <string name="mobile_profile_not_approved">این کانال تأیید نشده است</string>
+    <string name="mobile_profile_not_approved_text">یک بزرگ‌تر می‌تواند %1$s را تأیید کند. بعد از آن ویدیوهایش در این نمایه پخش می‌شود.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">یک بزرگ‌تر می‌تواند آن را تأیید کند. بعد از آن ویدیوهایش در این نمایه پخش می‌شود.</string>
+    <string name="mobile_profile_approve">تأیید کانال</string>
+</resources>

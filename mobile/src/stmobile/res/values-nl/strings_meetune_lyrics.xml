@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Songtekst van %1$s</string>
+    <string name="meetune_lyrics_options">Vertalen of in Latijns schrift</string>
+    <string name="meetune_lyrics_translate">Songtekst vertalen</string>
+    <string name="meetune_lyrics_translate_summary">De betekenis onder elke regel</string>
+    <string name="meetune_lyrics_translate_off">Uit</string>
+    <string name="meetune_lyrics_translating">Songtekst vertalen…</string>
+    <string name="meetune_lyrics_translate_failed">Kan de songtekst niet vertalen. Controleer je verbinding en probeer het opnieuw</string>
+</resources>

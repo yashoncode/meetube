@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Discussion</string>
+    <string name="party_chat_hint">Message, @ pour mentionner</string>
+    <string name="party_chat_note">Tous les membres du salon peuvent lire ceci. Les messages passent par le serveur de MeeTube, ne sont pas chiffrés de bout en bout et sont supprimés à la fin du salon.</string>
+    <string name="party_chat_slow">Attendez quelques secondes avant le suivant</string>
+    <string name="party_chat_react">Réagir avec %s</string>
+    <string name="party_chat_delete">Supprimer pour tout le monde</string>
+</resources>

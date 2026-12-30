@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">แชท</string>
+    <string name="party_chat_hint">ข้อความ พิมพ์ @ เพื่อกล่าวถึง</string>
+    <string name="party_chat_note">ทุกคนในปาร์ตี้อ่านได้ ข้อความส่งผ่านเซิร์ฟเวอร์ของ MeeTube ไม่ได้เข้ารหัสจากต้นทางถึงปลายทาง และจะถูกลบเมื่อปาร์ตี้จบ</string>
+    <string name="party_chat_slow">รอสักครู่ก่อนส่งข้อความถัดไป</string>
+    <string name="party_chat_react">แสดงความรู้สึก %s</string>
+    <string name="party_chat_delete">ลบสำหรับทุกคน</string>
+</resources>

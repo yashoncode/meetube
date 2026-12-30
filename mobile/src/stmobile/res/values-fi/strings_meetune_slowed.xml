@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">Hidastettu + kaiku</string>
+    <string name="meetune_slowed_speed">Nopeus</string>
+    <string name="meetune_slowed_reverb">Kaiku</string>
+    <string name="meetune_slowed_bass">Basso</string>
+    <string name="meetune_slowed_keep_pitch">Säilytä alkuperäinen sävelkorkeus</string>
+    <string name="meetune_slowed_preset">Hidastettu</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

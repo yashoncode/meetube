@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Inicia la sessió a YouTube</string>
+    <string name="mobile_web_signin_privacy">Aquesta és la pàgina pròpia de Google. MeeTube no veu mai la contrasenya.</string>
+    <string name="mobile_web_signin_loading">S\'està obrint Google</string>
+    <string name="mobile_web_signin_finishing">S\'està acabant l\'inici de sessió</string>
+    <string name="mobile_web_signin_failed">No s\'ha pogut acabar d\'iniciar la sessió a YouTube. Comproveu la connexió i torneu-ho a provar.</string>
+    <string name="mobile_web_signin_retry">Torna-ho a provar</string>
+    <string name="mobile_web_signin_explain_title">Un inici de sessió més</string>
+    <string name="mobile_web_signin_explain_need">Per enviar missatges al xat en directe i fer m\'agrada a publicacions cal iniciar la sessió a la pàgina web pròpia de YouTube. És un minut i només es fa una vegada.</string>
+    <string name="mobile_web_signin_explain_current">L\'inici de sessió actual es queda com està i continua gestionant els vídeos, l\'historial i les subscripcions.</string>
+    <string name="mobile_web_signin_explain_risk">Feu servir el mateix compte de Google. Google no aprova les aplicacions no oficials, així que hi ha un petit risc per al compte que feu servir.</string>
+    <string name="mobile_web_signin_google">Inicia sessió amb Google</string>
+    <string name="mobile_web_signin_not_now">Ara no</string>
+    <string name="mobile_web_signin_sign_out">Voleu tancar la sessió web de YouTube?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Haureu de tornar a iniciar la sessió per enviar missatges al xat en directe. La sessió actual de MeeTube es queda com està.</string>
+    <string name="mobile_web_signin_sign_out_failed">No s\'ha pogut tancar la sessió. Torneu-ho a provar.</string>
+    <string name="mobile_web_signin_signed_out">S\'ha tancat la sessió web de YouTube</string>
+    <string name="mobile_web_signin_add">Afegeix un compte web</string>
+    <string name="mobile_web_signin_choose">Xateja com a</string>
+    <string name="mobile_web_signin_switch">Canvia de compte web</string>
+    <string name="mobile_web_signin_expired">La sessió web de YouTube ha caducat. Torneu-la a iniciar.</string>
+    <string name="mobile_chat_as">Xateja com a %1$s</string>
+    <string name="mobile_chat_hint">Digueu alguna cosa</string>
+    <string name="mobile_chat_send">Envia el missatge</string>
+    <string name="mobile_chat_send_failed">No s\'ha pogut enviar el missatge. Torneu-ho a provar.</string>
+    <string name="mobile_chat_not_ready">El xat encara no està a punt. Torneu-ho a provar d\'aquí a un moment.</string>
+    <string name="mobile_web_account_unnamed">Compte de Google</string>
+</resources>

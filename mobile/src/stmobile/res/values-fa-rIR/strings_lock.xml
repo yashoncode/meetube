@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">چراغ‌قوه فعلاً در دسترس نیست</string>
+    <string name="meetune_lock_no_camera">برنامه دوربین پیدا نشد</string>
+    <string name="meetune_lock_hold">برای شخصی‌سازی نگه دارید</string>
+    <string name="meetune_seek_glow">هاله نوار پیشرفت</string>
+</resources>

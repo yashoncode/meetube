@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Hjem er slået fra i denne profil. Find videoer i Søg og Abonnementer.</string>
+    <string name="mobile_profile_approved_empty">Intet her fra godkendte kanaler. En voksen godkender en kanal ved at abonnere på den.</string>
+    <string name="mobile_profile_not_approved">Denne kanal er ikke godkendt</string>
+    <string name="mobile_profile_not_approved_text">En voksen kan godkende %1$s. Så afspilles dens videoer i denne profil.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">En voksen kan godkende den. Så afspilles dens videoer i denne profil.</string>
+    <string name="mobile_profile_approve">Godkend kanal</string>
+</resources>

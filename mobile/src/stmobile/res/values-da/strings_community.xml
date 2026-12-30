@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Opslag</string>
+    <string name="mobile_channel_sort">Sortér</string>
+    <string name="mobile_posts_title">%1$s opslag</string>
+    <string name="mobile_posts_empty">Ingen opslag endnu</string>
+    <string name="mobile_posts_image">Billede i opslag</string>
+    <string name="mobile_posts_likes">%1$s likes</string>
+    <string name="mobile_posts_replies">%1$s svar</string>
+    <string name="mobile_posts_like">Like dette opslag</string>
+    <string name="mobile_posts_like_failed">Opslaget kunne ikke likes. Prøv igen.</string>
+    <string name="mobile_posts_comments_read_only">Det er endnu ikke muligt at like og besvare kommentarer til opslag</string>
+    <string name="mobile_comments_just_now">Lige nu</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d billede</item>
+        <item quantity="other">%1$d billeder</item>
+    </plurals>
+</resources>

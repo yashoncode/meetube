@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">YouTube-এ সাইন ইন করুন</string>
+    <string name="mobile_web_signin_privacy">এটি Google-এর নিজস্ব পৃষ্ঠা। MeeTube কখনও আপনার পাসওয়ার্ড দেখে না।</string>
+    <string name="mobile_web_signin_loading">Google খোলা হচ্ছে</string>
+    <string name="mobile_web_signin_finishing">সাইন-ইন শেষ করা হচ্ছে</string>
+    <string name="mobile_web_signin_failed">YouTube-এ সাইন ইন শেষ করা যায়নি। কানেকশন দেখে আবার চেষ্টা করুন।</string>
+    <string name="mobile_web_signin_retry">আবার চেষ্টা করুন</string>
+    <string name="mobile_web_signin_explain_title">আরও একটি সাইন-ইন</string>
+    <string name="mobile_web_signin_explain_need">লাইভ চ্যাটে মেসেজ পাঠাতে ও পোস্টে লাইক দিতে YouTube-এর নিজস্ব ওয়েব পৃষ্ঠায় সাইন ইন করতে হয়। এক মিনিট লাগে, আর একবারই করতে হয়।</string>
+    <string name="mobile_web_signin_explain_current">আপনার এখনকার সাইন-ইন যেমন আছে তেমনই থাকবে এবং ভিডিও, ইতিহাস ও সাবস্ক্রিপশনের কাজ করতে থাকবে।</string>
+    <string name="mobile_web_signin_explain_risk">একই Google অ্যাকাউন্ট ব্যবহার করুন। Google অফিসিয়াল নয় এমন অ্যাপ অনুমোদন করে না, তাই যে অ্যাকাউন্ট ব্যবহার করবেন তার সামান্য ঝুঁকি আছে।</string>
+    <string name="mobile_web_signin_google">Google দিয়ে সাইন ইন করুন</string>
+    <string name="mobile_web_signin_not_now">এখন নয়</string>
+    <string name="mobile_web_signin_sign_out">YouTube ওয়েব সাইন-ইন থেকে সাইন আউট করবেন?</string>
+    <string name="mobile_web_signin_sign_out_confirm">লাইভ চ্যাটে মেসেজ পাঠাতে আবার সাইন ইন করতে হবে। আপনার এখনকার MeeTube সাইন-ইন যেমন আছে তেমনই থাকবে।</string>
+    <string name="mobile_web_signin_sign_out_failed">সাইন আউট করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="mobile_web_signin_signed_out">YouTube ওয়েব সাইন-ইন থেকে সাইন আউট করা হয়েছে</string>
+    <string name="mobile_web_signin_add">ওয়েব অ্যাকাউন্ট যোগ করুন</string>
+    <string name="mobile_web_signin_choose">যে নামে চ্যাট করবেন</string>
+    <string name="mobile_web_signin_switch">ওয়েব অ্যাকাউন্ট বদলান</string>
+    <string name="mobile_web_signin_expired">আপনার YouTube ওয়েব সাইন-ইনের মেয়াদ শেষ। আবার সাইন ইন করুন।</string>
+    <string name="mobile_chat_as">%1$s হিসেবে চ্যাট করুন</string>
+    <string name="mobile_chat_hint">কিছু বলুন</string>
+    <string name="mobile_chat_send">মেসেজ পাঠান</string>
+    <string name="mobile_chat_send_failed">আপনার মেসেজ পাঠানো যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="mobile_chat_not_ready">চ্যাট এখনও তৈরি নয়। একটু পরে আবার চেষ্টা করুন।</string>
+    <string name="mobile_web_account_unnamed">Google অ্যাকাউন্ট</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">Αργό + αντήχηση</string>
+    <string name="meetune_slowed_speed">Ταχύτητα</string>
+    <string name="meetune_slowed_reverb">Αντήχηση</string>
+    <string name="meetune_slowed_bass">Μπάσα</string>
+    <string name="meetune_slowed_keep_pitch">Διατήρηση αρχικού τόνου</string>
+    <string name="meetune_slowed_preset">Αργό</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

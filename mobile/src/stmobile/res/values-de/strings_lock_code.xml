@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Code eingeben</string>
+    <string name="meetune_lock_code_choose">Code festlegen</string>
+    <string name="meetune_lock_code_again">Noch einmal eingeben</string>
+    <string name="meetune_lock_code_mismatch">Die Codes stimmen nicht überein. Beginnen Sie von vorn.</string>
+    <string name="meetune_lock_code_wrong">Falscher Code</string>
+    <string name="meetune_lock_code_wait">In %1$s s erneut versuchen</string>
+    <string name="meetune_lock_code_wait_min">In %1$s Min. erneut versuchen</string>
+    <string name="meetune_lock_code_digits">Stattdessen %1$s Ziffern verwenden</string>
+    <string name="meetune_lock_code_no_recovery">Dieses Smartphone hat keine Displaysperre, ein vergessener Code lässt sich daher nicht wiederherstellen.</string>
+    <string name="meetune_lock_code_forgot">Code vergessen?</string>
+    <string name="meetune_lock_code_forgot_title">MeeTune-Code entfernen</string>
+    <string name="meetune_lock_code_forgot_text">Mit der Displaysperre Ihres Smartphones entsperren.</string>
+    <string name="meetune_lock_code_fingerprint">Fingerabdruck verwenden</string>
+    <string name="meetune_lock_code_fingerprint_title">MeeTune entsperren</string>
+    <string name="meetune_lock_code_use_code">Code verwenden</string>
+    <string name="meetune_lock_code_delete">Löschen</string>
+    <string name="meetune_lock_code_cancel">Abbrechen</string>
+    <string name="meetune_lock_code_dots">%1$s von %2$s Ziffern eingegeben</string>
+</resources>

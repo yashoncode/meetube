@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">అన్‌లాక్ చేయడానికి పైకి స్వైప్ చేయండి</string>
+    <string name="meetune_lock_face_seek">పాట స్థానం</string>
+    <string name="meetune_lock_face_seek_state">%2$sలో %1$s</string>
+    <string name="meetune_lock_face_torch">టార్చ్</string>
+    <string name="meetune_lock_face_motion">కదిలే చిత్రం</string>
+    <string name="meetune_lock_face_camera">కెమెరా</string>
+    <string name="meetune_lock_face_charging">ఛార్జ్ అవుతోంది, %1$s</string>
+</resources>

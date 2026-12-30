@@ -989,4 +989,15 @@
     <string name="mobile_incognito_turn_off">Gizli modu kapat</string>
     <string name="mobile_incognito_sub">İzlemeler ve aramalar kaydedilmez</string>
     <string name="mobile_incognito_summary">Siz kapatana kadar izledikleriniz, çaldıklarınız ve aramalarınız bu telefona da hesabınıza da kaydedilmez</string>
+    <string name="mobile_player_speed_mode">Hız modu</string>
+    <string name="mobile_player_speed_mode_title">%1$s× HIZ</string>
+    <string name="mobile_comments_report">Bildir</string>
+    <string name="mobile_comments_report_title">Yorumu bildir</string>
+    <string name="mobile_comments_reported">Bildirim gönderildi</string>
+    <string name="mobile_comments_report_failed">Yorum bildirilemedi</string>
+    <string name="mobile_download_cancel_all">Tüm indirmeleri iptal et</string>
+    <string name="mobile_download_cancel_all_title">Tüm indirmeler (%1$d) iptal edilsin mi?</string>
+    <string name="mobile_download_cancel_all_body">Hâlâ indirilen, bekleyen veya duraklatılan her şey kaldırılır. Tamamlanan indirmeler kalır.</string>
+    <string name="mobile_download_cancel_all_smart">Smart Offline, siz ayarlarından isteyene kadar yeni bir grup indirmeye başlamaz.</string>
+    <string name="mobile_download_cancel_all_keep">İndirmeye devam et</string>
 </resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Chat</string>
+    <string name="party_chat_hint">Poruka, @ za spominjanje</string>
+    <string name="party_chat_note">Svi u partyju mogu ovo čitati. Poruke idu preko MeeTube poslužitelja, nisu šifrirane s kraja na kraj i brišu se kad party završi.</string>
+    <string name="party_chat_slow">Pričekajte nekoliko sekundi prije sljedeće</string>
+    <string name="party_chat_react">Reagiraj s %s</string>
+    <string name="party_chat_delete">Izbriši za sve</string>
+</resources>

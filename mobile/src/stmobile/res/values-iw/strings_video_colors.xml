@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">צבעי הסרטון</string>
+    <string name="video_colors_compare">לחיצה ארוכה להשוואה</string>
+    <string name="video_colors_note">לכל סרטון, ל-Shorts ולנגן המוקטן. כשמראה פעיל, סרטוני HDR מתנגנים בצבעים רגילים.</string>
+    <string name="video_colors_search_words">צבעי סרטון צבעים רוויה ניגודיות בהירות חשיפה חמימות גוון גון עז קביעה מסנן תמונה מראה</string>
+    <string name="video_colors_exposure">חשיפה</string>
+    <string name="video_colors_brightness">בהירות</string>
+    <string name="video_colors_contrast">ניגודיות</string>
+    <string name="video_colors_saturation">רוויה</string>
+    <string name="video_colors_hue">גוון</string>
+    <string name="video_colors_warmth">חמימות</string>
+    <string name="video_colors_tint">נטיית צבע</string>
+    <string name="video_colors_original">מקורי</string>
+    <string name="video_colors_vivid">עז</string>
+    <string name="video_colors_punchy">נועז</string>
+    <string name="video_colors_anime">אנימה</string>
+    <string name="video_colors_cinema">קולנוע</string>
+    <string name="video_colors_warm">חם</string>
+    <string name="video_colors_cool">קריר</string>
+    <string name="video_colors_soft">רך</string>
+    <string name="video_colors_bright">בוהק</string>
+    <string name="video_colors_night">לילה</string>
+    <string name="video_colors_sunset">שקיעה</string>
+    <string name="video_colors_ocean">אוקיינוס</string>
+    <string name="video_colors_vintage">וינטג\'</string>
+    <string name="video_colors_faded">דהוי</string>
+    <string name="video_colors_sepia">ספיה</string>
+    <string name="video_colors_bw">שחור ולבן</string>
+    <string name="video_colors_noir">נואר</string>
+</resources>

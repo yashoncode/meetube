@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">oleh %1$s</string>
+    <string name="mobile_playlist_type">Playlist</string>
+    <string name="mobile_playlist_download_all">Download semua</string>
+    <string name="mobile_playlist_download_quality">Kualitas download untuk semua video</string>
+    <string name="mobile_playlist_download_best">Terbaik yang tersedia</string>
+    <string name="mobile_playlist_download_queued">%1$d video masuk antrean</string>
+    <string name="mobile_playlist_download_skipped">%1$d video masuk antrean. %2$d tidak tersedia.</string>
+    <string name="mobile_playlist_load_failed">Tidak dapat memuat seluruh playlist. Coba lagi.</string>
+    <string name="mobile_playlist_sort">Urutkan menurut</string>
+    <string name="mobile_playlist_sort_manual">Manual</string>
+    <string name="mobile_playlist_sort_newest">Tanggal publikasi (terbaru)</string>
+    <string name="mobile_playlist_sort_oldest">Tanggal publikasi (terlama)</string>
+    <string name="mobile_playlist_sort_popular">Paling populer</string>
+    <string name="mobile_playlist_filter_all">Semua</string>
+    <string name="mobile_playlist_filter_videos">Video</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Pilih semua</string>
+    <string name="mobile_playlist_selected">%1$d dipilih</string>
+    <string name="mobile_playlist_download_selected">Download</string>
+    <string name="mobile_playlist_add_videos">Tambahkan video</string>
+    <string name="mobile_playlist_add_hint">Telusuri untuk ditambahkan ke %1$s</string>
+    <string name="mobile_playlist_loading">Memuat playlist</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="other">%d video</item>
+    </plurals>
+</resources>

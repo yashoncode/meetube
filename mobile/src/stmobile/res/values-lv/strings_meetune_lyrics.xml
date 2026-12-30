@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Vārdu avots: %1$s</string>
+    <string name="meetune_lyrics_options">Tulkot vai romanizēt</string>
+    <string name="meetune_lyrics_translate">Tulkot dziesmas vārdus</string>
+    <string name="meetune_lyrics_translate_summary">Nozīme zem katras rindiņas</string>
+    <string name="meetune_lyrics_translate_off">Izslēgts</string>
+    <string name="meetune_lyrics_translating">Tulko dziesmas vārdus…</string>
+    <string name="meetune_lyrics_translate_failed">Neizdevās iztulkot dziesmas vārdus. Pārbaudi savienojumu un mēģini vēlreiz</string>
+</resources>

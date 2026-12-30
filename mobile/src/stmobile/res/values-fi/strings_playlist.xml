@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">tekijä %1$s</string>
+    <string name="mobile_playlist_type">Soittolista</string>
+    <string name="mobile_playlist_download_all">Lataa kaikki</string>
+    <string name="mobile_playlist_download_quality">Kaikkien videoiden latauslaatu</string>
+    <string name="mobile_playlist_download_best">Paras saatavilla oleva</string>
+    <string name="mobile_playlist_download_queued">%1$d videota lisätty jonoon</string>
+    <string name="mobile_playlist_download_skipped">%1$d videota lisätty jonoon. %2$d ei ole saatavilla.</string>
+    <string name="mobile_playlist_load_failed">Koko soittolistaa ei voitu ladata. Yritä uudelleen.</string>
+    <string name="mobile_playlist_sort">Lajittele</string>
+    <string name="mobile_playlist_sort_manual">Manuaalinen</string>
+    <string name="mobile_playlist_sort_newest">Julkaisupäivä (uusin)</string>
+    <string name="mobile_playlist_sort_oldest">Julkaisupäivä (vanhin)</string>
+    <string name="mobile_playlist_sort_popular">Suosituimmat</string>
+    <string name="mobile_playlist_filter_all">Kaikki</string>
+    <string name="mobile_playlist_filter_videos">Videot</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Valitse kaikki</string>
+    <string name="mobile_playlist_selected">%1$d valittu</string>
+    <string name="mobile_playlist_download_selected">Lataa</string>
+    <string name="mobile_playlist_add_videos">Lisää videoita</string>
+    <string name="mobile_playlist_add_hint">Hae lisätäksesi: %1$s</string>
+    <string name="mobile_playlist_loading">Ladataan soittolistaa</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videota</item>
+    </plurals>
+</resources>

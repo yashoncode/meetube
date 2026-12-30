@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Σύνδεση στο YouTube</string>
+    <string name="mobile_web_signin_privacy">Αυτή είναι η σελίδα της ίδιας της Google. Το MeeTube δεν βλέπει ποτέ τον κωδικό σας.</string>
+    <string name="mobile_web_signin_loading">Άνοιγμα της Google</string>
+    <string name="mobile_web_signin_finishing">Ολοκλήρωση σύνδεσης</string>
+    <string name="mobile_web_signin_failed">Δεν ήταν δυνατή η ολοκλήρωση της σύνδεσης στο YouTube. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
+    <string name="mobile_web_signin_retry">Δοκιμή ξανά</string>
+    <string name="mobile_web_signin_explain_title">Ακόμα μία σύνδεση</string>
+    <string name="mobile_web_signin_explain_need">Για να στέλνετε μηνύματα στη ζωντανή συνομιλία και να κάνετε «μου αρέσει» σε δημοσιεύσεις χρειάζεται σύνδεση στη σελίδα ιστού του YouTube. Διαρκεί ένα λεπτό και γίνεται μόνο μία φορά.</string>
+    <string name="mobile_web_signin_explain_current">Η τρέχουσα σύνδεσή σας μένει ως έχει και συνεχίζει να χειρίζεται βίντεο, ιστορικό και εγγραφές.</string>
+    <string name="mobile_web_signin_explain_risk">Χρησιμοποιήστε τον ίδιο Λογαριασμό Google. Η Google δεν εγκρίνει ανεπίσημες εφαρμογές, οπότε υπάρχει μικρός κίνδυνος για τον λογαριασμό.</string>
+    <string name="mobile_web_signin_google">Σύνδεση με Google</string>
+    <string name="mobile_web_signin_not_now">Όχι τώρα</string>
+    <string name="mobile_web_signin_sign_out">Αποσύνδεση από τη σύνδεση ιστού του YouTube;</string>
+    <string name="mobile_web_signin_sign_out_confirm">Θα χρειαστεί να συνδεθείτε ξανά για μηνύματα στη ζωντανή συνομιλία. Η τρέχουσα σύνδεσή σας στο MeeTube μένει.</string>
+    <string name="mobile_web_signin_sign_out_failed">Δεν ήταν δυνατή η αποσύνδεση. Δοκιμάστε ξανά.</string>
+    <string name="mobile_web_signin_signed_out">Αποσυνδεθήκατε από τη σύνδεση ιστού του YouTube</string>
+    <string name="mobile_web_signin_add">Προσθήκη λογαριασμού ιστού</string>
+    <string name="mobile_web_signin_choose">Συνομιλία ως</string>
+    <string name="mobile_web_signin_switch">Αλλαγή λογαριασμού ιστού</string>
+    <string name="mobile_web_signin_expired">Η σύνδεση ιστού του YouTube έληξε. Συνδεθείτε ξανά.</string>
+    <string name="mobile_chat_as">Συνομιλία ως %1$s</string>
+    <string name="mobile_chat_hint">Πείτε κάτι</string>
+    <string name="mobile_chat_send">Αποστολή μηνύματος</string>
+    <string name="mobile_chat_send_failed">Δεν ήταν δυνατή η αποστολή του μηνύματος. Δοκιμάστε ξανά.</string>
+    <string name="mobile_chat_not_ready">Η συνομιλία δεν είναι ακόμα έτοιμη. Δοκιμάστε σε λίγο.</string>
+    <string name="mobile_web_account_unnamed">Λογαριασμός Google</string>
+</resources>

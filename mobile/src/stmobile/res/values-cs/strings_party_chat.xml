@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Chat</string>
+    <string name="party_chat_hint">Zpráva, @ pro zmínku</string>
+    <string name="party_chat_note">Tohle si mohou přečíst všichni v párty. Zprávy jdou přes server MeeTube, nejsou koncově šifrované a po skončení párty se smažou.</string>
+    <string name="party_chat_slow">Před další zprávou pár sekund počkejte</string>
+    <string name="party_chat_react">Reagovat pomocí %s</string>
+    <string name="party_chat_delete">Smazat pro všechny</string>
+</resources>

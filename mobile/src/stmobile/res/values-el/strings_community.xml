@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Δημοσιεύσεις</string>
+    <string name="mobile_channel_sort">Ταξινόμηση</string>
+    <string name="mobile_posts_title">%1$s δημοσιεύσεις</string>
+    <string name="mobile_posts_empty">Δεν υπάρχουν δημοσιεύσεις ακόμα</string>
+    <string name="mobile_posts_image">Εικόνα δημοσίευσης</string>
+    <string name="mobile_posts_likes">%1$s «μου αρέσει»</string>
+    <string name="mobile_posts_replies">%1$s απαντήσεις</string>
+    <string name="mobile_posts_like">Μου αρέσει η δημοσίευση</string>
+    <string name="mobile_posts_like_failed">Δεν ήταν δυνατό να δηλώσετε ότι σας αρέσει. Δοκιμάστε ξανά.</string>
+    <string name="mobile_posts_comments_read_only">Τα «μου αρέσει» και οι απαντήσεις σε σχόλια δημοσιεύσεων δεν είναι διαθέσιμα ακόμα</string>
+    <string name="mobile_comments_just_now">Μόλις τώρα</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d εικόνα</item>
+        <item quantity="other">%1$d εικόνες</item>
+    </plurals>
+</resources>

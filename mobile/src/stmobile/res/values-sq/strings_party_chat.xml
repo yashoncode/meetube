@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Bisedë</string>
+    <string name="party_chat_hint">Mesazh, @ për të përmendur</string>
+    <string name="party_chat_note">Të gjithë në party mund ta lexojnë këtë. Mesazhet kalojnë përmes serverit të MeeTube, nuk janë të koduara skaj më skaj dhe fshihen kur mbaron party.</string>
+    <string name="party_chat_slow">Prit disa sekonda para tjetrit</string>
+    <string name="party_chat_react">Reago me %s</string>
+    <string name="party_chat_delete">Fshi për të gjithë</string>
+</resources>

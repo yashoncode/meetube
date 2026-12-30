@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">Verlangsamt + Hall</string>
+    <string name="meetune_slowed_speed">Geschwindigkeit</string>
+    <string name="meetune_slowed_reverb">Hall</string>
+    <string name="meetune_slowed_bass">Bass</string>
+    <string name="meetune_slowed_keep_pitch">Originaltonhöhe behalten</string>
+    <string name="meetune_slowed_preset">Verlangsamt</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

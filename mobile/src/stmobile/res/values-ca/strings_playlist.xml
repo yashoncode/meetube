@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">de %1$s</string>
+    <string name="mobile_playlist_type">Llista de reproducció</string>
+    <string name="mobile_playlist_download_all">Baixa-ho tot</string>
+    <string name="mobile_playlist_download_quality">Qualitat de baixada de tots els vídeos</string>
+    <string name="mobile_playlist_download_best">La millor disponible</string>
+    <string name="mobile_playlist_download_queued">S\'han posat a la cua %1$d vídeos</string>
+    <string name="mobile_playlist_download_skipped">S\'han posat a la cua %1$d vídeos. %2$d no disponibles.</string>
+    <string name="mobile_playlist_load_failed">No s\'ha pogut carregar la llista sencera. Torneu-ho a provar.</string>
+    <string name="mobile_playlist_sort">Ordena per</string>
+    <string name="mobile_playlist_sort_manual">Manual</string>
+    <string name="mobile_playlist_sort_newest">Data de publicació (més recents)</string>
+    <string name="mobile_playlist_sort_oldest">Data de publicació (més antics)</string>
+    <string name="mobile_playlist_sort_popular">Més populars</string>
+    <string name="mobile_playlist_filter_all">Tot</string>
+    <string name="mobile_playlist_filter_videos">Vídeos</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Selecciona-ho tot</string>
+    <string name="mobile_playlist_selected">Seleccionats: %1$d</string>
+    <string name="mobile_playlist_download_selected">Baixa</string>
+    <string name="mobile_playlist_add_videos">Afegeix vídeos</string>
+    <string name="mobile_playlist_add_hint">Cerqueu per afegir a %1$s</string>
+    <string name="mobile_playlist_loading">S\'està carregant la llista</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d vídeo</item>
+        <item quantity="many">%d de vídeos</item>
+        <item quantity="other">%d vídeos</item>
+    </plurals>
+</resources>

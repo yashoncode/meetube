@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Koti on pois käytöstä tässä profiilissa. Etsi videoita Hausta ja Tilauksista.</string>
+    <string name="mobile_profile_approved_empty">Täällä ei ole mitään hyväksytyiltä kanavilta. Aikuinen hyväksyy kanavan tilaamalla sen.</string>
+    <string name="mobile_profile_not_approved">Tätä kanavaa ei ole hyväksytty</string>
+    <string name="mobile_profile_not_approved_text">Aikuinen voi hyväksyä kanavan %1$s. Sen videot toistuvat sitten tässä profiilissa.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Aikuinen voi hyväksyä sen. Sen videot toistuvat sitten tässä profiilissa.</string>
+    <string name="mobile_profile_approve">Hyväksy kanava</string>
+</resources>

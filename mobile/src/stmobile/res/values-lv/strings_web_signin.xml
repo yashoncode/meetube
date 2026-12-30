@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Pierakstīties YouTube</string>
+    <string name="mobile_web_signin_privacy">Šī ir Google pašas lapa. MeeTube nekad neredz tavu paroli.</string>
+    <string name="mobile_web_signin_loading">Atver Google</string>
+    <string name="mobile_web_signin_finishing">Pabeidz pierakstīšanos</string>
+    <string name="mobile_web_signin_failed">Neizdevās pabeigt pierakstīšanos YouTube. Pārbaudi savienojumu un mēģini vēlreiz.</string>
+    <string name="mobile_web_signin_retry">Mēģināt vēlreiz</string>
+    <string name="mobile_web_signin_explain_title">Vēl viena pierakstīšanās</string>
+    <string name="mobile_web_signin_explain_need">Lai sūtītu tiešraides tērzēšanas ziņas un atzīmētu ierakstus ar “Patīk”, jāpierakstās pašas YouTube tīmekļa lapā. Tas aizņem minūti, un to dara tikai vienreiz.</string>
+    <string name="mobile_web_signin_explain_current">Tava pašreizējā pierakstīšanās paliek, kā ir, un turpina apkalpot video, vēsturi un abonementus.</string>
+    <string name="mobile_web_signin_explain_risk">Izmanto to pašu Google kontu. Google neatbalsta neoficiālas lietotnes, tāpēc tavam kontam ir neliels risks.</string>
+    <string name="mobile_web_signin_google">Pierakstīties ar Google</string>
+    <string name="mobile_web_signin_not_now">Ne tagad</string>
+    <string name="mobile_web_signin_sign_out">Izrakstīties no YouTube tīmekļa pierakstīšanās?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Lai sūtītu tiešraides tērzēšanas ziņas, būs jāpierakstās vēlreiz. Tava pašreizējā MeeTube pierakstīšanās paliek, kā ir.</string>
+    <string name="mobile_web_signin_sign_out_failed">Neizdevās izrakstīties. Mēģini vēlreiz.</string>
+    <string name="mobile_web_signin_signed_out">Tu izrakstījies no YouTube tīmekļa pierakstīšanās</string>
+    <string name="mobile_web_signin_add">Pievienot tīmekļa kontu</string>
+    <string name="mobile_web_signin_choose">Tērzēt kā</string>
+    <string name="mobile_web_signin_switch">Pārslēgt tīmekļa kontu</string>
+    <string name="mobile_web_signin_expired">Tavai YouTube tīmekļa pierakstīšanās sesijai beidzies derīgums. Pieraksties vēlreiz.</string>
+    <string name="mobile_chat_as">Tērzēt kā %1$s</string>
+    <string name="mobile_chat_hint">Pasaki kaut ko</string>
+    <string name="mobile_chat_send">Sūtīt ziņu</string>
+    <string name="mobile_chat_send_failed">Neizdevās nosūtīt tavu ziņu. Mēģini vēlreiz.</string>
+    <string name="mobile_chat_not_ready">Tērzēšana vēl nav gatava. Pēc brīža mēģini vēlreiz.</string>
+    <string name="mobile_web_account_unnamed">Google konts</string>
+</resources>

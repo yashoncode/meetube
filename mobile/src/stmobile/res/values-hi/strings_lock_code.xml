@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">पासकोड डालें</string>
+    <string name="meetune_lock_code_choose">पासकोड चुनें</string>
+    <string name="meetune_lock_code_again">इसे फिर से डालें</string>
+    <string name="meetune_lock_code_mismatch">पासकोड मेल नहीं खाए. फिर से शुरू करें.</string>
+    <string name="meetune_lock_code_wrong">गलत पासकोड</string>
+    <string name="meetune_lock_code_wait">%1$s सेकंड में फिर कोशिश करें</string>
+    <string name="meetune_lock_code_wait_min">%1$s मिनट में फिर कोशिश करें</string>
+    <string name="meetune_lock_code_digits">इसके बजाय %1$s अंक इस्तेमाल करें</string>
+    <string name="meetune_lock_code_no_recovery">इस फ़ोन में स्क्रीन लॉक नहीं है, इसलिए पासकोड भूलने पर उसे वापस नहीं पाया जा सकता.</string>
+    <string name="meetune_lock_code_forgot">पासकोड भूल गए?</string>
+    <string name="meetune_lock_code_forgot_title">MeeTune पासकोड हटाएं</string>
+    <string name="meetune_lock_code_forgot_text">अपने फ़ोन के स्क्रीन लॉक से अनलॉक करें.</string>
+    <string name="meetune_lock_code_fingerprint">फ़िंगरप्रिंट इस्तेमाल करें</string>
+    <string name="meetune_lock_code_fingerprint_title">MeeTune अनलॉक करें</string>
+    <string name="meetune_lock_code_use_code">पासकोड इस्तेमाल करें</string>
+    <string name="meetune_lock_code_delete">मिटाएं</string>
+    <string name="meetune_lock_code_cancel">रद्द करें</string>
+    <string name="meetune_lock_code_dots">%2$s में से %1$s अंक डाले गए</string>
+</resources>

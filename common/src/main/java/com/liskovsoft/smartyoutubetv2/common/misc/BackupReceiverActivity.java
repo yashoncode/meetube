@@ -74,7 +74,7 @@ public class BackupReceiverActivity extends Activity {
         boolean[] confirmed = {false};
 
         List<OptionItem> options = new ArrayList<>();
-        options.add(UiOptionItem.from(getString(R.string.cancel), option -> dialog.closeDialog()));
+        options.add(UiOptionItem.from(getString(android.R.string.cancel), option -> dialog.closeDialog()));
         options.add(UiOptionItem.from(getString(R.string.btn_confirm), option -> {
             confirmed[0] = true;
             dialog.closeDialog();

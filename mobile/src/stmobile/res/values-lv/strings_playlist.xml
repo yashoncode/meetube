@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">autors: %1$s</string>
+    <string name="mobile_playlist_type">Atskaņošanas saraksts</string>
+    <string name="mobile_playlist_download_all">Lejupielādēt visu</string>
+    <string name="mobile_playlist_download_quality">Lejupielādes kvalitāte visiem video</string>
+    <string name="mobile_playlist_download_best">Labākā pieejamā</string>
+    <string name="mobile_playlist_download_queued">Rindā ielikti %1$d video</string>
+    <string name="mobile_playlist_download_skipped">Rindā ielikti %1$d video. %2$d nav pieejami.</string>
+    <string name="mobile_playlist_load_failed">Neizdevās ielādēt visu atskaņošanas sarakstu. Mēģini vēlreiz.</string>
+    <string name="mobile_playlist_sort">Kārtot pēc</string>
+    <string name="mobile_playlist_sort_manual">Manuāli</string>
+    <string name="mobile_playlist_sort_newest">Publicēšanas datuma (jaunākie)</string>
+    <string name="mobile_playlist_sort_oldest">Publicēšanas datuma (vecākie)</string>
+    <string name="mobile_playlist_sort_popular">Populārākie</string>
+    <string name="mobile_playlist_filter_all">Visi</string>
+    <string name="mobile_playlist_filter_videos">Video</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Atlasīt visu</string>
+    <string name="mobile_playlist_selected">Atlasīti: %1$d</string>
+    <string name="mobile_playlist_download_selected">Lejupielādēt</string>
+    <string name="mobile_playlist_add_videos">Pievienot video</string>
+    <string name="mobile_playlist_add_hint">Meklē, lai pievienotu: %1$s</string>
+    <string name="mobile_playlist_loading">Ielādē atskaņošanas sarakstu</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="zero">%d video</item>
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d video</item>
+    </plurals>
+</resources>

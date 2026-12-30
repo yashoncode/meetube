@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">La Home è disattivata in questo profilo. Trova video in Cerca e Iscrizioni.</string>
+    <string name="mobile_profile_approved_empty">Niente da canali approvati. Un adulto approva un canale iscrivendosi.</string>
+    <string name="mobile_profile_not_approved">Questo canale non è approvato</string>
+    <string name="mobile_profile_not_approved_text">Un adulto può approvare %1$s. Poi i suoi video si riproducono in questo profilo.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Un adulto può approvarlo. Poi i suoi video si riproducono in questo profilo.</string>
+    <string name="mobile_profile_approve">Approva canale</string>
+</resources>

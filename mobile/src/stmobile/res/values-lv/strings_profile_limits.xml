@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Šajā profilā Sākums ir izslēgts. Video atrodi meklēšanā un abonementos.</string>
+    <string name="mobile_profile_approved_empty">Šeit nav nekā no apstiprinātiem kanāliem. Pieaugušais apstiprina kanālu, to abonējot.</string>
+    <string name="mobile_profile_not_approved">Šis kanāls nav apstiprināts</string>
+    <string name="mobile_profile_not_approved_text">Pieaugušais var apstiprināt %1$s. Tad tā video atskaņosies šajā profilā.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Pieaugušais var to apstiprināt. Tad tā video atskaņosies šajā profilā.</string>
+    <string name="mobile_profile_approve">Apstiprināt kanālu</string>
+</resources>

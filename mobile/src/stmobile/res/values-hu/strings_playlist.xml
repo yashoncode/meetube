@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">%1$s</string>
+    <string name="mobile_playlist_type">Lejátszási lista</string>
+    <string name="mobile_playlist_download_all">Összes letöltése</string>
+    <string name="mobile_playlist_download_quality">Letöltési minőség az összes videóhoz</string>
+    <string name="mobile_playlist_download_best">Elérhető legjobb</string>
+    <string name="mobile_playlist_download_queued">%1$d videó sorba állítva</string>
+    <string name="mobile_playlist_download_skipped">%1$d videó sorba állítva. %2$d nem elérhető.</string>
+    <string name="mobile_playlist_load_failed">Nem sikerült betölteni a teljes lejátszási listát. Próbálja újra.</string>
+    <string name="mobile_playlist_sort">Rendezés</string>
+    <string name="mobile_playlist_sort_manual">Kézi</string>
+    <string name="mobile_playlist_sort_newest">Közzététel dátuma (legújabb)</string>
+    <string name="mobile_playlist_sort_oldest">Közzététel dátuma (legrégebbi)</string>
+    <string name="mobile_playlist_sort_popular">Legnépszerűbb</string>
+    <string name="mobile_playlist_filter_all">Összes</string>
+    <string name="mobile_playlist_filter_videos">Videók</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Összes kijelölése</string>
+    <string name="mobile_playlist_selected">%1$d kijelölve</string>
+    <string name="mobile_playlist_download_selected">Letöltés</string>
+    <string name="mobile_playlist_add_videos">Videók hozzáadása</string>
+    <string name="mobile_playlist_add_hint">Keressen, hogy hozzáadjon ide: %1$s</string>
+    <string name="mobile_playlist_loading">Lejátszási lista betöltése</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d videó</item>
+        <item quantity="other">%d videó</item>
+    </plurals>
+</resources>

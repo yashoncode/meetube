@@ -55,4 +55,6 @@
     <string name="mobile_settings_search_kw_solid">transparente transparência opaco sólido vidro desfoque og</string>
     <string name="mobile_settings_search_kw_lite">lite leve lento desempenho rápido fluido bateria economia</string>
     <string name="mobile_settings_search_kw_links">url endereço padrão navegador compartilhar whatsapp telegram</string>
+    <string name="mobile_settings_search_kw_thread_lines">comentários respostas thread linhas conversa responder ramo aninhado</string>
+    <string name="mobile_settings_search_kw_spatial">som espacial surround amplo estéreo 3d fones cinema</string>
 </resources>

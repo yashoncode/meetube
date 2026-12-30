@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">מאת %1$s</string>
+    <string name="mobile_playlist_type">פלייליסט</string>
+    <string name="mobile_playlist_download_all">הורדת הכול</string>
+    <string name="mobile_playlist_download_quality">איכות ההורדה לכל הסרטונים</string>
+    <string name="mobile_playlist_download_best">הטובה ביותר שזמינה</string>
+    <string name="mobile_playlist_download_queued">%1$d סרטונים נוספו לתור</string>
+    <string name="mobile_playlist_download_skipped">%1$d סרטונים נוספו לתור. %2$d לא זמינים.</string>
+    <string name="mobile_playlist_load_failed">לא ניתן היה לטעון את הפלייליסט המלא. כדאי לנסות שוב.</string>
+    <string name="mobile_playlist_sort">מיון לפי</string>
+    <string name="mobile_playlist_sort_manual">ידני</string>
+    <string name="mobile_playlist_sort_newest">תאריך פרסום (מהחדש)</string>
+    <string name="mobile_playlist_sort_oldest">תאריך פרסום (מהישן)</string>
+    <string name="mobile_playlist_sort_popular">הפופולריים ביותר</string>
+    <string name="mobile_playlist_filter_all">הכול</string>
+    <string name="mobile_playlist_filter_videos">סרטונים</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">בחירת הכול</string>
+    <string name="mobile_playlist_selected">%1$d נבחרו</string>
+    <string name="mobile_playlist_download_selected">הורדה</string>
+    <string name="mobile_playlist_add_videos">הוספת סרטונים</string>
+    <string name="mobile_playlist_add_hint">חיפוש להוספה אל %1$s</string>
+    <string name="mobile_playlist_loading">טוען פלייליסט</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">סרטון %d</item>
+        <item quantity="two">%d סרטונים</item>
+        <item quantity="other">%d סרטונים</item>
+    </plurals>
+</resources>

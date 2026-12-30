@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">%1$s द्वारा</string>
+    <string name="mobile_playlist_type">प्लेलिस्ट</string>
+    <string name="mobile_playlist_download_all">सभी डाउनलोड करें</string>
+    <string name="mobile_playlist_download_quality">सभी वीडियो की डाउनलोड क्वालिटी</string>
+    <string name="mobile_playlist_download_best">सबसे अच्छी उपलब्ध</string>
+    <string name="mobile_playlist_download_queued">%1$d वीडियो कतार में जोड़े गए</string>
+    <string name="mobile_playlist_download_skipped">%1$d वीडियो कतार में जोड़े गए. %2$d उपलब्ध नहीं.</string>
+    <string name="mobile_playlist_load_failed">पूरी प्लेलिस्ट लोड नहीं हो सकी. फिर कोशिश करें.</string>
+    <string name="mobile_playlist_sort">क्रम</string>
+    <string name="mobile_playlist_sort_manual">मैन्युअल</string>
+    <string name="mobile_playlist_sort_newest">प्रकाशन तारीख (सबसे नई)</string>
+    <string name="mobile_playlist_sort_oldest">प्रकाशन तारीख (सबसे पुरानी)</string>
+    <string name="mobile_playlist_sort_popular">सबसे लोकप्रिय</string>
+    <string name="mobile_playlist_filter_all">सभी</string>
+    <string name="mobile_playlist_filter_videos">वीडियो</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">सभी चुनें</string>
+    <string name="mobile_playlist_selected">%1$d चुने गए</string>
+    <string name="mobile_playlist_download_selected">डाउनलोड करें</string>
+    <string name="mobile_playlist_add_videos">वीडियो जोड़ें</string>
+    <string name="mobile_playlist_add_hint">%1$s में जोड़ने के लिए खोजें</string>
+    <string name="mobile_playlist_loading">प्लेलिस्ट लोड हो रही है</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d वीडियो</item>
+        <item quantity="other">%d वीडियो</item>
+    </plurals>
+</resources>

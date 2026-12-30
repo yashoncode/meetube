@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Մուտք գործել YouTube</string>
+    <string name="mobile_web_signin_privacy">Սա Google-ի սեփական էջն է։ MeeTube-ը երբեք չի տեսնում ձեր գաղտնաբառը։</string>
+    <string name="mobile_web_signin_loading">Բացվում է Google-ը</string>
+    <string name="mobile_web_signin_finishing">Ավարտվում է մուտքը</string>
+    <string name="mobile_web_signin_failed">Չհաջողվեց ավարտել մուտքը YouTube։ Ստուգեք կապը և փորձեք նորից։</string>
+    <string name="mobile_web_signin_retry">Կրկնել</string>
+    <string name="mobile_web_signin_explain_title">Եվս մեկ մուտք</string>
+    <string name="mobile_web_signin_explain_need">Ուղիղ չատի հաղորդագրություններ ուղարկելու և գրառումներ հավանելու համար պետք է մուտք գործել YouTube-ի սեփական վեբ էջում։ Տևում է մեկ րոպե և արվում է միայն մեկ անգամ։</string>
+    <string name="mobile_web_signin_explain_current">Ձեր ընթացիկ մուտքը մնում է ինչպես կա և շարունակում է սպասարկել տեսանյութերը, պատմությունն ու բաժանորդագրությունները։</string>
+    <string name="mobile_web_signin_explain_risk">Օգտագործեք նույն Google հաշիվը։ Google-ը հավանություն չի տալիս ոչ պաշտոնական հավելվածներին, ուստի օգտագործվող հաշվի համար կա փոքր ռիսկ։</string>
+    <string name="mobile_web_signin_google">Մուտք գործել Google-ով</string>
+    <string name="mobile_web_signin_not_now">Ոչ հիմա</string>
+    <string name="mobile_web_signin_sign_out">Դուրս գա՞լ YouTube վեբ մուտքից</string>
+    <string name="mobile_web_signin_sign_out_confirm">Ուղիղ չատի հաղորդագրություններ ուղարկելու համար ստիպված կլինեք նորից մուտք գործել։ MeeTube-ի ընթացիկ մուտքը մնում է ինչպես կա։</string>
+    <string name="mobile_web_signin_sign_out_failed">Չհաջողվեց դուրս գալ։ Փորձեք նորից։</string>
+    <string name="mobile_web_signin_signed_out">Դուրս եկաք YouTube վեբ մուտքից</string>
+    <string name="mobile_web_signin_add">Ավելացնել վեբ հաշիվ</string>
+    <string name="mobile_web_signin_choose">Չատել որպես</string>
+    <string name="mobile_web_signin_switch">Փոխել վեբ հաշիվը</string>
+    <string name="mobile_web_signin_expired">Ձեր YouTube վեբ մուտքի ժամկետն անցել է։ Նորից մուտք գործեք։</string>
+    <string name="mobile_chat_as">Չատել որպես %1$s</string>
+    <string name="mobile_chat_hint">Գրեք մի բան</string>
+    <string name="mobile_chat_send">Ուղարկել հաղորդագրությունը</string>
+    <string name="mobile_chat_send_failed">Չհաջողվեց ուղարկել ձեր հաղորդագրությունը։ Փորձեք նորից։</string>
+    <string name="mobile_chat_not_ready">Չատը դեռ պատրաստ չէ։ Փորձեք մի պահից։</string>
+    <string name="mobile_web_account_unnamed">Google հաշիվ</string>
+</resources>

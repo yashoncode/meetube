@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">ลงชื่อเข้าใช้ YouTube</string>
+    <string name="mobile_web_signin_privacy">นี่คือหน้าของ Google เอง MeeTube ไม่เห็นรหัสผ่านของคุณเลย</string>
+    <string name="mobile_web_signin_loading">กำลังเปิด Google</string>
+    <string name="mobile_web_signin_finishing">กำลังลงชื่อเข้าใช้ให้เสร็จ</string>
+    <string name="mobile_web_signin_failed">ลงชื่อเข้าใช้ YouTube ไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="mobile_web_signin_retry">ลองอีกครั้ง</string>
+    <string name="mobile_web_signin_explain_title">ลงชื่อเข้าใช้อีกหนึ่งครั้ง</string>
+    <string name="mobile_web_signin_explain_need">การส่งข้อความในแชทสดและการถูกใจโพสต์ต้องลงชื่อเข้าใช้บนหน้าเว็บของ YouTube เอง ใช้เวลาสักครู่และทำเพียงครั้งเดียว</string>
+    <string name="mobile_web_signin_explain_current">การลงชื่อเข้าใช้ปัจจุบันยังเหมือนเดิมและยังใช้กับวิดีโอ ประวัติ และการติดตาม</string>
+    <string name="mobile_web_signin_explain_risk">ใช้บัญชี Google เดียวกัน Google ไม่อนุมัติแอปที่ไม่เป็นทางการ บัญชีที่คุณใช้จึงมีความเสี่ยงเล็กน้อย</string>
+    <string name="mobile_web_signin_google">ลงชื่อเข้าใช้ด้วย Google</string>
+    <string name="mobile_web_signin_not_now">ไว้ก่อน</string>
+    <string name="mobile_web_signin_sign_out">ออกจากระบบเว็บ YouTube ใช่ไหม</string>
+    <string name="mobile_web_signin_sign_out_confirm">คุณต้องลงชื่อเข้าใช้อีกครั้งเพื่อส่งข้อความในแชทสด การลงชื่อ MeeTube ปัจจุบันยังเหมือนเดิม</string>
+    <string name="mobile_web_signin_sign_out_failed">ออกจากระบบไม่ได้ ลองอีกครั้ง</string>
+    <string name="mobile_web_signin_signed_out">ออกจากระบบเว็บ YouTube แล้ว</string>
+    <string name="mobile_web_signin_add">เพิ่มบัญชีเว็บ</string>
+    <string name="mobile_web_signin_choose">แชทในชื่อ</string>
+    <string name="mobile_web_signin_switch">สลับบัญชีเว็บ</string>
+    <string name="mobile_web_signin_expired">การลงชื่อเข้าใช้เว็บ YouTube หมดอายุ ลงชื่อเข้าใช้อีกครั้ง</string>
+    <string name="mobile_chat_as">แชทในชื่อ %1$s</string>
+    <string name="mobile_chat_hint">พูดอะไรสักอย่าง</string>
+    <string name="mobile_chat_send">ส่งข้อความ</string>
+    <string name="mobile_chat_send_failed">ส่งข้อความไม่ได้ ลองอีกครั้ง</string>
+    <string name="mobile_chat_not_ready">แชทยังไม่พร้อม ลองอีกครั้งในอีกสักครู่</string>
+    <string name="mobile_web_account_unnamed">บัญชี Google</string>
+</resources>

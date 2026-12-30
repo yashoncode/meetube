@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Llisqueu cap amunt per desbloquejar</string>
+    <string name="meetune_lock_face_seek">Posició de la cançó</string>
+    <string name="meetune_lock_face_seek_state">%1$s de %2$s</string>
+    <string name="meetune_lock_face_torch">Llanterna</string>
+    <string name="meetune_lock_face_motion">Imatge en moviment</string>
+    <string name="meetune_lock_face_camera">Càmera</string>
+    <string name="meetune_lock_face_charging">S\'està carregant, %1$s</string>
+</resources>

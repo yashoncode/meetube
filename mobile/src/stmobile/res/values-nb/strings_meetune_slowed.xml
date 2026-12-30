@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">Sakte + klang</string>
+    <string name="meetune_slowed_speed">Hastighet</string>
+    <string name="meetune_slowed_reverb">Klang</string>
+    <string name="meetune_slowed_bass">Bass</string>
+    <string name="meetune_slowed_keep_pitch">Behold originalt toneleie</string>
+    <string name="meetune_slowed_preset">Sakte</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

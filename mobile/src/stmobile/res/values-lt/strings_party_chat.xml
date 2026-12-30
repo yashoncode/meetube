@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Pokalbis</string>
+    <string name="party_chat_hint">Žinutė, @ paminėti</string>
+    <string name="party_chat_note">Visi vakarėlio dalyviai gali tai skaityti. Žinutės keliauja per MeeTube serverį, nėra visiškai šifruotos ir ištrinamos pasibaigus vakarėliui.</string>
+    <string name="party_chat_slow">Palaukite kelias sekundes prieš kitą</string>
+    <string name="party_chat_react">Reaguoti %s</string>
+    <string name="party_chat_delete">Ištrinti visiems</string>
+</resources>

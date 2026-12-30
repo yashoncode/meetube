@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">آهسته + پژواک</string>
+    <string name="meetune_slowed_speed">سرعت</string>
+    <string name="meetune_slowed_reverb">پژواک</string>
+    <string name="meetune_slowed_bass">بیس</string>
+    <string name="meetune_slowed_keep_pitch">حفظ زیر و بمی اصلی</string>
+    <string name="meetune_slowed_preset">آهسته</string>
+    <string name="meetune_slowed_nightcore">نایت‌کور</string>
+</resources>

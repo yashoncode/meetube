@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">La lampe torche n\'est pas disponible pour le moment</string>
+    <string name="meetune_lock_no_camera">Aucune application appareil photo trouvée</string>
+    <string name="meetune_lock_hold">Appui long pour personnaliser</string>
+    <string name="meetune_seek_glow">Halo de la barre de progression</string>
+</resources>

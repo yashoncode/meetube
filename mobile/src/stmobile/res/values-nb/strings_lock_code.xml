@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Skriv inn kode</string>
+    <string name="meetune_lock_code_choose">Velg en kode</string>
+    <string name="meetune_lock_code_again">Skriv den inn igjen</string>
+    <string name="meetune_lock_code_mismatch">Kodene var ikke like. Start på nytt.</string>
+    <string name="meetune_lock_code_wrong">Feil kode</string>
+    <string name="meetune_lock_code_wait">Prøv igjen om %1$s s</string>
+    <string name="meetune_lock_code_wait_min">Prøv igjen om %1$s min</string>
+    <string name="meetune_lock_code_digits">Bruk %1$s sifre i stedet</string>
+    <string name="meetune_lock_code_no_recovery">Denne telefonen har ingen skjermlås, så en glemt kode kan ikke gjenopprettes.</string>
+    <string name="meetune_lock_code_forgot">Glemt koden?</string>
+    <string name="meetune_lock_code_forgot_title">Fjern MeeTune-koden</string>
+    <string name="meetune_lock_code_forgot_text">Lås opp med telefonens egen skjermlås.</string>
+    <string name="meetune_lock_code_fingerprint">Bruk fingeravtrykk</string>
+    <string name="meetune_lock_code_fingerprint_title">Lås opp MeeTune</string>
+    <string name="meetune_lock_code_use_code">Bruk kode</string>
+    <string name="meetune_lock_code_delete">Slett</string>
+    <string name="meetune_lock_code_cancel">Avbryt</string>
+    <string name="meetune_lock_code_dots">%1$s av %2$s sifre skrevet inn</string>
+</resources>

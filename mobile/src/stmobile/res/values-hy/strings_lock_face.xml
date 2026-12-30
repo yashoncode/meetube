@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Ապակողպելու համար սահեցրեք վերև</string>
+    <string name="meetune_lock_face_seek">Երգի դիրքը</string>
+    <string name="meetune_lock_face_seek_state">%1$s / %2$s</string>
+    <string name="meetune_lock_face_torch">Լապտեր</string>
+    <string name="meetune_lock_face_motion">Շարժվող նկար</string>
+    <string name="meetune_lock_face_camera">Տեսախցիկ</string>
+    <string name="meetune_lock_face_charging">Լիցքավորվում է, %1$s</string>
+</resources>

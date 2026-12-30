@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Braukite aukštyn, kad atrakintumėte</string>
+    <string name="meetune_lock_face_seek">Dainos vieta</string>
+    <string name="meetune_lock_face_seek_state">%1$s iš %2$s</string>
+    <string name="meetune_lock_face_torch">Žibintuvėlis</string>
+    <string name="meetune_lock_face_motion">Judantis vaizdas</string>
+    <string name="meetune_lock_face_camera">Fotoaparatas</string>
+    <string name="meetune_lock_face_charging">Įkraunama, %1$s</string>
+</resources>

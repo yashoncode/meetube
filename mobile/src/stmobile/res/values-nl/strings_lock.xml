@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">De zaklamp is nu niet beschikbaar</string>
+    <string name="meetune_lock_no_camera">Geen camera-app gevonden</string>
+    <string name="meetune_lock_hold">Houd ingedrukt om aan te passen</string>
+    <string name="meetune_seek_glow">Gloed van de zoekbalk</string>
+</resources>

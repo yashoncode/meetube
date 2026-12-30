@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">La llanterna no està disponible ara mateix</string>
+    <string name="meetune_lock_no_camera">No s\'ha trobat cap aplicació de càmera</string>
+    <string name="meetune_lock_hold">Mantén premut per personalitzar</string>
+    <string name="meetune_seek_glow">Resplendor de la barra de progrés</string>
+</resources>

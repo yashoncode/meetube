@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Paroles par %1$s</string>
+    <string name="meetune_lyrics_options">Traduire ou romaniser</string>
+    <string name="meetune_lyrics_translate">Traduire les paroles</string>
+    <string name="meetune_lyrics_translate_summary">Le sens sous chaque ligne</string>
+    <string name="meetune_lyrics_translate_off">Désactivé</string>
+    <string name="meetune_lyrics_translating">Traduction des paroles…</string>
+    <string name="meetune_lyrics_translate_failed">Impossible de traduire les paroles. Vérifiez votre connexion et réessayez</string>
+</resources>

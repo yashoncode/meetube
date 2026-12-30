@@ -55,4 +55,5 @@
     <string name="mobile_settings_search_kw_solid">透明 不透明 纯色 玻璃 模糊 og</string>
     <string name="mobile_settings_search_kw_lite">lite 轻量 低端 慢 卡 性能 流畅 省电</string>
     <string name="mobile_settings_search_kw_links">url 网址 默认 浏览器 分享 whatsapp telegram</string>
+    <string name="mobile_settings_search_kw_thread_lines">评论 回复 连接线 线条 分支 对话 嵌套</string>
 </resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Εισαγάγετε κωδικό</string>
+    <string name="meetune_lock_code_choose">Επιλέξτε κωδικό</string>
+    <string name="meetune_lock_code_again">Εισαγάγετέ τον ξανά</string>
+    <string name="meetune_lock_code_mismatch">Οι κωδικοί δεν ταιριάζουν. Ξεκινήστε ξανά.</string>
+    <string name="meetune_lock_code_wrong">Λάθος κωδικός</string>
+    <string name="meetune_lock_code_wait">Δοκιμάστε ξανά σε %1$s δ</string>
+    <string name="meetune_lock_code_wait_min">Δοκιμάστε ξανά σε %1$s λ</string>
+    <string name="meetune_lock_code_digits">Χρήση %1$s ψηφίων</string>
+    <string name="meetune_lock_code_no_recovery">Αυτό το τηλέφωνο δεν έχει κλείδωμα οθόνης, οπότε ένας ξεχασμένος κωδικός δεν μπορεί να ανακτηθεί.</string>
+    <string name="meetune_lock_code_forgot">Ξεχάσατε τον κωδικό;</string>
+    <string name="meetune_lock_code_forgot_title">Κατάργηση του κωδικού MeeTune</string>
+    <string name="meetune_lock_code_forgot_text">Ξεκλειδώστε με το κλείδωμα οθόνης του τηλεφώνου σας.</string>
+    <string name="meetune_lock_code_fingerprint">Χρήση δακτυλικού αποτυπώματος</string>
+    <string name="meetune_lock_code_fingerprint_title">Ξεκλείδωμα MeeTune</string>
+    <string name="meetune_lock_code_use_code">Χρήση κωδικού</string>
+    <string name="meetune_lock_code_delete">Διαγραφή</string>
+    <string name="meetune_lock_code_cancel">Ακύρωση</string>
+    <string name="meetune_lock_code_dots">Καταχωρίστηκαν %1$s από %2$s ψηφία</string>
+</resources>

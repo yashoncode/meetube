@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">పోస్ట్‌లు</string>
+    <string name="mobile_channel_sort">క్రమం</string>
+    <string name="mobile_posts_title">%1$s పోస్ట్‌లు</string>
+    <string name="mobile_posts_empty">ఇంకా పోస్ట్‌లు లేవు</string>
+    <string name="mobile_posts_image">పోస్ట్ చిత్రం</string>
+    <string name="mobile_posts_likes">%1$s లైక్‌లు</string>
+    <string name="mobile_posts_replies">%1$s ప్రత్యుత్తరాలు</string>
+    <string name="mobile_posts_like">ఈ పోస్ట్‌ను లైక్ చేయండి</string>
+    <string name="mobile_posts_like_failed">పోస్ట్‌ను లైక్ చేయలేకపోయాం. మళ్ళీ ప్రయత్నించండి.</string>
+    <string name="mobile_posts_comments_read_only">పోస్ట్ వ్యాఖ్యలను లైక్ చేయడం, ప్రత్యుత్తరం ఇవ్వడం ఇంకా అందుబాటులో లేదు</string>
+    <string name="mobile_comments_just_now">ఇప్పుడే</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d చిత్రం</item>
+        <item quantity="other">%1$d చిత్రాలు</item>
+    </plurals>
+</resources>

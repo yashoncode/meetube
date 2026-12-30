@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Besedilo: %1$s</string>
+    <string name="meetune_lyrics_options">Prevedi ali prečrkuj v latinico</string>
+    <string name="meetune_lyrics_translate">Prevedi besedilo</string>
+    <string name="meetune_lyrics_translate_summary">Pomen pod vsako vrstico</string>
+    <string name="meetune_lyrics_translate_off">Izklopljeno</string>
+    <string name="meetune_lyrics_translating">Prevajanje besedila…</string>
+    <string name="meetune_lyrics_translate_failed">Besedila ni bilo mogoče prevesti. Preveri povezavo in poskusi znova</string>
+</resources>

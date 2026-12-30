@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">מילים: %1$s</string>
+    <string name="meetune_lyrics_options">תרגום או תעתיק ללטינית</string>
+    <string name="meetune_lyrics_translate">תרגום המילים</string>
+    <string name="meetune_lyrics_translate_summary">המשמעות מתחת לכל שורה</string>
+    <string name="meetune_lyrics_translate_off">כבוי</string>
+    <string name="meetune_lyrics_translating">מתרגם את המילים…</string>
+    <string name="meetune_lyrics_translate_failed">לא ניתן היה לתרגם את המילים. כדאי לבדוק את החיבור ולנסות שוב</string>
+</resources>

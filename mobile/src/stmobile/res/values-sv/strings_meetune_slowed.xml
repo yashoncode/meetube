@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">Långsam + efterklang</string>
+    <string name="meetune_slowed_speed">Hastighet</string>
+    <string name="meetune_slowed_reverb">Efterklang</string>
+    <string name="meetune_slowed_bass">Bas</string>
+    <string name="meetune_slowed_keep_pitch">Behåll ursprunglig tonhöjd</string>
+    <string name="meetune_slowed_preset">Långsam</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

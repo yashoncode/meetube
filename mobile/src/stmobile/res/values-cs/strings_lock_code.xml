@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Zadejte kód</string>
+    <string name="meetune_lock_code_choose">Zvolte si kód</string>
+    <string name="meetune_lock_code_again">Zadejte ho znovu</string>
+    <string name="meetune_lock_code_mismatch">Kódy se neshodují. Začněte znovu.</string>
+    <string name="meetune_lock_code_wrong">Nesprávný kód</string>
+    <string name="meetune_lock_code_wait">Zkuste to znovu za %1$s s</string>
+    <string name="meetune_lock_code_wait_min">Zkuste to znovu za %1$s min</string>
+    <string name="meetune_lock_code_digits">Použít místo toho %1$s číslic</string>
+    <string name="meetune_lock_code_no_recovery">Tento telefon nemá zámek obrazovky, takže zapomenutý kód nepůjde obnovit.</string>
+    <string name="meetune_lock_code_forgot">Zapomněli jste kód?</string>
+    <string name="meetune_lock_code_forgot_title">Odebrat kód MeeTune</string>
+    <string name="meetune_lock_code_forgot_text">Odemkněte zámkem obrazovky telefonu.</string>
+    <string name="meetune_lock_code_fingerprint">Použít otisk prstu</string>
+    <string name="meetune_lock_code_fingerprint_title">Odemknout MeeTune</string>
+    <string name="meetune_lock_code_use_code">Použít kód</string>
+    <string name="meetune_lock_code_delete">Smazat</string>
+    <string name="meetune_lock_code_cancel">Zrušit</string>
+    <string name="meetune_lock_code_dots">Zadáno číslic: %1$s z %2$s</string>
+</resources>

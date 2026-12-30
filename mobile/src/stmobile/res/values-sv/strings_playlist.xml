@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">av %1$s</string>
+    <string name="mobile_playlist_type">Spellista</string>
+    <string name="mobile_playlist_download_all">Ladda ned alla</string>
+    <string name="mobile_playlist_download_quality">Nedladdningskvalitet för alla videor</string>
+    <string name="mobile_playlist_download_best">Bästa tillgängliga</string>
+    <string name="mobile_playlist_download_queued">%1$d videor tillagda i kön</string>
+    <string name="mobile_playlist_download_skipped">%1$d videor tillagda i kön. %2$d är inte tillgängliga.</string>
+    <string name="mobile_playlist_load_failed">Det gick inte att läsa in hela spellistan. Försök igen.</string>
+    <string name="mobile_playlist_sort">Sortera efter</string>
+    <string name="mobile_playlist_sort_manual">Manuellt</string>
+    <string name="mobile_playlist_sort_newest">Publiceringsdatum (nyaste)</string>
+    <string name="mobile_playlist_sort_oldest">Publiceringsdatum (äldsta)</string>
+    <string name="mobile_playlist_sort_popular">Mest populära</string>
+    <string name="mobile_playlist_filter_all">Alla</string>
+    <string name="mobile_playlist_filter_videos">Videor</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Markera alla</string>
+    <string name="mobile_playlist_selected">%1$d markerade</string>
+    <string name="mobile_playlist_download_selected">Ladda ned</string>
+    <string name="mobile_playlist_add_videos">Lägg till videor</string>
+    <string name="mobile_playlist_add_hint">Sök för att lägga till i %1$s</string>
+    <string name="mobile_playlist_loading">Läser in spellistan</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videor</item>
+    </plurals>
+</resources>

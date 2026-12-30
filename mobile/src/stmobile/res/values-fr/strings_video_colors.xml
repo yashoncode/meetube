@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">Couleurs de la vidéo</string>
+    <string name="video_colors_compare">Maintenez pour comparer</string>
+    <string name="video_colors_note">Pour toutes les vidéos, les Shorts et le mini-lecteur. Avec un rendu activé, les vidéos HDR sont lues en couleurs standard.</string>
+    <string name="video_colors_search_words">couleurs vidéo saturation contraste luminosité exposition chaleur teinte vif préréglage filtre image rendu</string>
+    <string name="video_colors_exposure">Exposition</string>
+    <string name="video_colors_brightness">Luminosité</string>
+    <string name="video_colors_contrast">Contraste</string>
+    <string name="video_colors_saturation">Saturation</string>
+    <string name="video_colors_hue">Teinte</string>
+    <string name="video_colors_warmth">Chaleur</string>
+    <string name="video_colors_tint">Nuance</string>
+    <string name="video_colors_original">Original</string>
+    <string name="video_colors_vivid">Vif</string>
+    <string name="video_colors_punchy">Percutant</string>
+    <string name="video_colors_anime">Anime</string>
+    <string name="video_colors_cinema">Cinéma</string>
+    <string name="video_colors_warm">Chaud</string>
+    <string name="video_colors_cool">Froid</string>
+    <string name="video_colors_soft">Doux</string>
+    <string name="video_colors_bright">Lumineux</string>
+    <string name="video_colors_night">Nuit</string>
+    <string name="video_colors_sunset">Coucher de soleil</string>
+    <string name="video_colors_ocean">Océan</string>
+    <string name="video_colors_vintage">Vintage</string>
+    <string name="video_colors_faded">Délavé</string>
+    <string name="video_colors_sepia">Sépia</string>
+    <string name="video_colors_bw">Noir et blanc</string>
+    <string name="video_colors_noir">Noir</string>
+</resources>

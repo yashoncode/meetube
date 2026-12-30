@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Գրառումներ</string>
+    <string name="mobile_channel_sort">Դասավորել</string>
+    <string name="mobile_posts_title">%1$s գրառում</string>
+    <string name="mobile_posts_empty">Դեռ գրառումներ չկան</string>
+    <string name="mobile_posts_image">Գրառման պատկեր</string>
+    <string name="mobile_posts_likes">%1$s հավանում</string>
+    <string name="mobile_posts_replies">%1$s պատասխան</string>
+    <string name="mobile_posts_like">Հավանել այս գրառումը</string>
+    <string name="mobile_posts_like_failed">Չհաջողվեց հավանել այս գրառումը։ Փորձեք նորից։</string>
+    <string name="mobile_posts_comments_read_only">Գրառման մեկնաբանությունները հավանելն ու դրանց պատասխանելը դեռ հասանելի չէ</string>
+    <string name="mobile_comments_just_now">Հենց նոր</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d պատկեր</item>
+        <item quantity="other">%1$d պատկեր</item>
+    </plurals>
+</resources>

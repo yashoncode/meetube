@@ -742,4 +742,45 @@
   <string name="enable_conscrypt_desc">Meningkatkan kompatibilitas HTTPS, TLS, dan VPN di beberapa perangkat, tapi juga dapat menyebabkan masalah pemutaran atau jaringan</string>
   <string name="network_settings">Setelan jaringan</string>
   <string name="comments_disabled">Komentar dimatikan</string>
+    <string name="header_downloads">Download</string>
+    <string name="dialog_download">Download</string>
+    <string name="msg_sign_in_to_save">Login untuk menyimpan video ke playlist</string>
+    <string name="about_app">Tentang %1$s</string>
+    <string name="about_source_code">Kode sumber</string>
+    <string name="about_license">Lisensi</string>
+    <string name="diagnostic_log_send">Kirim log diagnostik</string>
+    <string name="diagnostic_log_send_desc">Untuk laporan bug. Berisi video dan channel yang Anda buka; kata sandi dan token login dihapus</string>
+    <string name="diagnostic_log_subject">Log diagnostik %1$s %2$s</string>
+    <string name="diagnostic_log_failed">Tidak dapat membuat log diagnostik</string>
+    <string name="signed_in_success">Sudah login</string>
+    <string name="feedback_failed">Tidak dapat mengirimnya ke YouTube. Coba lagi.</string>
+    <string name="subscribed_to_channel_name">Berhasil subscribe %1$s</string>
+    <string name="unsubscribed_from_channel_name">Berhenti subscribe %1$s</string>
+    <string name="subscribe_on_phone">Subscribe di ponsel ini</string>
+    <string name="unsubscribe_on_phone">Unsubscribe di ponsel ini</string>
+    <string name="subscribed_on_phone">%1$s ada di subscription Anda di ponsel ini</string>
+    <string name="unsubscribed_on_phone">%1$s dihapus dari ponsel ini</string>
+    <string name="subscribe_failed">Tidak dapat subscribe. Coba lagi.</string>
+    <string name="unsubscribe_failed">Tidak dapat unsubscribe. Coba lagi.</string>
+    <string name="action_undo">Urungkan</string>
+    <string name="msg_player_no_connection_retry">Tidak ada koneksi. Akan dicoba lagi saat Anda online, atau ketuk putar untuk mencoba lagi.</string>
+    <string name="msg_player_no_connection_short">Tidak ada koneksi — mencoba lagi…</string>
+    <string name="msg_player_no_connection_tap">Tidak ada koneksi — ketuk putar untuk mencoba lagi</string>
+    <string name="unpin_playlist">Hapus playlist dari bilah samping</string>
+    <string name="backup_import_confirm">Impor cadangan ini?</string>
+    <string name="backup_restore_failed">Tidak dapat memulihkan cadangan</string>
+    <string name="msg_quality_pin_fallback">%1$s gagal — kualitas disetel ke Otomatis untuk video ini</string>
+    <string name="msg_audio_pin_fallback">Trek audio gagal — memakai audio bawaan untuk video ini</string>
+    <string name="update_check_failed">Tidak dapat memeriksa pembaruan. Coba lagi nanti.</string>
+    <string name="playlist_name_hint">Nama playlist</string>
+    <string name="subtitle_white_glass">Putih di atas kaca buram</string>
+    <string name="player_return_youtube_dislike">Jumlah tidak suka (Return YouTube Dislike)</string>
+    <string name="channel_sort_failed">Tidak dapat mengurutkan channel ini. Coba lagi.</string>
+    <string name="header_live">Live</string>
+    <plurals name="hours">
+        <item quantity="other">%s jam</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="other">%s detik</item>
+    </plurals>
 </resources>

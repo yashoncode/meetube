@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">כניסה ל-YouTube</string>
+    <string name="mobile_web_signin_privacy">זהו הדף של Google עצמה. MeeTube אף פעם לא רואה את הסיסמה שלך.</string>
+    <string name="mobile_web_signin_loading">פותח את Google</string>
+    <string name="mobile_web_signin_finishing">מסיים את הכניסה</string>
+    <string name="mobile_web_signin_failed">לא ניתן היה להשלים את הכניסה ל-YouTube. כדאי לבדוק את החיבור ולנסות שוב.</string>
+    <string name="mobile_web_signin_retry">ניסיון נוסף</string>
+    <string name="mobile_web_signin_explain_title">עוד כניסה אחת</string>
+    <string name="mobile_web_signin_explain_need">שליחת הודעות בצ\'אט החי ולייקים לפוסטים דורשים כניסה בדף האינטרנט של YouTube עצמה. זה לוקח דקה ועושים את זה רק פעם אחת.</string>
+    <string name="mobile_web_signin_explain_current">הכניסה הנוכחית שלך נשארת כפי שהיא וממשיכה לטפל בסרטונים, בהיסטוריה ובמינויים.</string>
+    <string name="mobile_web_signin_explain_risk">יש להשתמש באותו חשבון Google. ‏Google לא מאשרת אפליקציות לא רשמיות, ולכן יש סיכון קטן לחשבון שבו משתמשים.</string>
+    <string name="mobile_web_signin_google">כניסה עם Google</string>
+    <string name="mobile_web_signin_not_now">לא עכשיו</string>
+    <string name="mobile_web_signin_sign_out">לצאת מכניסת האינטרנט של YouTube?</string>
+    <string name="mobile_web_signin_sign_out_confirm">תצטרכו להיכנס שוב כדי לשלוח הודעות בצ\'אט החי. הכניסה הנוכחית ל-MeeTube נשארת כפי שהיא.</string>
+    <string name="mobile_web_signin_sign_out_failed">לא ניתן היה לצאת. כדאי לנסות שוב.</string>
+    <string name="mobile_web_signin_signed_out">יצאת מכניסת האינטרנט של YouTube</string>
+    <string name="mobile_web_signin_add">הוספת חשבון אינטרנט</string>
+    <string name="mobile_web_signin_choose">צ\'אט בתור</string>
+    <string name="mobile_web_signin_switch">החלפת חשבון אינטרנט</string>
+    <string name="mobile_web_signin_expired">כניסת האינטרנט ל-YouTube פגה. יש להיכנס שוב.</string>
+    <string name="mobile_chat_as">צ\'אט בתור %1$s</string>
+    <string name="mobile_chat_hint">לכתוב משהו</string>
+    <string name="mobile_chat_send">שליחת הודעה</string>
+    <string name="mobile_chat_send_failed">לא ניתן היה לשלוח את ההודעה. כדאי לנסות שוב.</string>
+    <string name="mobile_chat_not_ready">הצ\'אט עדיין לא מוכן. כדאי לנסות שוב בעוד רגע.</string>
+    <string name="mobile_web_account_unnamed">חשבון Google</string>
+</resources>

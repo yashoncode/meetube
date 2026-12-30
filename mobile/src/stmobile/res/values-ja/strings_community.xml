@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">投稿</string>
+    <string name="mobile_channel_sort">並べ替え</string>
+    <string name="mobile_posts_title">%1$s 件の投稿</string>
+    <string name="mobile_posts_empty">投稿はまだありません</string>
+    <string name="mobile_posts_image">投稿の画像</string>
+    <string name="mobile_posts_likes">高評価 %1$s 件</string>
+    <string name="mobile_posts_replies">返信 %1$s 件</string>
+    <string name="mobile_posts_like">この投稿を高く評価</string>
+    <string name="mobile_posts_like_failed">この投稿を高く評価できませんでした。もう一度お試しください。</string>
+    <string name="mobile_posts_comments_read_only">投稿コメントへの高評価と返信はまだ利用できません</string>
+    <string name="mobile_comments_just_now">たった今</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="other">%1$d 枚の画像</item>
+    </plurals>
+</resources>

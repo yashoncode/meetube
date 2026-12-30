@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">가사 제공: %1$s</string>
+    <string name="meetune_lyrics_options">번역 또는 로마자 표기</string>
+    <string name="meetune_lyrics_translate">가사 번역</string>
+    <string name="meetune_lyrics_translate_summary">각 줄 아래에 뜻 표시</string>
+    <string name="meetune_lyrics_translate_off">사용 안 함</string>
+    <string name="meetune_lyrics_translating">가사 번역 중…</string>
+    <string name="meetune_lyrics_translate_failed">가사를 번역할 수 없습니다. 연결을 확인하고 다시 시도하세요</string>
+</resources>

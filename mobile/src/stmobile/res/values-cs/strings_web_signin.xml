@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Přihlásit se k YouTube</string>
+    <string name="mobile_web_signin_privacy">Toto je vlastní stránka Googlu. MeeTube vaše heslo nikdy neuvidí.</string>
+    <string name="mobile_web_signin_loading">Otevírá se Google</string>
+    <string name="mobile_web_signin_finishing">Dokončuje se přihlášení</string>
+    <string name="mobile_web_signin_failed">Přihlášení k YouTube se nepodařilo dokončit. Zkontrolujte připojení a zkuste to znovu.</string>
+    <string name="mobile_web_signin_retry">Zkusit znovu</string>
+    <string name="mobile_web_signin_explain_title">Ještě jedno přihlášení</string>
+    <string name="mobile_web_signin_explain_need">K odesílání zpráv do živého chatu a hodnocení příspěvků se musíte přihlásit na vlastní webové stránce YouTube. Trvá to minutu a stačí to udělat jednou.</string>
+    <string name="mobile_web_signin_explain_current">Vaše současné přihlášení zůstane, jak je, a dál se stará o videa, historii a odběry.</string>
+    <string name="mobile_web_signin_explain_risk">Použijte stejný účet Google. Google neoficiální aplikace neschvaluje, takže pro použitý účet existuje malé riziko.</string>
+    <string name="mobile_web_signin_google">Přihlásit se přes Google</string>
+    <string name="mobile_web_signin_not_now">Teď ne</string>
+    <string name="mobile_web_signin_sign_out">Odhlásit se z webového přihlášení k YouTube?</string>
+    <string name="mobile_web_signin_sign_out_confirm">K odesílání zpráv do živého chatu se budete muset přihlásit znovu. Vaše současné přihlášení v MeeTube zůstane, jak je.</string>
+    <string name="mobile_web_signin_sign_out_failed">Odhlášení se nezdařilo. Zkuste to znovu.</string>
+    <string name="mobile_web_signin_signed_out">Odhlášeno z webového přihlášení k YouTube</string>
+    <string name="mobile_web_signin_add">Přidat webový účet</string>
+    <string name="mobile_web_signin_choose">Chatovat jako</string>
+    <string name="mobile_web_signin_switch">Přepnout webový účet</string>
+    <string name="mobile_web_signin_expired">Platnost webového přihlášení k YouTube vypršela. Přihlaste se znovu.</string>
+    <string name="mobile_chat_as">Chatovat jako %1$s</string>
+    <string name="mobile_chat_hint">Napište něco</string>
+    <string name="mobile_chat_send">Odeslat zprávu</string>
+    <string name="mobile_chat_send_failed">Zprávu se nepodařilo odeslat. Zkuste to znovu.</string>
+    <string name="mobile_chat_not_ready">Chat ještě není připraven. Zkuste to za chvíli.</string>
+    <string name="mobile_web_account_unnamed">Účet Google</string>
+</resources>

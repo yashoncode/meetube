@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Ievadi piekļuves kodu</string>
+    <string name="meetune_lock_code_choose">Izvēlies piekļuves kodu</string>
+    <string name="meetune_lock_code_again">Ievadi vēlreiz</string>
+    <string name="meetune_lock_code_mismatch">Piekļuves kodi nesakrīt. Sāc no jauna.</string>
+    <string name="meetune_lock_code_wrong">Nepareizs piekļuves kods</string>
+    <string name="meetune_lock_code_wait">Mēģini vēlreiz pēc %1$s s</string>
+    <string name="meetune_lock_code_wait_min">Mēģini vēlreiz pēc %1$s min</string>
+    <string name="meetune_lock_code_digits">Izmantot %1$s ciparus</string>
+    <string name="meetune_lock_code_no_recovery">Šim tālrunim nav ekrāna bloķēšanas, tāpēc aizmirstu piekļuves kodu nevar atgūt.</string>
+    <string name="meetune_lock_code_forgot">Aizmirsi piekļuves kodu?</string>
+    <string name="meetune_lock_code_forgot_title">Noņemt MeeTune piekļuves kodu</string>
+    <string name="meetune_lock_code_forgot_text">Atbloķē ar tālruņa ekrāna bloķēšanu.</string>
+    <string name="meetune_lock_code_fingerprint">Izmantot pirksta nospiedumu</string>
+    <string name="meetune_lock_code_fingerprint_title">Atbloķēt MeeTune</string>
+    <string name="meetune_lock_code_use_code">Izmantot piekļuves kodu</string>
+    <string name="meetune_lock_code_delete">Dzēst</string>
+    <string name="meetune_lock_code_cancel">Atcelt</string>
+    <string name="meetune_lock_code_dots">Ievadīti %1$s no %2$s cipariem</string>
+</resources>

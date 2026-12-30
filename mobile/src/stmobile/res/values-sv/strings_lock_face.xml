@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Svep uppåt för att låsa upp</string>
+    <string name="meetune_lock_face_seek">Position i låten</string>
+    <string name="meetune_lock_face_seek_state">%1$s av %2$s</string>
+    <string name="meetune_lock_face_torch">Ficklampa</string>
+    <string name="meetune_lock_face_motion">Rörlig bild</string>
+    <string name="meetune_lock_face_camera">Kamera</string>
+    <string name="meetune_lock_face_charging">Laddar, %1$s</string>
+</resources>

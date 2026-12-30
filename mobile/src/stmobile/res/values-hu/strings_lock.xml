@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">A zseblámpa most nem elérhető</string>
+    <string name="meetune_lock_no_camera">Nem található kameraalkalmazás</string>
+    <string name="meetune_lock_hold">Tartsa lenyomva a testreszabáshoz</string>
+    <string name="meetune_seek_glow">Folyamatjelző fénye</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Tērzēšana</string>
+    <string name="party_chat_hint">Ziņa, @, lai pieminētu</string>
+    <string name="party_chat_note">To var lasīt visi Party dalībnieki. Ziņas iet caur MeeTube serveri, nav pilnībā šifrētas un tiek izdzēstas, kad Party beidzas.</string>
+    <string name="party_chat_slow">Pirms nākamās pagaidi dažas sekundes</string>
+    <string name="party_chat_react">Reaģēt ar %s</string>
+    <string name="party_chat_delete">Dzēst visiem</string>
+</resources>

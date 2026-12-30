@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">Aeglustatud + kaja</string>
+    <string name="meetune_slowed_speed">Kiirus</string>
+    <string name="meetune_slowed_reverb">Kaja</string>
+    <string name="meetune_slowed_bass">Bass</string>
+    <string name="meetune_slowed_keep_pitch">Säilita algne helikõrgus</string>
+    <string name="meetune_slowed_preset">Aeglustatud</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

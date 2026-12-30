@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">de %1$s</string>
+    <string name="mobile_playlist_type">Lista de reproducción</string>
+    <string name="mobile_playlist_download_all">Descargar todo</string>
+    <string name="mobile_playlist_download_quality">Calidad de descarga para todos los vídeos</string>
+    <string name="mobile_playlist_download_best">La mejor disponible</string>
+    <string name="mobile_playlist_download_queued">%1$d vídeos en cola</string>
+    <string name="mobile_playlist_download_skipped">%1$d vídeos en cola. %2$d no disponibles.</string>
+    <string name="mobile_playlist_load_failed">No se pudo cargar la lista completa. Inténtalo de nuevo.</string>
+    <string name="mobile_playlist_sort">Ordenar por</string>
+    <string name="mobile_playlist_sort_manual">Manual</string>
+    <string name="mobile_playlist_sort_newest">Fecha de publicación (más recientes)</string>
+    <string name="mobile_playlist_sort_oldest">Fecha de publicación (más antiguos)</string>
+    <string name="mobile_playlist_sort_popular">Más populares</string>
+    <string name="mobile_playlist_filter_all">Todo</string>
+    <string name="mobile_playlist_filter_videos">Vídeos</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Seleccionar todo</string>
+    <string name="mobile_playlist_selected">%1$d seleccionados</string>
+    <string name="mobile_playlist_download_selected">Descargar</string>
+    <string name="mobile_playlist_add_videos">Añadir vídeos</string>
+    <string name="mobile_playlist_add_hint">Busca para añadir a %1$s</string>
+    <string name="mobile_playlist_loading">Cargando la lista</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d vídeo</item>
+        <item quantity="many">%d de vídeos</item>
+        <item quantity="other">%d vídeos</item>
+    </plurals>
+</resources>

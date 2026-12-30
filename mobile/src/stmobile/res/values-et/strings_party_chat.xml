@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Vestlus</string>
+    <string name="party_chat_hint">Sõnum, mainimiseks @</string>
+    <string name="party_chat_note">Kõik peol olijad saavad seda lugeda. Sõnumid käivad MeeTube’i serveri kaudu, pole otspunktkrüptitud ja kustutatakse peo lõppedes.</string>
+    <string name="party_chat_slow">Oota mõni sekund enne järgmist</string>
+    <string name="party_chat_react">Reageeri: %s</string>
+    <string name="party_chat_delete">Kustuta kõigi jaoks</string>
+</resources>

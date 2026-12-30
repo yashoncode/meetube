@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">Svítilna teď není k dispozici</string>
+    <string name="meetune_lock_no_camera">Nebyla nalezena žádná aplikace fotoaparátu</string>
+    <string name="meetune_lock_hold">Podržením upravíte</string>
+    <string name="meetune_seek_glow">Záře posuvníku</string>
+</resources>

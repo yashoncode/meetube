@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Įrašai</string>
+    <string name="mobile_channel_sort">Rikiuoti</string>
+    <string name="mobile_posts_title">Įrašų: %1$s</string>
+    <string name="mobile_posts_empty">Įrašų dar nėra</string>
+    <string name="mobile_posts_image">Įrašo vaizdas</string>
+    <string name="mobile_posts_likes">Patiktukų: %1$s</string>
+    <string name="mobile_posts_replies">Atsakymų: %1$s</string>
+    <string name="mobile_posts_like">Pamėgti šį įrašą</string>
+    <string name="mobile_posts_like_failed">Nepavyko pamėgti šio įrašo. Bandykite dar kartą.</string>
+    <string name="mobile_posts_comments_read_only">Pamėgti įrašų komentarus ir atsakyti į juos dar negalima</string>
+    <string name="mobile_comments_just_now">Ką tik</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d vaizdas</item>
+        <item quantity="few">%1$d vaizdai</item>
+        <item quantity="many">%1$d vaizdo</item>
+        <item quantity="other">%1$d vaizdų</item>
+    </plurals>
+</resources>

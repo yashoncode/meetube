@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Kilidi açmaq üçün yuxarı sürüşdürün</string>
+    <string name="meetune_lock_face_seek">Mahnıdakı mövqe</string>
+    <string name="meetune_lock_face_seek_state">%1$s / %2$s</string>
+    <string name="meetune_lock_face_torch">Fənər</string>
+    <string name="meetune_lock_face_motion">Hərəkətli şəkil</string>
+    <string name="meetune_lock_face_camera">Kamera</string>
+    <string name="meetune_lock_face_charging">Şarj olunur, %1$s</string>
+</resources>

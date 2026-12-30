@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">โปรไฟล์นี้ปิดหน้าแรก หาวิดีโอได้ในค้นหาและการติดตาม</string>
+    <string name="mobile_profile_approved_empty">ไม่มีอะไรจากช่องที่อนุมัติ ผู้ใหญ่อนุมัติช่องได้ด้วยการติดตาม</string>
+    <string name="mobile_profile_not_approved">ช่องนี้ยังไม่ได้รับอนุมัติ</string>
+    <string name="mobile_profile_not_approved_text">ผู้ใหญ่อนุมัติ %1$s ได้ แล้ววิดีโอจะเล่นในโปรไฟล์นี้</string>
+    <string name="mobile_profile_not_approved_text_unnamed">ผู้ใหญ่อนุมัติได้ แล้ววิดีโอจะเล่นในโปรไฟล์นี้</string>
+    <string name="mobile_profile_approve">อนุมัติช่อง</string>
+</resources>

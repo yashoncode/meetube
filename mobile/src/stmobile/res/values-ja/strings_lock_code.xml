@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">パスコードを入力</string>
+    <string name="meetune_lock_code_choose">パスコードを設定</string>
+    <string name="meetune_lock_code_again">もう一度入力してください</string>
+    <string name="meetune_lock_code_mismatch">パスコードが一致しません。最初からやり直してください。</string>
+    <string name="meetune_lock_code_wrong">パスコードが違います</string>
+    <string name="meetune_lock_code_wait">%1$s 秒後にもう一度お試しください</string>
+    <string name="meetune_lock_code_wait_min">%1$s 分後にもう一度お試しください</string>
+    <string name="meetune_lock_code_digits">%1$s 桁を使う</string>
+    <string name="meetune_lock_code_no_recovery">このスマートフォンには画面ロックがないため、忘れたパスコードは復元できません。</string>
+    <string name="meetune_lock_code_forgot">パスコードをお忘れですか？</string>
+    <string name="meetune_lock_code_forgot_title">MeeTune のパスコードを削除</string>
+    <string name="meetune_lock_code_forgot_text">スマートフォンの画面ロックで解除します。</string>
+    <string name="meetune_lock_code_fingerprint">指紋認証を使用</string>
+    <string name="meetune_lock_code_fingerprint_title">MeeTune のロックを解除</string>
+    <string name="meetune_lock_code_use_code">パスコードを使用</string>
+    <string name="meetune_lock_code_delete">削除</string>
+    <string name="meetune_lock_code_cancel">キャンセル</string>
+    <string name="meetune_lock_code_dots">%2$s 桁中 %1$s 桁を入力済み</string>
+</resources>

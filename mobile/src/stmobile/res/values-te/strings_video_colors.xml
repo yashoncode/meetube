@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">వీడియో రంగులు</string>
+    <string name="video_colors_compare">పోల్చడానికి పట్టుకోండి</string>
+    <string name="video_colors_note">ప్రతి వీడియో, Shorts, మినీ ప్లేయర్‌కు. ఒక లుక్ ఆన్‌లో ఉంటే HDR వీడియోలు సాధారణ రంగుల్లో ప్లే అవుతాయి.</string>
+    <string name="video_colors_search_words">వీడియో రంగులు సాచురేషన్ కాంట్రాస్ట్ ప్రకాశం ఎక్స్‌పోజర్ వెచ్చదనం హ్యూ టింట్ వివిడ్ ప్రీసెట్ ఫిల్టర్ చిత్రం లుక్</string>
+    <string name="video_colors_exposure">ఎక్స్‌పోజర్</string>
+    <string name="video_colors_brightness">ప్రకాశం</string>
+    <string name="video_colors_contrast">కాంట్రాస్ట్</string>
+    <string name="video_colors_saturation">సాచురేషన్</string>
+    <string name="video_colors_hue">హ్యూ</string>
+    <string name="video_colors_warmth">వెచ్చదనం</string>
+    <string name="video_colors_tint">టింట్</string>
+    <string name="video_colors_original">అసలు</string>
+    <string name="video_colors_vivid">వివిడ్</string>
+    <string name="video_colors_punchy">పంచీ</string>
+    <string name="video_colors_anime">అనిమే</string>
+    <string name="video_colors_cinema">సినిమా</string>
+    <string name="video_colors_warm">వెచ్చని</string>
+    <string name="video_colors_cool">చల్లని</string>
+    <string name="video_colors_soft">మృదు</string>
+    <string name="video_colors_bright">ప్రకాశవంతం</string>
+    <string name="video_colors_night">రాత్రి</string>
+    <string name="video_colors_sunset">సూర్యాస్తమయం</string>
+    <string name="video_colors_ocean">సముద్రం</string>
+    <string name="video_colors_vintage">వింటేజ్</string>
+    <string name="video_colors_faded">వెలిసిన</string>
+    <string name="video_colors_sepia">సెపియా</string>
+    <string name="video_colors_bw">నలుపు-తెలుపు</string>
+    <string name="video_colors_noir">నోయర్</string>
+</resources>

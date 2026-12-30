@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">지금은 손전등을 사용할 수 없습니다</string>
+    <string name="meetune_lock_no_camera">카메라 앱을 찾을 수 없습니다</string>
+    <string name="meetune_lock_hold">길게 눌러 맞춤설정</string>
+    <string name="meetune_seek_glow">탐색바 빛 효과</string>
+</resources>

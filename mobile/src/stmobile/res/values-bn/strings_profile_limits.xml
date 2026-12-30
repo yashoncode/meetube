@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">এই প্রোফাইলে হোম বন্ধ আছে। সার্চ ও সাবস্ক্রিপশনে ভিডিও খুঁজুন।</string>
+    <string name="mobile_profile_approved_empty">অনুমোদিত চ্যানেল থেকে এখানে কিছু নেই। বড় কেউ চ্যানেল সাবস্ক্রাইব করলে সেটি অনুমোদিত হয়।</string>
+    <string name="mobile_profile_not_approved">এই চ্যানেল অনুমোদিত নয়</string>
+    <string name="mobile_profile_not_approved_text">বড় কেউ %1$s অনুমোদন করতে পারেন। তাহলে এর ভিডিও এই প্রোফাইলে চলবে।</string>
+    <string name="mobile_profile_not_approved_text_unnamed">বড় কেউ এটি অনুমোদন করতে পারেন। তাহলে এর ভিডিও এই প্রোফাইলে চলবে।</string>
+    <string name="mobile_profile_approve">চ্যানেল অনুমোদন করুন</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">ขณะนี้ใช้ไฟฉายไม่ได้</string>
+    <string name="meetune_lock_no_camera">ไม่พบแอปกล้อง</string>
+    <string name="meetune_lock_hold">กดค้างเพื่อปรับแต่ง</string>
+    <string name="meetune_seek_glow">แสงเรืองแถบเลื่อน</string>
+</resources>

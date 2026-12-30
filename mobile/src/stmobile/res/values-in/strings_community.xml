@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Postingan</string>
+    <string name="mobile_channel_sort">Urutkan</string>
+    <string name="mobile_posts_title">%1$s postingan</string>
+    <string name="mobile_posts_empty">Belum ada postingan</string>
+    <string name="mobile_posts_image">Gambar postingan</string>
+    <string name="mobile_posts_likes">%1$s suka</string>
+    <string name="mobile_posts_replies">%1$s balasan</string>
+    <string name="mobile_posts_like">Sukai postingan ini</string>
+    <string name="mobile_posts_like_failed">Tidak dapat menyukai postingan ini. Coba lagi.</string>
+    <string name="mobile_posts_comments_read_only">Menyukai dan membalas komentar postingan belum tersedia</string>
+    <string name="mobile_comments_just_now">Baru saja</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="other">%1$d gambar</item>
+    </plurals>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Masukkan kode sandi</string>
+    <string name="meetune_lock_code_choose">Pilih kode sandi</string>
+    <string name="meetune_lock_code_again">Masukkan sekali lagi</string>
+    <string name="meetune_lock_code_mismatch">Kode sandi tidak cocok. Mulai lagi.</string>
+    <string name="meetune_lock_code_wrong">Kode sandi salah</string>
+    <string name="meetune_lock_code_wait">Coba lagi dalam %1$s dtk</string>
+    <string name="meetune_lock_code_wait_min">Coba lagi dalam %1$s mnt</string>
+    <string name="meetune_lock_code_digits">Gunakan %1$s digit saja</string>
+    <string name="meetune_lock_code_no_recovery">Ponsel ini tidak memiliki kunci layar, jadi kode sandi yang terlupa tidak bisa dipulihkan.</string>
+    <string name="meetune_lock_code_forgot">Lupa kode sandi?</string>
+    <string name="meetune_lock_code_forgot_title">Hapus kode sandi MeeTune</string>
+    <string name="meetune_lock_code_forgot_text">Buka kunci dengan kunci layar ponsel Anda sendiri.</string>
+    <string name="meetune_lock_code_fingerprint">Gunakan sidik jari</string>
+    <string name="meetune_lock_code_fingerprint_title">Buka kunci MeeTune</string>
+    <string name="meetune_lock_code_use_code">Gunakan kode sandi</string>
+    <string name="meetune_lock_code_delete">Hapus</string>
+    <string name="meetune_lock_code_cancel">Batal</string>
+    <string name="meetune_lock_code_dots">%1$s dari %2$s digit dimasukkan</string>
+</resources>

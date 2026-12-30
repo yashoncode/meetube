@@ -997,4 +997,9 @@
     <string name="mobile_incognito_turn_off">Изключване на режим „Инкогнито“</string>
     <string name="mobile_incognito_sub">Гледаното и търсенията не се запазват</string>
     <string name="mobile_incognito_summary">Това, което гледате, пускате и търсите, не се запазва нито на този телефон, нито в акаунта ви, докато не изключите режима</string>
+    <string name="mobile_download_cancel_all">Отмяна на всички изтегляния</string>
+    <string name="mobile_download_cancel_all_title">Да се отменят ли всички изтегляния (%1$d)?</string>
+    <string name="mobile_download_cancel_all_body">Всичко, което още се изтегля, чака или е на пауза, се премахва. Завършените изтегляния остават.</string>
+    <string name="mobile_download_cancel_all_smart">Умният офлайн режим няма да започне нова партида, докато не я поискате от настройките му.</string>
+    <string name="mobile_download_cancel_all_keep">Продължаване на изтеглянето</string>
 </resources>

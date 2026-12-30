@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">autor: %1$s</string>
+    <string name="mobile_playlist_type">Playlist</string>
+    <string name="mobile_playlist_download_all">Stáhnout vše</string>
+    <string name="mobile_playlist_download_quality">Kvalita stahování pro všechna videa</string>
+    <string name="mobile_playlist_download_best">Nejlepší dostupná</string>
+    <string name="mobile_playlist_download_queued">Videa přidaná do fronty: %1$d</string>
+    <string name="mobile_playlist_download_skipped">Videa přidaná do fronty: %1$d. Nedostupná: %2$d.</string>
+    <string name="mobile_playlist_load_failed">Celý playlist se nepodařilo načíst. Zkuste to znovu.</string>
+    <string name="mobile_playlist_sort">Řadit podle</string>
+    <string name="mobile_playlist_sort_manual">Ruční</string>
+    <string name="mobile_playlist_sort_newest">Datum zveřejnění (nejnovější)</string>
+    <string name="mobile_playlist_sort_oldest">Datum zveřejnění (nejstarší)</string>
+    <string name="mobile_playlist_sort_popular">Nejoblíbenější</string>
+    <string name="mobile_playlist_filter_all">Vše</string>
+    <string name="mobile_playlist_filter_videos">Videa</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Vybrat vše</string>
+    <string name="mobile_playlist_selected">Vybráno: %1$d</string>
+    <string name="mobile_playlist_download_selected">Stáhnout</string>
+    <string name="mobile_playlist_add_videos">Přidat videa</string>
+    <string name="mobile_playlist_add_hint">Hledat a přidat do %1$s</string>
+    <string name="mobile_playlist_loading">Načítá se playlist</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d video</item>
+        <item quantity="few">%d videa</item>
+        <item quantity="many">%d videa</item>
+        <item quantity="other">%d videí</item>
+    </plurals>
+</resources>

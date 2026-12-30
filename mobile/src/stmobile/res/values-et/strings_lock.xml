@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">Taskulamp pole praegu saadaval</string>
+    <string name="meetune_lock_no_camera">Kaamerarakendust ei leitud</string>
+    <string name="meetune_lock_hold">Kohandamiseks hoia all</string>
+    <string name="meetune_seek_glow">Kerimisriba kuma</string>
+</resources>

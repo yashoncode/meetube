@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">Lukturītis pašlaik nav pieejams</string>
+    <string name="meetune_lock_no_camera">Kameras lietotne nav atrasta</string>
+    <string name="meetune_lock_hold">Turi, lai pielāgotu</string>
+    <string name="meetune_seek_glow">Laika joslas mirdzums</string>
+</resources>

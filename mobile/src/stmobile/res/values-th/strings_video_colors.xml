@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">สีวิดีโอ</string>
+    <string name="video_colors_compare">กดค้างเพื่อเปรียบเทียบ</string>
+    <string name="video_colors_note">สำหรับทุกวิดีโอ Shorts และมินิเพลเยอร์ ขณะใช้ลุคสี วิดีโอ HDR จะเล่นด้วยสีมาตรฐาน</string>
+    <string name="video_colors_search_words">สีวิดีโอ ความอิ่มตัว คอนทราสต์ ความสว่าง การรับแสง ความอบอุ่น เฉดสี สีย้อม สดใส พรีเซ็ต ฟิลเตอร์ ภาพ</string>
+    <string name="video_colors_exposure">การรับแสง</string>
+    <string name="video_colors_brightness">ความสว่าง</string>
+    <string name="video_colors_contrast">คอนทราสต์</string>
+    <string name="video_colors_saturation">ความอิ่มตัว</string>
+    <string name="video_colors_hue">เฉดสี</string>
+    <string name="video_colors_warmth">ความอบอุ่น</string>
+    <string name="video_colors_tint">สีย้อม</string>
+    <string name="video_colors_original">ต้นฉบับ</string>
+    <string name="video_colors_vivid">สดใส</string>
+    <string name="video_colors_punchy">จัดจ้าน</string>
+    <string name="video_colors_anime">อนิเมะ</string>
+    <string name="video_colors_cinema">โรงหนัง</string>
+    <string name="video_colors_warm">โทนอุ่น</string>
+    <string name="video_colors_cool">โทนเย็น</string>
+    <string name="video_colors_soft">นุ่มนวล</string>
+    <string name="video_colors_bright">สว่าง</string>
+    <string name="video_colors_night">กลางคืน</string>
+    <string name="video_colors_sunset">พระอาทิตย์ตก</string>
+    <string name="video_colors_ocean">มหาสมุทร</string>
+    <string name="video_colors_vintage">วินเทจ</string>
+    <string name="video_colors_faded">สีซีด</string>
+    <string name="video_colors_sepia">ซีเปีย</string>
+    <string name="video_colors_bw">ขาวดำ</string>
+    <string name="video_colors_noir">นัวร์</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Anna koodi</string>
+    <string name="meetune_lock_code_choose">Valitse koodi</string>
+    <string name="meetune_lock_code_again">Anna se uudelleen</string>
+    <string name="meetune_lock_code_mismatch">Koodit eivät täsmänneet. Aloita alusta.</string>
+    <string name="meetune_lock_code_wrong">Väärä koodi</string>
+    <string name="meetune_lock_code_wait">Yritä uudelleen %1$s s kuluttua</string>
+    <string name="meetune_lock_code_wait_min">Yritä uudelleen %1$s min kuluttua</string>
+    <string name="meetune_lock_code_digits">Käytä %1$s numeron koodia</string>
+    <string name="meetune_lock_code_no_recovery">Puhelimessa ei ole näytön lukitusta, joten unohdettua koodia ei voi palauttaa.</string>
+    <string name="meetune_lock_code_forgot">Unohditko koodin?</string>
+    <string name="meetune_lock_code_forgot_title">Poista MeeTune-koodi</string>
+    <string name="meetune_lock_code_forgot_text">Avaa puhelimen omalla näytön lukituksella.</string>
+    <string name="meetune_lock_code_fingerprint">Käytä sormenjälkeä</string>
+    <string name="meetune_lock_code_fingerprint_title">Avaa MeeTune</string>
+    <string name="meetune_lock_code_use_code">Käytä koodia</string>
+    <string name="meetune_lock_code_delete">Poista</string>
+    <string name="meetune_lock_code_cancel">Peruuta</string>
+    <string name="meetune_lock_code_dots">%1$s/%2$s numeroa annettu</string>
+</resources>

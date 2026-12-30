@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">స్లోడ్ + రివర్బ్</string>
+    <string name="meetune_slowed_speed">వేగం</string>
+    <string name="meetune_slowed_reverb">రివర్బ్</string>
+    <string name="meetune_slowed_bass">బాస్</string>
+    <string name="meetune_slowed_keep_pitch">అసలు పిచ్ ఉంచు</string>
+    <string name="meetune_slowed_preset">స్లోడ్</string>
+    <string name="meetune_slowed_nightcore">నైట్‌కోర్</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Login ke YouTube</string>
+    <string name="mobile_web_signin_privacy">Ini halaman milik Google sendiri. MeeTube tidak pernah melihat kata sandi Anda.</string>
+    <string name="mobile_web_signin_loading">Membuka Google</string>
+    <string name="mobile_web_signin_finishing">Menyelesaikan login</string>
+    <string name="mobile_web_signin_failed">Tidak dapat menyelesaikan login ke YouTube. Periksa koneksi Anda lalu coba lagi.</string>
+    <string name="mobile_web_signin_retry">Coba lagi</string>
+    <string name="mobile_web_signin_explain_title">Satu login lagi</string>
+    <string name="mobile_web_signin_explain_need">Mengirim pesan live chat dan menyukai postingan mengharuskan Anda login di halaman web YouTube sendiri. Hanya butuh sebentar dan cukup sekali.</string>
+    <string name="mobile_web_signin_explain_current">Login Anda saat ini tetap seperti semula dan terus menangani video, riwayat, dan subscription.</string>
+    <string name="mobile_web_signin_explain_risk">Pakai Akun Google yang sama. Google tidak menyetujui aplikasi tidak resmi, jadi ada sedikit risiko bagi akun yang Anda pakai.</string>
+    <string name="mobile_web_signin_google">Login dengan Google</string>
+    <string name="mobile_web_signin_not_now">Lain kali</string>
+    <string name="mobile_web_signin_sign_out">Logout dari login web YouTube?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Anda perlu login lagi untuk mengirim pesan live chat. Login MeeTube Anda saat ini tetap seperti semula.</string>
+    <string name="mobile_web_signin_sign_out_failed">Tidak dapat logout. Coba lagi.</string>
+    <string name="mobile_web_signin_signed_out">Sudah logout dari login web YouTube</string>
+    <string name="mobile_web_signin_add">Tambahkan akun web</string>
+    <string name="mobile_web_signin_choose">Chat sebagai</string>
+    <string name="mobile_web_signin_switch">Ganti akun web</string>
+    <string name="mobile_web_signin_expired">Login web YouTube Anda kedaluwarsa. Login lagi.</string>
+    <string name="mobile_chat_as">Chat sebagai %1$s</string>
+    <string name="mobile_chat_hint">Katakan sesuatu</string>
+    <string name="mobile_chat_send">Kirim pesan</string>
+    <string name="mobile_chat_send_failed">Tidak dapat mengirim pesan Anda. Coba lagi.</string>
+    <string name="mobile_chat_not_ready">Chat belum siap. Coba sebentar lagi.</string>
+    <string name="mobile_web_account_unnamed">Akun Google</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">बोल: %1$s</string>
+    <string name="meetune_lyrics_options">अनुवाद या रोमन लिपि</string>
+    <string name="meetune_lyrics_translate">बोल का अनुवाद करें</string>
+    <string name="meetune_lyrics_translate_summary">हर पंक्ति के नीचे उसका अर्थ</string>
+    <string name="meetune_lyrics_translate_off">बंद</string>
+    <string name="meetune_lyrics_translating">बोल का अनुवाद हो रहा है…</string>
+    <string name="meetune_lyrics_translate_failed">बोल का अनुवाद नहीं हो सका. कनेक्शन जांचें और फिर कोशिश करें</string>
+</resources>

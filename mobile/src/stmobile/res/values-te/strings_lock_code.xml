@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">పాస్‌కోడ్ నమోదు చేయండి</string>
+    <string name="meetune_lock_code_choose">పాస్‌కోడ్ ఎంచుకోండి</string>
+    <string name="meetune_lock_code_again">మళ్ళీ నమోదు చేయండి</string>
+    <string name="meetune_lock_code_mismatch">పాస్‌కోడ్‌లు సరిపోలలేదు. మళ్ళీ మొదలుపెట్టండి.</string>
+    <string name="meetune_lock_code_wrong">తప్పు పాస్‌కోడ్</string>
+    <string name="meetune_lock_code_wait">%1$s సెకన్లలో మళ్ళీ ప్రయత్నించండి</string>
+    <string name="meetune_lock_code_wait_min">%1$s నిమిషాల్లో మళ్ళీ ప్రయత్నించండి</string>
+    <string name="meetune_lock_code_digits">బదులుగా %1$s అంకెలు వాడండి</string>
+    <string name="meetune_lock_code_no_recovery">ఈ ఫోన్‌లో స్క్రీన్ లాక్ లేదు, కాబట్టి మర్చిపోయిన పాస్‌కోడ్‌ను తిరిగి పొందలేరు.</string>
+    <string name="meetune_lock_code_forgot">పాస్‌కోడ్ మర్చిపోయారా?</string>
+    <string name="meetune_lock_code_forgot_title">MeeTune పాస్‌కోడ్‌ను తొలగించండి</string>
+    <string name="meetune_lock_code_forgot_text">మీ ఫోన్ స్క్రీన్ లాక్‌తో అన్‌లాక్ చేయండి.</string>
+    <string name="meetune_lock_code_fingerprint">వేలిముద్ర వాడండి</string>
+    <string name="meetune_lock_code_fingerprint_title">MeeTune అన్‌లాక్ చేయండి</string>
+    <string name="meetune_lock_code_use_code">పాస్‌కోడ్ వాడండి</string>
+    <string name="meetune_lock_code_delete">తొలగించు</string>
+    <string name="meetune_lock_code_cancel">రద్దు చేయి</string>
+    <string name="meetune_lock_code_dots">%2$s అంకెలలో %1$s నమోదయ్యాయి</string>
+</resources>

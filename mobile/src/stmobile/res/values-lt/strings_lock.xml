@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">Žibintuvėlis šiuo metu nepasiekiamas</string>
+    <string name="meetune_lock_no_camera">Nerasta fotoaparato programa</string>
+    <string name="meetune_lock_hold">Palaikykite, kad pritaikytumėte</string>
+    <string name="meetune_seek_glow">Eigos juostos švytėjimas</string>
+</resources>

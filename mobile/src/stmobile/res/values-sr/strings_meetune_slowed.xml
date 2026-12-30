@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">Успорено + reverb</string>
+    <string name="meetune_slowed_speed">Брзина</string>
+    <string name="meetune_slowed_reverb">Reverb</string>
+    <string name="meetune_slowed_bass">Бас</string>
+    <string name="meetune_slowed_keep_pitch">Задржи оригиналну висину тона</string>
+    <string name="meetune_slowed_preset">Успорено</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

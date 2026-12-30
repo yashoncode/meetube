@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">게시물</string>
+    <string name="mobile_channel_sort">정렬</string>
+    <string name="mobile_posts_title">게시물 %1$s개</string>
+    <string name="mobile_posts_empty">아직 게시물이 없습니다</string>
+    <string name="mobile_posts_image">게시물 이미지</string>
+    <string name="mobile_posts_likes">좋아요 %1$s개</string>
+    <string name="mobile_posts_replies">답글 %1$s개</string>
+    <string name="mobile_posts_like">이 게시물에 좋아요</string>
+    <string name="mobile_posts_like_failed">이 게시물에 좋아요를 표시할 수 없습니다. 다시 시도하세요.</string>
+    <string name="mobile_posts_comments_read_only">게시물 댓글에 좋아요와 답글은 아직 지원되지 않습니다</string>
+    <string name="mobile_comments_just_now">방금</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="other">이미지 %1$d개</item>
+    </plurals>
+</resources>

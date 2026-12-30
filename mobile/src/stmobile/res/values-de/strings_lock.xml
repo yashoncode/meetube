@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">Die Taschenlampe ist gerade nicht verfügbar</string>
+    <string name="meetune_lock_no_camera">Keine Kamera-App gefunden</string>
+    <string name="meetune_lock_hold">Zum Anpassen gedrückt halten</string>
+    <string name="meetune_seek_glow">Leuchten der Suchleiste</string>
+</resources>

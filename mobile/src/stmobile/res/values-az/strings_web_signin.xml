@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">YouTube-a daxil olun</string>
+    <string name="mobile_web_signin_privacy">Bu, Google-un öz səhifəsidir. MeeTube parolunuzu heç vaxt görmür.</string>
+    <string name="mobile_web_signin_loading">Google açılır</string>
+    <string name="mobile_web_signin_finishing">Giriş tamamlanır</string>
+    <string name="mobile_web_signin_failed">YouTube-a girişi tamamlamaq mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin.</string>
+    <string name="mobile_web_signin_retry">Yenidən cəhd edin</string>
+    <string name="mobile_web_signin_explain_title">Daha bir giriş</string>
+    <string name="mobile_web_signin_explain_need">Canlı çat mesajları göndərmək və paylaşımları bəyənmək üçün YouTube-un öz veb səhifəsində daxil olmalısınız. Bu bir dəqiqə çəkir və yalnız bir dəfə edilir.</string>
+    <string name="mobile_web_signin_explain_current">Cari girişiniz olduğu kimi qalır və videoları, tarixçəni və abunəlikləri idarə etməyə davam edir.</string>
+    <string name="mobile_web_signin_explain_risk">Eyni Google hesabından istifadə edin. Google qeyri-rəsmi tətbiqləri təsdiqləmir, ona görə istifadə etdiyiniz hesab üçün kiçik risk var.</string>
+    <string name="mobile_web_signin_google">Google ilə daxil olun</string>
+    <string name="mobile_web_signin_not_now">İndi yox</string>
+    <string name="mobile_web_signin_sign_out">YouTube veb girişindən çıxılsın?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Canlı çat mesajları göndərmək üçün yenidən daxil olmalı olacaqsınız. Cari MeeTube girişiniz olduğu kimi qalır.</string>
+    <string name="mobile_web_signin_sign_out_failed">Çıxmaq mümkün olmadı. Yenidən cəhd edin.</string>
+    <string name="mobile_web_signin_signed_out">YouTube veb girişindən çıxıldı</string>
+    <string name="mobile_web_signin_add">Veb hesabı əlavə edin</string>
+    <string name="mobile_web_signin_choose">Bu adla yazın</string>
+    <string name="mobile_web_signin_switch">Veb hesabını dəyişin</string>
+    <string name="mobile_web_signin_expired">YouTube veb girişinizin vaxtı bitib. Yenidən daxil olun.</string>
+    <string name="mobile_chat_as">%1$s kimi yazın</string>
+    <string name="mobile_chat_hint">Nəsə deyin</string>
+    <string name="mobile_chat_send">Mesaj göndər</string>
+    <string name="mobile_chat_send_failed">Mesajınızı göndərmək mümkün olmadı. Yenidən cəhd edin.</string>
+    <string name="mobile_chat_not_ready">Çat hələ hazır deyil. Bir azdan yenidən cəhd edin.</string>
+    <string name="mobile_web_account_unnamed">Google hesabı</string>
+</resources>

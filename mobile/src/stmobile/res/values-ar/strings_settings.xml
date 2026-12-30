@@ -1116,4 +1116,6 @@
     <string name="mobile_settings_links_some">مفعّل لعدد %1$d من أصل %2$d من العناوين. اضغط لإضافة الباقي</string>
     <string name="mobile_settings_links_off">متوقف. اضغط ثم أضف كل العناوين. إذا ظل تطبيق YouTube يفتحها، فأوقف روابطه المتوافقة أيضًا</string>
     <string name="mobile_settings_links_choose">اختر من إعدادات Android ما إذا كانت روابط YouTube من التطبيقات الأخرى تُفتح هنا</string>
+    <string name="mobile_settings_chips_spread">شرائح متساوية التباعد</string>
+    <string name="mobile_settings_chips_spread_summary">تتوزع شرائح الاشتراكات والبحث والإشعارات و«التالي» وعلامات تبويب القناة على العرض كله عندما تتسع</string>
 </resources>

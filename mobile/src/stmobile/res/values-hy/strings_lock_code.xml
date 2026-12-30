@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Մուտքագրեք անցակոդը</string>
+    <string name="meetune_lock_code_choose">Ընտրեք անցակոդ</string>
+    <string name="meetune_lock_code_again">Մուտքագրեք կրկին</string>
+    <string name="meetune_lock_code_mismatch">Անցակոդերը չհամընկան։ Սկսեք նորից։</string>
+    <string name="meetune_lock_code_wrong">Սխալ անցակոդ</string>
+    <string name="meetune_lock_code_wait">Փորձեք նորից %1$s վրկ-ից</string>
+    <string name="meetune_lock_code_wait_min">Փորձեք նորից %1$s րոպեից</string>
+    <string name="meetune_lock_code_digits">Փոխարենն օգտագործել %1$s թվանշան</string>
+    <string name="meetune_lock_code_no_recovery">Այս հեռախոսը էկրանի կողպեք չունի, ուստի մոռացված անցակոդը հնարավոր չէ վերականգնել։</string>
+    <string name="meetune_lock_code_forgot">Մոռացե՞լ եք անցակոդը</string>
+    <string name="meetune_lock_code_forgot_title">Հեռացնել MeeTune-ի անցակոդը</string>
+    <string name="meetune_lock_code_forgot_text">Ապակողպեք հեռախոսի սեփական էկրանի կողպեքով։</string>
+    <string name="meetune_lock_code_fingerprint">Օգտագործել մատնահետք</string>
+    <string name="meetune_lock_code_fingerprint_title">Ապակողպել MeeTune-ը</string>
+    <string name="meetune_lock_code_use_code">Օգտագործել անցակոդ</string>
+    <string name="meetune_lock_code_delete">Ջնջել</string>
+    <string name="meetune_lock_code_cancel">Չեղարկել</string>
+    <string name="meetune_lock_code_dots">Մուտքագրված է %2$s թվանշանից %1$s-ը</string>
+</resources>

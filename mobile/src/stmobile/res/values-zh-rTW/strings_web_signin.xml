@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">登入 YouTube</string>
+    <string name="mobile_web_signin_privacy">這是 Google 自己的頁面。MeeTube 絕不會看到你的密碼。</string>
+    <string name="mobile_web_signin_loading">正在開啟 Google</string>
+    <string name="mobile_web_signin_finishing">正在完成登入</string>
+    <string name="mobile_web_signin_failed">無法完成 YouTube 登入。請檢查連線後再試一次。</string>
+    <string name="mobile_web_signin_retry">重試</string>
+    <string name="mobile_web_signin_explain_title">還需要登入一次</string>
+    <string name="mobile_web_signin_explain_need">傳送即時聊天訊息和對貼文按讚，需要你在 YouTube 自己的網頁上登入。只要一分鐘，而且只需做一次。</string>
+    <string name="mobile_web_signin_explain_current">你目前的登入會維持不變，並繼續處理影片、觀看紀錄和訂閱內容。</string>
+    <string name="mobile_web_signin_explain_risk">請使用同一個 Google 帳戶。Google 不認可非官方 App，因此你使用的帳戶會有些微風險。</string>
+    <string name="mobile_web_signin_google">使用 Google 帳戶登入</string>
+    <string name="mobile_web_signin_not_now">稍後再說</string>
+    <string name="mobile_web_signin_sign_out">要登出 YouTube 網頁登入嗎？</string>
+    <string name="mobile_web_signin_sign_out_confirm">你需要重新登入才能傳送即時聊天訊息。你目前的 MeeTube 登入會維持不變。</string>
+    <string name="mobile_web_signin_sign_out_failed">無法登出，請再試一次。</string>
+    <string name="mobile_web_signin_signed_out">已登出 YouTube 網頁登入</string>
+    <string name="mobile_web_signin_add">新增網頁帳戶</string>
+    <string name="mobile_web_signin_choose">聊天身分</string>
+    <string name="mobile_web_signin_switch">切換網頁帳戶</string>
+    <string name="mobile_web_signin_expired">你的 YouTube 網頁登入已過期。請重新登入。</string>
+    <string name="mobile_chat_as">以 %1$s 的身分聊天</string>
+    <string name="mobile_chat_hint">說點什麼</string>
+    <string name="mobile_chat_send">傳送訊息</string>
+    <string name="mobile_chat_send_failed">無法傳送你的訊息，請再試一次。</string>
+    <string name="mobile_chat_not_ready">聊天室尚未準備好，請稍後再試。</string>
+    <string name="mobile_web_account_unnamed">Google 帳戶</string>
+</resources>

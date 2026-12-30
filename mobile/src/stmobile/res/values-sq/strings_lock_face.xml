@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Rrëshqit lart për të shkyçur</string>
+    <string name="meetune_lock_face_seek">Pozicioni i këngës</string>
+    <string name="meetune_lock_face_seek_state">%1$s nga %2$s</string>
+    <string name="meetune_lock_face_torch">Elektriku i dorës</string>
+    <string name="meetune_lock_face_motion">Foto në lëvizje</string>
+    <string name="meetune_lock_face_camera">Kamera</string>
+    <string name="meetune_lock_face_charging">Po karikohet, %1$s</string>
+</resources>

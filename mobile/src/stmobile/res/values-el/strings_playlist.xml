@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">από %1$s</string>
+    <string name="mobile_playlist_type">Λίστα αναπαραγωγής</string>
+    <string name="mobile_playlist_download_all">Λήψη όλων</string>
+    <string name="mobile_playlist_download_quality">Ποιότητα λήψης για όλα τα βίντεο</string>
+    <string name="mobile_playlist_download_best">Η καλύτερη διαθέσιμη</string>
+    <string name="mobile_playlist_download_queued">%1$d βίντεο στην ουρά</string>
+    <string name="mobile_playlist_download_skipped">%1$d βίντεο στην ουρά. %2$d μη διαθέσιμα.</string>
+    <string name="mobile_playlist_load_failed">Δεν ήταν δυνατή η φόρτωση όλης της λίστας. Δοκιμάστε ξανά.</string>
+    <string name="mobile_playlist_sort">Ταξινόμηση κατά</string>
+    <string name="mobile_playlist_sort_manual">Χειροκίνητα</string>
+    <string name="mobile_playlist_sort_newest">Ημερομηνία δημοσίευσης (νεότερα)</string>
+    <string name="mobile_playlist_sort_oldest">Ημερομηνία δημοσίευσης (παλαιότερα)</string>
+    <string name="mobile_playlist_sort_popular">Πιο δημοφιλή</string>
+    <string name="mobile_playlist_filter_all">Όλα</string>
+    <string name="mobile_playlist_filter_videos">Βίντεο</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Επιλογή όλων</string>
+    <string name="mobile_playlist_selected">%1$d επιλεγμένα</string>
+    <string name="mobile_playlist_download_selected">Λήψη</string>
+    <string name="mobile_playlist_add_videos">Προσθήκη βίντεο</string>
+    <string name="mobile_playlist_add_hint">Αναζητήστε για προσθήκη στο %1$s</string>
+    <string name="mobile_playlist_loading">Φόρτωση λίστας</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d βίντεο</item>
+        <item quantity="other">%d βίντεο</item>
+    </plurals>
+</resources>

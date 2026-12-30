@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Avaleht on selles profiilis väljas. Leia videoid otsingust ja tellimustest.</string>
+    <string name="mobile_profile_approved_empty">Heakskiidetud kanalitelt pole siin midagi. Täiskasvanu kiidab kanali heaks, tellides selle.</string>
+    <string name="mobile_profile_not_approved">See kanal pole heaks kiidetud</string>
+    <string name="mobile_profile_not_approved_text">Täiskasvanu saab kanali %1$s heaks kiita. Siis mängivad selle videod selles profiilis.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Täiskasvanu saab selle heaks kiita. Siis mängivad selle videod selles profiilis.</string>
+    <string name="mobile_profile_approve">Kiida kanal heaks</string>
+</resources>

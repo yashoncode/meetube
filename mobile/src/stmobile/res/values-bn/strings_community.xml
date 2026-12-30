@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">পোস্ট</string>
+    <string name="mobile_channel_sort">সাজান</string>
+    <string name="mobile_posts_title">%1$s-এর পোস্ট</string>
+    <string name="mobile_posts_empty">এখনও কোনও পোস্ট নেই</string>
+    <string name="mobile_posts_image">পোস্টের ছবি</string>
+    <string name="mobile_posts_likes">%1$sটি লাইক</string>
+    <string name="mobile_posts_replies">%1$sটি উত্তর</string>
+    <string name="mobile_posts_like">এই পোস্টে লাইক দিন</string>
+    <string name="mobile_posts_like_failed">এই পোস্টে লাইক দেওয়া যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="mobile_posts_comments_read_only">পোস্টের কমেন্টে লাইক বা উত্তর দেওয়ার সুবিধা এখনও নেই</string>
+    <string name="mobile_comments_just_now">এইমাত্র</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$dটি ছবি</item>
+        <item quantity="other">%1$dটি ছবি</item>
+    </plurals>
+</resources>

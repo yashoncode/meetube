@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Chat</string>
+    <string name="party_chat_hint">Mensagem, @ para mencionar</string>
+    <string name="party_chat_note">Todos na party podem ler isto. As mensagens passam pelo servidor do MeeTube, não são encriptadas ponto a ponto e são eliminadas quando a party termina.</string>
+    <string name="party_chat_slow">Aguarde uns segundos antes da próxima</string>
+    <string name="party_chat_react">Reagir com %s</string>
+    <string name="party_chat_delete">Eliminar para todos</string>
+</resources>

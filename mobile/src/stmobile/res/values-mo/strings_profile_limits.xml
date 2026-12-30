@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MEETUBE(profiles): what a Kids or Student profile goes without. -->
+<resources>
+    <string name="mobile_profile_home_off">Pagina principală este dezactivată în acest profil. Găsești videoclipuri în Căutare și Abonamente.</string>
+    <string name="mobile_profile_approved_empty">Nimic aici de la canale aprobate. Un adult aprobă un canal abonându-se la el.</string>
+    <string name="mobile_profile_not_approved">Acest canal nu este aprobat</string>
+    <string name="mobile_profile_not_approved_text">Un adult poate aproba %1$s. Videoclipurile lui vor rula apoi în acest profil.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Un adult îl poate aproba. Videoclipurile lui vor rula apoi în acest profil.</string>
+    <string name="mobile_profile_approve">Aprobă canalul</string>
+</resources>

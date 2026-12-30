@@ -1099,4 +1099,10 @@
     <string name="mobile_settings_links_some">%2$d adresten %1$d tanesi açık. Kalanları eklemek için dokunun</string>
     <string name="mobile_settings_links_off">Kapalı. Dokunun ve tüm adresleri ekleyin. Bağlantıları hâlâ YouTube uygulaması açıyorsa onun desteklenen bağlantılarını da kapatın</string>
     <string name="mobile_settings_links_choose">Diğer uygulamalardaki YouTube bağlantılarının burada açılıp açılmayacağını Android ayarlarından seçin</string>
+    <string name="mobile_settings_chips_spread">Eşit aralıklı düğmeler</string>
+    <string name="mobile_settings_chips_spread_summary">Abonelikler, arama, bildirimler, Sırada ve kanal sekmeleri sığdıklarında tüm genişliğe yayılır</string>
+    <string name="mobile_settings_thread_lines">Yanıtlarda bağlantı çizgileri</string>
+    <string name="mobile_settings_thread_lines_summary">Çizgiler her yanıtı cevapladığı yoruma bağlar, böylece kimin kiminle konuştuğunu görürsünüz</string>
+    <string name="mobile_settings_shorts_count_up">Sayarak artan sayılar</string>
+    <string name="mobile_settings_shorts_count_up_summary">Her Shorts videosunda beğeni, yorum ve görüntüleme sayıları sıfırdan başlayarak artar. Kapalıyken bulanıklıktan belirir</string>
 </resources>

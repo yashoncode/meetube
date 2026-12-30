@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Խոսքերը՝ %1$s</string>
+    <string name="meetune_lyrics_options">Թարգմանել կամ լատինատառ գրել</string>
+    <string name="meetune_lyrics_translate">Թարգմանել խոսքերը</string>
+    <string name="meetune_lyrics_translate_summary">Իմաստը՝ յուրաքանչյուր տողի տակ</string>
+    <string name="meetune_lyrics_translate_off">Անջատված</string>
+    <string name="meetune_lyrics_translating">Խոսքերը թարգմանվում են…</string>
+    <string name="meetune_lyrics_translate_failed">Չհաջողվեց թարգմանել խոսքերը։ Ստուգեք կապը և փորձեք նորից</string>
+</resources>

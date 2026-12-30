@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Postimet</string>
+    <string name="mobile_channel_sort">Rendit</string>
+    <string name="mobile_posts_title">%1$s postime</string>
+    <string name="mobile_posts_empty">Ende nuk ka postime</string>
+    <string name="mobile_posts_image">Imazhi i postimit</string>
+    <string name="mobile_posts_likes">%1$s pëlqime</string>
+    <string name="mobile_posts_replies">%1$s përgjigje</string>
+    <string name="mobile_posts_like">Pëlqeje këtë postim</string>
+    <string name="mobile_posts_like_failed">Postimi nuk u pëlqye dot. Provo përsëri.</string>
+    <string name="mobile_posts_comments_read_only">Pëlqimi dhe përgjigjja ndaj komenteve të postimeve nuk janë ende të disponueshme</string>
+    <string name="mobile_comments_just_now">Pikërisht tani</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d imazh</item>
+        <item quantity="other">%1$d imazhe</item>
+    </plurals>
+</resources>

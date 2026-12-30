@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Çat</string>
+    <string name="party_chat_hint">Mesaj, xatırlatmaq üçün @</string>
+    <string name="party_chat_note">Partidəki hər kəs bunu oxuya bilər. Mesajlar MeeTube serverindən keçir, ucdan uca şifrələnmir və parti bitəndə silinir.</string>
+    <string name="party_chat_slow">Növbətisindən əvvəl bir neçə saniyə gözləyin</string>
+    <string name="party_chat_react">%s ilə reaksiya verin</string>
+    <string name="party_chat_delete">Hamı üçün silin</string>
+</resources>

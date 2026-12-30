@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Príspevky</string>
+    <string name="mobile_channel_sort">Zoradiť</string>
+    <string name="mobile_posts_title">%1$s príspevkov</string>
+    <string name="mobile_posts_empty">Zatiaľ žiadne príspevky</string>
+    <string name="mobile_posts_image">Obrázok príspevku</string>
+    <string name="mobile_posts_likes">Páči sa mi to: %1$s</string>
+    <string name="mobile_posts_replies">Odpovede: %1$s</string>
+    <string name="mobile_posts_like">Označiť príspevok Páči sa mi</string>
+    <string name="mobile_posts_like_failed">Príspevok sa nepodarilo označiť. Skúste to znova.</string>
+    <string name="mobile_posts_comments_read_only">Označovanie a odpovedanie na komentáre k príspevkom zatiaľ nie je k dispozícii</string>
+    <string name="mobile_comments_just_now">Práve teraz</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d obrázok</item>
+        <item quantity="few">%1$d obrázky</item>
+        <item quantity="many">%1$d obrázka</item>
+        <item quantity="other">%1$d obrázkov</item>
+    </plurals>
+</resources>

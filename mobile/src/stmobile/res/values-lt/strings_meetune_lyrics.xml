@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Žodžiai: %1$s</string>
+    <string name="meetune_lyrics_options">Versti arba romanizuoti</string>
+    <string name="meetune_lyrics_translate">Versti žodžius</string>
+    <string name="meetune_lyrics_translate_summary">Reikšmė po kiekviena eilute</string>
+    <string name="meetune_lyrics_translate_off">Išjungta</string>
+    <string name="meetune_lyrics_translating">Verčiami žodžiai…</string>
+    <string name="meetune_lyrics_translate_failed">Nepavyko išversti žodžių. Patikrinkite ryšį ir bandykite dar kartą</string>
+</resources>

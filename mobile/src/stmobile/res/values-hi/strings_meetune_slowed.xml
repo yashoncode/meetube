@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">धीमा + रीवर्ब</string>
+    <string name="meetune_slowed_speed">गति</string>
+    <string name="meetune_slowed_reverb">रीवर्ब</string>
+    <string name="meetune_slowed_bass">बास</string>
+    <string name="meetune_slowed_keep_pitch">मूल पिच रखें</string>
+    <string name="meetune_slowed_preset">धीमा</string>
+    <string name="meetune_slowed_nightcore">नाइटकोर</string>
+</resources>

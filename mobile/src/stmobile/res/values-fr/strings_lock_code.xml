@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Saisissez le code</string>
+    <string name="meetune_lock_code_choose">Choisissez un code</string>
+    <string name="meetune_lock_code_again">Saisissez-le à nouveau</string>
+    <string name="meetune_lock_code_mismatch">Les codes ne correspondent pas. Recommencez.</string>
+    <string name="meetune_lock_code_wrong">Code incorrect</string>
+    <string name="meetune_lock_code_wait">Réessayez dans %1$s s</string>
+    <string name="meetune_lock_code_wait_min">Réessayez dans %1$s min</string>
+    <string name="meetune_lock_code_digits">Utiliser un code à %1$s chiffres</string>
+    <string name="meetune_lock_code_no_recovery">Ce téléphone n\'a pas de verrouillage d\'écran : un code oublié ne pourra pas être récupéré.</string>
+    <string name="meetune_lock_code_forgot">Code oublié ?</string>
+    <string name="meetune_lock_code_forgot_title">Supprimer le code MeeTune</string>
+    <string name="meetune_lock_code_forgot_text">Déverrouillez avec le verrouillage d\'écran de votre téléphone.</string>
+    <string name="meetune_lock_code_fingerprint">Utiliser l\'empreinte</string>
+    <string name="meetune_lock_code_fingerprint_title">Déverrouiller MeeTune</string>
+    <string name="meetune_lock_code_use_code">Utiliser le code</string>
+    <string name="meetune_lock_code_delete">Supprimer</string>
+    <string name="meetune_lock_code_cancel">Annuler</string>
+    <string name="meetune_lock_code_dots">%1$s chiffres saisis sur %2$s</string>
+</resources>

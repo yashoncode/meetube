@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">作者：%1$s</string>
+    <string name="mobile_playlist_type">播放清單</string>
+    <string name="mobile_playlist_download_all">全部下載</string>
+    <string name="mobile_playlist_download_quality">所有影片的下載畫質</string>
+    <string name="mobile_playlist_download_best">可用的最佳畫質</string>
+    <string name="mobile_playlist_download_queued">已將 %1$d 部影片加入佇列</string>
+    <string name="mobile_playlist_download_skipped">已將 %1$d 部影片加入佇列。%2$d 部無法下載。</string>
+    <string name="mobile_playlist_load_failed">無法載入完整的播放清單，請再試一次。</string>
+    <string name="mobile_playlist_sort">排序依據</string>
+    <string name="mobile_playlist_sort_manual">手動</string>
+    <string name="mobile_playlist_sort_newest">發布日期（最新）</string>
+    <string name="mobile_playlist_sort_oldest">發布日期（最舊）</string>
+    <string name="mobile_playlist_sort_popular">最熱門</string>
+    <string name="mobile_playlist_filter_all">全部</string>
+    <string name="mobile_playlist_filter_videos">影片</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">全選</string>
+    <string name="mobile_playlist_selected">已選取 %1$d 個</string>
+    <string name="mobile_playlist_download_selected">下載</string>
+    <string name="mobile_playlist_add_videos">新增影片</string>
+    <string name="mobile_playlist_add_hint">搜尋以加入 %1$s</string>
+    <string name="mobile_playlist_loading">正在載入播放清單</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="other">%d 部影片</item>
+    </plurals>
+</resources>

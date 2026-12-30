@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">متن آهنگ از %1$s</string>
+    <string name="meetune_lyrics_options">ترجمه یا نویسه‌گردانی</string>
+    <string name="meetune_lyrics_translate">ترجمه متن آهنگ</string>
+    <string name="meetune_lyrics_translate_summary">معنی زیر هر خط</string>
+    <string name="meetune_lyrics_translate_off">خاموش</string>
+    <string name="meetune_lyrics_translating">در حال ترجمه متن آهنگ…</string>
+    <string name="meetune_lyrics_translate_failed">متن آهنگ ترجمه نشد. اتصال خود را بررسی کنید و دوباره امتحان کنید</string>
+</resources>

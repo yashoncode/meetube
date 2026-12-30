@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Prisijunkite prie YouTube</string>
+    <string name="mobile_web_signin_privacy">Tai paties Google puslapis. MeeTube niekada nemato jūsų slaptažodžio.</string>
+    <string name="mobile_web_signin_loading">Atidaromas Google</string>
+    <string name="mobile_web_signin_finishing">Baigiamas prisijungimas</string>
+    <string name="mobile_web_signin_failed">Nepavyko baigti prisijungimo prie YouTube. Patikrinkite ryšį ir bandykite dar kartą.</string>
+    <string name="mobile_web_signin_retry">Bandyti dar kartą</string>
+    <string name="mobile_web_signin_explain_title">Dar vienas prisijungimas</string>
+    <string name="mobile_web_signin_explain_need">Kad siųstumėte žinutes pokalbyje tiesiogiai ir pamėgtumėte įrašus, turite prisijungti paties YouTube tinklalapyje. Tai užtrunka minutę ir daroma tik kartą.</string>
+    <string name="mobile_web_signin_explain_current">Dabartinis prisijungimas lieka ir toliau tvarko vaizdo įrašus, istoriją ir prenumeratas.</string>
+    <string name="mobile_web_signin_explain_risk">Naudokite tą pačią Google paskyrą. Google nepritaria neoficialioms programoms, todėl naudojamai paskyrai kyla nedidelė rizika.</string>
+    <string name="mobile_web_signin_google">Prisijungti su Google</string>
+    <string name="mobile_web_signin_not_now">Ne dabar</string>
+    <string name="mobile_web_signin_sign_out">Atsijungti nuo YouTube prisijungimo internete?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Norėdami siųsti žinutes pokalbyje tiesiogiai, turėsite prisijungti vėl. Dabartinis MeeTube prisijungimas lieka.</string>
+    <string name="mobile_web_signin_sign_out_failed">Nepavyko atsijungti. Bandykite dar kartą.</string>
+    <string name="mobile_web_signin_signed_out">Atsijungta nuo YouTube prisijungimo internete</string>
+    <string name="mobile_web_signin_add">Pridėti interneto paskyrą</string>
+    <string name="mobile_web_signin_choose">Rašyti kaip</string>
+    <string name="mobile_web_signin_switch">Perjungti interneto paskyrą</string>
+    <string name="mobile_web_signin_expired">YouTube prisijungimas internete nebegalioja. Prisijunkite iš naujo.</string>
+    <string name="mobile_chat_as">Rašyti kaip %1$s</string>
+    <string name="mobile_chat_hint">Parašykite ką nors</string>
+    <string name="mobile_chat_send">Siųsti žinutę</string>
+    <string name="mobile_chat_send_failed">Nepavyko išsiųsti žinutės. Bandykite dar kartą.</string>
+    <string name="mobile_chat_not_ready">Pokalbis dar neparuoštas. Bandykite po akimirkos.</string>
+    <string name="mobile_web_account_unnamed">Google paskyra</string>
+</resources>

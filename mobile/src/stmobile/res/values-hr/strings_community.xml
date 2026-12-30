@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Objave</string>
+    <string name="mobile_channel_sort">Poredak</string>
+    <string name="mobile_posts_title">Objave: %1$s</string>
+    <string name="mobile_posts_empty">Još nema objava</string>
+    <string name="mobile_posts_image">Slika objave</string>
+    <string name="mobile_posts_likes">Lajkovi: %1$s</string>
+    <string name="mobile_posts_replies">Odgovori: %1$s</string>
+    <string name="mobile_posts_like">Označi objavu sa sviđa mi se</string>
+    <string name="mobile_posts_like_failed">Objavu nije bilo moguće označiti sa sviđa mi se. Pokušajte ponovno.</string>
+    <string name="mobile_posts_comments_read_only">Lajkanje i odgovaranje na komentare objava još nije dostupno</string>
+    <string name="mobile_comments_just_now">Upravo sada</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d slika</item>
+        <item quantity="few">%1$d slike</item>
+        <item quantity="other">%1$d slika</item>
+    </plurals>
+</resources>

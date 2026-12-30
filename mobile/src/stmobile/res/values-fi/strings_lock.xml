@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">Taskulamppu ei ole nyt käytettävissä</string>
+    <string name="meetune_lock_no_camera">Kamerasovellusta ei löytynyt</string>
+    <string name="meetune_lock_hold">Muokkaa pitämällä painettuna</string>
+    <string name="meetune_seek_glow">Aikajanan hehku</string>
+</resources>

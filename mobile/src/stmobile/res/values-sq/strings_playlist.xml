@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">nga %1$s</string>
+    <string name="mobile_playlist_type">Listë luajtjeje</string>
+    <string name="mobile_playlist_download_all">Shkarko të gjitha</string>
+    <string name="mobile_playlist_download_quality">Cilësia e shkarkimit për të gjitha videot</string>
+    <string name="mobile_playlist_download_best">Më e mira e disponueshme</string>
+    <string name="mobile_playlist_download_queued">%1$d video u vunë në radhë</string>
+    <string name="mobile_playlist_download_skipped">%1$d video u vunë në radhë. %2$d të padisponueshme.</string>
+    <string name="mobile_playlist_load_failed">Lista e plotë nuk u ngarkua dot. Provo përsëri.</string>
+    <string name="mobile_playlist_sort">Rendit sipas</string>
+    <string name="mobile_playlist_sort_manual">Manual</string>
+    <string name="mobile_playlist_sort_newest">Data e publikimit (më të rejat)</string>
+    <string name="mobile_playlist_sort_oldest">Data e publikimit (më të vjetrat)</string>
+    <string name="mobile_playlist_sort_popular">Më popullorët</string>
+    <string name="mobile_playlist_filter_all">Të gjitha</string>
+    <string name="mobile_playlist_filter_videos">Video</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Zgjidh të gjitha</string>
+    <string name="mobile_playlist_selected">%1$d të zgjedhura</string>
+    <string name="mobile_playlist_download_selected">Shkarko</string>
+    <string name="mobile_playlist_add_videos">Shto video</string>
+    <string name="mobile_playlist_add_hint">Kërko për të shtuar te %1$s</string>
+    <string name="mobile_playlist_loading">Po ngarkohet lista e luajtjes</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d video</item>
+    </plurals>
+</resources>

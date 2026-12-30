@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Ieraksti</string>
+    <string name="mobile_channel_sort">Kārtot</string>
+    <string name="mobile_posts_title">%1$s ieraksti</string>
+    <string name="mobile_posts_empty">Vēl nav ierakstu</string>
+    <string name="mobile_posts_image">Ieraksta attēls</string>
+    <string name="mobile_posts_likes">%1$s atzīmes “Patīk”</string>
+    <string name="mobile_posts_replies">%1$s atbildes</string>
+    <string name="mobile_posts_like">Atzīmēt, ka ieraksts patīk</string>
+    <string name="mobile_posts_like_failed">Neizdevās atzīmēt, ka ieraksts patīk. Mēģini vēlreiz.</string>
+    <string name="mobile_posts_comments_read_only">Ierakstu komentāru atzīmēšana un atbildēšana uz tiem vēl nav pieejama</string>
+    <string name="mobile_comments_just_now">Tikko</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="zero">%1$d attēlu</item>
+        <item quantity="one">%1$d attēls</item>
+        <item quantity="other">%1$d attēli</item>
+    </plurals>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Shkruaj kodin</string>
+    <string name="meetune_lock_code_choose">Zgjidh një kod</string>
+    <string name="meetune_lock_code_again">Shkruaje përsëri</string>
+    <string name="meetune_lock_code_mismatch">Kodet nuk përputheshin. Fillo nga e para.</string>
+    <string name="meetune_lock_code_wrong">Kod i gabuar</string>
+    <string name="meetune_lock_code_wait">Provo përsëri pas %1$s s</string>
+    <string name="meetune_lock_code_wait_min">Provo përsëri pas %1$s min</string>
+    <string name="meetune_lock_code_digits">Përdor %1$s shifra</string>
+    <string name="meetune_lock_code_no_recovery">Ky telefon nuk ka kyçje ekrani, prandaj një kod i harruar nuk mund të rikuperohet.</string>
+    <string name="meetune_lock_code_forgot">E harrove kodin?</string>
+    <string name="meetune_lock_code_forgot_title">Hiq kodin e MeeTune</string>
+    <string name="meetune_lock_code_forgot_text">Shkyçe me kyçjen e ekranit të telefonit tënd.</string>
+    <string name="meetune_lock_code_fingerprint">Përdor gjurmën e gishtit</string>
+    <string name="meetune_lock_code_fingerprint_title">Shkyç MeeTune</string>
+    <string name="meetune_lock_code_use_code">Përdor kodin</string>
+    <string name="meetune_lock_code_delete">Fshi</string>
+    <string name="meetune_lock_code_cancel">Anulo</string>
+    <string name="meetune_lock_code_dots">%1$s nga %2$s shifra të shkruara</string>
+</resources>

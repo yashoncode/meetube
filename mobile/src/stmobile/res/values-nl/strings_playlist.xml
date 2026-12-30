@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">van %1$s</string>
+    <string name="mobile_playlist_type">Afspeellijst</string>
+    <string name="mobile_playlist_download_all">Alles downloaden</string>
+    <string name="mobile_playlist_download_quality">Downloadkwaliteit voor alle video\'s</string>
+    <string name="mobile_playlist_download_best">Beste beschikbare</string>
+    <string name="mobile_playlist_download_queued">%1$d video\'s in de wachtrij</string>
+    <string name="mobile_playlist_download_skipped">%1$d video\'s in de wachtrij. %2$d niet beschikbaar.</string>
+    <string name="mobile_playlist_load_failed">Kan de volledige afspeellijst niet laden. Probeer het opnieuw.</string>
+    <string name="mobile_playlist_sort">Sorteren op</string>
+    <string name="mobile_playlist_sort_manual">Handmatig</string>
+    <string name="mobile_playlist_sort_newest">Publicatiedatum (nieuwste)</string>
+    <string name="mobile_playlist_sort_oldest">Publicatiedatum (oudste)</string>
+    <string name="mobile_playlist_sort_popular">Populairst</string>
+    <string name="mobile_playlist_filter_all">Alles</string>
+    <string name="mobile_playlist_filter_videos">Video\'s</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Alles selecteren</string>
+    <string name="mobile_playlist_selected">%1$d geselecteerd</string>
+    <string name="mobile_playlist_download_selected">Downloaden</string>
+    <string name="mobile_playlist_add_videos">Video\'s toevoegen</string>
+    <string name="mobile_playlist_add_hint">Zoek om toe te voegen aan %1$s</string>
+    <string name="mobile_playlist_loading">Afspeellijst laden</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d video\'s</item>
+    </plurals>
+</resources>

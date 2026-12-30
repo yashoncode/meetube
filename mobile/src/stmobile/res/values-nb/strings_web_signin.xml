@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Logg på YouTube</string>
+    <string name="mobile_web_signin_privacy">Dette er Googles egen side. MeeTube ser aldri passordet ditt.</string>
+    <string name="mobile_web_signin_loading">Åpner Google</string>
+    <string name="mobile_web_signin_finishing">Fullfører påloggingen</string>
+    <string name="mobile_web_signin_failed">Kunne ikke fullføre påloggingen på YouTube. Sjekk tilkoblingen og prøv igjen.</string>
+    <string name="mobile_web_signin_retry">Prøv igjen</string>
+    <string name="mobile_web_signin_explain_title">Én pålogging til</string>
+    <string name="mobile_web_signin_explain_need">Å sende meldinger i direktechat og like innlegg krever at du logger på YouTubes egen nettside. Det tar et minutt, og du gjør det bare én gang.</string>
+    <string name="mobile_web_signin_explain_current">Den nåværende påloggingen din blir som den er og håndterer fortsatt videoer, historikk og abonnementer.</string>
+    <string name="mobile_web_signin_explain_risk">Bruk den samme Google-kontoen. Google godkjenner ikke uoffisielle apper, så det er en liten risiko for kontoen du bruker.</string>
+    <string name="mobile_web_signin_google">Logg på med Google</string>
+    <string name="mobile_web_signin_not_now">Ikke nå</string>
+    <string name="mobile_web_signin_sign_out">Logge av nettpåloggingen på YouTube?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Du må logge på igjen for å sende meldinger i direktechat. Den nåværende MeeTube-påloggingen blir som den er.</string>
+    <string name="mobile_web_signin_sign_out_failed">Kunne ikke logge av. Prøv igjen.</string>
+    <string name="mobile_web_signin_signed_out">Logget av nettpåloggingen på YouTube</string>
+    <string name="mobile_web_signin_add">Legg til nettkonto</string>
+    <string name="mobile_web_signin_choose">Chat som</string>
+    <string name="mobile_web_signin_switch">Bytt nettkonto</string>
+    <string name="mobile_web_signin_expired">Nettpåloggingen på YouTube er utløpt. Logg på igjen.</string>
+    <string name="mobile_chat_as">Chat som %1$s</string>
+    <string name="mobile_chat_hint">Si noe</string>
+    <string name="mobile_chat_send">Send melding</string>
+    <string name="mobile_chat_send_failed">Kunne ikke sende meldingen. Prøv igjen.</string>
+    <string name="mobile_chat_not_ready">Chatten er ikke klar ennå. Prøv igjen om litt.</string>
+    <string name="mobile_web_account_unnamed">Google-konto</string>
+</resources>

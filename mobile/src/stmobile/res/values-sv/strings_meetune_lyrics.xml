@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Låttext av %1$s</string>
+    <string name="meetune_lyrics_options">Översätt eller skriv med latinska bokstäver</string>
+    <string name="meetune_lyrics_translate">Översätt låttexten</string>
+    <string name="meetune_lyrics_translate_summary">Betydelsen under varje rad</string>
+    <string name="meetune_lyrics_translate_off">Av</string>
+    <string name="meetune_lyrics_translating">Översätter låttexten…</string>
+    <string name="meetune_lyrics_translate_failed">Det gick inte att översätta låttexten. Kontrollera anslutningen och försök igen</string>
+</resources>

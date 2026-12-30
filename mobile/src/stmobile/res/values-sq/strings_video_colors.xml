@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">Ngjyrat e videos</string>
+    <string name="video_colors_compare">Mbaj shtypur për të krahasuar</string>
+    <string name="video_colors_note">Për çdo video, Shorts dhe mini luajtësin. Sa është aktiv një stil, videot HDR luajnë me ngjyra standarde.</string>
+    <string name="video_colors_search_words">ngjyrat e videos ngjyra saturim kontrast ndriçim ekspozim ngrohtësi nuancë ton i gjallë paravendosje filtër pamje</string>
+    <string name="video_colors_exposure">Ekspozimi</string>
+    <string name="video_colors_brightness">Ndriçimi</string>
+    <string name="video_colors_contrast">Kontrasti</string>
+    <string name="video_colors_saturation">Saturimi</string>
+    <string name="video_colors_hue">Nuanca</string>
+    <string name="video_colors_warmth">Ngrohtësia</string>
+    <string name="video_colors_tint">Toni</string>
+    <string name="video_colors_original">Origjinale</string>
+    <string name="video_colors_vivid">E gjallë</string>
+    <string name="video_colors_punchy">E fortë</string>
+    <string name="video_colors_anime">Anime</string>
+    <string name="video_colors_cinema">Kinema</string>
+    <string name="video_colors_warm">E ngrohtë</string>
+    <string name="video_colors_cool">E freskët</string>
+    <string name="video_colors_soft">E butë</string>
+    <string name="video_colors_bright">E ndritshme</string>
+    <string name="video_colors_night">Natë</string>
+    <string name="video_colors_sunset">Perëndim</string>
+    <string name="video_colors_ocean">Oqean</string>
+    <string name="video_colors_vintage">Vintage</string>
+    <string name="video_colors_faded">E zbehur</string>
+    <string name="video_colors_sepia">Sepia</string>
+    <string name="video_colors_bw">Bardh e zi</string>
+    <string name="video_colors_noir">Noir</string>
+</resources>

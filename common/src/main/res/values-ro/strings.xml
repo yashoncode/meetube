@@ -758,4 +758,33 @@
         <item quantity="other">%s de secunde</item>
     </plurals>
     <string name="diagnostic_log_subject">jurnal de diagnosticare %1$s %2$s</string>
+    <string name="not_supported_by_device">Dispozitivul nu acceptă această funcție</string>
+    <string name="video_buffer_size_lowest">Cel mai mic</string>
+    <string name="subscribe_on_phone">Abonează-te pe acest telefon</string>
+    <string name="unsubscribe_on_phone">Dezabonează-te pe acest telefon</string>
+    <string name="subscribed_on_phone">%1$s este în abonamentele de pe acest telefon</string>
+    <string name="unsubscribed_on_phone">%1$s a fost eliminat de pe acest telefon</string>
+    <string name="unpin_playlist">Elimină lista de redare din bara laterală</string>
+    <string name="backup_import_confirm">Imporți această copie de rezervă?</string>
+    <string name="backup_restore_failed">Copia de rezervă nu a putut fi restaurată</string>
+    <string name="create_playlist_note">NOTĂ: Nu va apărea în aplicația YouTube</string>
+    <string name="subtitle_white_glass">Alb pe sticlă mată</string>
+    <string name="channel_sort_failed">Canalul nu a putut fi sortat. Încearcă din nou.</string>
+    <string name="calm_msg">Lucrăm la remedierea problemei. Caută actualizări din când în când</string>
+    <string name="without_picture">Fără imagine</string>
+    <string name="applying_fix">Nu închide playerul. Se aplică remedierea…</string>
+    <string name="recommended">Recomandate</string>
+    <string name="lb_playback_controls_closed_captioning_disable">Dezactivează subtitrările</string>
+    <string name="lb_playback_controls_closed_captioning_enable">Activează subtitrările</string>
+    <string name="you_liked">apreciate de tine</string>
+    <string name="premium_users_only">Doar pentru utilizatori Premium. Remediere pentru lista incompletă de formate video</string>
+    <string name="playback_buffering_fix">Remediere pentru încărcarea în timpul redării</string>
+    <string name="card_preview_muted">Videoclip fără sunet</string>
+    <string name="card_preview_full">Videoclip cu sunet</string>
+    <string name="card_preview">Previzualizare pe card</string>
+    <string name="stable_restore">Restaurează versiunea stabilă (toate datele se vor pierde)</string>
+    <string name="confirm_block_channel">Ascunzi tot conținutul de la %s?</string>
+    <string name="msg_no_blocked_channels">Niciun canal blocat</string>
+    <string name="local_backup_not_supported">Copierea de rezervă automată nu este acceptată pe Android TV 11+ din cauza restricțiilor sistemului. Folosește Google Drive.</string>
+    <string name="rounded_card_corners">Colțuri rotunjite pentru carduri</string>
 </resources>

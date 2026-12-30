@@ -172,6 +172,10 @@
     <string name="meetune_eq_sound">Ses</string>
     <string name="meetune_eq_off">Kapalı</string>
     <string name="meetune_eq_note">MeeTune şarkılarını telefona ulaşmadan önce uygulama içinde şekillendirir. MeeTube videoları kendi seslerini korur.</string>
+    <string name="meetune_eq_band_count">%1$d bant</string>
+    <string name="meetune_eq_devices">Her cihaz için ayrı</string>
+    <string name="meetune_eq_devices_note">Telefonun ve her kulaklık ya da hoparlör kendi ekolayzerini saklar. Cihazı bağla ve burada ayarla.</string>
+    <string name="meetune_eq_wired">Kablolu kulaklık</string>
     <string name="meetune_eq_dynamic">Dinamik</string>
     <string name="meetune_eq_manual">Manuel</string>
     <string name="meetune_eq_tone">Ton</string>
@@ -234,7 +238,6 @@
     <string name="meetune_button_cast">Yayınla düğmesi</string>
     <string name="meetune_button_queue">Sıra düğmesi</string>
     <string name="meetune_button_comments">Yorumlar düğmesi</string>
-    <string name="meetune_button_summary">Oynatıcının alt satırında</string>
     <string name="meetune_best_part_pill">En iyi kısım düğmesi</string>
     <string name="meetune_fold">Çubuk gizlendiğinde</string>
     <string name="meetune_fold_both">Ana sayfa ve Arama</string>
@@ -300,6 +303,7 @@
     <string name="meetune_info_length">Süre</string>
     <string name="meetune_info_audio">Ses</string>
     <string name="meetune_spatial">Uzamsal ses</string>
+    <string name="meetune_spatial_and_8d">Uzamsal ses ve 8D</string>
     <string name="meetune_spatial_off_summary">Şarkılar kaydedildiği gibi</string>
     <string name="meetune_spatial_light">Hafif</string>
     <string name="meetune_spatial_light_summary">Kulaklıkta daha geniş bir sahne, orijinale yakın</string>
@@ -309,6 +313,7 @@
     <string name="meetune_spatial_cinema_summary">En geniş ve en ferah, daha derin baslarla</string>
     <string name="meetune_spatial_wide">Geniş</string>
     <string name="meetune_spatial_wide_summary">Net ve geniş, stereo dışa itilir</string>
+    <string name="meetune_spatial_orbit_summary">Şarkı başının etrafında yavaşça döner, kulaklık için</string>
     <string name="meetune_enhance">Sesi iyileştir</string>
     <string name="meetune_enhanced">İyileştirilmiş ses</string>
     <string name="meetune_enhance_summary">Kendini her şarkıya göre ayarlar: boğuk tizleri ve zayıf basları hafifçe yükseltir, sert veya uğultulu sesi yumuşatır. Zaten dengeli olan şarkılar neredeyse hiç değişmez</string>
@@ -345,7 +350,7 @@
     <string name="meetune_stream_mobile">Mobil veride</string>
     <string name="meetune_stream_note">Mobil veri, hotspot\'ları ve diğer ölçülü ağları da kapsar</string>
     <string name="meetune_set_group_music">Müzik</string>
-    <string name="meetune_set_sound_playback">Ses ve oynatma</string>
+    <string name="meetune_set_headphones">Kulaklık</string>
     <string name="meetune_speed_dial">Hızlı erişim</string>
     <string name="meetune_cover_glow">Kapak parıltısı</string>
     <string name="meetune_cover_glow_summary">Her kapağın arkasında yumuşak bir parıltı. Daha akıcı kaydırma için kapat</string>
@@ -590,4 +595,7 @@
     <string name="meetune_remove_cards_ask">Kitaplığınızdan %1$d öğe kaldırılsın mı? Oluşturduğunuz çalma listeleri kalıcı olarak silinir.</string>
     <string name="meetune_swipe_anywhere">Küçültmek için her yerden aşağı kaydır</string>
     <string name="meetune_swipe_anywhere_summary">Oynatıcının herhangi bir yerinden aşağı kaydırmak onu küçültür. Kapalıyken yalnızca üstten başlayan kaydırma küçültür</string>
+    <string name="meetune_lrc_folder">Telefondaki müziğin sözleri</string>
+    <string name="meetune_lrc_folder_summary">Şarkılarınızın bulunduğu klasörü seçin, böylece .lrc söz dosyaları okunabilir. Şarkı dosyasının içindeki sözler bu olmadan da görünür</string>
+    <string name="meetune_lrc_folder_set">Bu klasördeki söz dosyaları şarkılarıyla birlikte gösterilecek</string>
 </resources>

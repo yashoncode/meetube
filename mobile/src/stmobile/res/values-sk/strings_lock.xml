@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">Baterka momentálne nie je k dispozícii</string>
+    <string name="meetune_lock_no_camera">Nenašla sa žiadna aplikácia fotoaparátu</string>
+    <string name="meetune_lock_hold">Podržaním prispôsobíte</string>
+    <string name="meetune_seek_glow">Žiara časovej osi</string>
+</resources>

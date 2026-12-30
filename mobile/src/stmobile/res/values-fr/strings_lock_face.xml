@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Balayez vers le haut pour déverrouiller</string>
+    <string name="meetune_lock_face_seek">Position dans le titre</string>
+    <string name="meetune_lock_face_seek_state">%1$s sur %2$s</string>
+    <string name="meetune_lock_face_torch">Lampe torche</string>
+    <string name="meetune_lock_face_motion">Image animée</string>
+    <string name="meetune_lock_face_camera">Appareil photo</string>
+    <string name="meetune_lock_face_charging">En charge, %1$s</string>
+</resources>

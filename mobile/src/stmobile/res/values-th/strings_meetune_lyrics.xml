@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">เนื้อเพลงโดย %1$s</string>
+    <string name="meetune_lyrics_options">แปลหรือถอดเป็นอักษรโรมัน</string>
+    <string name="meetune_lyrics_translate">แปลเนื้อเพลง</string>
+    <string name="meetune_lyrics_translate_summary">ความหมายใต้แต่ละบรรทัด</string>
+    <string name="meetune_lyrics_translate_off">ปิด</string>
+    <string name="meetune_lyrics_translating">กำลังแปลเนื้อเพลง…</string>
+    <string name="meetune_lyrics_translate_failed">แปลเนื้อเพลงไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+</resources>

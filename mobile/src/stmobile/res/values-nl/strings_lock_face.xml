@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Veeg omhoog om te ontgrendelen</string>
+    <string name="meetune_lock_face_seek">Positie in nummer</string>
+    <string name="meetune_lock_face_seek_state">%1$s van %2$s</string>
+    <string name="meetune_lock_face_torch">Zaklamp</string>
+    <string name="meetune_lock_face_motion">Bewegend beeld</string>
+    <string name="meetune_lock_face_camera">Camera</string>
+    <string name="meetune_lock_face_charging">Opladen, %1$s</string>
+</resources>

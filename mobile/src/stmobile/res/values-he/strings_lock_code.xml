@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">הזנת קוד</string>
+    <string name="meetune_lock_code_choose">בחירת קוד</string>
+    <string name="meetune_lock_code_again">הזנה נוספת</string>
+    <string name="meetune_lock_code_mismatch">הקודים לא תאמו. יש להתחיל מחדש.</string>
+    <string name="meetune_lock_code_wrong">קוד שגוי</string>
+    <string name="meetune_lock_code_wait">אפשר לנסות שוב בעוד %1$s שנ׳</string>
+    <string name="meetune_lock_code_wait_min">אפשר לנסות שוב בעוד %1$s דק׳</string>
+    <string name="meetune_lock_code_digits">שימוש ב-%1$s ספרות במקום</string>
+    <string name="meetune_lock_code_no_recovery">בטלפון הזה אין נעילת מסך, כך שלא ניתן לשחזר קוד שנשכח.</string>
+    <string name="meetune_lock_code_forgot">שכחת את הקוד?</string>
+    <string name="meetune_lock_code_forgot_title">הסרת הקוד של MeeTune</string>
+    <string name="meetune_lock_code_forgot_text">ביטול הנעילה עם נעילת המסך של הטלפון.</string>
+    <string name="meetune_lock_code_fingerprint">שימוש בטביעת אצבע</string>
+    <string name="meetune_lock_code_fingerprint_title">ביטול הנעילה של MeeTune</string>
+    <string name="meetune_lock_code_use_code">שימוש בקוד</string>
+    <string name="meetune_lock_code_delete">מחיקה</string>
+    <string name="meetune_lock_code_cancel">ביטול</string>
+    <string name="meetune_lock_code_dots">הוזנו %1$s מתוך %2$s ספרות</string>
+</resources>

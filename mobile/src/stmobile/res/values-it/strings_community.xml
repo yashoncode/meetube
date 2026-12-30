@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Post</string>
+    <string name="mobile_channel_sort">Ordina</string>
+    <string name="mobile_posts_title">%1$s post</string>
+    <string name="mobile_posts_empty">Ancora nessun post</string>
+    <string name="mobile_posts_image">Immagine del post</string>
+    <string name="mobile_posts_likes">%1$s Mi piace</string>
+    <string name="mobile_posts_replies">%1$s risposte</string>
+    <string name="mobile_posts_like">Metti Mi piace al post</string>
+    <string name="mobile_posts_like_failed">Impossibile mettere Mi piace al post. Riprova.</string>
+    <string name="mobile_posts_comments_read_only">Mettere Mi piace e rispondere ai commenti dei post non è ancora disponibile</string>
+    <string name="mobile_comments_just_now">Proprio ora</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d immagine</item>
+        <item quantity="many">%1$d di immagini</item>
+        <item quantity="other">%1$d immagini</item>
+    </plurals>
+</resources>

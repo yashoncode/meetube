@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">autor: %1$s</string>
+    <string name="mobile_playlist_type">Popis izvođenja</string>
+    <string name="mobile_playlist_download_all">Preuzmi sve</string>
+    <string name="mobile_playlist_download_quality">Kvaliteta preuzimanja za sve videozapise</string>
+    <string name="mobile_playlist_download_best">Najbolja dostupna</string>
+    <string name="mobile_playlist_download_queued">U redu za preuzimanje videozapisa: %1$d</string>
+    <string name="mobile_playlist_download_skipped">U redu za preuzimanje videozapisa: %1$d. Nedostupno: %2$d.</string>
+    <string name="mobile_playlist_load_failed">Cijeli popis nije bilo moguće učitati. Pokušajte ponovno.</string>
+    <string name="mobile_playlist_sort">Poredaj po</string>
+    <string name="mobile_playlist_sort_manual">Ručno</string>
+    <string name="mobile_playlist_sort_newest">Datum objave (najnovije)</string>
+    <string name="mobile_playlist_sort_oldest">Datum objave (najstarije)</string>
+    <string name="mobile_playlist_sort_popular">Najpopularnije</string>
+    <string name="mobile_playlist_filter_all">Sve</string>
+    <string name="mobile_playlist_filter_videos">Videozapisi</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Odaberi sve</string>
+    <string name="mobile_playlist_selected">Odabrano: %1$d</string>
+    <string name="mobile_playlist_download_selected">Preuzmi</string>
+    <string name="mobile_playlist_add_videos">Dodaj videozapise</string>
+    <string name="mobile_playlist_add_hint">Pretražite za dodavanje na %1$s</string>
+    <string name="mobile_playlist_loading">Učitavam popis</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d video</item>
+        <item quantity="few">%d videozapisa</item>
+        <item quantity="other">%d videozapisa</item>
+    </plurals>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">Elektriku i dorës nuk është i disponueshëm tani</string>
+    <string name="meetune_lock_no_camera">Nuk u gjet aplikacion kamere</string>
+    <string name="meetune_lock_hold">Mbaje shtypur për ta përshtatur</string>
+    <string name="meetune_seek_glow">Shkëlqimi i shiritit të kërkimit</string>
+</resources>

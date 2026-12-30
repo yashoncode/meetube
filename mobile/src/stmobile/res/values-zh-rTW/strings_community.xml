@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">貼文</string>
+    <string name="mobile_channel_sort">排序</string>
+    <string name="mobile_posts_title">%1$s 則貼文</string>
+    <string name="mobile_posts_empty">還沒有貼文</string>
+    <string name="mobile_posts_image">貼文圖片</string>
+    <string name="mobile_posts_likes">%1$s 個讚</string>
+    <string name="mobile_posts_replies">%1$s 則回覆</string>
+    <string name="mobile_posts_like">對這則貼文按讚</string>
+    <string name="mobile_posts_like_failed">無法對這則貼文按讚，請再試一次。</string>
+    <string name="mobile_posts_comments_read_only">目前還不能對貼文留言按讚或回覆</string>
+    <string name="mobile_comments_just_now">剛剛</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="other">%1$d 張圖片</item>
+    </plurals>
+</resources>

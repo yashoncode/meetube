@@ -55,4 +55,6 @@
     <string name="mobile_settings_search_kw_solid">trong suốt đục kính mờ og</string>
     <string name="mobile_settings_search_kw_lite">lite nhẹ chậm hiệu năng nhanh mượt pin tiết kiệm</string>
     <string name="mobile_settings_search_kw_links">url link mặc định trình duyệt chia sẻ whatsapp telegram</string>
+    <string name="mobile_settings_search_kw_thread_lines">bình luận trả lời đường nối nhánh hội thoại lồng nhau</string>
+    <string name="mobile_settings_search_kw_spatial">âm thanh không gian vòm rộng stereo 3d tai nghe rạp phim</string>
 </resources>

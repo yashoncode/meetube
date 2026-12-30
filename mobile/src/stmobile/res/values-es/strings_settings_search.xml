@@ -48,4 +48,13 @@
     <string name="mobile_settings_search_kw_solid">transparente transparencia opaco sólido cristal desenfoque og</string>
     <string name="mobile_settings_search_kw_lite">lite ligero lento rendimiento rápido fluido batería ahorro</string>
     <string name="mobile_settings_search_kw_links">url links predeterminada navegador compartir whatsapp telegram</string>
+    <string name="mobile_settings_search_kw_home_layout">filas carrusel feed cuadrícula inicio smarttube</string>
+    <string name="mobile_settings_search_kw_double_tap_seek">tocar dos veces avanzar saltar retroceder segundos salto intervalo</string>
+    <string name="mobile_settings_search_kw_badge_icons">mix nota musical icono símbolo píldora insignia duración tiempo</string>
+    <string name="mobile_settings_search_kw_seek_pill">tocar dos veces saltar avanzar retroceder 10 segundos animación onda píldora</string>
+    <string name="mobile_settings_search_kw_thread_lines">comentarios respuestas hilo líneas rama responder conversación anidado</string>
+    <string name="mobile_settings_search_kw_home_chips">chips temas categorías filtros inicio ocultar mostrar</string>
+    <string name="mobile_settings_search_kw_haptics">vibración vibrar háptico táctil toque respuesta desactivar</string>
+    <string name="mobile_settings_search_kw_refresh_sound">actualizar sonido pop audio tirar deslizar ruido silenciar</string>
+    <string name="mobile_settings_search_kw_spatial">sonido espacial envolvente amplio estéreo 3d auriculares cine</string>
 </resources>

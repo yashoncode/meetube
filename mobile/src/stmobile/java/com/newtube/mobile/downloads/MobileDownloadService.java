@@ -501,7 +501,7 @@ public final class MobileDownloadService extends Service {
                     .setProgress(100, Math.max(0, percent), percent < 0);
             builder.addAction(R.drawable.ic_player_pause, context.getString(R.string.mobile_download_action_pause),
                     actionIntent(context, item, ACTION_PAUSE));
-            builder.addAction(R.drawable.ic_sheet_close, context.getString(R.string.cancel),
+            builder.addAction(R.drawable.ic_sheet_close, context.getString(android.R.string.cancel),
                     actionIntent(context, item, ACTION_CANCEL));
         }
         return builder.build();

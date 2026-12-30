@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">पोस्ट</string>
+    <string name="mobile_channel_sort">क्रम</string>
+    <string name="mobile_posts_title">%1$s पोस्ट</string>
+    <string name="mobile_posts_empty">अभी कोई पोस्ट नहीं</string>
+    <string name="mobile_posts_image">पोस्ट की इमेज</string>
+    <string name="mobile_posts_likes">%1$s लाइक</string>
+    <string name="mobile_posts_replies">%1$s जवाब</string>
+    <string name="mobile_posts_like">इस पोस्ट को लाइक करें</string>
+    <string name="mobile_posts_like_failed">पोस्ट लाइक नहीं हो सकी. फिर से कोशिश करें.</string>
+    <string name="mobile_posts_comments_read_only">पोस्ट की टिप्पणियों पर लाइक और जवाब की सुविधा अभी उपलब्ध नहीं है</string>
+    <string name="mobile_comments_just_now">अभी-अभी</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d इमेज</item>
+        <item quantity="other">%1$d इमेज</item>
+    </plurals>
+</resources>

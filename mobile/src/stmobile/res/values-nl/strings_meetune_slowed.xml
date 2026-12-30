@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">Vertraagd + galm</string>
+    <string name="meetune_slowed_speed">Snelheid</string>
+    <string name="meetune_slowed_reverb">Galm</string>
+    <string name="meetune_slowed_bass">Bas</string>
+    <string name="meetune_slowed_keep_pitch">Originele toonhoogte behouden</string>
+    <string name="meetune_slowed_preset">Vertraagd</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

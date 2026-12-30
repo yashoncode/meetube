@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Lirik oleh %1$s</string>
+    <string name="meetune_lyrics_options">Terjemahkan atau romanisasi</string>
+    <string name="meetune_lyrics_translate">Terjemahkan lirik</string>
+    <string name="meetune_lyrics_translate_summary">Arti di bawah tiap baris</string>
+    <string name="meetune_lyrics_translate_off">Nonaktif</string>
+    <string name="meetune_lyrics_translating">Menerjemahkan lirik…</string>
+    <string name="meetune_lyrics_translate_failed">Tidak dapat menerjemahkan lirik. Periksa koneksi Anda lalu coba lagi</string>
+</resources>

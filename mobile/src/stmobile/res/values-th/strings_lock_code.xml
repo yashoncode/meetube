@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">ป้อนรหัสผ่าน</string>
+    <string name="meetune_lock_code_choose">เลือกรหัสผ่าน</string>
+    <string name="meetune_lock_code_again">ป้อนอีกครั้ง</string>
+    <string name="meetune_lock_code_mismatch">รหัสผ่านไม่ตรงกัน เริ่มใหม่</string>
+    <string name="meetune_lock_code_wrong">รหัสผ่านไม่ถูกต้อง</string>
+    <string name="meetune_lock_code_wait">ลองอีกครั้งใน %1$s วินาที</string>
+    <string name="meetune_lock_code_wait_min">ลองอีกครั้งใน %1$s นาที</string>
+    <string name="meetune_lock_code_digits">ใช้ %1$s หลักแทน</string>
+    <string name="meetune_lock_code_no_recovery">โทรศัพท์นี้ไม่มีการล็อกหน้าจอ จึงกู้คืนรหัสผ่านที่ลืมไม่ได้</string>
+    <string name="meetune_lock_code_forgot">ลืมรหัสผ่านใช่ไหม</string>
+    <string name="meetune_lock_code_forgot_title">ลบรหัสผ่าน MeeTune</string>
+    <string name="meetune_lock_code_forgot_text">ปลดล็อกด้วยการล็อกหน้าจอของโทรศัพท์คุณ</string>
+    <string name="meetune_lock_code_fingerprint">ใช้ลายนิ้วมือ</string>
+    <string name="meetune_lock_code_fingerprint_title">ปลดล็อก MeeTune</string>
+    <string name="meetune_lock_code_use_code">ใช้รหัสผ่าน</string>
+    <string name="meetune_lock_code_delete">ลบ</string>
+    <string name="meetune_lock_code_cancel">ยกเลิก</string>
+    <string name="meetune_lock_code_dots">ป้อนแล้ว %1$s จาก %2$s หลัก</string>
+</resources>

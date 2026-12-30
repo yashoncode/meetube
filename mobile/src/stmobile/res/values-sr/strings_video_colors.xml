@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">Боје видеа</string>
+    <string name="video_colors_compare">Задржите за поређење</string>
+    <string name="video_colors_note">За сваки видео, Shorts и мини плејер. Док је изглед укључен, HDR видео записи пуштају се у стандардним бојама.</string>
+    <string name="video_colors_search_words">боје видеа засићеност контраст осветљеност експозиција топлина нијанса тон живо шаблон филтер слика изглед</string>
+    <string name="video_colors_exposure">Експозиција</string>
+    <string name="video_colors_brightness">Осветљеност</string>
+    <string name="video_colors_contrast">Контраст</string>
+    <string name="video_colors_saturation">Засићеност</string>
+    <string name="video_colors_hue">Тон боје</string>
+    <string name="video_colors_warmth">Топлина</string>
+    <string name="video_colors_tint">Нијанса</string>
+    <string name="video_colors_original">Оригинал</string>
+    <string name="video_colors_vivid">Живо</string>
+    <string name="video_colors_punchy">Изражајно</string>
+    <string name="video_colors_anime">Аниме</string>
+    <string name="video_colors_cinema">Биоскоп</string>
+    <string name="video_colors_warm">Топло</string>
+    <string name="video_colors_cool">Хладно</string>
+    <string name="video_colors_soft">Меко</string>
+    <string name="video_colors_bright">Светло</string>
+    <string name="video_colors_night">Ноћ</string>
+    <string name="video_colors_sunset">Залазак</string>
+    <string name="video_colors_ocean">Океан</string>
+    <string name="video_colors_vintage">Винтиџ</string>
+    <string name="video_colors_faded">Избледело</string>
+    <string name="video_colors_sepia">Сепија</string>
+    <string name="video_colors_bw">Црно-бело</string>
+    <string name="video_colors_noir">Ноар</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Inloggen bij YouTube</string>
+    <string name="mobile_web_signin_privacy">Dit is de eigen pagina van Google. MeeTube ziet je wachtwoord nooit.</string>
+    <string name="mobile_web_signin_loading">Google openen</string>
+    <string name="mobile_web_signin_finishing">Inloggen afronden</string>
+    <string name="mobile_web_signin_failed">Kan het inloggen bij YouTube niet afronden. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="mobile_web_signin_retry">Opnieuw</string>
+    <string name="mobile_web_signin_explain_title">Nog een keer inloggen</string>
+    <string name="mobile_web_signin_explain_need">Om berichten in livechat te sturen en berichten te liken moet je inloggen op de eigen webpagina van YouTube. Het duurt een minuut en het hoeft maar één keer.</string>
+    <string name="mobile_web_signin_explain_current">Je huidige aanmelding blijft zoals hij is en blijft video\'s, geschiedenis en abonnementen regelen.</string>
+    <string name="mobile_web_signin_explain_risk">Gebruik hetzelfde Google-account. Google keurt onofficiële apps niet goed, dus er is een klein risico voor het account dat je gebruikt.</string>
+    <string name="mobile_web_signin_google">Inloggen met Google</string>
+    <string name="mobile_web_signin_not_now">Niet nu</string>
+    <string name="mobile_web_signin_sign_out">Uitloggen bij de webaanmelding van YouTube?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Je moet opnieuw inloggen om berichten in livechat te sturen. Je huidige MeeTube-aanmelding blijft zoals hij is.</string>
+    <string name="mobile_web_signin_sign_out_failed">Kan niet uitloggen. Probeer het opnieuw.</string>
+    <string name="mobile_web_signin_signed_out">Uitgelogd bij de webaanmelding van YouTube</string>
+    <string name="mobile_web_signin_add">Webaccount toevoegen</string>
+    <string name="mobile_web_signin_choose">Chatten als</string>
+    <string name="mobile_web_signin_switch">Wisselen van webaccount</string>
+    <string name="mobile_web_signin_expired">Je YouTube-webaanmelding is verlopen. Log opnieuw in.</string>
+    <string name="mobile_chat_as">Chatten als %1$s</string>
+    <string name="mobile_chat_hint">Zeg iets</string>
+    <string name="mobile_chat_send">Bericht versturen</string>
+    <string name="mobile_chat_send_failed">Kan je bericht niet versturen. Probeer het opnieuw.</string>
+    <string name="mobile_chat_not_ready">De chat is nog niet klaar. Probeer het zo opnieuw.</string>
+    <string name="mobile_web_account_unnamed">Google-account</string>
+</resources>

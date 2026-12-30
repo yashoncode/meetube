@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">স্লোড + রিভার্ব</string>
+    <string name="meetune_slowed_speed">গতি</string>
+    <string name="meetune_slowed_reverb">রিভার্ব</string>
+    <string name="meetune_slowed_bass">বেস</string>
+    <string name="meetune_slowed_keep_pitch">মূল পিচ রাখুন</string>
+    <string name="meetune_slowed_preset">স্লোড</string>
+    <string name="meetune_slowed_nightcore">নাইটকোর</string>
+</resources>

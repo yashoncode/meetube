@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Այս պրոֆիլում Գլխավոր էջն անջատված է։ Տեսանյութերը գտեք «Որոնում» և «Բաժանորդագրություններ» բաժիններում։</string>
+    <string name="mobile_profile_approved_empty">Այստեղ հաստատված ալիքներից ոչինչ չկա։ Մեծահասակը հաստատում է ալիքը՝ բաժանորդագրվելով դրան։</string>
+    <string name="mobile_profile_not_approved">Այս ալիքը հաստատված չէ</string>
+    <string name="mobile_profile_not_approved_text">Մեծահասակը կարող է հաստատել %1$s-ը։ Այդ դեպքում դրա տեսանյութերը կնվագարկվեն այս պրոֆիլում։</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Մեծահասակը կարող է հաստատել այն։ Այդ դեպքում դրա տեսանյութերը կնվագարկվեն այս պրոֆիլում։</string>
+    <string name="mobile_profile_approve">Հաստատել ալիքը</string>
+</resources>

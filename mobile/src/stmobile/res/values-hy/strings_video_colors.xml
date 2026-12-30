@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">Տեսանյութի գույներ</string>
+    <string name="video_colors_compare">Պահեք՝ համեմատելու համար</string>
+    <string name="video_colors_note">Բոլոր տեսանյութերի, Shorts-ի և մինի նվագարկիչի համար։ Քանի դեռ ոճը միացված է, HDR տեսանյութերը նվագում են սովորական գույներով։</string>
+    <string name="video_colors_search_words">տեսանյութի գույներ հագեցվածություն կոնտրաստ պայծառություն էքսպոզիցիա ջերմություն երանգ վառ նախակարգավորում զտիչ պատկերի ոճ</string>
+    <string name="video_colors_exposure">Էքսպոզիցիա</string>
+    <string name="video_colors_brightness">Պայծառություն</string>
+    <string name="video_colors_contrast">Կոնտրաստ</string>
+    <string name="video_colors_saturation">Հագեցվածություն</string>
+    <string name="video_colors_hue">Երանգ</string>
+    <string name="video_colors_warmth">Ջերմություն</string>
+    <string name="video_colors_tint">Երանգավորում</string>
+    <string name="video_colors_original">Բնօրինակ</string>
+    <string name="video_colors_vivid">Վառ</string>
+    <string name="video_colors_punchy">Հյութեղ</string>
+    <string name="video_colors_anime">Անիմե</string>
+    <string name="video_colors_cinema">Կինո</string>
+    <string name="video_colors_warm">Տաք</string>
+    <string name="video_colors_cool">Սառը</string>
+    <string name="video_colors_soft">Մեղմ</string>
+    <string name="video_colors_bright">Պայծառ</string>
+    <string name="video_colors_night">Գիշեր</string>
+    <string name="video_colors_sunset">Մայրամուտ</string>
+    <string name="video_colors_ocean">Օվկիանոս</string>
+    <string name="video_colors_vintage">Վինտաժ</string>
+    <string name="video_colors_faded">Խամրած</string>
+    <string name="video_colors_sepia">Սեպիա</string>
+    <string name="video_colors_bw">Սև-սպիտակ</string>
+    <string name="video_colors_noir">Նուար</string>
+</resources>

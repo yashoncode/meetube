@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">%1$s ద్వారా</string>
+    <string name="mobile_playlist_type">ప్లేజాబితా</string>
+    <string name="mobile_playlist_download_all">అన్నీ డౌన్‌లోడ్ చేయి</string>
+    <string name="mobile_playlist_download_quality">అన్ని వీడియోల డౌన్‌లోడ్ నాణ్యత</string>
+    <string name="mobile_playlist_download_best">అందుబాటులో ఉన్న ఉత్తమం</string>
+    <string name="mobile_playlist_download_queued">%1$d వీడియోలు క్యూలో చేరాయి</string>
+    <string name="mobile_playlist_download_skipped">%1$d వీడియోలు క్యూలో చేరాయి. %2$d అందుబాటులో లేవు.</string>
+    <string name="mobile_playlist_load_failed">పూర్తి ప్లేజాబితా లోడ్ చేయలేకపోయాం. మళ్ళీ ప్రయత్నించండి.</string>
+    <string name="mobile_playlist_sort">క్రమం</string>
+    <string name="mobile_playlist_sort_manual">మాన్యువల్</string>
+    <string name="mobile_playlist_sort_newest">ప్రచురణ తేదీ (కొత్తవి)</string>
+    <string name="mobile_playlist_sort_oldest">ప్రచురణ తేదీ (పాతవి)</string>
+    <string name="mobile_playlist_sort_popular">అత్యంత ప్రజాదరణ</string>
+    <string name="mobile_playlist_filter_all">అన్నీ</string>
+    <string name="mobile_playlist_filter_videos">వీడియోలు</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">అన్నీ ఎంచుకోండి</string>
+    <string name="mobile_playlist_selected">%1$d ఎంచుకున్నారు</string>
+    <string name="mobile_playlist_download_selected">డౌన్‌లోడ్ చేయి</string>
+    <string name="mobile_playlist_add_videos">వీడియోలు జోడించండి</string>
+    <string name="mobile_playlist_add_hint">%1$sకు జోడించడానికి వెతకండి</string>
+    <string name="mobile_playlist_loading">ప్లేజాబితా లోడ్ అవుతోంది</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d వీడియో</item>
+        <item quantity="other">%d వీడియోలు</item>
+    </plurals>
+</resources>

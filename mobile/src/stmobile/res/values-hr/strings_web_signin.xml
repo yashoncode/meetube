@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Prijava na YouTube</string>
+    <string name="mobile_web_signin_privacy">Ovo je Googleova vlastita stranica. MeeTube nikad ne vidi vašu lozinku.</string>
+    <string name="mobile_web_signin_loading">Otvaram Google</string>
+    <string name="mobile_web_signin_finishing">Dovršavam prijavu</string>
+    <string name="mobile_web_signin_failed">Prijavu na YouTube nije bilo moguće dovršiti. Provjerite vezu i pokušajte ponovno.</string>
+    <string name="mobile_web_signin_retry">Pokušaj ponovno</string>
+    <string name="mobile_web_signin_explain_title">Još jedna prijava</string>
+    <string name="mobile_web_signin_explain_need">Za slanje poruka u chatu uživo i lajkanje objava morate se prijaviti na YouTubeovoj web stranici. Traje minutu i radite to samo jednom.</string>
+    <string name="mobile_web_signin_explain_current">Vaša trenutačna prijava ostaje kakva jest i dalje služi za videozapise, povijest i pretplate.</string>
+    <string name="mobile_web_signin_explain_risk">Koristite isti Google račun. Google ne odobrava neslužbene aplikacije pa postoji mali rizik za račun koji koristite.</string>
+    <string name="mobile_web_signin_google">Prijava putem Googlea</string>
+    <string name="mobile_web_signin_not_now">Ne sada</string>
+    <string name="mobile_web_signin_sign_out">Odjaviti se iz YouTube web prijave?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Za slanje poruka u chatu uživo morat ćete se ponovno prijaviti. Vaša trenutačna MeeTube prijava ostaje kakva jest.</string>
+    <string name="mobile_web_signin_sign_out_failed">Odjava nije uspjela. Pokušajte ponovno.</string>
+    <string name="mobile_web_signin_signed_out">Odjavljeni iz YouTube web prijave</string>
+    <string name="mobile_web_signin_add">Dodaj web račun</string>
+    <string name="mobile_web_signin_choose">Chat kao</string>
+    <string name="mobile_web_signin_switch">Promijeni web račun</string>
+    <string name="mobile_web_signin_expired">Vaša YouTube web prijava je istekla. Prijavite se ponovno.</string>
+    <string name="mobile_chat_as">Chat kao %1$s</string>
+    <string name="mobile_chat_hint">Napišite nešto</string>
+    <string name="mobile_chat_send">Pošalji poruku</string>
+    <string name="mobile_chat_send_failed">Poruku nije bilo moguće poslati. Pokušajte ponovno.</string>
+    <string name="mobile_chat_not_ready">Chat još nije spreman. Pokušajte za trenutak.</string>
+    <string name="mobile_web_account_unnamed">Google račun</string>
+</resources>

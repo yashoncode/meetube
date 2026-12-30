@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">הפנס לא זמין כרגע</string>
+    <string name="meetune_lock_no_camera">לא נמצאה אפליקציית מצלמה</string>
+    <string name="meetune_lock_hold">לחיצה ארוכה להתאמה אישית</string>
+    <string name="meetune_seek_glow">זוהר פס ההתקדמות</string>
+</resources>

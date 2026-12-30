@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Geser ke atas untuk membuka kunci</string>
+    <string name="meetune_lock_face_seek">Posisi lagu</string>
+    <string name="meetune_lock_face_seek_state">%1$s dari %2$s</string>
+    <string name="meetune_lock_face_torch">Senter</string>
+    <string name="meetune_lock_face_motion">Gambar bergerak</string>
+    <string name="meetune_lock_face_camera">Kamera</string>
+    <string name="meetune_lock_face_charging">Mengisi daya, %1$s</string>
+</resources>

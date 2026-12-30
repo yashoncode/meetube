@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Teksti nga %1$s</string>
+    <string name="meetune_lyrics_options">Përkthe ose shkruaj me shkronja latine</string>
+    <string name="meetune_lyrics_translate">Përkthe tekstin</string>
+    <string name="meetune_lyrics_translate_summary">Kuptimi poshtë çdo rreshti</string>
+    <string name="meetune_lyrics_translate_off">Joaktiv</string>
+    <string name="meetune_lyrics_translating">Po përkthehet teksti…</string>
+    <string name="meetune_lyrics_translate_failed">Teksti nuk u përkthye dot. Kontrollo lidhjen dhe provo përsëri</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">Palēnināts + atbalss</string>
+    <string name="meetune_slowed_speed">Ātrums</string>
+    <string name="meetune_slowed_reverb">Atbalss</string>
+    <string name="meetune_slowed_bass">Bass</string>
+    <string name="meetune_slowed_keep_pitch">Saglabāt oriģinālo toni</string>
+    <string name="meetune_slowed_preset">Palēnināts</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

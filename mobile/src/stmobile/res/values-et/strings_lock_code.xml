@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Sisesta pääsukood</string>
+    <string name="meetune_lock_code_choose">Vali pääsukood</string>
+    <string name="meetune_lock_code_again">Sisesta uuesti</string>
+    <string name="meetune_lock_code_mismatch">Pääsukoodid ei ühtinud. Alusta uuesti.</string>
+    <string name="meetune_lock_code_wrong">Vale pääsukood</string>
+    <string name="meetune_lock_code_wait">Proovi uuesti %1$s s pärast</string>
+    <string name="meetune_lock_code_wait_min">Proovi uuesti %1$s min pärast</string>
+    <string name="meetune_lock_code_digits">Kasuta %1$s numbrit</string>
+    <string name="meetune_lock_code_no_recovery">Sellel telefonil pole ekraanilukku, seega unustatud pääsukoodi taastada ei saa.</string>
+    <string name="meetune_lock_code_forgot">Unustasid pääsukoodi?</string>
+    <string name="meetune_lock_code_forgot_title">Eemalda MeeTune’i pääsukood</string>
+    <string name="meetune_lock_code_forgot_text">Ava telefoni enda ekraanilukuga.</string>
+    <string name="meetune_lock_code_fingerprint">Kasuta sõrmejälge</string>
+    <string name="meetune_lock_code_fingerprint_title">Ava MeeTune</string>
+    <string name="meetune_lock_code_use_code">Kasuta pääsukoodi</string>
+    <string name="meetune_lock_code_delete">Kustuta</string>
+    <string name="meetune_lock_code_cancel">Tühista</string>
+    <string name="meetune_lock_code_dots">Sisestatud %1$s/%2$s numbrit</string>
+</resources>

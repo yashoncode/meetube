@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Prijeđite prstom prema gore za otključavanje</string>
+    <string name="meetune_lock_face_seek">Položaj u pjesmi</string>
+    <string name="meetune_lock_face_seek_state">%1$s od %2$s</string>
+    <string name="meetune_lock_face_torch">Svjetiljka</string>
+    <string name="meetune_lock_face_motion">Pokretna slika</string>
+    <string name="meetune_lock_face_camera">Kamera</string>
+    <string name="meetune_lock_face_charging">Punjenje, %1$s</string>
+</resources>

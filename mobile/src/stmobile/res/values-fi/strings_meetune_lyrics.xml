@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Sanoitukset: %1$s</string>
+    <string name="meetune_lyrics_options">Käännä tai latinalaista</string>
+    <string name="meetune_lyrics_translate">Käännä sanoitukset</string>
+    <string name="meetune_lyrics_translate_summary">Merkitys jokaisen rivin alla</string>
+    <string name="meetune_lyrics_translate_off">Pois</string>
+    <string name="meetune_lyrics_translating">Käännetään sanoituksia…</string>
+    <string name="meetune_lyrics_translate_failed">Sanoitusten kääntäminen epäonnistui. Tarkista yhteys ja yritä uudelleen</string>
+</resources>

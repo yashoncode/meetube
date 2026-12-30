@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">%1$s-ից</string>
+    <string name="mobile_playlist_type">Երգացանկ</string>
+    <string name="mobile_playlist_download_all">Ներբեռնել բոլորը</string>
+    <string name="mobile_playlist_download_quality">Ներբեռնման որակ բոլոր տեսանյութերի համար</string>
+    <string name="mobile_playlist_download_best">Լավագույն հասանելին</string>
+    <string name="mobile_playlist_download_queued">Հերթագրվեց %1$d տեսանյութ</string>
+    <string name="mobile_playlist_download_skipped">Հերթագրվեց %1$d տեսանյութ։ %2$d-ն անհասանելի է։</string>
+    <string name="mobile_playlist_load_failed">Չհաջողվեց բեռնել ամբողջ երգացանկը։ Փորձեք նորից։</string>
+    <string name="mobile_playlist_sort">Դասավորել ըստ</string>
+    <string name="mobile_playlist_sort_manual">Ձեռքով</string>
+    <string name="mobile_playlist_sort_newest">Հրապարակման ամսաթիվ (նորերը)</string>
+    <string name="mobile_playlist_sort_oldest">Հրապարակման ամսաթիվ (հները)</string>
+    <string name="mobile_playlist_sort_popular">Ամենահայտնի</string>
+    <string name="mobile_playlist_filter_all">Բոլորը</string>
+    <string name="mobile_playlist_filter_videos">Տեսանյութեր</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Ընտրել բոլորը</string>
+    <string name="mobile_playlist_selected">Ընտրված՝ %1$d</string>
+    <string name="mobile_playlist_download_selected">Ներբեռնել</string>
+    <string name="mobile_playlist_add_videos">Ավելացնել տեսանյութեր</string>
+    <string name="mobile_playlist_add_hint">Որոնեք՝ %1$s-ում ավելացնելու համար</string>
+    <string name="mobile_playlist_loading">Երգացանկը բեռնվում է</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d տեսանյութ</item>
+        <item quantity="other">%d տեսանյութ</item>
+    </plurals>
+</resources>

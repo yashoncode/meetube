@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Logi YouTube’i sisse</string>
+    <string name="mobile_web_signin_privacy">See on Google’i enda leht. MeeTube ei näe kunagi sinu parooli.</string>
+    <string name="mobile_web_signin_loading">Google’i avamine</string>
+    <string name="mobile_web_signin_finishing">Sisselogimise lõpetamine</string>
+    <string name="mobile_web_signin_failed">YouTube’i sisselogimist ei saanud lõpetada. Kontrolli ühendust ja proovi uuesti.</string>
+    <string name="mobile_web_signin_retry">Proovi uuesti</string>
+    <string name="mobile_web_signin_explain_title">Veel üks sisselogimine</string>
+    <string name="mobile_web_signin_explain_need">Otsevestluse sõnumite saatmiseks ja postituste meeldivaks märkimiseks pead logima sisse YouTube’i enda veebilehel. See võtab minuti ja seda tuleb teha vaid korra.</string>
+    <string name="mobile_web_signin_explain_current">Sinu praegune sisselogimine jääb nagu on ning tegeleb edasi videote, ajaloo ja tellimustega.</string>
+    <string name="mobile_web_signin_explain_risk">Kasuta sama Google’i kontot. Google ei kiida mitteametlikke rakendusi heaks, seega on kasutatavale kontole väike risk.</string>
+    <string name="mobile_web_signin_google">Logi sisse Google’iga</string>
+    <string name="mobile_web_signin_not_now">Mitte praegu</string>
+    <string name="mobile_web_signin_sign_out">Kas logida YouTube’i veebist välja?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Otsevestluse sõnumite saatmiseks pead uuesti sisse logima. Sinu praegune MeeTube’i sisselogimine jääb nagu on.</string>
+    <string name="mobile_web_signin_sign_out_failed">Välja logida ei saanud. Proovi uuesti.</string>
+    <string name="mobile_web_signin_signed_out">YouTube’i veebist välja logitud</string>
+    <string name="mobile_web_signin_add">Lisa veebikonto</string>
+    <string name="mobile_web_signin_choose">Vestle kontona</string>
+    <string name="mobile_web_signin_switch">Vaheta veebikontot</string>
+    <string name="mobile_web_signin_expired">Sinu YouTube’i veebi sisselogimine aegus. Logi uuesti sisse.</string>
+    <string name="mobile_chat_as">Vestle kontona %1$s</string>
+    <string name="mobile_chat_hint">Ütle midagi</string>
+    <string name="mobile_chat_send">Saada sõnum</string>
+    <string name="mobile_chat_send_failed">Sõnumit ei saanud saata. Proovi uuesti.</string>
+    <string name="mobile_chat_not_ready">Vestlus pole veel valmis. Proovi hetke pärast uuesti.</string>
+    <string name="mobile_web_account_unnamed">Google’i konto</string>
+</resources>

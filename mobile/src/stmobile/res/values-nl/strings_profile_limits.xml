@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Home staat uit in dit profiel. Vind video\'s via Zoeken en Abonnementen.</string>
+    <string name="mobile_profile_approved_empty">Hier staat niets van goedgekeurde kanalen. Een volwassene keurt een kanaal goed door zich erop te abonneren.</string>
+    <string name="mobile_profile_not_approved">Dit kanaal is niet goedgekeurd</string>
+    <string name="mobile_profile_not_approved_text">Een volwassene kan %1$s goedkeuren. Dan spelen de video\'s in dit profiel.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Een volwassene kan het goedkeuren. Dan spelen de video\'s in dit profiel.</string>
+    <string name="mobile_profile_approve">Kanaal goedkeuren</string>
+</resources>

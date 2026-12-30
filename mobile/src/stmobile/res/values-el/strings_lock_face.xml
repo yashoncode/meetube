@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Σύρετε προς τα πάνω για ξεκλείδωμα</string>
+    <string name="meetune_lock_face_seek">Θέση τραγουδιού</string>
+    <string name="meetune_lock_face_seek_state">%1$s από %2$s</string>
+    <string name="meetune_lock_face_torch">Φακός</string>
+    <string name="meetune_lock_face_motion">Κινούμενη εικόνα</string>
+    <string name="meetune_lock_face_camera">Κάμερα</string>
+    <string name="meetune_lock_face_charging">Φόρτιση, %1$s</string>
+</resources>

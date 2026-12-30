@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">Lommelykten er ikke tilgjengelig akkurat nå</string>
+    <string name="meetune_lock_no_camera">Fant ingen kameraapp</string>
+    <string name="meetune_lock_hold">Hold for å tilpasse</string>
+    <string name="meetune_seek_glow">Glød på søkelinjen</string>
+</resources>

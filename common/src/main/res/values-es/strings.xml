@@ -780,4 +780,12 @@
   <string name="local_backup_not_supported">La copia de seguridad automática no se admite en Android TV 11 o superior por restricciones del sistema. Usa Google Drive en su lugar.</string>
   <string name="stable_restore">Restaurar la versión estable (se perderán todos los datos)</string>
     <string name="backup_restore_failed">No se pudo restaurar la copia de seguridad</string>
+    <string name="subscribe_on_phone">Suscribirse en este teléfono</string>
+    <string name="unsubscribe_on_phone">Cancelar la suscripción en este teléfono</string>
+    <string name="subscribed_on_phone">%1$s está en tus suscripciones de este teléfono</string>
+    <string name="unsubscribed_on_phone">%1$s quitado de este teléfono</string>
+    <string name="unpin_playlist">Quitar la lista de la barra lateral</string>
+    <string name="backup_import_confirm">¿Importar esta copia de seguridad?</string>
+    <string name="subtitle_white_glass">Blanco sobre cristal esmerilado</string>
+    <string name="channel_sort_failed">No se pudo ordenar este canal. Inténtalo de nuevo.</string>
 </resources>

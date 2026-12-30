@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">Svetilka trenutno ni na voljo</string>
+    <string name="meetune_lock_no_camera">Ni najdene aplikacije za kamero</string>
+    <string name="meetune_lock_hold">Pridrži za prilagoditev</string>
+    <string name="meetune_seek_glow">Sij drsnika</string>
+</resources>

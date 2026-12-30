@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Sangtekst af %1$s</string>
+    <string name="meetune_lyrics_options">Oversæt eller skriv med latinske bogstaver</string>
+    <string name="meetune_lyrics_translate">Oversæt sangteksten</string>
+    <string name="meetune_lyrics_translate_summary">Betydningen under hver linje</string>
+    <string name="meetune_lyrics_translate_off">Fra</string>
+    <string name="meetune_lyrics_translating">Oversætter sangteksten…</string>
+    <string name="meetune_lyrics_translate_failed">Sangteksten kunne ikke oversættes. Tjek din forbindelse, og prøv igen</string>
+</resources>

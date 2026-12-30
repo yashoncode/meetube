@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Klepet</string>
+    <string name="party_chat_hint">Sporočilo, @ za omembo</string>
+    <string name="party_chat_note">To lahko preberejo vsi na zabavi. Sporočila gredo prek strežnika MeeTube, niso šifrirana od konca do konca in se izbrišejo, ko se zabava konča.</string>
+    <string name="party_chat_slow">Počakaj nekaj sekund pred naslednjim</string>
+    <string name="party_chat_react">Odzovi se z %s</string>
+    <string name="party_chat_delete">Izbriši za vse</string>
+</resources>

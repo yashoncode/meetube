@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">Vaizdo spalvos</string>
+    <string name="video_colors_compare">Palaikykite, kad palygintumėte</string>
+    <string name="video_colors_note">Visiems vaizdo įrašams, Shorts ir mini grotuvui. Kol įjungtas stilius, HDR vaizdo įrašai rodomi įprastomis spalvomis.</string>
+    <string name="video_colors_search_words">vaizdo spalvos sodrumas kontrastas ryškumas ekspozicija šiluma atspalvis tonas ryškus nustatymas filtras vaizdas išvaizda</string>
+    <string name="video_colors_exposure">Ekspozicija</string>
+    <string name="video_colors_brightness">Ryškumas</string>
+    <string name="video_colors_contrast">Kontrastas</string>
+    <string name="video_colors_saturation">Sodrumas</string>
+    <string name="video_colors_hue">Atspalvis</string>
+    <string name="video_colors_warmth">Šiluma</string>
+    <string name="video_colors_tint">Tonas</string>
+    <string name="video_colors_original">Originalas</string>
+    <string name="video_colors_vivid">Gyvas</string>
+    <string name="video_colors_punchy">Sodrus</string>
+    <string name="video_colors_anime">Anime</string>
+    <string name="video_colors_cinema">Kinas</string>
+    <string name="video_colors_warm">Šiltas</string>
+    <string name="video_colors_cool">Vėsus</string>
+    <string name="video_colors_soft">Švelnus</string>
+    <string name="video_colors_bright">Šviesus</string>
+    <string name="video_colors_night">Naktis</string>
+    <string name="video_colors_sunset">Saulėlydis</string>
+    <string name="video_colors_ocean">Vandenynas</string>
+    <string name="video_colors_vintage">Retro</string>
+    <string name="video_colors_faded">Išblukęs</string>
+    <string name="video_colors_sepia">Sepija</string>
+    <string name="video_colors_bw">Nespalvotas</string>
+    <string name="video_colors_noir">Noir</string>
+</resources>

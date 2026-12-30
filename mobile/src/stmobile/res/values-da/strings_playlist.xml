@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">af %1$s</string>
+    <string name="mobile_playlist_type">Playliste</string>
+    <string name="mobile_playlist_download_all">Download alle</string>
+    <string name="mobile_playlist_download_quality">Downloadkvalitet for alle videoer</string>
+    <string name="mobile_playlist_download_best">Bedste tilgængelige</string>
+    <string name="mobile_playlist_download_queued">%1$d videoer sat i kø</string>
+    <string name="mobile_playlist_download_skipped">%1$d videoer sat i kø. %2$d er ikke tilgængelige.</string>
+    <string name="mobile_playlist_load_failed">Hele playlisten kunne ikke indlæses. Prøv igen.</string>
+    <string name="mobile_playlist_sort">Sortér efter</string>
+    <string name="mobile_playlist_sort_manual">Manuelt</string>
+    <string name="mobile_playlist_sort_newest">Udgivelsesdato (nyeste)</string>
+    <string name="mobile_playlist_sort_oldest">Udgivelsesdato (ældste)</string>
+    <string name="mobile_playlist_sort_popular">Mest populære</string>
+    <string name="mobile_playlist_filter_all">Alle</string>
+    <string name="mobile_playlist_filter_videos">Videoer</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Vælg alle</string>
+    <string name="mobile_playlist_selected">%1$d valgt</string>
+    <string name="mobile_playlist_download_selected">Download</string>
+    <string name="mobile_playlist_add_videos">Tilføj videoer</string>
+    <string name="mobile_playlist_add_hint">Søg for at føje til %1$s</string>
+    <string name="mobile_playlist_loading">Indlæser playlisten</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videoer</item>
+    </plurals>
+</resources>

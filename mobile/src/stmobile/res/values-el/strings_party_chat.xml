@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Συνομιλία</string>
+    <string name="party_chat_hint">Μήνυμα, @ για αναφορά</string>
+    <string name="party_chat_note">Όλοι στο party μπορούν να τα διαβάσουν. Τα μηνύματα περνούν από τον διακομιστή του MeeTube, δεν έχουν κρυπτογράφηση από άκρο σε άκρο και διαγράφονται όταν τελειώσει το party.</string>
+    <string name="party_chat_slow">Περιμένετε λίγα δευτερόλεπτα πριν από το επόμενο</string>
+    <string name="party_chat_react">Αντίδραση με %s</string>
+    <string name="party_chat_delete">Διαγραφή για όλους</string>
+</resources>

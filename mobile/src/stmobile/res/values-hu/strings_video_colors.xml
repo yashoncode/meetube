@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">Videó színei</string>
+    <string name="video_colors_compare">Tartsa lenyomva az összehasonlításhoz</string>
+    <string name="video_colors_note">Minden videóhoz, Shortshoz és a minilejátszóhoz. Amíg egy megjelenés be van kapcsolva, a HDR-videók normál színekkel játszanak.</string>
+    <string name="video_colors_search_words">videó színek telítettség kontraszt fényerő expozíció melegség árnyalat színezet élénk előbeállítás szűrő kép megjelenés</string>
+    <string name="video_colors_exposure">Expozíció</string>
+    <string name="video_colors_brightness">Fényerő</string>
+    <string name="video_colors_contrast">Kontraszt</string>
+    <string name="video_colors_saturation">Telítettség</string>
+    <string name="video_colors_hue">Színárnyalat</string>
+    <string name="video_colors_warmth">Melegség</string>
+    <string name="video_colors_tint">Színezet</string>
+    <string name="video_colors_original">Eredeti</string>
+    <string name="video_colors_vivid">Élénk</string>
+    <string name="video_colors_punchy">Ütős</string>
+    <string name="video_colors_anime">Anime</string>
+    <string name="video_colors_cinema">Mozi</string>
+    <string name="video_colors_warm">Meleg</string>
+    <string name="video_colors_cool">Hideg</string>
+    <string name="video_colors_soft">Lágy</string>
+    <string name="video_colors_bright">Világos</string>
+    <string name="video_colors_night">Éjszaka</string>
+    <string name="video_colors_sunset">Naplemente</string>
+    <string name="video_colors_ocean">Óceán</string>
+    <string name="video_colors_vintage">Retró</string>
+    <string name="video_colors_faded">Fakó</string>
+    <string name="video_colors_sepia">Szépia</string>
+    <string name="video_colors_bw">Fekete-fehér</string>
+    <string name="video_colors_noir">Noir</string>
+</resources>

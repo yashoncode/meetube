@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">Barvy videa</string>
+    <string name="video_colors_compare">Podržením porovnáte</string>
+    <string name="video_colors_note">Pro všechna videa, Shorts i minipřehrávač. Když je vzhled zapnutý, HDR videa se přehrávají ve standardních barvách.</string>
+    <string name="video_colors_search_words">barvy videa barva sytost kontrast jas expozice teplota odstín tón živé předvolba filtr obraz vzhled</string>
+    <string name="video_colors_exposure">Expozice</string>
+    <string name="video_colors_brightness">Jas</string>
+    <string name="video_colors_contrast">Kontrast</string>
+    <string name="video_colors_saturation">Sytost</string>
+    <string name="video_colors_hue">Odstín</string>
+    <string name="video_colors_warmth">Teplota</string>
+    <string name="video_colors_tint">Tón</string>
+    <string name="video_colors_original">Původní</string>
+    <string name="video_colors_vivid">Živé</string>
+    <string name="video_colors_punchy">Výrazné</string>
+    <string name="video_colors_anime">Anime</string>
+    <string name="video_colors_cinema">Kino</string>
+    <string name="video_colors_warm">Teplé</string>
+    <string name="video_colors_cool">Studené</string>
+    <string name="video_colors_soft">Jemné</string>
+    <string name="video_colors_bright">Světlé</string>
+    <string name="video_colors_night">Noc</string>
+    <string name="video_colors_sunset">Západ slunce</string>
+    <string name="video_colors_ocean">Oceán</string>
+    <string name="video_colors_vintage">Retro</string>
+    <string name="video_colors_faded">Vybledlé</string>
+    <string name="video_colors_sepia">Sépie</string>
+    <string name="video_colors_bw">Černobílé</string>
+    <string name="video_colors_noir">Noir</string>
+</resources>

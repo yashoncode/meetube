@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">পাসকোড লিখুন</string>
+    <string name="meetune_lock_code_choose">একটি পাসকোড বেছে নিন</string>
+    <string name="meetune_lock_code_again">আবার লিখুন</string>
+    <string name="meetune_lock_code_mismatch">পাসকোড দুটি মেলেনি। আবার শুরু করুন।</string>
+    <string name="meetune_lock_code_wrong">ভুল পাসকোড</string>
+    <string name="meetune_lock_code_wait">%1$s সেকেন্ড পরে আবার চেষ্টা করুন</string>
+    <string name="meetune_lock_code_wait_min">%1$s মিনিট পরে আবার চেষ্টা করুন</string>
+    <string name="meetune_lock_code_digits">এর বদলে %1$s সংখ্যার কোড ব্যবহার করুন</string>
+    <string name="meetune_lock_code_no_recovery">এই ফোনে স্ক্রিন লক নেই, তাই পাসকোড ভুলে গেলে তা আর ফেরানো যাবে না।</string>
+    <string name="meetune_lock_code_forgot">পাসকোড ভুলে গেছেন?</string>
+    <string name="meetune_lock_code_forgot_title">MeeTune-এর পাসকোড সরান</string>
+    <string name="meetune_lock_code_forgot_text">ফোনের নিজস্ব স্ক্রিন লক দিয়ে আনলক করুন।</string>
+    <string name="meetune_lock_code_fingerprint">ফিঙ্গারপ্রিন্ট ব্যবহার করুন</string>
+    <string name="meetune_lock_code_fingerprint_title">MeeTune আনলক করুন</string>
+    <string name="meetune_lock_code_use_code">পাসকোড ব্যবহার করুন</string>
+    <string name="meetune_lock_code_delete">মুছুন</string>
+    <string name="meetune_lock_code_cancel">বাতিল করুন</string>
+    <string name="meetune_lock_code_dots">%2$sটির মধ্যে %1$sটি সংখ্যা লেখা হয়েছে</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">Ficklampan är inte tillgänglig just nu</string>
+    <string name="meetune_lock_no_camera">Ingen kameraapp hittades</string>
+    <string name="meetune_lock_hold">Håll ned för att anpassa</string>
+    <string name="meetune_seek_glow">Glöd på förloppsindikatorn</string>
+</resources>

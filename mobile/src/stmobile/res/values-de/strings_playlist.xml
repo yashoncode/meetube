@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">von %1$s</string>
+    <string name="mobile_playlist_type">Playlist</string>
+    <string name="mobile_playlist_download_all">Alle herunterladen</string>
+    <string name="mobile_playlist_download_quality">Downloadqualität für alle Videos</string>
+    <string name="mobile_playlist_download_best">Beste verfügbare</string>
+    <string name="mobile_playlist_download_queued">%1$d Videos in der Warteschlange</string>
+    <string name="mobile_playlist_download_skipped">%1$d Videos in der Warteschlange. %2$d nicht verfügbar.</string>
+    <string name="mobile_playlist_load_failed">Die ganze Playlist konnte nicht geladen werden. Versuchen Sie es noch einmal.</string>
+    <string name="mobile_playlist_sort">Sortieren nach</string>
+    <string name="mobile_playlist_sort_manual">Manuell</string>
+    <string name="mobile_playlist_sort_newest">Veröffentlichungsdatum (neueste)</string>
+    <string name="mobile_playlist_sort_oldest">Veröffentlichungsdatum (älteste)</string>
+    <string name="mobile_playlist_sort_popular">Am beliebtesten</string>
+    <string name="mobile_playlist_filter_all">Alle</string>
+    <string name="mobile_playlist_filter_videos">Videos</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Alle auswählen</string>
+    <string name="mobile_playlist_selected">%1$d ausgewählt</string>
+    <string name="mobile_playlist_download_selected">Herunterladen</string>
+    <string name="mobile_playlist_add_videos">Videos hinzufügen</string>
+    <string name="mobile_playlist_add_hint">Suchen, um zu %1$s hinzuzufügen</string>
+    <string name="mobile_playlist_loading">Playlist wird geladen</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d Video</item>
+        <item quantity="other">%d Videos</item>
+    </plurals>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">슬로우 + 리버브</string>
+    <string name="meetune_slowed_speed">속도</string>
+    <string name="meetune_slowed_reverb">리버브</string>
+    <string name="meetune_slowed_bass">베이스</string>
+    <string name="meetune_slowed_keep_pitch">원래 음정 유지</string>
+    <string name="meetune_slowed_preset">슬로우</string>
+    <string name="meetune_slowed_nightcore">나이트코어</string>
+</resources>

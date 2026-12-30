@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">برای باز کردن قفل به بالا بکشید</string>
+    <string name="meetune_lock_face_seek">موقعیت آهنگ</string>
+    <string name="meetune_lock_face_seek_state">%1$s از %2$s</string>
+    <string name="meetune_lock_face_torch">چراغ‌قوه</string>
+    <string name="meetune_lock_face_motion">تصویر متحرک</string>
+    <string name="meetune_lock_face_camera">دوربین</string>
+    <string name="meetune_lock_face_charging">در حال شارژ، %1$s</string>
+</resources>

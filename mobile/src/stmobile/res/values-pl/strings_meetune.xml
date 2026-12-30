@@ -140,6 +140,10 @@
     <string name="meetune_eq_sound">Dźwięk</string>
     <string name="meetune_eq_off">Wyłączony</string>
     <string name="meetune_eq_note">Korektor zmienia brzmienie utworów w MeeTune, zanim dźwięk trafi do systemu. Filmy w MeeTube mają własne ustawienia dźwięku.</string>
+    <string name="meetune_eq_band_count">%1$d pasm</string>
+    <string name="meetune_eq_devices">Osobno dla każdego urządzenia</string>
+    <string name="meetune_eq_devices_note">Telefon oraz każde słuchawki i głośnik mają własne ustawienia korektora. Podłącz urządzenie i ustaw je tutaj.</string>
+    <string name="meetune_eq_wired">Słuchawki przewodowe</string>
     <string name="meetune_eq_dynamic">Dynamiczny</string>
     <string name="meetune_eq_manual">Ręczny</string>
     <string name="meetune_eq_tone">Barwa</string>
@@ -202,7 +206,6 @@
     <string name="meetune_button_cast">Przycisk przesyłania</string>
     <string name="meetune_button_queue">Przycisk kolejki</string>
     <string name="meetune_button_comments">Przycisk komentarzy</string>
-    <string name="meetune_button_summary">W dolnym rzędzie odtwarzacza</string>
     <string name="meetune_best_part_pill">Przycisk „Najlepszy fragment”</string>
     <string name="meetune_mini_like">Polubienia w miniodtwarzaczu</string>
     <string name="meetune_mini_like_summary">Serce obok przycisku pauzy na pasku utworu. Po wyłączeniu pozostaje tylko przycisk odtwarzania i pauzy</string>
@@ -248,6 +251,7 @@
     <string name="meetune_info_length">Czas trwania</string>
     <string name="meetune_info_audio">Dźwięk</string>
     <string name="meetune_spatial">Dźwięk przestrzenny</string>
+    <string name="meetune_spatial_and_8d">Dźwięk przestrzenny i 8D</string>
     <string name="meetune_spatial_off_summary">Utwory brzmią tak, jak je nagrano</string>
     <string name="meetune_spatial_light">Subtelny</string>
     <string name="meetune_spatial_light_summary">Szersza scena w słuchawkach, z brzmieniem bliskim oryginałowi</string>
@@ -257,6 +261,7 @@
     <string name="meetune_spatial_cinema_summary">Najszersza scena, największa przestrzeń i głębszy bas</string>
     <string name="meetune_spatial_wide">Szeroki</string>
     <string name="meetune_spatial_wide_summary">Wyraziste brzmienie i szeroka scena stereo</string>
+    <string name="meetune_spatial_orbit_summary">Utwór powoli krąży wokół głowy, do słuchawek</string>
     <string name="meetune_enhance">Ulepszanie dźwięku</string>
     <string name="meetune_enhanced">Ulepszony dźwięk</string>
     <string name="meetune_enhance_summary">Dostraja się do każdego utworu: delikatnie podbija przytłumione wysokie tony i słaby bas, a łagodzi ostre lub dudniące brzmienie. Utwory, które już brzmią dobrze, prawie się nie zmieniają</string>
@@ -287,7 +292,7 @@
     <string name="meetune_stream_mobile">Przez dane komórkowe</string>
     <string name="meetune_stream_note">Ustawienie dla danych komórkowych obejmuje też hotspoty i inne sieci z limitem transferu</string>
     <string name="meetune_set_group_music">Muzyka</string>
-    <string name="meetune_set_sound_playback">Dźwięk i odtwarzanie</string>
+    <string name="meetune_set_headphones">Słuchawki</string>
     <string name="meetune_speed_dial">Szybki wybór</string>
     <string name="meetune_cover_glow">Poświata za okładką</string>
     <string name="meetune_cover_glow_summary">Delikatna poświata za każdą okładką. Wyłącz ją, aby przewijanie było płynniejsze</string>

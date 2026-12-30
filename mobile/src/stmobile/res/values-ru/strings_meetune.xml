@@ -63,6 +63,10 @@
     <string name="meetune_eq_sound">Звук</string>
     <string name="meetune_eq_off">Выкл.</string>
     <string name="meetune_eq_note">Для музыки MeeTune; на видео MeeTube не влияет.</string>
+    <string name="meetune_eq_band_count">%1$d полос</string>
+    <string name="meetune_eq_devices">Отдельно для каждого устройства</string>
+    <string name="meetune_eq_devices_note">У телефона и у каждых наушников или колонки свой эквалайзер. Подключите устройство и настройте его здесь.</string>
+    <string name="meetune_eq_wired">Проводные наушники</string>
     <string name="meetune_eq_dynamic">Динамический</string>
     <string name="meetune_eq_manual">Вручную</string>
     <string name="meetune_eq_tone">Тембр</string>
@@ -292,7 +296,6 @@
     <string name="meetune_button_cast">Кнопка трансляции</string>
     <string name="meetune_button_queue">Кнопка очереди</string>
     <string name="meetune_button_comments">Кнопка комментариев</string>
-    <string name="meetune_button_summary">В нижнем ряду плеера</string>
     <string name="meetune_best_part_pill">Кнопка лучшего момента</string>
     <string name="meetune_fold">Когда панель скрывается</string>
     <string name="meetune_fold_both">Главная и Поиск</string>
@@ -347,6 +350,7 @@
     <string name="meetune_karaoke_delete_message">Удалить модель YkAI? MeeTune AI Karaoke выключится, пока вы не загрузите её снова.</string>
     <string name="meetune_karaoke_delete_failed">Не удалось удалить караоке. Попробуйте снова</string>
     <string name="meetune_spatial">Пространственный звук</string>
+    <string name="meetune_spatial_and_8d">Пространственный звук и 8D</string>
     <string name="meetune_spatial_off_summary">Песни в том виде, в каком записаны</string>
     <string name="meetune_spatial_light">Лёгкий</string>
     <string name="meetune_spatial_light_summary">Более широкая сцена в наушниках, близко к оригиналу</string>
@@ -356,6 +360,7 @@
     <string name="meetune_spatial_cinema_summary">Самый широкий и просторный, с более глубоким басом</string>
     <string name="meetune_spatial_wide">Широкий</string>
     <string name="meetune_spatial_wide_summary">Чётко и широко, стерео раздвинуто</string>
+    <string name="meetune_spatial_orbit_summary">Песня медленно кружит вокруг головы, для наушников</string>
     <string name="meetune_enhance">Улучшение звука</string>
     <string name="meetune_enhanced">Улучшенный звук</string>
     <string name="meetune_enhance_summary">Подстраивается под каждую песню: мягко поднимает глухие верха и слабый бас, смягчает резкий или гулкий звук. Песни, которые уже звучат ровно, почти не меняются</string>
@@ -391,7 +396,7 @@
     <string name="meetune_stream_mobile">В мобильной сети</string>
     <string name="meetune_stream_note">Мобильная сеть включает точки доступа и другие лимитные сети</string>
     <string name="meetune_set_group_music">Музыка</string>
-    <string name="meetune_set_sound_playback">Звук и воспроизведение</string>
+    <string name="meetune_set_headphones">Наушники</string>
     <string name="meetune_speed_dial">Быстрый набор</string>
     <string name="meetune_cover_glow">Свечение обложек</string>
     <string name="meetune_cover_glow_summary">Мягкое свечение за каждой обложкой. Выключите для более плавной прокрутки</string>
@@ -604,4 +609,7 @@
     <string name="meetune_remove_cards_ask">Удалить из библиотеки (%1$d)? Созданные вами плейлисты будут удалены навсегда.</string>
     <string name="meetune_swipe_anywhere">Сворачивать свайпом вниз в любом месте</string>
     <string name="meetune_swipe_anywhere_summary">Свайп вниз от любой части плеера сворачивает его. Если выкл., только свайп, начатый сверху</string>
+    <string name="meetune_lrc_folder">Тексты для музыки на телефоне</string>
+    <string name="meetune_lrc_folder_summary">Выберите папку с песнями, чтобы приложение могло читать их файлы .lrc. Тексты внутри самих файлов песен показываются и без этого</string>
+    <string name="meetune_lrc_folder_set">Тексты из этой папки будут показаны вместе с песнями</string>
 </resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Die Startseite ist in diesem Profil aus. Videos finden Sie in „Suche“ und „Abos“.</string>
+    <string name="mobile_profile_approved_empty">Hier gibt es nichts von zugelassenen Kanälen. Ein Erwachsener lässt einen Kanal zu, indem er ihn abonniert.</string>
+    <string name="mobile_profile_not_approved">Dieser Kanal ist nicht zugelassen</string>
+    <string name="mobile_profile_not_approved_text">Ein Erwachsener kann %1$s zulassen. Dann laufen die Videos in diesem Profil.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Ein Erwachsener kann ihn zulassen. Dann laufen seine Videos in diesem Profil.</string>
+    <string name="mobile_profile_approve">Kanal zulassen</string>
+</resources>

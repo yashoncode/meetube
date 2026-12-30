@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Chat</string>
+    <string name="party_chat_hint">Viesti, mainitse @-merkillä</string>
+    <string name="party_chat_note">Kaikki bileissä olevat voivat lukea tämän. Viestit kulkevat MeeTuben palvelimen kautta, niitä ei salata päästä päähän, ja ne poistetaan bileiden päätyttyä.</string>
+    <string name="party_chat_slow">Odota muutama sekunti ennen seuraavaa</string>
+    <string name="party_chat_react">Reagoi: %s</string>
+    <string name="party_chat_delete">Poista kaikilta</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">Ο φακός δεν είναι διαθέσιμος αυτήν τη στιγμή</string>
+    <string name="meetune_lock_no_camera">Δεν βρέθηκε εφαρμογή κάμερας</string>
+    <string name="meetune_lock_hold">Πατήστε παρατεταμένα για προσαρμογή</string>
+    <string name="meetune_seek_glow">Λάμψη μπάρας αναζήτησης</string>
+</resources>

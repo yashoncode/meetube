@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">আনলক করতে উপরে সোয়াইপ করুন</string>
+    <string name="meetune_lock_face_seek">গানের অবস্থান</string>
+    <string name="meetune_lock_face_seek_state">%2$s-এর মধ্যে %1$s</string>
+    <string name="meetune_lock_face_torch">টর্চ</string>
+    <string name="meetune_lock_face_motion">চলমান ছবি</string>
+    <string name="meetune_lock_face_camera">ক্যামেরা</string>
+    <string name="meetune_lock_face_charging">চার্জ হচ্ছে, %1$s</string>
+</resources>

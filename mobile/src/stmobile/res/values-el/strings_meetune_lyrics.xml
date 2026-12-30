@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Στίχοι από %1$s</string>
+    <string name="meetune_lyrics_options">Μετάφραση ή λατινική γραφή</string>
+    <string name="meetune_lyrics_translate">Μετάφραση στίχων</string>
+    <string name="meetune_lyrics_translate_summary">Το νόημα κάτω από κάθε γραμμή</string>
+    <string name="meetune_lyrics_translate_off">Ανενεργό</string>
+    <string name="meetune_lyrics_translating">Μετάφραση στίχων…</string>
+    <string name="meetune_lyrics_translate_failed">Δεν ήταν δυνατή η μετάφραση των στίχων. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά</string>
+</resources>

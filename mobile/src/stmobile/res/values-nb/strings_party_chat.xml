@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Chat</string>
+    <string name="party_chat_hint">Melding, @ for å nevne noen</string>
+    <string name="party_chat_note">Alle i festen kan lese dette. Meldingene går gjennom MeeTubes server, er ikke ende-til-ende-kryptert og slettes når festen er over.</string>
+    <string name="party_chat_slow">Vent noen sekunder før neste</string>
+    <string name="party_chat_react">Reager med %s</string>
+    <string name="party_chat_delete">Slett for alle</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">Colori del video</string>
+    <string name="video_colors_compare">Tieni premuto per confrontare</string>
+    <string name="video_colors_note">Per tutti i video, Shorts e mini player. Con un look attivo, i video HDR si riproducono in colori standard.</string>
+    <string name="video_colors_search_words">colori video saturazione contrasto luminosità esposizione calore tonalità tinta vivido preset filtro immagine look</string>
+    <string name="video_colors_exposure">Esposizione</string>
+    <string name="video_colors_brightness">Luminosità</string>
+    <string name="video_colors_contrast">Contrasto</string>
+    <string name="video_colors_saturation">Saturazione</string>
+    <string name="video_colors_hue">Tonalità</string>
+    <string name="video_colors_warmth">Calore</string>
+    <string name="video_colors_tint">Tinta</string>
+    <string name="video_colors_original">Originale</string>
+    <string name="video_colors_vivid">Vivido</string>
+    <string name="video_colors_punchy">Deciso</string>
+    <string name="video_colors_anime">Anime</string>
+    <string name="video_colors_cinema">Cinema</string>
+    <string name="video_colors_warm">Caldo</string>
+    <string name="video_colors_cool">Freddo</string>
+    <string name="video_colors_soft">Morbido</string>
+    <string name="video_colors_bright">Luminoso</string>
+    <string name="video_colors_night">Notte</string>
+    <string name="video_colors_sunset">Tramonto</string>
+    <string name="video_colors_ocean">Oceano</string>
+    <string name="video_colors_vintage">Vintage</string>
+    <string name="video_colors_faded">Sbiadito</string>
+    <string name="video_colors_sepia">Seppia</string>
+    <string name="video_colors_bw">Bianco e nero</string>
+    <string name="video_colors_noir">Noir</string>
+</resources>

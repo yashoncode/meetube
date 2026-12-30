@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">از %1$s</string>
+    <string name="mobile_playlist_type">فهرست پخش</string>
+    <string name="mobile_playlist_download_all">دانلود همه</string>
+    <string name="mobile_playlist_download_quality">کیفیت دانلود همه ویدیوها</string>
+    <string name="mobile_playlist_download_best">بهترین کیفیت موجود</string>
+    <string name="mobile_playlist_download_queued">%1$d ویدیو در صف قرار گرفت</string>
+    <string name="mobile_playlist_download_skipped">%1$d ویدیو در صف قرار گرفت. %2$d ویدیو در دسترس نیست.</string>
+    <string name="mobile_playlist_load_failed">فهرست پخش کامل بارگیری نشد. دوباره امتحان کنید.</string>
+    <string name="mobile_playlist_sort">مرتب‌سازی بر اساس</string>
+    <string name="mobile_playlist_sort_manual">دستی</string>
+    <string name="mobile_playlist_sort_newest">تاریخ انتشار (جدیدترین)</string>
+    <string name="mobile_playlist_sort_oldest">تاریخ انتشار (قدیمی‌ترین)</string>
+    <string name="mobile_playlist_sort_popular">محبوب‌ترین</string>
+    <string name="mobile_playlist_filter_all">همه</string>
+    <string name="mobile_playlist_filter_videos">ویدیوها</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">انتخاب همه</string>
+    <string name="mobile_playlist_selected">%1$d مورد انتخاب شد</string>
+    <string name="mobile_playlist_download_selected">دانلود</string>
+    <string name="mobile_playlist_add_videos">افزودن ویدیو</string>
+    <string name="mobile_playlist_add_hint">برای افزودن به %1$s جستجو کنید</string>
+    <string name="mobile_playlist_loading">در حال بارگیری فهرست پخش</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d ویدیو</item>
+        <item quantity="other">%d ویدیو</item>
+    </plurals>
+</resources>

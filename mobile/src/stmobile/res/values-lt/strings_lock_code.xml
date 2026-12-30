@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Įveskite kodą</string>
+    <string name="meetune_lock_code_choose">Pasirinkite kodą</string>
+    <string name="meetune_lock_code_again">Įveskite dar kartą</string>
+    <string name="meetune_lock_code_mismatch">Kodai nesutampa. Pradėkite iš naujo.</string>
+    <string name="meetune_lock_code_wrong">Neteisingas kodas</string>
+    <string name="meetune_lock_code_wait">Bandykite dar kartą po %1$s sek.</string>
+    <string name="meetune_lock_code_wait_min">Bandykite dar kartą po %1$s min.</string>
+    <string name="meetune_lock_code_digits">Naudoti %1$s skaitmenis</string>
+    <string name="meetune_lock_code_no_recovery">Šiame telefone nėra ekrano užrakto, todėl pamiršto kodo atkurti negalima.</string>
+    <string name="meetune_lock_code_forgot">Pamiršote kodą?</string>
+    <string name="meetune_lock_code_forgot_title">Pašalinti MeeTune kodą</string>
+    <string name="meetune_lock_code_forgot_text">Atrakinkite telefono ekrano užraktu.</string>
+    <string name="meetune_lock_code_fingerprint">Naudoti piršto antspaudą</string>
+    <string name="meetune_lock_code_fingerprint_title">Atrakinti MeeTune</string>
+    <string name="meetune_lock_code_use_code">Naudoti kodą</string>
+    <string name="meetune_lock_code_delete">Ištrinti</string>
+    <string name="meetune_lock_code_cancel">Atšaukti</string>
+    <string name="meetune_lock_code_dots">Įvesta skaitmenų: %1$s iš %2$s</string>
+</resources>

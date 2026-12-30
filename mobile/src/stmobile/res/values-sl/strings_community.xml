@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Objave</string>
+    <string name="mobile_channel_sort">Razvrsti</string>
+    <string name="mobile_posts_title">%1$s objav</string>
+    <string name="mobile_posts_empty">Ni še objav</string>
+    <string name="mobile_posts_image">Slika objave</string>
+    <string name="mobile_posts_likes">Všečki: %1$s</string>
+    <string name="mobile_posts_replies">Odgovori: %1$s</string>
+    <string name="mobile_posts_like">Všečkaj objavo</string>
+    <string name="mobile_posts_like_failed">Objave ni bilo mogoče všečkati. Poskusi znova.</string>
+    <string name="mobile_posts_comments_read_only">Všečkanje in odgovarjanje na komentarje objav še ni na voljo</string>
+    <string name="mobile_comments_just_now">Pravkar</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d slika</item>
+        <item quantity="two">%1$d sliki</item>
+        <item quantity="few">%1$d slike</item>
+        <item quantity="other">%1$d slik</item>
+    </plurals>
+</resources>

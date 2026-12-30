@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Iniciar sessão no YouTube</string>
+    <string name="mobile_web_signin_privacy">Esta é a página do próprio Google. O MeeTube nunca vê a sua palavra-passe.</string>
+    <string name="mobile_web_signin_loading">A abrir o Google</string>
+    <string name="mobile_web_signin_finishing">A concluir o início de sessão</string>
+    <string name="mobile_web_signin_failed">Não foi possível concluir o início de sessão no YouTube. Verifique a ligação e tente novamente.</string>
+    <string name="mobile_web_signin_retry">Repetir</string>
+    <string name="mobile_web_signin_explain_title">Mais um início de sessão</string>
+    <string name="mobile_web_signin_explain_need">Para enviar mensagens no chat em direto e gostar de publicações, tem de iniciar sessão na página Web do YouTube. Demora um minuto e só se faz uma vez.</string>
+    <string name="mobile_web_signin_explain_current">O início de sessão atual mantém-se e continua a tratar de vídeos, histórico e subscrições.</string>
+    <string name="mobile_web_signin_explain_risk">Use a mesma Conta Google. O Google não aprova aplicações não oficiais, por isso há um pequeno risco para a conta que usar.</string>
+    <string name="mobile_web_signin_google">Iniciar sessão com o Google</string>
+    <string name="mobile_web_signin_not_now">Agora não</string>
+    <string name="mobile_web_signin_sign_out">Terminar o início de sessão Web do YouTube?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Terá de iniciar sessão novamente para enviar mensagens no chat em direto. O início de sessão atual no MeeTube mantém-se.</string>
+    <string name="mobile_web_signin_sign_out_failed">Não foi possível terminar sessão. Tente novamente.</string>
+    <string name="mobile_web_signin_signed_out">Sessão Web do YouTube terminada</string>
+    <string name="mobile_web_signin_add">Adicionar conta Web</string>
+    <string name="mobile_web_signin_choose">Conversar como</string>
+    <string name="mobile_web_signin_switch">Mudar de conta Web</string>
+    <string name="mobile_web_signin_expired">O início de sessão Web do YouTube expirou. Inicie sessão novamente.</string>
+    <string name="mobile_chat_as">Conversar como %1$s</string>
+    <string name="mobile_chat_hint">Diga algo</string>
+    <string name="mobile_chat_send">Enviar mensagem</string>
+    <string name="mobile_chat_send_failed">Não foi possível enviar a mensagem. Tente novamente.</string>
+    <string name="mobile_chat_not_ready">O chat ainda não está pronto. Tente daqui a pouco.</string>
+    <string name="mobile_web_account_unnamed">Conta Google</string>
+</resources>

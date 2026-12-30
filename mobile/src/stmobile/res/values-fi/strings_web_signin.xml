@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Kirjaudu YouTubeen</string>
+    <string name="mobile_web_signin_privacy">Tämä on Googlen oma sivu. MeeTube ei koskaan näe salasanaasi.</string>
+    <string name="mobile_web_signin_loading">Avataan Google</string>
+    <string name="mobile_web_signin_finishing">Viimeistellään kirjautumista</string>
+    <string name="mobile_web_signin_failed">YouTube-kirjautumista ei voitu viimeistellä. Tarkista yhteys ja yritä uudelleen.</string>
+    <string name="mobile_web_signin_retry">Yritä uudelleen</string>
+    <string name="mobile_web_signin_explain_title">Vielä yksi kirjautuminen</string>
+    <string name="mobile_web_signin_explain_need">Live-chat-viestien lähettäminen ja julkaisuista tykkääminen vaativat kirjautumisen YouTuben omalla verkkosivulla. Se vie minuutin, ja teet sen vain kerran.</string>
+    <string name="mobile_web_signin_explain_current">Nykyinen kirjautumisesi pysyy ennallaan ja hoitaa edelleen videot, historian ja tilaukset.</string>
+    <string name="mobile_web_signin_explain_risk">Käytä samaa Google-tiliä. Google ei hyväksy epävirallisia sovelluksia, joten käyttämääsi tiliin liittyy pieni riski.</string>
+    <string name="mobile_web_signin_google">Kirjaudu Google-tilillä</string>
+    <string name="mobile_web_signin_not_now">Ei nyt</string>
+    <string name="mobile_web_signin_sign_out">Kirjaudutaanko ulos YouTuben verkkokirjautumisesta?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Sinun on kirjauduttava uudelleen lähettääksesi live-chat-viestejä. Nykyinen MeeTube-kirjautumisesi pysyy ennallaan.</string>
+    <string name="mobile_web_signin_sign_out_failed">Uloskirjautuminen epäonnistui. Yritä uudelleen.</string>
+    <string name="mobile_web_signin_signed_out">Kirjauduttu ulos YouTuben verkkokirjautumisesta</string>
+    <string name="mobile_web_signin_add">Lisää verkkotili</string>
+    <string name="mobile_web_signin_choose">Chattaa nimellä</string>
+    <string name="mobile_web_signin_switch">Vaihda verkkotiliä</string>
+    <string name="mobile_web_signin_expired">YouTuben verkkokirjautumisesi on vanhentunut. Kirjaudu uudelleen.</string>
+    <string name="mobile_chat_as">Chattaa nimellä %1$s</string>
+    <string name="mobile_chat_hint">Sano jotain</string>
+    <string name="mobile_chat_send">Lähetä viesti</string>
+    <string name="mobile_chat_send_failed">Viestin lähettäminen epäonnistui. Yritä uudelleen.</string>
+    <string name="mobile_chat_not_ready">Chat ei ole vielä valmis. Yritä hetken kuluttua uudelleen.</string>
+    <string name="mobile_web_account_unnamed">Google-tili</string>
+</resources>

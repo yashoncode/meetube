@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Beranda nonaktif di profil ini. Temukan video di Penelusuran dan Subscription.</string>
+    <string name="mobile_profile_approved_empty">Tidak ada apa pun dari channel yang disetujui di sini. Orang dewasa menyetujui channel dengan subscribe.</string>
+    <string name="mobile_profile_not_approved">Channel ini belum disetujui</string>
+    <string name="mobile_profile_not_approved_text">Orang dewasa bisa menyetujui %1$s. Setelah itu videonya bisa diputar di profil ini.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Orang dewasa bisa menyetujuinya. Setelah itu videonya bisa diputar di profil ini.</string>
+    <string name="mobile_profile_approve">Setujui channel</string>
+</resources>

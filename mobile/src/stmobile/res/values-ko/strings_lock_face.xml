@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">위로 스와이프하여 잠금 해제</string>
+    <string name="meetune_lock_face_seek">곡 재생 위치</string>
+    <string name="meetune_lock_face_seek_state">%1$s / %2$s</string>
+    <string name="meetune_lock_face_torch">손전등</string>
+    <string name="meetune_lock_face_motion">움직이는 이미지</string>
+    <string name="meetune_lock_face_camera">카메라</string>
+    <string name="meetune_lock_face_charging">충전 중, %1$s</string>
+</resources>

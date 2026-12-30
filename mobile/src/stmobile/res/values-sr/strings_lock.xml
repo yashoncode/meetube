@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">Батеријска лампа тренутно није доступна</string>
+    <string name="meetune_lock_no_camera">Није пронађена апликација за камеру</string>
+    <string name="meetune_lock_hold">Задржите за прилагођавање</string>
+    <string name="meetune_seek_glow">Сјај траке за премотавање</string>
+</resources>

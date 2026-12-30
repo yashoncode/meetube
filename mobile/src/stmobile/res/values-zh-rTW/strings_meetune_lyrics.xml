@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">歌詞來源：%1$s</string>
+    <string name="meetune_lyrics_options">翻譯或羅馬拼音</string>
+    <string name="meetune_lyrics_translate">翻譯歌詞</string>
+    <string name="meetune_lyrics_translate_summary">在每一句下方顯示意思</string>
+    <string name="meetune_lyrics_translate_off">關閉</string>
+    <string name="meetune_lyrics_translating">正在翻譯歌詞…</string>
+    <string name="meetune_lyrics_translate_failed">無法翻譯歌詞。請檢查連線後再試一次</string>
+</resources>

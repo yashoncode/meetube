@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">영상 색감</string>
+    <string name="video_colors_compare">길게 눌러 비교</string>
+    <string name="video_colors_note">모든 동영상, Shorts, 미니 플레이어에 적용됩니다. 색감이 켜져 있으면 HDR 동영상은 표준 색으로 재생됩니다.</string>
+    <string name="video_colors_search_words">영상 색감 색 채도 대비 밝기 노출 따뜻함 색조 틴트 선명 프리셋 필터 화면 모양</string>
+    <string name="video_colors_exposure">노출</string>
+    <string name="video_colors_brightness">밝기</string>
+    <string name="video_colors_contrast">대비</string>
+    <string name="video_colors_saturation">채도</string>
+    <string name="video_colors_hue">색상</string>
+    <string name="video_colors_warmth">따뜻함</string>
+    <string name="video_colors_tint">틴트</string>
+    <string name="video_colors_original">원본</string>
+    <string name="video_colors_vivid">선명</string>
+    <string name="video_colors_punchy">강렬</string>
+    <string name="video_colors_anime">애니메이션</string>
+    <string name="video_colors_cinema">시네마</string>
+    <string name="video_colors_warm">따뜻하게</string>
+    <string name="video_colors_cool">차갑게</string>
+    <string name="video_colors_soft">부드럽게</string>
+    <string name="video_colors_bright">밝게</string>
+    <string name="video_colors_night">야간</string>
+    <string name="video_colors_sunset">석양</string>
+    <string name="video_colors_ocean">바다</string>
+    <string name="video_colors_vintage">빈티지</string>
+    <string name="video_colors_faded">바랜 색</string>
+    <string name="video_colors_sepia">세피아</string>
+    <string name="video_colors_bw">흑백</string>
+    <string name="video_colors_noir">누아르</string>
+</resources>

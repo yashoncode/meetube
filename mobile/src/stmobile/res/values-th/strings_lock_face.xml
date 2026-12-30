@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">ปัดขึ้นเพื่อปลดล็อก</string>
+    <string name="meetune_lock_face_seek">ตำแหน่งเพลง</string>
+    <string name="meetune_lock_face_seek_state">%1$s จาก %2$s</string>
+    <string name="meetune_lock_face_torch">ไฟฉาย</string>
+    <string name="meetune_lock_face_motion">ภาพเคลื่อนไหว</string>
+    <string name="meetune_lock_face_camera">กล้อง</string>
+    <string name="meetune_lock_face_charging">กำลังชาร์จ %1$s</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">A lanterna non está dispoñible neste momento</string>
+    <string name="meetune_lock_no_camera">Non se atopou ningunha aplicación de cámara</string>
+    <string name="meetune_lock_hold">Mantén premido para personalizar</string>
+    <string name="meetune_seek_glow">Brillo da barra de progreso</string>
+</resources>

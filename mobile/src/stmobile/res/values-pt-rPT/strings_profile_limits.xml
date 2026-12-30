@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">O Início está desativado neste perfil. Encontre vídeos em Pesquisar e Subscrições.</string>
+    <string name="mobile_profile_approved_empty">Não há nada aqui de canais aprovados. Um adulto aprova um canal ao subscrevê-lo.</string>
+    <string name="mobile_profile_not_approved">Este canal não está aprovado</string>
+    <string name="mobile_profile_not_approved_text">Um adulto pode aprovar %1$s. Os vídeos passam então a ser reproduzidos neste perfil.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Um adulto pode aprová-lo. Os vídeos passam então a ser reproduzidos neste perfil.</string>
+    <string name="mobile_profile_approve">Aprovar canal</string>
+</resources>

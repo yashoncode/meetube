@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Chat</string>
+    <string name="party_chat_hint">Pesan, @ untuk menyebut</string>
+    <string name="party_chat_note">Semua orang di pesta bisa membaca ini. Pesan melewati server MeeTube, tidak dienkripsi end-to-end, dan dihapus saat pesta berakhir.</string>
+    <string name="party_chat_slow">Tunggu beberapa detik sebelum yang berikutnya</string>
+    <string name="party_chat_react">Beri reaksi %s</string>
+    <string name="party_chat_delete">Hapus untuk semua orang</string>
+</resources>

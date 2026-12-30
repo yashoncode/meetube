@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Iniciar sesión en YouTube</string>
+    <string name="mobile_web_signin_privacy">Esta é a páxina propia de Google. MeeTube nunca ve o teu contrasinal.</string>
+    <string name="mobile_web_signin_loading">Abrindo Google</string>
+    <string name="mobile_web_signin_finishing">Rematando o inicio de sesión</string>
+    <string name="mobile_web_signin_failed">Non se puido rematar de iniciar sesión en YouTube. Comproba a conexión e téntao de novo.</string>
+    <string name="mobile_web_signin_retry">Tentar de novo</string>
+    <string name="mobile_web_signin_explain_title">Un inicio de sesión máis</string>
+    <string name="mobile_web_signin_explain_need">Para enviar mensaxes no chat en directo e marcar publicacións con gústame cómpre iniciar sesión na páxina web propia de YouTube. Leva un minuto e só se fai unha vez.</string>
+    <string name="mobile_web_signin_explain_current">O teu inicio de sesión actual queda como está e segue a encargarse dos vídeos, o historial e as subscricións.</string>
+    <string name="mobile_web_signin_explain_risk">Usa a mesma conta de Google. Google non aproba as aplicacións non oficiais, así que hai un pequeno risco para a conta que uses.</string>
+    <string name="mobile_web_signin_google">Iniciar sesión con Google</string>
+    <string name="mobile_web_signin_not_now">Agora non</string>
+    <string name="mobile_web_signin_sign_out">Pechar a sesión web de YouTube?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Terás que volver iniciar sesión para enviar mensaxes no chat en directo. A sesión actual de MeeTube queda como está.</string>
+    <string name="mobile_web_signin_sign_out_failed">Non se puido pechar a sesión. Téntao de novo.</string>
+    <string name="mobile_web_signin_signed_out">Pechouse a sesión web de YouTube</string>
+    <string name="mobile_web_signin_add">Engadir conta web</string>
+    <string name="mobile_web_signin_choose">Chatear como</string>
+    <string name="mobile_web_signin_switch">Cambiar de conta web</string>
+    <string name="mobile_web_signin_expired">A sesión web de YouTube caducou. Volve iniciar sesión.</string>
+    <string name="mobile_chat_as">Chatear como %1$s</string>
+    <string name="mobile_chat_hint">Di algo</string>
+    <string name="mobile_chat_send">Enviar mensaxe</string>
+    <string name="mobile_chat_send_failed">Non se puido enviar a mensaxe. Téntao de novo.</string>
+    <string name="mobile_chat_not_ready">O chat aínda non está listo. Téntao de novo nun momento.</string>
+    <string name="mobile_web_account_unnamed">Conta de Google</string>
+</resources>

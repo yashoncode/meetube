@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">YouTubeలో సైన్ ఇన్ చేయండి</string>
+    <string name="mobile_web_signin_privacy">ఇది Google సొంత పేజీ. MeeTube మీ పాస్‌వర్డ్ ఎప్పుడూ చూడదు.</string>
+    <string name="mobile_web_signin_loading">Google తెరుస్తోంది</string>
+    <string name="mobile_web_signin_finishing">సైన్-ఇన్ పూర్తి చేస్తోంది</string>
+    <string name="mobile_web_signin_failed">YouTubeలో సైన్ ఇన్ పూర్తి చేయలేకపోయాం. కనెక్షన్ చూసి మళ్ళీ ప్రయత్నించండి.</string>
+    <string name="mobile_web_signin_retry">మళ్ళీ ప్రయత్నించు</string>
+    <string name="mobile_web_signin_explain_title">ఇంకో సైన్-ఇన్</string>
+    <string name="mobile_web_signin_explain_need">లైవ్ చాట్ సందేశాలు పంపడానికి, పోస్ట్‌లు లైక్ చేయడానికి YouTube సొంత వెబ్ పేజీలో సైన్ ఇన్ కావాలి. ఒక నిమిషం పడుతుంది, ఒకసారే చేయాలి.</string>
+    <string name="mobile_web_signin_explain_current">మీ ప్రస్తుత సైన్-ఇన్ అలాగే ఉండి వీడియోలు, చరిత్ర, చందాలు చూసుకుంటుంది.</string>
+    <string name="mobile_web_signin_explain_risk">అదే Google ఖాతా వాడండి. Google అనధికారిక యాప్‌లను ఆమోదించదు, కాబట్టి వాడే ఖాతాకు కొంత ప్రమాదం ఉంది.</string>
+    <string name="mobile_web_signin_google">Googleతో సైన్ ఇన్ చేయండి</string>
+    <string name="mobile_web_signin_not_now">ఇప్పుడు కాదు</string>
+    <string name="mobile_web_signin_sign_out">YouTube వెబ్ సైన్-ఇన్ నుండి సైన్ అవుట్ చేయాలా?</string>
+    <string name="mobile_web_signin_sign_out_confirm">లైవ్ చాట్ సందేశాలు పంపడానికి మళ్ళీ సైన్ ఇన్ చేయాలి. ప్రస్తుత MeeTube సైన్-ఇన్ అలాగే ఉంటుంది.</string>
+    <string name="mobile_web_signin_sign_out_failed">సైన్ అవుట్ చేయలేకపోయాం. మళ్ళీ ప్రయత్నించండి.</string>
+    <string name="mobile_web_signin_signed_out">YouTube వెబ్ సైన్-ఇన్ నుండి సైన్ అవుట్ అయ్యారు</string>
+    <string name="mobile_web_signin_add">వెబ్ ఖాతా జోడించండి</string>
+    <string name="mobile_web_signin_choose">ఇలా చాట్ చేయి</string>
+    <string name="mobile_web_signin_switch">వెబ్ ఖాతా మార్చు</string>
+    <string name="mobile_web_signin_expired">మీ YouTube వెబ్ సైన్-ఇన్ గడువు ముగిసింది. మళ్ళీ సైన్ ఇన్ చేయండి.</string>
+    <string name="mobile_chat_as">%1$sగా చాట్ చేయి</string>
+    <string name="mobile_chat_hint">ఏదైనా చెప్పండి</string>
+    <string name="mobile_chat_send">సందేశం పంపు</string>
+    <string name="mobile_chat_send_failed">మీ సందేశం పంపలేకపోయాం. మళ్ళీ ప్రయత్నించండి.</string>
+    <string name="mobile_chat_not_ready">చాట్ ఇంకా సిద్ధం కాలేదు. కాసేపట్లో ప్రయత్నించండి.</string>
+    <string name="mobile_web_account_unnamed">Google ఖాతా</string>
+</resources>

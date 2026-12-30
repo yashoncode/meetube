@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Šiame profilyje Pagrindinis išjungtas. Vaizdo įrašų ieškokite Paieškoje ir Prenumeratose.</string>
+    <string name="mobile_profile_approved_empty">Čia nieko nėra iš patvirtintų kanalų. Suaugęs žmogus kanalą patvirtina jį užsiprenumeravęs.</string>
+    <string name="mobile_profile_not_approved">Šis kanalas nepatvirtintas</string>
+    <string name="mobile_profile_not_approved_text">Suaugęs žmogus gali patvirtinti %1$s. Tada jo vaizdo įrašai bus leidžiami šiame profilyje.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Suaugęs žmogus gali jį patvirtinti. Tada jo vaizdo įrašai bus leidžiami šiame profilyje.</string>
+    <string name="mobile_profile_approve">Patvirtinti kanalą</string>
+</resources>

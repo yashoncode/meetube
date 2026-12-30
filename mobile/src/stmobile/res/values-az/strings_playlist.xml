@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">%1$s tərəfindən</string>
+    <string name="mobile_playlist_type">Pleylist</string>
+    <string name="mobile_playlist_download_all">Hamısını endir</string>
+    <string name="mobile_playlist_download_quality">Bütün videolar üçün endirmə keyfiyyəti</string>
+    <string name="mobile_playlist_download_best">Mövcud olan ən yaxşısı</string>
+    <string name="mobile_playlist_download_queued">%1$d video növbəyə qoyuldu</string>
+    <string name="mobile_playlist_download_skipped">%1$d video növbəyə qoyuldu. %2$d əlçatan deyil.</string>
+    <string name="mobile_playlist_load_failed">Tam pleylisti yükləmək mümkün olmadı. Yenidən cəhd edin.</string>
+    <string name="mobile_playlist_sort">Sıralama</string>
+    <string name="mobile_playlist_sort_manual">Əl ilə</string>
+    <string name="mobile_playlist_sort_newest">Dərc tarixi (ən yeni)</string>
+    <string name="mobile_playlist_sort_oldest">Dərc tarixi (ən köhnə)</string>
+    <string name="mobile_playlist_sort_popular">Ən populyar</string>
+    <string name="mobile_playlist_filter_all">Hamısı</string>
+    <string name="mobile_playlist_filter_videos">Videolar</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Hamısını seç</string>
+    <string name="mobile_playlist_selected">%1$d seçilib</string>
+    <string name="mobile_playlist_download_selected">Endir</string>
+    <string name="mobile_playlist_add_videos">Video əlavə edin</string>
+    <string name="mobile_playlist_add_hint">%1$s pleylistinə əlavə etmək üçün axtarın</string>
+    <string name="mobile_playlist_loading">Pleylist yüklənir</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d video</item>
+    </plurals>
+</resources>

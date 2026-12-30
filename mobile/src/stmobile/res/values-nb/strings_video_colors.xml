@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">Videofarger</string>
+    <string name="video_colors_compare">Hold for å sammenligne</string>
+    <string name="video_colors_note">For alle videoer, Shorts og minispilleren. Mens et utseende er på, spilles HDR-videoer i standardfarger.</string>
+    <string name="video_colors_search_words">videofarger metning kontrast lysstyrke eksponering varme fargetone levende forhåndsinnstilling filter bilde utseende</string>
+    <string name="video_colors_exposure">Eksponering</string>
+    <string name="video_colors_brightness">Lysstyrke</string>
+    <string name="video_colors_contrast">Kontrast</string>
+    <string name="video_colors_saturation">Metning</string>
+    <string name="video_colors_hue">Fargetone</string>
+    <string name="video_colors_warmth">Varme</string>
+    <string name="video_colors_tint">Skjær</string>
+    <string name="video_colors_original">Original</string>
+    <string name="video_colors_vivid">Levende</string>
+    <string name="video_colors_punchy">Kraftig</string>
+    <string name="video_colors_anime">Anime</string>
+    <string name="video_colors_cinema">Kino</string>
+    <string name="video_colors_warm">Varm</string>
+    <string name="video_colors_cool">Kjølig</string>
+    <string name="video_colors_soft">Myk</string>
+    <string name="video_colors_bright">Lys</string>
+    <string name="video_colors_night">Natt</string>
+    <string name="video_colors_sunset">Solnedgang</string>
+    <string name="video_colors_ocean">Hav</string>
+    <string name="video_colors_vintage">Vintage</string>
+    <string name="video_colors_faded">Falmet</string>
+    <string name="video_colors_sepia">Sepia</string>
+    <string name="video_colors_bw">Svart-hvitt</string>
+    <string name="video_colors_noir">Noir</string>
+</resources>

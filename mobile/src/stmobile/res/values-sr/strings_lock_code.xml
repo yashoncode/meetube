@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Унесите шифру</string>
+    <string name="meetune_lock_code_choose">Изаберите шифру</string>
+    <string name="meetune_lock_code_again">Унесите је поново</string>
+    <string name="meetune_lock_code_mismatch">Шифре се не поклапају. Почните испочетка.</string>
+    <string name="meetune_lock_code_wrong">Погрешна шифра</string>
+    <string name="meetune_lock_code_wait">Покушајте поново за %1$s с</string>
+    <string name="meetune_lock_code_wait_min">Покушајте поново за %1$s мин</string>
+    <string name="meetune_lock_code_digits">Користи %1$s цифре</string>
+    <string name="meetune_lock_code_no_recovery">Овај телефон нема закључавање екрана, па заборављена шифра не може да се врати.</string>
+    <string name="meetune_lock_code_forgot">Заборавили сте шифру?</string>
+    <string name="meetune_lock_code_forgot_title">Уклони MeeTune шифру</string>
+    <string name="meetune_lock_code_forgot_text">Откључајте закључавањем екрана свог телефона.</string>
+    <string name="meetune_lock_code_fingerprint">Користи отисак прста</string>
+    <string name="meetune_lock_code_fingerprint_title">Откључај MeeTune</string>
+    <string name="meetune_lock_code_use_code">Користи шифру</string>
+    <string name="meetune_lock_code_delete">Обриши</string>
+    <string name="meetune_lock_code_cancel">Откажи</string>
+    <string name="meetune_lock_code_dots">Унето цифара: %1$s од %2$s</string>
+</resources>

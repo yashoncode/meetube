@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">A dalszöveg szerzője: %1$s</string>
+    <string name="meetune_lyrics_options">Fordítás vagy átírás</string>
+    <string name="meetune_lyrics_translate">Dalszöveg fordítása</string>
+    <string name="meetune_lyrics_translate_summary">A jelentés minden sor alatt</string>
+    <string name="meetune_lyrics_translate_off">Ki</string>
+    <string name="meetune_lyrics_translating">Dalszöveg fordítása…</string>
+    <string name="meetune_lyrics_translate_failed">A dalszöveget nem sikerült lefordítani. Ellenőrizze a kapcsolatot, és próbálja újra</string>
+</resources>

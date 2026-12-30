@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Bejegyzések</string>
+    <string name="mobile_channel_sort">Rendezés</string>
+    <string name="mobile_posts_title">%1$s bejegyzés</string>
+    <string name="mobile_posts_empty">Még nincs bejegyzés</string>
+    <string name="mobile_posts_image">Bejegyzés képe</string>
+    <string name="mobile_posts_likes">%1$s kedvelés</string>
+    <string name="mobile_posts_replies">%1$s válasz</string>
+    <string name="mobile_posts_like">Bejegyzés kedvelése</string>
+    <string name="mobile_posts_like_failed">Nem sikerült kedvelni a bejegyzést. Próbálja újra.</string>
+    <string name="mobile_posts_comments_read_only">A bejegyzések megjegyzéseinek kedvelése és megválaszolása még nem elérhető</string>
+    <string name="mobile_comments_just_now">Az imént</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d kép</item>
+        <item quantity="other">%1$d kép</item>
+    </plurals>
+</resources>

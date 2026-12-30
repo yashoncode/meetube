@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">מואט + הדהוד</string>
+    <string name="meetune_slowed_speed">מהירות</string>
+    <string name="meetune_slowed_reverb">הדהוד</string>
+    <string name="meetune_slowed_bass">בס</string>
+    <string name="meetune_slowed_keep_pitch">שמירה על גובה הצליל המקורי</string>
+    <string name="meetune_slowed_preset">מואט</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

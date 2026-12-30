@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">Չատ</string>
+    <string name="party_chat_hint">Հաղորդագրություն, @՝ հիշատակելու համար</string>
+    <string name="party_chat_note">Սա կարող են կարդալ փարթիի բոլոր մասնակիցները։ Հաղորդագրություններն անցնում են MeeTube-ի սերվերով, ծայրից ծայր գաղտնագրված չեն և ջնջվում են, երբ փարթին ավարտվում է։</string>
+    <string name="party_chat_slow">Սպասեք մի քանի վայրկյան, նոր ուղարկեք հաջորդը</string>
+    <string name="party_chat_react">Արձագանքել %s-ով</string>
+    <string name="party_chat_delete">Ջնջել բոլորի համար</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Превуците нагоре за откључавање</string>
+    <string name="meetune_lock_face_seek">Позиција у песми</string>
+    <string name="meetune_lock_face_seek_state">%1$s од %2$s</string>
+    <string name="meetune_lock_face_torch">Батеријска лампа</string>
+    <string name="meetune_lock_face_motion">Покретна слика</string>
+    <string name="meetune_lock_face_camera">Камера</string>
+    <string name="meetune_lock_face_charging">Пуњење, %1$s</string>
+</resources>

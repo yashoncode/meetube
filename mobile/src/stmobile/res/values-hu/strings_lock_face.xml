@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Húzza felfelé a feloldáshoz</string>
+    <string name="meetune_lock_face_seek">Pozíció a dalban</string>
+    <string name="meetune_lock_face_seek_state">%1$s / %2$s</string>
+    <string name="meetune_lock_face_torch">Zseblámpa</string>
+    <string name="meetune_lock_face_motion">Mozgókép</string>
+    <string name="meetune_lock_face_camera">Kamera</string>
+    <string name="meetune_lock_face_charging">Töltés, %1$s</string>
+</resources>

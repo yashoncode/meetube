@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Η Αρχική είναι απενεργοποιημένη σε αυτό το προφίλ. Βρείτε βίντεο στην Αναζήτηση και τις Εγγραφές.</string>
+    <string name="mobile_profile_approved_empty">Δεν υπάρχει τίποτα από εγκεκριμένα κανάλια. Ένας ενήλικας εγκρίνει ένα κανάλι κάνοντας εγγραφή.</string>
+    <string name="mobile_profile_not_approved">Αυτό το κανάλι δεν είναι εγκεκριμένο</string>
+    <string name="mobile_profile_not_approved_text">Ένας ενήλικας μπορεί να εγκρίνει το %1$s. Τα βίντεό του θα παίζουν τότε σε αυτό το προφίλ.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Ένας ενήλικας μπορεί να το εγκρίνει. Τα βίντεό του θα παίζουν τότε σε αυτό το προφίλ.</string>
+    <string name="mobile_profile_approve">Έγκριση καναλιού</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">現在ライトは使用できません</string>
+    <string name="meetune_lock_no_camera">カメラアプリが見つかりません</string>
+    <string name="meetune_lock_hold">長押しでカスタマイズ</string>
+    <string name="meetune_seek_glow">シークバーの光</string>
+</resources>

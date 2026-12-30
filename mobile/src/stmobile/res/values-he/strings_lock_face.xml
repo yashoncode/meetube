@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">החלקה למעלה לביטול הנעילה</string>
+    <string name="meetune_lock_face_seek">מיקום בשיר</string>
+    <string name="meetune_lock_face_seek_state">%1$s מתוך %2$s</string>
+    <string name="meetune_lock_face_torch">פנס</string>
+    <string name="meetune_lock_face_motion">תמונה נעה</string>
+    <string name="meetune_lock_face_camera">מצלמה</string>
+    <string name="meetune_lock_face_charging">בטעינה, %1$s</string>
+</resources>

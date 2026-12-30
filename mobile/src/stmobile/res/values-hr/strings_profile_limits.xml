@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Početna je isključena u ovom profilu. Videozapise pronađite u Pretrazi i Pretplatama.</string>
+    <string name="mobile_profile_approved_empty">Ovdje nema ničega s odobrenih kanala. Odrasla osoba odobrava kanal pretplatom na njega.</string>
+    <string name="mobile_profile_not_approved">Ovaj kanal nije odobren</string>
+    <string name="mobile_profile_not_approved_text">Odrasla osoba može odobriti %1$s. Tada se njegovi videozapisi reproduciraju u ovom profilu.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Odrasla osoba može ga odobriti. Tada se njegovi videozapisi reproduciraju u ovom profilu.</string>
+    <string name="mobile_profile_approve">Odobri kanal</string>
+</resources>

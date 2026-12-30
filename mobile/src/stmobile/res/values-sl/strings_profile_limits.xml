@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Domov je v tem profilu izklopljen. Videe najdeš v Iskanju in Naročninah.</string>
+    <string name="mobile_profile_approved_empty">Tu ni ničesar iz odobrenih kanalov. Odrasli odobri kanal tako, da se nanj naroči.</string>
+    <string name="mobile_profile_not_approved">Ta kanal ni odobren</string>
+    <string name="mobile_profile_not_approved_text">Odrasli lahko odobri %1$s. Njegovi videi se nato predvajajo v tem profilu.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Odrasli ga lahko odobri. Njegovi videi se nato predvajajo v tem profilu.</string>
+    <string name="mobile_profile_approve">Odobri kanal</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">autor: %1$s</string>
+    <string name="mobile_playlist_type">Esitusloend</string>
+    <string name="mobile_playlist_download_all">Laadi kõik alla</string>
+    <string name="mobile_playlist_download_quality">Kõigi videote allalaadimiskvaliteet</string>
+    <string name="mobile_playlist_download_best">Parim saadaval</string>
+    <string name="mobile_playlist_download_queued">Järjekorda lisatud %1$d videot</string>
+    <string name="mobile_playlist_download_skipped">Järjekorda lisatud %1$d videot. %2$d pole saadaval.</string>
+    <string name="mobile_playlist_load_failed">Kogu esitusloendit ei saanud laadida. Proovi uuesti.</string>
+    <string name="mobile_playlist_sort">Sortimisalus</string>
+    <string name="mobile_playlist_sort_manual">Käsitsi</string>
+    <string name="mobile_playlist_sort_newest">Avaldamise kuupäev (uusimad)</string>
+    <string name="mobile_playlist_sort_oldest">Avaldamise kuupäev (vanimad)</string>
+    <string name="mobile_playlist_sort_popular">Populaarseimad</string>
+    <string name="mobile_playlist_filter_all">Kõik</string>
+    <string name="mobile_playlist_filter_videos">Videod</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Vali kõik</string>
+    <string name="mobile_playlist_selected">%1$d valitud</string>
+    <string name="mobile_playlist_download_selected">Laadi alla</string>
+    <string name="mobile_playlist_add_videos">Lisa videoid</string>
+    <string name="mobile_playlist_add_hint">Otsi, et lisada: %1$s</string>
+    <string name="mobile_playlist_loading">Esitusloendi laadimine</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videot</item>
+    </plurals>
+</resources>

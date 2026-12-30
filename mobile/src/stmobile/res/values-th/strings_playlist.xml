@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">โดย %1$s</string>
+    <string name="mobile_playlist_type">เพลย์ลิสต์</string>
+    <string name="mobile_playlist_download_all">ดาวน์โหลดทั้งหมด</string>
+    <string name="mobile_playlist_download_quality">คุณภาพดาวน์โหลดสำหรับทุกวิดีโอ</string>
+    <string name="mobile_playlist_download_best">ดีที่สุดที่มี</string>
+    <string name="mobile_playlist_download_queued">เข้าคิว %1$d วิดีโอแล้ว</string>
+    <string name="mobile_playlist_download_skipped">เข้าคิว %1$d วิดีโอแล้ว ไม่พร้อมใช้งาน %2$d รายการ</string>
+    <string name="mobile_playlist_load_failed">โหลดเพลย์ลิสต์ทั้งหมดไม่ได้ ลองอีกครั้ง</string>
+    <string name="mobile_playlist_sort">จัดเรียงตาม</string>
+    <string name="mobile_playlist_sort_manual">กำหนดเอง</string>
+    <string name="mobile_playlist_sort_newest">วันที่เผยแพร่ (ใหม่สุด)</string>
+    <string name="mobile_playlist_sort_oldest">วันที่เผยแพร่ (เก่าสุด)</string>
+    <string name="mobile_playlist_sort_popular">ยอดนิยม</string>
+    <string name="mobile_playlist_filter_all">ทั้งหมด</string>
+    <string name="mobile_playlist_filter_videos">วิดีโอ</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">เลือกทั้งหมด</string>
+    <string name="mobile_playlist_selected">เลือกแล้ว %1$d รายการ</string>
+    <string name="mobile_playlist_download_selected">ดาวน์โหลด</string>
+    <string name="mobile_playlist_add_videos">เพิ่มวิดีโอ</string>
+    <string name="mobile_playlist_add_hint">ค้นหาเพื่อเพิ่มใน %1$s</string>
+    <string name="mobile_playlist_loading">กำลังโหลดเพลย์ลิสต์</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="other">%d วิดีโอ</item>
+    </plurals>
+</resources>

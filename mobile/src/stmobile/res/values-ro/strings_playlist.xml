@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_playlist_by_owner">de %1$s</string>
+    <string name="mobile_playlist_type">Listă de redare</string>
+    <string name="mobile_playlist_download_all">Descarcă tot</string>
+    <string name="mobile_playlist_download_quality">Calitatea descărcării pentru toate videoclipurile</string>
+    <string name="mobile_playlist_download_best">Cea mai bună disponibilă</string>
+    <string name="mobile_playlist_download_queued">Videoclipuri puse în coadă: %1$d</string>
+    <string name="mobile_playlist_download_skipped">Videoclipuri puse în coadă: %1$d. Indisponibile: %2$d.</string>
+    <string name="mobile_playlist_load_failed">Lista de redare completă nu a putut fi încărcată. Încearcă din nou.</string>
+    <string name="mobile_playlist_sort">Sortează după</string>
+    <string name="mobile_playlist_sort_manual">Manual</string>
+    <string name="mobile_playlist_sort_newest">Data publicării (cele mai noi)</string>
+    <string name="mobile_playlist_sort_oldest">Data publicării (cele mai vechi)</string>
+    <string name="mobile_playlist_sort_popular">Cele mai populare</string>
+    <string name="mobile_playlist_filter_all">Toate</string>
+    <string name="mobile_playlist_filter_videos">Videoclipuri</string>
+    <string name="mobile_playlist_filter_shorts">Shorts</string>
+    <string name="mobile_playlist_select_all">Selectează tot</string>
+    <string name="mobile_playlist_selected">%1$d selectate</string>
+    <string name="mobile_playlist_download_selected">Descarcă</string>
+    <string name="mobile_playlist_add_videos">Adaugă videoclipuri</string>
+    <string name="mobile_playlist_add_hint">Caută pentru a adăuga în %1$s</string>
+    <string name="mobile_playlist_loading">Se încarcă lista de redare</string>
+    <plurals name="mobile_playlist_video_count">
+        <item quantity="one">%d videoclip</item>
+        <item quantity="few">%d videoclipuri</item>
+        <item quantity="other">%d de videoclipuri</item>
+    </plurals>
+</resources>

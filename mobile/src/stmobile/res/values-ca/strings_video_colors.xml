@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">Colors del vídeo</string>
+    <string name="video_colors_compare">Mantén premut per comparar</string>
+    <string name="video_colors_note">Per a tots els vídeos, Shorts i el minireproductor. Mentre hi ha un aspecte activat, els vídeos HDR es reprodueixen en colors estàndard.</string>
+    <string name="video_colors_search_words">colors del vídeo saturació contrast brillantor exposició calidesa to matís viu predefinit filtre imatge aspecte</string>
+    <string name="video_colors_exposure">Exposició</string>
+    <string name="video_colors_brightness">Brillantor</string>
+    <string name="video_colors_contrast">Contrast</string>
+    <string name="video_colors_saturation">Saturació</string>
+    <string name="video_colors_hue">Matís</string>
+    <string name="video_colors_warmth">Calidesa</string>
+    <string name="video_colors_tint">Tint</string>
+    <string name="video_colors_original">Original</string>
+    <string name="video_colors_vivid">Viu</string>
+    <string name="video_colors_punchy">Intens</string>
+    <string name="video_colors_anime">Anime</string>
+    <string name="video_colors_cinema">Cinema</string>
+    <string name="video_colors_warm">Càlid</string>
+    <string name="video_colors_cool">Fred</string>
+    <string name="video_colors_soft">Suau</string>
+    <string name="video_colors_bright">Clar</string>
+    <string name="video_colors_night">Nit</string>
+    <string name="video_colors_sunset">Capvespre</string>
+    <string name="video_colors_ocean">Oceà</string>
+    <string name="video_colors_vintage">Vintage</string>
+    <string name="video_colors_faded">Esvaït</string>
+    <string name="video_colors_sepia">Sèpia</string>
+    <string name="video_colors_bw">Blanc i negre</string>
+    <string name="video_colors_noir">Noir</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">Încetinit + reverb</string>
+    <string name="meetune_slowed_speed">Viteză</string>
+    <string name="meetune_slowed_reverb">Reverb</string>
+    <string name="meetune_slowed_bass">Bas</string>
+    <string name="meetune_slowed_keep_pitch">Păstrează tonalitatea originală</string>
+    <string name="meetune_slowed_preset">Încetinit</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

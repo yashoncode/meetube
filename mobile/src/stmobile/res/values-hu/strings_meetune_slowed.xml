@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">Lassítva + visszhang</string>
+    <string name="meetune_slowed_speed">Sebesség</string>
+    <string name="meetune_slowed_reverb">Visszhang</string>
+    <string name="meetune_slowed_bass">Basszus</string>
+    <string name="meetune_slowed_keep_pitch">Eredeti hangmagasság megtartása</string>
+    <string name="meetune_slowed_preset">Lassítva</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

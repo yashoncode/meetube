@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Postări</string>
+    <string name="mobile_channel_sort">Sortează</string>
+    <string name="mobile_posts_title">%1$s postări</string>
+    <string name="mobile_posts_empty">Încă nu există postări</string>
+    <string name="mobile_posts_image">Imaginea postării</string>
+    <string name="mobile_posts_likes">%1$s aprecieri</string>
+    <string name="mobile_posts_replies">%1$s răspunsuri</string>
+    <string name="mobile_posts_like">Apreciază postarea</string>
+    <string name="mobile_posts_like_failed">Postarea nu a putut fi apreciată. Încearcă din nou.</string>
+    <string name="mobile_posts_comments_read_only">Aprecierea comentariilor la postări și răspunsurile nu sunt încă disponibile</string>
+    <string name="mobile_comments_just_now">Chiar acum</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d imagine</item>
+        <item quantity="few">%1$d imagini</item>
+        <item quantity="other">%1$d de imagini</item>
+    </plurals>
+</resources>

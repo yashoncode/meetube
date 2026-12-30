@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">I ngadalësuar + jehonë</string>
+    <string name="meetune_slowed_speed">Shpejtësia</string>
+    <string name="meetune_slowed_reverb">Jehona</string>
+    <string name="meetune_slowed_bass">Basi</string>
+    <string name="meetune_slowed_keep_pitch">Ruaj tonalitetin origjinal</string>
+    <string name="meetune_slowed_preset">I ngadalësuar</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

@@ -618,4 +618,280 @@
     <string name="mobile_incognito_turn_off">Desativar modo anônimo</string>
     <string name="mobile_incognito_sub">O que você vê e busca não é salvo</string>
     <string name="mobile_incognito_summary">O que você assiste, toca e busca não é salvo, nem neste celular nem na sua conta, até você desativar</string>
+    <string name="mobile_player_open_meetune">Abrir no MeeTune</string>
+    <string name="mobile_player_voice">Tradução de voz</string>
+    <string name="mobile_voice_translate">Traduzir a voz</string>
+    <string name="mobile_voice_stop">Parar a tradução</string>
+    <string name="mobile_voice_from">Idioma do vídeo</string>
+    <string name="mobile_voice_to">Traduzir para</string>
+    <string name="mobile_voice_language_auto">Detectar automaticamente</string>
+    <string name="mobile_voice_language_auto_found">Detectar automaticamente (%1$s)</string>
+    <string name="mobile_voice_volume">Volume da tradução</string>
+    <string name="mobile_voice_original_volume">Volume original</string>
+    <string name="mobile_voice_note">Vozes da Yandex. O MeeTube usa o mesmo serviço do Yandex Browser (por meio do vot.js, de código aberto), então isso pode parar de funcionar se a Yandex mudar algo. O endereço e o som do vídeo são enviados à Yandex.</string>
+    <string name="mobile_voice_status_off">Desativada</string>
+    <string name="mobile_voice_status_asking">Consultando a Yandex…</string>
+    <string name="mobile_voice_status_sending">Enviando o som do vídeo para a Yandex, %1$d%%</string>
+    <string name="mobile_voice_status_translating">Traduzindo. Leva alguns minutos em um vídeo novo</string>
+    <string name="mobile_voice_status_translating_eta">Traduzindo, faltam uns %1$d min</string>
+    <string name="mobile_voice_status_playing">Tocando a tradução</string>
+    <string name="mobile_voice_status_part">Tocando a primeira parte enquanto o resto é traduzido</string>
+    <string name="mobile_voice_error_generic">A tradução parou</string>
+    <string name="mobile_voice_error_live">Não é possível traduzir transmissões ao vivo</string>
+    <string name="mobile_voice_error_same">O vídeo já está em %1$s. Escolha outro idioma</string>
+    <string name="mobile_voice_error_account">A Yandex exige uma conta conectada para este vídeo</string>
+    <string name="mobile_voice_error_refused">A Yandex não conseguiu traduzir este vídeo</string>
+    <string name="mobile_voice_error_slow">A Yandex está demorando demais. Tente mais tarde</string>
+    <string name="mobile_voice_error_network">Não foi possível acessar a Yandex. Toque em Traduzir para tentar de novo</string>
+    <string name="mobile_player_speed_mode">Modo de velocidade</string>
+    <string name="mobile_player_speed_mode_title">VELOCIDADE %1$s×</string>
+    <string name="mobile_settings_watch_buttons_order">Abaixo do vídeo (arraste para reordenar)</string>
+    <string name="mobile_settings_watch_buttons_order_note">Arraste os botões abaixo do vídeo para a ordem que preferir.</string>
+    <string name="mobile_settings_shorts_buttons_side">Shorts, ao lado do vídeo (arraste para reordenar)</string>
+    <string name="mobile_settings_shorts_buttons_top">Shorts, canto superior direito (arraste para reordenar)</string>
+    <string name="mobile_settings_buttons_tab_video">Vídeo</string>
+    <string name="mobile_settings_buttons_tab_full">Tela cheia</string>
+    <string name="mobile_settings_buttons_tab_shorts">Shorts</string>
+    <string name="mobile_settings_buttons_hint_tap">Toque em um botão para ocultar ou mostrar</string>
+    <string name="mobile_settings_buttons_hint_drag">Toque para ocultar ou mostrar. Segure e arraste para mover</string>
+    <string name="mobile_settings_buttons_glass_all_on">Colocar círculo em todos os botões</string>
+    <string name="mobile_settings_buttons_glass_all_off">Remover todos os círculos</string>
+    <string name="mobile_settings_buttons_mode_show">Mostrar ou ocultar</string>
+    <string name="mobile_settings_buttons_mode_glass">Círculo de vidro</string>
+    <string name="mobile_settings_buttons_hint_glass">Toque em um botão para colocar ou tirar o círculo de vidro</string>
+    <string name="mobile_settings_buttons_no_glass">Este não tem círculo de vidro</string>
+    <string name="mobile_settings_buttons_always">Este botão sempre aparece</string>
+    <string name="mobile_settings_shorts_buttons_note">Arraste a alça para reordenar. Desative um para ocultá-lo.</string>
+    <string name="mobile_settings_player_buttons_inline">Parte de baixo do vídeo (tamanho normal)</string>
+    <string name="mobile_settings_player_inline_pills">Velocidade e qualidade</string>
+    <string name="mobile_settings_launch_animation">Animação de abertura</string>
+    <string name="mobile_launch_glass_tile">Bloco de vidro</string>
+    <string name="mobile_launch_glass_tile_desc">Um bloco de vidro com o play dentro e um leve reflexo de luz</string>
+    <string name="mobile_launch_glass_shadow">Sombra de vidro</string>
+    <string name="mobile_launch_glass_shadow_desc">O play com uma cópia de vidro deslizando por trás</string>
+    <string name="mobile_launch_trace">Traço</string>
+    <string name="mobile_launch_trace_desc">Um contorno fino desenha o play, que depois se preenche</string>
+    <string name="mobile_launch_pill">Pílula</string>
+    <string name="mobile_launch_pill_desc">Uma gota de vidro se estica em uma pílula ao redor do play</string>
+    <string name="mobile_launch_ripple">Ondulação</string>
+    <string name="mobile_launch_ripple_desc">O play salta e um anel de vidro se espalha em ondas</string>
+    <string name="mobile_launch_off">Desativada</string>
+    <string name="mobile_launch_off_desc">Abre direto na Início</string>
+    <string name="mobile_comments_timed_welcome">👋 Boas-vindas ao Com tempo. Enquanto o vídeo toca, os comentários sobre o que você está vendo aparecem aqui. O próximo chega em %1$s.</string>
+    <string name="mobile_comments_edit">Editar</string>
+    <string name="mobile_comments_edited">Comentário editado</string>
+    <string name="mobile_comments_edit_failed">Não foi possível editar o comentário</string>
+    <string name="mobile_comments_report">Denunciar</string>
+    <string name="mobile_comments_report_title">Denunciar comentário</string>
+    <string name="mobile_comments_reported">Denúncia enviada</string>
+    <string name="mobile_comments_report_failed">Não foi possível denunciar o comentário</string>
+    <string name="mobile_channel_search">Pesquisar neste canal</string>
+    <string name="mobile_channel_search_hint">Pesquisar neste canal</string>
+    <string name="mobile_channel_search_close">Fechar pesquisa</string>
+    <string name="mobile_player_pitch">Tom</string>
+    <string name="mobile_frost_off_toast">Os botões foscos não conseguem desfocar este vídeo, então ficam translúcidos nele</string>
+    <string name="mobile_frost_off_hdr_toast">Os botões foscos não conseguem desfocar vídeos HDR, então ficam translúcidos neste</string>
+    <string name="mobile_accounts_sign_in_again">Entre de novo para usar sua conta em tudo</string>
+    <string name="mobile_accounts_sign_in_first">Entre primeiro em %1$s</string>
+    <string name="mobile_accounts_sign_in_again_title">Entrar de novo</string>
+    <string name="mobile_accounts_sign_in_again_why">Para uma experiência melhor, o MeeTube agora tem um único login em vez de dois. Entre de novo uma vez, e os comentários, o chat ao vivo e o MeeTune também usam sua conta.</string>
+    <string name="mobile_accounts_sign_in_again_button">Entrar</string>
+    <string name="mobile_accounts_close_in">Fechar (%1$d)</string>
+    <string name="unpin_playlist">Remover das playlists salvas</string>
+    <string name="mobile_you_pinned_channels">Canais fixados</string>
+    <string name="mobile_you_saved_playlists">Playlists salvas</string>
+    <string name="mobile_playlist_save">Salvar playlist</string>
+    <string name="mobile_playlist_unsave">Remover das playlists salvas</string>
+    <string name="mobile_playlist_saved">Salva em Você</string>
+    <string name="mobile_playlist_unsaved">Removida das playlists salvas</string>
+    <string name="mobile_settings_gesture_hold_speed">Segurar para 2x</string>
+    <string name="mobile_settings_gesture_hold_speed_summary">Pressione e segure o vídeo para acelerá-lo</string>
+    <string name="mobile_settings_gesture_hold_mode">Modo de velocidade ao segurar</string>
+    <string name="mobile_settings_gesture_hold_mode_summary">Deslize para a esquerda ou direita enquanto segura para mudar a velocidade. Desativado: 2x fixo</string>
+    <string name="mobile_settings_auto_fullscreen">Abrir vídeos em tela cheia</string>
+    <string name="mobile_settings_auto_fullscreen_summary">Um vídeo largo passa para a horizontal assim que começa</string>
+    <string name="mobile_cast_car">Carro</string>
+    <string name="mobile_cast_car_subtitle">O MeeTune continua tocando no carro</string>
+    <string name="mobile_cast_car_playing">Tocando no carro</string>
+    <string name="mobile_download_part">Baixar uma parte</string>
+    <string name="mobile_download_part_description">Escolha onde começa e termina</string>
+    <string name="mobile_download_part_start">Início</string>
+    <string name="mobile_download_part_end">Fim</string>
+    <string name="mobile_download_part_next">Avançar</string>
+    <string name="mobile_download_part_invalid">Use tempos como 1:30, com o fim depois do início</string>
+    <string name="mobile_download_part_title">Baixar %1$s</string>
+    <string name="mobile_download_part_note">Só esta parte é baixada. Acima de 1080p, o vídeo inteiro é baixado primeiro e cortado depois.</string>
+    <string name="mobile_download_error_space">Não há espaço suficiente para salvar. Libere espaço e toque para tentar de novo.</string>
+    <string name="mobile_download_error_save">Baixado, mas houve uma falha ao salvar o vídeo (%1$s). Toque para tentar de novo.</string>
+    <string name="mobile_download_error_detail">Falha no download (%1$s). Toque para tentar de novo.</string>
+    <string name="mobile_download_cancel_all">Cancelar todos os downloads</string>
+    <string name="mobile_download_cancel_all_title">Cancelar todos os downloads (%1$d)?</string>
+    <string name="mobile_download_cancel_all_body">Tudo o que ainda está baixando, na espera ou pausado é removido. Os downloads concluídos ficam.</string>
+    <string name="mobile_download_cancel_all_smart">O Smart Offline não vai começar outro lote até você pedir um nas configurações dele.</string>
+    <string name="mobile_download_cancel_all_keep">Continuar baixando</string>
+    <string name="mobile_download_play_part">Reproduzir a parte baixada</string>
+    <plurals name="mobile_new_uploads_summary">
+        <item quantity="one">%d vídeo novo hoje</item>
+        <item quantity="many">%d de vídeos novos hoje</item>
+        <item quantity="other">%d vídeos novos hoje</item>
+    </plurals>
+    <string name="mobile_subs_on_phone">No celular</string>
+    <string name="mobile_channel_bell">Notificações deste canal</string>
+    <string name="mobile_channel_bell_on">Notificações ativadas para este canal</string>
+    <string name="mobile_channel_bell_off">Notificações desativadas para este canal</string>
+    <string name="mobile_channel_bell_on_done">Você vai receber notificações de vídeos novos de %1$s</string>
+    <string name="mobile_channel_bell_off_done">Sem mais notificações de %1$s</string>
+    <string name="mobile_channel_bell_on_master_off">As notificações de vídeos novos estão desativadas nas Configurações</string>
+    <string name="mobile_channel_bell_turn_on">Ativar</string>
+    <string name="mobile_report_heading">Relatar ao MeeTube</string>
+    <string name="mobile_report_bug">Erro</string>
+    <string name="mobile_report_idea">Ideia</string>
+    <string name="mobile_report_title">Título (opcional)</string>
+    <string name="mobile_report_what_happened">O que aconteceu?</string>
+    <string name="mobile_report_what_idea">O que você gostaria que o MeeTube fizesse?</string>
+    <string name="mobile_report_video">Link do vídeo (opcional)</string>
+    <string name="mobile_report_how_use">Como você usaria isso? (opcional)</string>
+    <string name="mobile_report_phone">Incluir dados do celular</string>
+    <string name="mobile_report_open">Abrir no GitHub</string>
+    <string name="mobile_report_needs_text">Conte um pouco primeiro</string>
+    <string name="mobile_report_log_title">Registro de diagnóstico</string>
+    <string name="mobile_report_log_desc">Links do GitHub não levam arquivos. Compartilhe o registro e depois anexe-o à issue.</string>
+    <string name="mobile_report_log_share">Compartilhar arquivo de registro</string>
+    <string name="mobile_report_copy">Copiar</string>
+    <string name="mobile_report_copied">Relato copiado</string>
+    <string name="mobile_report_no_browser">Nenhum navegador para abrir o GitHub</string>
+    <string name="mobile_about_coffee_note"><![CDATA[<font color="#FF5F56">●</font> <font color="#FFBD2E">●</font> <font color="#27C93F">●</font><br><br><font color="#4ADE80">$</font> meetube --obrigado<br><font color="#E6EDF3">&#160;&#160;anúncios: 0 | patrocínios: pulados</font><br><font color="#8B949E">// feito às 3 da manhã à base de cafeína<br>// mais uma dose? totalmente opcional :)</font>]]></string>
+    <string name="mobile_stats_today">Hoje</string>
+    <string name="mobile_stats_hero_label">no MeeTube hoje</string>
+    <string name="mobile_stats_videos">Vídeos</string>
+    <string name="mobile_stats_week_title">Últimos 7 dias · %1$s</string>
+    <string name="mobile_stats_tap">Toque em uma barra para ver aquele dia</string>
+    <string name="mobile_stats_avg">Média diária</string>
+    <string name="mobile_stats_watched">Assistido</string>
+    <string name="mobile_stats_day">%1$s: %2$s no MeeTube, %3$s assistidos, %4$s vídeos</string>
+    <string name="mobile_stats_storage_header">Suas estatísticas</string>
+    <string name="mobile_stats_delete">Excluir minhas estatísticas</string>
+    <string name="mobile_stats_delete_confirm">Excluir suas estatísticas?</string>
+    <string name="mobile_stats_delete_body">Tempo no app, tempo assistido e vídeos contados, de todos os dias. Tudo recomeça do zero.</string>
+    <string name="mobile_stats_private">Suas estatísticas (tempo no MeeTube, tempo assistido, vídeos iniciados) ficam só neste celular. Nunca são enviadas nem compartilhadas: nenhum dado sai do seu aparelho.</string>
+    <string name="mobile_stats_on_device">🔒 Só neste celular. Nada sai do seu aparelho.</string>
+    <plurals name="mobile_stats_delete_summary">
+        <item quantity="one">%d dia guardado neste celular</item>
+        <item quantity="many">%d de dias guardados neste celular</item>
+        <item quantity="other">%d dias guardados neste celular</item>
+    </plurals>
+    <string name="mobile_about_tv_badge">NOVO</string>
+    <string name="mobile_about_tv_title">O MeeTube TV chegou 📺</string>
+    <string name="mobile_about_tv_text">Tudo o que você adora aqui, agora na tela grande. Uma barra lateral de vidro, Shorts que brilham nos próprios cartões e login com um código. Seu sofá está chamando.</string>
+    <string name="mobile_about_tv_button">Instalar na minha TV</string>
+    <string name="mobile_about_tv_repo">⭐ Dê uma estrela no GitHub ou baixe o APK você mesmo</string>
+    <string name="mobile_about_tv_shot">A tela Início do MeeTube TV em uma TV</string>
+    <string name="mobile_about_desktop_text">O MeeTube no seu computador, para Windows, Linux e Mac. Está em beta, então me conte o que der errado.</string>
+    <string name="mobile_about_desktop_button">Ter no meu computador</string>
+    <string name="mobile_about_credit_vi">Tradução para o vietnamita e changelog (#315)</string>
+    <string name="mobile_about_credit_signin">Correção do login web em regiões que o YouTube recusa (#422)</string>
+    <string name="mobile_about_credit_storage">Caches menores em celulares com pouco armazenamento ou memória (#434)</string>
+    <string-array name="mobile_greet_quotes">
+        <item>“O segredo de progredir é começar.”\nMark Twain</item>
+        <item>“Bem feito é melhor do que bem dito.”\nBenjamin Franklin</item>
+        <item>“Não importa quão devagar você vá, desde que não pare.”\nConfúcio</item>
+        <item>“Uma jornada de mil milhas começa com um único passo.”\nLao Tsé</item>
+        <item>“A simplicidade é o último grau da sofisticação.”\nLeonardo da Vinci</item>
+        <item>“Seja você mesmo; todos os outros já existem.”\nOscar Wilde</item>
+        <item>“Seja o que for que você seja, seja bom nisso.”\nAbraham Lincoln</item>
+        <item>“No meio da dificuldade está a oportunidade.”\nAlbert Einstein</item>
+        <item>“Conhecer a si mesmo é o começo de toda sabedoria.”\nAristóteles</item>
+        <item>“A felicidade depende de nós mesmos.”\nAristóteles</item>
+        <item>“A melhor saída é sempre seguir em frente.”\nRobert Frost</item>
+        <item>“Nada vai funcionar se você não fizer a sua parte.”\nMaya Angelou</item>
+        <item>“Continue com fome, continue tolo.”\nSteve Jobs</item>
+        <item>“A vida é o que acontece enquanto você está ocupado fazendo outros planos.”\nJohn Lennon</item>
+        <item>“Aja como se o que você faz fizesse diferença. Faz.”\nWilliam James</item>
+        <item>“Contemple a beleza da vida.”\nMarco Aurélio</item>
+        <item>“Não perca mais tempo discutindo como deve ser um homem bom. Seja um.”\nMarco Aurélio</item>
+        <item>“Sorte é o que acontece quando a preparação encontra a oportunidade.”\nSêneca</item>
+        <item>“Enquanto esperamos a vida, a vida passa.”\nSêneca</item>
+        <item>“Você erra todos os chutes que não dá.”\nWayne Gretzky</item>
+        <item>“Transforme suas feridas em sabedoria.”\nOprah Winfrey</item>
+        <item>“Nem todos os que vagueiam estão perdidos.”\nJ. R. R. Tolkien</item>
+        <item>“A única maneira de fazer um ótimo trabalho é amar o que você faz.”\nSteve Jobs</item>
+        <item>“Pouco a pouco, vai-se longe.”\nJ. R. R. Tolkien</item>
+        <item>“Se você está atravessando o inferno, continue andando.”\nWinston Churchill</item>
+        <item>“Faça o que puder, com o que tiver, onde estiver.”\nTheodore Roosevelt</item>
+        <item>“Aquilo que pensamos, nos tornamos.”\nBuda</item>
+        <item>“Cada momento é um novo começo.”\nT. S. Eliot</item>
+    </string-array>
+    <string name="mobile_focus_idle">Timer · %d min</string>
+    <string name="mobile_focus_running">Timer · %s</string>
+    <string name="mobile_focus_start">Iniciar timer</string>
+    <string name="mobile_focus_stop">Parar timer</string>
+    <string name="mobile_focus_started">Timer ligado: %d min. Eu venho te buscar.</string>
+    <string name="mobile_focus_title">Tá ganhando, filho?</string>
+    <plurals name="mobile_focus_message">
+        <item quantity="one">Seu %d minuto acabou. Hora de se concentrar. Os vídeos continuam aqui, juro de dedinho.</item>
+        <item quantity="many">Seus %d de minutos acabaram. Hora de se concentrar. Os vídeos continuam aqui, juro de dedinho.</item>
+        <item quantity="other">Seus %d minutos acabaram. Hora de se concentrar. Os vídeos continuam aqui, juro de dedinho.</item>
+    </plurals>
+    <string name="mobile_focus_win">Sim, vou me concentrar</string>
+    <string name="mobile_focus_snooze">Mais 5 min</string>
+    <string name="mobile_focus_won">Esse é o meu garoto. Vai com tudo.</string>
+    <string name="mobile_focus_snoozed">5 minutos. Estou contando.</string>
+    <string name="mobile_focus_snoozed_again">De novo? Tá, os últimos 5. Provavelmente.</string>
+    <string name="mobile_focus_custom_title">Timer personalizado</string>
+    <string name="mobile_focus_custom_hint">Minutos (1 a 600)</string>
+    <string name="mobile_download_subtitles">Legendas</string>
+    <string name="mobile_download_subtitles_off">Desativadas</string>
+    <string name="mobile_download_subtitles_current">Escolhida</string>
+    <string name="mobile_widget_now_playing">Tocando agora</string>
+    <string name="widget_now_playing_desc">O que está tocando, com os controles</string>
+    <string name="widget_nothing_playing">Nada tocando. Toque para abrir</string>
+    <string name="widget_previous">Anterior</string>
+    <string name="widget_play_pause">Reproduzir ou pausar</string>
+    <string name="widget_next">Próxima</string>
+    <string name="mobile_widget_quick_actions">Ações rápidas</string>
+    <string name="widget_quick_actions_desc">O jeito mais rápido de pesquisar e abrir o MeeTube</string>
+    <string name="widget_search_hint">Pesquisar no MeeTube</string>
+    <string name="widget_voice">Pesquisa por voz</string>
+    <string name="mobile_settings_you_nav_avatar">Foto do perfil na aba Você</string>
+    <string name="mobile_settings_you_nav_avatar_summary">A barra inferior mostra a foto da sua conta no lugar do ícone Você</string>
+    <string name="mobile_settings_you_hide_email">Ocultar e-mail</string>
+    <string name="mobile_settings_you_hide_email_summary">Só o seu nome aparece no topo de Você</string>
+    <string name="mobile_ask">Perguntar</string>
+    <string name="mobile_ask_title">Pergunte sobre este vídeo</string>
+    <string name="mobile_ask_note">A IA pode errar, então confira as respostas.</string>
+    <string name="mobile_ask_hint">Faça uma pergunta…</string>
+    <string name="mobile_ask_send">Enviar</string>
+    <string name="mobile_ask_summarize">Resumir o vídeo</string>
+    <string name="mobile_ask_summarize_prompt">Resuma o vídeo.</string>
+    <string name="mobile_ask_points">Quais são os pontos principais?</string>
+    <string name="mobile_ask_summarize_in">Resumir em %1$s</string>
+    <string name="mobile_ask_summarize_in_prompt">Resuma o vídeo em %1$s.</string>
+    <string name="mobile_ask_save">Salvar esta conversa com o vídeo</string>
+    <string name="mobile_ask_unsave">Remover a conversa salva</string>
+    <string name="mobile_ask_saved">Conversa salva com este vídeo</string>
+    <string name="mobile_ask_unsaved">Conversa salva removida</string>
+    <string name="mobile_ask_thinking">Pensando…</string>
+    <string name="mobile_ask_failed">O Gemini não respondeu. Verifique sua conexão e tente de novo.</string>
+    <string name="mobile_ask_bad_key">Essa chave do Gemini não funcionou. Cole uma nova em Configurações, Avançado, Chave da API do Gemini.</string>
+    <string name="mobile_ask_busy">O limite gratuito do Gemini acabou por enquanto. Tente de novo em um minuto.</string>
+    <string name="mobile_ask_setup">As respostas vêm do Gemini com a sua própria chave de API gratuita. Pegue uma no Google AI Studio e cole abaixo.</string>
+    <string name="mobile_ask_get_key">Obter uma chave gratuita</string>
+    <string name="mobile_ask_key_hint">Cole sua chave da API do Gemini</string>
+    <string name="mobile_notifications_title">Notificações</string>
+    <string name="mobile_notifications_all">Todas</string>
+    <string name="mobile_notifications_comments">Comentários</string>
+    <string name="mobile_notifications_mentions">Menções</string>
+    <string name="mobile_notifications_today">Hoje</string>
+    <string name="mobile_notifications_week">Esta semana</string>
+    <string name="mobile_notifications_older">Mais antigas</string>
+    <string name="mobile_notifications_empty">Nenhuma notificação por aqui ainda</string>
+    <string name="mobile_notifications_signin">Entre no YouTube pela web para ver suas notificações</string>
+    <string name="mobile_notifications_account_note">As notificações daqui são lidas com esta conta da web</string>
+    <string name="mobile_notifications_history">Histórico de notificações</string>
+    <string name="mobile_notifications_new_videos">Vídeos novos</string>
+    <string name="mobile_notifications_history_clear">Excluir tudo</string>
+    <string name="mobile_notifications_history_clear_confirm">Excluir todo o histórico de notificações?</string>
+    <string name="mobile_notifications_history_empty">Nenhuma notificação perdida. Os vídeos novos que o MeeTube avisou ficam aqui por um dia.</string>
+    <string name="mobile_notifications_history_deleted">Removido do histórico</string>
+    <string name="mobile_search_no_voice">Nenhum app de entrada por voz neste celular. Instale o Google ou outro app de digitação por voz para pesquisar falando.</string>
 </resources>

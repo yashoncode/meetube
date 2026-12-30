@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">ভিডিওর রঙ</string>
+    <string name="video_colors_compare">তুলনা করতে ধরে রাখুন</string>
+    <string name="video_colors_note">সব ভিডিও, Shorts ও মিনি প্লেয়ারের জন্য। কোনও লুক চালু থাকলে HDR ভিডিও সাধারণ রঙে চলে।</string>
+    <string name="video_colors_search_words">ভিডিও রঙ স্যাচুরেশন কনট্রাস্ট উজ্জ্বলতা এক্সপোজার উষ্ণতা হিউ টিন্ট প্রিসেট ফিল্টার ছবি লুক color</string>
+    <string name="video_colors_exposure">এক্সপোজার</string>
+    <string name="video_colors_brightness">উজ্জ্বলতা</string>
+    <string name="video_colors_contrast">কনট্রাস্ট</string>
+    <string name="video_colors_saturation">স্যাচুরেশন</string>
+    <string name="video_colors_hue">হিউ</string>
+    <string name="video_colors_warmth">উষ্ণতা</string>
+    <string name="video_colors_tint">টিন্ট</string>
+    <string name="video_colors_original">মূল</string>
+    <string name="video_colors_vivid">প্রাণবন্ত</string>
+    <string name="video_colors_punchy">জোরালো</string>
+    <string name="video_colors_anime">অ্যানিমে</string>
+    <string name="video_colors_cinema">সিনেমা</string>
+    <string name="video_colors_warm">উষ্ণ</string>
+    <string name="video_colors_cool">শীতল</string>
+    <string name="video_colors_soft">নরম</string>
+    <string name="video_colors_bright">উজ্জ্বল</string>
+    <string name="video_colors_night">রাত</string>
+    <string name="video_colors_sunset">সূর্যাস্ত</string>
+    <string name="video_colors_ocean">সমুদ্র</string>
+    <string name="video_colors_vintage">ভিনটেজ</string>
+    <string name="video_colors_faded">ফিকে</string>
+    <string name="video_colors_sepia">সেপিয়া</string>
+    <string name="video_colors_bw">সাদা-কালো</string>
+    <string name="video_colors_noir">নোয়ার</string>
+</resources>

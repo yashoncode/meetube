@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">Դանդաղեցված + ռևերբ</string>
+    <string name="meetune_slowed_speed">Արագություն</string>
+    <string name="meetune_slowed_reverb">Ռևերբ</string>
+    <string name="meetune_slowed_bass">Բաս</string>
+    <string name="meetune_slowed_keep_pitch">Պահել բնօրինակ տոնայնությունը</string>
+    <string name="meetune_slowed_preset">Դանդաղեցված</string>
+    <string name="meetune_slowed_nightcore">Nightcore</string>
+</resources>

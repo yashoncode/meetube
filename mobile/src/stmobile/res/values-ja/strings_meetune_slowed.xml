@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_slowed">スロー + リバーブ</string>
+    <string name="meetune_slowed_speed">速度</string>
+    <string name="meetune_slowed_reverb">リバーブ</string>
+    <string name="meetune_slowed_bass">低音</string>
+    <string name="meetune_slowed_keep_pitch">元の音程を維持</string>
+    <string name="meetune_slowed_preset">スロー</string>
+    <string name="meetune_slowed_nightcore">ナイトコア</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">YouTube にログイン</string>
+    <string name="mobile_web_signin_privacy">これは Google のページです。MeeTube がパスワードを見ることはありません。</string>
+    <string name="mobile_web_signin_loading">Google を開いています</string>
+    <string name="mobile_web_signin_finishing">ログインを完了しています</string>
+    <string name="mobile_web_signin_failed">YouTube へのログインを完了できませんでした。接続を確認してもう一度お試しください。</string>
+    <string name="mobile_web_signin_retry">再試行</string>
+    <string name="mobile_web_signin_explain_title">あと 1 回ログイン</string>
+    <string name="mobile_web_signin_explain_need">チャットの送信や投稿への高評価には、YouTube のウェブページでのログインが必要です。1 分ほどで、一度だけです。</string>
+    <string name="mobile_web_signin_explain_current">現在のログインはそのままで、動画、履歴、登録チャンネルはこれまでどおり使えます。</string>
+    <string name="mobile_web_signin_explain_risk">同じ Google アカウントを使ってください。Google は非公式アプリを認めていないため、使うアカウントに小さなリスクがあります。</string>
+    <string name="mobile_web_signin_google">Google でログイン</string>
+    <string name="mobile_web_signin_not_now">後で</string>
+    <string name="mobile_web_signin_sign_out">YouTube ウェブのログインからログアウトしますか？</string>
+    <string name="mobile_web_signin_sign_out_confirm">チャットを送るにはもう一度ログインが必要です。現在の MeeTube のログインはそのままです。</string>
+    <string name="mobile_web_signin_sign_out_failed">ログアウトできませんでした。もう一度お試しください。</string>
+    <string name="mobile_web_signin_signed_out">YouTube ウェブのログインからログアウトしました</string>
+    <string name="mobile_web_signin_add">ウェブアカウントを追加</string>
+    <string name="mobile_web_signin_choose">チャットするアカウント</string>
+    <string name="mobile_web_signin_switch">ウェブアカウントを切り替え</string>
+    <string name="mobile_web_signin_expired">YouTube ウェブのログインの期限が切れました。もう一度ログインしてください。</string>
+    <string name="mobile_chat_as">%1$s としてチャット</string>
+    <string name="mobile_chat_hint">メッセージを入力</string>
+    <string name="mobile_chat_send">メッセージを送信</string>
+    <string name="mobile_chat_send_failed">メッセージを送信できませんでした。もう一度お試しください。</string>
+    <string name="mobile_chat_not_ready">チャットはまだ準備できていません。少し待ってからもう一度お試しください。</string>
+    <string name="mobile_web_account_unnamed">Google アカウント</string>
+</resources>

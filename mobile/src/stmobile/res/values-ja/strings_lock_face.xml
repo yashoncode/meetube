@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">上にスワイプしてロック解除</string>
+    <string name="meetune_lock_face_seek">曲の再生位置</string>
+    <string name="meetune_lock_face_seek_state">%1$s / %2$s</string>
+    <string name="meetune_lock_face_torch">ライト</string>
+    <string name="meetune_lock_face_motion">動く画像</string>
+    <string name="meetune_lock_face_camera">カメラ</string>
+    <string name="meetune_lock_face_charging">充電中、%1$s</string>
+</resources>

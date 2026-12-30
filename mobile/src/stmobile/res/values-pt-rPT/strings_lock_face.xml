@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">Deslize para cima para desbloquear</string>
+    <string name="meetune_lock_face_seek">Posição na música</string>
+    <string name="meetune_lock_face_seek_state">%1$s de %2$s</string>
+    <string name="meetune_lock_face_torch">Lanterna</string>
+    <string name="meetune_lock_face_motion">Imagem em movimento</string>
+    <string name="meetune_lock_face_camera">Câmara</string>
+    <string name="meetune_lock_face_charging">A carregar, %1$s</string>
+</resources>

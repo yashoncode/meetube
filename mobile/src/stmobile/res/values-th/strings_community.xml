@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">โพสต์</string>
+    <string name="mobile_channel_sort">จัดเรียง</string>
+    <string name="mobile_posts_title">%1$s โพสต์</string>
+    <string name="mobile_posts_empty">ยังไม่มีโพสต์</string>
+    <string name="mobile_posts_image">รูปภาพในโพสต์</string>
+    <string name="mobile_posts_likes">ถูกใจ %1$s ครั้ง</string>
+    <string name="mobile_posts_replies">การตอบกลับ %1$s รายการ</string>
+    <string name="mobile_posts_like">ถูกใจโพสต์นี้</string>
+    <string name="mobile_posts_like_failed">กดถูกใจโพสต์นี้ไม่ได้ ลองอีกครั้ง</string>
+    <string name="mobile_posts_comments_read_only">ยังไม่สามารถกดถูกใจและตอบกลับความคิดเห็นในโพสต์ได้</string>
+    <string name="mobile_comments_just_now">เมื่อสักครู่</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="other">%1$d รูปภาพ</item>
+    </plurals>
+</resources>

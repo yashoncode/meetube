@@ -147,6 +147,10 @@
     <string name="meetune_eq_sound">Звук</string>
     <string name="meetune_eq_off">Вимкнено</string>
     <string name="meetune_eq_note">Налаштовує звучання пісень MeeTune у програмі, перш ніж вони потраплять до телефону. Відео MeeTube зберігають власне звучання.</string>
+    <string name="meetune_eq_band_count">%1$d смуг</string>
+    <string name="meetune_eq_devices">Окремо для кожного пристрою</string>
+    <string name="meetune_eq_devices_note">Телефон і кожні навушники чи колонка мають власний еквалайзер. Підключіть пристрій і налаштуйте його тут.</string>
+    <string name="meetune_eq_wired">Дротові навушники</string>
     <string name="meetune_eq_dynamic">Динамічний</string>
     <string name="meetune_eq_manual">Вручну</string>
     <string name="meetune_eq_tone">Тембр</string>
@@ -209,7 +213,6 @@
     <string name="meetune_button_cast">Кнопка трансляції</string>
     <string name="meetune_button_queue">Кнопка черги</string>
     <string name="meetune_button_comments">Кнопка коментарів</string>
-    <string name="meetune_button_summary">У нижньому ряду плеєра</string>
     <string name="meetune_best_part_pill">Кнопка найкращого моменту</string>
     <string name="meetune_fold">Коли панель приховується</string>
     <string name="meetune_fold_both">Головна й пошук</string>
@@ -275,6 +278,7 @@
     <string name="meetune_info_length">Тривалість</string>
     <string name="meetune_info_audio">Аудіо</string>
     <string name="meetune_spatial">Просторовий звук</string>
+    <string name="meetune_spatial_and_8d">Просторовий звук і 8D</string>
     <string name="meetune_spatial_off_summary">Пісні звучать так, як були записані</string>
     <string name="meetune_spatial_light">Легкий</string>
     <string name="meetune_spatial_light_summary">Ширша звукова сцена в навушниках, близька до оригіналу</string>
@@ -284,6 +288,7 @@
     <string name="meetune_spatial_cinema_summary">Найширший і найоб’ємніший звук із глибшими басами</string>
     <string name="meetune_spatial_wide">Широкий</string>
     <string name="meetune_spatial_wide_summary">Чітке й широке звучання з розширеною стереобазою</string>
+    <string name="meetune_spatial_orbit_summary">Пісня повільно кружляє навколо голови, для навушників</string>
     <string name="meetune_enhance">Покращення звуку</string>
     <string name="meetune_enhanced">Покращений звук</string>
     <string name="meetune_enhance_summary">Підлаштовується під кожну пісню: м’яко підсилює приглушені високі частоти й слабкі баси та пом’якшує різке або гулке звучання. Пісні, які вже звучать збалансовано, майже не змінюються</string>
@@ -320,7 +325,7 @@
     <string name="meetune_stream_mobile">Через мобільну мережу</string>
     <string name="meetune_stream_note">Мобільні дані також охоплюють точки доступу та інші лімітовані мережі</string>
     <string name="meetune_set_group_music">Музика</string>
-    <string name="meetune_set_sound_playback">Звук і відтворення</string>
+    <string name="meetune_set_headphones">Навушники</string>
     <string name="meetune_speed_dial">Швидкий доступ</string>
     <string name="meetune_cover_glow">Світіння обкладинки</string>
     <string name="meetune_cover_glow_summary">М’яке світіння за кожною обкладинкою. Вимкніть для плавнішого прокручування</string>

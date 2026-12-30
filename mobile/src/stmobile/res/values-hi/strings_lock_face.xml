@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_face_unlock">अनलॉक करने के लिए ऊपर स्वाइप करें</string>
+    <string name="meetune_lock_face_seek">गाने की स्थिति</string>
+    <string name="meetune_lock_face_seek_state">%2$s में से %1$s</string>
+    <string name="meetune_lock_face_torch">टॉर्च</string>
+    <string name="meetune_lock_face_motion">चलती तस्वीर</string>
+    <string name="meetune_lock_face_camera">कैमरा</string>
+    <string name="meetune_lock_face_charging">चार्ज हो रहा है, %1$s</string>
+</resources>

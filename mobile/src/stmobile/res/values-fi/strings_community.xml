@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_channel_posts">Julkaisut</string>
+    <string name="mobile_channel_sort">Lajittele</string>
+    <string name="mobile_posts_title">%1$s julkaisua</string>
+    <string name="mobile_posts_empty">Ei vielä julkaisuja</string>
+    <string name="mobile_posts_image">Julkaisun kuva</string>
+    <string name="mobile_posts_likes">%1$s tykkäystä</string>
+    <string name="mobile_posts_replies">%1$s vastausta</string>
+    <string name="mobile_posts_like">Tykkää tästä julkaisusta</string>
+    <string name="mobile_posts_like_failed">Julkaisusta tykkääminen epäonnistui. Yritä uudelleen.</string>
+    <string name="mobile_posts_comments_read_only">Julkaisujen kommenteista tykkääminen ja niihin vastaaminen ei ole vielä käytössä</string>
+    <string name="mobile_comments_just_now">Juuri nyt</string>
+    <plurals name="mobile_posts_images">
+        <item quantity="one">%1$d kuva</item>
+        <item quantity="other">%1$d kuvaa</item>
+    </plurals>
+</resources>

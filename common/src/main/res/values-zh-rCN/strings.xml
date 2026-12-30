@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscribe_on_phone">在此手机上订阅</string>
+    <string name="unsubscribe_on_phone">在此手机上取消订阅</string>
+    <string name="subscribed_on_phone">%1$s 已加入此手机上的订阅</string>
+    <string name="unsubscribed_on_phone">已从此手机移除 %1$s</string>
+    <string name="unpin_playlist">从侧边栏移除播放列表</string>
+    <string name="subtitle_white_glass">毛玻璃白字</string>
+    <string name="channel_sort_failed">无法对该频道排序。请重试。</string>
+    <plurals name="hours">
+        <item quantity="other">%s 小时</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="other">%s 秒</item>
+    </plurals>
+</resources>

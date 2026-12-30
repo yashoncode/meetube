@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_web_signin_title">Bejelentkezés a YouTube-ra</string>
+    <string name="mobile_web_signin_privacy">Ez a Google saját oldala. A MeeTube soha nem látja a jelszavát.</string>
+    <string name="mobile_web_signin_loading">Google megnyitása</string>
+    <string name="mobile_web_signin_finishing">Bejelentkezés befejezése</string>
+    <string name="mobile_web_signin_failed">Nem sikerült befejezni a YouTube-bejelentkezést. Ellenőrizze a kapcsolatot, és próbálja újra.</string>
+    <string name="mobile_web_signin_retry">Újra</string>
+    <string name="mobile_web_signin_explain_title">Még egy bejelentkezés</string>
+    <string name="mobile_web_signin_explain_need">Az élő csevegésbe küldéshez és a bejegyzések kedveléséhez a YouTube saját weboldalán kell bejelentkeznie. Egy percig tart, és csak egyszer kell.</string>
+    <string name="mobile_web_signin_explain_current">A jelenlegi bejelentkezése megmarad, és továbbra is a videókat, az előzményeket és a feliratkozásokat kezeli.</string>
+    <string name="mobile_web_signin_explain_risk">Ugyanazt a Google-fiókot használja. A Google nem nézi jó szemmel a nem hivatalos alkalmazásokat, ezért a használt fiókot kis kockázat éri.</string>
+    <string name="mobile_web_signin_google">Bejelentkezés Google-fiókkal</string>
+    <string name="mobile_web_signin_not_now">Most nem</string>
+    <string name="mobile_web_signin_sign_out">Kijelentkezik a YouTube webes bejelentkezésből?</string>
+    <string name="mobile_web_signin_sign_out_confirm">Az élő csevegésbe való íráshoz újra be kell jelentkeznie. A jelenlegi MeeTube-bejelentkezése megmarad.</string>
+    <string name="mobile_web_signin_sign_out_failed">Nem sikerült kijelentkezni. Próbálja újra.</string>
+    <string name="mobile_web_signin_signed_out">Kijelentkezett a YouTube webes bejelentkezésből</string>
+    <string name="mobile_web_signin_add">Webes fiók hozzáadása</string>
+    <string name="mobile_web_signin_choose">Csevegés mint</string>
+    <string name="mobile_web_signin_switch">Webes fiók váltása</string>
+    <string name="mobile_web_signin_expired">A YouTube webes bejelentkezése lejárt. Jelentkezzen be újra.</string>
+    <string name="mobile_chat_as">Csevegés mint %1$s</string>
+    <string name="mobile_chat_hint">Írjon valamit</string>
+    <string name="mobile_chat_send">Üzenet küldése</string>
+    <string name="mobile_chat_send_failed">Nem sikerült elküldeni az üzenetet. Próbálja újra.</string>
+    <string name="mobile_chat_not_ready">A csevegés még nem áll készen. Próbálja újra egy pillanat múlva.</string>
+    <string name="mobile_web_account_unnamed">Google-fiók</string>
+</resources>

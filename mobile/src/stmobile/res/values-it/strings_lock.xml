@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_no_torch">La torcia non è disponibile al momento</string>
+    <string name="meetune_lock_no_camera">Nessuna app fotocamera trovata</string>
+    <string name="meetune_lock_hold">Tieni premuto per personalizzare</string>
+    <string name="meetune_seek_glow">Bagliore della barra di avanzamento</string>
+</resources>

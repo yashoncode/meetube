@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Parolu daxil edin</string>
+    <string name="meetune_lock_code_choose">Parol seçin</string>
+    <string name="meetune_lock_code_again">Yenidən daxil edin</string>
+    <string name="meetune_lock_code_mismatch">Parollar uyğun gəlmədi. Yenidən başlayın.</string>
+    <string name="meetune_lock_code_wrong">Parol yanlışdır</string>
+    <string name="meetune_lock_code_wait">%1$s san sonra yenidən cəhd edin</string>
+    <string name="meetune_lock_code_wait_min">%1$s dəq sonra yenidən cəhd edin</string>
+    <string name="meetune_lock_code_digits">Əvəzinə %1$s rəqəm istifadə edin</string>
+    <string name="meetune_lock_code_no_recovery">Bu telefonda ekran kilidi yoxdur, ona görə unudulmuş parolu bərpa etmək mümkün deyil.</string>
+    <string name="meetune_lock_code_forgot">Parolu unutmusunuz?</string>
+    <string name="meetune_lock_code_forgot_title">MeeTune parolunu silin</string>
+    <string name="meetune_lock_code_forgot_text">Telefonunuzun öz ekran kilidi ilə açın.</string>
+    <string name="meetune_lock_code_fingerprint">Barmaq izindən istifadə edin</string>
+    <string name="meetune_lock_code_fingerprint_title">MeeTune kilidini açın</string>
+    <string name="meetune_lock_code_use_code">Paroldan istifadə edin</string>
+    <string name="meetune_lock_code_delete">Sil</string>
+    <string name="meetune_lock_code_cancel">Ləğv et</string>
+    <string name="meetune_lock_code_dots">%2$s rəqəmdən %1$s daxil edildi</string>
+</resources>

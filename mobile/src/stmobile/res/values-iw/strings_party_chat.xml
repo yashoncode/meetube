@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_chat">צ\'אט</string>
+    <string name="party_chat_hint">הודעה, @ לאזכור</string>
+    <string name="party_chat_note">כל מי שב-party יכול לקרוא את זה. ההודעות עוברות דרך השרת של MeeTube, אינן מוצפנות מקצה לקצה, ונמחקות כשה-party מסתיים.</string>
+    <string name="party_chat_slow">יש להמתין כמה שניות לפני ההודעה הבאה</string>
+    <string name="party_chat_react">תגובה עם %s</string>
+    <string name="party_chat_delete">מחיקה עבור כולם</string>
+</resources>

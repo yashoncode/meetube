@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_colors_title">映像の色</string>
+    <string name="video_colors_compare">長押しで比較</string>
+    <string name="video_colors_note">すべての動画、ショート、ミニプレーヤーに適用されます。適用中は HDR 動画が標準の色で再生されます。</string>
+    <string name="video_colors_search_words">映像の色 彩度 コントラスト 明るさ 露出 暖かみ 色相 色合い 鮮やか プリセット フィルタ 画質</string>
+    <string name="video_colors_exposure">露出</string>
+    <string name="video_colors_brightness">明るさ</string>
+    <string name="video_colors_contrast">コントラスト</string>
+    <string name="video_colors_saturation">彩度</string>
+    <string name="video_colors_hue">色相</string>
+    <string name="video_colors_warmth">暖かみ</string>
+    <string name="video_colors_tint">色合い</string>
+    <string name="video_colors_original">オリジナル</string>
+    <string name="video_colors_vivid">鮮やか</string>
+    <string name="video_colors_punchy">くっきり</string>
+    <string name="video_colors_anime">アニメ</string>
+    <string name="video_colors_cinema">シネマ</string>
+    <string name="video_colors_warm">暖色</string>
+    <string name="video_colors_cool">寒色</string>
+    <string name="video_colors_soft">ソフト</string>
+    <string name="video_colors_bright">明るい</string>
+    <string name="video_colors_night">ナイト</string>
+    <string name="video_colors_sunset">サンセット</string>
+    <string name="video_colors_ocean">オーシャン</string>
+    <string name="video_colors_vintage">ヴィンテージ</string>
+    <string name="video_colors_faded">色あせ</string>
+    <string name="video_colors_sepia">セピア</string>
+    <string name="video_colors_bw">白黒</string>
+    <string name="video_colors_noir">ノワール</string>
+</resources>

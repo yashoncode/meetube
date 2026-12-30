@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lock_code_enter">Introduïu el codi</string>
+    <string name="meetune_lock_code_choose">Trieu un codi</string>
+    <string name="meetune_lock_code_again">Torneu-lo a introduir</string>
+    <string name="meetune_lock_code_mismatch">Els codis no coincideixen. Torneu a començar.</string>
+    <string name="meetune_lock_code_wrong">Codi incorrecte</string>
+    <string name="meetune_lock_code_wait">Torneu-ho a provar d\'aquí a %1$s s</string>
+    <string name="meetune_lock_code_wait_min">Torneu-ho a provar d\'aquí a %1$s min</string>
+    <string name="meetune_lock_code_digits">Fes servir %1$s dígits</string>
+    <string name="meetune_lock_code_no_recovery">Aquest telèfon no té bloqueig de pantalla, així que un codi oblidat no es pot recuperar.</string>
+    <string name="meetune_lock_code_forgot">Heu oblidat el codi?</string>
+    <string name="meetune_lock_code_forgot_title">Elimina el codi de MeeTune</string>
+    <string name="meetune_lock_code_forgot_text">Desbloqueja amb el bloqueig de pantalla del telèfon.</string>
+    <string name="meetune_lock_code_fingerprint">Fes servir l\'empremta</string>
+    <string name="meetune_lock_code_fingerprint_title">Desbloqueja MeeTune</string>
+    <string name="meetune_lock_code_use_code">Fes servir el codi</string>
+    <string name="meetune_lock_code_delete">Suprimeix</string>
+    <string name="meetune_lock_code_cancel">Cancel·la</string>
+    <string name="meetune_lock_code_dots">%1$s de %2$s dígits introduïts</string>
+</resources>

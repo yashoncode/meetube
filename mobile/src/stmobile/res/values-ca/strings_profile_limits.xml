@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_profile_home_off">Inici està desactivat en aquest perfil. Trobeu vídeos a Cerca i Subscripcions.</string>
+    <string name="mobile_profile_approved_empty">Aquí no hi ha res de canals aprovats. Un adult aprova un canal subscrivint-s\'hi.</string>
+    <string name="mobile_profile_not_approved">Aquest canal no està aprovat</string>
+    <string name="mobile_profile_not_approved_text">Un adult pot aprovar %1$s. Llavors els seus vídeos es reprodueixen en aquest perfil.</string>
+    <string name="mobile_profile_not_approved_text_unnamed">Un adult el pot aprovar. Llavors els seus vídeos es reprodueixen en aquest perfil.</string>
+    <string name="mobile_profile_approve">Aprova el canal</string>
+</resources>

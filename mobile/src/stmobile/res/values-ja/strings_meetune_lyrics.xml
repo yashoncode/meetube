@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">歌詞: %1$s</string>
+    <string name="meetune_lyrics_options">翻訳またはローマ字表記</string>
+    <string name="meetune_lyrics_translate">歌詞を翻訳</string>
+    <string name="meetune_lyrics_translate_summary">各行の下に意味を表示</string>
+    <string name="meetune_lyrics_translate_off">オフ</string>
+    <string name="meetune_lyrics_translating">歌詞を翻訳中…</string>
+    <string name="meetune_lyrics_translate_failed">歌詞を翻訳できませんでした。接続を確認してもう一度お試しください</string>
+</resources>

@@ -746,6 +746,45 @@
         <item quantity="one">%s sekunda</item>
         <item quantity="other">%s sekund</item>
     </plurals>
+    <string name="header_downloads">Stažené</string>
+    <string name="dialog_download">Stáhnout</string>
+    <string name="msg_sign_in_to_save">Chcete-li ukládat videa do playlistů, přihlaste se</string>
+    <string name="about_app">O aplikaci %1$s</string>
+    <string name="about_source_code">Zdrojový kód</string>
+    <string name="about_license">Licence</string>
+    <string name="diagnostic_log_send">Odeslat diagnostický protokol</string>
+    <string name="diagnostic_log_send_desc">Pro hlášení chyb. Obsahuje videa a kanály, které jste otevřeli; hesla a přihlašovací tokeny jsou odstraněny</string>
+    <string name="diagnostic_log_subject">Diagnostický protokol %1$s %2$s</string>
+    <string name="diagnostic_log_failed">Diagnostický protokol se nepodařilo vytvořit</string>
+    <string name="signed_in_success">Přihlášeno</string>
+    <string name="feedback_failed">Odeslání do YouTube se nezdařilo. Zkuste to znovu.</string>
+    <string name="subscribed_to_channel_name">Odebíráte %1$s</string>
+    <string name="unsubscribed_from_channel_name">Odběr zrušen: %1$s</string>
+    <string name="subscribe_on_phone">Odebírat v tomto telefonu</string>
+    <string name="unsubscribe_on_phone">Zrušit odběr v tomto telefonu</string>
+    <string name="subscribed_on_phone">%1$s je ve vašich odběrech v tomto telefonu</string>
+    <string name="unsubscribed_on_phone">Odebráno z tohoto telefonu: %1$s</string>
+    <string name="subscribe_failed">Odběr se nepodařilo přidat. Zkuste to znovu.</string>
+    <string name="unsubscribe_failed">Odběr se nepodařilo zrušit. Zkuste to znovu.</string>
+    <string name="action_undo">Vrátit zpět</string>
+    <string name="msg_player_no_connection_retry">Žádné připojení. Až budete znovu online, zkusí se to samo, nebo klepněte na přehrát.</string>
+    <string name="msg_player_no_connection_short">Žádné připojení, zkouší se znovu…</string>
+    <string name="msg_player_no_connection_tap">Žádné připojení, klepněte na přehrát a zkuste to znovu</string>
+    <string name="unpin_playlist">Odebrat playlist z postranního panelu</string>
+    <string name="backup_import_confirm">Importovat tuto zálohu?</string>
+    <string name="backup_restore_failed">Zálohu se nepodařilo obnovit</string>
+    <string name="msg_quality_pin_fallback">%1$s selhává, kvalita tohoto videa je nastavena na Automaticky</string>
+    <string name="msg_audio_pin_fallback">Zvuková stopa selhává, u tohoto videa se používá výchozí zvuk</string>
+    <string name="update_check_failed">Aktualizace se nepodařilo zkontrolovat. Zkuste to později.</string>
+    <string name="playlist_name_hint">Název playlistu</string>
+    <string name="subtitle_white_glass">Bílá na matném skle</string>
+    <string name="player_return_youtube_dislike">Počty Nelíbí se mi (Return YouTube Dislike)</string>
+    <string name="channel_sort_failed">Tento kanál se nepodařilo seřadit. Zkuste to znovu.</string>
+    <string name="header_live">Živě</string>
+    <string name="enable_conscrypt">Zapnout Conscrypt</string>
+    <string name="enable_conscrypt_desc">Na některých zařízeních zlepšuje kompatibilitu s HTTPS, TLS a VPN, ale občas může způsobit potíže s přehráváním nebo pomalejší síť</string>
+    <string name="network_settings">Nastavení sítě</string>
+    <string name="comments_disabled">Komentáře jsou u tohoto videa vypnuté</string>
 </resources>
 
 

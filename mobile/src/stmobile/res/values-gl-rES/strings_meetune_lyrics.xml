@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meetune_lyrics_by">Letra de %1$s</string>
+    <string name="meetune_lyrics_options">Traducir ou romanizar</string>
+    <string name="meetune_lyrics_translate">Traducir a letra</string>
+    <string name="meetune_lyrics_translate_summary">O significado baixo cada liña</string>
+    <string name="meetune_lyrics_translate_off">Desactivado</string>
+    <string name="meetune_lyrics_translating">Traducindo a letra…</string>
+    <string name="meetune_lyrics_translate_failed">Non se puido traducir a letra. Comproba a conexión e téntao de novo</string>
+</resources>
