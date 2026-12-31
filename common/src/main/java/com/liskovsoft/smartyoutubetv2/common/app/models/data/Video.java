@@ -1047,10 +1047,24 @@ public final class Video {
      * The section playlist intended (as a backup replacement) for cases when regular playlist not available
      */
     public boolean isSectionPlaylistEnabled(Context context) {
-        return PlayerTweaksData.instance(context).isSectionPlaylistEnabled() && !belongsToSuggestions() && !belongsToPlaybackQueue()
-                && isRealPlaylistSection() // NEWTUBE(mobile): a browse row is not a playlist - see below
-                && (!checkAllVideosHasPlaylist() || nextMediaItem == null || !isMix()) // skip hidden playlists (music videos usually)
-                && (!isRemote || remotePlaylistId == null);
+        return shouldUseSectionPlaylist(PlayerTweaksData.instance(context).isSectionPlaylistEnabled(),
+                PhoneUi.isEnabled(), this);
+    }
+
+    /**
+     * The current-section queue is a TV navigation feature. The phone must limit it to real
+     * playlists so a Home, Subscriptions or History feed does not become the phone's Up next queue.
+     * TV keeps the original section behavior: History has no playlist id, but its D-pad list is
+     * still an ordered queue.
+     */
+    static boolean shouldUseSectionPlaylist(boolean enabled, boolean phoneUiEnabled, Video video) {
+        if (video == null || !enabled || video.belongsToSuggestions() || video.belongsToPlaybackQueue()) {
+            return false;
+        }
+
+        return (!phoneUiEnabled || video.isRealPlaylistSection())
+                && (!video.checkAllVideosHasPlaylist() || video.nextMediaItem == null || !video.isMix())
+                && (!video.isRemote || video.remotePlaylistId == null);
     }
 
     /**
