@@ -292,6 +292,36 @@ public final class AppFont {
         return Typeface.create(family, Typeface.NORMAL).equals(Typeface.create("meetube-none", Typeface.NORMAL));
     }
 
+    /** One of the fonts that come with the app, by its place in {@link #IDS}. */
+    public static Typeface bundled(Context context, int index) {
+        try {
+            Typeface font = ResourcesCompat.getFont(context, FONTS[index]);
+            if (font != null) return font;
+        } catch (Resources.NotFoundException ignored) {
+            // the system's, below
+        }
+        return Typeface.DEFAULT;
+    }
+
+    /** False when the phone draws {@code font}'s digits as its own default's: a OnePlus does for serif, monospace... (issue #841). */
+    public static boolean isOwn(Typeface font) {
+        Paint own = new Paint();
+        Paint phone = new Paint();
+        own.setTextSize(200);
+        phone.setTextSize(200);
+        own.setTypeface(font);
+        phone.setTypeface(Typeface.create(Typeface.DEFAULT, font.getStyle()));
+        android.graphics.Rect a = new android.graphics.Rect();
+        android.graphics.Rect b = new android.graphics.Rect();
+        for (char digit = '0'; digit <= '9'; digit++) {
+            String text = String.valueOf(digit);
+            own.getTextBounds(text, 0, 1, a);
+            phone.getTextBounds(text, 0, 1, b);
+            if (!a.equals(b) || own.measureText(text) != phone.measureText(text)) return true;
+        }
+        return false;
+    }
+
     /** Android's own {@code family} (serif, cursive), also on a Motorola that swaps it ({@link #publish}). */
     public static Typeface system(String family, int style) {
         if (isSwapped(family)) {

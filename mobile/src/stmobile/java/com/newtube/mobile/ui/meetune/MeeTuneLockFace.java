@@ -1802,6 +1802,16 @@ public final class MeeTuneLockFace extends FrameLayout {
 
     // ------------------------------------------------------------------ the clock
 
+    /** Android's own fonts for the clock, from {@link MeeTuneLock#CLOCK_FONT} 1 on; the app's (AppFont.IDS) come after them. */
+    static final String[] CLOCK_FAMILIES = {"sans-serif-thin", "serif", "sans-serif-condensed", "monospace", "cursive"};
+
+    static Typeface clockFont(Context c, int font) {
+        int bundled = font - 1 - CLOCK_FAMILIES.length;
+        if (font < 1 || bundled >= AppFont.IDS.length) return AppFont.bold(c);
+        return bundled >= 0 ? Typeface.create(AppFont.bundled(c, bundled), Typeface.BOLD)
+                : AppFont.system(CLOCK_FAMILIES[font - 1], font == 1 ? Typeface.NORMAL : Typeface.BOLD);
+    }
+
     /** The big digits, each in a place of the same width, drawn as shapes so glass can have its rim. */
     private final class Clock extends View {
         private final Paint mText = new Paint(Paint.ANTI_ALIAS_FLAG), mFill = new Paint(Paint.ANTI_ALIAS_FLAG), mRim = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -1823,16 +1833,7 @@ public final class MeeTuneLockFace extends FrameLayout {
 
         void style() {
             Context c = getContext();
-            Typeface font;
-            switch (MeeTuneLock.get(c, MeeTuneLock.CLOCK_FONT)) {
-                case 1: font = AppFont.system("sans-serif-thin", Typeface.NORMAL); break;
-                case 2: font = AppFont.system("serif", Typeface.BOLD); break;
-                case 3: font = AppFont.system("sans-serif-condensed", Typeface.BOLD); break;
-                case 4: font = AppFont.system("monospace", Typeface.BOLD); break;
-                case 5: font = AppFont.system("cursive", Typeface.BOLD); break;
-                default: font = AppFont.bold(c); break;
-            }
-            mText.setTypeface(font);
+            mText.setTypeface(clockFont(c, MeeTuneLock.get(c, MeeTuneLock.CLOCK_FONT)));
             mLook = MeeTuneLock.get(c, MeeTuneLock.CLOCK_LOOK);
             char zero = DecimalFormatSymbols.getInstance(mLocale).getZeroDigit();
             mDigits = new char[10];

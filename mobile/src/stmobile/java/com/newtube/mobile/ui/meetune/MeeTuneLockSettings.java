@@ -91,8 +91,6 @@ public final class MeeTuneLockSettings extends MobileActivity {
     private static final int[] TOPICS = {R.string.mobile_settings_info_clock, R.string.meetune_lock_set_wallpaper,
             R.string.meetune_cust_player, R.string.meetune_lyrics, R.string.meetune_lock_set_buttons,
             R.string.meetune_lock_set_passcode, R.string.meetune_more};
-    /** The clock's fonts, in {@link MeeTuneLock#CLOCK_FONT}'s order; the first is the app's own. */
-    private static final String[] FONTS = {null, "sans-serif-thin", "serif", "sans-serif-condensed", "monospace", "cursive"};
     private static final int[] COLORS = {0xFFFFFFFF, 0xFF000000, 0xFFFFE08A, 0xFFFFB59E, 0xFFFFA9CB, 0xFFC9B6FF,
             0xFF9CCBFF, 0xFFA6E8C9};
     private static final int[] COLOR_NAMES = {R.string.mobile_icon_background_white, R.string.mobile_icon_background_black,
@@ -348,13 +346,19 @@ public final class MeeTuneLockSettings extends MobileActivity {
         String[] fonts = names(R.string.meetune_lock_set_font_app, R.string.meetune_lock_set_font_thin,
                 R.string.meetune_lock_set_font_serif, R.string.meetune_lock_set_font_condensed,
                 R.string.meetune_lock_set_font_mono, R.string.meetune_lock_set_font_hand);
-        when(shown, picker(card, R.string.meetune_lock_set_font, strip(fonts.length, get(MeeTuneLock.CLOCK_FONT), i -> {
+        int picked = get(MeeTuneLock.CLOCK_FONT);
+        List<Integer> offered = new ArrayList<>(); // issue #841: not the ones this phone draws as its own font
+        for (int i = 0; i < fonts.length + AppFont.NAMES.length; i++) {
+            if (i == 0 || i >= fonts.length || i == picked || AppFont.isOwn(MeeTuneLockFace.clockFont(this, i))) offered.add(i);
+        }
+        when(shown, picker(card, R.string.meetune_lock_set_font, strip(offered.size(), offered.indexOf(picked), i -> {
+            int font = offered.get(i);
             TextView chip = chip("9:41");
             chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
-            chip.setTypeface(FONTS[i] == null ? AppFont.regular(this) : AppFont.system(FONTS[i], Typeface.NORMAL));
-            chip.setContentDescription(fonts[i]);
+            chip.setTypeface(MeeTuneLockFace.clockFont(this, font));
+            chip.setContentDescription(font < fonts.length ? fonts[font] : AppFont.NAMES[font - fonts.length]);
             return chip;
-        }, i -> set(MeeTuneLock.CLOCK_FONT, i))));
+        }, i -> set(MeeTuneLock.CLOCK_FONT, offered.get(i)))));
         when(shown, slider(card, MeeTuneLock.CLOCK_SIZE, R.string.meetune_lock_set_size, 60, 140, "%d%%"));
         when(shown, chips(card, MeeTuneLock.CLOCK_LOOK, R.string.meetune_lock_set_look,
                 names(R.string.mobile_icon_background_glass, R.string.meetune_lock_set_look_solid,
