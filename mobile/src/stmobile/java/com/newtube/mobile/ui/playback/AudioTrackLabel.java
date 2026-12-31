@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
  * (original)", "Portuguese (dubbed)", "Spanish (auto-dubbed)" - for display only; selection and
  * persistence keep the raw tag.
  */
-final class AudioTrackLabel {
+public final class AudioTrackLabel {
     /** A BCP-47-ish tag, optionally followed by one parenthesized role: "en", "pt-BR (dubbed)". */
     private static final Pattern TAG = Pattern.compile(
             "^\\s*([a-zA-Z]{2,3}(?:[-_‐‑][a-zA-Z0-9]{2,8})*)\\s*(?:\\((.+)\\))?\\s*$");
@@ -25,7 +25,7 @@ final class AudioTrackLabel {
     private AudioTrackLabel() {
     }
 
-    static String format(Context context, String raw) {
+    public static String format(Context context, String raw) {
         Locale uiLocale = context.getResources().getConfiguration().getLocales().get(0);
         return format(raw, uiLocale, icuNames(uiLocale),
                 context.getString(R.string.mobile_audio_role_original),

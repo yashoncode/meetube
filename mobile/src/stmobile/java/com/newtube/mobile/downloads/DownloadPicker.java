@@ -49,6 +49,9 @@ public final class DownloadPicker {
     @Nullable private static Disposable sFetch;
     /** MEETUBE(subtitles): the tracks of the video the dialog is for (one dialog at a time, like sFetch). */
     @Nullable private static List<com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle> sSubtitles;
+    /** MEETUBE(issue #855): that video's formats, and the audio language picked for it; null: the original. */
+    @Nullable private static List<com.liskovsoft.mediaserviceinterfaces.data.MediaFormat> sFormats;
+    @Nullable private static String sAudio;
     /** MEETUBE(issue #371): that video's description, saved when a download starts. */
     @Nullable private static String sDescription;
     /** MEETUBE(issue #803): the finished download the dialog is a Download again of, else null. */
@@ -117,6 +120,8 @@ public final class DownloadPicker {
         List<DownloadOption> options = DownloadOptions.build(info.getAdaptiveFormats(), info.getUrlFormats(),
                 com.newtube.mobile.player.VideoCodec.forDownloads(context));
         sSubtitles = info.getSubtitles();
+        sFormats = info.getAdaptiveFormats();
+        sAudio = null;
         sDescription = info.getDescription();
         if (options.isEmpty()) {
             MobileSnackbar.show(context, R.string.mobile_download_unavailable);
@@ -183,7 +188,8 @@ public final class DownloadPicker {
 
             DownloadItem existing = clip ? null : registry.findKept(video.videoId, option.kind);
             boolean alreadyHere = existing != null && (option.isAudioOnly()
-                    || (existing.qualityLabel != null && existing.qualityLabel.equals(option.qualityLabel)));
+                    || (existing.qualityLabel != null && existing.qualityLabel.equals(option.qualityLabel)))
+                    && DownloadOptions.isSameSound(existing.audioTrack, option.audio, sAudio == null); // another language is another file
             if (alreadyHere) {
                 description += MetaSeparator.DOT + context.getString(R.string.mobile_download_already);
             }
@@ -197,6 +203,16 @@ public final class DownloadPicker {
                 dialog.closeDialog();
                 start(context, video, title, author, thumb, option, alreadyHere, clipStartMs, clipEndMs, bytes, false, false, null);
             }));
+        }
+
+        List<String> languages = DownloadOptions.audioLanguages(sFormats);
+        if (!languages.isEmpty()) { // MEETUBE(issue #855): the original, or one of its dubs
+            dialog.appendSingleButton(UiOptionItem.from(context.getString(R.string.mobile_player_audio_track),
+                    com.newtube.mobile.ui.playback.AudioTrackLabel.format(context, sAudio != null ? sAudio : languages.get(0)),
+                    optionItem -> askAudio(context, languages, () -> showOptions(context, video, title, author, thumb,
+                            DownloadOptions.build(sAudio != null ? DownloadOptions.inLanguage(sFormats, sAudio) : sFormats, null,
+                                    com.newtube.mobile.player.VideoCodec.forDownloads(context)),
+                            lengthMs, clipStartMs, clipEndMs))));
         }
 
         List<com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle> tracks = DownloadSubtitles.tracks(sSubtitles);
@@ -237,6 +253,21 @@ public final class DownloadPicker {
                     start.accept(old.id);
                 }));
         dialog.showDialog(context.getString(R.string.mobile_download_again) + "\n" + DownloadProgressText.of(context, old));
+    }
+
+    /** One of the video's audio languages, for this download only, then back to the rungs. */
+    private static void askAudio(Context context, List<String> languages, Runnable back) {
+        AppDialogPresenter dialog = AppDialogPresenter.instance(context);
+        String current = sAudio != null ? sAudio : languages.get(0);
+        for (String language : languages) {
+            dialog.appendSingleButton(UiOptionItem.from(com.newtube.mobile.ui.playback.AudioTrackLabel.format(context, language),
+                    language.equals(current) ? context.getString(R.string.mobile_download_subtitles_current) : null, item -> {
+                        dialog.clearBackstack();
+                        sAudio = language;
+                        back.run();
+                    }));
+        }
+        dialog.showDialog(context.getString(R.string.mobile_player_audio_track));
     }
 
     /** Off, or one of the video's languages; remembered, then back to the rungs. */

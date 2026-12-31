@@ -73,6 +73,24 @@ public class DownloadOptionsTest {
         assertFalse(options.get(2).isProgressive());
     }
 
+    /** MEETUBE(issue #855): a dub is offered after the original, and downloads as every rung's sound. */
+    @Test
+    public void aDubCanBePicked() {
+        FakeMediaFormat dub = FakeMediaFormat.audio("140", 129_000, 5_100_000).lang("de (dubbed-auto)");
+        FakeMediaFormat original = FakeMediaFormat.audio("140", 129_000, 5_000_000).lang("en (original)");
+        FakeMediaFormat low = FakeMediaFormat.audio("139", 48_000, 2_000_000).lang("en (original)");
+        List<MediaFormat> adaptive = Arrays.asList(
+                FakeMediaFormat.video("136", 720, 1_200_000, 60_000_000), dub, original, low);
+
+        assertEquals(Arrays.asList("en (original)", "de (dubbed-auto)"), DownloadOptions.audioLanguages(adaptive));
+        for (DownloadOption option : DownloadOptions.build(adaptive, null)) assertSame(original, option.audio);
+        List<DownloadOption> dubbed = DownloadOptions.build(DownloadOptions.inLanguage(adaptive, "de (dubbed-auto)"), null);
+        assertEquals(2, dubbed.size());
+        for (DownloadOption option : dubbed) assertSame(dub, option.audio);
+        assertTrue(DownloadOptions.audioLanguages(Arrays.asList(AAC, original, low)).isEmpty());
+        assertTrue(DownloadOptions.audioLanguages(null).isEmpty());
+    }
+
     @Test
     public void preferredCodecSwapsRungsWhereItExists() {
         FakeMediaFormat opus = FakeMediaFormat.opus("251", 140_000, 6_000_000);
@@ -302,6 +320,20 @@ public class DownloadOptionsTest {
         assertEquals(720, options.get(0).height);
         assertEquals(90_000_000L, options.get(0).totalBytes);
         assertTrue(options.get(2).isAudioOnly());
+    }
+
+    @Test
+    public void aSavedDubIsNotTheOriginal() {
+        FakeMediaFormat dub = FakeMediaFormat.audio("140", 129_000, 5_100_000).lang("de (dubbed)");
+        FakeMediaFormat original = FakeMediaFormat.audio("140", 129_000, 5_000_000).lang("en (original)");
+
+        assertFalse(DownloadOptions.isSameSound("de (dubbed)|de.3", original, true));
+        assertTrue(DownloadOptions.isSameSound("de (dubbed)|de.3", dub, false));
+        assertTrue(DownloadOptions.isSameSound("en (original)|en.4", original, true));
+        assertTrue(DownloadOptions.isSameSound("|", AAC, true)); // a video with one sound
+        assertFalse(DownloadOptions.isSameSound("|", dub, false));
+        assertTrue(DownloadOptions.isDub("de (dubbed)|de.3") && DownloadOptions.isDub("|es-ES.10"));
+        assertFalse(DownloadOptions.isDub("en (original)|en.4") || DownloadOptions.isDub("|") || DownloadOptions.isDub(null));
     }
 
     @Test

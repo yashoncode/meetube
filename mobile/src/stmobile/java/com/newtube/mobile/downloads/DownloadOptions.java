@@ -329,6 +329,28 @@ public final class DownloadOptions {
         return language.substring(mark + 2, language.length() - 1).trim().toLowerCase(Locale.US);
     }
 
+    /** MEETUBE(issue #855): the languages there are to pick from, the original first; empty with fewer than two. */
+    static List<String> audioLanguages(@Nullable List<MediaFormat> formats) {
+        List<String> result = new ArrayList<>();
+        if (formats == null) return result;
+        for (MediaFormat format : formats) {
+            String language = format.getLanguage();
+            if (language == null || language.isEmpty() || !mimeStartsWith(format, "audio/") || result.contains(language)) continue;
+            if ("original".equals(audioVariantOf(language))) result.add(0, language);
+            else result.add(language);
+        }
+        return result.size() > 1 ? result : new ArrayList<>();
+    }
+
+    /** {@code formats} with the sound of {@code language} only. */
+    static List<MediaFormat> inLanguage(List<MediaFormat> formats, String language) {
+        List<MediaFormat> result = new ArrayList<>();
+        for (MediaFormat format : formats) {
+            if (!mimeStartsWith(format, "audio/") || language.equals(format.getLanguage())) result.add(format);
+        }
+        return result;
+    }
+
     /**
      * What identifies an audio track across fresh format infos (links expire, the itag is shared
      * by every language): the URL's language/variant tag plus YouTube's track id;
@@ -431,6 +453,17 @@ public final class DownloadOptions {
             return wantedLanguage.equalsIgnoreCase(format.getLanguage());
         }
         return !wantedId.isEmpty() && wantedId.equals(format.getAudioTrackId());
+    }
+
+    /** Whether a saved file has the sound {@code picked} would get; an untagged one has the {@code original}. */
+    static boolean isSameSound(@Nullable String savedTrack, @Nullable MediaFormat picked, boolean original) {
+        return savedTrack == null || picked == null || isSameTrack(savedTrack, picked)
+                || original && UNTAGGED_TRACK.equals(savedTrack);
+    }
+
+    /** Whether the track is a dub, by its tag or its id (.3, made by YouTube .10): never to be swapped for another. */
+    static boolean isDub(@Nullable String track) {
+        return track != null && (track.contains("(dubbed") || track.matches(".*\\|.+\\.(3|10)"));
     }
 
     static int bitrateOf(MediaFormat format) {

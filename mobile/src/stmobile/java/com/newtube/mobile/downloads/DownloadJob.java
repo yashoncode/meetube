@@ -506,7 +506,8 @@ public final class DownloadJob {
         if (mItem.videoItag != null && video == null) {
             throw new StreamFetcher.UrlRefusedException(0);
         }
-        if (mItem.audioItag != null && audio == null) {
+        if (mItem.audioItag != null && (audio == null // or this client doesn't list the dub that was picked
+                || DownloadOptions.isDub(mItem.audioTrack) && !DownloadOptions.isSameTrack(mItem.audioTrack, audio))) {
             throw new StreamFetcher.UrlRefusedException(0);
         }
 
