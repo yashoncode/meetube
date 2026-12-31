@@ -1,24 +1,25 @@
 #!/usr/bin/env python3
-"""Announce a published release in the MeeTube Telegram group t.me/meetubecom.
+"""Announce a published release in the MeeTube Telegram group t.me/meetubecommunity, topic Stable MeeTube.
 
 Run by hand once the GitHub release is out: the version, the Highlights' titles from its
-CHANGELOG.md entry, download links and a thank you to the community, in one message.
+CHANGELOG.md entry, download links and a thank you to the community, in one message, after the
+poster if one is given (readme_banners/release.html#telegram).
 The bot is the beta one (@Meetubebetabot), token in the user env var TELEGRAM_BOT_TOKEN.
 
     python tools/telegram_release.py v3.7.5 --dry-run   # print it, post nothing
-    python tools/telegram_release.py v3.7.5
+    python tools/telegram_release.py v3.7.5 --poster poster.jpg
     python tools/telegram_release.py v3.7.5 --reddit    # print the r/MeeTube post to paste
 """
 import argparse
 import html
+import json
 import os
 import re
+import subprocess
 import sys
-import urllib.error
-import urllib.parse
-import urllib.request
 
-CHAT = os.environ.get("TELEGRAM_RELEASE_CHAT", "@meetubecom")
+CHAT = os.environ.get("TELEGRAM_RELEASE_CHAT", "@meetubecommunity")
+TOPIC = os.environ.get("TELEGRAM_RELEASE_TOPIC", "4311")  # "Stable MeeTube"; empty for a chat without topics
 LIMIT = 4096  # Telegram's cap for one message
 MAX_TITLES = 8  # a short post; the rest go into "and N more"
 
@@ -64,6 +65,11 @@ def build(tag, name, repo, titles, more):
         "",
         "<b>Thank you, MeeTube Community!</b> Your bug reports, ideas and testing shaped this "
         "release. Keep them coming here, and grab the betas early at t.me/meetubebeta.",
+        "",
+        "Want to help me keep updates coming faster? Share MeeTube with a friend, send a fix or a "
+        'translation, or <a href="https://buymeacoffee.com/yashwynth">buy me a coffee</a> '
+        '(<a href="https://thankyouverymuch.co/yashwynth">UPI and cards</a>, '
+        '<a href="https://boosty.to/yashwynth/">Boosty</a> in Russia).',
     ]
     return "\n".join(lines)
 
@@ -92,19 +98,35 @@ def reddit(tag, name, repo, notes):
     return f"🚀 MeeTube {name} is out", "\n".join(body)
 
 
-def send(token, text):
-    data = urllib.parse.urlencode({"chat_id": CHAT, "text": text, "parse_mode": "HTML",
-                                   "link_preview_options": '{"is_disabled":true}'}).encode()
-    try:
-        urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data, timeout=30)
-    except urllib.error.HTTPError as e:
-        sys.exit(f"Telegram sendMessage failed: {e.read().decode(errors='replace')}")
+def send(token, text, poster=None):
+    """The poster with a one line caption first, if there is one, then the text. Returns their links."""
+    calls = [("sendMessage", ["--form-string", f"text={text}", "--form-string", "parse_mode=HTML",
+                              "--form-string", 'link_preview_options={"is_disabled":true}'])]
+    if poster:
+        title = html.unescape(re.sub(r"<[^>]+>", "", text.splitlines()[0]))
+        calls.insert(0, ("sendPhoto", ["-F", f"photo=@{poster}", "--form-string", f"caption={title}"]))
+    links = []
+    for method, form in calls:
+        where = ["--form-string", f"chat_id={CHAT}"]
+        if TOPIC:
+            where += ["--form-string", f"message_thread_id={TOPIC}"]
+        # curl reads the URL from stdin, so the token stays out of the process list
+        out = subprocess.run(["curl", "-sS", "-m", "60", "-K", "-", *where, *form],
+                             input=f'url = "https://api.telegram.org/bot{token}/{method}"'.encode(),
+                             capture_output=True)
+        reply = json.loads(out.stdout or b"{}")
+        if not reply.get("ok"):
+            sys.exit(f"Telegram {method} failed: {reply.get('description') or out.stderr.decode(errors='replace')}")
+        links.append("/".join(filter(None, ["https://t.me", CHAT.lstrip("@"), TOPIC,
+                                            str(reply["result"]["message_id"])])))
+    return links
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("tag", help="published release tag, e.g. v3.7.5")
     ap.add_argument("--repo", default="yashoncode/meetube")
+    ap.add_argument("--poster", help="image to post first")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--reddit", action="store_true", help="print the r/MeeTube post to paste")
     args = ap.parse_args()
@@ -127,8 +149,7 @@ def main():
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     if not token:
         sys.exit("TELEGRAM_BOT_TOKEN is not set")
-    send(token, text)
-    print(f"Posted {args.tag} to {CHAT}")
+    print(f"Posted {args.tag}:", *send(token, text, args.poster))
 
 
 if __name__ == "__main__":
