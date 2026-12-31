@@ -598,6 +598,7 @@
     <string name="mobile_settings_home_effect_stars_desc">Un cer înstelat și liniștit care sclipește</string>
     <string name="mobile_settings_home_effect_note">Apare în spatele fluxurilor, al paginii Tu și al rezultatelor căutării din MeeTube și MeeTune sau doar în Acasă. Consumă puțin mai multă baterie și poate face derularea puțin mai puțin fluidă pe telefoanele mai vechi. Se oprește cât timp Economisirea bateriei este activată sau animațiile telefonului sunt dezactivate, iar strălucirea copertei din MeeTune ia pauză între timp.</string>
     <string name="mobile_settings_home_effect_glow_rest">În pauză cât timp este activ un efect de fundal, pentru ca derularea să rămână fluidă</string>
+    <string name="mobile_settings_home_effect_still">Animațiile sunt dezactivate (setările telefonului sau Economisirea bateriei), așa că paginile nu arată niciun efect</string>
     <string name="mobile_settings_home_effect_home_only">Doar în Acasă</string>
     <string name="mobile_settings_home_effect_home_only_summary">Apare doar în Acasă din MeeTube și MeeTune, nu și pe alte pagini</string>
     <string name="mobile_effects_hint">Încearcă efectele de fundal</string>

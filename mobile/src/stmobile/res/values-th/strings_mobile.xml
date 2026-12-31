@@ -888,4 +888,13 @@
     <string name="mobile_incognito_turn_off">ปิดโหมดไม่ระบุตัวตน</string>
     <string name="mobile_incognito_sub">การเล่นและการค้นหาจะไม่ถูกบันทึก</string>
     <string name="mobile_incognito_summary">สิ่งที่คุณดู เล่น และค้นหาจะไม่ถูกบันทึกทั้งในโทรศัพท์และในบัญชี จนกว่าคุณจะปิด</string>
+    <string name="mobile_look_page">สีหน้า</string>
+    <string name="mobile_look_cards">การ์ดและเมนู</string>
+    <string name="mobile_look_pattern">ลวดลายหน้า</string>
+    <string name="mobile_look_glow">เรืองแสง</string>
+    <string name="mobile_look_lines">เส้น</string>
+    <string name="mobile_look_dots">จุด</string>
+    <string name="mobile_look_save">บันทึกเป็นธีม</string>
+    <string name="mobile_look_mine">ธีมของคุณ</string>
+    <string name="mobile_look_make">สร้างธีมเอง</string>
 </resources>

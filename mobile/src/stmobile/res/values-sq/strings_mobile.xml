@@ -893,4 +893,13 @@
     <string name="mobile_incognito_turn_off">Çaktivizo inkonjito</string>
     <string name="mobile_incognito_sub">Luajtjet dhe kërkimet nuk ruhen</string>
     <string name="mobile_incognito_summary">Ajo që shikon, luan dhe kërkon nuk ruhet, as në këtë telefon e as në llogari, derisa ta çaktivizosh</string>
+    <string name="mobile_look_page">Ngjyra e faqes</string>
+    <string name="mobile_look_cards">Kartat dhe menytë</string>
+    <string name="mobile_look_pattern">Motivi i faqes</string>
+    <string name="mobile_look_glow">Shkëlqim</string>
+    <string name="mobile_look_lines">Vija</string>
+    <string name="mobile_look_dots">Pika</string>
+    <string name="mobile_look_save">Ruaj si temë</string>
+    <string name="mobile_look_mine">Temat e tua</string>
+    <string name="mobile_look_make">Krijo tënden</string>
 </resources>

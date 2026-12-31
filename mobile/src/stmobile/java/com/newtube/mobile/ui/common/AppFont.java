@@ -115,6 +115,11 @@ public final class AppFont {
             context.startActivity(new Intent(context, Picker.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return;
         }
+        put(context, font);
+    }
+
+    /** The pick alone, with no file picker: a theme's font, or the user's own again after it. */
+    static void put(Context context, String font) {
         context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putString("font", font).apply();
     }

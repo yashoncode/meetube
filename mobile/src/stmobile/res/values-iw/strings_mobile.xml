@@ -898,4 +898,13 @@
     <string name="mobile_incognito_turn_off">כיבוי גלישה בסתר</string>
     <string name="mobile_incognito_sub">ניגונים וחיפושים לא נשמרים</string>
     <string name="mobile_incognito_summary">מה שצופים, מנגנים ומחפשים לא נשמר, לא בטלפון ולא בחשבון, עד לכיבוי</string>
+    <string name="mobile_look_page">צבע הדף</string>
+    <string name="mobile_look_cards">כרטיסים ותפריטים</string>
+    <string name="mobile_look_pattern">דוגמת הדף</string>
+    <string name="mobile_look_glow">זוהר</string>
+    <string name="mobile_look_lines">קווים</string>
+    <string name="mobile_look_dots">נקודות</string>
+    <string name="mobile_look_save">שמירה כערכת נושא</string>
+    <string name="mobile_look_mine">ערכות הנושא שלך</string>
+    <string name="mobile_look_make">יצירת ערכה משלך</string>
 </resources>

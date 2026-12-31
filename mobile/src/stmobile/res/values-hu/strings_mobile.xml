@@ -893,4 +893,13 @@
     <string name="mobile_incognito_turn_off">Inkognitó kikapcsolása</string>
     <string name="mobile_incognito_sub">A lejátszások és keresések nem mentődnek</string>
     <string name="mobile_incognito_summary">Amit néz, lejátszik és keres, nem mentődik sem a telefonra, sem a fiókjába, amíg ki nem kapcsolja</string>
+    <string name="mobile_look_page">Oldal színe</string>
+    <string name="mobile_look_cards">Kártyák és menük</string>
+    <string name="mobile_look_pattern">Oldal mintája</string>
+    <string name="mobile_look_glow">Ragyogás</string>
+    <string name="mobile_look_lines">Vonalak</string>
+    <string name="mobile_look_dots">Pontok</string>
+    <string name="mobile_look_save">Mentés témaként</string>
+    <string name="mobile_look_mine">Saját témák</string>
+    <string name="mobile_look_make">Készíts sajátot</string>
 </resources>

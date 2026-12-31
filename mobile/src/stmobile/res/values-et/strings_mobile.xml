@@ -893,4 +893,13 @@
     <string name="mobile_incognito_turn_off">Lülita inkognito välja</string>
     <string name="mobile_incognito_sub">Esitusi ja otsinguid ei salvestata</string>
     <string name="mobile_incognito_summary">Seda, mida vaatad, kuulad ja otsid, ei salvestata ei selles telefonis ega sinu kontol, kuni selle välja lülitad</string>
+    <string name="mobile_look_page">Lehe värv</string>
+    <string name="mobile_look_cards">Kaardid ja menüüd</string>
+    <string name="mobile_look_pattern">Lehe muster</string>
+    <string name="mobile_look_glow">Kuma</string>
+    <string name="mobile_look_lines">Jooned</string>
+    <string name="mobile_look_dots">Täpid</string>
+    <string name="mobile_look_save">Salvesta teemana</string>
+    <string name="mobile_look_mine">Sinu teemad</string>
+    <string name="mobile_look_make">Tee oma</string>
 </resources>

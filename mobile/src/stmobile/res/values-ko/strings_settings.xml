@@ -582,6 +582,7 @@
     <string name="mobile_settings_home_effect_stars_desc">반짝이는 조용한 밤하늘</string>
     <string name="mobile_settings_home_effect_note">MeeTube와 MeeTune의 피드, 마이페이지, 검색 결과 뒤에 또는 홈에만 표시합니다. 배터리를 조금 더 쓰고 오래된 휴대전화에서는 스크롤이 덜 부드러울 수 있습니다. 절전 모드이거나 애니메이션이 꺼져 있으면 멈추며, 그동안 MeeTune의 커버 빛도 쉽니다.</string>
     <string name="mobile_settings_home_effect_glow_rest">배경 효과가 켜져 있는 동안은 부드러운 스크롤을 위해 쉽니다</string>
+    <string name="mobile_settings_home_effect_still">애니메이션이 꺼져 있어(휴대전화 설정 또는 절전 모드) 페이지에 효과가 표시되지 않습니다</string>
     <string name="mobile_settings_home_effect_home_only">홈에만</string>
     <string name="mobile_settings_home_effect_home_only_summary">MeeTube와 MeeTune의 홈에만 표시하고 다른 페이지에는 표시 안 함</string>
     <string name="mobile_effects_hint">배경 효과 써 보기</string>

@@ -598,6 +598,7 @@
     <string name="mobile_settings_home_effect_stars_desc">Un ciel étoilé paisible qui scintille</string>
     <string name="mobile_settings_home_effect_note">S\'affiche derrière vos fils, la page Vous et les résultats de recherche dans MeeTube et MeeTune, ou seulement sur l\'accueil. Consomme un peu plus de batterie et peut rendre le défilement légèrement moins fluide sur les anciens téléphones. S\'arrête quand l\'économiseur de batterie est actif ou les animations désactivées, et le halo des pochettes de MeeTune se repose pendant ce temps.</string>
     <string name="mobile_settings_home_effect_glow_rest">En pause pendant qu\'un effet d\'arrière-plan est actif, pour un défilement fluide</string>
+    <string name="mobile_settings_home_effect_still">Les animations sont désactivées (réglages du téléphone ou Économiseur de batterie), les pages n\'affichent donc aucun effet</string>
     <string name="mobile_settings_home_effect_home_only">Seulement sur l\'accueil</string>
     <string name="mobile_settings_home_effect_home_only_summary">L\'afficher uniquement sur l\'accueil de MeeTube et de MeeTune, pas sur les autres pages</string>
     <string name="mobile_effects_hint">Essayer les effets d\'arrière-plan</string>

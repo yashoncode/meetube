@@ -898,4 +898,13 @@
     <string name="mobile_incognito_turn_off">Desactiva el mode d\'incògnit</string>
     <string name="mobile_incognito_sub">Les reproduccions i cerques no es desen</string>
     <string name="mobile_incognito_summary">El que mireu, reproduïu i cerqueu no es desa, ni en aquest telèfon ni al compte, fins que el desactiveu</string>
+    <string name="mobile_look_page">Color de la pàgina</string>
+    <string name="mobile_look_cards">Targetes i menús</string>
+    <string name="mobile_look_pattern">Patró de la pàgina</string>
+    <string name="mobile_look_glow">Resplendor</string>
+    <string name="mobile_look_lines">Línies</string>
+    <string name="mobile_look_dots">Punts</string>
+    <string name="mobile_look_save">Desa com a tema</string>
+    <string name="mobile_look_mine">Els teus temes</string>
+    <string name="mobile_look_make">Crea el teu</string>
 </resources>

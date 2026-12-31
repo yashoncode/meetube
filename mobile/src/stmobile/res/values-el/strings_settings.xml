@@ -590,6 +590,7 @@
     <string name="mobile_settings_home_effect_stars_desc">Ένας ήσυχος έναστρος ουρανός που τρεμοπαίζει</string>
     <string name="mobile_settings_home_effect_note">Εμφανίζεται πίσω από τις ροές, τη σελίδα Εσείς και τα αποτελέσματα αναζήτησης σε MeeTube και MeeTune, ή μόνο στην Αρχική. Καταναλώνει λίγο παραπάνω μπαταρία και μπορεί να κάνει την κύλιση λιγότερο ομαλή σε παλιά τηλέφωνα. Σταματά όσο είναι ενεργή η Εξοικονόμηση ή ανενεργές οι κινήσεις του τηλεφώνου, και η λάμψη εξωφύλλου του MeeTune ξεκουράζεται στο μεταξύ.</string>
     <string name="mobile_settings_home_effect_glow_rest">Σε αναμονή όσο είναι ενεργό ένα εφέ φόντου, για ομαλή κύλιση</string>
+    <string name="mobile_settings_home_effect_still">Τα εφέ κίνησης είναι απενεργοποιημένα (ρυθμίσεις τηλεφώνου ή Εξοικονόμηση μπαταρίας), γι\' αυτό οι σελίδες δεν δείχνουν εφέ</string>
     <string name="mobile_settings_home_effect_home_only">Μόνο στην Αρχική</string>
     <string name="mobile_settings_home_effect_home_only_summary">Εμφάνιση μόνο στην Αρχική του MeeTube και του MeeTune, όχι σε άλλες σελίδες</string>
     <string name="mobile_effects_hint">Δοκιμάστε εφέ φόντου</string>

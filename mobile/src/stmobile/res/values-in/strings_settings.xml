@@ -582,6 +582,7 @@
     <string name="mobile_settings_home_effect_stars_desc">Langit berbintang yang tenang dan berkelip</string>
     <string name="mobile_settings_home_effect_note">Tampil di belakang feed Anda, halaman Anda, dan hasil penelusuran di MeeTube dan MeeTune, atau hanya di Beranda. Memakai sedikit lebih banyak baterai dan bisa membuat pengguliran agak kurang mulus di ponsel lama. Berhenti saat Penghemat Baterai aktif atau animasi ponsel dimatikan, dan kilau sampul MeeTune diam selama itu.</string>
     <string name="mobile_settings_home_effect_glow_rest">Diam selama efek latar belakang aktif, agar pengguliran tetap mulus</string>
+    <string name="mobile_settings_home_effect_still">Animasi dimatikan (setelan ponsel atau Penghemat Baterai), jadi halaman tidak menampilkan efek</string>
     <string name="mobile_settings_home_effect_home_only">Hanya di Beranda</string>
     <string name="mobile_settings_home_effect_home_only_summary">Tampilkan hanya di Beranda MeeTube dan MeeTune, tidak di halaman lain</string>
     <string name="mobile_effects_hint">Coba efek latar belakang</string>

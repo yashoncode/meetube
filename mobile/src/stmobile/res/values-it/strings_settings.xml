@@ -598,6 +598,7 @@
     <string name="mobile_settings_home_effect_stars_desc">Un tranquillo cielo stellato che scintilla</string>
     <string name="mobile_settings_home_effect_note">Appare dietro i feed, la pagina Tu e i risultati di ricerca in MeeTube e MeeTune, o solo nella Home. Consuma un po\' più di batteria e può rendere lo scorrimento leggermente meno fluido sui telefoni datati. Si ferma con il risparmio energetico o le animazioni disattivate, e intanto il bagliore delle copertine di MeeTune riposa.</string>
     <string name="mobile_settings_home_effect_glow_rest">A riposo mentre è attivo un effetto di sfondo, per uno scorrimento fluido</string>
+    <string name="mobile_settings_home_effect_still">Le animazioni sono disattivate (impostazioni del telefono o Risparmio energetico), quindi le pagine non mostrano effetti</string>
     <string name="mobile_settings_home_effect_home_only">Solo nella Home</string>
     <string name="mobile_settings_home_effect_home_only_summary">Mostralo solo nella Home di MeeTube e MeeTune, non in altre pagine</string>
     <string name="mobile_effects_hint">Prova gli effetti di sfondo</string>

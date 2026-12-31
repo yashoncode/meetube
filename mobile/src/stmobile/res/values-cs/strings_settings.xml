@@ -606,6 +606,7 @@
     <string name="mobile_settings_home_effect_stars_desc">Tichá třpytivá hvězdná obloha</string>
     <string name="mobile_settings_home_effect_note">Zobrazuje se za seznamy videí, kartou Vy a výsledky hledání v MeeTube i MeeTune, nebo jen na domovské stránce. Spotřebuje trochu víc baterie a na starších telefonech může být posouvání o něco méně plynulé. Při spořiči baterie nebo vypnutých animacích telefonu se zastaví a záře obalu v MeeTune mezitím odpočívá.</string>
     <string name="mobile_settings_home_effect_glow_rest">Při zapnutém efektu pozadí odpočívá, aby posouvání zůstalo plynulé</string>
+    <string name="mobile_settings_home_effect_still">Animace jsou vypnuté (nastavení telefonu nebo Spořič baterie), takže stránky žádný efekt nezobrazují</string>
     <string name="mobile_settings_home_effect_home_only">Jen na domovské stránce</string>
     <string name="mobile_settings_home_effect_home_only_summary">Zobrazit jen na domovské stránce MeeTube a MeeTune, ne na ostatních stránkách</string>
     <string name="mobile_effects_hint">Vyzkoušet efekty pozadí</string>

@@ -893,4 +893,13 @@
     <string name="mobile_incognito_turn_off">అజ్ఞాత మోడ్ ఆఫ్ చేయి</string>
     <string name="mobile_incognito_sub">ప్లేలు, శోధనలు సేవ్ కావు</string>
     <string name="mobile_incognito_summary">మీరు ఆఫ్ చేసే వరకు మీరు చూసేవి, ప్లే చేసేవి, వెతికేవి ఈ ఫోన్‌లో గానీ ఖాతాలో గానీ సేవ్ కావు</string>
+    <string name="mobile_look_page">పేజీ రంగు</string>
+    <string name="mobile_look_cards">కార్డ్‌లు, మెనూలు</string>
+    <string name="mobile_look_pattern">పేజీ నమూనా</string>
+    <string name="mobile_look_glow">కాంతి</string>
+    <string name="mobile_look_lines">గీతలు</string>
+    <string name="mobile_look_dots">చుక్కలు</string>
+    <string name="mobile_look_save">థీమ్‌గా సేవ్ చేయండి</string>
+    <string name="mobile_look_mine">మీ థీమ్‌లు</string>
+    <string name="mobile_look_make">మీ సొంత థీమ్ చేయండి</string>
 </resources>

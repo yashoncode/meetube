@@ -32,13 +32,19 @@ public final class HomeEffect extends View {
     public static final int SNOW = 1;
     public static final int SAKURA = 2;
     public static final int STARS = 3;
+    // MEETUBE(themes): a scene's own, not in the picker.
+    static final int RAIN = 4;
+    static final int EMBERS = 5;
+    static final int BUBBLES = 6;
+    static final int FIREFLIES = 7;
+    static final int CODE = 8;
 
     private static final String KEY = "home_effect";
     private static final String KEY_HOME_ONLY = "home_effect_home_only";
     /** Milliseconds between frames, by effect: 30 fps for snow and petals, 20 for the slow stars. Slow drift looks the same, for a fraction of the work. */
-    private static final long[] GAP_MS = {0, 30, 30, 48};
+    private static final long[] GAP_MS = {0, 30, 30, 48, 30, 30, 30, 48, 80};
     /** Particles on a phone's screen (400 x 850 dp), by effect; a tablet gets more, a small phone fewer. */
-    private static final int[] COUNT = {0, 40, 18, 56};
+    private static final int[] COUNT = {0, 40, 18, 56, 60, 34, 20, 24, 16};
 
     private final float mDp;
     private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -64,6 +70,7 @@ public final class HomeEffect extends View {
     private int mColor;
     private long mLast;
     private boolean mPaused;
+    private boolean mStill;
     private float mClock;
     private int mCount;
     private float[] mX = new float[0];
@@ -106,13 +113,19 @@ public final class HomeEffect extends View {
         prefs(context).edit().putInt(KEY, effect).apply();
     }
 
+    /** What Home shows: the user's pick, else what moves in the theme's scene. */
+    private static int shown(Context context) {
+        int picked = get(context);
+        return picked != OFF ? picked : Look.motion(context);
+    }
+
     private static final String KEY_HINT = "home_effect_hint_seen";
     /** The hint showed in this run: it stays until closed or the app restarts, then never again. */
     private static boolean sHintShown;
 
     /** The one-time card that points to the effects in Settings: not yet seen, and none picked. */
     public static boolean hintDue(@NonNull Context context) {
-        return get(context) == OFF && (sHintShown || !prefs(context).getBoolean(KEY_HINT, false));
+        return shown(context) == OFF && (sHintShown || !prefs(context).getBoolean(KEY_HINT, false));
     }
 
     public static void hintShown(@NonNull Context context) {
@@ -170,7 +183,7 @@ public final class HomeEffect extends View {
 
     /** An effect is picked and allowed to move; MeeTune's cover glow rests meanwhile. */
     public static boolean running(@NonNull Context context) {
-        return get(context) != OFF && BatterySaver.animationsEnabled(context);
+        return shown(context) != OFF && BatterySaver.animationsEnabled(context);
     }
 
     /** The flake colour: white on the dark theme, a tone that shows on white in the light one. */
@@ -188,10 +201,18 @@ public final class HomeEffect extends View {
      */
     public void setHome(boolean home) {
         mHome = home;
-        int effect = home && BatterySaver.animationsEnabled(getContext()) ? get(getContext()) : OFF;
+        // The sample shows the pick with animations off too, held still: an empty box looked broken.
+        boolean still = !BatterySaver.animationsEnabled(getContext());
+        boolean held = mStill != still;
+        mStill = still;
+        int effect = home && (mPreview || !mStill) ? mPreview ? get(getContext()) : shown(getContext()) : OFF;
         mColor = color(effect, ThemeMode.isLight(getContext()));
+        if (effect >= RAIN) {
+            Look look = Look.current(getContext());
+            mColor = effect == RAIN || effect == BUBBLES && look.dark ? look.text : look.accent;
+        }
         if (effect == SNOW) sprites(ThemeMode.isLight(getContext()));
-        if (effect != mEffect) {
+        if (effect != mEffect || held) {
             mEffect = effect;
             seed();
         }
@@ -229,8 +250,9 @@ public final class HomeEffect extends View {
         mCount = 0;
         if (mEffect == OFF || w == 0 || h == 0) return;
         float screens = (w / mDp) * (h / mDp) / (400f * 850f);
-        // The sample keeps the real density (a little denser, or its few flakes look lost).
-        int count = Math.round(COUNT[mEffect] * Math.max(mPreview ? 0.3f : 0.6f, Math.min(2f, screens)));
+        // The sample keeps the real density (a little denser, or its few flakes look lost); held still it gets
+        // a whole screen's: five petals could all sit behind the cards, and stay there.
+        int count = Math.round(COUNT[mEffect] * Math.max(mPreview ? mStill ? 1f : 0.3f : 0.6f, Math.min(2f, screens)));
         if (mX.length < count) {
             mX = new float[count];
             mY = new float[count];
@@ -262,24 +284,31 @@ public final class HomeEffect extends View {
         float thumb = card * 9f / 16f;
         float line = 7 * mDp;
         int was = mPaint.getColor();
-        for (float top = gap; top < getHeight(); top += thumb + 44 * mDp) {
-            for (int c = 0; c < 2; c++) {
-                float left = gap + c * (card + gap);
-                mPaint.setColor(light ? 0xFFE2E2E8 : 0xFF2A2A2F);
-                canvas.drawRoundRect(left, top, left + card, top + thumb, 10 * mDp, 10 * mDp, mPaint);
-                mPaint.setColor(light ? 0xFFD3D3DA : 0xFF38383E);
-                float y = top + thumb + 9 * mDp;
-                canvas.drawRoundRect(left, y, left + card * 0.86f, y + line, line / 2, line / 2, mPaint);
-                y += line + 6 * mDp;
-                canvas.drawRoundRect(left, y, left + card * 0.5f, y + line, line / 2, line / 2, mPaint);
-            }
+        for (int c = 0; c < 2; c++) {
+            float left = gap + c * (card + gap);
+            mPaint.setColor(light ? 0xFFE2E2E8 : 0xFF2A2A2F);
+            canvas.drawRoundRect(left, gap, left + card, gap + thumb, 10 * mDp, 10 * mDp, mPaint);
+            mPaint.setColor(light ? 0xFFD3D3DA : 0xFF38383E);
+            float y = gap + thumb + 9 * mDp;
+            canvas.drawRoundRect(left, y, left + card * 0.86f, y + line, line / 2, line / 2, mPaint);
+            y += line + 6 * mDp;
+            canvas.drawRoundRect(left, y, left + card * 0.5f, y + line, line / 2, line / 2, mPaint);
         }
         mPaint.setColor(was);
     }
 
+    /** The sample is as tall as its row of cards on any width: a fixed height cut their lines off. */
+    @Override
+    protected void onMeasure(int widthSpec, int heightSpec) {
+        super.onMeasure(widthSpec, heightSpec);
+        if (!mPreview) return;
+        float thumb = (getMeasuredWidth() - 18 * mDp * 3) / 2f * 9f / 16f;
+        setMeasuredDimension(getMeasuredWidth(), Math.round(thumb + (18 * 2 + 9 + 7 + 6 + 7) * mDp));
+    }
+
     private void drawField(Canvas canvas) {
         long now = SystemClock.uptimeMillis();
-        float dt = mLast == 0 || mPaused ? 0f : Math.min(now - mLast, 70) / 1000f; // back from a pause: no jump
+        float dt = mLast == 0 || mPaused || mStill ? 0f : Math.min(now - mLast, 70) / 1000f; // back from a pause: no jump
         mLast = now;
         mClock += dt;
         int w = getWidth();
@@ -319,6 +348,8 @@ public final class HomeEffect extends View {
                 canvas.scale(size * 0.7f * (0.3f + 0.7f * Math.abs(turn)), size);
                 canvas.drawPath(mPetal, mPaint);
                 canvas.restore();
+            } else if (mEffect >= RAIN) {
+                drawTheme(canvas, i, d, phase, dt, w, h);
             } else {
                 float r = (0.7f + 1.5f * d) * dp;
                 mY[i] += (3f + 6f * d) * dp * dt;
@@ -336,7 +367,66 @@ public final class HomeEffect extends View {
             }
         }
         removeCallbacks(mTick);
-        if (!mPaused) postOnAnimationDelayed(mTick, GAP_MS[mEffect]);
+        if (!mPaused && !mStill) postOnAnimationDelayed(mTick, GAP_MS[mEffect]);
+    }
+
+    /** One particle of a theme's own effect. */
+    private void drawTheme(Canvas canvas, int i, float d, float phase, float dt, int w, int h) {
+        float dp = mDp;
+        if (mEffect == RAIN) {
+            float len = (12f + 20f * d) * dp;
+            mY[i] += (420f + 460f * d) * dp * dt;
+            if (mY[i] - len > h) spawn(i, -len * mRandom.nextFloat());
+            mPaint.setAlpha((int) (255 * (0.14f + 0.30f * d)));
+            canvas.drawLine(mX[i], mY[i] - len, mX[i] - len * 0.16f, mY[i], mPaint);
+        } else if (mEffect == EMBERS) {
+            float r = (0.9f + 1.7f * d) * dp;
+            mY[i] -= (26f + 60f * d) * dp * dt;
+            if (mY[i] < -r * 4) spawn(i, h + r * 4);
+            float x = mX[i] + (float) Math.sin(phase + mClock * (0.9f + d)) * 16f * dp;
+            glow(canvas, x, mY[i], r, 0.45f + 0.5f * Math.min(1f, mY[i] / h) + 0.15f * (float) Math.sin(phase * 7 + mClock * 9f));
+        } else if (mEffect == BUBBLES) {
+            float r = (3f + 9f * d * d) * dp;
+            mY[i] -= (22f + 34f * d) * dp * dt;
+            if (mY[i] < -r * 2) spawn(i, h + r * 2);
+            float x = mX[i] + (float) Math.sin(phase + mClock * 1.1f) * 9f * dp;
+            mPaint.setAlpha(26);
+            canvas.drawCircle(x, mY[i], r, mPaint);
+            mPaint.setStyle(Paint.Style.STROKE);
+            mPaint.setAlpha((int) (255 * (0.30f + 0.35f * d)));
+            canvas.drawCircle(x, mY[i], r, mPaint);
+            mPaint.setStyle(Paint.Style.FILL);
+            canvas.drawCircle(x - r * 0.38f, mY[i] - r * 0.38f, r * 0.17f, mPaint);
+        } else if (mEffect == FIREFLIES) {
+            float x = mX[i] + (float) (Math.sin(phase + mClock * 0.43f) * 34 + Math.sin(phase * 3 + mClock * 0.9f) * 12) * dp;
+            float y = mY[i] + (float) (Math.cos(phase * 2 + mClock * 0.37f) * 28 + Math.sin(phase + mClock * 0.8f) * 9) * dp;
+            glow(canvas, x, y, (1.1f + 1.3f * d) * dp, 0.5f + 0.5f * (float) Math.sin(phase * 5 + mClock * (0.8f + d)));
+        } else { // CODE: a column of glyphs coming down, the first one brightest
+            float size = (10f + 6f * d) * dp;
+            float gone = size * 14;
+            mY[i] += (90f + 150f * d) * dp * dt;
+            if (mY[i] - gone > h) spawn(i, 0);
+            mPaint.setTextSize(size);
+            mPaint.setTypeface(android.graphics.Typeface.MONOSPACE);
+            int row = (int) (mY[i] / size);
+            for (int k = 0; k < 14 && k <= row; k++) {
+                mPaint.setAlpha((int) (255 * (k == 0 ? 0.95f : 0.55f * (1 - k / 14f))));
+                int at = row - k;
+                int glyph = (at * at * 7 + at * 3 + (int) (phase * 1000)) % Scene.GLYPHS.length();
+                canvas.drawText(Scene.GLYPHS, glyph, glyph + 1, mX[i], (row - k) * size, mPaint);
+            }
+        }
+    }
+
+    /** A point of light and its halo. */
+    private void glow(Canvas canvas, float x, float y, float r, float bright) {
+        bright = Math.max(0f, Math.min(1f, bright));
+        mPaint.setAlpha((int) (38 * bright));
+        canvas.drawCircle(x, y, r * 4.2f, mPaint);
+        mPaint.setAlpha((int) (80 * bright));
+        canvas.drawCircle(x, y, r * 2.2f, mPaint);
+        mPaint.setAlpha((int) (255 * bright));
+        canvas.drawCircle(x, y, r, mPaint);
     }
 
     /** A crystal's radius in its sprite, in dp: the closest flakes draw it at about this size. */

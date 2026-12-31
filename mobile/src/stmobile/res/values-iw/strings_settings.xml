@@ -598,6 +598,7 @@
     <string name="mobile_settings_home_effect_stars_desc">שמי כוכבים שקטים שמנצנצים</string>
     <string name="mobile_settings_home_effect_note">מוצג מאחורי הפידים, דף \'שלי\' ותוצאות החיפוש ב-MeeTube וב-MeeTune, או רק בדף הבית. צורך מעט יותר סוללה ועלול להפוך את הגלילה לקצת פחות חלקה בטלפונים ישנים. נעצר כשחיסכון בסוללה פעיל או כשההנפשות בטלפון כבויות, וזוהר העטיפה של MeeTune נח בינתיים.</string>
     <string name="mobile_settings_home_effect_glow_rest">נח כל עוד אפקט רקע פעיל, כדי לשמור על גלילה חלקה</string>
+    <string name="mobile_settings_home_effect_still">האנימציות כבויות (הגדרות הטלפון או חיסכון בסוללה), ולכן הדפים לא מציגים אפקט</string>
     <string name="mobile_settings_home_effect_home_only">רק בדף הבית</string>
     <string name="mobile_settings_home_effect_home_only_summary">להציג רק בדף הבית של MeeTube ושל MeeTune, לא בדפים אחרים</string>
     <string name="mobile_effects_hint">לנסות אפקטי רקע</string>

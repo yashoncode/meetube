@@ -136,6 +136,7 @@
     <color name="meetube_speed_mode">#2F80ED</color>
     <color name="meetube_speed_mode_glass">#C2202024</color>
     <!-- MEETUNE --><color name="meetune_accent">#FF2D55</color>
+    <color name="meetune_on_accent">#FFFFFFFF</color>
     <!-- MEETUNE: the music player's glass buttons, white glass over the art in both themes. -->
     <color name="meetune_player_glass">#29FFFFFF</color>
     <!-- MEETUBE(widget): Quick actions' search bar and tiles. -->

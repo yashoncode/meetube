@@ -590,6 +590,7 @@
     <string name="mobile_settings_home_effect_stars_desc">टिमटिमाता शांत तारों भरा आसमान</string>
     <string name="mobile_settings_home_effect_note">MeeTube और MeeTune में आपकी फ़ीड, आप पेज और खोज नतीजों के पीछे दिखता है, या सिर्फ़ होम पर. यह थोड़ी ज़्यादा बैटरी लेता है और पुराने फ़ोन पर स्क्रॉलिंग थोड़ी कम सहज हो सकती है. बैटरी सेवर चालू होने या फ़ोन के एनिमेशन बंद होने पर रुक जाता है, और इस बीच MeeTune की कवर चमक भी आराम करती है.</string>
     <string name="mobile_settings_home_effect_glow_rest">पृष्ठभूमि इफ़ेक्ट चालू होने तक रुका है, ताकि स्क्रॉलिंग सहज रहे</string>
+    <string name="mobile_settings_home_effect_still">ऐनिमेशन बंद हैं (फ़ोन की सेटिंग या बैटरी सेवर), इसलिए पेजों पर कोई इफ़ेक्ट नहीं दिखता</string>
     <string name="mobile_settings_home_effect_home_only">सिर्फ़ होम पर</string>
     <string name="mobile_settings_home_effect_home_only_summary">इसे सिर्फ़ MeeTube और MeeTune के होम पर दिखाएं, दूसरे पेज पर नहीं</string>
     <string name="mobile_effects_hint">पृष्ठभूमि इफ़ेक्ट आज़माएं</string>

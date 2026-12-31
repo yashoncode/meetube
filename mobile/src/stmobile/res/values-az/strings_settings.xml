@@ -590,6 +590,7 @@
     <string name="mobile_settings_home_effect_stars_desc">Parıldayan sakit ulduzlu səma</string>
     <string name="mobile_settings_home_effect_note">MeeTube və MeeTune-da lentlərinizin, Siz səhifəsinin və axtarış nəticələrinin arxasında və ya yalnız Ev ekranında görünür. Bir az daha çox batareya işlədir və köhnə telefonlarda sürüşdürməni bir qədər az rəvan edə bilər. Batareyaya qənaət açıq və ya telefonun animasiyaları söndürülü olduqda dayanır, MeeTune-un üz qabığı parıltısı isə bu müddətdə dincəlir.</string>
     <string name="mobile_settings_home_effect_glow_rest">Sürüşdürmə rəvan qalsın deyə fon effekti açıq olarkən dincəlir</string>
+    <string name="mobile_settings_home_effect_still">Animasiyalar söndürülüb (telefon ayarları və ya Batareyaya qənaət), ona görə səhifələrdə effekt görünmür</string>
     <string name="mobile_settings_home_effect_home_only">Yalnız Ev ekranında</string>
     <string name="mobile_settings_home_effect_home_only_summary">Onu yalnız MeeTube və MeeTune-un Ev ekranında göstərin, başqa səhifələrdə yox</string>
     <string name="mobile_effects_hint">Fon effektlərini sınayın</string>

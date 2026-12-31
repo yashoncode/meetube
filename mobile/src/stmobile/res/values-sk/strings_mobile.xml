@@ -903,4 +903,13 @@
     <string name="mobile_incognito_turn_off">Vypnúť inkognito</string>
     <string name="mobile_incognito_sub">Prehrávania a vyhľadávania sa neukladajú</string>
     <string name="mobile_incognito_summary">To, čo pozeráte, prehrávate a hľadáte, sa neukladá v telefóne ani v účte, kým to nevypnete</string>
+    <string name="mobile_look_page">Farba stránky</string>
+    <string name="mobile_look_cards">Karty a ponuky</string>
+    <string name="mobile_look_pattern">Vzor stránky</string>
+    <string name="mobile_look_glow">Žiara</string>
+    <string name="mobile_look_lines">Čiary</string>
+    <string name="mobile_look_dots">Bodky</string>
+    <string name="mobile_look_save">Uložiť ako motív</string>
+    <string name="mobile_look_mine">Vaše motívy</string>
+    <string name="mobile_look_make">Vytvorte si vlastný</string>
 </resources>

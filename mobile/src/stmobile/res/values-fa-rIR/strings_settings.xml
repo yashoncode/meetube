@@ -590,6 +590,7 @@
     <string name="mobile_settings_home_effect_stars_desc">آسمان پرستاره آرامی که چشمک می‌زند</string>
     <string name="mobile_settings_home_effect_note">پشت فهرست‌های ویدیو، صفحه «شما» و نتایج جستجو در MeeTube و MeeTune یا فقط در خانه دیده می‌شود. کمی باتری بیشتر مصرف می‌کند و در تلفن‌های قدیمی‌تر ممکن است پیمایش کمی کمتر روان باشد. وقتی ذخیره باتری روشن یا انیمیشن‌های تلفن خاموش باشد متوقف می‌شود و هاله کاور MeeTune در این مدت استراحت می‌کند.</string>
     <string name="mobile_settings_home_effect_glow_rest">تا وقتی جلوه پس‌زمینه روشن است استراحت می‌کند تا پیمایش روان بماند</string>
+    <string name="mobile_settings_home_effect_still">پویانمایی‌ها خاموش‌اند (تنظیمات گوشی یا ذخیره باتری)، بنابراین صفحه‌ها جلوه‌ای نشان نمی‌دهند</string>
     <string name="mobile_settings_home_effect_home_only">فقط در خانه</string>
     <string name="mobile_settings_home_effect_home_only_summary">فقط در خانه MeeTube و MeeTune نشان داده شود، نه در صفحه‌های دیگر</string>
     <string name="mobile_effects_hint">امتحان جلوه‌های پس‌زمینه</string>

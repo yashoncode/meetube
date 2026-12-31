@@ -893,4 +893,13 @@
     <string name="mobile_incognito_turn_off">Poista incognito käytöstä</string>
     <string name="mobile_incognito_sub">Toistoja ja hakuja ei tallenneta</string>
     <string name="mobile_incognito_summary">Katsomiasi, toistamiasi ja hakemiasi ei tallenneta puhelimeen eikä tilillesi, ennen kuin poistat sen käytöstä</string>
+    <string name="mobile_look_page">Sivun väri</string>
+    <string name="mobile_look_cards">Kortit ja valikot</string>
+    <string name="mobile_look_pattern">Sivun kuvio</string>
+    <string name="mobile_look_glow">Hehku</string>
+    <string name="mobile_look_lines">Viivat</string>
+    <string name="mobile_look_dots">Pisteet</string>
+    <string name="mobile_look_save">Tallenna teemaksi</string>
+    <string name="mobile_look_mine">Omat teemat</string>
+    <string name="mobile_look_make">Tee oma</string>
 </resources>

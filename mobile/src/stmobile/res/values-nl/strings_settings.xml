@@ -590,6 +590,7 @@
     <string name="mobile_settings_home_effect_stars_desc">Een rustige, fonkelende sterrenhemel</string>
     <string name="mobile_settings_home_effect_note">Verschijnt achter je feeds, de pagina Jij en zoekresultaten in MeeTube en MeeTune, of alleen op Home. Het kost wat meer batterij en kan scrollen op oudere telefoons iets minder soepel maken. Het stopt zolang batterijbesparing aan staat of animaties uit zijn, en de hoesgloed van MeeTune rust intussen.</string>
     <string name="mobile_settings_home_effect_glow_rest">Rust zolang een achtergrondeffect aan staat, om soepel te blijven scrollen</string>
+    <string name="mobile_settings_home_effect_still">Animaties staan uit (telefooninstellingen of Batterijbesparing), dus pagina\'s tonen geen effect</string>
     <string name="mobile_settings_home_effect_home_only">Alleen op Home</string>
     <string name="mobile_settings_home_effect_home_only_summary">Toon het alleen op Home van MeeTube en MeeTune, niet op andere pagina\'s</string>
     <string name="mobile_effects_hint">Achtergrondeffecten proberen</string>

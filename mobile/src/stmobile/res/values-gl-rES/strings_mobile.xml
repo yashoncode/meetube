@@ -893,4 +893,13 @@
     <string name="mobile_incognito_turn_off">Desactivar o modo de incógnito</string>
     <string name="mobile_incognito_sub">As reproducións e buscas non se gardan</string>
     <string name="mobile_incognito_summary">O que ves, reproduces e buscas non se garda, nin neste teléfono nin na conta, ata que o desactives</string>
+    <string name="mobile_look_page">Cor da páxina</string>
+    <string name="mobile_look_cards">Tarxetas e menús</string>
+    <string name="mobile_look_pattern">Patrón da páxina</string>
+    <string name="mobile_look_glow">Resplandor</string>
+    <string name="mobile_look_lines">Liñas</string>
+    <string name="mobile_look_dots">Puntos</string>
+    <string name="mobile_look_save">Gardar como tema</string>
+    <string name="mobile_look_mine">Os teus temas</string>
+    <string name="mobile_look_make">Crea o teu</string>
 </resources>

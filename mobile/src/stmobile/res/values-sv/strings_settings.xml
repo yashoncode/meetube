@@ -590,6 +590,7 @@
     <string name="mobile_settings_home_effect_stars_desc">En stilla stjärnhimmel som blinkar</string>
     <string name="mobile_settings_home_effect_note">Visas bakom dina flöden, sidan Du och sökresultaten i MeeTube och MeeTune, eller bara på Hem. Den drar lite mer batteri och kan göra rullningen något mindre mjuk på äldre telefoner. Den stannar när batterisparläget är på eller telefonens animationer är av, och MeeTunes omslagsglöd vilar under tiden.</string>
     <string name="mobile_settings_home_effect_glow_rest">Vilar medan en bakgrundseffekt är på, för mjuk rullning</string>
+    <string name="mobile_settings_home_effect_still">Animationer är avstängda (telefonens inställningar eller Batterisparläge), så sidorna visar ingen effekt</string>
     <string name="mobile_settings_home_effect_home_only">Bara på Hem</string>
     <string name="mobile_settings_home_effect_home_only_summary">Visa den bara på MeeTubes och MeeTunes Hem, inte på andra sidor</string>
     <string name="mobile_effects_hint">Testa bakgrundseffekter</string>

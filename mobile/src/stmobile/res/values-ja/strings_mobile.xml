@@ -888,4 +888,13 @@
     <string name="mobile_incognito_turn_off">シークレット モードをオフにする</string>
     <string name="mobile_incognito_sub">再生と検索は保存されません</string>
     <string name="mobile_incognito_summary">オフにするまで、視聴、再生、検索した内容は、このスマートフォンにもアカウントにも保存されません</string>
+    <string name="mobile_look_page">ページの色</string>
+    <string name="mobile_look_cards">カードとメニュー</string>
+    <string name="mobile_look_pattern">ページの模様</string>
+    <string name="mobile_look_glow">グロー</string>
+    <string name="mobile_look_lines">ライン</string>
+    <string name="mobile_look_dots">ドット</string>
+    <string name="mobile_look_save">テーマとして保存</string>
+    <string name="mobile_look_mine">マイテーマ</string>
+    <string name="mobile_look_make">自分で作る</string>
 </resources>

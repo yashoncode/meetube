@@ -598,6 +598,7 @@
     <string name="mobile_settings_home_effect_stars_desc">Klusas, mirgojošas zvaigžņotas debesis</string>
     <string name="mobile_settings_home_effect_note">Redzams aiz tavām plūsmām, lapas “Tu” un meklēšanas rezultātiem MeeTube un MeeTune, vai tikai Sākumā. Tērē mazliet vairāk akumulatora un vecākos tālruņos var mazliet samazināt ritināšanas plūstamību. Tas apstājas, kad ieslēgts akumulatora taupītājs vai izslēgtas tālruņa animācijas, un MeeTune vāciņa mirdzums tikmēr atpūšas.</string>
     <string name="mobile_settings_home_effect_glow_rest">Atpūšas, kamēr ieslēgts fona efekts, lai ritināšana būtu plūstoša</string>
+    <string name="mobile_settings_home_effect_still">Animācijas ir izslēgtas (tālruņa iestatījumi vai Akumulatora taupītājs), tāpēc lapās efekts nav redzams</string>
     <string name="mobile_settings_home_effect_home_only">Tikai Sākumā</string>
     <string name="mobile_settings_home_effect_home_only_summary">Rādīt to tikai MeeTube un MeeTune Sākumā, ne citās lapās</string>
     <string name="mobile_effects_hint">Izmēģināt fona efektus</string>

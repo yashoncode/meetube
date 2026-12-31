@@ -913,4 +913,13 @@
     <string name="mobile_download_cancel_all_body">سيُزال كل ما يجري تنزيله أو ينتظر أو متوقف مؤقتًا. تبقى التنزيلات المكتملة.</string>
     <string name="mobile_download_cancel_all_smart">لن يبدأ Smart Offline دفعة أخرى حتى تطلبها من إعداداته.</string>
     <string name="mobile_download_cancel_all_keep">متابعة التنزيل</string>
+    <string name="mobile_look_page">لون الصفحة</string>
+    <string name="mobile_look_cards">البطاقات والقوائم</string>
+    <string name="mobile_look_pattern">نقش الصفحة</string>
+    <string name="mobile_look_glow">توهج</string>
+    <string name="mobile_look_lines">خطوط</string>
+    <string name="mobile_look_dots">نقاط</string>
+    <string name="mobile_look_save">حفظ كسمة</string>
+    <string name="mobile_look_mine">سماتك</string>
+    <string name="mobile_look_make">اصنع سمتك</string>
 </resources>

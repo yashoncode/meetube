@@ -61,6 +61,7 @@ public final class SettingsSearchFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_mobile_settings_search, container, false);
+        com.newtube.mobile.ui.common.Look.dress(view); // MEETUBE(themes)
         // MEETUBE(status bar): the activity no longer pads for it; this page, whose results have no
         // frosted bar to blend, keeps clear of it itself.
         View status = view.findViewById(R.id.settings_search_status);

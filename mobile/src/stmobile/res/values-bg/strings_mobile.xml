@@ -1006,4 +1006,13 @@
     <string name="mobile_download_cancel_all_body">Всичко, което още се изтегля, чака или е на пауза, се премахва. Завършените изтегляния остават.</string>
     <string name="mobile_download_cancel_all_smart">Умният офлайн режим няма да започне нова партида, докато не я поискате от настройките му.</string>
     <string name="mobile_download_cancel_all_keep">Продължаване на изтеглянето</string>
+    <string name="mobile_look_page">Цвят на страницата</string>
+    <string name="mobile_look_cards">Карти и менюта</string>
+    <string name="mobile_look_pattern">Шарка на страницата</string>
+    <string name="mobile_look_glow">Сияние</string>
+    <string name="mobile_look_lines">Линии</string>
+    <string name="mobile_look_dots">Точки</string>
+    <string name="mobile_look_save">Запазване като тема</string>
+    <string name="mobile_look_mine">Вашите теми</string>
+    <string name="mobile_look_make">Създайте своя</string>
 </resources>

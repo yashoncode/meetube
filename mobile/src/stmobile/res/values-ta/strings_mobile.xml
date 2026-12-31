@@ -893,4 +893,13 @@
     <string name="mobile_incognito_turn_off">மறைநிலையை ஆஃப் செய்</string>
     <string name="mobile_incognito_sub">பார்ப்பவையும் தேடல்களும் சேமிக்கப்படாது</string>
     <string name="mobile_incognito_summary">இதை ஆஃப் செய்யும் வரை, நீங்கள் பார்ப்பவை, கேட்பவை, தேடுபவை இந்த ஃபோனிலோ உங்கள் கணக்கிலோ சேமிக்கப்படாது</string>
+    <string name="mobile_look_page">பக்கத்தின் நிறம்</string>
+    <string name="mobile_look_cards">கார்டுகள், மெனுக்கள்</string>
+    <string name="mobile_look_pattern">பக்க வடிவம்</string>
+    <string name="mobile_look_glow">ஒளிர்வு</string>
+    <string name="mobile_look_lines">கோடுகள்</string>
+    <string name="mobile_look_dots">புள்ளிகள்</string>
+    <string name="mobile_look_save">தீமாகச் சேமி</string>
+    <string name="mobile_look_mine">உங்கள் தீம்கள்</string>
+    <string name="mobile_look_make">நீங்களே உருவாக்குங்கள்</string>
 </resources>

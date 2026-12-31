@@ -898,4 +898,13 @@
     <string name="mobile_notifications_history_empty">Nenhuma notificação perdida. Os vídeos novos que o MeeTube avisou ficam aqui por um dia.</string>
     <string name="mobile_notifications_history_deleted">Removido do histórico</string>
     <string name="mobile_search_no_voice">Nenhum app de entrada por voz neste celular. Instale o Google ou outro app de digitação por voz para pesquisar falando.</string>
+    <string name="mobile_look_page">Cor da página</string>
+    <string name="mobile_look_cards">Cartões e menus</string>
+    <string name="mobile_look_pattern">Padrão da página</string>
+    <string name="mobile_look_glow">Brilho</string>
+    <string name="mobile_look_lines">Linhas</string>
+    <string name="mobile_look_dots">Pontos</string>
+    <string name="mobile_look_save">Salvar como tema</string>
+    <string name="mobile_look_mine">Seus temas</string>
+    <string name="mobile_look_make">Crie o seu</string>
 </resources>

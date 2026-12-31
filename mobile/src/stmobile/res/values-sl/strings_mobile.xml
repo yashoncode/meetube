@@ -903,4 +903,13 @@
     <string name="mobile_incognito_turn_off">Izklopi način brez beleženja</string>
     <string name="mobile_incognito_sub">Predvajanja in iskanja se ne shranjujejo</string>
     <string name="mobile_incognito_summary">Kar gledaš, predvajaš in iščeš, se ne shranjuje ne v telefonu ne v računu, dokler tega ne izklopiš</string>
+    <string name="mobile_look_page">Barva strani</string>
+    <string name="mobile_look_cards">Kartice in meniji</string>
+    <string name="mobile_look_pattern">Vzorec strani</string>
+    <string name="mobile_look_glow">Sij</string>
+    <string name="mobile_look_lines">Črte</string>
+    <string name="mobile_look_dots">Pike</string>
+    <string name="mobile_look_save">Shrani kot temo</string>
+    <string name="mobile_look_mine">Vaše teme</string>
+    <string name="mobile_look_make">Ustvarite svojo</string>
 </resources>

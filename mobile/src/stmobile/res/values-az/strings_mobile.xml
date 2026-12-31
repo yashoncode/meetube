@@ -893,4 +893,13 @@
     <string name="mobile_incognito_turn_off">İnkoqnitonu söndürün</string>
     <string name="mobile_incognito_sub">Oxutmalar və axtarışlar saxlanılmır</string>
     <string name="mobile_incognito_summary">Baxdığınız, oxutduğunuz və axtardığınız şeylər siz onu söndürənədək nə bu telefonda, nə də hesabınızda saxlanılır</string>
+    <string name="mobile_look_page">Səhifə rəngi</string>
+    <string name="mobile_look_cards">Kartlar və menyular</string>
+    <string name="mobile_look_pattern">Səhifə naxışı</string>
+    <string name="mobile_look_glow">Parıltı</string>
+    <string name="mobile_look_lines">Xətlər</string>
+    <string name="mobile_look_dots">Nöqtələr</string>
+    <string name="mobile_look_save">Tema kimi saxla</string>
+    <string name="mobile_look_mine">Temalarınız</string>
+    <string name="mobile_look_make">Özünüz yaradın</string>
 </resources>

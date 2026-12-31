@@ -590,6 +590,7 @@
     <string name="mobile_settings_home_effect_stars_desc">Vaikne sädelev tähistaevas</string>
     <string name="mobile_settings_home_effect_note">Kuvatakse MeeTube’i ja MeeTune’i voogude, lehe „Sina” ja otsingutulemuste taga või ainult avalehel. Kulutab veidi rohkem akut ja võib vanematel telefonidel muuta kerimise natuke vähem sujuvaks. Peatub, kui akusäästja on sees või telefoni animatsioonid väljas, ja MeeTune’i kaanepildi kuma puhkab samal ajal.</string>
     <string name="mobile_settings_home_effect_glow_rest">Puhkab taustaefekti ajal, et kerimine püsiks sujuv</string>
+    <string name="mobile_settings_home_effect_still">Animatsioonid on välja lülitatud (telefoni seaded või Akusäästja), seega lehtedel efekti ei näe</string>
     <string name="mobile_settings_home_effect_home_only">Ainult avalehel</string>
     <string name="mobile_settings_home_effect_home_only_summary">Näita seda ainult MeeTube’i ja MeeTune’i avalehel, mitte teistel lehtedel</string>
     <string name="mobile_effects_hint">Proovi taustaefekte</string>

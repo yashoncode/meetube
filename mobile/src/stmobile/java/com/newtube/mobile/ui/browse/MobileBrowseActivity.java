@@ -3031,9 +3031,14 @@ public class MobileBrowseActivity extends MobileActivity
         effect.setHome(shown);
         if (mSnowCap != null) mSnowCap.setSnowing(effect.isSnowing());
         boolean throughYou = shown && mYouShowing && com.newtube.mobile.ui.common.HomeEffect.running(this);
-        mYouPanel.setBackgroundColor(throughYou ? 0
-                : androidx.core.content.ContextCompat.getColor(this, R.color.mobile_color_background));
-        ((com.newtube.mobile.ui.common.GlassSource) findViewById(R.id.mobile_you_glow_source)).setSeeThrough(throughYou);
+        if (throughYou) {
+            mYouPanel.setBackground(null);
+        } else if (mYouPanel.getBackground() == null) { // it has the theme's page already otherwise
+            mYouPanel.setBackground(com.newtube.mobile.ui.common.Look.page(this));
+        }
+        // MEETUBE(themes): a theme's pattern shows through it too
+        ((com.newtube.mobile.ui.common.GlassSource) findViewById(R.id.mobile_you_glow_source)).setSeeThrough(
+                !(mYouPanel.getBackground() instanceof android.graphics.drawable.ColorDrawable));
         ((com.newtube.mobile.ui.common.PanelLayout) mYouPanel.getParent()).setPanel(throughYou ? mYouPanel : null);
         syncEffectsHint();
     }
@@ -3516,9 +3521,23 @@ public class MobileBrowseActivity extends MobileActivity
         com.newtube.mobile.ui.common.Glass.blur(row.findViewById(R.id.mobile_you_row_glass), findViewById(R.id.mobile_you_glow_source));
         TextView label = row.findViewById(R.id.mobile_you_row_label);
         label.setText(title);
+        row.addOnLayoutChangeListener((v, l, top, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol) label.post(() -> fitWords(label));
+        });
 
         row.setOnClickListener(v -> action.run());
         return row;
+    }
+
+    /** A word wider than its tile (a wide theme font, a long language) gets smaller text, not a break in its middle. */
+    private static void fitWords(TextView label) {
+        View box = (View) label.getParent();
+        float room = box.getWidth() - box.getPaddingLeft() - box.getPaddingRight(), widest = 0;
+        if (label.getMaxLines() < 2 || room <= 0) return; // a pill is one line and ends in dots
+        for (String word : label.getText().toString().split("\\s+")) {
+            widest = Math.max(widest, label.getPaint().measureText(word));
+        }
+        if (widest > room) label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, label.getTextSize() * room / widest * 0.98f);
     }
 
     /**

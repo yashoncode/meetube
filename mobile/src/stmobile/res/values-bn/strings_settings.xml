@@ -590,6 +590,7 @@
     <string name="mobile_settings_home_effect_stars_desc">ঝিকমিক করা শান্ত তারাভরা আকাশ</string>
     <string name="mobile_settings_home_effect_note">MeeTube ও MeeTune-এ আপনার ফিড, \'আপনি\' পৃষ্ঠা ও সার্চের ফলাফলের পেছনে, অথবা শুধু হোমে দেখা যায়। ব্যাটারি একটু বেশি খরচ হয় এবং পুরনো ফোনে স্ক্রল একটু কম মসৃণ হতে পারে। ব্যাটারি সেভার চালু থাকলে বা ফোনের অ্যানিমেশন বন্ধ থাকলে এটি থেমে যায়, আর এটি চলার সময় MeeTune-এর কভারের আভা বিশ্রামে থাকে।</string>
     <string name="mobile_settings_home_effect_glow_rest">স্ক্রল মসৃণ রাখতে ব্যাকগ্রাউন্ড এফেক্ট চালু থাকার সময় এটি বিশ্রামে থাকে</string>
+    <string name="mobile_settings_home_effect_still">অ্যানিমেশন বন্ধ আছে (ফোনের সেটিংস বা ব্যাটারি সেভার), তাই পেজে কোনো ইফেক্ট দেখা যায় না</string>
     <string name="mobile_settings_home_effect_home_only">শুধু হোমে</string>
     <string name="mobile_settings_home_effect_home_only_summary">শুধু MeeTube ও MeeTune-এর হোমে দেখান, অন্য পৃষ্ঠায় নয়</string>
     <string name="mobile_effects_hint">ব্যাকগ্রাউন্ড এফেক্ট ব্যবহার করে দেখুন</string>

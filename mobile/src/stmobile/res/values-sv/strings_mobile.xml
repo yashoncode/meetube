@@ -893,4 +893,13 @@
     <string name="mobile_incognito_turn_off">Stäng av inkognito</string>
     <string name="mobile_incognito_sub">Uppspelningar och sökningar sparas inte</string>
     <string name="mobile_incognito_summary">Det du tittar på, spelar och söker efter sparas inte, varken på telefonen eller på ditt konto, förrän du stänger av det</string>
+    <string name="mobile_look_page">Sidfärg</string>
+    <string name="mobile_look_cards">Kort och menyer</string>
+    <string name="mobile_look_pattern">Sidmönster</string>
+    <string name="mobile_look_glow">Glöd</string>
+    <string name="mobile_look_lines">Linjer</string>
+    <string name="mobile_look_dots">Prickar</string>
+    <string name="mobile_look_save">Spara som tema</string>
+    <string name="mobile_look_mine">Dina teman</string>
+    <string name="mobile_look_make">Skapa ett eget</string>
 </resources>

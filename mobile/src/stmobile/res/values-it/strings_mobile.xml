@@ -898,4 +898,13 @@
     <string name="mobile_incognito_turn_off">Disattiva incognito</string>
     <string name="mobile_incognito_sub">Riproduzioni e ricerche non vengono salvate</string>
     <string name="mobile_incognito_summary">Ciò che guardi, ascolti e cerchi non viene salvato, né sul telefono né sul tuo account, finché non lo disattivi</string>
+    <string name="mobile_look_page">Colore della pagina</string>
+    <string name="mobile_look_cards">Schede e menu</string>
+    <string name="mobile_look_pattern">Motivo della pagina</string>
+    <string name="mobile_look_glow">Bagliore</string>
+    <string name="mobile_look_lines">Linee</string>
+    <string name="mobile_look_dots">Punti</string>
+    <string name="mobile_look_save">Salva come tema</string>
+    <string name="mobile_look_mine">I tuoi temi</string>
+    <string name="mobile_look_make">Crea il tuo</string>
 </resources>

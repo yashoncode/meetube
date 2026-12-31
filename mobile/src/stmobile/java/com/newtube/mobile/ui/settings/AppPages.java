@@ -30,6 +30,7 @@ import com.newtube.mobile.ui.browse.NavTabs;
 import com.newtube.mobile.ui.common.AppIcon;
 import com.newtube.mobile.ui.common.CountStyle;
 import com.newtube.mobile.ui.common.Loader;
+import com.newtube.mobile.ui.common.Look;
 import com.newtube.mobile.ui.common.MobileSnackbar;
 import com.newtube.mobile.ui.common.NavStyle;
 import com.newtube.mobile.ui.common.RefreshFeedback;
@@ -193,11 +194,101 @@ public final class AppPages {
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_customize), rows);
     }
 
+    /** Customize > Theme and colours > Themes: whole-app colours, and an editor to make one (Look). */
+    static SettingsPages.Page themes(Context context) {
+        List<SettingsRow> rows = new ArrayList<>();
+        Look current = Look.current(context);
+        List<Look> mine = Look.mine(context);
+        if (!mine.isEmpty()) {
+            rows.add(looks(context, R.string.mobile_look_mine, mine));
+        }
+        rows.add(looks(context, R.string.mobile_theme_dark, Look.builtIn(true)));
+        rows.add(looks(context, R.string.mobile_theme_light, Look.builtIn(false)));
+        if (Look.canMove(context)) {
+            rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_home_effect), null,
+                    () -> Look.isMoving(context), on -> Look.setMoving(context, on)));
+        }
+
+        rows.add(SettingsRow.header(context.getString(R.string.mobile_look_make)));
+        rows.add(lookColor(context, R.string.mobile_look_page, Look.PAGE));
+        rows.add(lookColor(context, R.string.mobile_look_cards, Look.CARDS));
+        rows.add(lookColor(context, R.string.mobile_settings_player_pills_text, Look.TEXT));
+        rows.add(lookColor(context, R.string.mobile_settings_accent, Look.ACCENT));
+        SettingsRow.Choice<Integer> pattern = SettingsRow.<Integer>choice(context.getString(R.string.mobile_look_pattern))
+                .option(context, R.string.mobile_settings_auto_none, Look.NONE)
+                .option(context, R.string.mobile_look_glow, Look.GLOW)
+                .option(context, R.string.mobile_accent_sunset, Look.SUNSET)
+                .option(context, R.string.mobile_look_lines, Look.LINES)
+                .option(context, R.string.mobile_look_dots, Look.DOTS)
+                .option(context, R.string.mobile_settings_video_layout_grid, Look.GRID);
+        for (boolean dark : new boolean[] {true, false}) {
+            for (Look look : Look.builtIn(dark)) {
+                if (look.hasScene()) {
+                    pattern.option(look.name(context), look.pattern);
+                }
+            }
+        }
+        rows.add(pattern.bind(() -> Look.current(context).pattern, picked -> Look.edit(context, Look.PATTERN, picked)));
+        if (current.isSaved()) {
+            rows.add(SettingsRow.action(0, context.getString(R.string.meetune_delete), () -> current.name(context), page -> {
+                Look.delete(page.requireContext(), current);
+                page.rebuild();
+            }).destructive());
+        } else if (current.isCustom()) {
+            rows.add(SettingsRow.action(context.getString(R.string.mobile_look_save), null, page ->
+                    com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog.show(page.requireContext(),
+                            context.getString(R.string.mobile_look_save), context.getString(R.string.profile_name), "", name -> {
+                                if (name == null || name.trim().isEmpty()) {
+                                    return false;
+                                }
+                                Look.save(page.requireContext(), name.trim());
+                                page.rebuild();
+                                return true;
+                            })));
+        }
+        return new SettingsPages.Page(context.getString(R.string.settings_themes), rows);
+    }
+
+    private static SettingsRow looks(Context context, int title, List<Look> looks) {
+        SettingsRow.Choice<String> choice = SettingsRow.choice(context.getString(title));
+        for (Look look : looks) {
+            choice.option(look.name(context), look.id);
+        }
+        int[] pictures = new int[looks.size()];
+        java.util.Arrays.fill(pictures, Tiles.LOOK);
+        return Tiles.ofFirst(choice.bind(() -> Look.current(context).id, id -> Look.set(context, Look.find(context, id))),
+                128, 8, pictures);
+    }
+
+    /** One colour of the theme on screen: a dot of it and its code; the picker makes the custom theme with it changed. */
+    private static SettingsRow lookColor(Context context, int title, int part) {
+        return SettingsRow.action(0, context.getString(title), () -> {
+            int color = lookColor(context, part);
+            android.text.SpannableString text = new android.text.SpannableString(
+                    String.format(java.util.Locale.US, "\u25CF  #%06X", color & 0xFFFFFF));
+            text.setSpan(new android.text.style.ForegroundColorSpan(color), 0, 1, 0);
+            return text;
+        }, page -> ColorPickerSheet.show(page.requireContext(), context.getString(title), lookColor(context, part), color -> {
+            Look.edit(context, part, color);
+            page.rebuild();
+        }));
+    }
+
+    /** The accent may have been changed on its own since the theme was picked. */
+    private static int lookColor(Context context, int part) {
+        return part == Look.ACCENT ? com.newtube.mobile.ui.common.Accent.START[com.newtube.mobile.ui.common.Accent.index(context)]
+                : Look.current(context).part(part);
+    }
+
     /** Customize > Theme and colours: how the whole app looks. */
     static SettingsPages.Page customizeTheme(Context context) {
         List<SettingsRow> rows = new ArrayList<>();
         MainUIData mainUIData = MainUIData.instance(context);
 
+        if (Look.supported()) { // MEETUBE(themes)
+            rows.add(SettingsRow.page(context.getString(R.string.settings_themes), null, SettingsPages.THEMES)
+                    .summary(() -> Look.current(context).name(context)));
+        }
         // MEETUBE(youtube mode): square video cards and the bottom bar docked flat, frosted.
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_youtube_mode),
                 context.getString(R.string.mobile_settings_youtube_mode_summary),
@@ -1221,10 +1312,10 @@ public final class AppPages {
         // MEETUBE(issue #471): snow, sakura or stars behind Home's cards, MeeTube's and MeeTune's.
         rows.add(Tiles.homeEffect(context));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_home_effect_home_only),
-                context.getString(R.string.mobile_settings_home_effect_home_only_summary),
+                context.getString(R.string.mobile_settings_home_effect_home_only_summary)
+                        + "\n\n" + context.getString(R.string.mobile_settings_home_effect_note), // alone, its i hung under the row
                 () -> com.newtube.mobile.ui.common.HomeEffect.homeOnly(context),
                 on -> com.newtube.mobile.ui.common.HomeEffect.setHomeOnly(context, on)));
-        rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_home_effect_note)));
 
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_customize_effects), rows);
     }

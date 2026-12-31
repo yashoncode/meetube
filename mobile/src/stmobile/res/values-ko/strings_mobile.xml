@@ -888,4 +888,13 @@
     <string name="mobile_incognito_turn_off">시크릿 모드 끄기</string>
     <string name="mobile_incognito_sub">재생과 검색이 저장되지 않습니다</string>
     <string name="mobile_incognito_summary">끄기 전까지 시청, 재생, 검색한 내용은 이 휴대전화에도 계정에도 저장되지 않습니다</string>
+    <string name="mobile_look_page">페이지 색상</string>
+    <string name="mobile_look_cards">카드 및 메뉴</string>
+    <string name="mobile_look_pattern">페이지 무늬</string>
+    <string name="mobile_look_glow">은은한 빛</string>
+    <string name="mobile_look_lines">줄무늬</string>
+    <string name="mobile_look_dots">점</string>
+    <string name="mobile_look_save">테마로 저장</string>
+    <string name="mobile_look_mine">내 테마</string>
+    <string name="mobile_look_make">직접 만들기</string>
 </resources>

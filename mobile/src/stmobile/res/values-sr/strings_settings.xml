@@ -598,6 +598,7 @@
     <string name="mobile_settings_home_effect_stars_desc">Мирно звездано небо које светлуца</string>
     <string name="mobile_settings_home_effect_note">Види се иза понуда, странице Ви и резултата претраге у MeeTube-у и MeeTune-у, или само на Почетној. Троши нешто више батерије и на старијим телефонима скроловање може бити мање глатко. Стаје док је укључена штедња батерије или су анимације телефона искључене, а сјај MeeTune омота тада мирује.</string>
     <string name="mobile_settings_home_effect_glow_rest">Мирује док је укључен ефекат позадине, ради глатког скроловања</string>
+    <string name="mobile_settings_home_effect_still">Анимације су искључене (подешавања телефона или Штедња батерије), па странице не приказују ефекат</string>
     <string name="mobile_settings_home_effect_home_only">Само на Почетној</string>
     <string name="mobile_settings_home_effect_home_only_summary">Приказуј само на MeeTube и MeeTune Почетној, не на другим страницама</string>
     <string name="mobile_effects_hint">Испробајте ефекте позадине</string>

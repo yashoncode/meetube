@@ -903,4 +903,13 @@
     <string name="mobile_incognito_turn_off">Išjungti inkognito režimą</string>
     <string name="mobile_incognito_sub">Peržiūros ir paieškos neišsaugomos</string>
     <string name="mobile_incognito_summary">Tai, ką žiūrite, leidžiate ir ieškote, neišsaugoma nei telefone, nei paskyroje, kol neišjungiate</string>
+    <string name="mobile_look_page">Puslapio spalva</string>
+    <string name="mobile_look_cards">Kortelės ir meniu</string>
+    <string name="mobile_look_pattern">Puslapio raštas</string>
+    <string name="mobile_look_glow">Švytėjimas</string>
+    <string name="mobile_look_lines">Linijos</string>
+    <string name="mobile_look_dots">Taškai</string>
+    <string name="mobile_look_save">Išsaugoti kaip temą</string>
+    <string name="mobile_look_mine">Jūsų temos</string>
+    <string name="mobile_look_make">Sukurkite savo</string>
 </resources>

@@ -893,4 +893,13 @@
     <string name="mobile_incognito_turn_off">Incognito uitzetten</string>
     <string name="mobile_incognito_sub">Afspelen en zoeken worden niet bewaard</string>
     <string name="mobile_incognito_summary">Wat je kijkt, afspeelt en zoekt wordt niet bewaard, niet op deze telefoon en niet in je account, tot je het uitzet</string>
+    <string name="mobile_look_page">Paginakleur</string>
+    <string name="mobile_look_cards">Kaarten en menu\'s</string>
+    <string name="mobile_look_pattern">Paginapatroon</string>
+    <string name="mobile_look_glow">Gloed</string>
+    <string name="mobile_look_lines">Lijnen</string>
+    <string name="mobile_look_dots">Stippen</string>
+    <string name="mobile_look_save">Opslaan als thema</string>
+    <string name="mobile_look_mine">Jouw thema\'s</string>
+    <string name="mobile_look_make">Maak je eigen thema</string>
 </resources>

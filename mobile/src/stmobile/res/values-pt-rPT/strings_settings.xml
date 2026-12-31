@@ -598,6 +598,7 @@
     <string name="mobile_settings_home_effect_stars_desc">Um céu estrelado calmo que cintila</string>
     <string name="mobile_settings_home_effect_note">Aparece atrás dos feeds, da página Você e dos resultados de pesquisa no MeeTube e MeeTune, ou só no Início. Gasta um pouco mais de bateria e pode tornar o deslocamento menos fluido em telemóveis antigos. Para com a Poupança de bateria ou as animações do telemóvel desligadas, e o brilho da capa do MeeTune descansa entretanto.</string>
     <string name="mobile_settings_home_effect_glow_rest">Em repouso enquanto há um efeito de fundo, para o deslocamento ficar fluido</string>
+    <string name="mobile_settings_home_effect_still">As animações estão desativadas (definições do telemóvel ou Poupança de bateria), por isso as páginas não mostram efeito</string>
     <string name="mobile_settings_home_effect_home_only">Só no Início</string>
     <string name="mobile_settings_home_effect_home_only_summary">Mostrar só no Início do MeeTube e MeeTune, não noutras páginas</string>
     <string name="mobile_effects_hint">Experimentar efeitos de fundo</string>

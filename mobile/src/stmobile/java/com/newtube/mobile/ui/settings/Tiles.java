@@ -151,6 +151,8 @@ public final class Tiles {
     static final int NEW_RING_ACCENT = 78;
     static final int NEW_RING_RAINBOW = 79;
     static final int SOLID = 82;
+    /** MEETUBE(themes): the option's value is a theme's id; its picture is a phone in it. */
+    static final int LOOK = 84;
     // MeeTube's own pictures MeeTune's same switches show.
     public static final int SEARCH_GLOW = FX_SEARCH;
     public static final int TYPING_GLOW = FX_TYPING;
@@ -293,9 +295,15 @@ public final class Tiles {
         row.custom = (parent, page) -> {
             LinearLayout root = (LinearLayout) tiles.create(parent, page);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                    dp(parent.getContext(), 150));
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
             params.topMargin = dp(parent.getContext(), 14);
             root.addView(HomeEffect.preview(parent.getContext()), params);
+            if (!com.newtube.mobile.ui.common.BatterySaver.animationsEnabled(parent.getContext())) {
+                TextView why = (TextView) android.view.LayoutInflater.from(parent.getContext())
+                        .inflate(R.layout.item_mobile_settings_note, root, false);
+                why.setText(R.string.mobile_settings_home_effect_still);
+                root.addView(why);
+            }
             return root;
         };
         return row;
@@ -350,7 +358,10 @@ public final class Tiles {
             int picturePad = dp(context, pictures[i] == SPLASH ? 0 : own ? 14 : pictures[i] >= GLOW_WHITE ? 6 : 8);
             picture.setPadding(picturePad, picturePad, picturePad, picturePad);
             picture.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            Drawable drawable = own ? ContextCompat.getDrawable(context, option.icon) : new Picture(context, pictures[i]);
+            Drawable drawable = own ? ContextCompat.getDrawable(context, option.icon)
+                    : pictures[i] == LOOK ? new com.newtube.mobile.ui.common.LookArt.Tile(
+                            com.newtube.mobile.ui.common.Look.find(context, (String) option.value), dp(context, 1))
+                    : new Picture(context, pictures[i]);
             picture.setImageDrawable(drawable);
             if (pictures[i] == LOADER) {
                 GradientDrawable stage = new GradientDrawable();

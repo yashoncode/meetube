@@ -582,6 +582,7 @@
     <string name="mobile_settings_home_effect_stars_desc">ท้องฟ้าดาวระยิบระยับเงียบๆ</string>
     <string name="mobile_settings_home_effect_note">แสดงหลังฟีด หน้าคุณ และผลการค้นหาใน MeeTube และ MeeTune หรือเฉพาะหน้าแรก ใช้แบตเพิ่มเล็กน้อยและอาจทำให้การเลื่อนลื่นน้อยลงในโทรศัพท์เก่า จะหยุดเมื่อเปิดโหมดประหยัดแบตหรือปิดแอนิเมชันของโทรศัพท์ และแสงรอบปกของ MeeTune จะพักระหว่างนั้น</string>
     <string name="mobile_settings_home_effect_glow_rest">พักไว้ขณะเปิดเอฟเฟกต์พื้นหลัง เพื่อให้เลื่อนได้ลื่น</string>
+    <string name="mobile_settings_home_effect_still">ภาพเคลื่อนไหวปิดอยู่ (การตั้งค่าโทรศัพท์หรือโหมดประหยัดแบตเตอรี่) หน้าต่างๆ จึงไม่แสดงเอฟเฟกต์</string>
     <string name="mobile_settings_home_effect_home_only">เฉพาะหน้าแรก</string>
     <string name="mobile_settings_home_effect_home_only_summary">แสดงเฉพาะหน้าแรกของ MeeTube และ MeeTune ไม่แสดงในหน้าอื่น</string>
     <string name="mobile_effects_hint">ลองเอฟเฟกต์พื้นหลัง</string>

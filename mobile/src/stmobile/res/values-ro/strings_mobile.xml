@@ -898,4 +898,13 @@
     <string name="mobile_notifications_history_empty">Nicio notificare ratată. Încărcările noi despre care te-a anunțat MeeTube rămân aici o zi.</string>
     <string name="mobile_notifications_history_deleted">Eliminată din istoric</string>
     <string name="mobile_search_no_voice">Pe acest telefon nu există o aplicație de introducere vocală. Instalează Google sau altă aplicație de dictare pentru a căuta cu vocea.</string>
+    <string name="mobile_look_page">Culoarea paginii</string>
+    <string name="mobile_look_cards">Carduri și meniuri</string>
+    <string name="mobile_look_pattern">Modelul paginii</string>
+    <string name="mobile_look_glow">Strălucire</string>
+    <string name="mobile_look_lines">Linii</string>
+    <string name="mobile_look_dots">Puncte</string>
+    <string name="mobile_look_save">Salvează ca temă</string>
+    <string name="mobile_look_mine">Temele tale</string>
+    <string name="mobile_look_make">Creează-ți propria temă</string>
 </resources>

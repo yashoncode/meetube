@@ -606,6 +606,7 @@
     <string name="mobile_settings_home_effect_stars_desc">Ramus mirgantis žvaigždėtas dangus</string>
     <string name="mobile_settings_home_effect_note">Rodomas už srautų, „Jūs“ puslapio ir paieškos rezultatų MeeTube ir MeeTune arba tik Pagrindiniame. Šiek tiek daugiau naudoja akumuliatoriaus ir senesniuose telefonuose slinkimas gali būti ne toks sklandus. Sustoja, kai veikia akumuliatoriaus tausojimas ar išjungtos telefono animacijos, o MeeTune viršelio švytėjimas tuo metu ilsisi.</string>
     <string name="mobile_settings_home_effect_glow_rest">Ilsisi, kol įjungtas fono efektas, kad slinkimas būtų sklandus</string>
+    <string name="mobile_settings_home_effect_still">Animacijos išjungtos (telefono nustatymai arba Akumuliatoriaus tausojimas), todėl puslapiuose efekto nesimato</string>
     <string name="mobile_settings_home_effect_home_only">Tik Pagrindiniame</string>
     <string name="mobile_settings_home_effect_home_only_summary">Rodyti tik MeeTube ir MeeTune Pagrindiniame, ne kituose puslapiuose</string>
     <string name="mobile_effects_hint">Išbandykite fono efektus</string>

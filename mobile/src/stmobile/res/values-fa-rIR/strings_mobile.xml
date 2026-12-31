@@ -893,4 +893,13 @@
     <string name="mobile_incognito_turn_off">خاموش کردن حالت ناشناس</string>
     <string name="mobile_incognito_sub">پخش‌ها و جستجوها ذخیره نمی‌شوند</string>
     <string name="mobile_incognito_summary">هر چه تماشا، پخش یا جستجو می‌کنید تا وقتی خاموشش کنید ذخیره نمی‌شود، نه در این تلفن و نه در حساب شما</string>
+    <string name="mobile_look_page">رنگ صفحه</string>
+    <string name="mobile_look_cards">کارت‌ها و منوها</string>
+    <string name="mobile_look_pattern">طرح صفحه</string>
+    <string name="mobile_look_glow">درخشش</string>
+    <string name="mobile_look_lines">خط‌ها</string>
+    <string name="mobile_look_dots">نقطه‌ها</string>
+    <string name="mobile_look_save">ذخیره به‌عنوان پوسته</string>
+    <string name="mobile_look_mine">پوسته‌های شما</string>
+    <string name="mobile_look_make">پوستهٔ خودتان را بسازید</string>
 </resources>

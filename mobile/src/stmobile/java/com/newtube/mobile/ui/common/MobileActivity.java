@@ -59,6 +59,14 @@ public abstract class MobileActivity extends MotherActivity {
     private int mAccent = -1;
     /** MEETUBE(card style): the card style this screen's You and Settings cards were drawn in. */
     private int mCardStyle = -1;
+    /** MEETUBE(themes): the theme this screen's views were built with. */
+    private String mLook = "";
+
+    @Override
+    protected void attachBaseContext(android.content.Context context) {
+        super.attachBaseContext(context);
+        Look.attach(this); // MEETUBE(themes): before anything reads a colour
+    }
 
     @Override
     protected void onApplyThemeResource(Resources.Theme theme, int resid, boolean first) {
@@ -74,6 +82,7 @@ public abstract class MobileActivity extends MotherActivity {
         super.onCreate(savedInstanceState);
         MobileSnackbar.install(getApplication()); // NEWTUBE(snackbar): tracks the screen in front
         mThemedNight = ThemeMode.currentNight(this);
+        mLook = Look.key(this);
         ThemeMode.register(this);
         AppIcon.syncTask(this);
     }
@@ -140,14 +149,19 @@ public abstract class MobileActivity extends MotherActivity {
             return;
         }
         int desired = ThemeMode.desiredNight(this);
-        if (desired == mThemedNight) {
+        String look = Look.key(this);
+        if (desired == mThemedNight && look.equals(mLook)) {
             ThemeMode.syncResources(this, desired);
             return;
+        }
+        if (!look.equals(mLook)) { // MEETUBE(themes): its accent too, for a screen that isn't recreated
+            Loader.applyTo(this, getTheme());
         }
         com.liskovsoft.smartyoutubetv2.common.misc.NetPath.log("theme screen=" + getClass().getSimpleName()
                 + " night=" + (desired == Configuration.UI_MODE_NIGHT_YES ? "y" : "n"));
         if (onThemeChanged(desired)) {
             mThemedNight = desired;
+            mLook = look;
         }
     }
 
@@ -186,6 +200,17 @@ public abstract class MobileActivity extends MotherActivity {
         super.setContentView(layoutResID);
         mContentLayoutId = layoutResID;
         installContentInsets();
+        dressPage();
+    }
+
+    /** MEETUBE(themes): the theme's pattern behind the page. Not the player, with its own backdrop. */
+    private void dressPage() {
+        android.view.ViewGroup content = findViewById(android.R.id.content);
+        if (content != null && !(this instanceof com.newtube.mobile.ui.playback.MobilePlaybackActivity)) {
+            for (int i = 0; i < content.getChildCount(); i++) {
+                Look.dress(content.getChildAt(i));
+            }
+        }
     }
 
     /** NEWTUBE(theme): the layout {@link #recolourInPlace} inflates again. */
@@ -215,6 +240,7 @@ public abstract class MobileActivity extends MotherActivity {
                 new int[] {android.R.attr.windowBackground});
         getWindow().setBackgroundDrawable(window.getDrawable(0));
         window.recycle();
+        dressPage();
         applyFullscreenModeIfNeeded();
         com.liskovsoft.smartyoutubetv2.common.misc.NetPath.log("theme screen=" + getClass().getSimpleName()
                 + " in-place skipped=" + skipped);

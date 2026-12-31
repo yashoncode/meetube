@@ -590,6 +590,7 @@
     <string name="mobile_settings_home_effect_stars_desc">Një qiell i qetë me yje që vezullojnë</string>
     <string name="mobile_settings_home_effect_note">Shfaqet pas prurjeve, faqes Ti dhe rezultateve të kërkimit në MeeTube dhe MeeTune, ose vetëm në Kryefaqe. Përdor pak më shumë bateri dhe mund ta bëjë lëvizjen pak më pak të rrjedhshme në telefona të vjetër. Ndalet kur Kursimi i baterisë ose animacionet e telefonit janë të fikura, dhe shkëlqimi i kopertinës së MeeTune pushon ndërkohë.</string>
     <string name="mobile_settings_home_effect_glow_rest">Pushon sa është aktiv një efekt sfondi, që lëvizja të mbetet e rrjedhshme</string>
+    <string name="mobile_settings_home_effect_still">Animacionet janë çaktivizuar (cilësimet e telefonit ose Kursimi i baterisë), prandaj faqet nuk shfaqin efekt</string>
     <string name="mobile_settings_home_effect_home_only">Vetëm në Kryefaqe</string>
     <string name="mobile_settings_home_effect_home_only_summary">Shfaqe vetëm në Kryefaqen e MeeTube dhe MeeTune, jo në faqet e tjera</string>
     <string name="mobile_effects_hint">Provo efektet e sfondit</string>

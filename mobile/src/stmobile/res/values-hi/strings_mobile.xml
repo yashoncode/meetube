@@ -893,4 +893,13 @@
     <string name="mobile_incognito_turn_off">गुप्त मोड बंद करें</string>
     <string name="mobile_incognito_sub">देखे गए और खोजे गए सहेजे नहीं जाते</string>
     <string name="mobile_incognito_summary">आप जो देखते, चलाते और खोजते हैं, वह इस फ़ोन या आपके खाते में तब तक नहीं सहेजा जाता जब तक आप इसे बंद न करें</string>
+    <string name="mobile_look_page">पेज का रंग</string>
+    <string name="mobile_look_cards">कार्ड और मेन्यू</string>
+    <string name="mobile_look_pattern">पेज का पैटर्न</string>
+    <string name="mobile_look_glow">चमक</string>
+    <string name="mobile_look_lines">रेखाएँ</string>
+    <string name="mobile_look_dots">बिंदु</string>
+    <string name="mobile_look_save">थीम के रूप में सेव करें</string>
+    <string name="mobile_look_mine">आपकी थीम</string>
+    <string name="mobile_look_make">अपनी थीम बनाएँ</string>
 </resources>

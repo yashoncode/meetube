@@ -1058,4 +1058,13 @@
     <string name="mobile_notifications_history_empty">沒有錯過的通知。MeeTube 通知過你的新影片會在這裡保留一天。</string>
     <string name="mobile_notifications_history_deleted">已從記錄中移除</string>
     <string name="mobile_search_no_voice">這支手機上沒有語音輸入 App。請安裝 Google 或其他語音輸入 App，才能用語音搜尋。</string>
+    <string name="mobile_look_page">頁面顏色</string>
+    <string name="mobile_look_cards">卡片與選單</string>
+    <string name="mobile_look_pattern">頁面圖樣</string>
+    <string name="mobile_look_glow">光暈</string>
+    <string name="mobile_look_lines">線條</string>
+    <string name="mobile_look_dots">圓點</string>
+    <string name="mobile_look_save">儲存為主題</string>
+    <string name="mobile_look_mine">你的主題</string>
+    <string name="mobile_look_make">自己製作</string>
 </resources>

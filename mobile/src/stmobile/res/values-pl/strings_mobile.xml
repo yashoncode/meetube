@@ -903,4 +903,13 @@
     <string name="mobile_download_cancel_all_body">Wszystko, co jeszcze się pobiera, czeka lub jest wstrzymane, zostanie usunięte. Ukończone pobrania zostaną.</string>
     <string name="mobile_download_cancel_all_smart">Smart Offline nie zacznie kolejnej partii, dopóki nie poprosisz o nią w jego ustawieniach.</string>
     <string name="mobile_download_cancel_all_keep">Pobieraj dalej</string>
+    <string name="mobile_look_page">Kolor strony</string>
+    <string name="mobile_look_cards">Karty i menu</string>
+    <string name="mobile_look_pattern">Wzór strony</string>
+    <string name="mobile_look_glow">Poświata</string>
+    <string name="mobile_look_lines">Linie</string>
+    <string name="mobile_look_dots">Kropki</string>
+    <string name="mobile_look_save">Zapisz jako motyw</string>
+    <string name="mobile_look_mine">Twoje motywy</string>
+    <string name="mobile_look_make">Stwórz własny</string>
 </resources>

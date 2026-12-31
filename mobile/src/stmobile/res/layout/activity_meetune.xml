@@ -88,7 +88,7 @@
                 android:layout_marginTop="12dp"
                 android:backgroundTint="@color/meetune_accent"
                 android:textAllCaps="false"
-                android:textColor="@android:color/white"
+                android:textColor="@color/meetune_on_accent"
                 app:cornerRadius="22dp" />
 
         </LinearLayout>

@@ -115,6 +115,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         super.onCreate(state);
         MeeTuneSongCache.warmUp(this);
         setContentView(R.layout.activity_meetune);
+        // MEETUBE(themes): the theme's pattern shows through the cover's frame, and behind the fading cover
+        ((com.newtube.mobile.ui.common.GlassSource) findViewById(R.id.meetune_cover_source)).setSeeThrough(
+                !(findViewById(R.id.meetune_blur).getBackground() instanceof android.graphics.drawable.ColorDrawable));
         com.newtube.mobile.ui.common.Motion.frostIn(findViewById(android.R.id.content)); // comes in out of MeeTube's blur
         // The mini card reorders its last host through ViewManager; Back from here is MeeTube.
         ViewManager.instance(this).register(MeeTuneActivity.class, MeeTuneActivity.class,

@@ -590,6 +590,7 @@
     <string name="mobile_settings_home_effect_stars_desc">Հանդարտ աստղազարդ երկինք, որը շողշողում է</string>
     <string name="mobile_settings_home_effect_note">Երևում է MeeTube-ի և MeeTune-ի լրահոսերի, «Դուք» էջի և որոնման արդյունքների հետևում, կամ միայն Գլխավոր էջում։ Մի փոքր ավելի շատ մարտկոց է ծախսում և հին հեռախոսներում կարող է թերթումը մի փոքր պակաս սահուն դարձնել։ Կանգ է առնում, երբ միացված է մարտկոցի խնայումը կամ հեռախոսի անիմացիաներն անջատված են, իսկ MeeTune-ի շապիկի փայլն այդ ընթացքում հանգստանում է։</string>
     <string name="mobile_settings_home_effect_glow_rest">Հանգստանում է, քանի դեռ ֆոնի էֆեկտը միացված է, որ թերթումը մնա սահուն</string>
+    <string name="mobile_settings_home_effect_still">Անիմացիաներն անջատված են (հեռախոսի կարգավորումներ կամ Մարտկոցի խնայում), ուստի էջերում էֆեկտ չի երևում</string>
     <string name="mobile_settings_home_effect_home_only">Միայն Գլխավոր էջում</string>
     <string name="mobile_settings_home_effect_home_only_summary">Ցույց տալ միայն MeeTube-ի և MeeTune-ի Գլխավոր էջերում, ոչ այլ էջերում</string>
     <string name="mobile_effects_hint">Փորձեք ֆոնի էֆեկտները</string>

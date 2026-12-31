@@ -898,4 +898,13 @@
     <string name="mobile_incognito_turn_off">Искључи режим без архивирања</string>
     <string name="mobile_incognito_sub">Пуштања и претраге се не чувају</string>
     <string name="mobile_incognito_summary">Оно што гледате, слушате и тражите не чува се, ни на овом телефону ни на налогу, док га не искључите</string>
+    <string name="mobile_look_page">Боја странице</string>
+    <string name="mobile_look_cards">Картице и менији</string>
+    <string name="mobile_look_pattern">Шара странице</string>
+    <string name="mobile_look_glow">Сјај</string>
+    <string name="mobile_look_lines">Линије</string>
+    <string name="mobile_look_dots">Тачке</string>
+    <string name="mobile_look_save">Сачувај као тему</string>
+    <string name="mobile_look_mine">Ваше теме</string>
+    <string name="mobile_look_make">Направите своју</string>
 </resources>

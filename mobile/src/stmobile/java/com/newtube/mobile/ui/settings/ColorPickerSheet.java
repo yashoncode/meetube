@@ -50,6 +50,10 @@ final class ColorPickerSheet {
     }
 
     static void show(Context context, int initial, IntConsumer onPick) {
+        show(context, context.getString(R.string.mobile_accent_custom_title), initial, onPick);
+    }
+
+    static void show(Context context, CharSequence heading, int initial, IntConsumer onPick) {
         BottomSheetDialog sheet = com.newtube.mobile.ui.common.Haptics.watch(new BottomSheetDialog(context)); // MEETUBE(glass): frosted
         Context c = sheet.getContext();
         float dp = c.getResources().getDisplayMetrics().density;
@@ -67,7 +71,7 @@ final class ColorPickerSheet {
         header.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout titles = new LinearLayout(c);
         titles.setOrientation(LinearLayout.VERTICAL);
-        TextView title = text(c, c.getString(R.string.mobile_accent_custom_title), 22, true, onSurface);
+        TextView title = text(c, heading, 22, true, onSurface);
         titles.addView(title);
         TextView hint = text(c, c.getString(R.string.mobile_accent_custom_hint), 13, false, secondary);
         hint.setPadding(0, px(dp, 2), 0, 0);

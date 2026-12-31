@@ -590,6 +590,7 @@
     <string name="mobile_settings_home_effect_stars_desc">Un ceo estrelado e tranquilo que escintila</string>
     <string name="mobile_settings_home_effect_note">Amósase detrás do contido, a páxina Ti e os resultados de busca en MeeTube e MeeTune, ou só en Inicio. Gasta un pouco máis de batería e pode facer o desprazamento algo menos fluído en teléfonos antigos. Detense co aforro de batería ou coas animacións do teléfono desactivadas, e mentres tanto o brillo da portada de MeeTune descansa.</string>
     <string name="mobile_settings_home_effect_glow_rest">En repouso mentres hai un efecto de fondo, para que o desprazamento vaia fluído</string>
+    <string name="mobile_settings_home_effect_still">As animacións están desactivadas (axustes do teléfono ou Aforro de batería), polo que as páxinas non mostran ningún efecto</string>
     <string name="mobile_settings_home_effect_home_only">Só en Inicio</string>
     <string name="mobile_settings_home_effect_home_only_summary">Amosalo só no Inicio de MeeTube e MeeTune, non noutras páxinas</string>
     <string name="mobile_effects_hint">Probar os efectos de fondo</string>

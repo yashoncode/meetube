@@ -590,6 +590,7 @@
     <string name="mobile_settings_home_effect_stars_desc">మిణుకుమనే ప్రశాంత తారల ఆకాశం</string>
     <string name="mobile_settings_home_effect_note">MeeTube, MeeTuneలో మీ ఫీడ్‌లు, మీరు పేజీ, శోధన ఫలితాల వెనుక, లేదా హోమ్‌లో మాత్రమే కనిపిస్తుంది. కొంచెం ఎక్కువ బ్యాటరీ వాడుతుంది, పాత ఫోన్‌లలో స్క్రోలింగ్ కొంచెం తడబడవచ్చు. బ్యాటరీ సేవర్ లేదా ఫోన్ యానిమేషన్లు ఆఫ్ ఉంటే ఆగుతుంది, ఆ సమయంలో MeeTune కవర్ కాంతి కూడా విశ్రమిస్తుంది.</string>
     <string name="mobile_settings_home_effect_glow_rest">స్క్రోలింగ్ సాఫీగా ఉండేందుకు నేపథ్య ఎఫెక్ట్ ఉన్నంతసేపు ఆగి ఉంటుంది</string>
+    <string name="mobile_settings_home_effect_still">యానిమేషన్లు ఆఫ్‌లో ఉన్నాయి (ఫోన్ సెట్టింగ్‌లు లేదా బ్యాటరీ సేవర్), కాబట్టి పేజీల్లో ఎఫెక్ట్ కనిపించదు</string>
     <string name="mobile_settings_home_effect_home_only">హోమ్‌లో మాత్రమే</string>
     <string name="mobile_settings_home_effect_home_only_summary">MeeTube, MeeTune హోమ్‌లో మాత్రమే చూపు, ఇతర పేజీల్లో కాదు</string>
     <string name="mobile_effects_hint">నేపథ్య ఎఫెక్ట్‌లు ప్రయత్నించండి</string>

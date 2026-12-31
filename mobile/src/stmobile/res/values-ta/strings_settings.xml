@@ -590,6 +590,7 @@
     <string name="mobile_settings_home_effect_stars_desc">மின்னும் அமைதியான நட்சத்திர வானம்</string>
     <string name="mobile_settings_home_effect_note">MeeTube, MeeTuneஇன் ஃபீட்கள், \'நீங்கள்\' பக்கம், தேடல் முடிவுகளின் பின் அல்லது முகப்பில் மட்டும் தெரியும். சற்றுக் கூடுதல் பேட்டரி செலவாகும், பழைய ஃபோன்களில் ஸ்க்ரோலிங் சற்றுச் சீர்குலையலாம். பேட்டரி சேமிப்பான் ஆனில் இருக்கும்போதோ ஃபோனின் அனிமேஷன்கள் ஆஃபில் இருக்கும்போதோ இது நிற்கும், இது இயங்கும்போது MeeTuneஇன் கவர் ஒளிர்வு ஓய்வெடுக்கும்.</string>
     <string name="mobile_settings_home_effect_glow_rest">ஸ்க்ரோலிங் சீராக இருக்க, பின்னணி எஃபெக்ட் ஆனில் இருக்கும்போது ஓய்வெடுக்கிறது</string>
+    <string name="mobile_settings_home_effect_still">அனிமேஷன்கள் அணைக்கப்பட்டுள்ளன (ஃபோன் அமைப்புகள் அல்லது பேட்டரி சேமிப்பான்), எனவே பக்கங்களில் எஃபெக்ட் தெரியாது</string>
     <string name="mobile_settings_home_effect_home_only">முகப்பில் மட்டும்</string>
     <string name="mobile_settings_home_effect_home_only_summary">MeeTube, MeeTune முகப்பில் மட்டும் காட்டும், பிற பக்கங்களில் அல்ல</string>
     <string name="mobile_effects_hint">பின்னணி எஃபெக்ட்களை முயன்று பாருங்கள்</string>

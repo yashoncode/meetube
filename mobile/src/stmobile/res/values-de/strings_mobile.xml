@@ -893,4 +893,13 @@
     <string name="mobile_incognito_turn_off">Inkognito ausschalten</string>
     <string name="mobile_incognito_sub">Wiedergaben und Suchen werden nicht gespeichert</string>
     <string name="mobile_incognito_summary">Was Sie ansehen, abspielen und suchen, wird weder auf diesem Smartphone noch in Ihrem Konto gespeichert, bis Sie es ausschalten</string>
+    <string name="mobile_look_page">Seitenfarbe</string>
+    <string name="mobile_look_cards">Karten und Menüs</string>
+    <string name="mobile_look_pattern">Seitenmuster</string>
+    <string name="mobile_look_glow">Leuchten</string>
+    <string name="mobile_look_lines">Linien</string>
+    <string name="mobile_look_dots">Punkte</string>
+    <string name="mobile_look_save">Als Design speichern</string>
+    <string name="mobile_look_mine">Deine Designs</string>
+    <string name="mobile_look_make">Eigenes erstellen</string>
 </resources>

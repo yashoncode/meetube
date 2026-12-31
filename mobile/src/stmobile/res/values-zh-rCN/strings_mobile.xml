@@ -911,4 +911,13 @@
     <string name="widget_search_hint">搜索 MeeTube</string>
     <string name="widget_voice">语音搜索</string>
     <string name="mobile_search_no_voice">此手机没有语音输入应用。安装 Google 或其他语音输入应用即可语音搜索。</string>
+    <string name="mobile_look_page">页面颜色</string>
+    <string name="mobile_look_cards">卡片和菜单</string>
+    <string name="mobile_look_pattern">页面图案</string>
+    <string name="mobile_look_glow">光晕</string>
+    <string name="mobile_look_lines">线条</string>
+    <string name="mobile_look_dots">圆点</string>
+    <string name="mobile_look_save">保存为主题</string>
+    <string name="mobile_look_mine">你的主题</string>
+    <string name="mobile_look_make">自己制作</string>
 </resources>

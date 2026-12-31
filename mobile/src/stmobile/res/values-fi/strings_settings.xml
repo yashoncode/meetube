@@ -590,6 +590,7 @@
     <string name="mobile_settings_home_effect_stars_desc">Hiljainen tuikkiva tähtitaivas</string>
     <string name="mobile_settings_home_effect_note">Näkyy syötteidesi, Sinä-sivun ja hakutulosten takana MeeTubessa ja MeeTunessa, tai vain Kodissa. Kuluttaa hieman enemmän akkua ja voi tehdä vierityksestä vähemmän sulavaa vanhemmissa puhelimissa. Se pysähtyy, kun virransäästö on päällä tai puhelimen animaatiot pois, ja MeeTunen kannen hehku lepää sillä välin.</string>
     <string name="mobile_settings_home_effect_glow_rest">Lepää taustatehosteen ajan, jotta vieritys pysyy sulavana</string>
+    <string name="mobile_settings_home_effect_still">Animaatiot ovat pois päältä (puhelimen asetukset tai Virransäästö), joten sivuilla ei näy tehostetta</string>
     <string name="mobile_settings_home_effect_home_only">Vain Kodissa</string>
     <string name="mobile_settings_home_effect_home_only_summary">Näytä vain MeeTuben ja MeeTunen Kodissa, ei muilla sivuilla</string>
     <string name="mobile_effects_hint">Kokeile taustatehosteita</string>

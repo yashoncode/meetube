@@ -619,6 +619,7 @@
     <string name="mobile_settings_home_effect_stars_desc">A quiet starry sky that twinkles</string>
     <string name="mobile_settings_home_effect_note">Shows behind your feeds, the You page and search results in MeeTube and MeeTune, or only on Home. It uses a little more battery and can make scrolling slightly less smooth on older phones. It stops while Battery Saver or the phone\'s animations are off, and MeeTune\'s cover glow rests meanwhile.</string>
     <string name="mobile_settings_home_effect_glow_rest">Resting while a background effect is on, to keep scrolling smooth</string>
+    <string name="mobile_settings_home_effect_still">Animations are turned off (phone settings or Battery Saver), so pages show no effect</string>
     <string name="mobile_settings_home_effect_home_only">Only on Home</string>
     <string name="mobile_settings_home_effect_home_only_summary">Show it on MeeTube\'s and MeeTune\'s Home only, not on other pages</string>
     <string name="mobile_effects_hint">Try background effects</string>

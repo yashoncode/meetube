@@ -510,6 +510,7 @@
     <string name="mobile_settings_home_effect_stars_desc">安静闪烁的星空</string>
     <string name="mobile_settings_home_effect_note">在 MeeTube 和 MeeTune 的信息流、「你」页面和搜索结果后方显示，或只在首页显示。会多耗一点电，在旧手机上滚动可能略不流畅。省电模式开启或手机动画关闭时会停止，期间 MeeTune 的封面光晕也会暂停。</string>
     <string name="mobile_settings_home_effect_glow_rest">背景特效开启时暂停，以保持滚动流畅</string>
+    <string name="mobile_settings_home_effect_still">动画已关闭（手机设置或省电模式），因此页面不显示效果</string>
     <string name="mobile_settings_home_effect_home_only">仅首页</string>
     <string name="mobile_settings_home_effect_home_only_summary">只在 MeeTube 和 MeeTune 的首页显示，其他页面不显示</string>
     <string name="mobile_effects_hint">试试背景特效</string>

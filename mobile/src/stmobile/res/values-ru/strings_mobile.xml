@@ -905,4 +905,13 @@
     <string name="mobile_download_cancel_all_body">Всё, что ещё загружается, ожидает или приостановлено, будет удалено. Завершённые загрузки останутся.</string>
     <string name="mobile_download_cancel_all_smart">Smart Offline не начнёт новую партию, пока вы не попросите об этом в его настройках.</string>
     <string name="mobile_download_cancel_all_keep">Продолжить загрузку</string>
+    <string name="mobile_look_page">Цвет страницы</string>
+    <string name="mobile_look_cards">Карточки и меню</string>
+    <string name="mobile_look_pattern">Узор страницы</string>
+    <string name="mobile_look_glow">Свечение</string>
+    <string name="mobile_look_lines">Линии</string>
+    <string name="mobile_look_dots">Точки</string>
+    <string name="mobile_look_save">Сохранить как тему</string>
+    <string name="mobile_look_mine">Ваши темы</string>
+    <string name="mobile_look_make">Создайте свою</string>
 </resources>
