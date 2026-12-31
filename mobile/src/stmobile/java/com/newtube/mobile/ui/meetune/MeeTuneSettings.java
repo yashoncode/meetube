@@ -1063,6 +1063,7 @@ final class MeeTuneSettings {
 
     /** "On", what it gives, and where it is. */
     private String sourceSummary(MeeTuneAddons.Addon addon) {
+        if (addon.on && addon.silent) return getString(R.string.meetune_source_unreachable);
         List<String> gives = new ArrayList<>();
         if (addon.plays()) gives.add(getString(R.string.meetune_source_songs));
         if (addon.has("lyrics")) gives.add(getString(R.string.meetune_source_lyrics));
@@ -1157,6 +1158,10 @@ final class MeeTuneSettings {
         MobileSnackbar.show(mActivity, R.string.meetune_source_checking);
         MeeTune.run(mActivity, () -> MeeTuneAddons.identify(link), (found, error) -> {
             if (found == null) {
+                if (known != null) {
+                    known.silent = !(error instanceof MeeTuneAddons.Refused);
+                    rebuild();
+                }
                 MobileSnackbar.show(mActivity, error instanceof MeeTuneAddons.Refused
                         ? ((MeeTuneAddons.Refused) error).message : R.string.meetune_source_unreachable);
                 return;
@@ -1169,6 +1174,7 @@ final class MeeTuneSettings {
                 same.settings = found.settings;
                 same.resources = found.resources;
                 same.downloads = found.downloads;
+                same.silent = false;
             } else {
                 all.add(found);
             }

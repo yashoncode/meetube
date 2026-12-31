@@ -102,6 +102,8 @@ public final class MeeTuneAddons {
         /** What it says it answers ("search", "lyrics"...); empty: songs. */
         JSONArray resources = new JSONArray();
         boolean downloads = true;
+        /** It gave no answer the last time it was asked (issue #830); not saved. */
+        volatile boolean silent;
 
         boolean has(String resource) {
             for (int i = 0; i < resources.length(); i++) if (resource.equals(resources.optString(i))) return true;
@@ -126,6 +128,13 @@ public final class MeeTuneAddons {
         @Nullable String mime;
         /** The kind of sound it says it is ("flac", "audio/mp4"), for a download's name. */
         String says = "";
+    }
+
+    /** One song that can't be played: the add-on itself did answer. */
+    private static final class Locked extends IOException {
+        Locked() {
+            super("copy protected");
+        }
     }
 
     /** An add-on that can't be used, with what to tell the listener. */
@@ -459,7 +468,7 @@ public final class MeeTuneAddons {
         String url = o.isNull(field) ? "" : o.optString(field).trim();
         if (url.isEmpty()) return null;
         String locked = o.isNull("encrypted") ? "" : o.optString("encrypted").toLowerCase(Locale.ROOT);
-        if (!locked.isEmpty() && !"false".equals(locked) && !"none".equals(locked)) throw new IOException("copy protected");
+        if (!locked.isEmpty() && !"false".equals(locked) && !"none".equals(locked)) throw new Locked();
         Stream stream = new Stream();
         String says = stream.says = (o.optString("manifest") + ' ' + o.optString("mediaType") + ' ' + o.optString("mimeType") + ' '
                 + o.optString("format") + ' ' + o.optString("container")).toLowerCase(Locale.ROOT);
@@ -620,7 +629,16 @@ public final class MeeTuneAddons {
         List<Future<Stream>> answers = new ArrayList<>();
         for (Addon a : list(context)) {
             if (a.on && a.plays() && !title.isEmpty() && !artist.isEmpty()) {
-                answers.add(POOL.submit(() -> find(a, title, artist, seconds, quality)));
+                answers.add(POOL.submit(() -> {
+                    try {
+                        Stream stream = find(a, title, artist, seconds, quality);
+                        a.silent = false;
+                        return stream;
+                    } catch (IOException e) {
+                        a.silent = !(e instanceof Locked || e instanceof Refused || e instanceof FileNotFoundException);
+                        throw e;
+                    }
+                }));
             }
         }
         Found found = new Found();
