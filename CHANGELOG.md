@@ -73,6 +73,8 @@ Every MeeTube release, newest first.<br>
 > **One last dance**<br>
 > 📅 2026-12-31 · closes #733, #735, #812, #819, #828, #829, #830, #833, #834, #835, #837, #839, #840, #841, #845, #846, #849, #851 and #855
 
+🎉 **Happy New Year, everyone!** Thank you for being part of MeeTube this year. See you in 2027!
+
 One more before the year ends. New themes for the whole app, songs that circle your head, and a search that listens without the internet.
 
 ![MeeTube 3.9.8 Last Dance: themes, offline voice search, 8D, the equalizer and the speed slider](https://raw.githubusercontent.com/yashoncode/meetube/v3.9.8/.github/assets/meetube/readme/release.webp)
