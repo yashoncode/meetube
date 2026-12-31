@@ -819,6 +819,8 @@
     <string name="mobile_playlist_unsaved">已從儲存的播放清單移除</string>
     <string name="mobile_settings_gesture_hold_speed">長按以 2 倍速播放</string>
     <string name="mobile_settings_gesture_hold_speed_summary">長按影片即可加快播放</string>
+    <string name="mobile_settings_gesture_shorts_hold">在 Shorts 中長按</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">隱藏按鈕</string>
     <string name="mobile_settings_gesture_hold_mode">長按時的速度模式</string>
     <string name="mobile_settings_gesture_hold_mode_summary">長按時左右滑動即可變更速度。關閉：固定 2 倍速</string>
     <string name="mobile_settings_auto_fullscreen">以全螢幕開啟影片</string>

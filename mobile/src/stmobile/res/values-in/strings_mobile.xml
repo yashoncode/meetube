@@ -443,6 +443,8 @@
     <string name="mobile_settings_gesture_seek_summary">Ke samping pada video</string>
     <string name="mobile_settings_gesture_hold_speed">Tahan untuk kecepatan 2x</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Tekan dan tahan video untuk memutarnya lebih cepat</string>
+    <string name="mobile_settings_gesture_shorts_hold">Tekan lama di Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Sembunyikan tombol</string>
     <string name="mobile_settings_gesture_hold_mode">Mode kecepatan saat menahan</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Geser ke kiri atau kanan saat menahan untuk mengubah kecepatan. Nonaktif: 2x biasa</string>
     <string name="mobile_settings_auto_fullscreen">Buka video dalam layar penuh</string>

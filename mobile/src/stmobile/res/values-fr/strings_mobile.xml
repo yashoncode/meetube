@@ -445,6 +445,8 @@
     <string name="mobile_settings_gesture_seek_summary">Sur les côtés de la vidéo</string>
     <string name="mobile_settings_gesture_hold_speed">Maintenir pour la vitesse 2x</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Appuyez longuement sur la vidéo pour l\'accélérer</string>
+    <string name="mobile_settings_gesture_shorts_hold">Appui long dans les Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Masquer les boutons</string>
     <string name="mobile_settings_gesture_hold_mode">Mode vitesse pendant l\'appui</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Glissez à gauche ou à droite pendant l\'appui pour changer la vitesse. Désactivé : 2x simple</string>
     <string name="mobile_settings_auto_fullscreen">Ouvrir les vidéos en plein écran</string>

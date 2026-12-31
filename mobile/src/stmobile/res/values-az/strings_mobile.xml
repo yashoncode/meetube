@@ -444,6 +444,8 @@
     <string name="mobile_settings_gesture_seek_summary">Videoda yana</string>
     <string name="mobile_settings_gesture_hold_speed">2x sürət üçün basıb saxlayın</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Daha sürətli oxutmaq üçün videonu basıb saxlayın</string>
+    <string name="mobile_settings_gesture_shorts_hold">Shorts-da basıb saxlama</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Düymələri gizlət</string>
     <string name="mobile_settings_gesture_hold_mode">Basıb saxlayarkən sürət rejimi</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Sürəti dəyişmək üçün saxlayarkən sola və ya sağa sürüşdürün. Söndürüldükdə: sadəcə 2x</string>
     <string name="mobile_settings_auto_fullscreen">Videoları tam ekranda açın</string>

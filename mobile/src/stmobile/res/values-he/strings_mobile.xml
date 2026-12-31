@@ -445,6 +445,8 @@
     <string name="mobile_settings_gesture_seek_summary">לצדדים על הסרטון</string>
     <string name="mobile_settings_gesture_hold_speed">לחיצה ארוכה למהירות כפולה</string>
     <string name="mobile_settings_gesture_hold_speed_summary">לחיצה ארוכה על הסרטון מנגנת אותו מהר יותר</string>
+    <string name="mobile_settings_gesture_shorts_hold">לחיצה ארוכה ב-Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">הסתרת הלחצנים</string>
     <string name="mobile_settings_gesture_hold_mode">מצב מהירות בזמן לחיצה</string>
     <string name="mobile_settings_gesture_hold_mode_summary">החלקה שמאלה או ימינה בזמן הלחיצה משנה את המהירות. כבוי: מהירות כפולה פשוטה</string>
     <string name="mobile_settings_auto_fullscreen">פתיחת סרטונים במסך מלא</string>

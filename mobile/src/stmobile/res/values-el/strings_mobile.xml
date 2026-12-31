@@ -444,6 +444,8 @@
     <string name="mobile_settings_gesture_seek_summary">Στο πλάι πάνω στο βίντεο</string>
     <string name="mobile_settings_gesture_hold_speed">Κράτημα για ταχύτητα 2x</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Πατήστε παρατεταμένα το βίντεο για πιο γρήγορη αναπαραγωγή</string>
+    <string name="mobile_settings_gesture_shorts_hold">Παρατεταμένο πάτημα στα Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Απόκρυψη κουμπιών</string>
     <string name="mobile_settings_gesture_hold_mode">Λειτουργία ταχύτητας στο κράτημα</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Σύρετε αριστερά ή δεξιά όσο κρατάτε για αλλαγή ταχύτητας. Ανενεργό: απλό 2x</string>
     <string name="mobile_settings_auto_fullscreen">Άνοιγμα βίντεο σε πλήρη οθόνη</string>

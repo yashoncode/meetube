@@ -445,6 +445,8 @@
     <string name="mobile_settings_gesture_seek_summary">У страну по видеу</string>
     <string name="mobile_settings_gesture_hold_speed">Држите за 2x брзину</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Притисните и држите видео за брже пуштање</string>
+    <string name="mobile_settings_gesture_shorts_hold">Дуги притисак у Shorts-у</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Сакриј дугмад</string>
     <string name="mobile_settings_gesture_hold_mode">Брзи режим током држања</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Клизајте лево или десно док држите да промените брзину. Искључено: само 2x</string>
     <string name="mobile_settings_auto_fullscreen">Отварај видео записе на целом екрану</string>

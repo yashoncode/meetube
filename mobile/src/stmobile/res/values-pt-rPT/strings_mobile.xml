@@ -445,6 +445,8 @@
     <string name="mobile_settings_gesture_seek_summary">Para os lados sobre o vídeo</string>
     <string name="mobile_settings_gesture_hold_speed">Premir para velocidade 2x</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Mantenha o vídeo premido para o reproduzir mais depressa</string>
+    <string name="mobile_settings_gesture_shorts_hold">Premir sem soltar nos Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Ocultar os botões</string>
     <string name="mobile_settings_gesture_hold_mode">Modo de velocidade ao premir</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Deslize para a esquerda ou direita enquanto prime para mudar a velocidade. Desativado: 2x simples</string>
     <string name="mobile_settings_auto_fullscreen">Abrir vídeos em ecrã inteiro</string>

@@ -689,6 +689,8 @@
     <string name="mobile_playlist_unsaved">تمت الإزالة من قوائم التشغيل المحفوظة</string>
     <string name="mobile_settings_gesture_hold_speed">الضغط المطوّل لسرعة 2x</string>
     <string name="mobile_settings_gesture_hold_speed_summary">اضغط مطوّلًا على الفيديو لتشغيله بسرعة أكبر</string>
+    <string name="mobile_settings_gesture_shorts_hold">الضغط المطوّل في Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">إخفاء الأزرار</string>
     <string name="mobile_settings_gesture_hold_mode">وضع السرعة أثناء الضغط</string>
     <string name="mobile_settings_gesture_hold_mode_summary">مرّر يسارًا أو يمينًا أثناء الضغط لتغيير السرعة. عند الإيقاف: 2x فقط</string>
     <string name="mobile_settings_auto_fullscreen">فتح الفيديوهات بملء الشاشة</string>

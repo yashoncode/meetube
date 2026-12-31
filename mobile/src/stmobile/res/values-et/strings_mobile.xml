@@ -444,6 +444,8 @@
     <string name="mobile_settings_gesture_seek_summary">Videol küljele</string>
     <string name="mobile_settings_gesture_hold_speed">Hoia all, et mängida 2× kiirusega</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Vajuta ja hoia videot, et mängida kiiremini</string>
+    <string name="mobile_settings_gesture_shorts_hold">Pikk vajutus Shortsis</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Peida nupud</string>
     <string name="mobile_settings_gesture_hold_mode">Kiirusrežiim allhoidmisel</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Hoidmise ajal libista vasakule või paremale, et kiirust muuta. Väljas: lihtsalt 2×</string>
     <string name="mobile_settings_auto_fullscreen">Ava videod täisekraanil</string>

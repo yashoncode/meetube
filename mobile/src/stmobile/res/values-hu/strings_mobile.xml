@@ -444,6 +444,8 @@
     <string name="mobile_settings_gesture_seek_summary">Oldalra a videón</string>
     <string name="mobile_settings_gesture_hold_speed">Lenyomás a 2x sebességhez</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Tartsa lenyomva a videót a gyorsabb lejátszáshoz</string>
+    <string name="mobile_settings_gesture_shorts_hold">Hosszú nyomás a Shortsban</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Gombok elrejtése</string>
     <string name="mobile_settings_gesture_hold_mode">Sebesség mód lenyomva tartáskor</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Lenyomva tartás közben húzza balra vagy jobbra a sebesség módosításához. Kikapcsolva: sima 2x</string>
     <string name="mobile_settings_auto_fullscreen">Videók megnyitása teljes képernyőn</string>

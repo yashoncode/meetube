@@ -443,6 +443,8 @@
     <string name="mobile_settings_gesture_seek_summary">動画を左右にスワイプ</string>
     <string name="mobile_settings_gesture_hold_speed">長押しで 2 倍速</string>
     <string name="mobile_settings_gesture_hold_speed_summary">動画を長押しすると速く再生します</string>
+    <string name="mobile_settings_gesture_shorts_hold">ショートの長押し</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">ボタンを非表示</string>
     <string name="mobile_settings_gesture_hold_mode">長押し中の速度モード</string>
     <string name="mobile_settings_gesture_hold_mode_summary">長押し中に左右にスライドして速度を変更します。オフの場合は 2 倍速のみ</string>
     <string name="mobile_settings_auto_fullscreen">動画を全画面で開く</string>

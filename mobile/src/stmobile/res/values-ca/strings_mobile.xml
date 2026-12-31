@@ -445,6 +445,8 @@
     <string name="mobile_settings_gesture_seek_summary">De costat sobre el vídeo</string>
     <string name="mobile_settings_gesture_hold_speed">Mantén premut per a velocitat 2x</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Manteniu premut el vídeo per reproduir-lo més ràpid</string>
+    <string name="mobile_settings_gesture_shorts_hold">Mantén premut als Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Amaga els botons</string>
     <string name="mobile_settings_gesture_hold_mode">Mode de velocitat en mantenir premut</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Llisqueu a l\'esquerra o a la dreta mentre premeu per canviar la velocitat. Desactivat: 2x i prou</string>
     <string name="mobile_settings_auto_fullscreen">Obre els vídeos a pantalla completa</string>

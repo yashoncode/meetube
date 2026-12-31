@@ -444,6 +444,8 @@
     <string name="mobile_settings_gesture_seek_summary">Til siden på videoen</string>
     <string name="mobile_settings_gesture_hold_speed">Hold nede for 2x hastighed</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Tryk og hold på videoen for at afspille den hurtigere</string>
+    <string name="mobile_settings_gesture_shorts_hold">Langt tryk i Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Skjul knapperne</string>
     <string name="mobile_settings_gesture_hold_mode">Hastighedstilstand, mens du holder</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Skub til venstre eller højre, mens du holder, for at ændre hastigheden. Fra: almindelig 2x</string>
     <string name="mobile_settings_auto_fullscreen">Åbn videoer i fuld skærm</string>

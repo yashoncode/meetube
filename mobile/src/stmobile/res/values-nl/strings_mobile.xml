@@ -444,6 +444,8 @@
     <string name="mobile_settings_gesture_seek_summary">Opzij op de video</string>
     <string name="mobile_settings_gesture_hold_speed">Houd vast voor 2x snelheid</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Houd de video ingedrukt om sneller af te spelen</string>
+    <string name="mobile_settings_gesture_shorts_hold">Lang indrukken in Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Knoppen verbergen</string>
     <string name="mobile_settings_gesture_hold_mode">Snelheidsmodus tijdens vasthouden</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Schuif tijdens het vasthouden naar links of rechts om de snelheid te wijzigen. Uit: gewoon 2x</string>
     <string name="mobile_settings_auto_fullscreen">Video\'s op volledig scherm openen</string>

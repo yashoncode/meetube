@@ -444,6 +444,8 @@
     <string name="mobile_settings_gesture_seek_summary">ভিডিওর উপরে পাশাপাশি</string>
     <string name="mobile_settings_gesture_hold_speed">2x গতির জন্য ধরে রাখুন</string>
     <string name="mobile_settings_gesture_hold_speed_summary">দ্রুত চালাতে ভিডিওতে চেপে ধরে রাখুন</string>
+    <string name="mobile_settings_gesture_shorts_hold">Shorts-এ ধরে রাখলে</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">বোতাম লুকান</string>
     <string name="mobile_settings_gesture_hold_mode">ধরে রাখার সময় স্পিড মোড</string>
     <string name="mobile_settings_gesture_hold_mode_summary">ধরে রেখে বাঁয়ে বা ডানে সরালে গতি বদলায়। বন্ধ থাকলে শুধু 2x</string>
     <string name="mobile_settings_auto_fullscreen">ভিডিও ফুল স্ক্রিনে খুলুন</string>

@@ -444,6 +444,8 @@
     <string name="mobile_settings_gesture_seek_summary">I sidled på videon</string>
     <string name="mobile_settings_gesture_hold_speed">Håll ned för 2x hastighet</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Tryck och håll på videon för att spela den snabbare</string>
+    <string name="mobile_settings_gesture_shorts_hold">Långt tryck i Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Dölj knapparna</string>
     <string name="mobile_settings_gesture_hold_mode">Hastighetsläge medan du håller</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Dra åt vänster eller höger medan du håller för att ändra hastigheten. Av: vanlig 2x</string>
     <string name="mobile_settings_auto_fullscreen">Öppna videor i helskärm</string>

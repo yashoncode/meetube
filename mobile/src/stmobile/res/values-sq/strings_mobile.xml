@@ -444,6 +444,8 @@
     <string name="mobile_settings_gesture_seek_summary">Anash mbi video</string>
     <string name="mobile_settings_gesture_hold_speed">Mbaj shtypur për shpejtësi 2x</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Shtyp dhe mbaj videon për ta luajtur më shpejt</string>
+    <string name="mobile_settings_gesture_shorts_hold">Shtypja e gjatë te Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Fshih butonat</string>
     <string name="mobile_settings_gesture_hold_mode">Modaliteti i shpejtësisë gjatë mbajtjes</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Rrëshqit majtas ose djathtas gjatë mbajtjes për të ndryshuar shpejtësinë. Joaktiv: thjesht 2x</string>
     <string name="mobile_settings_auto_fullscreen">Hap videot në ekran të plotë</string>

@@ -446,6 +446,8 @@
     <string name="mobile_settings_gesture_seek_summary">Do stran po videu</string>
     <string name="mobile_settings_gesture_hold_speed">Podržením zrychlit na 2x</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Podržte prst na videu a přehraje se rychleji</string>
+    <string name="mobile_settings_gesture_shorts_hold">Dlouhé stisknutí v Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Skrýt tlačítka</string>
     <string name="mobile_settings_gesture_hold_mode">Režim rychlosti při podržení</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Během podržení změníte rychlost tažením doleva nebo doprava. Vypnuto: jen 2x</string>
     <string name="mobile_settings_auto_fullscreen">Otevírat videa na celou obrazovku</string>

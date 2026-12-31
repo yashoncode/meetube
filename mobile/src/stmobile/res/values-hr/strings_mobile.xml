@@ -445,6 +445,8 @@
     <string name="mobile_settings_gesture_seek_summary">Postrance po videu</string>
     <string name="mobile_settings_gesture_hold_speed">Zadržite za 2x brzinu</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Pritisnite i držite video za bržu reprodukciju</string>
+    <string name="mobile_settings_gesture_shorts_hold">Dugi pritisak u Shortsima</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Sakrij tipke</string>
     <string name="mobile_settings_gesture_hold_mode">Brzi način tijekom držanja</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Kližite lijevo ili desno dok držite za promjenu brzine. Isključeno: samo 2x</string>
     <string name="mobile_settings_auto_fullscreen">Otvaraj videozapise na cijelom zaslonu</string>

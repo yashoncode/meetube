@@ -444,6 +444,8 @@
     <string name="mobile_settings_gesture_seek_summary">به چپ و راست روی ویدیو</string>
     <string name="mobile_settings_gesture_hold_speed">نگه داشتن برای سرعت ۲×</string>
     <string name="mobile_settings_gesture_hold_speed_summary">برای پخش سریع‌تر، ویدیو را لمس کنید و نگه دارید</string>
+    <string name="mobile_settings_gesture_shorts_hold">نگه داشتن در Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">پنهان کردن دکمه‌ها</string>
     <string name="mobile_settings_gesture_hold_mode">حالت سرعت هنگام نگه داشتن</string>
     <string name="mobile_settings_gesture_hold_mode_summary">هنگام نگه داشتن، برای تغییر سرعت به چپ یا راست بکشید. خاموش: فقط ۲×</string>
     <string name="mobile_settings_auto_fullscreen">باز کردن ویدیوها در تمام‌صفحه</string>

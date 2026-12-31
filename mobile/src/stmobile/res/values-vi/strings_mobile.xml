@@ -913,6 +913,8 @@
     <string name="mobile_accounts_close_in">Đóng (%1$d)</string>
     <string name="mobile_settings_gesture_hold_speed">Giữ để phát tốc độ 2x</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Nhấn và giữ video để phát nhanh hơn</string>
+    <string name="mobile_settings_gesture_shorts_hold">Nhấn giữ trong Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Ẩn các nút</string>
     <string name="mobile_settings_gesture_hold_mode">Chế độ tốc độ khi giữ</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Trượt sang trái hoặc phải khi đang giữ để đổi tốc độ. Tắt: luôn là 2x</string>
     <string name="mobile_settings_auto_fullscreen">Mở video toàn màn hình</string>

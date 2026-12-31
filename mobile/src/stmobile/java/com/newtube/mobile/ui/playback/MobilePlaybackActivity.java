@@ -1728,9 +1728,10 @@ public class MobilePlaybackActivity extends MobileActivity
                 }
                 if (on) {
                     hideControls();
-                    // MEETUBE(issue #173): once, tell that a long press hides the buttons.
+                    // MEETUBE(issue #173): once, tell that a long press hides the buttons, where it does.
                     android.content.SharedPreferences prefs = getSharedPreferences("meetube_app", MODE_PRIVATE);
-                    if (!prefs.getBoolean("shorts_clean_tip", false)) {
+                    if (!prefs.getBoolean("shorts_clean_tip", false)
+                            && PlayerGesturePrefs.shortsHoldAction(MobilePlaybackActivity.this) == PlayerGesturePrefs.SHORTS_HOLD_CLEAN) {
                         prefs.edit().putBoolean("shorts_clean_tip", true).apply();
                         mVideoArea.postDelayed(() -> showZoomHint(getString(R.string.mobile_shorts_clean_tip), 3_500), 1_500);
                     }
@@ -2020,9 +2021,10 @@ public class MobilePlaybackActivity extends MobileActivity
             @Override
             public boolean onHoldStart(float x, float y) {
                 if (isShortsMode() && mShorts != null) {
-                    if (PlayerGesturePrefs.shortsHoldAction(MobilePlaybackActivity.this)
+                    // MEETUBE(shorts, issue #173): the buttons go and stay gone, swipe after swipe, until the
+                    // next hold. Hidden ones always come back this way, even if the setting changed since.
+                    if (mShortsClean || PlayerGesturePrefs.shortsHoldAction(MobilePlaybackActivity.this)
                             == PlayerGesturePrefs.SHORTS_HOLD_CLEAN) {
-                        // Keep the existing persistent clean-screen gesture as an explicit choice.
                         mShortsClean = !mShortsClean;
                         mShorts.setClean(mShortsClean);
                         mVideoArea.setEdgeFadeBottom(!mShortsClean); // issue #447: full screen, no fade
@@ -2031,9 +2033,9 @@ public class MobilePlaybackActivity extends MobileActivity
                         return true;
                     }
 
-                    // The default is the regular 2x hold across the whole Short, not just its top-right.
+                    // issue #846: 2x anywhere on the Short, clean for the hold
                     if (!beginHoldSpeed(x, y)) {
-                        return false; // The global Hold for 2x speed switch still applies.
+                        return false;
                     }
                     mShorts.setClean(true);
                     return true;

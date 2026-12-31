@@ -446,6 +446,8 @@
     <string name="mobile_settings_gesture_seek_summary">Į šonus per vaizdą</string>
     <string name="mobile_settings_gesture_hold_speed">Palaikyti 2x greičiui</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Palaikykite vaizdą, kad jis būtų leidžiamas greičiau</string>
+    <string name="mobile_settings_gesture_shorts_hold">Ilgas paspaudimas Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Slėpti mygtukus</string>
     <string name="mobile_settings_gesture_hold_mode">Greičio režimas laikant</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Laikydami slinkite kairėn ar dešinėn, kad keistumėte greitį. Išjungus: tiesiog 2x</string>
     <string name="mobile_settings_auto_fullscreen">Atidaryti vaizdo įrašus visame ekrane</string>

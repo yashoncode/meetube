@@ -445,6 +445,8 @@
     <string name="mobile_settings_gesture_seek_summary">Sāniski pa video</string>
     <string name="mobile_settings_gesture_hold_speed">Turi 2x ātrumam</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Piespied un turi video, lai atskaņotu to ātrāk</string>
+    <string name="mobile_settings_gesture_shorts_hold">Ilgs spiediens Shorts video</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Paslēpt pogas</string>
     <string name="mobile_settings_gesture_hold_mode">Ātruma režīms turēšanas laikā</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Turēšanas laikā slīdini pa kreisi vai labi, lai mainītu ātrumu. Izslēgts: vienkārši 2x</string>
     <string name="mobile_settings_auto_fullscreen">Atvērt video pilnekrānā</string>

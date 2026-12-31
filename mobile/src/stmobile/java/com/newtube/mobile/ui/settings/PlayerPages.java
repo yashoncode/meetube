@@ -281,17 +281,14 @@ public final class PlayerPages {
                 context.getString(R.string.mobile_settings_gesture_hold_speed_summary),
                 () -> PlayerGesturePrefs.isHoldSpeedOn(context),
                 on -> PlayerGesturePrefs.setHoldSpeedOn(context, on)));
+        // issue #846: with 2x off, a hold on a Short hides its buttons, so there is nothing to choose
         SettingsRow.Choice<Integer> shortsHold = SettingsRow.choice(
-                context.getString(R.string.mobile_settings_gesture_shorts_hold_action));
-        shortsHold.option(context.getString(R.string.mobile_settings_gesture_shorts_hold_speed),
-                context.getString(R.string.mobile_settings_gesture_shorts_hold_speed_summary),
-                PlayerGesturePrefs.SHORTS_HOLD_SPEED);
-        shortsHold.option(context.getString(R.string.mobile_settings_gesture_shorts_hold_clean),
-                context.getString(R.string.mobile_settings_gesture_shorts_hold_clean_summary),
-                PlayerGesturePrefs.SHORTS_HOLD_CLEAN);
-        shortsHold.summary(context.getString(R.string.mobile_settings_gesture_shorts_hold_summary));
+                context.getString(R.string.mobile_settings_gesture_shorts_hold));
+        shortsHold.option(context, R.string.mobile_player_hold_speed, PlayerGesturePrefs.SHORTS_HOLD_SPEED);
+        shortsHold.option(context, R.string.mobile_settings_gesture_shorts_hold_hide, PlayerGesturePrefs.SHORTS_HOLD_CLEAN);
         rows.add(shortsHold.bind(() -> PlayerGesturePrefs.shortsHoldAction(context),
-                action -> PlayerGesturePrefs.setShortsHoldAction(context, action)));
+                action -> PlayerGesturePrefs.setShortsHoldAction(context, action))
+                .enabledWhen(() -> PlayerGesturePrefs.isHoldSpeedOn(context)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_gesture_hold_mode),
                 context.getString(R.string.mobile_settings_gesture_hold_mode_summary),
                 () -> PlayerGesturePrefs.isHoldSpeedModeOn(context),

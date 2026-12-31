@@ -740,6 +740,8 @@
     <string name="mobile_playlist_unsaved">Quitada de las listas guardadas</string>
     <string name="mobile_settings_gesture_hold_speed">Mantener pulsado para 2x</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Mantén pulsado el vídeo para reproducirlo más rápido</string>
+    <string name="mobile_settings_gesture_shorts_hold">Pulsación larga en Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Ocultar los botones</string>
     <string name="mobile_settings_gesture_hold_mode">Modo de velocidad al mantener pulsado</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Desliza a izquierda o derecha mientras mantienes pulsado para cambiar la velocidad. Desactivado: 2x fijo</string>
     <string name="mobile_settings_auto_fullscreen">Abrir los vídeos en pantalla completa</string>

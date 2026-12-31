@@ -512,6 +512,8 @@
     <string name="mobile_settings_gesture_seek_summary">Videoda sağa veya sola kaydırın</string>
     <string name="mobile_settings_gesture_hold_speed">2 kat hız için basılı tut</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Daha hızlı oynatmak için videoya basılı tutun</string>
+    <string name="mobile_settings_gesture_shorts_hold">Shorts\'ta basılı tutma</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Düğmeleri gizle</string>
     <string name="mobile_settings_gesture_hold_mode">Basılı tutarken hız modu</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Hızı değiştirmek için basılı tutarken sola veya sağa kaydırın. Kapalı: yalnızca 2x</string>
     <string name="mobile_settings_auto_fullscreen">Videoları tam ekranda aç</string>

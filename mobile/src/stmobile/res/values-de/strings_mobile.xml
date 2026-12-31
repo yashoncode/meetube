@@ -444,6 +444,8 @@
     <string name="mobile_settings_gesture_seek_summary">Seitwärts auf dem Video</string>
     <string name="mobile_settings_gesture_hold_speed">Halten für 2-fache Geschwindigkeit</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Video gedrückt halten, um es schneller abzuspielen</string>
+    <string name="mobile_settings_gesture_shorts_hold">Langes Drücken in Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Tasten ausblenden</string>
     <string name="mobile_settings_gesture_hold_mode">Schnellmodus beim Halten</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Während des Haltens nach links oder rechts schieben, um das Tempo zu ändern. Aus: einfach 2-fach</string>
     <string name="mobile_settings_auto_fullscreen">Videos im Vollbild öffnen</string>

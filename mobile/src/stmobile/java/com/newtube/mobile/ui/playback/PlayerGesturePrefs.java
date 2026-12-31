@@ -33,9 +33,9 @@ public final class PlayerGesturePrefs {
     public static final int PULL_DOWN_MINIMIZE = 1;
     /** Landscape for a wide video, upright for a tall one. */
     public static final int PULL_DOWN_FULLSCREEN = 2;
-    /** A Shorts long press temporarily speeds up playback, subject to the global hold-speed switch. */
+    /** A Shorts long press plays at 2x for as long as it is held. */
     public static final int SHORTS_HOLD_SPEED = 0;
-    /** A Shorts long press toggles the clean-screen mode instead of changing playback speed. */
+    /** A Shorts long press hides the buttons, the next one brings them back. */
     public static final int SHORTS_HOLD_CLEAN = 1;
 
     private PlayerGesturePrefs() {
@@ -117,8 +117,11 @@ public final class PlayerGesturePrefs {
         prefs(context).edit().putBoolean(KEY_HOLD_SPEED, on).apply();
     }
 
-    /** What a long press does in Shorts; new installs and upgrades default to the expected 2x action. */
+    /** What a long press does in Shorts: 2x by default. With Hold for 2x speed off it hides the buttons. */
     public static int shortsHoldAction(Context context) {
+        if (!isHoldSpeedOn(context)) {
+            return SHORTS_HOLD_CLEAN;
+        }
         int action = prefs(context).getInt(KEY_SHORTS_HOLD_ACTION, SHORTS_HOLD_SPEED);
         return action == SHORTS_HOLD_CLEAN ? SHORTS_HOLD_CLEAN : SHORTS_HOLD_SPEED;
     }

@@ -446,6 +446,8 @@
     <string name="mobile_settings_gesture_seek_summary">Vstran po videu</string>
     <string name="mobile_settings_gesture_hold_speed">Pridrži za 2x hitrost</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Pritisni in pridrži video za hitrejše predvajanje</string>
+    <string name="mobile_settings_gesture_shorts_hold">Dolg pritisk v Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Skrij gumbe</string>
     <string name="mobile_settings_gesture_hold_mode">Hitrostni način med držanjem</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Med držanjem podrsaj levo ali desno za spremembo hitrosti. Izklopljeno: navadna 2x</string>
     <string name="mobile_settings_auto_fullscreen">Odpiraj videe v celozaslonskem načinu</string>

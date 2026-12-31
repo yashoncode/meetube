@@ -444,6 +444,8 @@
     <string name="mobile_settings_gesture_seek_summary">Sivusuunnassa videolla</string>
     <string name="mobile_settings_gesture_hold_speed">2x-nopeus pitämällä</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Toista video nopeammin pitämällä sitä painettuna</string>
+    <string name="mobile_settings_gesture_shorts_hold">Pitkä painallus Shortsissa</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Piilota painikkeet</string>
     <string name="mobile_settings_gesture_hold_mode">Nopeustila painettaessa</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Muuta nopeutta liu\'uttamalla vasemmalle tai oikealle painalluksen aikana. Pois: pelkkä 2x</string>
     <string name="mobile_settings_auto_fullscreen">Avaa videot koko näytöllä</string>

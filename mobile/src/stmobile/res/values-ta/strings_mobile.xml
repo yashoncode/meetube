@@ -444,6 +444,8 @@
     <string name="mobile_settings_gesture_seek_summary">வீடியோவில் பக்கவாட்டில்</string>
     <string name="mobile_settings_gesture_hold_speed">2x வேகத்துக்கு அழுத்திப் பிடி</string>
     <string name="mobile_settings_gesture_hold_speed_summary">வீடியோவை வேகமாக இயக்க அழுத்திப் பிடிக்கவும்</string>
+    <string name="mobile_settings_gesture_shorts_hold">Shorts-ல் நீண்ட நேரம் அழுத்தினால்</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">பட்டன்களை மறை</string>
     <string name="mobile_settings_gesture_hold_mode">பிடித்திருக்கும்போது வேகப் பயன்முறை</string>
     <string name="mobile_settings_gesture_hold_mode_summary">வேகத்தை மாற்ற, பிடித்தபடியே இடது அல்லது வலதுபுறம் நகர்த்தவும். ஆஃப்: 2x மட்டும்</string>
     <string name="mobile_settings_auto_fullscreen">வீடியோக்களை முழுத்திரையில் திற</string>

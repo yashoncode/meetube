@@ -444,6 +444,8 @@
     <string name="mobile_settings_gesture_seek_summary">वीडियो पर बगल की ओर</string>
     <string name="mobile_settings_gesture_hold_speed">2x गति के लिए दबाकर रखें</string>
     <string name="mobile_settings_gesture_hold_speed_summary">तेज़ चलाने के लिए वीडियो को दबाकर रखें</string>
+    <string name="mobile_settings_gesture_shorts_hold">Shorts में देर तक दबाने पर</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">बटन छिपाएं</string>
     <string name="mobile_settings_gesture_hold_mode">दबाए रखते समय स्पीड मोड</string>
     <string name="mobile_settings_gesture_hold_mode_summary">दबाए रखते समय गति बदलने के लिए बाएं या दाएं सरकाएं. बंद होने पर सिर्फ़ 2x</string>
     <string name="mobile_settings_auto_fullscreen">वीडियो फ़ुल स्क्रीन में खोलें</string>

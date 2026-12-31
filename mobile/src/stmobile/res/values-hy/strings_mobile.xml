@@ -444,6 +444,8 @@
     <string name="mobile_settings_gesture_seek_summary">Կողք տեսանյութի վրա</string>
     <string name="mobile_settings_gesture_hold_speed">Սեղմած պահել՝ 2x արագության համար</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Սեղմած պահեք տեսանյութը՝ արագ նվագարկելու համար</string>
+    <string name="mobile_settings_gesture_shorts_hold">Երկար սեղմում Shorts-ում</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Թաքցնել կոճակները</string>
     <string name="mobile_settings_gesture_hold_mode">Արագության ռեժիմ՝ սեղմած պահելիս</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Պահելիս սահեցրեք ձախ կամ աջ՝ արագությունը փոխելու համար։ Անջատված՝ պարզապես 2x</string>
     <string name="mobile_settings_auto_fullscreen">Տեսանյութերը բացել լիաէկրան</string>

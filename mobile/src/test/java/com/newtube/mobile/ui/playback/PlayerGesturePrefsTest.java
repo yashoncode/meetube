@@ -42,6 +42,15 @@ public class PlayerGesturePrefsTest {
     }
 
     @Test
+    public void holdSpeedOffHidesTheButtonsAndKeepsTheChoice() {
+        PlayerGesturePrefs.setHoldSpeedOn(mContext, false);
+        assertEquals(PlayerGesturePrefs.SHORTS_HOLD_CLEAN, PlayerGesturePrefs.shortsHoldAction(mContext));
+
+        PlayerGesturePrefs.setHoldSpeedOn(mContext, true);
+        assertEquals(PlayerGesturePrefs.SHORTS_HOLD_SPEED, PlayerGesturePrefs.shortsHoldAction(mContext));
+    }
+
+    @Test
     public void invalidActionFallsBackToTwoTimesSpeed() {
         PlayerGesturePrefs.setShortsHoldAction(mContext, 42);
 

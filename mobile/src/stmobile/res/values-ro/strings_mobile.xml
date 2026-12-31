@@ -643,6 +643,8 @@
     <string name="mobile_playlist_unsaved">Eliminată din listele de redare salvate</string>
     <string name="mobile_settings_gesture_hold_speed">Ține apăsat pentru viteză 2x</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Ține apăsat pe videoclip pentru a-l reda mai repede</string>
+    <string name="mobile_settings_gesture_shorts_hold">Apăsare lungă în Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Ascunde butoanele</string>
     <string name="mobile_settings_gesture_hold_mode">Mod viteză cât ții apăsat</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Glisează la stânga sau la dreapta în timp ce ții apăsat pentru a schimba viteza. Dezactivat: 2x fix</string>
     <string name="mobile_settings_auto_fullscreen">Deschide videoclipurile pe ecran complet</string>

@@ -444,6 +444,8 @@
     <string name="mobile_settings_gesture_seek_summary">వీడియోపై పక్కకు</string>
     <string name="mobile_settings_gesture_hold_speed">2x వేగానికి నొక్కి పట్టుకోండి</string>
     <string name="mobile_settings_gesture_hold_speed_summary">వేగంగా ప్లే చేయడానికి వీడియోను నొక్కి పట్టుకోండి</string>
+    <string name="mobile_settings_gesture_shorts_hold">Shorts‌లో ఎక్కువసేపు నొక్కితే</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">బటన్‌లు దాచు</string>
     <string name="mobile_settings_gesture_hold_mode">పట్టుకున్నప్పుడు స్పీడ్ మోడ్</string>
     <string name="mobile_settings_gesture_hold_mode_summary">పట్టుకున్నప్పుడు వేగం మార్చడానికి ఎడమకు లేదా కుడికి జరపండి. ఆఫ్: కేవలం 2x</string>
     <string name="mobile_settings_auto_fullscreen">వీడియోలను పూర్తి స్క్రీన్‌లో తెరవండి</string>

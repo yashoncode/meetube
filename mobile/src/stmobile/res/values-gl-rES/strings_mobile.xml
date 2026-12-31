@@ -444,6 +444,8 @@
     <string name="mobile_settings_gesture_seek_summary">De lado sobre o vídeo</string>
     <string name="mobile_settings_gesture_hold_speed">Manter premido para velocidade 2x</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Mantén premido o vídeo para reproducilo máis rápido</string>
+    <string name="mobile_settings_gesture_shorts_hold">Pulsación longa en Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">Ocultar os botóns</string>
     <string name="mobile_settings_gesture_hold_mode">Modo de velocidade ao manter premido</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Escorrega á esquerda ou á dereita mentres premes para cambiar a velocidade. Desactivado: 2x sen máis</string>
     <string name="mobile_settings_auto_fullscreen">Abrir os vídeos a pantalla completa</string>

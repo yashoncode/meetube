@@ -443,6 +443,8 @@
     <string name="mobile_settings_gesture_seek_summary">동영상에서 좌우로</string>
     <string name="mobile_settings_gesture_hold_speed">길게 눌러 2배속</string>
     <string name="mobile_settings_gesture_hold_speed_summary">동영상을 길게 눌러 빠르게 재생</string>
+    <string name="mobile_settings_gesture_shorts_hold">Shorts에서 길게 누르기</string>
+    <string name="mobile_settings_gesture_shorts_hold_hide">버튼 숨기기</string>
     <string name="mobile_settings_gesture_hold_mode">누르는 동안 속도 모드</string>
     <string name="mobile_settings_gesture_hold_mode_summary">누른 채 좌우로 밀어 속도를 바꿉니다. 끄면 2배속만</string>
     <string name="mobile_settings_auto_fullscreen">동영상을 전체 화면으로 열기</string>
