@@ -182,6 +182,7 @@
     <string name="card_title_lines_num">Kartītes nosaukuma rindiņu skaits</string>
     <string name="card_auto_scrolled_title">Automātiski ritināt apgrieztu nosaukumu</string>
     <string name="share_link">Kopīgot saiti</string>
+    <string name="open_in_youtube">Atvērt lietotnē YouTube</string>
     <string name="share_qr_link">Kopīgot saiti (QR kods)</string>
     <string name="subscribe_to_channel">Abonēt kanālu</string>
     <string name="wait_data_loading">Lūdzu, uzgaidi, kamēr dati ielādējas…</string>

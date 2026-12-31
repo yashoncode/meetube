@@ -162,6 +162,7 @@
     <string name="card_title_lines_num">Numero righe titoli cartoline</string>
     <string name="card_auto_scrolled_title">Scorrimento automatico titoli tagliati</string>
     <string name="share_link">Condividi link</string>
+    <string name="open_in_youtube">Apri in YouTube</string>
     <string name="share_qr_link">Condividi link (codice QR)</string>
     <string name="subscribe_to_channel">Iscriviti al canale</string>
     <string name="wait_data_loading">Attendi il caricamento dei dati…</string>

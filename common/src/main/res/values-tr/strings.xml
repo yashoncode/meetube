@@ -162,6 +162,7 @@
     <string name="card_title_lines_num">Kart başlık satır sayısı</string>
     <string name="card_auto_scrolled_title">Otomatik kaydırılan kırpılmış başlık</string>
     <string name="share_link">Bağlantıyı paylaş</string>
+    <string name="open_in_youtube">YouTube’da aç</string>
     <string name="share_qr_link">Bağlantıyı paylaş (QR kod)</string>
     <string name="subscribe_to_channel">Kanala abone ol</string>
     <string name="wait_data_loading">Lütfen veriler yüklenirken bekleyin…</string>

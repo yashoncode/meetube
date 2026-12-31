@@ -156,6 +156,7 @@
     <string name="card_title_lines_num">Numărul liniilor de titlu ale cardului</string>
     <string name="card_auto_scrolled_title">Defilare automată titlu trunchiat</string>
     <string name="share_link">Distribuie link-ul</string>
+    <string name="open_in_youtube">Deschide în YouTube</string>
     <string name="share_qr_link">Distribuie link-ul (cod QR)</string>
     <string name="subscribe_to_channel">Abonează-te la canal</string>
     <string name="wait_data_loading">Vă rugăm să așteptați până ce se încarcă datele...</string>

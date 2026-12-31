@@ -156,6 +156,7 @@
   <string name="card_title_lines_num">Título da miniatura núm de liñas</string>
   <string name="card_auto_scrolled_title">Título recortado con desprazamento automático</string>
   <string name="share_link">Compartir ligazón</string>
+  <string name="open_in_youtube">Abrir en YouTube</string>
   <string name="share_qr_link">Compartir ligazón (código QR)</string>
   <string name="subscribe_to_channel">Subscríbete a canle</string>
   <string name="wait_data_loading">Agarde mentres se cargan os datos...</string>

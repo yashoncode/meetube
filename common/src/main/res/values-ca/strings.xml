@@ -153,6 +153,7 @@
   <string name="card_title_lines_num">Línies de títol de la targeta núm</string>
   <string name="card_auto_scrolled_title">Títol retallat amb desplaçament automàtic</string>
   <string name="share_link">Compartir Enllaç</string>
+  <string name="open_in_youtube">Obre a YouTube</string>
   <string name="subscribe_to_channel">Subscriu-te al canal</string>
   <string name="wait_data_loading">Espereu mentre es carreguen les dades...</string>
   <string name="auto_frame_rate_pause">Velocitat de fotogrames automàtica (pausa en canviar)</string>

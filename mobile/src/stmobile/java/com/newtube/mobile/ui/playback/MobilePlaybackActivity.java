@@ -11786,17 +11786,7 @@ public class MobilePlaybackActivity extends MobileActivity
         if (video == null || video.videoId == null) {
             return;
         }
-        android.content.Intent view = new android.content.Intent(android.content.Intent.ACTION_VIEW,
-                android.net.Uri.parse("https://www.youtube.com/watch?v=" + video.videoId));
-        android.content.Intent chooser = android.content.Intent.createChooser(view, null)
-                .putExtra(android.content.Intent.EXTRA_EXCLUDE_COMPONENTS, new android.content.ComponentName[] {
-                        new android.content.ComponentName(this,
-                                "com.liskovsoft.smartyoutubetv2.tv.ui.main.IntentRouterActivity")});
-        try {
-            startActivity(chooser);
-        } catch (android.content.ActivityNotFoundException ignored) {
-            // no app can open a link: the notice stays as it was
-        }
+        Utils.openOutsideApp(this, video.videoId);
     }
 
     /**
@@ -15867,7 +15857,13 @@ public class MobilePlaybackActivity extends MobileActivity
         intent.setType("text/plain");
         intent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.mobile_watch_share_subject));
         intent.putExtra(Intent.EXTRA_TEXT, url);
-        startActivity(Intent.createChooser(intent, getString(R.string.mobile_watch_share)));
+        Intent chooser = Intent.createChooser(intent, getString(R.string.mobile_watch_share));
+        if (!com.newtube.mobile.Profiles.isKids()) {
+            // MEETUBE(open-in-youtube): YouTube takes no shared text, so its app is offered here; the
+            // system leaves it out when it is not installed.
+            chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[] {Utils.youTubeAppIntent(android.net.Uri.parse(url))});
+        }
+        startActivity(chooser);
         return true;
     }
 

@@ -171,6 +171,7 @@
   <string name="card_title_lines_num">Số dòng tiêu đề thẻ</string>
   <string name="card_auto_scrolled_title">Tự động cuộn tiêu đề đã cắt</string>
   <string name="share_link">Chia sẻ liên kết</string>
+  <string name="open_in_youtube">Mở trong YouTube</string>
   <string name="subscribe_to_channel">Đăng ký kênh</string>
   <string name="wait_data_loading">Vui lòng đợi trong khi dữ liệu đang tải…</string>
   <string name="auto_frame_rate_pause">Tốc độ khung hình tự động (tạm dừng khi chuyển đổi)</string>

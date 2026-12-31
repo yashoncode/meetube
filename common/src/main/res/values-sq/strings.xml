@@ -156,6 +156,7 @@
   <string name="card_title_lines_num">Numri i rreshtave për titullin e skedave</string>
   <string name="card_auto_scrolled_title">Lëvizje automatike e titullit të shkurtuar</string>
   <string name="share_link">Shpërndaj lidhjen</string>
+  <string name="open_in_youtube">Hap në YouTube</string>
   <string name="share_qr_link">Shpërndaj lidhjen (kod QR)</string>
   <string name="subscribe_to_channel">Abonohu në kanal</string>
   <string name="wait_data_loading">Prit që të dhënat të ngarkohen…</string>

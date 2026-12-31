@@ -159,6 +159,7 @@
     <string name="card_title_lines_num">Kartın başlıq sətirlərinin sayı</string>
     <string name="card_auto_scrolled_title">Kəsilmiş başlığı avtomatik sürüşdürün</string>
     <string name="share_link">Keçidi paylaş</string>
+    <string name="open_in_youtube">YouTube-da aç</string>
     <string name="share_qr_link">Keçidi paylaş (QR kod)</string>
     <string name="subscribe_to_channel">Kanala abunə ol</string>
     <string name="wait_data_loading">Xahiş edirik məlumat yüklənənədək gözləyin…</string>

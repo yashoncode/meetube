@@ -162,6 +162,7 @@
     <string name="card_title_lines_num">Zeilenanzahl in Titeln</string>
     <string name="card_auto_scrolled_title">Auto-Scrollen in Titeln</string>
     <string name="share_link">Link teilen</string>
+    <string name="open_in_youtube">In YouTube öffnen</string>
     <string name="share_qr_link">Link teilen (QR-Code)</string>
     <string name="subscribe_to_channel">Kanal abonnieren</string>
     <string name="wait_data_loading">Bitte warten, während die Daten geladen werden…</string>

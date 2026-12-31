@@ -162,6 +162,7 @@
   <string name="card_title_lines_num">Número de linhas dos títulos das miniaturas</string>
   <string name="card_auto_scrolled_title">Rolagem automática de títulos</string>
   <string name="share_link">Compartilhar link</string>
+  <string name="open_in_youtube">Abrir no YouTube</string>
   <string name="share_qr_link">Compartilhar link (QR code)</string>
   <string name="subscribe_to_channel">Inscrever-se no canal</string>
   <string name="wait_data_loading">Por favor, aguarde enquanto os dados são carregados...</string>

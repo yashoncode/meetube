@@ -153,6 +153,7 @@
     <string name="card_title_lines_num">Broj redaka naslova</string>
     <string name="card_auto_scrolled_title">Automatski pomiči preduge naslove</string>
     <string name="share_link">Podijeli poveznicu</string>
+    <string name="open_in_youtube">Otvori u YouTubeu</string>
     <string name="subscribe_to_channel">Pretplati se na kanal</string>
     <string name="wait_data_loading">Pričekajte dok se podaci učitavaju…</string>
     <string name="auto_frame_rate_pause">Automatska brzina kadrova (pauza pri promjeni)</string>

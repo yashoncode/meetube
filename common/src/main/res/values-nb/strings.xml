@@ -148,6 +148,7 @@
     <string name="remove_from_history">Fjern fra spille-logg</string>
     <string name="pin_unpin_from_sidebar">Legg til/Fjern fra sidepanel</string>
     <string name="share_link">Del lenke</string>
+    <string name="open_in_youtube">Åpne i YouTube</string>
     <string name="share_embed_link">Del innbygginslenke</string>
     <string name="move_section_up">Flytt seksjon opp</string>
     <string name="move_section_down">Flytt seksjon ned</string>

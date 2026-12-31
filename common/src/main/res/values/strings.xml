@@ -194,6 +194,7 @@
     <string name="card_title_lines_num">Card title lines num</string>
     <string name="card_auto_scrolled_title">Auto-scroll cropped title</string>
     <string name="share_link">Share link</string>
+    <string name="open_in_youtube">Open in YouTube</string>
     <string name="share_qr_link">Share link (QR code)</string>
     <string name="subscribe_to_channel">Subscribe to the channel</string>
     <string name="wait_data_loading">Please wait while data is loading…</string>

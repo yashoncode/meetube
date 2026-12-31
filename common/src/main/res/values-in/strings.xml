@@ -159,6 +159,7 @@
   <string name="card_title_lines_num">Nomor baris judul kartu</string>
   <string name="card_auto_scrolled_title">Gulir otomatis judul yang dipangkas</string>
   <string name="share_link">Bagikan link</string>
+  <string name="open_in_youtube">Buka di YouTube</string>
   <string name="share_qr_link">Bagikan link (QR code)</string>
   <string name="subscribe_to_channel">Subscribe channel</string>
   <string name="wait_data_loading">Harap tunggu sementara data sedang dimuat…</string>

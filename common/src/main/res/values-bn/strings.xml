@@ -183,6 +183,7 @@
     <string name="card_title_lines_num">কার্ডের শিরোনামে লাইনের সংখ্যা</string>
     <string name="card_auto_scrolled_title">কাটা পড়া শিরোনাম নিজে থেকে স্ক্রল করুন</string>
     <string name="share_link">লিঙ্ক শেয়ার করুন</string>
+    <string name="open_in_youtube">YouTube-এ খুলুন</string>
     <string name="share_qr_link">লিঙ্ক শেয়ার করুন (QR কোড)</string>
     <string name="subscribe_to_channel">চ্যানেল সাবস্ক্রাইব করুন</string>
     <string name="wait_data_loading">ডেটা লোড হচ্ছে, একটু অপেক্ষা করুন…</string>

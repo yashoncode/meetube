@@ -151,6 +151,7 @@
     <string name="card_title_lines_num">Kortelės pavadinimo eilučių skaičius</string>
     <string name="card_auto_scrolled_title">Automatiškai slinkti nukirptą pavadinimą</string>
     <string name="share_link">Dalintis nuoroda</string>
+    <string name="open_in_youtube">Atidaryti programoje YouTube</string>
     <string name="subscribe_to_channel">Prenumeruoti kanalą</string>
     <string name="wait_data_loading">Duomenys įkeliami, palaukite…</string>
     <string name="auto_frame_rate_pause">Automatinis kadrų dažnis (perjungiant pristabdyti)</string>

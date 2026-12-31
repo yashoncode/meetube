@@ -156,6 +156,7 @@
   <string name="card_title_lines_num">Liczba wierszy tytułu karty</string>
   <string name="card_auto_scrolled_title">Automatycznie przewijaj przycięty tytuł</string>
   <string name="share_link">Udostępnij link</string>
+  <string name="open_in_youtube">Otwórz w YouTube</string>
   <string name="share_qr_link">Udostępnij link (kod QR)</string>
   <string name="subscribe_to_channel">Subskrybuj Kanał</string>
   <string name="wait_data_loading">Proszę czekać, trwa ładowanie danych…</string>

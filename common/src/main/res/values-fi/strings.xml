@@ -148,6 +148,7 @@
   <string name="card_title_lines_num">Kortin nimi - rivien määrä</string>
   <string name="card_auto_scrolled_title">Näytä videon nimi</string>
   <string name="share_link">Jaa linkki</string>
+  <string name="open_in_youtube">Avaa YouTubessa</string>
   <string name="subscribe_to_channel">Tilaa kanava</string>
   <string name="wait_data_loading">Ladataan</string>
   <string name="auto_frame_rate_pause">Kuvataajuuden pysäytys</string>

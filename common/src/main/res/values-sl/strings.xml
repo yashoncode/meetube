@@ -147,6 +147,7 @@
     <string name="card_title_lines_num">Število kartic v naslovu</string>
     <string name="card_auto_scrolled_title">Samodejno zadrsaj porežene naslove</string>
     <string name="share_link">Deli povezavo</string>
+    <string name="open_in_youtube">Odpri v YouTubu</string>
     <string name="subscribe_to_channel">Naroči se na kanal</string>
     <string name="wait_data_loading">Prosim počakaj, da se naložijo podatki…</string>
     <string name="auto_frame_rate_pause">Pavziraj ob samodejne hitrosti osveževanje</string>

@@ -148,6 +148,7 @@
   <string name="card_title_lines_num">Ridade arv eelvaatel</string>
   <string name="card_auto_scrolled_title">Pealkirja automaatne kerimine</string>
   <string name="share_link">Jaga linki</string>
+  <string name="open_in_youtube">Ava YouTube’is</string>
   <string name="subscribe_to_channel">Telli kanal</string>
   <string name="wait_data_loading">Andmeid laetakse…</string>
   <string name="auto_frame_rate_pause">Automaatse kaadrisageduse vahetuse peatamise aeg</string>

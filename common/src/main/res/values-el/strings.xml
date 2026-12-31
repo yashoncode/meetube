@@ -147,6 +147,7 @@
   <string name="card_title_lines_num">Αριθμός σειρών τίτλου κάρτας</string>
   <string name="card_auto_scrolled_title">Αυτόματη κύλιση περικομμένου τίτλου</string>
   <string name="share_link">Κοινοποίηση συνδέσμου</string>
+  <string name="open_in_youtube">Άνοιγμα στο YouTube</string>
   <string name="subscribe_to_channel">Εγγραφή στο κανάλι</string>
   <string name="wait_data_loading">Παρακαλώ περιμένετε μέχρι να φορτωθούν τα δεδομένα…</string>
   <string name="auto_frame_rate_pause">Παύση αυτόματου ρυθμού frame</string>

@@ -156,6 +156,7 @@
   <string name="card_title_lines_num">카드 제목 줄 개수</string>
   <string name="card_auto_scrolled_title">잘린 제목 자동 스크롤</string>
   <string name="share_link">공유 링크</string>
+  <string name="open_in_youtube">YouTube에서 열기</string>
   <string name="share_qr_link">공유 링크 (QR 코드)</string>
   <string name="subscribe_to_channel">채널 구독</string>
   <string name="wait_data_loading">데이터 로드 중...</string>

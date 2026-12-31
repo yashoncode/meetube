@@ -149,6 +149,7 @@
   <string name="card_title_lines_num">Sorok száma a címekben</string>
   <string name="card_auto_scrolled_title">A cím automatikus görgetése</string>
   <string name="share_link">Megosztás</string>
+  <string name="open_in_youtube">Megnyitás a YouTube-ban</string>
   <string name="subscribe_to_channel">Feliratkozás a csatornára</string>
   <string name="wait_data_loading">Várjon, amíg az adatok betöltődnek..</string>
   <string name="auto_frame_rate_pause">Automatikus képkockasebesség (szünet kapcsoláskor)</string>

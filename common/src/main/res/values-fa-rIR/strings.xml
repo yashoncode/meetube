@@ -150,6 +150,7 @@
   <string name="card_title_lines_num">تعداد خطوط عنوان کارت</string>
   <string name="card_auto_scrolled_title">حرکت خودکار عنوان طولانی</string>
   <string name="share_link">لینک اشتراک‌گذاری</string>
+  <string name="open_in_youtube">باز کردن در YouTube</string>
   <string name="subscribe_to_channel">اشتراک در کانال</string>
   <string name="wait_data_loading">لطفا منتظر بمانید تا داده‌ها بارگیری شوند...</string>
   <string name="auto_frame_rate_pause">نرخ فریم خودکار (توقف هنگام تغییر)</string>

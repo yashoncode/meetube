@@ -143,6 +143,7 @@ class DialogRowAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             {R.string.dialog_remove_from, R.drawable.ic_menu_delete},
             {R.string.dialog_download, R.drawable.ic_watch_download},
             {R.string.share_link, R.drawable.ic_watch_share},
+            {R.string.open_in_youtube, R.drawable.ic_menu_open_outside},
             {R.string.not_interested, R.drawable.ic_menu_block},
             {R.string.not_recommend_channel, R.drawable.ic_menu_remove},
             {R.string.party_add, R.drawable.ic_player_queue},

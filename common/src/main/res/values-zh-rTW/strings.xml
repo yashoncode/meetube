@@ -153,6 +153,7 @@
   <string name="card_title_lines_num">卡片標題行數</string>
   <string name="card_auto_scrolled_title">自動捲動</string>
   <string name="share_link">分享連結</string>
+  <string name="open_in_youtube">在 YouTube 中開啟</string>
   <string name="subscribe_to_channel">訂閱頻道</string>
   <string name="wait_data_loading">資料正在讀取中，請稍候…</string>
   <string name="auto_frame_rate_pause">暫停自動畫面更新率切換</string>

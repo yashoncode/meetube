@@ -149,6 +149,7 @@
     <string name="card_title_lines_num">కార్డ్ శీర్షిక పంక్తులు సంఖ్య</string>
     <string name="card_auto_scrolled_title">ఆటో-స్క్రోల్ కత్తిరించిన శీర్షిక</string>
     <string name="share_link">భాగస్వామ్యం లింక్</string>
+    <string name="open_in_youtube">YouTubeలో తెరవండి</string>
     <string name="subscribe_to_channel">ఛానెల్‌కు సభ్యత్వాన్ని పొందండి</string>
     <string name="wait_data_loading">డేటా లోడ్ అవుతున్నప్పుడు వేచి ఉండండి…</string>
     <string name="auto_frame_rate_pause">ఆటో ఫ్రేమ్ రేటు విరామం</string>

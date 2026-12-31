@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="subscribe_on_phone">在此手机上订阅</string>
+    <string name="open_in_youtube">在 YouTube 中打开</string>
     <string name="unsubscribe_on_phone">在此手机上取消订阅</string>
     <string name="subscribed_on_phone">%1$s 已加入此手机上的订阅</string>
     <string name="unsubscribed_on_phone">已从此手机移除 %1$s</string>

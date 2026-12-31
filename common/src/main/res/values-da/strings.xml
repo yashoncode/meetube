@@ -270,6 +270,7 @@
   <string name="wait_data_loading">Vent venligst, mens data indlæses…</string>
   <string name="subscribe_to_channel">Abonner på kanalen</string>
   <string name="share_link">Del link</string>
+  <string name="open_in_youtube">Åbn i YouTube</string>
   <string name="card_auto_scrolled_title">Auto-rul beskåret titel</string>
   <string name="card_title_lines_num">Kortets antal titellinjer</string>
   <string name="unsubscribe_from_channel">Afmeld kanalen</string>

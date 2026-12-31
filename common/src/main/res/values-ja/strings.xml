@@ -161,6 +161,7 @@
   <string name="card_title_lines_num">カードタイトルの行数</string>
   <string name="card_auto_scrolled_title">省略されたタイトルを自動スクロール</string>
   <string name="share_link">リンクを共有</string>
+  <string name="open_in_youtube">YouTube で開く</string>
   <string name="share_qr_link">リンクを共有 (QR コード)</string>
   <string name="subscribe_to_channel">チャンネルを登録</string>
   <string name="wait_data_loading">データが読み込まれるまでお待ちください…</string>

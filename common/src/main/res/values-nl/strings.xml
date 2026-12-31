@@ -158,6 +158,7 @@
     <string name="card_title_lines_num">Aantal rijen</string>
     <string name="card_auto_scrolled_title">Titel scrollen</string>
     <string name="share_link">Delen</string>
+    <string name="open_in_youtube">Openen in YouTube</string>
     <string name="share_qr_link">Delen (QR code)</string>
     <string name="subscribe_to_channel">Abonneren</string>
     <string name="wait_data_loading">Bezig met laden van gegevens…</string>

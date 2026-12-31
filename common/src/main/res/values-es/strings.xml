@@ -171,6 +171,7 @@
   <string name="card_title_lines_num">Título de tarjeta número de líneas</string>
   <string name="card_auto_scrolled_title">Título recortado con desplazamiento automático</string>
   <string name="share_link">Compartir enlace</string>
+  <string name="open_in_youtube">Abrir en YouTube</string>
   <string name="subscribe_to_channel">Suscribirse al canal</string>
   <string name="wait_data_loading">Por favor, espera mientras se cargan datos…</string>
   <string name="auto_frame_rate_pause">Velocidad de fotogramas automática (pausa al cambiar)</string>

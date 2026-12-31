@@ -149,6 +149,7 @@
   <string name="repeat_mode_pause_alt">केवल प्लेलिस्ट की वीडियो लगातार चलाये</string>
   <string name="card_auto_scrolled_title">शीर्षक स्वतः स्क्रॉल करें</string>
   <string name="share_link">लिंक साझा करे</string>
+  <string name="open_in_youtube">YouTube में खोलें</string>
   <string name="subscribe_to_channel">चैनल के सदस्य बने</string>
   <string name="wait_data_loading">जानकारी लोड होने तक इंतजार करें</string>
   <string name="player_remember_speed">गति याद रखें</string>

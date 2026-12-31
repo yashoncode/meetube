@@ -226,6 +226,40 @@ public class Utils {
         }
     }
 
+    /** MEETUBE(open-in-youtube): the link for the YouTube app only, so MeeTube never catches it itself. */
+    public static Intent youTubeAppIntent(Uri videoUrl) {
+        return new Intent(Intent.ACTION_VIEW, videoUrl).setPackage("com.google.android.youtube");
+    }
+
+    /** MEETUBE(open-in-youtube): the video in the YouTube app; without that app, a pick of what else opens links. */
+    public static void openInYouTube(Context context, String videoId) {
+        Intent view = youTubeAppIntent(convertToFullVideoUrl(videoId, 0));
+        if (!(context instanceof Activity)) {
+            view.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        }
+        try {
+            context.startActivity(view);
+        } catch (ActivityNotFoundException e) {
+            openOutsideApp(context, videoId);
+        }
+    }
+
+    /** The video in another app of the user's choice, never back into MeeTube (it handles those links too). */
+    public static void openOutsideApp(Context context, String videoId) {
+        Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=" + videoId));
+        Intent chooser = Intent.createChooser(view, null)
+                .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, new ComponentName[] {
+                        new ComponentName(context, "com.liskovsoft.smartyoutubetv2.tv.ui.main.IntentRouterActivity")});
+        if (!(context instanceof Activity)) {
+            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        }
+        try {
+            context.startActivity(chooser);
+        } catch (ActivityNotFoundException e) {
+            Log.e(TAG, "No app opens links", e);
+        }
+    }
+
     /**
      * https://youtu.be/nragduYePsQ?t=193<br/>
      * https://www.youtube.com/watch?v=nragduYePsQ&t=193

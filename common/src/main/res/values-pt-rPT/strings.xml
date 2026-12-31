@@ -162,6 +162,7 @@
     <string name="card_title_lines_num">Número de cartões por linha</string>
     <string name="card_auto_scrolled_title">Visualização automática de títulos</string>
     <string name="share_link">Partilhar ligação</string>
+    <string name="open_in_youtube">Abrir no YouTube</string>
     <string name="share_qr_link">Partilhar ligação (Código QR)</string>
     <string name="subscribe_to_channel">Subscrever canal</string>
     <string name="wait_data_loading">Os dados estão a ser carregados…</string>

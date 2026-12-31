@@ -150,6 +150,7 @@
   <string name="card_title_lines_num">عدد سطور عنوان البطاقة</string>
   <string name="card_auto_scrolled_title">تمرير تلقائي للعنوان الطويل</string>
   <string name="share_link">مشاركة الرابط</string>
+  <string name="open_in_youtube">فتح في YouTube</string>
   <string name="subscribe_to_channel">اشتراك في القناة</string>
   <string name="wait_data_loading">الرجاء الانتظار بينما يتم تحميل البيانات...</string>
   <string name="auto_frame_rate_pause">معدل الإطارات التلقائي (إيقاف عند التبديل)</string>

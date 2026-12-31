@@ -40,6 +40,8 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.youtubeapi.app.ProfileScope;
 import com.liskovsoft.youtubeapi.channelgroups.PhoneSubs;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.rxjava3.core.Observable;
@@ -904,6 +906,20 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
 
         // NEWTUBE(share): on the phone a card's Share links the video, not the resume point in it.
         AppDialogUtil.appendShareLinkDialogItem(getContext(), mDialogPresenter, mVideo, PhoneUi.isEnabled() ? 0 : -1);
+        appendOpenInYouTubeButton();
+    }
+
+    /** MEETUBE(open-in-youtube): for what only YouTube's app does (Remix); goes with Share, never in a Kids profile. */
+    private void appendOpenInYouTubeButton() {
+        if (!PhoneUi.isEnabled() || ProfileScope.sRestricted || mVideo == null || mVideo.videoId == null) {
+            return;
+        }
+
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(R.string.open_in_youtube), optionItem -> {
+                    mDialogPresenter.closeDialog();
+                    Utils.openInYouTube(getContext(), mVideo.videoId);
+                }));
     }
 
     private void appendShareQRLinkButton() {

@@ -151,6 +151,7 @@
     <string name="card_title_lines_num">Card title lines num</string>
     <string name="card_auto_scrolled_title">Auto-scroll cropped title</string>
     <string name="share_link">แชร์ลิงก์</string>
+    <string name="open_in_youtube">เปิดใน YouTube</string>
     <string name="subscribe_to_channel">ติดตามช่อง</string>
     <string name="wait_data_loading">โปรดรอในขณะที่โหลดข้อมูล...</string>
     <string name="auto_frame_rate_pause">อัตราเฟรมอัตโนมัติ (หยุดชั่วคราวเมื่อเปลี่ยน)</string>

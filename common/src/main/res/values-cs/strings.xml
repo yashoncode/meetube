@@ -162,6 +162,7 @@
     <string name="card_title_lines_num">Počet řádků v názvu videa</string>
     <string name="card_auto_scrolled_title">Auto-posouvání uříznutého názvu videa</string>
     <string name="share_link">Sdílet odkaz</string>
+    <string name="open_in_youtube">Otevřít v YouTube</string>
     <string name="share_qr_link">Sdílet odkaz (QR kód)</string>
     <string name="subscribe_to_channel">Přihlásit se k odběru kanálu</string>
     <string name="wait_data_loading">Prosím počkejte, než se načtou data…</string>

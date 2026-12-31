@@ -148,6 +148,7 @@
   <string name="card_title_lines_num">Брой редове на заглавието на картата</string>
   <string name="card_auto_scrolled_title">Автоматично превъртане на изрязаното заглавие</string>
   <string name="share_link">Споделяне на линк</string>
+  <string name="open_in_youtube">Отваряне в YouTube</string>
   <string name="subscribe_to_channel">Абониране за канала</string>
   <string name="wait_data_loading">Моля, изчакайте, докато данните се зареждат…</string>
   <string name="auto_frame_rate_pause">Автоматично паузиране при смяна на честота на кадрите</string>

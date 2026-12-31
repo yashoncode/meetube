@@ -162,6 +162,7 @@
   <string name="card_title_lines_num">Antal rader för titlar i kort</string>
   <string name="card_auto_scrolled_title">Rulla beskuren titel automatiskt</string>
   <string name="share_link">Dela länk</string>
+  <string name="open_in_youtube">Öppna i YouTube</string>
   <string name="share_qr_link">Dela länk (QR-kod)</string>
   <string name="subscribe_to_channel">Prenumerera på kanalen</string>
   <string name="wait_data_loading">Vänta medan data läses in …</string>

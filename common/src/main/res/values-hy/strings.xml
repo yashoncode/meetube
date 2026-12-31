@@ -182,6 +182,7 @@
     <string name="card_title_lines_num">Քարտի վերնագրի տողերի թիվը</string>
     <string name="card_auto_scrolled_title">Կտրված վերնագրի ավտոթերթում</string>
     <string name="share_link">Կիսվել հղումով</string>
+    <string name="open_in_youtube">Բացել YouTube-ում</string>
     <string name="share_qr_link">Կիսվել հղումով (QR կոդ)</string>
     <string name="subscribe_to_channel">Բաժանորդագրվել ալիքին</string>
     <string name="wait_data_loading">Սպասեք, տվյալները բեռնվում են…</string>

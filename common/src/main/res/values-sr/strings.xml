@@ -160,6 +160,7 @@
     <string name="card_auto_scrolled_title">Клизај дугачке наслове</string>
     <string name="card_title_lines_num">Број линија за наслов</string>
     <string name="share_link">Подели везу</string>
+    <string name="open_in_youtube">Отвори у YouTube-у</string>
     <string name="share_qr_link">Подели везу (Кју-ар код)</string>
     <string name="subscribe_to_channel">Пријави се на канал</string>
     <string name="wait_data_loading">Сачекајте док се подаци учитавају…</string>
