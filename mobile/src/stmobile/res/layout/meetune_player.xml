@@ -289,7 +289,7 @@
 
     </LinearLayout>
 
-    <LinearLayout
+    <com.newtube.mobile.ui.playback.LandColumn
         android:id="@+id/meetune_player_controls"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -1027,6 +1027,6 @@
         </LinearLayout>
 
 
-    </LinearLayout>
+    </com.newtube.mobile.ui.playback.LandColumn>
 
 </FrameLayout>

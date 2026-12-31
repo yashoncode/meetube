@@ -411,10 +411,11 @@ public final class MeeTunePlayerSkin {
             int[] at = new int[2];
             mRoot.getLocationOnScreen(at);
             int below = Math.max(0, top - (at[1] - Math.round(mRoot.getTranslationY())));
-            handle.setTranslationY(below);
+            mHandleBelow = below;
+            if (!railed()) handle.setTranslationY(below); // sideways it stands beside the cover (placeRail)
             View bestPart = mRoot.findViewById(R.id.meetune_player_best_part);
             if (mCard && mGlacier) bestPart.setTranslationY(below); // beside it
-            mQueueClose.setTranslationY(below);
+            if (!railed()) mQueueClose.setTranslationY(below);
             padPageTop();
         });
         mControlsColumn.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
@@ -1022,6 +1023,8 @@ public final class MeeTunePlayerSkin {
             if (mMode == NORMAL) {
                 pill.setVisibility(View.VISIBLE);
                 blurIn(pill); // out of blur, not a blink
+            } else {
+                pill.setVisibility(pillAway());
             }
             pill.setOnClickListener(v -> {
                 long length = mControls.duration();
@@ -1078,10 +1081,16 @@ public final class MeeTunePlayerSkin {
         in.start();
     }
 
+    /** Off the player page the title is gone; sideways its room stays, or the buttons under it jumped up. */
+    private int titleAway() {
+        return mMode == NORMAL ? View.VISIBLE : mLand ? View.INVISIBLE : View.GONE;
+    }
+
     /** This song's Best part is known (and not used yet): the pill shows whenever the player page does. */
     private boolean mBestPartReady;
 
     private int pillAway() {
+        if (mLand && mMode != NORMAL && mBestPartReady) return View.INVISIBLE; // as titleAway
         boolean pinned = mBare || mFocus && mMode == NORMAL; // Focus pins the column's height as bare does
         return pinned && com.newtube.mobile.ui.meetune.MeeTune.bestPart(mRoot.getContext()) ? View.INVISIBLE : View.GONE;
     }
@@ -1866,7 +1875,6 @@ public final class MeeTunePlayerSkin {
         if (turned) {
             int gone = land ? View.GONE : View.VISIBLE;
             ((View) mRoot.findViewById(R.id.meetune_player_mode).getParent().getParent()).setVisibility(gone);
-            showExtras();
             mRoot.findViewById(R.id.meetune_player_format_space).setVisibility(land || mMode != NORMAL ? View.GONE : View.INVISIBLE);
             // smaller transport, so the column fits the short side
             sizeView(mRoot.findViewById(R.id.meetune_player_previous), Math.round((land ? 64 : 96) * dp));
@@ -1886,8 +1894,17 @@ public final class MeeTunePlayerSkin {
             if (mVideoSong || mCanvasClip != null) videoAtFoot(!canvasTall());
             mArtRest = land || mCard ? 20 * dp : 0f;
             mArt.invalidateOutline();
+            if (mGlacier) placeLine(land);
+            if (mMode != NORMAL) { // turned on the lyrics or the queue
+                mTitleRow.setVisibility(titleAway());
+                mRoot.findViewById(R.id.meetune_player_best_part).setVisibility(pillAway());
+                mLineRow.setVisibility(lineRowVisibility(mMode));
+            }
             if (!land) {
                 mRoot.findViewById(R.id.meetune_player_handle).setTranslationX(0f);
+                mRoot.findViewById(R.id.meetune_player_handle).setTranslationY(mHandleBelow);
+                mQueueClose.setTranslationX(0f);
+                mQueueClose.setTranslationY(mHandleBelow);
                 mRoot.findViewById(R.id.meetune_player_best_part).setTranslationX(0f);
                 if (mGlacier) ((View) mRoot.findViewById(R.id.meetune_player_more).getParent()).setTranslationX(0f);
                 ViewGroup.MarginLayoutParams art = (ViewGroup.MarginLayoutParams) mArt.getLayoutParams();
@@ -1901,14 +1918,57 @@ public final class MeeTunePlayerSkin {
         column.gravity = land ? android.view.Gravity.END | android.view.Gravity.CENTER_VERTICAL : android.view.Gravity.BOTTOM;
         column.rightMargin = land ? bars.right : 0;
         mControlsColumn.setLayoutParams(column);
+        if (turned) showExtras(); // after the sizes: the bare page's line grew into the sideways buttons' room and was cut off
         android.widget.FrameLayout.LayoutParams page = (android.widget.FrameLayout.LayoutParams) mPage.getLayoutParams();
-        page.width = land ? half : ViewGroup.LayoutParams.MATCH_PARENT;
+        int rail = railed() ? Math.round(RAIL_DP * dp) : 0;
+        page.width = land ? half - rail : ViewGroup.LayoutParams.MATCH_PARENT;
         page.gravity = android.view.Gravity.START;
-        page.leftMargin = land ? bars.left : 0;
+        page.leftMargin = land ? bars.left + rail : 0;
         mPage.setLayoutParams(page);
+        padPageTop();
         mRoot.post(this::fitArt);
         padPage();
         if (mClearShown) placeClearLyrics();
+    }
+
+    /** Glacier sideways: Minimize and More stand in a rail left of the cover, not over it. */
+    private boolean railed() {
+        return mLand && mGlacier;
+    }
+
+    /** The rail's width: 12dp, a 44dp button, and 12dp to the cover less the page's own margin. */
+    private static final int RAIL_DP = 56;
+    /** How far the handle sits under the status bar. */
+    private int mHandleBelow;
+
+    /** Minimize, with More under it: level with the cover's top; on the other pages at the screen's top. */
+    private void placeRail() {
+        if (!railed()) return;
+        float dp = mRoot.getResources().getDisplayMetrics().density;
+        View handle = mRoot.findViewById(R.id.meetune_player_handle);
+        View more = (View) mRoot.findViewById(R.id.meetune_player_more).getParent();
+        float x = bars().left + 12 * dp;
+        handle.setTranslationX(x - handle.getLeft());
+        more.setTranslationX(x - more.getLeft());
+        mQueueClose.setTranslationX(x - mQueueClose.getLeft());
+        mQueueClose.setTranslationY(14 * dp - mQueueClose.getTop());
+        int top = ((ViewGroup.MarginLayoutParams) mArt.getLayoutParams()).topMargin;
+        handle.setTranslationY((mMode == NORMAL ? top : 14 * dp) - handle.getTop());
+    }
+
+    /** Glacier's sung line: over the name upright; sideways under it, from its left edge (alone at the column's top the dots floated). */
+    private void placeLine(boolean land) {
+        float dp = mRoot.getResources().getDisplayMetrics().density;
+        ViewGroup column = (ViewGroup) mControlsColumn;
+        column.removeView(mLineRow);
+        int at = column.indexOfChild(mTitleRow);
+        int pill = column.indexOfChild(mRoot.findViewById(R.id.meetune_player_best_part)); // a card's is over the cover
+        column.addView(mLineRow, land ? at + 1 : pill >= 0 ? pill : at);
+        LinearLayout.LayoutParams line = (LinearLayout.LayoutParams) mLineRow.getLayoutParams();
+        line.topMargin = land ? Math.round(6 * dp) : 0;
+        line.bottomMargin = land ? 0 : Math.round(12 * dp);
+        mLineRow.setLayoutParams(line);
+        mLine.setGravity(land ? android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL : android.view.Gravity.CENTER);
     }
 
     /**
@@ -2083,15 +2143,19 @@ public final class MeeTunePlayerSkin {
         View handle = mRoot.findViewById(R.id.meetune_player_handle);
         int top = handle.getTop() + Math.round(handle.getTranslationY()) + handle.getHeight() + Math.round(14 * dp);
         int bottom = bars.bottom + Math.round(12 * dp);
-        int box = Math.max(0, Math.min(height - top - bottom, half - Math.round(56 * dp)));
+        int beside = 0;
+        if (mGlacier) { // the buttons are beside it, in the rail: only a card's Best part is still over it
+            beside = Math.round(RAIL_DP * dp);
+            View pill = mRoot.findViewById(R.id.meetune_player_best_part);
+            top = mCard && pill.getVisibility() == View.VISIBLE
+                    ? pill.getBottom() + Math.round(pill.getTranslationY()) + Math.round(10 * dp) : bottom;
+        }
+        int box = Math.max(0, Math.min(height - top - bottom, half - beside - Math.round((mGlacier ? 36 : 56) * dp)));
         float shape = cardShape();
         int side = Math.round(box / Math.max(1f, shape)), artHeight = Math.round(box * Math.min(1f, shape)); // whole, wide or tall
         int y = top + Math.max(0, (height - top - bottom - artHeight) / 2);
-        int x = left + (half - side) / 2, boxX = left + (half - box) / 2; // the buttons keep the square's width
-        if (mGlacier) { // Minimize, Best part and More over the cover as upright: at the screen's end More met the heart
-            View more = (View) mRoot.findViewById(R.id.meetune_player_more).getParent();
-            handle.setTranslationX(boxX - handle.getLeft());
-            more.setTranslationX(boxX + box - more.getRight());
+        int x = left + beside + (half - beside - side) / 2;
+        if (mGlacier) {
             if (mCard) mRoot.findViewById(R.id.meetune_player_best_part).setTranslationX(x + side / 2f - width / 2f);
         } else {
             handle.setTranslationX(x + side / 2f - (handle.getLeft() + handle.getWidth() / 2f));
@@ -2104,6 +2168,7 @@ public final class MeeTunePlayerSkin {
             art.topMargin = y;
             mArt.setLayoutParams(art);
         }
+        placeRail();
     }
 
     /**
@@ -2803,6 +2868,11 @@ public final class MeeTunePlayerSkin {
 
     /** The sung line's row keeps its room on the normal page, lyrics or not, so the title and bar never move. */
     private int lineRowVisibility(int mode) {
+        int shown = lineRow(mode);
+        return shown == View.GONE && mLand ? View.INVISIBLE : shown; // as titleAway
+    }
+
+    private int lineRow(int mode) {
         // #590: Customize took the sung line away; its room stays, as for a song without lyrics.
         if (!mPlainHint && !mGamesHint && !MeeTune.lyricsLine(mRoot.getContext())) {
             return mode == NORMAL || mode == GAMES ? View.INVISIBLE : View.GONE;
@@ -3084,7 +3154,8 @@ public final class MeeTunePlayerSkin {
 
     private void padPageTop() {
         int height = mMode == QUEUE || mMode == GAMES ? 46 : mGlacier ? 60 : 36; // Glacier: under its round Minimize
-        int top = Math.round(mQueueClose.getTranslationY() + height * mRoot.getResources().getDisplayMetrics().density);
+        int top = Math.round((railed() ? 14 : height) * mRoot.getResources().getDisplayMetrics().density
+                + (railed() ? 0f : mQueueClose.getTranslationY())); // sideways the way back is beside the page
         if (mPage.getPaddingTop() != top) mPage.setPadding(0, top, 0, mPage.getPaddingBottom());
     }
 
@@ -3123,7 +3194,7 @@ public final class MeeTunePlayerSkin {
         if (lyrics != (from != NORMAL)) {
             fade(mArt, !lyrics);
             fade(mPage, lyrics);
-            mTitleRow.setVisibility(lyrics ? View.GONE : View.VISIBLE);
+            mTitleRow.setVisibility(titleAway());
             mRoot.findViewById(R.id.meetune_player_format_space).setVisibility(lyrics || mLand ? View.GONE : View.INVISIBLE); // the title row's spacer
         }
         int pad = mLyricsButton.getPaddingLeft(); // setBackground swaps in the drawable's padding: keep the icon's 12dp
@@ -3155,6 +3226,7 @@ public final class MeeTunePlayerSkin {
             if (lyrics) com.newtube.mobile.ui.common.Motion.frostIn(games ? mGamesPage : queue ? mQueuePage : mLyricsScroll);
             padPageTop();
         }
+        placeRail();
         mLineRow.setVisibility(lineRowVisibility(mode));
         if (from == LYRICS || from == FULL) showLyricsRow();
         else translateLyrics(); // the page opens: lyrics that came in while it was closed (the row with it)
@@ -3514,7 +3586,7 @@ public final class MeeTunePlayerSkin {
             volume.setVisibility(View.VISIBLE);
             info.setVisibility(View.VISIBLE);
             arrow.setVisibility(View.VISIBLE);
-            mControlsColumn.measure(View.MeasureSpec.makeMeasureSpec(mControlsColumn.getWidth(), View.MeasureSpec.EXACTLY),
+            mControlsColumn.measure(View.MeasureSpec.makeMeasureSpec(mRoot.getWidth(), View.MeasureSpec.EXACTLY), // upright only: the whole width
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
             height = mControlsColumn.getMeasuredHeight();
             volume.setVisibility(View.GONE);
@@ -3589,7 +3661,7 @@ public final class MeeTunePlayerSkin {
             View child = ((ViewGroup) mControlsColumn).getChildAt(i);
             ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) child.getLayoutParams();
             if (child == mLineRow) room -= params.topMargin + params.bottomMargin;
-            else if (child.getVisibility() != View.GONE) room -= child.getHeight() + params.topMargin + params.bottomMargin;
+            else if (child.getVisibility() != View.GONE) room -= child.getMeasuredHeight() + params.topMargin + params.bottomMargin;
         }
         return room;
     }
@@ -3957,7 +4029,7 @@ public final class MeeTunePlayerSkin {
         more.setBackground(ripple(fill(0x33FFFFFF, 0x2EFFFFFF, 22 * dp, dp)));
         more.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
         mRoot.getViewTreeObserver().addOnPreDrawListener(() -> {
-            moreGlass.setTranslationY(handle.getTranslationY());
+            moreGlass.setTranslationY(handle.getTranslationY() + (railed() ? handle.getHeight() + 12 * dp : 0f)); // sideways: under it
             moreGlass.setAlpha(handle.getAlpha());
             moreGlass.setVisibility(mMode == NORMAL ? handle.getVisibility() : View.GONE);
             return true;
