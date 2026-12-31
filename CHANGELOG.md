@@ -10,6 +10,7 @@ Every MeeTube release, newest first.<br>
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**3.9.8** Last Dance](#398-last-dance) | 2026-12-31 | One last dance |
 | [**3.9.5** Epic](#395-epic) | 2026-12-29 | Make it yours |
 | [**3.9.0** Merry Christmax](#390-merry-christmax) | 2026-12-25 | Better together |
 | [**3.8.5** Bacardi](#385-bacardi) | 2026-12-24 | Off the record |
@@ -65,6 +66,75 @@ Every MeeTube release, newest first.<br>
 | [**2.0.0**](#200) | 2026-10-07 | Liquid Glass |
 | [**1.5.0**](#150) | 2026-10-07 | Shorts |
 | [**1.0.0**](#100) | 2026-10-07 | Floating Glass |
+
+
+## 3.9.8 Last Dance
+
+> **One last dance**<br>
+> 📅 2026-12-31 · closes #733, #735, #812, #819, #828, #829, #830, #833, #834, #835, #837, #839, #840, #841, #845, #846, #849, #851 and #855
+
+One more before the year ends. New themes for the whole app, songs that circle your head, and a search that listens without the internet.
+
+![MeeTube 3.9.8 Last Dance: themes, offline voice search, 8D, the equalizer and the speed slider](https://raw.githubusercontent.com/yashoncode/meetube/v3.9.8/.github/assets/meetube/readme/release.webp)
+
+### ✨ Highlights
+
+- **18 new themes:** Neon District, Deep Sea, Lava, Aurora, Blossom, Manga and more. Each one is drawn for the whole app, MeeTune too, with its own picture, font, corners, loader and moving effect. You can also make your own. They're in Settings > Customization > Theme and colours > Themes, on Android 11 and up.
+- **Offline voice search:** talk to Search without the internet, your voice never leaves the phone. Turn on the languages you speak in Settings > General, each one is a 30 to 40 MB download. It's optional, and without it the mic works as before.
+- **8D in MeeTune:** the song slowly circles your head. Best with headphones (#835).
+- **A bigger equalizer:** up to 12 bands, and its own settings for each pair of headphones or speaker if you turn that on (#835).
+- **Podcasts in MeeTune:** they have their own place in your Library (#819).
+- **Liquid sheets:** clear glass for the menus that slide up, optional, on Android 13 and up (#733).
+- **Speed slider:** drag to the exact speed you want (#837).
+- **Pick the audio language:** download a video in the dub you want (#855).
+- **Faster to open:** the app starts quicker, and so does the first video after it was in the background.
+- **Every language, complete:** all 48 translations are full now, and Bengali and Tamil are new.
+
+### Added
+
+- Open in YouTube, in a video's menu and in Share. It starts at the same moment.
+- Choose what a long press does in Shorts: 2x speed anywhere, or hide the buttons (#846).
+- 12 more clock fonts for MeeTune's lock screen, and the ones that look the same on your phone are hidden (#841).
+- Tap the canvas in MeeTune to hide the controls, and lyrics can stay on it (#834).
+- Cancel all on the Downloads page. A cancelled download leaves no files behind.
+- A Playlists chip when you pick a channel in Subscriptions (#812).
+- Community posts on Home, off by default (#735).
+- The original launch animation is back as the last choice (#839).
+- Captions and lyrics can be translated to Czech.
+
+### Changed
+
+- MeeTune's settings have a search bar and simpler pages (#833, #835).
+- Shorts swipe smoother. Dubbed ones no longer freeze as they start, and the picture stays until the video shows.
+- Lyrics in the MeeTune player move as smoothly as on the lock screen (#849).
+- Shorts get their own shelf in Downloads while they download, and Smart Offline saves mostly Shorts.
+- The mini player's sound fades out as you swipe it away.
+- Chapters and Video colours in full screen close when you tap the video.
+- An add-on that doesn't answer says so on its row (#830).
+
+### Fixed
+
+- A video that keeps buffering gets new links by itself, without closing the app (#845).
+- The MeeTune player no longer overlaps its buttons with the phone sideways (#851).
+- Automix blends without crackling, a pause between songs or the player freezing after one.
+- Off in Slowed + reverb turns everything off, not just the speed.
+- Playlists you make in MeeTune's Library show up when you add a song (#829).
+- DeArrow's better thumbnails work again (#828).
+- Hidden buttons in Shorts are really gone, you can't tap them by accident (#840).
+- Home no longer repeats the same videos after the app was closed by force.
+- Ambient mode glows steadily and no longer flickers on every cut.
+- A video opened after a song starts in its own shape, not the cover's square.
+- Opening a settings page while the last one still slides away no longer crashes the app.
+- Phones that crash when the video moves, like some OPPOs on Android 13, switch to a safer renderer on the next start.
+- The nav bar's pill stays round while you drag along it.
+
+### 🧪 Beta builds
+
+Want the new stuff before it ships? I post beta builds between releases on Telegram, join [t.me/meetubebeta](https://t.me/meetubebeta) to try them first and tell me what breaks.
+
+### Thanks
+
+Thank you to everyone using MeeTube, and to my Community members for every bug report and idea. Special thanks to @ErrorxCode, who sent the long press choice for Shorts, and to github reporters @MoRDekai1364, @Walidba00, @aaalthaff, @MikeyMe316, @rzekken, @museoficci-Md, @RaihanBhaiiii, @BELabatros, @amitrainaOP, @Monkeman1424, @shams45visuals and everyone else who opened an issue. I'd love your help to keep MeeTube going: send a fix or a translation, share it with a friend, [buy me a coffee](https://buymeacoffee.com/yashwynth), or use [Boosty](https://boosty.to/yashwynth/) if you're in Russia. Our group has topics now, so come say hi at [t.me/meetubecommunity](https://t.me/meetubecommunity).
 
 
 ## 3.9.5 Epic
