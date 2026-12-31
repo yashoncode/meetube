@@ -918,7 +918,11 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mDialogPresenter.appendSingleButton(
                 UiOptionItem.from(getContext().getString(R.string.open_in_youtube), optionItem -> {
                     mDialogPresenter.closeDialog();
-                    Utils.openInYouTube(getContext(), mVideo.videoId);
+                    PlaybackPresenter playback = PlaybackPresenter.instance(getContext());
+                    boolean playing = playback.getPlayer() != null && playback.getVideo() != null
+                            && mVideo.videoId.equals(playback.getVideo().videoId);
+                    Utils.openInYouTube(getContext(), mVideo.videoId, // issue #850: where it is now
+                            Utils.toSec(playing ? playback.getPlayer().getPositionMs() : mVideo.getPositionMs()));
                 }));
     }
 

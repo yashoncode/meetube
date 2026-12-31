@@ -231,9 +231,9 @@ public class Utils {
         return new Intent(Intent.ACTION_VIEW, videoUrl).setPackage("com.google.android.youtube");
     }
 
-    /** MEETUBE(open-in-youtube): the video in the YouTube app; without that app, a pick of what else opens links. */
-    public static void openInYouTube(Context context, String videoId) {
-        Intent view = youTubeAppIntent(convertToFullVideoUrl(videoId, 0));
+    /** MEETUBE(open-in-youtube): the video in the YouTube app, from {@code posSec} on; without that app, a pick of what else opens links. */
+    public static void openInYouTube(Context context, String videoId, int posSec) {
+        Intent view = youTubeAppIntent(convertToFullVideoUrl(videoId, posSec));
         if (!(context instanceof Activity)) {
             view.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         }
