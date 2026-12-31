@@ -306,6 +306,34 @@ public final class MeeTune {
         openOnReturn(MeeTuneLocal.PAGE);
         open(from);
     }
+    private static java.util.Set<String> appDownloadIds(Context context) {
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (com.newtube.mobile.downloads.DownloadItem item :
+                com.newtube.mobile.downloads.DownloadRegistry.instance(context).itemsNewestFirst()) {
+            if (!item.cancelRequested && item.videoId != null) {
+                ids.add(item.videoId);
+            }
+        }
+        return ids;
+    }
+
+    public static void openLocalVideo(Activity from) {
+        if (off(from)) return;
+        java.util.Set<String> excludedIds = appDownloadIds(from);
+        android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_PICK);
+        intent.setDataAndType(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, "video/*");
+        // NOTE: Android's stock ACTION_PICK UI doesn't take excludedIds directly;
+        // if you build a custom picker/list later, skip items matching excludedIds or app download paths.
+        try {
+            from.startActivity(intent);
+        } catch (android.content.ActivityNotFoundException ignored) {
+            android.content.Intent fallback = new android.content.Intent(android.content.Intent.ACTION_GET_CONTENT);
+            fallback.setType("video/*");
+            fallback.addCategory(android.content.Intent.CATEGORY_OPENABLE);
+            from.startActivity(android.content.Intent.createChooser(fallback,
+                    from.getString(com.liskovsoft.smartyoutubetv2.tv.R.string.mobile_you_local_video)));
+        }
+    }
 
     /** MeeTune back to MeeTube, the same way round: MeeTune blurs away, MeeTube comes back into focus. */
     static void leave(Activity meetune) {
