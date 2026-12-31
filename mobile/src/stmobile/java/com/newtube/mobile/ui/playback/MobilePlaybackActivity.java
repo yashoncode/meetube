@@ -5335,6 +5335,9 @@ public class MobilePlaybackActivity extends MobileActivity
             @Override public boolean live() {
                 return mPlayer != null && mPlayer.isCurrentMediaItemLive();
             }
+            @Override public boolean sounding() {
+                return mPlayer != null && mPlayer.isPlaying();
+            }
             @Override public boolean playing() {
                 // Ended with Autoplay off is stopped; in the other modes the next song is on its way,
                 // and a Play icon would blink between the two.

@@ -157,8 +157,7 @@ public final class MeeTuneLockLyrics extends View {
         messagePaint.setTypeface(paint.getTypeface());
         messagePaint.setTextSize(size * 0.6f);
         messagePaint.setColor(0x99FFFFFF);
-        float soft = size * 0.2f;
-        edge = new LinearGradient(-soft, 0, soft, 0, Color.WHITE, 0x00FFFFFF, Shader.TileMode.CLAMP);
+        edge = edge(size);
         rebuild();
     }
 
@@ -460,30 +459,44 @@ public final class MeeTuneLockLyrics extends View {
         canvas.restore();
     }
 
-    /** The sung part, over the dim whole: rows done or without words in one go, the row being sung up to its soft edge. */
+    /** The sung part, over the dim whole. */
     private void drawBright(Canvas canvas, Box box, float y, float alpha, long ms) {
         paint.setColor(Color.WHITE);
         paint.setAlpha(Math.round(alpha * 255));
         canvas.save();
         canvas.translate(getPaddingLeft(), y);
+        drawSung(canvas, box, paint, edge, matrix, size, ms);
+        canvas.restore();
+    }
+
+    /**
+     * What is sung of a line, in {@code paint} (its layout's own): rows done or without words in one go, the row
+     * being sung up to its soft edge. {@link SungLine} on the player's page draws with it too.
+     */
+    static void drawSung(Canvas canvas, Box box, TextPaint paint, Shader edge, Matrix matrix, float size, long ms) {
         int rows = box.layout.getLineCount();
         int from = 0;
         for (int row = 0; row < rows; row++) {
             float reach = box.reach(row, ms);
             if (reach == Box.ALL) continue;
-            drawRows(canvas, box.layout, from, row, null);
+            drawRows(canvas, box.layout, from, row, paint, null, size);
             from = row + 1;
             if (reach == Box.NONE) continue;
             matrix.setScale(box.layout.getParagraphDirection(row) == Layout.DIR_RIGHT_TO_LEFT ? -1 : 1, 1);
             matrix.postTranslate(reach, 0);
             edge.setLocalMatrix(matrix);
-            drawRows(canvas, box.layout, row, row + 1, edge);
+            drawRows(canvas, box.layout, row, row + 1, paint, edge, size);
         }
-        drawRows(canvas, box.layout, from, rows, null);
-        canvas.restore();
+        drawRows(canvas, box.layout, from, rows, paint, null, size);
     }
 
-    private void drawRows(Canvas canvas, StaticLayout layout, int from, int to, @Nullable Shader shader) {
+    /** The soft edge between what is sung and what is not, for words of {@code size}. */
+    static Shader edge(float size) {
+        float soft = size * 0.2f;
+        return new LinearGradient(-soft, 0, soft, 0, Color.WHITE, 0x00FFFFFF, Shader.TileMode.CLAMP);
+    }
+
+    private static void drawRows(Canvas canvas, Layout layout, int from, int to, TextPaint paint, @Nullable Shader shader, float size) {
         if (from >= to) return;
         paint.setShader(shader);
         canvas.save();
@@ -609,10 +622,10 @@ public final class MeeTuneLockLyrics extends View {
     // ------------------------------------------------------------------ parts
 
     /** A laid out line and where its words lie, a word on two rows as two pieces. */
-    private static final class Box {
+    static final class Box {
         static final float ALL = Float.MAX_VALUE;
         static final float NONE = -Float.MAX_VALUE;
-        final StaticLayout layout;
+        final Layout layout;
         @Nullable final long[][] words;
         private int pieces;
         private int[] row = new int[0];
@@ -620,7 +633,7 @@ public final class MeeTuneLockLyrics extends View {
         private float[] start = new float[0];
         private float[] end = start;
 
-        Box(StaticLayout layout, @Nullable long[][] words) {
+        Box(Layout layout, @Nullable long[][] words) {
             this.layout = layout;
             this.words = words;
             if (words == null) return;
@@ -708,7 +721,7 @@ public final class MeeTuneLockLyrics extends View {
             }
         }
 
-        void draw(Canvas canvas, int i, StaticLayout layout, TextPaint paint, float x, float y, float alpha, int step) {
+        void draw(Canvas canvas, int i, Layout layout, TextPaint paint, float x, float y, float alpha, int step) {
             RenderNode node = nodes[i];
             if (node == null) node = nodes[i] = new RenderNode("lyrics");
             if (!node.hasDisplayList()) {
