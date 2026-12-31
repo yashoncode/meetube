@@ -51,8 +51,9 @@ import java.util.Locale;
  * from the Shorts tab ({@link Video#belongsToShorts()}) switches the watch screen into shorts mode:
  * the video fills the screen (the host resizes it), this overlay shows the channel row, title and
  * actions like YouTube's Shorts, and a vertical drag pages to the next / previous short. Tap
- * pauses, double tap likes (with a heart), hold is the player's own 2x. Looping and preloading
- * the next one come from the shared playback controllers.
+ * pauses, double tap likes (with a heart), and a long press defaults to the player's 2x; Settings >
+ * Player > Gestures can switch it to Clear screen. Looping and preloading the next one come from
+ * the shared playback controllers.
  *
  * <p>Paging follows the finger 1:1 with the neighbour's portrait thumbnail (oar2, preloaded into
  * Glide's memory cache a moment after each short opens) sliding in behind it, as YouTube's pager

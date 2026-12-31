@@ -29,6 +29,8 @@ Player (behaviour only: no code was taken from any of them. Since MeeTube became
   (it disallows interception), as YouTube's does.
 - Switches: `PlayerGesturePrefs` (brightness and volume together, seek alone), both on by
   default. The fullscreen and minimize swipes are YouTube's own and always on.
+- Shorts long press is configurable in Settings > Player > Gestures: 2x speed by default (subject
+  to the Hold for 2x speed switch), or Clear screen to toggle the Shorts buttons.
 
 ## Fullscreen in and out
 

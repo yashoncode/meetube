@@ -537,6 +537,12 @@
     <string name="mobile_settings_gesture_seek_summary">Sideways on the video</string>
     <string name="mobile_settings_gesture_hold_speed">Hold for 2x speed</string>
     <string name="mobile_settings_gesture_hold_speed_summary">Press and hold the video to play it faster</string>
+    <string name="mobile_settings_gesture_shorts_hold_action">Long press in Shorts</string>
+    <string name="mobile_settings_gesture_shorts_hold_summary">Choose what a long press does while watching a Short</string>
+    <string name="mobile_settings_gesture_shorts_hold_speed">2x speed</string>
+    <string name="mobile_settings_gesture_shorts_hold_speed_summary">Play at 2x for as long as you hold</string>
+    <string name="mobile_settings_gesture_shorts_hold_clean">Clear screen</string>
+    <string name="mobile_settings_gesture_shorts_hold_clean_summary">Hide or restore the Shorts buttons</string>
     <string name="mobile_settings_gesture_hold_mode">Speed mode while holding</string>
     <string name="mobile_settings_gesture_hold_mode_summary">Slide left or right during the hold to change the speed. Off: plain 2x</string>
     <string name="mobile_settings_auto_fullscreen">Open videos in full screen</string>
@@ -968,7 +974,7 @@
     <string name="mobile_focus_custom_hint">Minutes (1 to 600)</string>
     <string name="mobile_shorts_clean_on">Buttons hidden. Long press to bring them back</string>
     <string name="mobile_shorts_clean_off">Buttons are back. Long press to hide them</string>
-    <string name="mobile_shorts_clean_tip">Tip: long press a Short to hide its buttons</string>
+    <string name="mobile_shorts_clean_tip">Tip: set the Shorts long-press action in Settings > Player > Gestures</string>
     <string name="mobile_player_most_replayed">Most replayed</string>
     <string name="mobile_download_subtitles">Subtitles</string>
     <string name="mobile_download_subtitles_off">Off</string>
