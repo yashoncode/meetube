@@ -75,6 +75,8 @@ public interface PlayerEngine extends PlayerConstants {
     default boolean repointMedia(MediaItemFormatInfo formatInfo) { return false; }
     /** NEWTUBE(wall-swap): no answer is coming: the held refusal fails as before. */
     default void cancelRepoint() {}
+    /** MEETUBE(issue #845): a long stall: the reload coming next must not go back to the connection it stalled on. */
+    default void leaveSlowRoute() {}
     /** NEWTUBE(wall-swap): a held refusal still waits for an answer. */
     default boolean isRepointPending() { return false; }
     long getDurationMs();

@@ -916,6 +916,14 @@ public class Media3PlayerController implements Player.Listener {
         }
     }
 
+    /** MEETUBE(issue #845): the next open resumes here, over OkHttp: a new connection, not Cronet's slow one. */
+    public void leaveSlowRoute() {
+        noteRecoveryResume();
+        Media3SourceFactory.markCronetBypass(NetPath.networkId(mContext), "slow-media", "long-stall");
+        // Already on OkHttp the reload would take the same slow connection again. Closing one writes to it: not here.
+        new Thread(com.liskovsoft.sharedutils.okhttp.OkHttpManager::evictConnections, "LeaveSlowRoute").start();
+    }
+
     private void noteRecoveryResume() {
         Video video = getVideo();
         if (mPlayer == null || video == null || video.isLive || mPlayer.isCurrentMediaItemLive()

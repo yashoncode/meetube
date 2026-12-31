@@ -16735,6 +16735,13 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     @Override
+    public void leaveSlowRoute() {
+        if (mExoPlayerController != null) {
+            mExoPlayerController.leaveSlowRoute();
+        }
+    }
+
+    @Override
     public boolean isRepointPending() {
         return mExoPlayerController != null && mExoPlayerController.isRepointPending();
     }

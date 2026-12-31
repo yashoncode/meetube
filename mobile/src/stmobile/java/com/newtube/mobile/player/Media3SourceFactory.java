@@ -608,7 +608,7 @@ public class Media3SourceFactory {
         sCronetBypassNetwork = network;
         sCronetBypassLoggedEpisode = null;
         NetPath.log(NetPath.context() + " media-transport cronet-bypass reason="
-                + "startup-init-timeout trigger=" + trigger + " evidence=" + evidence
+                + ("slow-media".equals(trigger) ? "long-stall" : "startup-init-timeout") + " trigger=" + trigger + " evidence=" + evidence
                 + " net=" + network
                 + " cooldownMs=" + CRONET_STARTUP_TIMEOUT_BYPASS_MS);
     }

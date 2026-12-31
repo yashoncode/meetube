@@ -53,6 +53,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private io.reactivex.rxjava3.disposables.Disposable mSwapAction;
     private String mSwapNotedVideoId;
+    /** MEETUBE(issue #845): the video whose long stall already had its new links and connection. */
+    private String mFreshRouteVideoId;
     private boolean mSwapAnswerCached;
     /** Which onMediaRefusedAhead a walk's callbacks belong to (a later one or a teardown retires them). */
     private int mSwapToken;
@@ -190,7 +192,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             //switchNextEngine();
             //restartEngine();
 
-            lowerVideoQuality();
+            if (isPausedByUser()) {
+                mBufferingDetector.onStartBuffering(); // a reload would start it by itself: look again later
+            } else if (!takeFreshRoute()) {
+                lowerVideoQuality();
+            }
         }
     }
 
@@ -251,6 +257,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             clearPlaybackNotice(); // a different video: the previous one's reason is not this one's
             disposeSwap();
             mSwapNotedVideoId = null;
+            mFreshRouteVideoId = null;
             mVideoDecoderFallbackVideoId = null;
             mAudioDecoderFallbackVideoId = null;
         }
@@ -1588,6 +1595,32 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         return getVideo().isLiveEnd && getPlayer().getDurationMs() > 0
                 && getPlayer().getDurationMs() - getPlayer().getPositionMs() < STREAM_END_THRESHOLD_MS;
+    }
+
+    /**
+     * MEETUBE(issue #845): some 4K videos crawled at 500 Kbps on a fast network until the app was
+     * restarted. A slow connection or link gives no error, so nothing ever left it. The first long
+     * stall of a video now reloads it where it was, with new links over a new connection; only
+     * a second one means the network itself is slow, and lowers the quality.
+     * @return false when this video had its turn, or can't have one (live)
+     */
+    private boolean takeFreshRoute() {
+        Video video = getVideo();
+        if (!isOfflineVideo() || video.videoId == null || mAutoReloadPending || mVideoLoaderController == null
+                || Helpers.equals(video.videoId, mFreshRouteVideoId)) {
+            return false;
+        }
+
+        mFreshRouteVideoId = video.videoId;
+        mAutoFixVideoId = video.videoId; // onNewVideo knows the reload as ours by it
+        NetPath.log(NetPath.context() + " recovery-fresh-route video=" + video.videoId
+                + " pos=" + getPlayer().getPositionMs() + ' ' + NetPath.networkSnapshot(getContext()));
+        // With history off nothing else remembers the spot, and the reload began at 0.
+        video.pendingPosMs = getPlayer().getHistoryPositionMs();
+        getPlayer().leaveSlowRoute();
+        com.liskovsoft.youtubeapi.service.YouTubeMediaItemService.instance().invalidateCache();
+        scheduleAutoReload(true);
+        return true;
     }
 
     private boolean isOfflineVideo() {
