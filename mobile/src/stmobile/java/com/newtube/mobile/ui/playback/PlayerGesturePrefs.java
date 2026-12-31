@@ -25,6 +25,7 @@ public final class PlayerGesturePrefs {
     private static final String KEY_BRIGHTNESS = "brightness";
     private static final String KEY_HOLD_SPEED = "hold_speed";
     private static final String KEY_HOLD_SPEED_MODE = "hold_speed_mode";
+    private static final String KEY_SHORTS_HOLD_ACTION = "shorts_hold_action";
     private static final String KEY_AUTO_FULLSCREEN = "auto_fullscreen";
     private static final String KEY_PULL_DOWN_ACTION = "pull_down_action";
     /** Full screen without turning the phone, for every video. */
@@ -32,6 +33,10 @@ public final class PlayerGesturePrefs {
     public static final int PULL_DOWN_MINIMIZE = 1;
     /** Landscape for a wide video, upright for a tall one. */
     public static final int PULL_DOWN_FULLSCREEN = 2;
+    /** A Shorts long press temporarily speeds up playback, subject to the global hold-speed switch. */
+    public static final int SHORTS_HOLD_SPEED = 0;
+    /** A Shorts long press toggles the clean-screen mode instead of changing playback speed. */
+    public static final int SHORTS_HOLD_CLEAN = 1;
 
     private PlayerGesturePrefs() {
     }
@@ -110,6 +115,17 @@ public final class PlayerGesturePrefs {
 
     public static void setHoldSpeedOn(Context context, boolean on) {
         prefs(context).edit().putBoolean(KEY_HOLD_SPEED, on).apply();
+    }
+
+    /** What a long press does in Shorts; new installs and upgrades default to the expected 2x action. */
+    public static int shortsHoldAction(Context context) {
+        int action = prefs(context).getInt(KEY_SHORTS_HOLD_ACTION, SHORTS_HOLD_SPEED);
+        return action == SHORTS_HOLD_CLEAN ? SHORTS_HOLD_CLEAN : SHORTS_HOLD_SPEED;
+    }
+
+    public static void setShortsHoldAction(Context context, int action) {
+        prefs(context).edit().putInt(KEY_SHORTS_HOLD_ACTION,
+                action == SHORTS_HOLD_CLEAN ? SHORTS_HOLD_CLEAN : SHORTS_HOLD_SPEED).apply();
     }
 
     /** Sliding during that hold opens Speed mode's panel, for another speed (the default); off, it is plain 2x. */

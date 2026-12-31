@@ -2018,19 +2018,22 @@ public class MobilePlaybackActivity extends MobileActivity
             @Override
             public boolean onHoldStart(float x, float y) {
                 if (isShortsMode() && mShorts != null) {
-                    // MEETUBE(shorts): held in its top-right quarter, 2x (where it can) and clean
-                    // for the hold. Held anywhere else, issue #173: the buttons go and stay gone,
-                    // swipe after swipe, until the next such hold brings them back.
-                    if (x > mPlayerView.getWidth() / 2f && y < mPlayerView.getHeight() / 2f) {
-                        mShorts.setClean(true);
-                        beginHoldSpeed(x);
-                    } else {
+                    if (PlayerGesturePrefs.shortsHoldAction(MobilePlaybackActivity.this)
+                            == PlayerGesturePrefs.SHORTS_HOLD_CLEAN) {
+                        // Keep the existing persistent clean-screen gesture as an explicit choice.
                         mShortsClean = !mShortsClean;
                         mShorts.setClean(mShortsClean);
                         mVideoArea.setEdgeFadeBottom(!mShortsClean); // issue #447: full screen, no fade
                         showZoomHint(getString(mShortsClean ? R.string.mobile_shorts_clean_on
                                 : R.string.mobile_shorts_clean_off), 2_000);
+                        return true;
                     }
+
+                    // The default is the regular 2x hold across the whole Short, not just its top-right.
+                    if (!beginHoldSpeed(x)) {
+                        return false; // The global Hold for 2x speed switch still applies.
+                    }
+                    mShorts.setClean(true);
                     return true;
                 }
                 return beginHoldSpeed(x);

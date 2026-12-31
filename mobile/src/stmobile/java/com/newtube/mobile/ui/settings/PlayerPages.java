@@ -281,6 +281,17 @@ public final class PlayerPages {
                 context.getString(R.string.mobile_settings_gesture_hold_speed_summary),
                 () -> PlayerGesturePrefs.isHoldSpeedOn(context),
                 on -> PlayerGesturePrefs.setHoldSpeedOn(context, on)));
+        SettingsRow.Choice<Integer> shortsHold = SettingsRow.choice(
+                context.getString(R.string.mobile_settings_gesture_shorts_hold_action));
+        shortsHold.option(context.getString(R.string.mobile_settings_gesture_shorts_hold_speed),
+                context.getString(R.string.mobile_settings_gesture_shorts_hold_speed_summary),
+                PlayerGesturePrefs.SHORTS_HOLD_SPEED);
+        shortsHold.option(context.getString(R.string.mobile_settings_gesture_shorts_hold_clean),
+                context.getString(R.string.mobile_settings_gesture_shorts_hold_clean_summary),
+                PlayerGesturePrefs.SHORTS_HOLD_CLEAN);
+        shortsHold.summary(context.getString(R.string.mobile_settings_gesture_shorts_hold_summary));
+        rows.add(shortsHold.bind(() -> PlayerGesturePrefs.shortsHoldAction(context),
+                action -> PlayerGesturePrefs.setShortsHoldAction(context, action)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_gesture_hold_mode),
                 context.getString(R.string.mobile_settings_gesture_hold_mode_summary),
                 () -> PlayerGesturePrefs.isHoldSpeedModeOn(context),
