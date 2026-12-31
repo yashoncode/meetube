@@ -1090,4 +1090,11 @@
     <string name="mobile_settings_links_some">Укључено за %1$d од %2$d адреса. Додирните да додате остале</string>
     <string name="mobile_settings_links_off">Искључено. Додирните, па додајте сваку адресу. Ако их YouTube апликација и даље отвара, искључите и њене подржане линкове</string>
     <string name="mobile_settings_links_choose">У поставкама Android-а изаберите да ли се YouTube линкови из других апликација отварају овде</string>
+    <string name="voice_offline">Гласовна претрага ван мреже</string>
+    <string name="voice_offline_summary">Слуша на овом телефону, на језицима које изаберете</string>
+    <string name="voice_offline_note">Укључите језике које говорите. Сваки се преузима једном. Микрофон у Претрази затим слуша на овом телефону и ваш глас га никада не напушта.</string>
+    <string name="voice_offline_mic">Гласовној претрази је потребан микрофон</string>
+    <string name="voice_offline_listening">Слушам…</string>
+    <string name="voice_offline_none">Није разумљиво</string>
+    <string name="voice_offline_failed">Језик није могао да се преузме. Проверите везу.</string>
 </resources>

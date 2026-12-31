@@ -1090,4 +1090,11 @@
     <string name="mobile_settings_links_some">Ieslēgts %1$d no %2$d adresēm. Pieskaries, lai pievienotu pārējās</string>
     <string name="mobile_settings_links_off">Izslēgts. Pieskaries un pievieno visas adreses. Ja YouTube lietotne tās joprojām atver, izslēdz arī tās atbalstītās saites</string>
     <string name="mobile_settings_links_choose">Izvēlies Android iestatījumos, vai YouTube saites no citām lietotnēm atveras šeit</string>
+    <string name="voice_offline">Balss meklēšana bezsaistē</string>
+    <string name="voice_offline_summary">Klausās šajā tālrunī jūsu izvēlētajās valodās</string>
+    <string name="voice_offline_note">Ieslēdziet valodas, kurās runājat. Katra tiek lejupielādēta vienreiz. Pēc tam meklēšanas mikrofons klausās šajā tālrunī, un jūsu balss to nekad nepamet.</string>
+    <string name="voice_offline_mic">Balss meklēšanai vajadzīgs mikrofons</string>
+    <string name="voice_offline_listening">Klausās…</string>
+    <string name="voice_offline_none">Neizdevās saprast</string>
+    <string name="voice_offline_failed">Valodu neizdevās lejupielādēt. Pārbaudiet savienojumu.</string>
 </resources>

@@ -1090,4 +1090,11 @@
     <string name="mobile_settings_links_some">פעיל עבור %1$d מתוך %2$d כתובות. הקשה להוספת השאר</string>
     <string name="mobile_settings_links_off">כבוי. הקשה ואז הוספת כל כתובת. אם אפליקציית YouTube עדיין פותחת אותם, יש לכבות גם את הקישורים הנתמכים שלה</string>
     <string name="mobile_settings_links_choose">בחירה בהגדרות Android אם קישורי YouTube מאפליקציות אחרות ייפתחו כאן</string>
+    <string name="voice_offline">חיפוש קולי לא מקוון</string>
+    <string name="voice_offline_summary">מאזין בטלפון הזה, בשפות שתבחרו</string>
+    <string name="voice_offline_note">הפעילו את השפות שאתם מדברים. כל אחת יורדת פעם אחת. לאחר מכן המיקרופון בחיפוש מאזין בטלפון הזה, והקול שלכם לא יוצא ממנו לעולם.</string>
+    <string name="voice_offline_mic">חיפוש קולי צריך את המיקרופון</string>
+    <string name="voice_offline_listening">מאזין…</string>
+    <string name="voice_offline_none">לא הצלחתי להבין</string>
+    <string name="voice_offline_failed">לא ניתן להוריד את השפה. בדקו את החיבור.</string>
 </resources>

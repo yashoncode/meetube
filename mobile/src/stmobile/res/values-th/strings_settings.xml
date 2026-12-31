@@ -1072,4 +1072,11 @@
     <string name="mobile_settings_links_some">เปิดสำหรับ %1$d จาก %2$d ที่อยู่ แตะเพื่อเพิ่มที่เหลือ</string>
     <string name="mobile_settings_links_off">ปิด แตะแล้วเพิ่มทุกที่อยู่ ถ้าแอป YouTube ยังเปิดอยู่ ให้ปิดลิงก์ที่รองรับของแอปนั้นด้วย</string>
     <string name="mobile_settings_links_choose">เลือกในการตั้งค่า Android ว่าจะให้ลิงก์ YouTube จากแอปอื่นเปิดที่นี่หรือไม่</string>
+    <string name="voice_offline">ค้นหาด้วยเสียงแบบออฟไลน์</string>
+    <string name="voice_offline_summary">ฟังในโทรศัพท์เครื่องนี้ ในภาษาที่คุณเลือก</string>
+    <string name="voice_offline_note">เปิดภาษาที่คุณพูด แต่ละภาษาดาวน์โหลดครั้งเดียว จากนั้นไมโครโฟนในหน้าค้นหาจะฟังในโทรศัพท์เครื่องนี้ และเสียงของคุณจะไม่ถูกส่งออกไป</string>
+    <string name="voice_offline_mic">การค้นหาด้วยเสียงต้องใช้ไมโครโฟน</string>
+    <string name="voice_offline_listening">กำลังฟัง…</string>
+    <string name="voice_offline_none">ฟังไม่ทัน</string>
+    <string name="voice_offline_failed">ดาวน์โหลดภาษาไม่ได้ ตรวจสอบการเชื่อมต่อของคุณ</string>
 </resources>

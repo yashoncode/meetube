@@ -1081,4 +1081,11 @@
     <string name="mobile_settings_links_some">Ενεργό για %1$d από %2$d διευθύνσεις. Πατήστε για να προσθέσετε τις υπόλοιπες</string>
     <string name="mobile_settings_links_off">Ανενεργό. Πατήστε και προσθέστε όλες τις διευθύνσεις. Αν η εφαρμογή YouTube τους ανοίγει ακόμα, απενεργοποιήστε και τους υποστηριζόμενους συνδέσμους της</string>
     <string name="mobile_settings_links_choose">Επιλέξτε στις ρυθμίσεις Android αν οι σύνδεσμοι YouTube από άλλες εφαρμογές ανοίγουν εδώ</string>
+    <string name="voice_offline">Φωνητική αναζήτηση εκτός σύνδεσης</string>
+    <string name="voice_offline_summary">Ακούει σε αυτό το τηλέφωνο, στις γλώσσες που επιλέγετε</string>
+    <string name="voice_offline_note">Ενεργοποιήστε τις γλώσσες που μιλάτε. Καθεμία κατεβαίνει μία φορά. Μετά το μικρόφωνο στην Αναζήτηση ακούει σε αυτό το τηλέφωνο και η φωνή σας δεν φεύγει ποτέ από αυτό.</string>
+    <string name="voice_offline_mic">Η φωνητική αναζήτηση χρειάζεται το μικρόφωνο</string>
+    <string name="voice_offline_listening">Ακούω…</string>
+    <string name="voice_offline_none">Δεν το κατάλαβα</string>
+    <string name="voice_offline_failed">Δεν ήταν δυνατή η λήψη της γλώσσας. Ελέγξτε τη σύνδεσή σας.</string>
 </resources>

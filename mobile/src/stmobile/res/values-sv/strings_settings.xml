@@ -1081,4 +1081,11 @@
     <string name="mobile_settings_links_some">På för %1$d av %2$d adresser. Tryck för att lägga till resten</string>
     <string name="mobile_settings_links_off">Av. Tryck och lägg sedan till alla adresser. Om YouTube-appen fortfarande öppnar dem, stäng av dess länkar som stöds också</string>
     <string name="mobile_settings_links_choose">Välj i Androids inställningar om YouTube-länkar från andra appar ska öppnas här</string>
+    <string name="voice_offline">Röstsökning offline</string>
+    <string name="voice_offline_summary">Lyssnar i den här telefonen, på språken du väljer</string>
+    <string name="voice_offline_note">Slå på språken du talar. Varje språk laddas ned en gång. Sedan lyssnar mikrofonen i Sök i den här telefonen och din röst lämnar den aldrig.</string>
+    <string name="voice_offline_mic">Röstsökning behöver mikrofonen</string>
+    <string name="voice_offline_listening">Lyssnar…</string>
+    <string name="voice_offline_none">Det gick inte att uppfatta</string>
+    <string name="voice_offline_failed">Det gick inte att ladda ned språket. Kontrollera anslutningen.</string>
 </resources>

@@ -1099,4 +1099,11 @@
     <string name="mobile_settings_links_some">Zapnuto pro %1$d z %2$d adres. Klepnutím přidáte zbytek</string>
     <string name="mobile_settings_links_off">Vypnuto. Klepněte a přidejte všechny adresy. Pokud je dál otevírá aplikace YouTube, vypněte podporované odkazy i u ní</string>
     <string name="mobile_settings_links_choose">V nastavení Androidu vyberte, zda se zde mají otevírat odkazy YouTube z jiných aplikací</string>
+    <string name="voice_offline">Hlasové hledání offline</string>
+    <string name="voice_offline_summary">Poslouchá v tomto telefonu v jazycích, které vyberete</string>
+    <string name="voice_offline_note">Zapněte jazyky, kterými mluvíte. Každý se stáhne jednou. Mikrofon ve Vyhledávání pak poslouchá v tomto telefonu a váš hlas ho nikdy neopustí.</string>
+    <string name="voice_offline_mic">Hlasové hledání potřebuje mikrofon</string>
+    <string name="voice_offline_listening">Poslouchám…</string>
+    <string name="voice_offline_none">Nerozuměl jsem</string>
+    <string name="voice_offline_failed">Jazyk se nepodařilo stáhnout. Zkontrolujte připojení.</string>
 </resources>

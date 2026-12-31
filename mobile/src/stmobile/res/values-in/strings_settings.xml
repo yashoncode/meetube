@@ -1072,4 +1072,11 @@
     <string name="mobile_settings_links_some">Aktif untuk %1$d dari %2$d alamat. Ketuk untuk menambahkan sisanya</string>
     <string name="mobile_settings_links_off">Nonaktif. Ketuk, lalu tambahkan semua alamat. Jika aplikasi YouTube masih membukanya, matikan juga link yang didukungnya</string>
     <string name="mobile_settings_links_choose">Pilih di setelan Android apakah link YouTube dari aplikasi lain terbuka di sini</string>
+    <string name="voice_offline">Penelusuran suara offline</string>
+    <string name="voice_offline_summary">Mendengarkan di ponsel ini, dalam bahasa pilihan Anda</string>
+    <string name="voice_offline_note">Aktifkan bahasa yang Anda gunakan. Masing-masing diunduh sekali. Setelah itu mikrofon di Penelusuran mendengarkan di ponsel ini, dan suara Anda tidak pernah keluar darinya.</string>
+    <string name="voice_offline_mic">Penelusuran suara memerlukan mikrofon</string>
+    <string name="voice_offline_listening">Mendengarkan…</string>
+    <string name="voice_offline_none">Tidak tertangkap</string>
+    <string name="voice_offline_failed">Bahasa tidak dapat diunduh. Periksa koneksi Anda.</string>
 </resources>

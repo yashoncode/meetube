@@ -1103,4 +1103,11 @@
     <string name="mobile_settings_links_some">Włączone adresy: %1$d z %2$d. Dotknij, aby dodać resztę</string>
     <string name="mobile_settings_links_off">Wyłączone. Dotknij i dodaj wszystkie adresy. Jeśli nadal otwiera je aplikacja YouTube, wyłącz też jej obsługiwane linki</string>
     <string name="mobile_settings_links_choose">Wybierz w ustawieniach Androida, czy linki YouTube z innych aplikacji mają otwierać się tutaj</string>
+    <string name="voice_offline">Wyszukiwanie głosowe offline</string>
+    <string name="voice_offline_summary">Słucha na tym telefonie, w wybranych językach</string>
+    <string name="voice_offline_note">Włącz języki, którymi mówisz. Każdy jest pobierany raz. Potem mikrofon w Wyszukiwaniu słucha na tym telefonie, a Twój głos nigdy go nie opuszcza.</string>
+    <string name="voice_offline_mic">Wyszukiwanie głosowe potrzebuje mikrofonu</string>
+    <string name="voice_offline_listening">Słucham…</string>
+    <string name="voice_offline_none">Nie udało się zrozumieć</string>
+    <string name="voice_offline_failed">Nie udało się pobrać języka. Sprawdź połączenie.</string>
 </resources>

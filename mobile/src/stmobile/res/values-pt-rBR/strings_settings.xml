@@ -1107,4 +1107,11 @@
     <string name="mobile_settings_music_videos">Clipes musicais</string>
     <string name="mobile_settings_music_videos_on_summary">Desativado, sem clipes musicais na Início e na pesquisa, e sem o chip Música</string>
     <string name="mobile_settings_shorts_on_summary">Desativado, sem Shorts em lugar nenhum: nem a aba Shorts, nem a faixa na Início, nem os chips ou a aba de Shorts dos canais, nem Shorts em qualquer lista</string>
+    <string name="voice_offline">Pesquisa por voz offline</string>
+    <string name="voice_offline_summary">Ouve neste celular, nos idiomas que você escolher</string>
+    <string name="voice_offline_note">Ative os idiomas que você fala. Cada um é baixado uma única vez. Depois, o microfone da Pesquisa ouve neste celular e sua voz nunca sai dele.</string>
+    <string name="voice_offline_mic">A pesquisa por voz precisa do microfone</string>
+    <string name="voice_offline_listening">Ouvindo…</string>
+    <string name="voice_offline_none">Não entendi</string>
+    <string name="voice_offline_failed">Não foi possível baixar o idioma. Verifique sua conexão.</string>
 </resources>

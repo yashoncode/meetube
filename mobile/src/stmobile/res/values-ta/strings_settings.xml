@@ -1081,4 +1081,11 @@
     <string name="mobile_settings_links_some">%2$d முகவரிகளில் %1$d ஆனில் உள்ளன. மற்றவற்றைச் சேர்க்கத் தட்டவும்</string>
     <string name="mobile_settings_links_off">ஆஃப். தட்டி, எல்லா முகவரிகளையும் சேர்க்கவும். அப்போதும் YouTube ஆப்ஸே திறந்தால், அதன் ஆதரிக்கப்படும் லிங்க்குகளையும் ஆஃப் செய்யவும்</string>
     <string name="mobile_settings_links_choose">பிற ஆப்ஸ்களின் YouTube லிங்க்குகள் இங்கே திறக்க வேண்டுமா என்பதை Android அமைப்புகளில் தேர்ந்தெடுக்கவும்</string>
+    <string name="voice_offline">ஆஃப்லைன் குரல் தேடல்</string>
+    <string name="voice_offline_summary">நீங்கள் தேர்ந்தெடுக்கும் மொழிகளில் இந்த மொபைலிலேயே கேட்கும்</string>
+    <string name="voice_offline_note">நீங்கள் பேசும் மொழிகளை இயக்குங்கள். ஒவ்வொன்றும் ஒருமுறை மட்டுமே பதிவிறங்கும். பிறகு தேடலில் உள்ள மைக் இந்த மொபைலிலேயே கேட்கும்; உங்கள் குரல் வெளியே போகாது.</string>
+    <string name="voice_offline_mic">குரல் தேடலுக்கு மைக் தேவை</string>
+    <string name="voice_offline_listening">கேட்கிறது…</string>
+    <string name="voice_offline_none">புரியவில்லை</string>
+    <string name="voice_offline_failed">மொழியைப் பதிவிறக்க முடியவில்லை. இணைப்பைச் சரிபார்க்கவும்.</string>
 </resources>

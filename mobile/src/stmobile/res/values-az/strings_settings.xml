@@ -1081,4 +1081,11 @@
     <string name="mobile_settings_links_some">%2$d ünvandan %1$d üçün açıqdır. Qalanlarını əlavə etmək üçün toxunun</string>
     <string name="mobile_settings_links_off">Söndürülüb. Toxunun, sonra hər ünvanı əlavə edin. YouTube tətbiqi onları hələ də açırsa, onun dəstəklənən linklərini də söndürün</string>
     <string name="mobile_settings_links_choose">Başqa tətbiqlərdən YouTube linklərinin burada açılıb-açılmayacağını Android parametrlərində seçin</string>
+    <string name="voice_offline">Oflayn səsli axtarış</string>
+    <string name="voice_offline_summary">Seçdiyiniz dillərdə bu telefonda dinləyir</string>
+    <string name="voice_offline_note">Danışdığınız dilləri yandırın. Hər biri bir dəfə endirilir. Sonra Axtarışdakı mikrofon bu telefonda dinləyir və səsiniz ondan kənara çıxmır.</string>
+    <string name="voice_offline_mic">Səsli axtarış üçün mikrofon lazımdır</string>
+    <string name="voice_offline_listening">Dinlənilir…</string>
+    <string name="voice_offline_none">Başa düşmədim</string>
+    <string name="voice_offline_failed">Dil endirilmədi. Bağlantınızı yoxlayın.</string>
 </resources>

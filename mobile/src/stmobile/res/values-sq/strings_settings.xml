@@ -1081,4 +1081,11 @@
     <string name="mobile_settings_links_some">Aktiv për %1$d nga %2$d adresa. Prek për të shtuar të tjerat</string>
     <string name="mobile_settings_links_off">Joaktiv. Prek, pastaj shto çdo adresë. Nëse aplikacioni YouTube vazhdon t\'i hapë, fik edhe lidhjet e tij të mbështetura</string>
     <string name="mobile_settings_links_choose">Zgjidh te cilësimet e Android nëse lidhjet e YouTube nga aplikacionet e tjera hapen këtu</string>
+    <string name="voice_offline">Kërkim me zë pa internet</string>
+    <string name="voice_offline_summary">Dëgjon në këtë telefon, në gjuhët që zgjidhni</string>
+    <string name="voice_offline_note">Aktivizoni gjuhët që flisni. Secila shkarkohet një herë. Më pas mikrofoni te Kërkimi dëgjon në këtë telefon dhe zëri juaj nuk del kurrë prej tij.</string>
+    <string name="voice_offline_mic">Kërkimi me zë ka nevojë për mikrofonin</string>
+    <string name="voice_offline_listening">Duke dëgjuar…</string>
+    <string name="voice_offline_none">Nuk u kuptua</string>
+    <string name="voice_offline_failed">Gjuha nuk u shkarkua dot. Kontrolloni lidhjen.</string>
 </resources>

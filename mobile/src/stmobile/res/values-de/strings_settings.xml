@@ -1081,4 +1081,11 @@
     <string name="mobile_settings_links_some">An für %1$d von %2$d Adressen. Tippen, um die übrigen hinzuzufügen</string>
     <string name="mobile_settings_links_off">Aus. Tippen und dann jede Adresse hinzufügen. Öffnet die YouTube-App sie weiterhin, schalten Sie auch deren unterstützte Links aus</string>
     <string name="mobile_settings_links_choose">In den Android-Einstellungen wählen, ob YouTube-Links aus anderen Apps hier öffnen</string>
+    <string name="voice_offline">Offline-Sprachsuche</string>
+    <string name="voice_offline_summary">Hört auf diesem Telefon zu, in den Sprachen Ihrer Wahl</string>
+    <string name="voice_offline_note">Schalten Sie die Sprachen ein, die Sie sprechen. Jede wird einmal heruntergeladen. Danach hört das Mikrofon in der Suche auf diesem Telefon zu, und Ihre Stimme verlässt es nie.</string>
+    <string name="voice_offline_mic">Für die Sprachsuche wird das Mikrofon benötigt</string>
+    <string name="voice_offline_listening">Ich höre zu…</string>
+    <string name="voice_offline_none">Das wurde nicht verstanden</string>
+    <string name="voice_offline_failed">Die Sprache konnte nicht heruntergeladen werden. Prüfen Sie Ihre Verbindung.</string>
 </resources>

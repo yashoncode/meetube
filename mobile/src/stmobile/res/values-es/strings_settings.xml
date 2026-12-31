@@ -1116,4 +1116,11 @@
     <string name="mobile_settings_music_videos">Vídeos musicales</string>
     <string name="mobile_settings_music_videos_on_summary">Desactivado, no hay vídeos musicales en Inicio ni en las búsquedas, ni chip Música</string>
     <string name="mobile_settings_shorts_on_summary">Desactivado, no hay Shorts en ninguna parte: ni pestaña Shorts, ni fila en Inicio, ni chips o pestaña de Shorts en los canales, ni Shorts en ninguna lista</string>
+    <string name="voice_offline">Búsqueda por voz sin conexión</string>
+    <string name="voice_offline_summary">Escucha en este teléfono, en los idiomas que elijas</string>
+    <string name="voice_offline_note">Activa los idiomas que hablas. Cada uno se descarga una sola vez. Después, el micrófono de Buscar escucha en este teléfono y tu voz nunca sale de él.</string>
+    <string name="voice_offline_mic">La búsqueda por voz necesita el micrófono</string>
+    <string name="voice_offline_listening">Escuchando…</string>
+    <string name="voice_offline_none">No se ha entendido</string>
+    <string name="voice_offline_failed">No se pudo descargar el idioma. Comprueba tu conexión.</string>
 </resources>

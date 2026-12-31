@@ -1081,4 +1081,11 @@
     <string name="mobile_settings_links_some">%2$d చిరునామాల్లో %1$dకు ఆన్. మిగతావి జోడించడానికి ట్యాప్ చేయండి</string>
     <string name="mobile_settings_links_off">ఆఫ్. ట్యాప్ చేసి ప్రతి చిరునామా జోడించండి. అయినా YouTube యాప్ తెరిస్తే దాని మద్దతు లింక్‌లు కూడా ఆఫ్ చేయండి</string>
     <string name="mobile_settings_links_choose">ఇతర యాప్‌ల YouTube లింక్‌లు ఇక్కడ తెరవాలా అని Android సెట్టింగుల్లో ఎంచుకోండి</string>
+    <string name="voice_offline">ఆఫ్‌లైన్ వాయిస్ సెర్చ్</string>
+    <string name="voice_offline_summary">మీరు ఎంచుకున్న భాషల్లో ఈ ఫోన్‌లోనే వింటుంది</string>
+    <string name="voice_offline_note">మీరు మాట్లాడే భాషలను ఆన్ చేయండి. ఒక్కోటి ఒక్కసారే డౌన్‌లోడ్ అవుతుంది. తర్వాత సెర్చ్‌లోని మైక్ ఈ ఫోన్‌లోనే వింటుంది, మీ స్వరం బయటకు వెళ్లదు.</string>
+    <string name="voice_offline_mic">వాయిస్ సెర్చ్‌కు మైక్ అవసరం</string>
+    <string name="voice_offline_listening">వింటోంది…</string>
+    <string name="voice_offline_none">అర్థం కాలేదు</string>
+    <string name="voice_offline_failed">భాషను డౌన్‌లోడ్ చేయలేకపోయాం. మీ కనెక్షన్‌ను చూడండి.</string>
 </resources>

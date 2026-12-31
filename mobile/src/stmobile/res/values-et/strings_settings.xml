@@ -1081,4 +1081,11 @@
     <string name="mobile_settings_links_some">Sees %1$d aadressil %2$d-st. Ülejäänute lisamiseks puuduta</string>
     <string name="mobile_settings_links_off">Väljas. Puuduta ja lisa iga aadress. Kui YouTube’i rakendus avab need endiselt, lülita välja ka selle toetatud lingid</string>
     <string name="mobile_settings_links_choose">Vali Androidi seadetes, kas teiste rakenduste YouTube’i lingid avanevad siin</string>
+    <string name="voice_offline">Häälotsing võrguta</string>
+    <string name="voice_offline_summary">Kuulab selles telefonis sinu valitud keeltes</string>
+    <string name="voice_offline_note">Lülita sisse keeled, mida räägid. Iga keel laaditakse alla üks kord. Seejärel kuulab otsingu mikrofon selles telefonis ja su hääl ei lahku sellest kunagi.</string>
+    <string name="voice_offline_mic">Häälotsing vajab mikrofoni</string>
+    <string name="voice_offline_listening">Kuulan…</string>
+    <string name="voice_offline_none">Ei saanud aru</string>
+    <string name="voice_offline_failed">Keelt ei saanud alla laadida. Kontrolli ühendust.</string>
 </resources>

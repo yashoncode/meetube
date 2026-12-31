@@ -1127,4 +1127,11 @@
     <string name="mobile_settings_music_videos">Video âm nhạc</string>
     <string name="mobile_settings_music_videos_on_summary">Khi tắt, không có video âm nhạc trên Trang chủ hay trong tìm kiếm, và không có thẻ Âm nhạc</string>
     <string name="mobile_settings_shorts_on_summary">Khi tắt, không có Shorts ở bất cứ đâu: không có thẻ Shorts, kệ Shorts ở Trang chủ, thẻ chủ đề Shorts hay thẻ Shorts của kênh, và không có Shorts trong danh sách nào</string>
+    <string name="voice_offline">Tìm bằng giọng nói ngoại tuyến</string>
+    <string name="voice_offline_summary">Nghe ngay trên điện thoại này, bằng các ngôn ngữ bạn chọn</string>
+    <string name="voice_offline_note">Bật những ngôn ngữ bạn nói. Mỗi ngôn ngữ chỉ tải về một lần. Sau đó micrô trong Tìm kiếm nghe ngay trên điện thoại này và giọng nói của bạn không bao giờ rời khỏi máy.</string>
+    <string name="voice_offline_mic">Tìm bằng giọng nói cần micrô</string>
+    <string name="voice_offline_listening">Đang nghe…</string>
+    <string name="voice_offline_none">Không nghe rõ</string>
+    <string name="voice_offline_failed">Không tải được ngôn ngữ. Hãy kiểm tra kết nối.</string>
 </resources>

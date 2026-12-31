@@ -1081,4 +1081,11 @@
     <string name="mobile_settings_links_some">Aan voor %1$d van %2$d adressen. Tik om de rest toe te voegen</string>
     <string name="mobile_settings_links_off">Uit. Tik en voeg elk adres toe. Opent de YouTube-app ze nog, zet dan ook de ondersteunde links daarvan uit</string>
     <string name="mobile_settings_links_choose">Kies in de Android-instellingen of YouTube-links uit andere apps hier openen</string>
+    <string name="voice_offline">Offline spraakgestuurd zoeken</string>
+    <string name="voice_offline_summary">Luistert op deze telefoon, in de talen die je kiest</string>
+    <string name="voice_offline_note">Zet de talen aan die je spreekt. Elke taal wordt één keer gedownload. Daarna luistert de microfoon in Zoeken op deze telefoon en verlaat je stem die nooit.</string>
+    <string name="voice_offline_mic">Spraakgestuurd zoeken heeft de microfoon nodig</string>
+    <string name="voice_offline_listening">Luisteren…</string>
+    <string name="voice_offline_none">Dat is niet verstaan</string>
+    <string name="voice_offline_failed">Kan de taal niet downloaden. Controleer je verbinding.</string>
 </resources>

@@ -1141,4 +1141,13 @@
     <string name="mobile_settings_links_some">On for %1$d of %2$d addresses. Tap to add the rest</string>
     <string name="mobile_settings_links_off">Off. Tap, then add every address. If the YouTube app still opens them, turn off its supported links too</string>
     <string name="mobile_settings_links_choose">Choose in Android settings whether YouTube links from other apps open here</string>
+
+    <!-- MEETUBE(offline voice search) -->
+    <string name="voice_offline">Offline voice search</string>
+    <string name="voice_offline_summary">Listens on this phone, in the languages you pick</string>
+    <string name="voice_offline_note">Turn on the languages you speak. Each is downloaded once. The microphone in Search then listens on this phone, and your voice never leaves it.</string>
+    <string name="voice_offline_mic">Voice search needs the microphone</string>
+    <string name="voice_offline_listening">Listening…</string>
+    <string name="voice_offline_none">Didn\'t catch that</string>
+    <string name="voice_offline_failed">Couldn\'t download the language. Check your connection.</string>
 </resources>

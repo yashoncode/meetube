@@ -1090,4 +1090,11 @@
     <string name="mobile_settings_links_some">Activé pour %1$d adresses sur %2$d. Touchez pour ajouter le reste</string>
     <string name="mobile_settings_links_off">Désactivé. Touchez, puis ajoutez toutes les adresses. Si l\'application YouTube les ouvre encore, désactivez aussi ses liens pris en charge</string>
     <string name="mobile_settings_links_choose">Choisissez dans les paramètres Android si les liens YouTube des autres applications s\'ouvrent ici</string>
+    <string name="voice_offline">Recherche vocale hors ligne</string>
+    <string name="voice_offline_summary">Écoute sur ce téléphone, dans les langues de votre choix</string>
+    <string name="voice_offline_note">Activez les langues que vous parlez. Chacune est téléchargée une seule fois. Ensuite, le micro de la recherche écoute sur ce téléphone et votre voix ne le quitte jamais.</string>
+    <string name="voice_offline_mic">La recherche vocale a besoin du micro</string>
+    <string name="voice_offline_listening">À l\'écoute…</string>
+    <string name="voice_offline_none">Je n\'ai pas compris</string>
+    <string name="voice_offline_failed">Impossible de télécharger la langue. Vérifiez votre connexion.</string>
 </resources>

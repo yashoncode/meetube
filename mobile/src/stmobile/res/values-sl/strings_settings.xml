@@ -1099,4 +1099,11 @@
     <string name="mobile_settings_links_some">Vklopljeno za %1$d od %2$d naslovov. Tapni, da dodaš ostale</string>
     <string name="mobile_settings_links_off">Izklopljeno. Tapni in dodaj vse naslove. Če jih še odpira aplikacija YouTube, izklopi tudi njene podprte povezave</string>
     <string name="mobile_settings_links_choose">V nastavitvah Androida izberi, ali se povezave YouTube iz drugih aplikacij odpirajo tukaj</string>
+    <string name="voice_offline">Glasovno iskanje brez povezave</string>
+    <string name="voice_offline_summary">Posluša v tem telefonu, v jezikih, ki jih izberete</string>
+    <string name="voice_offline_note">Vklopite jezike, ki jih govorite. Vsak se prenese enkrat. Nato mikrofon v Iskanju posluša v tem telefonu in vaš glas ga nikoli ne zapusti.</string>
+    <string name="voice_offline_mic">Glasovno iskanje potrebuje mikrofon</string>
+    <string name="voice_offline_listening">Poslušam…</string>
+    <string name="voice_offline_none">Ni bilo mogoče razumeti</string>
+    <string name="voice_offline_failed">Jezika ni bilo mogoče prenesti. Preverite povezavo.</string>
 </resources>

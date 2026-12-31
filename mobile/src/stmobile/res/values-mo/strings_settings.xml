@@ -1090,4 +1090,11 @@
     <string name="mobile_settings_links_some">Activat pentru %1$d din %2$d adrese. Atinge pentru a le adăuga pe celelalte</string>
     <string name="mobile_settings_links_off">Dezactivat. Atinge, apoi adaugă toate adresele. Dacă aplicația YouTube tot le deschide, dezactivează-i și ei linkurile acceptate</string>
     <string name="mobile_settings_links_choose">Alege în setările Android dacă linkurile YouTube din alte aplicații se deschid aici</string>
+    <string name="voice_offline">Căutare vocală offline</string>
+    <string name="voice_offline_summary">Ascultă pe acest telefon, în limbile alese de tine</string>
+    <string name="voice_offline_note">Activează limbile pe care le vorbești. Fiecare se descarcă o singură dată. Apoi microfonul din Căutare ascultă pe acest telefon, iar vocea ta nu îl părăsește niciodată.</string>
+    <string name="voice_offline_mic">Căutarea vocală are nevoie de microfon</string>
+    <string name="voice_offline_listening">Ascult…</string>
+    <string name="voice_offline_none">Nu am înțeles</string>
+    <string name="voice_offline_failed">Limba nu a putut fi descărcată. Verifică conexiunea.</string>
 </resources>

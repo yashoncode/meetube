@@ -1090,4 +1090,11 @@
     <string name="mobile_settings_links_some">Uključeno za %1$d od %2$d adresa. Dodirnite da dodate ostale</string>
     <string name="mobile_settings_links_off">Isključeno. Dodirnite pa dodajte svaku adresu. Ako ih YouTube aplikacija i dalje otvara, isključite i njezine podržane poveznice</string>
     <string name="mobile_settings_links_choose">U postavkama Androida odaberite otvaraju li se YouTube poveznice iz drugih aplikacija ovdje</string>
+    <string name="voice_offline">Glasovno pretraživanje izvan mreže</string>
+    <string name="voice_offline_summary">Sluša na ovom telefonu, na jezicima koje odaberete</string>
+    <string name="voice_offline_note">Uključite jezike koje govorite. Svaki se preuzima jednom. Mikrofon u Pretraživanju tada sluša na ovom telefonu i vaš ga glas nikad ne napušta.</string>
+    <string name="voice_offline_mic">Glasovno pretraživanje treba mikrofon</string>
+    <string name="voice_offline_listening">Slušam…</string>
+    <string name="voice_offline_none">Nisam razumio</string>
+    <string name="voice_offline_failed">Jezik se nije mogao preuzeti. Provjerite vezu.</string>
 </resources>

@@ -1081,4 +1081,11 @@
     <string name="mobile_settings_links_some">Päällä %1$d/%2$d osoitteelle. Lisää loput napauttamalla</string>
     <string name="mobile_settings_links_off">Pois. Napauta ja lisää jokainen osoite. Jos YouTube-sovellus avaa ne yhä, poista myös sen tuetut linkit käytöstä</string>
     <string name="mobile_settings_links_choose">Valitse Androidin asetuksissa, avautuvatko muiden sovellusten YouTube-linkit tänne</string>
+    <string name="voice_offline">Äänihaku ilman verkkoa</string>
+    <string name="voice_offline_summary">Kuuntelee tässä puhelimessa valitsemillasi kielillä</string>
+    <string name="voice_offline_note">Ota käyttöön kielet, joita puhut. Kukin ladataan kerran. Sen jälkeen haun mikrofoni kuuntelee tässä puhelimessa, eikä äänesi poistu siitä koskaan.</string>
+    <string name="voice_offline_mic">Äänihaku tarvitsee mikrofonin</string>
+    <string name="voice_offline_listening">Kuunnellaan…</string>
+    <string name="voice_offline_none">En saanut selvää</string>
+    <string name="voice_offline_failed">Kieltä ei voitu ladata. Tarkista yhteytesi.</string>
 </resources>

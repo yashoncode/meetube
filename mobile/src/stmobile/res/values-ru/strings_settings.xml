@@ -1145,4 +1145,11 @@
     <string name="mobile_settings_links_some">Включено для адресов: %1$d из %2$d. Нажмите, чтобы добавить остальные</string>
     <string name="mobile_settings_links_off">Выключено. Нажмите и добавьте все адреса. Если ссылки всё ещё открывает приложение YouTube, отключите для него поддерживаемые ссылки</string>
     <string name="mobile_settings_links_choose">Выберите в настройках Android, открывать ли здесь ссылки YouTube из других приложений</string>
+    <string name="voice_offline">Голосовой поиск без интернета</string>
+    <string name="voice_offline_summary">Слушает на этом телефоне, на выбранных языках</string>
+    <string name="voice_offline_note">Включите языки, на которых говорите. Каждый скачивается один раз. После этого микрофон в поиске слушает на этом телефоне, и ваш голос никуда с него не уходит.</string>
+    <string name="voice_offline_mic">Голосовому поиску нужен микрофон</string>
+    <string name="voice_offline_listening">Слушаю…</string>
+    <string name="voice_offline_none">Не удалось разобрать</string>
+    <string name="voice_offline_failed">Не удалось скачать язык. Проверьте подключение.</string>
 </resources>

@@ -219,6 +219,9 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
         if (SettingsPages.SMART_OFFLINE.equals(mPageId)) { // MEETUBE(issue #301): the batch line follows the queue
             com.newtube.mobile.downloads.DownloadRegistry.instance(requireContext()).addListener(mDownloadsChanged);
         }
+        if (SettingsPages.VOICE.equals(mPageId)) { // MEETUBE(offline voice search): the downloads' percent
+            com.newtube.mobile.voice.VoicePack.watch(this::rebuild);
+        }
     }
 
     private final com.newtube.mobile.downloads.DownloadRegistry.Listener mDownloadsChanged = this::rebuild;
@@ -226,6 +229,9 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
     @Override
     public void onPause() {
         com.newtube.mobile.downloads.DownloadRegistry.instance(requireContext()).removeListener(mDownloadsChanged);
+        if (SettingsPages.VOICE.equals(mPageId)) {
+            com.newtube.mobile.voice.VoicePack.watch(null);
+        }
         super.onPause();
     }
 

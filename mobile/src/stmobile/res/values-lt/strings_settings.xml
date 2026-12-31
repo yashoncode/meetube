@@ -1099,4 +1099,11 @@
     <string name="mobile_settings_links_some">Įjungta %1$d iš %2$d adresų. Palieskite, kad pridėtumėte likusius</string>
     <string name="mobile_settings_links_off">Išjungta. Palieskite ir pridėkite visus adresus. Jei vis tiek atidaro YouTube programa, išjunkite ir jos palaikomas nuorodas</string>
     <string name="mobile_settings_links_choose">Android nustatymuose pasirinkite, ar kitų programų YouTube nuorodos atsidaro čia</string>
+    <string name="voice_offline">Paieška balsu neprisijungus</string>
+    <string name="voice_offline_summary">Klausosi šiame telefone jūsų pasirinktomis kalbomis</string>
+    <string name="voice_offline_note">Įjunkite kalbas, kuriomis kalbate. Kiekviena atsisiunčiama vieną kartą. Tada paieškos mikrofonas klausosi šiame telefone ir jūsų balsas niekada jo nepalieka.</string>
+    <string name="voice_offline_mic">Paieškai balsu reikia mikrofono</string>
+    <string name="voice_offline_listening">Klausomasi…</string>
+    <string name="voice_offline_none">Nepavyko suprasti</string>
+    <string name="voice_offline_failed">Nepavyko atsisiųsti kalbos. Patikrinkite ryšį.</string>
 </resources>

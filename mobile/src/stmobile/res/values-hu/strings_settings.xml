@@ -1081,4 +1081,11 @@
     <string name="mobile_settings_links_some">%2$d címből %1$d-nél be. Koppintson a többi hozzáadásához</string>
     <string name="mobile_settings_links_off">Ki. Koppintson, majd adjon hozzá minden címet. Ha még mindig a YouTube alkalmazás nyitja meg őket, kapcsolja ki annak támogatott hivatkozásait is</string>
     <string name="mobile_settings_links_choose">Az Android beállításaiban válassza ki, hogy a más alkalmazásokból érkező YouTube-hivatkozások itt nyíljanak meg</string>
+    <string name="voice_offline">Offline hangalapú keresés</string>
+    <string name="voice_offline_summary">Ezen a telefonon hallgat, a választott nyelveken</string>
+    <string name="voice_offline_note">Kapcsold be a nyelveket, amelyeken beszélsz. Mindegyik egyszer töltődik le. Ezután a Keresés mikrofonja ezen a telefonon hallgat, és a hangod soha nem hagyja el.</string>
+    <string name="voice_offline_mic">A hangalapú kereséshez kell a mikrofon</string>
+    <string name="voice_offline_listening">Hallgatom…</string>
+    <string name="voice_offline_none">Nem értettem</string>
+    <string name="voice_offline_failed">A nyelv letöltése nem sikerült. Ellenőrizd a kapcsolatot.</string>
 </resources>

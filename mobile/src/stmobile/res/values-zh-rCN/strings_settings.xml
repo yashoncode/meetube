@@ -1079,4 +1079,11 @@
     <string name="mobile_settings_shorts_side_gap">按钮间距</string>
     <string name="mobile_battery_week_used">已用电量 %1$d%%</string>
     <string name="mobile_battery_day">%1$s：观看 %2$s，耗电 %3$d%%</string>
+    <string name="voice_offline">离线语音搜索</string>
+    <string name="voice_offline_summary">在本机上聆听你选择的语言</string>
+    <string name="voice_offline_note">打开你说的语言，每种只需下载一次。之后，搜索里的麦克风就在本机上聆听，你的声音不会离开手机。</string>
+    <string name="voice_offline_mic">语音搜索需要使用麦克风</string>
+    <string name="voice_offline_listening">正在聆听…</string>
+    <string name="voice_offline_none">没有听清</string>
+    <string name="voice_offline_failed">无法下载该语言，请检查网络连接。</string>
 </resources>

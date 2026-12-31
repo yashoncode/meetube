@@ -14,7 +14,6 @@ import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.Nullable;
@@ -89,35 +88,40 @@ public final class HumSearch {
     private HumSearch(Activity activity, Consumer<String> onQuery) {
         mActivity = activity;
         mOnQuery = onQuery;
+        mBars = new Bars(activity);
+        mMessage = new TextView(activity);
+        mDialog = dialog(activity, R.string.mobile_search_hum, mBars, mMessage, this::attempt, this::cancel);
+        attempt();
+    }
+
+    /** The listening dialog, voice search's too: the bars, a line of text, Cancel and Try again. */
+    static AlertDialog dialog(Activity activity, int title, Bars bars, TextView message, Runnable again, Runnable onDismiss) {
         float dp = activity.getResources().getDisplayMetrics().density;
         LinearLayout content = new LinearLayout(activity);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(Math.round(24 * dp), Math.round(12 * dp), Math.round(24 * dp), 0);
-        mBars = new Bars(activity);
-        content.addView(mBars, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Math.round(64 * dp)));
-        mMessage = new TextView(activity);
-        mMessage.setGravity(Gravity.CENTER);
-        mMessage.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        mMessage.setTextColor(androidx.core.content.ContextCompat.getColor(activity, R.color.mobile_color_on_surface_secondary));
+        content.addView(bars, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Math.round(64 * dp)));
+        message.setGravity(Gravity.CENTER);
+        message.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        message.setTextColor(androidx.core.content.ContextCompat.getColor(activity, R.color.mobile_color_on_surface_secondary));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.topMargin = Math.round(12 * dp);
-        content.addView(mMessage, lp);
-        mDialog = Haptics.watch(new MaterialAlertDialogBuilder(activity, R.style.MobileAlertDialog)
-                .setTitle(R.string.mobile_search_hum)
+        content.addView(message, lp);
+        AlertDialog dialog = Haptics.watch(new MaterialAlertDialogBuilder(activity, R.style.MobileAlertDialog)
+                .setTitle(title)
                 .setView(content)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.mobile_comments_try_again, null)
-                .setOnDismissListener(d -> cancel())
+                .setOnDismissListener(d -> onDismiss.run())
                 .show());
         // Try again replaces the failed attempt in the same dialog (set here so it doesn't close it).
-        Button again = mDialog.getButton(AlertDialog.BUTTON_POSITIVE);
-        again.setOnClickListener(v -> attempt());
-        View panel = mDialog.findViewById(androidx.appcompat.R.id.parentPanel);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> again.run());
+        View panel = dialog.findViewById(androidx.appcompat.R.id.parentPanel);
         if (panel != null) {
             panel.post(() -> SheetGlass.frost(panel, activity.getWindow(), 28 * dp));
         }
-        attempt();
+        return dialog;
     }
 
     private void attempt() {
@@ -289,7 +293,7 @@ public final class HumSearch {
     }
 
     /** 0..1 from the chunk's RMS, on a log scale so a soft hum still moves the bars. */
-    private static float loudness(byte[] pcm, int n) {
+    static float loudness(byte[] pcm, int n) {
         double sum = 0;
         for (int i = 0; i + 1 < n; i += 2) {
             int s = (short) ((pcm[i] & 0xFF) | (pcm[i + 1] << 8));
@@ -301,7 +305,7 @@ public final class HumSearch {
     }
 
     /** The listening equalizer: bars in the accent colour that follow the mic's loudness. */
-    private static final class Bars extends View {
+    static final class Bars extends View {
         private static final int COUNT = 5;
         private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final float[] mHeights = new float[COUNT];

@@ -1090,4 +1090,11 @@
     <string name="mobile_settings_links_some">Ativado para %1$d de %2$d endereços. Toque para adicionar os restantes</string>
     <string name="mobile_settings_links_off">Desativado. Toque e adicione todos os endereços. Se a aplicação YouTube continuar a abri-las, desative também as ligações suportadas dela</string>
     <string name="mobile_settings_links_choose">Escolha nas definições do Android se as ligações do YouTube de outras aplicações abrem aqui</string>
+    <string name="voice_offline">Pesquisa por voz offline</string>
+    <string name="voice_offline_summary">Ouve neste telemóvel, nos idiomas que escolher</string>
+    <string name="voice_offline_note">Ative os idiomas que fala. Cada um é transferido uma única vez. Depois, o microfone da Pesquisa ouve neste telemóvel e a sua voz nunca sai dele.</string>
+    <string name="voice_offline_mic">A pesquisa por voz precisa do microfone</string>
+    <string name="voice_offline_listening">A ouvir…</string>
+    <string name="voice_offline_none">Não foi possível perceber</string>
+    <string name="voice_offline_failed">Não foi possível transferir o idioma. Verifique a ligação.</string>
 </resources>

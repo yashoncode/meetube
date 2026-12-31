@@ -1081,4 +1081,11 @@
     <string name="mobile_settings_links_some">%2$d में से %1$d पतों के लिए चालू. बाकी जोड़ने के लिए टैप करें</string>
     <string name="mobile_settings_links_off">बंद. टैप करें, फिर हर पता जोड़ें. YouTube ऐप फिर भी खोले तो उसके समर्थित लिंक भी बंद करें</string>
     <string name="mobile_settings_links_choose">Android सेटिंग में चुनें कि दूसरे ऐप के YouTube लिंक यहां खुलें या नहीं</string>
+    <string name="voice_offline">ऑफ़लाइन आवाज़ से खोज</string>
+    <string name="voice_offline_summary">आपकी चुनी भाषाओं में इसी फ़ोन पर सुनता है</string>
+    <string name="voice_offline_note">जो भाषाएँ आप बोलते हैं उन्हें चालू करें। हर भाषा एक बार डाउनलोड होती है। फिर खोज का माइक्रोफ़ोन इसी फ़ोन पर सुनता है और आपकी आवाज़ फ़ोन से बाहर नहीं जाती।</string>
+    <string name="voice_offline_mic">आवाज़ से खोज के लिए माइक्रोफ़ोन चाहिए</string>
+    <string name="voice_offline_listening">सुन रहा है…</string>
+    <string name="voice_offline_none">समझ नहीं आया</string>
+    <string name="voice_offline_failed">भाषा डाउनलोड नहीं हो सकी। अपना कनेक्शन जाँचें।</string>
 </resources>

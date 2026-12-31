@@ -1072,4 +1072,11 @@
     <string name="mobile_settings_links_some">已開啟 %1$d / %2$d 個網址。輕觸即可加入其餘的</string>
     <string name="mobile_settings_links_off">關閉。輕觸後加入所有網址。如果 YouTube App 仍會開啟連結，也請關閉它的支援連結</string>
     <string name="mobile_settings_links_choose">在 Android 設定中選擇其他 App 的 YouTube 連結是否在這裡開啟</string>
+    <string name="voice_offline">離線語音搜尋</string>
+    <string name="voice_offline_summary">在這支手機上聆聽你選擇的語言</string>
+    <string name="voice_offline_note">開啟你說的語言，每種只需下載一次。之後，搜尋裡的麥克風就在這支手機上聆聽，你的聲音不會離開手機。</string>
+    <string name="voice_offline_mic">語音搜尋需要使用麥克風</string>
+    <string name="voice_offline_listening">正在聆聽…</string>
+    <string name="voice_offline_none">沒有聽清楚</string>
+    <string name="voice_offline_failed">無法下載該語言，請檢查網路連線。</string>
 </resources>

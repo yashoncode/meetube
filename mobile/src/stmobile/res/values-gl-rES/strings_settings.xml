@@ -1081,4 +1081,11 @@
     <string name="mobile_settings_links_some">Activado para %1$d de %2$d enderezos. Toca para engadir o resto</string>
     <string name="mobile_settings_links_off">Desactivado. Toca e engade todos os enderezos. Se a aplicación de YouTube as segue abrindo, desactiva tamén as súas ligazóns compatibles</string>
     <string name="mobile_settings_links_choose">Escolle nos axustes de Android se as ligazóns de YouTube doutras aplicacións se abren aquí</string>
+    <string name="voice_offline">Busca por voz sen conexión</string>
+    <string name="voice_offline_summary">Escoita neste teléfono, nos idiomas que escollas</string>
+    <string name="voice_offline_note">Activa os idiomas que falas. Cada un descárgase unha soa vez. Despois, o micrófono de Buscar escoita neste teléfono e a túa voz nunca sae del.</string>
+    <string name="voice_offline_mic">A busca por voz necesita o micrófono</string>
+    <string name="voice_offline_listening">Escoitando…</string>
+    <string name="voice_offline_none">Non se entendeu</string>
+    <string name="voice_offline_failed">Non se puido descargar o idioma. Comproba a conexión.</string>
 </resources>

@@ -74,6 +74,11 @@ separately from their code, and MeeTube uses it under those terms:
 - **BitChord add-on protocol**: MeeTune's music sources speak the protocol of
   BitChord's add-ons (github.com/kushagrasinghx/BitChord). The client
   (`MeeTuneAddons.java`) is MeeTube's own; no add-on is bundled.
+- **tinyasr** (github.com/dkaraush/tinyasr): **Apache-2.0**. The engine of offline voice
+  search, `libtinyasr.so`, built by `native/tinyasr/build.sh`. Its language models are
+  not bundled; the app downloads the ones you turn on from tinyasr's repository. They are
+  Apache-2.0 too and were trained on **YODAS** (CC BY 3.0); the Uzbek one was made with
+  kotib.ai. **Silero VAD** (github.com/snakers4/silero-vad), **MIT**, is downloaded with them.
 
 ## Upstream
 

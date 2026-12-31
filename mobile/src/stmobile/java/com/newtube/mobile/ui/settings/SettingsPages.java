@@ -34,6 +34,7 @@ import java.util.List;
 public final class SettingsPages {
     public static final String ROOT = "root";
     public static final String GENERAL = "general";
+    public static final String VOICE = "voice"; // MEETUBE(offline voice search)
     public static final String CUSTOMIZE = "customize";
     public static final String CUSTOMIZE_THEME = "customize_theme";
     public static final String THEMES = "themes"; // MEETUBE(themes)
@@ -90,6 +91,8 @@ public final class SettingsPages {
         switch (id) {
             case GENERAL:
                 return AppPages.general(context);
+            case VOICE:
+                return AppPages.voice(context);
             case CUSTOMIZE:
                 return AppPages.customize(context);
             case CUSTOMIZE_THEME:

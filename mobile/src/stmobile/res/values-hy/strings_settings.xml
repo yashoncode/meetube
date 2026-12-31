@@ -1081,4 +1081,11 @@
     <string name="mobile_settings_links_some">Միացված է %1$d հասցեի համար %2$d-ից։ Հպեք՝ մնացածն ավելացնելու համար</string>
     <string name="mobile_settings_links_off">Անջատված։ Հպեք, ապա ավելացրեք բոլոր հասցեները։ Եթե YouTube հավելվածը դեռ բացում է դրանք, անջատեք նաև դրա աջակցվող հղումները</string>
     <string name="mobile_settings_links_choose">Android-ի կարգավորումներում ընտրեք՝ այլ հավելվածների YouTube հղումները բացվե՞ն այստեղ</string>
+    <string name="voice_offline">Ձայնային որոնում առանց ինտերնետի</string>
+    <string name="voice_offline_summary">Լսում է այս հեռախոսում՝ ձեր ընտրած լեզուներով</string>
+    <string name="voice_offline_note">Միացրեք այն լեզուները, որոնցով խոսում եք։ Յուրաքանչյուրը ներբեռնվում է մեկ անգամ։ Այնուհետև Որոնման խոսափողը լսում է այս հեռախոսում, և ձեր ձայնը երբեք դուրս չի գալիս դրանից։</string>
+    <string name="voice_offline_mic">Ձայնային որոնմանը հարկավոր է խոսափողը</string>
+    <string name="voice_offline_listening">Լսում եմ…</string>
+    <string name="voice_offline_none">Չհասկացա</string>
+    <string name="voice_offline_failed">Չհաջողվեց ներբեռնել լեզուն։ Ստուգեք կապը։</string>
 </resources>

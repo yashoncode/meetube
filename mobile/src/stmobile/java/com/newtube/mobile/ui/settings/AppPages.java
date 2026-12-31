@@ -38,6 +38,9 @@ import com.newtube.mobile.ui.common.ThemeMode;
 import com.newtube.mobile.ui.common.WatchedBar;
 import com.newtube.mobile.ui.playback.WatchLook;
 
+import com.newtube.mobile.voice.TinyAsr;
+import com.newtube.mobile.voice.VoicePack;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -60,6 +63,22 @@ public final class AppPages {
     // General
     // ---------------------------------------------------------------------------------------------
 
+    /** MEETUBE(offline voice search): its languages, each downloaded when turned on and deleted when turned off. */
+    static SettingsPages.Page voice(Context context) {
+        List<SettingsRow> rows = new ArrayList<>();
+        rows.add(SettingsRow.note(context.getString(R.string.voice_offline_note)));
+        for (String lang : VoicePack.languages(context)) {
+            rows.add(SettingsRow.toggle(VoicePack.name(context, lang), null,
+                    () -> VoicePack.isOn(context, lang), on -> VoicePack.set(context, lang, on)).summary(() -> {
+                int percent = VoicePack.percent(lang);
+                return percent >= 0 ? context.getString(R.string.meetune_downloading, percent)
+                        : VoicePack.isReady(context, lang) ? context.getString(R.string.meetune_karaoke_downloaded)
+                        : context.getString(R.string.meetune_karaoke_not_downloaded, VoicePack.megabytes(lang));
+            }));
+        }
+        return new SettingsPages.Page(context.getString(R.string.voice_offline), rows);
+    }
+
     static SettingsPages.Page general(Context context) {
         List<SettingsRow> rows = new ArrayList<>();
         GeneralData generalData = GeneralData.instance(context);
@@ -79,6 +98,13 @@ public final class AppPages {
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_voice_search),
                 context.getString(R.string.mobile_settings_voice_search_summary),
                 searchData::isInstantVoiceSearchEnabled, searchData::setInstantVoiceSearchEnabled));
+        if (TinyAsr.supported(context)) {
+            rows.add(SettingsRow.page(context.getString(R.string.voice_offline), () -> {
+                List<String> names = new ArrayList<>();
+                for (String lang : VoicePack.ready(context)) names.add(VoicePack.name(context, lang));
+                return names.isEmpty() ? context.getString(R.string.voice_offline_summary) : String.join(", ", names);
+            }, SettingsPages.VOICE));
+        }
 
         // MEETUBE(issue #637): the music note in Search; off, MeeTube never opens the mic.
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_hum_search),

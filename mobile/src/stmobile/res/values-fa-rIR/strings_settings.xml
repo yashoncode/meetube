@@ -1081,4 +1081,11 @@
     <string name="mobile_settings_links_some">برای %1$d از %2$d نشانی روشن است. برای افزودن بقیه بزنید</string>
     <string name="mobile_settings_links_off">خاموش. بزنید و همه نشانی‌ها را اضافه کنید. اگر برنامه YouTube باز هم آن‌ها را باز می‌کند، پیوندهای پشتیبانی‌شده آن را هم خاموش کنید</string>
     <string name="mobile_settings_links_choose">در تنظیمات اندروید انتخاب کنید که پیوندهای YouTube از برنامه‌های دیگر اینجا باز شوند یا نه</string>
+    <string name="voice_offline">جستجوی صوتی آفلاین</string>
+    <string name="voice_offline_summary">روی همین گوشی و به زبان‌های انتخابی شما گوش می‌دهد</string>
+    <string name="voice_offline_note">زبان‌هایی را که صحبت می‌کنید روشن کنید. هر کدام یک بار دانلود می‌شود. پس از آن میکروفون جستجو روی همین گوشی گوش می‌دهد و صدای شما هرگز از آن خارج نمی‌شود.</string>
+    <string name="voice_offline_mic">جستجوی صوتی به میکروفون نیاز دارد</string>
+    <string name="voice_offline_listening">در حال گوش دادن…</string>
+    <string name="voice_offline_none">متوجه نشدم</string>
+    <string name="voice_offline_failed">زبان دانلود نشد. اتصال خود را بررسی کنید.</string>
 </resources>

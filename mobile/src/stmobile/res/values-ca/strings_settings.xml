@@ -1090,4 +1090,11 @@
     <string name="mobile_settings_links_some">Activat per a %1$d de %2$d adreces. Toqueu per afegir la resta</string>
     <string name="mobile_settings_links_off">Desactivat. Toqueu i afegiu totes les adreces. Si l\'aplicació de YouTube encara els obre, desactiveu també els seus enllaços compatibles</string>
     <string name="mobile_settings_links_choose">Trieu a la configuració d\'Android si els enllaços de YouTube d\'altres aplicacions s\'obren aquí</string>
+    <string name="voice_offline">Cerca per veu sense connexió</string>
+    <string name="voice_offline_summary">Escolta en aquest telèfon, en les llengües que triïs</string>
+    <string name="voice_offline_note">Activa les llengües que parles. Cada una es baixa una sola vegada. Després, el micròfon de la Cerca escolta en aquest telèfon i la teva veu no en surt mai.</string>
+    <string name="voice_offline_mic">La cerca per veu necessita el micròfon</string>
+    <string name="voice_offline_listening">S\'està escoltant…</string>
+    <string name="voice_offline_none">No s\'ha entès</string>
+    <string name="voice_offline_failed">No s\'ha pogut baixar la llengua. Comprova la connexió.</string>
 </resources>

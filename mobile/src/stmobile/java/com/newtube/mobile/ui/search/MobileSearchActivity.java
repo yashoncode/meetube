@@ -75,7 +75,8 @@ import java.util.List;
  *   <li>The mic button runs {@link RecognizerIntent#ACTION_RECOGNIZE_SPEECH} via
  *       {@code startActivityForResult}; the recognized text is dropped into the field and
  *       searched. If voice is unavailable (e.g. emulator) it simply falls back to text input
- *       without crashing.</li>
+ *       without crashing. With a language of offline voice search on ({@link VoiceSearch}), the
+ *       button listens in the app instead.</li>
  * </ul>
  */
 public class MobileSearchActivity extends MobileActivity
@@ -83,6 +84,7 @@ public class MobileSearchActivity extends MobileActivity
     private static final int SCROLL_END_THRESHOLD_ITEMS = 20; // asked early, as Home (16 + a screen): the next page is in before you get there
     private static final int REQUEST_VOICE = 5001;
     private static final int REQUEST_HUM = 5002;
+    private static final int REQUEST_VOICE_MIC = 5003;
     /** Pause after the last keystroke before hitting the suggest endpoint. */
     private static final long SUGGEST_DEBOUNCE_MS = 200;
 
@@ -1642,10 +1644,33 @@ public class MobileSearchActivity extends MobileActivity
             } else {
                 android.widget.Toast.makeText(this, R.string.mobile_search_hum_mic, android.widget.Toast.LENGTH_LONG).show();
             }
+        } else if (requestCode == REQUEST_VOICE_MIC) {
+            if (grantResults.length > 0 && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                startOfflineVoiceSearch();
+            } else {
+                android.widget.Toast.makeText(this, R.string.voice_offline_mic, android.widget.Toast.LENGTH_LONG).show();
+            }
         }
     }
 
+    private void startOfflineVoiceSearch() {
+        hideKeyboard();
+        VoiceSearch.start(this, spoken -> {
+            setQueryText(spoken);
+            submitSearch(spoken);
+        });
+    }
+
     private void launchVoiceRecognition() {
+        // MEETUBE(offline voice search): the add-on, once a language of it is downloaded.
+        if (!com.newtube.mobile.voice.VoicePack.ready(this).isEmpty()) {
+            if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                startOfflineVoiceSearch();
+            } else {
+                requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, REQUEST_VOICE_MIC);
+            }
+            return;
+        }
         // Issue #558: no SpeechRecognizer gate. Phones without Google (HONOR, China) can have
         // a voice input activity but no RecognitionService, and the gate sent them to the keyboard.
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);

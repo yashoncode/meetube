@@ -1099,4 +1099,11 @@
     <string name="mobile_settings_links_some">Увімкнено для %1$d з %2$d адрес. Натисніть, щоб додати решту</string>
     <string name="mobile_settings_links_off">Вимкнено. Натисніть і додайте всі адреси. Якщо посилання все ще відкриває програма YouTube, вимкніть для неї відкривання підтримуваних посилань</string>
     <string name="mobile_settings_links_choose">Виберіть у налаштуваннях Android, чи відкривати тут посилання YouTube з інших програм</string>
+    <string name="voice_offline">Голосовий пошук без інтернету</string>
+    <string name="voice_offline_summary">Слухає на цьому телефоні вибраними мовами</string>
+    <string name="voice_offline_note">Увімкніть мови, якими ви розмовляєте. Кожна завантажується один раз. Після цього мікрофон у Пошуку слухає на цьому телефоні, і ваш голос його не залишає.</string>
+    <string name="voice_offline_mic">Голосовому пошуку потрібен мікрофон</string>
+    <string name="voice_offline_listening">Слухаю…</string>
+    <string name="voice_offline_none">Не вдалося розібрати</string>
+    <string name="voice_offline_failed">Не вдалося завантажити мову. Перевірте з\'єднання.</string>
 </resources>

@@ -1081,4 +1081,11 @@
     <string name="mobile_settings_links_some">%2$dটির মধ্যে %1$dটি ঠিকানার জন্য চালু। বাকিগুলি যোগ করতে ট্যাপ করুন</string>
     <string name="mobile_settings_links_off">বন্ধ। ট্যাপ করে সব ঠিকানা যোগ করুন। তবু YouTube অ্যাপে খুললে সেটির সমর্থিত লিঙ্কও বন্ধ করুন</string>
     <string name="mobile_settings_links_choose">অন্য অ্যাপের YouTube লিঙ্ক এখানে খুলবে কি না তা Android সেটিংসে বেছে নিন</string>
+    <string name="voice_offline">অফলাইন ভয়েস সার্চ</string>
+    <string name="voice_offline_summary">আপনার বেছে নেওয়া ভাষায় এই ফোনেই শোনে</string>
+    <string name="voice_offline_note">আপনি যে ভাষাগুলো বলেন সেগুলো চালু করুন। প্রতিটি একবার ডাউনলোড হয়। এরপর সার্চের মাইক্রোফোন এই ফোনেই শোনে, আপনার কণ্ঠ ফোনের বাইরে যায় না।</string>
+    <string name="voice_offline_mic">ভয়েস সার্চের জন্য মাইক্রোফোন দরকার</string>
+    <string name="voice_offline_listening">শুনছি…</string>
+    <string name="voice_offline_none">বোঝা যায়নি</string>
+    <string name="voice_offline_failed">ভাষাটি ডাউনলোড করা যায়নি। আপনার সংযোগ দেখুন।</string>
 </resources>

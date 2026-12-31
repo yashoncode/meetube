@@ -1121,4 +1121,11 @@
     <string name="mobile_settings_links_choose">اختر من إعدادات Android ما إذا كانت روابط YouTube من التطبيقات الأخرى تُفتح هنا</string>
     <string name="mobile_settings_chips_spread">شرائح متساوية التباعد</string>
     <string name="mobile_settings_chips_spread_summary">تتوزع شرائح الاشتراكات والبحث والإشعارات و«التالي» وعلامات تبويب القناة على العرض كله عندما تتسع</string>
+    <string name="voice_offline">البحث الصوتي بلا إنترنت</string>
+    <string name="voice_offline_summary">يستمع على هذا الهاتف باللغات التي تختارها</string>
+    <string name="voice_offline_note">فعّل اللغات التي تتحدثها. تُنزَّل كل لغة مرة واحدة. بعدها يستمع ميكروفون البحث على هذا الهاتف ولا يغادره صوتك أبدًا.</string>
+    <string name="voice_offline_mic">يحتاج البحث الصوتي إلى الميكروفون</string>
+    <string name="voice_offline_listening">جارٍ الاستماع…</string>
+    <string name="voice_offline_none">لم أفهم ذلك</string>
+    <string name="voice_offline_failed">تعذّر تنزيل اللغة. تحقق من اتصالك.</string>
 </resources>

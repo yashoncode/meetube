@@ -1072,4 +1072,11 @@
     <string name="mobile_settings_links_some">주소 %2$d개 중 %1$d개 켜짐. 탭하여 나머지 추가</string>
     <string name="mobile_settings_links_off">꺼짐. 탭한 뒤 모든 주소를 추가하세요. YouTube 앱이 계속 열면 그 앱의 지원 링크도 끄세요</string>
     <string name="mobile_settings_links_choose">다른 앱의 YouTube 링크를 여기에서 열지 Android 설정에서 선택</string>
+    <string name="voice_offline">오프라인 음성 검색</string>
+    <string name="voice_offline_summary">선택한 언어를 이 휴대전화에서 알아듣습니다</string>
+    <string name="voice_offline_note">사용하는 언어를 켜세요. 언어마다 한 번만 다운로드합니다. 그 후에는 검색의 마이크가 이 휴대전화에서 듣고, 목소리는 밖으로 나가지 않습니다.</string>
+    <string name="voice_offline_mic">음성 검색에는 마이크가 필요합니다</string>
+    <string name="voice_offline_listening">듣는 중…</string>
+    <string name="voice_offline_none">알아듣지 못했습니다</string>
+    <string name="voice_offline_failed">언어를 다운로드하지 못했습니다. 연결을 확인하세요.</string>
 </resources>

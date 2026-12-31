@@ -1108,4 +1108,11 @@
     <string name="mobile_settings_thread_lines_summary">Çizgiler her yanıtı cevapladığı yoruma bağlar, böylece kimin kiminle konuştuğunu görürsünüz</string>
     <string name="mobile_settings_shorts_count_up">Sayarak artan sayılar</string>
     <string name="mobile_settings_shorts_count_up_summary">Her Shorts videosunda beğeni, yorum ve görüntüleme sayıları sıfırdan başlayarak artar. Kapalıyken bulanıklıktan belirir</string>
+    <string name="voice_offline">Çevrimdışı sesli arama</string>
+    <string name="voice_offline_summary">Seçtiğiniz dillerde bu telefonda dinler</string>
+    <string name="voice_offline_note">Konuştuğunuz dilleri açın. Her biri bir kez indirilir. Ardından Arama\'daki mikrofon bu telefonda dinler ve sesiniz telefondan hiç çıkmaz.</string>
+    <string name="voice_offline_mic">Sesli arama için mikrofon gerekli</string>
+    <string name="voice_offline_listening">Dinleniyor…</string>
+    <string name="voice_offline_none">Anlaşılamadı</string>
+    <string name="voice_offline_failed">Dil indirilemedi. Bağlantınızı kontrol edin.</string>
 </resources>
