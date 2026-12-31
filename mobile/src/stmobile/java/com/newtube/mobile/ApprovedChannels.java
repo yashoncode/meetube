@@ -83,7 +83,7 @@ public final class ApprovedChannels implements ProfileLimits.Approval, Applicati
         ProfileLimits.sNoSuggestions = Profiles.hidesSuggestions();
         ProfileLimits.sNoLiveChat = Profiles.hidesLiveChat();
         if (Profiles.isUsed(app)) { // the widget still shows the last profile's song
-            Utils.post(() -> com.newtube.mobile.ui.meetune.MeeTuneWidget.idle(app));
+            LaunchMilestones.runAfterFirstFrame(4_000, () -> com.newtube.mobile.ui.meetune.MeeTuneWidget.idle(app));
         }
         if (Profiles.isApprovedOnly()) {
             ApprovedChannels approved = new ApprovedChannels(app);

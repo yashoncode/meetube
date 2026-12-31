@@ -236,6 +236,11 @@ public class MobileMainApplication extends MainApplication {
         // Keep ALL existing TV init: Conscrypt, GlobalPreferences, multidex, the
         // global exception handler and every other View->Activity mapping.
         super.onCreate();
+        // LAUNCH: read on workers what Home needs in a moment, instead of on the main thread there.
+        getSharedPreferences("notify_history", MODE_PRIVATE); // the bell's dot; the call starts the read
+        com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.instance(this); // made here: the worker only uses it
+        new Thread(() -> com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService
+                .instance(this), "VideoStates").start();
         com.newtube.mobile.player.Media3PlayerController.watchHdrDisplay(this); // MEETUBE(issues #35, #618)
         // MEETUBE(glass): which screen a sheet in its own activity frosts.
         com.newtube.mobile.ui.common.SheetGlass.track(this, com.newtube.mobile.ui.dialog.MobileAppDialogActivity.class);
@@ -263,11 +268,6 @@ public class MobileMainApplication extends MainApplication {
         // so the rows are built here, not in the shared presenter).
         com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AboutSimpleSettingsPresenter.setPhoneExtraRows(
                 com.newtube.mobile.ui.about.AboutShareRows::create);
-
-        // NETWORK FORENSICS (mobile-only): observe default-network replacements/capability changes
-        // so a Wi-Fi -> 5G transition can be correlated with URL remints, media errors and ABR
-        // resets. The monitor is read-only and logs no SSID, carrier, IP, DNS or account data.
-        NetworkDiagnostics.start(this);
 
         // DIAGNOSTIC LOG (mobile-only): keep this app's own recent logcat lines in memory so
         // About > "Send diagnostic log" still holds a failure minutes later. Its own thread, and
@@ -680,7 +680,9 @@ public class MobileMainApplication extends MainApplication {
         // the account route's benches survive a restart within the boot, so a cold open under a
         // wall resumes its short plan instead of re-walking the ring. Restored off the main
         // thread; see VideoInfoService.setBotWallStore. TV never calls this.
-        VideoInfoService.setBotWallStore(new com.newtube.mobile.player.BotWallPrefsStore(this));
+        // On a worker: it builds VideoInfoService and the shared HTTP client (~9 ms).
+        new Thread(() -> VideoInfoService.setBotWallStore(
+                new com.newtube.mobile.player.BotWallPrefsStore(this)), "BotWallStore").start();
 
         // EMBED IDENTITY MEMORY (mobile-only): WEB_EMBED's embed-page identity (flags + the visitor
         // they are bound to) survives a restart inside its 6 h TTL, so a new process's first
@@ -837,13 +839,8 @@ public class MobileMainApplication extends MainApplication {
                                 context != null ? context : MobileMainApplication.this);
                     }
                 });
-        // MEETUBE(update notify): a new version shows up in the notification shade, app closed or not
-        com.newtube.mobile.update.UpdateNotifyWorker.schedule(this);
-        // MEETUBE(issue #220): new uploads from subscriptions in the notification shade
-        com.newtube.mobile.notify.NewUploadsWorker.schedule(this);
-        if (Profiles.isUsed(this)) { // MEETUBE(profiles): what downloads by itself is a setting of each profile
-            com.newtube.mobile.downloads.AutoDownload.schedule(this);
-        }
+        LaunchMilestones.runAfterFirstFrame(TOKEN_WARMUP_FALLBACK_MS,
+                () -> new Thread(this::startAfterFirstFrame, "AfterFirstFrame").start());
 
         // FEED FIRST-PAINT (mobile-only, round 2): Home's eager row-pad continuations exist to
         // fill short TV shelf rows to MIN_ROW_GROUP_SIZE=5; the phone flattens every row into one
@@ -1023,8 +1020,7 @@ public class MobileMainApplication extends MainApplication {
         // that connection dies silently when the default network is replaced (Wi-Fi -> cellular,
         // handover, VPN up/down). Nothing signals it, so the next call takes a pooled half-open
         // socket and stalls for the full read timeout - and they all stall, together. Drop the pool
-        // the moment the default network changes.
-        startConnectionPoolEviction();
+        // the moment the default network changes: startConnectionPoolEviction, from startAfterFirstFrame.
 
         // NOTE(in-stream ABR): "Auto" quality mapping to real adaptive selection is native on
         // media3 (a preset becomes maxVideoSize/frameRate constraints under which
@@ -1150,6 +1146,22 @@ public class MobileMainApplication extends MainApplication {
         viewManager.setRoot(MobileBrowseActivity.class);
     }
 
+    /** LAUNCH: nothing Home waits for; on a worker, once its first frame is up. */
+    private void startAfterFirstFrame() {
+        // NETWORK FORENSICS (mobile-only): observe default-network replacements/capability changes
+        // so a Wi-Fi -> 5G transition can be correlated with URL remints, media errors and ABR
+        // resets. The monitor is read-only and logs no SSID, carrier, IP, DNS or account data.
+        NetworkDiagnostics.start(this);
+        startConnectionPoolEviction();
+        // MEETUBE(update notify): a new version shows up in the notification shade, app closed or not
+        com.newtube.mobile.update.UpdateNotifyWorker.schedule(this);
+        // MEETUBE(issue #220): new uploads from subscriptions in the notification shade
+        com.newtube.mobile.notify.NewUploadsWorker.schedule(this);
+        if (Profiles.isUsed(this)) { // MEETUBE(profiles): what downloads by itself is a setting of each profile
+            com.newtube.mobile.downloads.AutoDownload.schedule(this);
+        }
+    }
+
     /**
      * Evict the shared OkHttp connection pool whenever the DEFAULT NETWORK IS REPLACED.
      *
@@ -1206,15 +1218,27 @@ public class MobileMainApplication extends MainApplication {
         }
     }
 
+    private static final String HOME_PREFS = "meetube_home_resume";
+    /** ponytail: a fixed 6 h, after which YouTube's own first page has changed anyway. */
+    private static final long HOME_RESUME_MS = 6 * 60 * 60 * 1000L;
+
+    /**
+     * Issue #656: the next open goes on from here. Kept as Home's videos arrive, not only when the app
+     * is left: closed by force or by a crash while on screen, it opened on the same videos again.
+     */
+    public static void saveHomePlace(android.content.Context context) {
+        String next = com.liskovsoft.youtubeapi.browse.v2.BrowseServiceGates.getWebHomeNext();
+        if (next != null) {
+            context.getSharedPreferences(HOME_PREFS, MODE_PRIVATE).edit()
+                    .remove("next").putString("page", next).putLong("at", System.currentTimeMillis()).apply();
+        }
+    }
+
     /**
      * The retained signature-solver V8 runtime is the one sizeable native allocation this app holds
      * purely as a cache, so hand it back the moment the system asks for memory. It is rebuilt lazily
      * on the next video open (costing that one open what every open used to cost).
      */
-    private static final String HOME_PREFS = "meetube_home_resume";
-    /** ponytail: a fixed 6 h, after which YouTube's own first page has changed anyway. */
-    private static final long HOME_RESUME_MS = 6 * 60 * 60 * 1000L;
-
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
@@ -1225,10 +1249,8 @@ public class MobileMainApplication extends MainApplication {
                 && com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter.instance(this).getView() == null) {
             com.newtube.mobile.ui.common.AppIcon.applyPending(this);
         }
-        String homeNext = com.liskovsoft.youtubeapi.browse.v2.BrowseServiceGates.getWebHomeNext();
-        if (level == TRIM_MEMORY_UI_HIDDEN && homeNext != null) { // issue #656: the next open goes on from here
-            getSharedPreferences(HOME_PREFS, MODE_PRIVATE).edit()
-                    .remove("next").putString("page", homeNext).putLong("at", System.currentTimeMillis()).apply();
+        if (level == TRIM_MEMORY_UI_HIDDEN) {
+            saveHomePlace(this);
         }
 
         // UI_HIDDEN only says the app left the screen, not that memory is short: dropping the solver

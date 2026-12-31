@@ -55,6 +55,12 @@ public class SplashActivity extends MotherActivity implements SplashView {
         //finish();
     }
 
+    /** None, as on every phone screen (MobileActivity): its view cost the launch ~70 ms, for a screen that closes at once. */
+    @Override
+    protected com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager createScreensaverManager() {
+        return null;
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);

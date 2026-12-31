@@ -18,6 +18,7 @@ final class BrowseTopBar {
     private final TextView mTitle;
     private final View mBack;
     private final View mMark;
+    private GreetingOverlay mGreeting;
     private boolean mSubScreen;
     private CharSequence mSubTitle;
 
@@ -37,11 +38,15 @@ final class BrowseTopBar {
             }
         });
         // MEETUBE(greeting): held, on a tab or a sub-screen, it greets with three shortcuts.
-        GreetingOverlay greeting = new GreetingOverlay((androidx.activity.ComponentActivity) activity,
-                activity.findViewById(R.id.mobile_greet_overlay), activity.findViewById(R.id.mobile_blur_target), false, null);
         activity.findViewById(R.id.mobile_brand_glass).setOnLongClickListener(v -> {
             if (com.newtube.mobile.ui.party.Party.isOn()) com.newtube.mobile.ui.party.PartyChat.open(activity); // its outline is on the pill
-            else greeting.show();
+            else {
+                if (mGreeting == null) { // built when first asked for: launch does without its views
+                    mGreeting = new GreetingOverlay((androidx.activity.ComponentActivity) activity,
+                            activity.findViewById(R.id.mobile_greet_overlay), activity.findViewById(R.id.mobile_blur_target), false, null);
+                }
+                mGreeting.show();
+            }
             return true;
         });
     }

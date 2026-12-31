@@ -72,13 +72,22 @@ public final class ShakeReport implements SensorEventListener, Application.Activ
     @Override
     public void onActivityResumed(@NonNull Activity activity) {
         mHandler.removeCallbacks(mStop);
+        mResumed = activity;
+        com.newtube.mobile.LaunchMilestones.runAfterFirstFrame(4_000, () -> {
+            if (mResumed == activity) {
+                listen(activity);
+            }
+        });
+    }
+
+    private void listen(Activity activity) {
         SensorManager sensors = (SensorManager) activity.getApplicationContext().getSystemService(Context.SENSOR_SERVICE);
         Sensor accelerometer = sensors != null ? sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) : null;
         if (accelerometer == null || !isOn(activity)) {
             stop();
+            mResumed = null;
             return;
         }
-        mResumed = activity;
         mSwings = 0;
         mLastJolt = 0;
         if (mListening == null) {

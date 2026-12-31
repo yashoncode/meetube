@@ -314,7 +314,7 @@ public class MotherActivity extends FragmentActivity {
     }
 
     protected void initTheme() {
-        int rootThemeResId = MainUIData.instance(this).getColorScheme().browseThemeResId;
+        int rootThemeResId = MainUIData.instance(this).getColorScheme().getBrowseThemeResId();
         if (rootThemeResId > 0) {
             setTheme(rootThemeResId);
         }

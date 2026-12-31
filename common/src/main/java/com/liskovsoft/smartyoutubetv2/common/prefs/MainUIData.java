@@ -416,50 +416,34 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 R.string.color_scheme_teal,
                 null,
-                null,
-                null,
                 mContext));
         mColorSchemes.add(new ColorScheme(
                 R.string.color_scheme_dark_grey,
-                "App.Theme.DarkGrey.Player",
                 "App.Theme.DarkGrey.Browse",
-                "App.Theme.DarkGrey.Preferences",
                 mContext));
         mColorSchemes.add(new ColorScheme(
                 R.string.color_scheme_red,
-                "App.Theme.Red.Player",
                 "App.Theme.Red.Browse",
-                "App.Theme.Red.Preferences",
                 mContext));
         mColorSchemes.add(new ColorScheme(
                 R.string.color_scheme_dark_grey_oled,
-                "App.Theme.DarkGrey.OLED.Player",
                 "App.Theme.DarkGrey.OLED.Browse",
-                "App.Theme.DarkGrey.Preferences",
                 mContext));
         mColorSchemes.add(new ColorScheme(
                 R.string.color_scheme_teal_oled,
-                "App.Theme.Leanback.OLED.Player",
                 "App.Theme.Leanback.OLED.Browse",
-                null,
                 mContext));
         mColorSchemes.add(new ColorScheme(
                 R.string.color_scheme_dark_grey_monochrome,
-                "App.Theme.DarkGrey2.OLED.Player",
                 "App.Theme.DarkGrey2.OLED.Browse",
-                "App.Theme.DarkGrey.Preferences",
                 mContext));
         mColorSchemes.add(new ColorScheme(
                 R.string.color_scheme_dark_blue,
-                "App.Theme.Leanback.Blue.Player",
                 "App.Theme.Leanback.Blue.Browse",
-                "App.Theme.Leanback.Blue.Preferences",
                 mContext));
         mColorSchemes.add(new ColorScheme(
                 R.string.color_scheme_dark_blue_oled,
-                "App.Theme.Leanback.Blue.OLED.Player",
                 "App.Theme.Leanback.Blue.OLED.Browse",
-                "App.Theme.Leanback.Blue.Preferences",
                 mContext));
     }
 
@@ -544,19 +528,18 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
 
     public static class ColorScheme {
         public final int nameResId;
-        public final int playerThemeResId;
-        public final int browseThemeResId;
-        public final int settingsThemeResId;
+        private final String mBrowseTheme;
+        private final Context mContext;
 
-        public ColorScheme(int nameResId,
-                           String playerTheme,
-                           String browseTheme,
-                           String settingsTheme,
-                           Context context) {
+        public ColorScheme(int nameResId, String browseTheme, Context context) {
             this.nameResId = nameResId;
-            this.playerThemeResId = Helpers.getResourceId(playerTheme, "style", context);
-            this.browseThemeResId = Helpers.getResourceId(browseTheme, "style", context);
-            this.settingsThemeResId = Helpers.getResourceId(settingsTheme, "style", context);
+            mBrowseTheme = browseTheme;
+            mContext = context;
+        }
+
+        /** MEETUBE: looked up by name when asked; all of them at every launch took ~6 ms. */
+        public int getBrowseThemeResId() {
+            return Helpers.getResourceId(mBrowseTheme, "style", mContext);
         }
     }
 

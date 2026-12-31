@@ -50,7 +50,8 @@ public class VideoStateService implements ProfileChangeListener {
         restoreState();
     }
 
-    public static VideoStateService instance(Context context) {
+    /** MEETUBE: the phone app creates it on a worker thread at launch; whoever asks before it is ready waits for it. */
+    public static synchronized VideoStateService instance(Context context) {
         if (sInstance == null && context != null) {
             sInstance = new VideoStateService(context.getApplicationContext());
         }
@@ -131,7 +132,7 @@ public class VideoStateService implements ProfileChangeListener {
         return mSessionStartTimeMs;
     }
 
-    private void restoreState() {
+    private synchronized void restoreState() {
         mStates.clear();
         String data = mPrefs.getStateUpdaterData();
 

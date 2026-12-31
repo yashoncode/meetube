@@ -5241,6 +5241,7 @@ public class MobileBrowseActivity extends MobileActivity
         mErrorAction.setTag(null);
     }
 
+    @android.annotation.SuppressLint("RestrictedApi") // the bar's presenter, as its own inflateMenu uses it
     private void rebuildBottomNav() {
         Menu menu = mBottomNav.getMenu();
         List<BrowseSection> navSections = selectNavSections();
@@ -5277,6 +5278,7 @@ public class MobileBrowseActivity extends MobileActivity
         mSuppressNavCallback = true;
 
         menu.clear();
+        mBottomNav.getPresenter().setUpdateSuspended(true); // built once below, not again for every tab added
 
         for (int i = 0; i < navSections.size(); i++) {
             BrowseSection section = navSections.get(i);
@@ -5300,6 +5302,8 @@ public class MobileBrowseActivity extends MobileActivity
         // The synthetic You tab always sits last (account + extra sections + settings).
         menu.add(Menu.NONE, YOU_ITEM_ID, navSections.size() + 1, R.string.mobile_nav_you)
                 .setIcon(R.drawable.ic_nav_you);
+        mBottomNav.getPresenter().setUpdateSuspended(false);
+        mBottomNav.getPresenter().updateMenuView(true);
         updateNavAvatar();
 
         // Re-assert the highlight after clear()/add() wiped it, so the current tab stays lit.
@@ -6606,6 +6610,9 @@ public class MobileBrowseActivity extends MobileActivity
                 mLastSessionFallback = null;
                 setSkeletonVisible(false);
                 com.newtube.mobile.LaunchMilestones.onFeedFreshBound(mCurrentSectionId, mCurrentVideos.size());
+                if (mCurrentSectionId == MediaGroup.TYPE_HOME) {
+                    com.newtube.mobile.MobileMainApplication.saveHomePlace(this);
+                }
                 if (mSubsChannel == null && mHistoryQuery == null) { // a search or one channel isn't the section
                     FeedCache.put(mCurrentSectionId, mCurrentVideos);
                 }
