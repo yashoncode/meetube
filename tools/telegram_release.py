@@ -64,7 +64,7 @@ def build(tag, name, repo, titles, more):
         "Already have MeeTube? It updates from inside the app.",
         "",
         "<b>Thank you, MeeTube Community!</b> Your bug reports, ideas and testing shaped this "
-        "release. Keep them coming here, and grab the betas early at t.me/meetubebeta.",
+        "release. Keep them coming here, and grab the betas early at t.me/meetubecommunity/4309.",
         "",
         "Want to help me keep updates coming faster? Share MeeTube with a friend, send a fix or a "
         'translation, or <a href="https://buymeacoffee.com/yashwynth">buy me a coffee</a> '
@@ -93,7 +93,7 @@ def reddit(tag, name, repo, notes):
         "",
         "**Thanks for using MeeTube!** Bugs, ideas or questions? Post them here. "
         # Reddit removes any post linking t.me ("Banned Domain"), even as plain text
-        "Want new stuff first? Betas are in @meetubebeta on Telegram.",
+        "Want new stuff first? Betas are in @meetubecommunity on Telegram, topic Beta MeeTube.",
     ]
     return f"🚀 MeeTube {name} is out", "\n".join(body)
 
