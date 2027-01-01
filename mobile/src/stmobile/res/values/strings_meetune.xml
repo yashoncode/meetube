@@ -561,6 +561,14 @@
     <string name="meetune_cover_card">Card</string>
     <string name="meetune_min_capsule">Capsule</string>
     <string name="meetune_min_waveform">Waveform</string>
+    <string name="meetune_seek_line">Line</string>
+    <string name="meetune_seek_wave">Wave</string>
+    <string name="meetune_seek_slim">Slim</string>
+    <string name="meetune_seek_handle">Handle</string>
+    <string name="meetune_seek_taper">Comet</string>
+    <string name="meetune_seek_dots">Dots</string>
+    <string name="meetune_seek_blocks">Blocks</string>
+    <string name="meetune_seek_beats">Beats</string>
     <string name="meetune_min_tall">4:3 cover art</string>
     <string name="meetune_min_total">Show total duration</string>
     <string name="meetune_min_no_volume">Hide volume bar</string>

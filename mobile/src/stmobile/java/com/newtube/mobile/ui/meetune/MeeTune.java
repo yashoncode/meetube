@@ -586,8 +586,8 @@ public final class MeeTune {
         List<MusicApi.Shelf> history = history(context);
         if (history.isEmpty()) return rows;
         List<MusicApi.Item> played = history.get(0).items;
-        java.util.Set<String> heard = new java.util.HashSet<>();
-        for (MusicApi.Item item : played) heard.add(item.videoId);
+        // Shared by the rows, so no song stands in two of them.
+        java.util.Set<String> known = heard(context, played);
         java.util.Set<String> artists = new java.util.HashSet<>();
         for (int i = 0; i < played.size() && i < 20 && rows.size() < 3; i++) {
             MusicApi.Item seed = played.get(i);
@@ -597,13 +597,30 @@ public final class MeeTune {
                 MusicApi.Shelf shelf = new MusicApi.Shelf();
                 shelf.strapline = context.getString(R.string.meetune_because_played);
                 shelf.title = songName(seed.title);
-                for (MusicApi.Item item : MusicApi.radio(context, seed.videoId, "RDAMVM" + seed.videoId)) {
-                    if (!heard.contains(item.videoId) && shelf.items.size() < 12) shelf.items.add(item);
-                }
+                shelf.items.addAll(MeeTuneRadio.similar(context, seed, known, 12));
                 return shelf.items.size() >= 4 ? shelf : null;
             }));
         }
         return rows;
+    }
+
+    /** What a suggestion leaves out: every song in History and the ones skipped, by id and by name. */
+    static java.util.Set<String> heard(Context context, List<MusicApi.Item> history) {
+        loadAvoid(context);
+        java.util.Set<String> heard;
+        synchronized (AVOID) {
+            heard = new java.util.HashSet<>(AVOID);
+        }
+        for (MusicApi.Item item : history) {
+            heard.add(item.videoId);
+            heard.add(MeeTuneRadio.key(item));
+        }
+        return heard;
+    }
+
+    /** A request beside others of its page, on Home's pool. */
+    static <T> java.util.concurrent.Future<T> extra(java.util.concurrent.Callable<T> task) {
+        return HOME_EXTRAS.submit(task);
     }
 
     /** "The Weeknd - Blinding Lights (Official Video)" -> "Blinding Lights": a row title that fits. */
@@ -1008,14 +1025,22 @@ public final class MeeTune {
     @Nullable private static String sFreshRadio;
     /** The last queue fetched, in order. */
     private static final List<String> sBatch = new java.util.ArrayList<>();
+    /** The batch's songs from an album or playlist the listener picked: they play in order, heard before or not. */
+    private static final java.util.Set<String> PICKED = new java.util.HashSet<>();
+    /** How the batch goes on (MeeTuneRadio): its next page, the mix after it, the mix it is from, the mixes asked for. */
+    @Nullable private static String sMore, sAutomix, sMix;
+    private static final java.util.Set<String> MIXES = new java.util.HashSet<>();
+    /** Songs left in the batch when the next ones are asked for. */
+    private static final int RUNNING_LOW = 4;
     /** Songs played lately (newest last): never picked as next again, so a radio can't bounce A, B, A, B. */
     private static final java.util.LinkedHashSet<String> PLAYED = new java.util.LinkedHashSet<>();
 
+    /** {@code id}: a video id, or a song's MeeTuneRadio key, so its twin or a re-upload doesn't play it again. */
     private static void played(String id) {
         synchronized (PLAYED) {
             PLAYED.remove(id);
             PLAYED.add(id);
-            if (PLAYED.size() > 200) PLAYED.remove(PLAYED.iterator().next());
+            if (PLAYED.size() > 400) PLAYED.remove(PLAYED.iterator().next());
         }
     }
 
@@ -1032,7 +1057,7 @@ public final class MeeTune {
      */
     private static final java.util.Set<String> AVOID = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
     private static boolean sAvoidLoaded;
-    private static final int AVOID_HISTORY = 30;
+    private static final int AVOID_HISTORY = 50;
     private static final int SKIPS_MAX = 100;
     @Nullable private static String sPlayingId;
     private static long sPlayingSince;
@@ -1044,7 +1069,9 @@ public final class MeeTune {
             org.json.JSONArray history = new org.json.JSONArray(prefs(context).getString("history", "[]"));
             for (int i = 0; i < history.length() && i < AVOID_HISTORY; i++) {
                 org.json.JSONObject o = history.optJSONObject(i);
-                if (o != null) AVOID.add(o.optString("v"));
+                if (o == null) continue;
+                AVOID.add(o.optString("v"));
+                if (o.has("t")) AVOID.add(MeeTuneRadio.key(o.optString("t"), o.optString("a")));
             }
             org.json.JSONArray skips = new org.json.JSONArray(prefs(context).getString("skips", "[]"));
             for (int i = 0; i < skips.length(); i++) AVOID.add(skips.optString(i));
@@ -1061,6 +1088,8 @@ public final class MeeTune {
         sPlayingSince = android.os.SystemClock.elapsedRealtime();
         if (before == null || heard >= 30_000 || MeeTuneLocal.is(before)) return;
         AVOID.add(before);
+        MusicApi.Item skipped = ITEMS.get(before);
+        if (skipped != null && skipped.title != null) AVOID.add(MeeTuneRadio.key(skipped));
         try {
             org.json.JSONArray old = new org.json.JSONArray(prefs(context).getString("skips", "[]"));
             org.json.JSONArray now = new org.json.JSONArray().put(before);
@@ -1089,10 +1118,14 @@ public final class MeeTune {
         if (at < 0) return out;
         MusicApi.Item playing = ITEMS.get(current.videoId);
         String last = playing != null ? playing.title : current.title;
+        java.util.Set<String> seen = new java.util.HashSet<>();
         for (int i = at + 1; i < sBatch.size(); i++) {
             MusicApi.Item item = ITEMS.get(sBatch.get(i));
-            if (item == null || item.videoId == null || (last != null && last.equals(item.title))
-                    || wasPlayed(item.videoId) || (avoid && AVOID.contains(item.videoId))) continue;
+            if (item == null || item.videoId == null || (last != null && last.equals(item.title)) || wasPlayed(item.videoId)) continue;
+            String key = MeeTuneRadio.key(item);
+            if (!PICKED.contains(item.videoId) && (seen.contains(key) || wasPlayed(key)
+                    || (avoid && (AVOID.contains(item.videoId) || AVOID.contains(key))))) continue;
+            seen.add(key);
             last = item.title;
             out.add(video(item));
         }
@@ -1134,17 +1167,18 @@ public final class MeeTune {
         if (after != null && after.size() > 1) java.util.Collections.shuffle(after);
     }
 
-    /** Not in the last queue, or among its last three: time to ask for the songs after it. */
-    private static boolean lastOfBatch(String id) {
-        int at = sBatch.indexOf(id);
-        return at < 0 || at >= sBatch.size() - 3;
+    /** What {@link #learn} brings back: the song's own queue, and the songs a radio running low goes on with. */
+    private static final class Learned {
+        @Nullable MusicApi.Queue queue;
+        @Nullable MeeTuneRadio.More more;
     }
 
     /**
      * The playing song's album and artist (the player's menu's Open album and Open artist), and the
      * queue YouTube Music builds around it: each song's square art, title and links, so a radio's
      * next songs show their album covers, not their videos' stills, as soon as they play. Asked once
-     * per batch: a song from the last queue fetched asks nothing more until the queue runs past it.
+     * per batch: a song from the last queue fetched asks nothing more until the queue runs low, and then
+     * for what comes after it (MeeTuneRadio.more), which joins its end.
      */
     public static void learn(Activity activity, Video video) {
         if (video == null || video.videoId == null) return;
@@ -1156,21 +1190,87 @@ public final class MeeTune {
         played(id);
         if (MeeTuneLocal.is(id)) return; // a song on the phone has no YouTube Music radio
         MusicApi.Item known = ITEMS.get(id);
+        if (known != null && known.title != null) played(MeeTuneRadio.key(known));
         boolean knowsSong = known != null && known.albumId != null && known.artistId != null;
-        // A new queue only when this one runs out: another fetched mid-queue (for a song's album) is
-        // that song's own radio, which leads back to the song before it.
+        // A new queue only for a song from outside this one: another fetched mid-queue (for a song's
+        // album) is that song's own radio, which leads back to the song before it.
         boolean fresh = id.equals(sFreshRadio); // Start radio: the song's own radio, wherever the queue was
         if (fresh) sFreshRadio = null;
-        boolean refill = fresh || lastOfBatch(id) || upNext(video, true).isEmpty(); // or all that is left has played or was skipped
-        if (!fresh && knowsSong && RADIO.contains(id) && !refill && video.title != null) return;
-        String playlistId = video.playlistId;
-        run(activity, () -> MusicApi.radio(activity, id, playlistId), (queue, error) -> {
-            if (queue == null || queue.isEmpty()) return;
+        boolean start = fresh || !sBatch.contains(id);
+        boolean low = !start && upNext(video, true).size() < RUNNING_LOW; // what is left may all have played or been skipped
+        boolean ask = start || !knowsSong || !RADIO.contains(id) || video.title == null;
+        if (!ask && !low) return;
+        // A song's mix is its own: the one it was found in (a Home row's, another song's) is about that song.
+        String playlistId = video.playlistId == null || video.playlistId.startsWith("RDAMVM") ? "RDAMVM" + id : video.playlistId;
+        List<String> batch = start ? new ArrayList<>() : new ArrayList<>(sBatch);
+        String token = sMore, automix = sAutomix, mix = sMix;
+        java.util.Set<String> mixes = start ? new java.util.HashSet<>() : new java.util.HashSet<>(MIXES);
+        java.util.Set<String> skip = new java.util.HashSet<>(batch); // on top of the batch: played lately, and skipped
+        for (String in : batch) if (ITEMS.get(in) != null) skip.add(MeeTuneRadio.key(ITEMS.get(in)));
+        synchronized (PLAYED) {
+            skip.addAll(PLAYED);
+        }
+        synchronized (AVOID) {
+            skip.addAll(AVOID);
+        }
+        run(activity, () -> {
+            Learned learned = new Learned();
+            if (ask) learned.queue = MusicApi.queue(activity, id, playlistId, false);
+            if (start) {
+                mixes.add(playlistId);
+                for (MusicApi.Item song : learned.queue.songs) batch.add(song.videoId);
+                int left = MeeTuneRadio.fresh(learned.queue.songs, skip).size(); // a mix counts only what is new
+                // An album plays to its end whatever was heard of it.
+                if (!MeeTuneRadio.isMix(playlistId)) left = batch.contains(id) ? batch.size() - 1 - batch.indexOf(id) : 0;
+                if (left < RUNNING_LOW) {
+                    learned.more = MeeTuneRadio.more(activity, learned.queue.token, learned.queue.automix, playlistId, batch, skip, mixes);
+                }
+            } else if (low) {
+                learned.more = MeeTuneRadio.more(activity, token, automix, mix, batch, skip, mixes);
+            }
+            return learned;
+        }, (learned, error) -> {
+            if (error != null) android.util.Log.w("MeeTune", "No radio for " + id + ": " + error);
+            if (learned == null) return;
             MusicApi.Item found = null;
-            if (refill) sBatch.clear();
+            List<MusicApi.Item> queue = new ArrayList<>();
+            if (learned.queue != null) queue.addAll(learned.queue.songs);
+            // Another song began its own queue meanwhile: this answer only names its songs.
+            boolean current = start ? id.equals(sPlayingId) : sBatch.contains(id);
+            if (current && start && !queue.isEmpty()) {
+                sBatch.clear();
+                PICKED.clear();
+                for (MusicApi.Item song : queue) {
+                    sBatch.add(song.videoId);
+                    if (!MeeTuneRadio.isMix(playlistId)) PICKED.add(song.videoId);
+                }
+                if (!sBatch.contains(id)) sBatch.add(0, id); // Up next counts from the playing song
+                sMore = learned.queue.token;
+                sAutomix = learned.queue.automix;
+                sMix = playlistId;
+            }
+            if (learned.more != null) {
+                queue.addAll(learned.more.songs);
+                if (current) {
+                    List<MusicApi.Item> added = new ArrayList<>(learned.more.songs);
+                    if (!start && playMode(activity) == PLAY_MODES[1]) java.util.Collections.shuffle(added);
+                    for (MusicApi.Item song : added) {
+                        if (sBatch.contains(song.videoId)) continue;
+                        sBatch.add(song.videoId);
+                        if (!MeeTuneRadio.isMix(song.playlistId)) PICKED.add(song.videoId);
+                    }
+                    sMore = learned.more.token;
+                    sAutomix = learned.more.automix;
+                    sMix = learned.more.playlistId;
+                    android.util.Log.d("MeeTune", "Radio goes on: " + added.size() + " more songs from " + sMix);
+                }
+            }
+            if (current) {
+                MIXES.clear();
+                MIXES.addAll(mixes);
+            }
             for (MusicApi.Item song : queue) {
                 RADIO.add(song.videoId);
-                if (refill) sBatch.add(song.videoId);
                 if (song.videoId.equals(id)) {
                     if (found == null) found = song;
                     continue;
@@ -1178,7 +1278,7 @@ public final class MeeTune {
                 if (!ITEMS.containsKey(song.videoId)) ITEMS.put(song.videoId, song);
                 if (song.art != null && !ART.containsKey(song.videoId)) ART.put(song.videoId, song.art);
             }
-            if (refill && playMode(activity) == PLAY_MODES[1]) shuffleAfter(id);
+            if (current && start && playMode(activity) == PLAY_MODES[1]) shuffleAfter(id);
             // The next songs' covers onto the phone now: a skip, however quick, finds its cover there.
             int ahead = 0;
             for (Video next : upNext(video)) {
@@ -2057,12 +2157,14 @@ public final class MeeTune {
     /** Player styles: MeeTune's glass (the default), Glacier (big tonal buttons, a wavy bar), Glastic Glacier (Glacier in glass), Minimal (plain icons). */
     public static final int STYLE_MEETUNE = 0, STYLE_GLACIER = 1, STYLE_GLASTIC = 2, STYLE_MINIMAL = 3;
     /** Minimal's options (the player menu's Player appearance), each 0 until picked. */
-    public static final String MIN_THEME = "theme", MIN_SEEK = "seek", MIN_TALL = "tall", MIN_HIDE_HANDLE = "no_handle";
+    public static final String MIN_THEME = "theme", MIN_TALL = "tall", MIN_HIDE_HANDLE = "no_handle";
     /** MIN_THEME: the cover's colours carried on down the page, its blur behind it all, or drifting blobs. */
     public static final int THEME_DEFAULT = 0, THEME_LEGACY = 1, THEME_SIMPLE = 2;
     /** Cover style: edge to edge, a rounded card with its glow, or a spinning record (plain or with a black rim). */
     public static final int ART_IMMERSIVE = 0, ART_CARD = 1, ART_VINYL = 2, ART_VINYL_LEGACY = 3;
-    public static final int SEEK_CAPSULE = 0, SEEK_WAVEFORM = 1;
+    /** Seekbar styles: the glowing line, Glacier's wave, Minimal's capsule and waveform, and those no style starts with. */
+    public static final int SEEK_LINE = 0, SEEK_WAVE = 1, SEEK_CAPSULE = 2, SEEK_WAVEFORM = 3, SEEK_SLIM = 4, SEEK_HANDLE = 5,
+            SEEK_TAPER = 6, SEEK_DOTS = 7, SEEK_BLOCKS = 8, SEEK_BEATS = 9;
 
     public static int minimal(Context context, String option) {
         return prefs(context).getInt("minimal_" + option, 0);
@@ -2085,9 +2187,9 @@ public final class MeeTune {
     public static String playerLook(Context context) {
         int style = playerStyle(context);
         StringBuilder look = new StringBuilder().append(style).append(totalTime(context)).append(playerVolume(context))
-                .append(coverStyle(context));
+                .append(coverStyle(context)).append('s').append(seekStyle(context)).append('s');
         if (style == STYLE_MINIMAL) {
-            for (String option : new String[] {MIN_THEME, MIN_SEEK, MIN_TALL, MIN_HIDE_HANDLE}) look.append(minimal(context, option));
+            for (String option : new String[] {MIN_THEME, MIN_TALL, MIN_HIDE_HANDLE}) look.append(minimal(context, option));
         }
         return look.toString();
     }
@@ -2142,6 +2244,18 @@ public final class MeeTune {
 
     static void setCoverStyle(Context context, int art) {
         prefs(context).edit().putInt("cover_style_" + playerStyle(context), art).apply();
+    }
+
+    /** The bar's SEEK_*, each player style its own, starting as the style is drawn ("minimal_seek" was Minimal's choice before). */
+    public static int seekStyle(Context context) {
+        int style = playerStyle(context);
+        int first = glacierPlayer(context) ? SEEK_WAVE
+                : style == STYLE_MINIMAL ? (minimal(context, "seek") == 1 ? SEEK_WAVEFORM : SEEK_CAPSULE) : SEEK_LINE;
+        return prefs(context).getInt("seek_style_" + style, first);
+    }
+
+    static void setSeekStyle(Context context, int seek) {
+        prefs(context).edit().putInt("seek_style_" + playerStyle(context), seek).apply();
     }
 
     static void setCoverGlow(Context context, boolean on) {

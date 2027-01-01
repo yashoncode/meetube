@@ -590,12 +590,45 @@ final class MusicApi {
      * artist and album links. {@code playlistId} (a radio's RDAMVM..., an album's) gives that queue.
      */
     static List<Item> radio(Context context, String videoId, @Nullable String playlistId) throws Exception {
-        JSONObject body = new JSONObject().put("videoId", videoId).put("isAudioOnly", true);
+        return queue(context, videoId, playlistId, false).songs;
+    }
+
+    /** A queue's songs and how it goes on: its next page, and the mix YouTube Music would play after it. */
+    static final class Queue {
+        List<Item> songs;
+        @Nullable String token;
+        @Nullable String automix;
+    }
+
+    /** {@link #radio} with how it goes on. No {@code videoId}: {@code playlistId} from its top; {@code noAccount}: as a stranger hears it. */
+    static Queue queue(Context context, @Nullable String videoId, @Nullable String playlistId, boolean noAccount) throws Exception {
+        JSONObject body = new JSONObject().put("isAudioOnly", true);
+        if (videoId != null) body.put("videoId", videoId);
         if (playlistId != null) body.put("playlistId", playlistId);
+        return queue(post(context, "next", body, noAccount), playlistId);
+    }
+
+    /** The page of {@code playlistId}'s queue that {@code token} ({@link Queue#token}) asks for. */
+    static Queue queueMore(Context context, String token, @Nullable String playlistId) throws Exception {
+        return queue(post(context, "next", new JSONObject().put("continuation", token)), playlistId);
+    }
+
+    static Queue queue(JSONObject answer, @Nullable String playlistId) {
+        Queue queue = new Queue();
+        JSONObject next = find(answer, "nextRadioContinuationData", "nextContinuationData");
+        queue.token = next != null ? next.optString("continuation", null) : null;
+        JSONObject automix = obj(find(answer, "automixPlaylistVideoRenderer"), "navigationEndpoint", "watchPlaylistEndpoint");
+        queue.automix = automix != null ? automix.optString("playlistId", null) : null;
+        queue.songs = songs(answer, playlistId);
+        return queue;
+    }
+
+    private static List<Item> songs(JSONObject answer, @Nullable String playlistId) {
         List<JSONObject> panels = new java.util.ArrayList<>();
-        panels(post(context, "next", body), panels, 0);
+        panels(answer, panels, 0);
         List<Item> out = new java.util.ArrayList<>();
         for (JSONObject renderer : panels) {
+            if (renderer.has("unplayableText")) continue;
             Item item = new Item();
             item.videoId = renderer.optString("videoId", null);
             item.title = text(renderer.opt("title"));

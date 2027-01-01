@@ -86,6 +86,7 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
 
     private final List<MusicApi.Item> mSongs = new ArrayList<>();
     private final Set<String> mSeen = new HashSet<>();
+    private static final int SHOWN_MAX = 300;
     private final Handler mMain = new Handler(Looper.getMainLooper());
     private RecyclerView mPager;
     private LinearLayoutManager mLayout;
@@ -352,27 +353,29 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
     /** {@code seed} null: the first batch, around a song played lately. Else more, around {@code seed}. */
     private void load(@Nullable MusicApi.Item seed) {
         mLoadingMore = true;
+        Set<String> seen = new HashSet<>(mSeen);
         MeeTune.run(this, () -> {
             List<MusicApi.Item> played = new ArrayList<>();
-            for (MusicApi.Shelf shelf : MeeTune.history(this)) played.addAll(shelf.items);
-            MusicApi.Item from = seed;
-            if (from == null && !played.isEmpty()) { // one of the last ten, so each visit starts elsewhere
-                from = played.get(new java.util.Random().nextInt(Math.min(10, played.size())));
+            for (MusicApi.Shelf shelf : MeeTune.history(this)) {
+                for (MusicApi.Item item : shelf.items) if (!MeeTuneLocal.is(item.videoId)) played.add(item);
             }
-            if (from == null) { // nothing played yet: a song from Explore
+            MusicApi.Item from = seed;
+            if (from == null && played.isEmpty()) { // nothing played yet: a song from Explore
                 for (MusicApi.Shelf shelf : MusicApi.browse(this, "FEmusic_explore", null)) {
                     for (MusicApi.Item item : shelf.items) {
                         if (from == null && item.kind == MusicApi.SONG && item.playable()) from = item;
                     }
                 }
             }
-            if (from == null) return new ArrayList<MusicApi.Item>();
-            List<MusicApi.Item> radio = MusicApi.radio(this, from.videoId, "RDAMVM" + from.videoId);
-            Set<String> heard = new HashSet<>();
-            for (MusicApi.Item item : played) heard.add(item.videoId);
-            List<MusicApi.Item> fresh = new ArrayList<>();
-            for (MusicApi.Item item : radio) if (!heard.contains(item.videoId)) fresh.add(item);
-            return fresh.size() >= 5 ? fresh : radio; // a small history's radio is mostly heard: keep it whole
+            if (from == null && played.isEmpty()) return new ArrayList<MusicApi.Item>();
+            Set<String> known = MeeTune.heard(this, played);
+            known.addAll(seen);
+            known.addAll(shown());
+            List<MusicApi.Item> fresh = MeeTuneRadio.discover(this, played, from, known);
+            if (fresh.size() >= 5) return fresh;
+            known = MeeTune.heard(this, played); // all that is near was shown on an earlier visit: show it again
+            known.addAll(seen);
+            return MeeTuneRadio.discover(this, played, from, known);
         }, (songs, error) -> {
             mLoadingMore = false;
             mLoading.setVisibility(View.GONE);
@@ -390,6 +393,26 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
                 if (mSongs.size() > 1) mMain.postDelayed(this::swipeHint, 900);
             }
         });
+    }
+
+    /** The last songs Discover showed, by MeeTuneRadio key, oldest first: a new visit brings others. */
+    private Set<String> shown() {
+        Set<String> shown = new java.util.LinkedHashSet<>();
+        try {
+            org.json.JSONArray saved = new org.json.JSONArray(MeeTune.prefs(this).getString("discover_shown", "[]"));
+            for (int i = 0; i < saved.length(); i++) shown.add(saved.optString(i));
+        } catch (org.json.JSONException ignored) { // none kept
+        }
+        return shown;
+    }
+
+    private void noteShown(MusicApi.Item song) {
+        List<String> shown = new ArrayList<>(shown());
+        String key = MeeTuneRadio.key(song);
+        shown.remove(key);
+        shown.add(key);
+        if (shown.size() > SHOWN_MAX) shown = shown.subList(shown.size() - SHOWN_MAX, shown.size());
+        MeeTune.prefs(this).edit().putString("discover_shown", new org.json.JSONArray(shown).toString()).apply();
     }
 
     /**
@@ -461,6 +484,7 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
         mFailed = false;
         mHandedOff = false;
         MusicApi.Item song = mSongs.get(at);
+        noteShown(song);
         quietOthers();
         mPaused = false;
         mPreview.setPaused(false);

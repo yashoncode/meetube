@@ -1637,21 +1637,28 @@ final class MeeTuneSettings {
     /**
      * MEETUNE(player style): a picture of each style, as MeeTube's Customization tiles: a tap picks it
      * with a bounce and the check moves. The open player takes it when it comes back (the activity
-     * builds its page again). Under them the Cover styles, the picked player style's own.
+     * builds its page again). Under them the Cover and Seekbar styles, the picked player style's own.
      */
     private void playerStyle() {
         android.graphics.drawable.Drawable[] looks = new android.graphics.drawable.Drawable[MeeTuneSongMenu.STYLES.length];
         for (int i = 0; i < looks.length; i++) looks[i] = new StylePicture(mActivity, i);
         android.graphics.drawable.Drawable[] covers = new android.graphics.drawable.Drawable[MeeTuneSongMenu.COVERS.length];
         for (int i = 0; i < covers.length; i++) covers[i] = new CoverPicture(mActivity, i);
-        java.util.function.IntConsumer[] cover = new java.util.function.IntConsumer[1];
+        java.util.function.IntConsumer[] cover = new java.util.function.IntConsumer[1], seek = new java.util.function.IntConsumer[1];
         tiles(MeeTuneSongMenu.STYLES, looks, STYLE_TILE, 236, MeeTune.playerStyle(mActivity), style -> {
             MeeTune.setPlayerStyle(mActivity, style);
             cover[0].accept(MeeTune.coverStyle(mActivity));
+            seek[0].accept(MeeTune.seekStyle(mActivity));
         });
         header(R.string.meetune_cover_style);
         cover[0] = tiles(MeeTuneSongMenu.COVERS, covers, COVER_TILE, 116, MeeTune.coverStyle(mActivity),
                 art -> MeeTune.setCoverStyle(mActivity, art));
+        header(R.string.meetune_min_seek);
+        android.graphics.drawable.Drawable[] seeks = new android.graphics.drawable.Drawable[MeeTuneSongMenu.SEEKS.length];
+        for (int i = 0; i < seeks.length; i++) {
+            seeks[i] = com.newtube.mobile.ui.playback.MeeTunePlayerSkin.GlowSeek.picture(mActivity, i);
+        }
+        seek[0] = tiles(MeeTuneSongMenu.SEEKS, seeks, 148, 64, MeeTune.seekStyle(mActivity), style -> MeeTune.setSeekStyle(mActivity, style));
     }
 
     /** A sideways row of pictures, one checked; what it returns moves the check without picking. */

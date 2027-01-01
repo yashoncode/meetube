@@ -304,6 +304,7 @@ public final class MeeTunePlayerSkin {
         mLike = mRoot.findViewById(R.id.meetune_player_like);
         mSeek = mRoot.findViewById(R.id.meetune_player_seek);
         ((GlowSeek) mSeek).setPictureThumb(true); // MeeTune's own seek bar picture, when one is picked
+        ((GlowSeek) mSeek).setStyle(MeeTune.seekStyle(context));
         mElapsed = mRoot.findViewById(R.id.meetune_player_elapsed);
         mRemaining = mRoot.findViewById(R.id.meetune_player_remaining);
         mEnhance = mRoot.findViewById(R.id.meetune_player_enhance);
@@ -3860,8 +3861,6 @@ public final class MeeTunePlayerSkin {
         for (int id : new int[] {R.id.meetune_player_previous, R.id.meetune_player_next, R.id.meetune_player_play}) {
             ((GlowIcon) mRoot.findViewById(id)).setPlain(true);
         }
-        ((GlowSeek) mSeek).setBar(MeeTune.minimal(context, MeeTune.MIN_SEEK) == MeeTune.SEEK_WAVEFORM
-                ? GlowSeek.WAVEFORM : GlowSeek.CAPSULE);
         mLyricsOn = rounded(0x33FFFFFF, 999 * dp);
         if (MeeTune.minimal(context, MeeTune.MIN_HIDE_HANDLE) == 1) {
             mRoot.findViewById(R.id.meetune_player_handle).setBackground(null); // swipe down and Back still minimize
@@ -4057,10 +4056,6 @@ public final class MeeTunePlayerSkin {
         View options = mRoot.findViewById(R.id.meetune_player_lyrics_options);
         ((GlassView) options.getParent()).setGlassShown(false);
         options.setBackground(ripple(fill(0x33FFFFFF, 0x2EFFFFFF, 22 * dp, dp)));
-        // The bar: a wave up to a round thumb; padded by the thumb so a drag lands where it is drawn.
-        int thumb = Math.round(GlowSeek.THUMB_DP * dp);
-        mSeek.setPadding(thumb, 0, thumb, 0);
-        ((GlowSeek) mSeek).setWavy(true);
         // Back and next round, play a wide pill in the cover's colour (plain drawables:
         // bounce leaves back and next to their arrows' slide and play to its press).
         for (int id : new int[] {R.id.meetune_player_previous, R.id.meetune_player_next}) {
@@ -4738,7 +4733,7 @@ public final class MeeTunePlayerSkin {
         }
         boolean playing = mControls.playing();
         mPlay.setImageResource(playing ? R.drawable.ic_meetune_pause : R.drawable.ic_meetune_play);
-        if (mGlacier) ((GlowSeek) mSeek).setMoving(playing);
+        ((GlowSeek) mSeek).setMoving(playing);
         ((GlowSeek) mSeek).setPicturePlaying(playing);
         ((FadeImage) mArt).setSpinning(playing && disc());
         if (mBlobs != null) mBlobs.setMoving(playing);
@@ -5291,16 +5286,20 @@ public final class MeeTunePlayerSkin {
         static final float THUMB_DP = 11;
         /** The wave's flow: radians a millisecond, one wavelength in 1.5 s, toward the thumb. */
         private static final float WAVE_SPEED = (float) (2 * Math.PI / 1500);
-        private boolean mWavy;
-        private int mWaveColor = 0xFFF2F2F2;
+        private int mStyle = MeeTune.SEEK_LINE;
+        private int mWaveColor = 0xF2FFFFFF;
         private final android.graphics.Path mWave = new android.graphics.Path();
 
-        /** Glacier: the played part a wave up to a round thumb, the rest a faint straight line. */
-        public void setWavy(boolean on) {
-            mWavy = on;
+        /** One of MeeTune's SEEK_*; the song's bar only. Padded by half its knob, so a drag lands where it is drawn. */
+        public void setStyle(int style) {
+            mStyle = style;
+            int pad = Math.round(mDensity * (style == MeeTune.SEEK_WAVE ? THUMB_DP : style == MeeTune.SEEK_SLIM ? SLIM_DP
+                    : style == MeeTune.SEEK_HANDLE ? 2 : 0));
+            setPadding(pad, 0, pad, 0);
             invalidate();
         }
 
+        /** The played part's colour: Glacier's from the cover, white in the others. */
         public void setWaveColor(int color) {
             mWaveColor = color;
             invalidate();
@@ -5311,14 +5310,26 @@ public final class MeeTunePlayerSkin {
         private long mPhaseAt;
 
         /**
-         * Glacier: the wave flows while the song plays and holds still on pause. Each drawn frame asks
-         * for the next, so it stops by itself while the bar is off screen (nothing draws).
+         * The wave flows (and Beats dances) while the song plays and holds still on pause. Each drawn
+         * frame asks for the next, so it stops by itself while the bar is off screen (nothing draws).
          */
         public void setMoving(boolean moving) {
             if (mMoving == moving) return;
             mMoving = moving;
             mPhaseAt = 0;
             postInvalidateOnAnimation();
+        }
+
+        private void flow() {
+            if (mMoving) {
+                long now = android.os.SystemClock.uptimeMillis();
+                if (mPhaseAt != 0) mPhase = (mPhase + (now - mPhaseAt) * WAVE_SPEED) % (float) (2 * Math.PI);
+                boolean flowing = awake(this); // under a sheet or a scrolling menu the wave holds (issue #488)
+                mPhaseAt = flowing ? now : 0; // and flows on from there, without a jump
+                if (flowing) postInvalidateOnAnimation();
+            } else {
+                mPhaseAt = 0;
+            }
         }
 
         private void drawWave(Canvas canvas) {
@@ -5334,15 +5345,7 @@ public final class MeeTunePlayerSkin {
             mFill.setColor(0x40FFFFFF);
             if (x + r + gap < end) canvas.drawLine(x + r + gap, cy, end, cy, mFill);
             float played = x - r - gap;
-            if (mMoving) {
-                long now = android.os.SystemClock.uptimeMillis();
-                if (mPhaseAt != 0) mPhase = (mPhase + (now - mPhaseAt) * WAVE_SPEED) % (float) (2 * Math.PI);
-                boolean flowing = awake(this); // under a sheet or a scrolling menu the wave holds (issue #488)
-                mPhaseAt = flowing ? now : 0; // and flows on from there, without a jump
-                if (flowing) postInvalidateOnAnimation();
-            } else {
-                mPhaseAt = 0;
-            }
+            flow();
             if (played > start) {
                 float amp = 3 * mDensity * (1f - mPop), wave = 32 * mDensity; // flat under the finger
                 mWave.rewind();
@@ -5370,70 +5373,181 @@ public final class MeeTunePlayerSkin {
             canvas.drawCircle(x, cy, r - 3.5f * mDensity, mFill);
         }
 
-        /** Minimal's bars: a thick capsule with no knob, or the song as a row of sound bars. */
-        static final int CAPSULE = 1, WAVEFORM = 2;
-        private int mBar;
-        private final android.graphics.Path mCapsule = new android.graphics.Path();
+        /** Slim's round knob's radius. */
+        private static final float SLIM_DP = 6;
+        private static final int TRACK = 0x47FFFFFF;
+        private final android.graphics.Path mShape = new android.graphics.Path();
 
-        void setBar(int bar) {
-            mBar = bar;
-            invalidate();
+        /** {@link #mWaveColor}, {@code part} (0..1) of it. */
+        private int played(float part) {
+            return Math.round((mWaveColor >>> 24) * part) << 24 | mWaveColor & 0x00FFFFFF;
+        }
+
+        private void pill(Canvas canvas, float left, float right, float cy, float half) {
+            canvas.drawRoundRect(left, cy - half, right, cy + half, half, half, mFill);
         }
 
         private void drawBar(Canvas canvas) {
-            float w = getWidth(), cy = getHeight() / 2f;
-            float x = getMax() > 0 ? w * getProgress() / getMax() : 0f;
+            float w = getWidth(), cy = getHeight() / 2f, pad = getPaddingLeft();
+            float p = getMax() > 0 ? Math.min(1f, (float) getProgress() / getMax()) : 0f;
+            float x = pad + (w - 2 * pad) * p;
             mFill.setStyle(Paint.Style.FILL);
-            if (mBar == CAPSULE) {
-                float half = 3.5f * mDensity * (1f + 0.7f * mPop);
-                mCapsule.rewind(); // the played part ends straight inside the rounded track
-                mCapsule.addRoundRect(0, cy - half, w, cy + half, half, half, android.graphics.Path.Direction.CW);
-                int save = canvas.save();
-                canvas.clipPath(mCapsule);
-                mFill.setColor(0x47FFFFFF);
-                canvas.drawRect(0, cy - half, w, cy + half, mFill);
-                canvas.restoreToCount(save);
-                mFill.setColor(0xF2FFFFFF);
-                drawTail(canvas, 0, x, cy, half); // around the track, so not inside its clip
-                save = canvas.save();
-                canvas.clipPath(mCapsule);
-                canvas.drawRect(0, cy - half, x, cy + half, mFill);
-                canvas.restoreToCount(save);
-                mFill.setShader(null);
-            } else {
-                // ponytail: a drawn pattern, the same for every song: YouTube gives no waveform to show.
-                float bar = 3 * mDensity, step = 5.5f * mDensity;
-                int count = (int) ((w + step - bar) / step);
-                float lead = (w - (count * step - (step - bar))) / 2f;
-                boolean tail = drawTail(canvas, 0, x, cy, 3 * mDensity);
-                Shader glow = tail ? mFill.getShader() : null;
-                for (int i = 0; i < count; i++) {
-                    float left = lead + i * step;
-                    double level = 0.5 + 0.28 * Math.sin(i * 0.55) + 0.22 * Math.sin(i * 1.9 + 1);
-                    float half = (float) (2 + 9 * level) * mDensity * (1f + 0.15f * mPop);
-                    mFill.setShader(null);
-                    mFill.setColor(0x47FFFFFF);
-                    canvas.drawRoundRect(left, cy - half, left + bar, cy + half, bar / 2f, bar / 2f, mFill);
-                    float done = Math.max(0f, Math.min(1f, (x - left) / bar)); // the bar being played fills up
-                    if (done > 0f) {
-                        mFill.setShader(glow);
-                        mFill.setColor(Math.round(0xF2 * done) << 24 | 0x00FFFFFF);
-                        canvas.drawRoundRect(left, cy - half, left + bar, cy + half, bar / 2f, bar / 2f, mFill);
-                    }
+            mFill.setShader(null);
+            mFill.setColor(TRACK);
+            switch (mStyle) {
+                case MeeTune.SEEK_CAPSULE: { // the played part ends straight inside the rounded track
+                    float half = 3.5f * mDensity * (1f + 0.7f * mPop);
+                    pill(canvas, 0, w, cy, half);
+                    mFill.setColor(mWaveColor);
+                    drawTail(canvas, 0, x, cy, half); // around the track, so not inside its clip
+                    mShape.rewind();
+                    mShape.addRoundRect(0, cy - half, w, cy + half, half, half, android.graphics.Path.Direction.CW);
+                    int save = canvas.save();
+                    canvas.clipPath(mShape);
+                    canvas.drawRect(0, cy - half, x, cy + half, mFill);
+                    canvas.restoreToCount(save);
+                    break;
                 }
-                mFill.setShader(null);
+                case MeeTune.SEEK_SLIM: { // a hairline and a round knob
+                    float half = 1.5f * mDensity * (1f + 0.5f * mPop);
+                    pill(canvas, 0, w, cy, half);
+                    mFill.setColor(mWaveColor);
+                    drawTail(canvas, 0, x, cy, half);
+                    pill(canvas, 0, x, cy, half);
+                    mFill.setShader(null);
+                    if (mPicture == null) canvas.drawCircle(x, cy, SLIM_DP * mDensity * (1f + 0.4f * mPop), mFill);
+                    break;
+                }
+                case MeeTune.SEEK_HANDLE: { // a thick track cut by an upright handle, a dot at its end
+                    float half = 6 * mDensity, gap = 6 * mDensity, grip = (2f - 0.8f * mPop) * mDensity, in = 2 * mDensity;
+                    if (x + gap < w - in) part(canvas, x + gap, w, cy, half, in, half);
+                    mFill.setColor(mWaveColor);
+                    if (x + gap < w - 2 * half) canvas.drawCircle(w - half, cy, 2 * mDensity, mFill);
+                    if (x - gap > in) {
+                        drawTail(canvas, 0, x - gap, cy, half);
+                        part(canvas, 0, x - gap, cy, half, half, in);
+                        mFill.setShader(null);
+                    }
+                    if (mPicture == null) canvas.drawRoundRect(x - grip, cy - 13 * mDensity, x + grip, cy + 13 * mDensity, grip, grip, mFill);
+                    break;
+                }
+                case MeeTune.SEEK_TAPER: { // thin where the song began, full at its head
+                    float thin = mDensity, half = 4.5f * mDensity * (1f + 0.5f * mPop);
+                    pill(canvas, 0, w, cy, thin);
+                    mFill.setColor(mWaveColor);
+                    float round = Math.min(half, x); // the first seconds: a small head, growing
+                    if (x <= 0) break;
+                    drawTail(canvas, 0, x, cy, round);
+                    mShape.rewind();
+                    mShape.moveTo(0, cy - Math.min(thin, round));
+                    mShape.lineTo(x - round, cy - round);
+                    mShape.arcTo(x - 2 * round, cy - round, x, cy + round, -90, 180, false);
+                    mShape.lineTo(0, cy + Math.min(thin, round));
+                    mShape.close();
+                    canvas.drawPath(mShape, mFill);
+                    break;
+                }
+                default:
+                    drawCells(canvas, w, x, cy);
             }
+            mFill.setShader(null);
             if (mPicture != null) drawPicture(canvas, x, cy);
+        }
+
+        /** A piece of a track, its two ends rounded each its own way. */
+        private void part(Canvas canvas, float left, float right, float cy, float half, float start, float end) {
+            float room = (right - left) / 2f;
+            start = Math.min(start, room);
+            end = Math.min(end, room);
+            mShape.rewind();
+            mShape.addRoundRect(left, cy - half, right, cy + half,
+                    new float[] {start, start, end, end, end, end, start, start}, android.graphics.Path.Direction.CW);
+            canvas.drawPath(mShape, mFill);
+        }
+
+        /** The bars made of one shape over and over: sound bars, beats, dots, blocks; the one being played fills up. */
+        private void drawCells(Canvas canvas, float w, float x, float cy) {
+            boolean beats = mStyle == MeeTune.SEEK_BEATS, dots = mStyle == MeeTune.SEEK_DOTS, blocks = mStyle == MeeTune.SEEK_BLOCKS;
+            if (beats) flow();
+            float cell = (blocks ? 14 : dots ? 4 : 3) * mDensity, step = cell + (blocks ? 3 : dots ? 5 : 2.5f) * mDensity;
+            int count = Math.max(1, (int) ((w + step - cell) / step));
+            if (blocks) cell += (w - (count * step - (step - cell))) / count; // edge to edge
+            if (blocks) step = cell + 3 * mDensity;
+            float lead = (w - (count * step - (step - cell))) / 2f;
+            Shader glow = drawTail(canvas, 0, x, cy, 3 * mDensity) ? mFill.getShader() : null;
+            for (int i = 0; i < count; i++) {
+                float left = lead + i * step;
+                float done = Math.max(0f, Math.min(1f, (x - left) / cell));
+                float half;
+                if (blocks) {
+                    half = 3.5f * mDensity * (1f + 0.5f * mPop);
+                } else if (dots) {
+                    half = cell / 2f * (1f + 0.25f * done + 0.25f * mPop);
+                } else if (beats) { // flat ahead, dancing behind; whole turns of the phase, so its wrap doesn't jump
+                    double level = 0.5 + 0.3 * Math.sin(i * 0.9 + 2 * mPhase) + 0.2 * Math.sin(i * 2.3 - 3 * mPhase);
+                    half = (1.5f + 8.5f * (float) level * done) * mDensity * (1f + 0.15f * mPop);
+                } else {
+                    // ponytail: a drawn pattern, the same for every song: YouTube gives no waveform to show.
+                    double level = 0.5 + 0.28 * Math.sin(i * 0.55) + 0.22 * Math.sin(i * 1.9 + 1);
+                    half = (float) (2 + 9 * level) * mDensity * (1f + 0.15f * mPop);
+                }
+                float side = dots ? half - cell / 2f : 0, r = blocks ? 2 * mDensity : dots ? half : cell / 2f;
+                mFill.setShader(null);
+                mFill.setColor(TRACK);
+                canvas.drawRoundRect(left - side, cy - half, left + cell + side, cy + half, r, r, mFill);
+                if (done <= 0f) continue;
+                mFill.setShader(glow);
+                mFill.setColor(blocks ? mWaveColor : played(done));
+                int save = canvas.save();
+                if (blocks) canvas.clipRect(left, 0, left + cell * done, getHeight()); // a wide one fills from its start
+                canvas.drawRoundRect(left - side, cy - half, left + cell + side, cy + half, r, r, mFill);
+                canvas.restoreToCount(save);
+            }
+        }
+
+        /** A small picture of {@code style} for the settings, drawn by the bar itself. */
+        public static android.graphics.drawable.Drawable picture(Context context, int style) {
+            GlowSeek bar = new GlowSeek(context, null);
+            float density = bar.mDensity;
+            bar.setBackground(null);
+            bar.setThumb(null);
+            bar.setProgressDrawable(androidx.core.content.ContextCompat.getDrawable(context, R.drawable.meetune_seek));
+            bar.setMax(100);
+            bar.setProgress(56);
+            bar.setStyle(style);
+            Paint tile = new Paint(Paint.ANTI_ALIAS_FLAG);
+            tile.setColor(0xFF1B1719); // the player is dark in both themes
+            return new android.graphics.drawable.Drawable() {
+                @Override
+                public void draw(@androidx.annotation.NonNull Canvas canvas) {
+                    android.graphics.Rect b = getBounds();
+                    canvas.drawRoundRect(b.left, b.top, b.right, b.bottom, 16 * density, 16 * density, tile);
+                    int side = Math.round(16 * density), w = b.width() - 2 * side, h = Math.round(28 * density);
+                    if (w <= 0) return;
+                    if (bar.getWidth() != w) {
+                        bar.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
+                        bar.layout(0, 0, w, h);
+                    }
+                    int save = canvas.save();
+                    canvas.translate(b.left + side, b.exactCenterY() - h / 2f);
+                    bar.draw(canvas);
+                    canvas.restoreToCount(save);
+                }
+
+                @Override public void setAlpha(int alpha) { }
+                @Override public void setColorFilter(@Nullable android.graphics.ColorFilter filter) { }
+                @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+            };
         }
 
         @Override
         protected synchronized void onDraw(Canvas canvas) {
-            if (mBar != 0) {
-                drawBar(canvas);
+            if (mStyle == MeeTune.SEEK_WAVE) {
+                drawWave(canvas);
                 return;
             }
-            if (mWavy) {
-                drawWave(canvas);
+            if (mStyle != MeeTune.SEEK_LINE) {
+                drawBar(canvas);
                 return;
             }
             int range = getMax();
@@ -5443,7 +5557,7 @@ public final class MeeTunePlayerSkin {
                     ? getProgressDrawable().getIntrinsicHeight() : 8 * mDensity;
             float half = line / 2f * (1f + 0.6f * mPop);
             boolean thin = line < 6 * mDensity; // the volume: softer white, a smaller glow
-            mFill.setColor(thin ? 0x99FFFFFF : 0xF2FFFFFF);
+            mFill.setColor(thin ? 0x99FFFFFF : mWaveColor);
             mHalo.setColor(thin ? 0x33FFFFFF : 0x73FFFFFF);
             if (range > 0 && progress > 0 && GlowProgressBar.enabled(getContext())) {
                 int left = getPaddingLeft();
