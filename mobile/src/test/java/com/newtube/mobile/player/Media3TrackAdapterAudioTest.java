@@ -486,4 +486,23 @@ public class Media3TrackAdapterAudioTest {
 
         assertEquals("en (original)", audioOverride()[0]);
     }
+
+    @Test
+    public void presetsFollowRouteAndBitrateWithoutChangingLanguage() {
+        String en = "en (original)";
+        Format surround = audio("328", "mp4a.40.2", 384000, en, C.ROLE_FLAG_MAIN)
+                .buildUpon().setChannelCount(6).build();
+        Tracks tracks = new Tracks(ImmutableList.of(
+                group(new TrackGroup("surround", surround)),
+                group(new TrackGroup("stereo", audio("251", "opus", 160000, en, C.ROLE_FLAG_MAIN),
+                        audio("250", "opus", 80000, en, C.ROLE_FLAG_MAIN))),
+                group(new TrackGroup("dub", audio("141", "mp4a.40.2", 256000, "es (dubbed)", C.ROLE_FLAG_DUB)))));
+        adapter.setListeningMode(AudioMode.PURE, true);
+        adapter.onTracksChanged(tracks);
+        assertEquals("251", audioOverride()[1]);
+        adapter.setListeningMode(AudioMode.PURE, false);
+        assertEquals("328", audioOverride()[1]);
+        adapter.setMaxAudioBitrate(96000);
+        assertEquals("250", audioOverride()[1]);
+    }
 }

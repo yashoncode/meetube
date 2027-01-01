@@ -167,11 +167,12 @@ public final class HeadphonePicker {
             status.setVisibility(View.VISIBLE);
             list.setEnabled(false);
             Context app = themed.getApplicationContext();
+            String route = HeadphoneEq.currentRoute(app);
             new Thread(() -> {
                 boolean ok;
                 try {
                     String file = entry.path.substring(entry.path.lastIndexOf('/') + 1);
-                    ok = HeadphoneEq.set(app, entry.name, fetch(BASE + entry.path + "/" + file + "%20ParametricEQ.txt"));
+                    ok = HeadphoneEq.set(app, route, entry.name, fetch(BASE + entry.path + "/" + file + "%20ParametricEQ.txt"));
                 } catch (IOException e) {
                     ok = false;
                 }

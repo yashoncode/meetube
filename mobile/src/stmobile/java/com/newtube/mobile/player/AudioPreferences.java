@@ -37,9 +37,9 @@ public final class AudioPreferences {
         prefs(context).edit().putBoolean("volume_boost", enabled).apply();
     }
 
-    /** Spatial sound on videos, a MeeTuneSpatial level: Wide by default, as on MeeTune songs. */
+    /** Leave video dialogue and stereo separation intact unless the listener opts in. */
     public static int getSpatialLevel(Context context) {
-        return prefs(context).getInt("spatial", com.newtube.mobile.ui.meetune.MeeTuneSpatial.WIDE);
+        return prefs(context).getInt("spatial", com.newtube.mobile.ui.meetune.MeeTuneSpatial.OFF);
     }
 
     public static void setSpatialLevel(Context context, int level) {

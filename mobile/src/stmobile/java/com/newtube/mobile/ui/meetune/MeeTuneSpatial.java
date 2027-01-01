@@ -12,6 +12,7 @@ import androidx.media3.common.audio.BaseAudioProcessor;
 import com.newtube.mobile.player.BassSwap;
 
 import java.nio.ByteBuffer;
+import java.util.Arrays;
 
 /**
  * MEETUNE(issue #262): Spatial sound for MeeTune songs on headphones, in software so it works on any
@@ -20,9 +21,9 @@ import java.nio.ByteBuffer;
  * inside your head, and a few early reflections that differ per ear give it a room. Cinema adds a
  * deeper bass. Loudness is kept level with the dry sound and peaks are softly held, and changes glide
  * in over ~50 ms so switching never clicks. Off: an untouched copy. MeeTube videos get the same
- * sound from their own setting (Settings > Audio preferences), Wide by default too.
+ * sound from their own setting (Settings > Audio preferences), off by default.
  *
- * <p>Wide (the default) is Auris's simpler, brighter trick instead of the head model: the stereo
+ * <p>Wide (the default for songs) is Auris's simpler, brighter trick instead of the head model: the stereo
  * difference times 2.5 and a dulled 15 ms crossfeed from the other ear, at 0.82 to make room.
  * That is for MeeTube videos. A MeeTune song gets a cleaner one: the difference times 1.8 above
  * ~200 Hz only, the middle and the bass as recorded, and its level matching ({@link BassSwap#setTrim})
@@ -122,7 +123,7 @@ public final class MeeTuneSpatial {
 
     /** MeeTube videos' level (AudioPreferences keeps it). */
     public static void setVideoLevel(int level) {
-        if (level < OFF || level > WIDE) level = WIDE;
+        if (level < OFF || level > WIDE) level = OFF;
         sVideoBass = BASS[level];
         sVideoWide = level == WIDE;
         sVideoAmount = AMOUNTS[level];
@@ -206,6 +207,7 @@ public final class MeeTuneSpatial {
         private float mWideLow;
         private boolean mFloat;
         private boolean mConfigured;
+        private boolean mHasHistory;
         /** Hand Android 5.1 for its spatial audio (head tracking) instead of rendering for the ears here. */
         private boolean mSurround;
         private boolean mPendingSurround;
@@ -331,6 +333,23 @@ public final class MeeTuneSpatial {
             return out;
         }
 
+        // Bypass stops advancing the delay lines. Drop their contents once, after the
+        // fade, so switching back on cannot replay samples from before the bypass.
+        private void clearHistory() {
+            if (!mHasHistory) return;
+            mHasHistory = false;
+            Arrays.fill(mDelayL, 0f);
+            Arrays.fill(mDelayR, 0f);
+            Arrays.fill(mMidRing, 0f);
+            Arrays.fill(mSideRing, 0f);
+            Arrays.fill(mHistory, 0f);
+            mFeedL = mFeedR = mWideLow = 0f;
+            mSideLow = mBassLow = mRoomLow = 0f;
+            mOrbitLowL = mOrbitLowR = mOrbitDullL = mOrbitDullR = 0f;
+            mLimit = 1f;
+            mHold = 0;
+        }
+
         @Override
         public void queueInput(ByteBuffer input) {
             int size = input.remaining();
@@ -354,6 +373,7 @@ public final class MeeTuneSpatial {
             if (goal == 0f && mWet < 1e-4f && bassGoal == 0f && mBassWet < 1e-4f
                     && wideGoal == 0f && mWideWet < 1e-4f
                     && orbitGoal == 0f && mOrbitWet < 1e-4f && trim == 1f && mTrim == 1f) {
+                clearHistory();
                 mWet = 0f;
                 mBassWet = 0f;
                 mWideWet = 0f;
@@ -375,6 +395,7 @@ public final class MeeTuneSpatial {
                 output.flip();
                 return;
             }
+            mHasHistory = true;
             int taps = mMidTaps.length;
             while (input.remaining() >= frameBytes) {
                 mWet += (goal - mWet) * mGlide;

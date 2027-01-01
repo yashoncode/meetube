@@ -1,0 +1,11 @@
+<resources>
+    <string name="listening_mode">Listening mode</string>
+    <string name="listening_custom">Custom</string>
+    <string name="listening_custom_desc">Use your individual effects, loudness and spatial settings.</string>
+    <string name="listening_pure">Pure</string>
+    <string name="listening_pure_desc">Play the original mix without player EQ, boost, normalization or spatial effects.</string>
+    <string name="listening_voice">Crystal Voice</string>
+    <string name="listening_voice_desc">Bring speech forward, soften sharp S sounds and protect peaks. Replaces custom effects.</string>
+    <string name="listening_studio">Studio Music</string>
+    <string name="listening_studio_desc">Keep natural stereo and dynamics with peak protection. Uses the headphone profile in Equalizer instead of other effects.</string>
+</resources>

@@ -47,6 +47,24 @@ public class Media3TrackAdapter {
     /** What the app asked for, per renderer index. Never the momentary ABR rung. */
     private final FormatItem[] mTargets = new FormatItem[3];
     private Tracks mTracks = Tracks.EMPTY;
+    private boolean mQualityMode;
+    private boolean mHeadphones;
+
+    void setListeningMode(int mode, boolean headphones) {
+        boolean quality = mode != AudioMode.CUSTOM;
+        if (quality == mQualityMode && headphones == mHeadphones) return;
+        mQualityMode = quality;
+        mHeadphones = headphones;
+        if (quality && mTracks != Tracks.EMPTY) onTracksChanged(mTracks);
+    }
+
+    private boolean betterAudio(androidx.media3.common.Format candidate, TrackLocation best, int bitrate) {
+        if (!mQualityMode) return isBetterBitrate(candidate.bitrate, bitrate);
+        if (best == null) return true;
+        androidx.media3.common.Format prior = best.group.getTrackFormat(best.trackIndex);
+        return AudioRank.prefer(candidate.channelCount, candidate.bitrate, prior.channelCount,
+                prior.bitrate, mTrackSelector.getParameters().maxAudioBitrate, mHeadphones);
+    }
     /** NEWTUBE(mobile): default multi-audio videos to the untranslated ("original") track. */
     private boolean mPreferOriginalAudio;
     private List<String> mPreferredLanguages = new ArrayList<>();
@@ -247,7 +265,13 @@ public class Media3TrackAdapter {
     /** MEETUNE: a song's Streaming quality, the most its sound may take ({@code Integer.MAX_VALUE}: no cap). */
     void setMaxAudioBitrate(int bitsPerSecond) {
         if (mTrackSelector.getParameters().maxAudioBitrate != bitsPerSecond) {
-            mTrackSelector.setParameters(mTrackSelector.buildUponParameters().setMaxAudioBitrate(bitsPerSecond));
+            DefaultTrackSelector.Parameters.Builder builder = mTrackSelector.buildUponParameters()
+                    .setMaxAudioBitrate(bitsPerSecond);
+            FormatItem target = mTargets[FormatItem.TYPE_AUDIO];
+            boolean automatic = mQualityMode && (target == null || isAutoTarget(target));
+            if (automatic) builder.clearOverridesOfType(C.TRACK_TYPE_AUDIO);
+            mTrackSelector.setParameters(builder);
+            if (automatic && mTracks != Tracks.EMPTY) applyOriginalAudioDefault();
         }
     }
 
@@ -669,7 +693,7 @@ public class Media3TrackAdapter {
                 }
                 if (isOriginalAudio(group.getTrackFormat(i))) {
                     int bitrate = group.getTrackFormat(i).bitrate;
-                    if (isBetterBitrate(bitrate, bestBitrate)) {
+                    if (betterAudio(group.getTrackFormat(i), best, bestBitrate)) {
                         bestBitrate = bitrate;
                         best = new TrackLocation(group, i);
                     }
@@ -677,16 +701,31 @@ public class Media3TrackAdapter {
             }
         }
 
-        // Single-language videos: media3's own default is already right; don't pin anything.
+        // Custom leaves single-language videos adaptive. Presets rank audio independently of video.
         if (multipleLanguages) {
             TrackLocation preferred = preferredLanguageTrack();
             if (preferred != null) {
                 best = preferred;
             }
         }
-        if (best == null || !multipleLanguages) {
+        if (mQualityMode && !multipleLanguages && best == null) {
+            // Unlabelled single-language streams often have no MAIN flag.
+            for (Tracks.Group group : mTracks.getGroups()) {
+                if (group.getType() != C.TRACK_TYPE_AUDIO) continue;
+                for (int i = 0; i < group.length; i++) {
+                    androidx.media3.common.Format f = group.getTrackFormat(i);
+                    if (group.isTrackSupported(i) && f.label == null && betterAudio(f, best, bestBitrate)) {
+                        best = new TrackLocation(group, i);
+                        bestBitrate = f.bitrate;
+                    }
+                }
+            }
+        }
+        if (best == null || (!multipleLanguages && !mQualityMode)) {
             return false;
         }
+        if (mQualityMode && best.group.getTrackFormat(best.trackIndex).bitrate
+                > mTrackSelector.getParameters().maxAudioBitrate && !multipleLanguages) return false;
         if (!isAlreadyPlaying(best)) {
             mTrackSelector.setParameters(mTrackSelector.buildUponParameters()
                     .setOverrideForType(
@@ -707,9 +746,11 @@ public class Media3TrackAdapter {
     private boolean isAlreadyPlaying(TrackLocation wanted) {
         for (TrackSelectionOverride override : mTrackSelector.getParameters().overrides.values()) {
             if (override.getType() == C.TRACK_TYPE_AUDIO) {
-                return false;
+                return mQualityMode && override.mediaTrackGroup.equals(wanted.group.getMediaTrackGroup())
+                        && override.trackIndices.size() == 1 && override.trackIndices.get(0) == wanted.trackIndex;
             }
         }
+        if (mQualityMode) return false;
         androidx.media3.common.Format want = wanted.group.getTrackFormat(wanted.trackIndex);
         for (Tracks.Group group : mTracks.getGroups()) {
             if (group.getType() != C.TRACK_TYPE_AUDIO) {
@@ -763,7 +804,7 @@ public class Media3TrackAdapter {
                     continue;
                 }
                 if (rank < bestRank || (rank == bestRank && (kind < bestKind
-                        || (kind == bestKind && isBetterBitrate(format.bitrate, bestBitrate))))) {
+                        || (kind == bestKind && betterAudio(format, best, bestBitrate))))) {
                     best = new TrackLocation(group, i);
                     bestRank = rank;
                     bestKind = kind;

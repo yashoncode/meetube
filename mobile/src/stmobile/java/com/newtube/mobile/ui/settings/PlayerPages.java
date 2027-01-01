@@ -3,6 +3,8 @@ package com.newtube.mobile.ui.settings;
 import com.newtube.mobile.ui.playback.AmbientGlow;
 import com.newtube.mobile.ui.playback.InfoPill;
 import android.content.Context;
+import com.newtube.mobile.player.AudioMode;
+import com.newtube.mobile.player.HeadphoneEq;
 import android.content.Intent;
 import android.provider.Settings;
 import android.text.SpannableStringBuilder;
@@ -758,23 +760,32 @@ public final class PlayerPages {
         List<SettingsRow> rows = new ArrayList<>();
         PlayerTweaksData tweaks = PlayerTweaksData.instance(context);
 
+        rows.add(SettingsRow.<Integer>choice(context.getString(R.string.listening_mode))
+                .option(context.getString(R.string.listening_custom), context.getString(R.string.listening_custom_desc), AudioMode.CUSTOM)
+                .option(context.getString(R.string.listening_pure), context.getString(R.string.listening_pure_desc), AudioMode.PURE)
+                .option(context.getString(R.string.listening_voice), context.getString(R.string.listening_voice_desc), AudioMode.VOICE)
+                .option(context.getString(R.string.listening_studio), context.getString(R.string.listening_studio_desc), AudioMode.STUDIO)
+                .bind(() -> AudioMode.selected(context), mode -> AudioMode.select(context, mode)).needsRestart());
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_loudness),
                 context.getString(R.string.mobile_settings_loudness_summary),
-                tweaks::isPlayerAutoVolumeEnabled, tweaks::setPlayerAutoVolumeEnabled));
+                tweaks::isPlayerAutoVolumeEnabled, tweaks::setPlayerAutoVolumeEnabled)
+                .enabledWhen(() -> AudioMode.selected(context) == AudioMode.CUSTOM));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_volume_boost),
                 context.getString(R.string.mobile_settings_volume_boost_summary),
                 () -> AudioPreferences.isVolumeBoostEnabled(context),
-                enabled -> AudioPreferences.setVolumeBoostEnabled(context, enabled)));
+                enabled -> AudioPreferences.setVolumeBoostEnabled(context, enabled))
+                .enabledWhen(() -> AudioMode.selected(context) == AudioMode.CUSTOM));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_stable_volume),
                 context.getString(R.string.mobile_settings_stable_volume_summary),
                 () -> AudioPreferences.isStableVolumeEnabled(context),
-                enabled -> AudioPreferences.setStableVolumeEnabled(context, enabled)));
+                enabled -> AudioPreferences.setStableVolumeEnabled(context, enabled))
+                .enabledWhen(() -> AudioMode.selected(context) == AudioMode.CUSTOM));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_dolby),
                 context.getString(AudioPreferences.decodesDolby() ? R.string.mobile_settings_dolby_summary
                         : R.string.mobile_settings_dolby_summary_none),
                 () -> AudioPreferences.decodesDolby() && AudioPreferences.isDolbyEnabled(context),
                 enabled -> AudioPreferences.setDolbyEnabled(context, enabled))
-                .enabledWhen(AudioPreferences::decodesDolby)); // greyed out: this phone has no Dolby decoder
+                .enabledWhen(() -> AudioMode.selected(context) == AudioMode.CUSTOM && AudioPreferences.decodesDolby())); // greyed out: this phone has no Dolby decoder
         // Spatial sound on videos, the same sound MeeTune's songs get, with its own pick.
         rows.add(SettingsRow.<Integer>choice(context.getString(R.string.meetune_spatial))
                 .option(context.getString(R.string.mobile_menu_off),
@@ -788,7 +799,8 @@ public final class PlayerPages {
                 .option(context.getString(R.string.meetune_spatial_wide),
                         context.getString(R.string.meetune_spatial_wide_summary), com.newtube.mobile.ui.meetune.MeeTuneSpatial.WIDE)
                 .bind(() -> AudioPreferences.getSpatialLevel(context),
-                        level -> AudioPreferences.setSpatialLevel(context, level)));
+                        level -> AudioPreferences.setSpatialLevel(context, level))
+                .enabledWhen(() -> AudioMode.selected(context) == AudioMode.CUSTOM));
         // MEETUBE(issue #256): which track a dubbed video starts on; a pick in the player still wins.
         rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_audio_language))
                 .option(context.getString(R.string.mobile_settings_audio_language_original),
@@ -808,7 +820,15 @@ public final class PlayerPages {
                 allowed -> AudioPreferences.setAutoDubAllowed(context, allowed))
                 .enabledWhen(() -> AudioPreferences.getAudioLanguageMode(context) != AudioPreferences.LANGUAGE_ORIGINAL));
         rows.add(SettingsRow.action(0, context.getString(R.string.mobile_settings_equalizer),
-                () -> EqualizerSheet.summary(context), EqualizerSheet::show));
+                () -> AudioMode.selected(context) == AudioMode.STUDIO ? HeadphoneEq.name(context) : EqualizerSheet.summary(context),
+                page -> {
+                    if (AudioMode.selected(context) == AudioMode.STUDIO) {
+                        HeadphonePicker.show(page.requireContext(), page::rebuild);
+                    } else {
+                        EqualizerSheet.show(page);
+                    }
+                }).enabledWhen(() -> AudioMode.selected(context) == AudioMode.CUSTOM
+                        || AudioMode.selected(context) == AudioMode.STUDIO));
 
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_audio_quality), rows);
     }

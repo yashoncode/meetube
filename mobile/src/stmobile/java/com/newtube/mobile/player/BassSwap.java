@@ -23,6 +23,7 @@ public final class BassSwap {
 
     private volatile float mTarget = 1f;
     private volatile long mRampMs;
+    volatile boolean sourceDrc;
     private volatile float mTrim = 1f;
 
     /**
@@ -94,11 +95,24 @@ public final class BassSwap {
     private static final long MAX_AHEAD_MS = 1500;
     private volatile WeakReference<AudioTrack> mTrack = new WeakReference<>(null);
 
+    volatile Runnable routeChanged;
+
+    android.media.AudioDeviceInfo routedDevice() {
+        AudioTrack track = mTrack.get();
+        return track != null ? track.getRoutedDevice() : null;
+    }
+
     /** The stock provider, remembering the track this player's sound goes to. */
     DefaultAudioSink.AudioTrackProvider trackProvider() {
         return (config, attributes, sessionId, context) -> {
             AudioTrack track = DefaultAudioSink.AudioTrackProvider.DEFAULT.getAudioTrack(config, attributes, sessionId, context);
             mTrack = new WeakReference<>(track);
+            android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+            track.addOnRoutingChangedListener((android.media.AudioRouting.OnRoutingChangedListener) router -> {
+                if (router != mTrack.get()) return;
+                Runnable listener = routeChanged;
+                if (listener != null) listener.run();
+            }, main);
             return track;
         };
     }

@@ -223,7 +223,7 @@ public class Media3PlayerInitializer {
         // MEETUBE(dolby): media3 keeps audio to what the output can play (stereo on a phone without
         // an active spatializer), so YouTube's Dolby 5.1 / Atmos track never won. With the setting
         // on and a Dolby decoder here, prefer it and let the decoder render it for this output.
-        if (AudioPreferences.isDolbyEnabled(mContext) && AudioPreferences.decodesDolby()) {
+        if (AudioMode.current(mContext) == AudioMode.CUSTOM && AudioPreferences.isDolbyEnabled(mContext) && AudioPreferences.decodesDolby()) {
             trackSelector.setParameters(trackSelector.buildUponParameters()
                     .setPreferredAudioMimeTypes(MimeTypes.AUDIO_E_AC3_JOC, MimeTypes.AUDIO_E_AC3, MimeTypes.AUDIO_AC3)
                     .setConstrainAudioChannelCountToDeviceCapabilities(false));
@@ -572,6 +572,18 @@ public class Media3PlayerInitializer {
         @Override
         protected androidx.media3.exoplayer.audio.AudioSink buildAudioSink(Context context,
                 boolean enableFloatOutput, boolean enableAudioOutputPlaybackParams) {
+            int mode = AudioMode.current(context);
+            if (mode != AudioMode.CUSTOM) {
+                return com.newtube.mobile.ui.meetune.MeeTuneBitPerfect.wrap(context,
+                        new androidx.media3.exoplayer.audio.DefaultAudioSink.Builder(context)
+                                .setEnableFloatOutput(mode == AudioMode.PURE && enableFloatOutput)
+                                .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+                                .setAudioTrackProvider(mBassSwap.trackProvider())
+                                .setAudioProcessorChain(new OneEndSonicChain(AudioMode.processors(context, mode),
+                                        new androidx.media3.exoplayer.audio.SilenceSkippingAudioProcessor(),
+                                        new androidx.media3.common.audio.SonicAudioProcessor()))
+                                .build());
+            }
             // MEETUNE(issue #281): Karaoke, MeeTune songs only; the sink tells it where seeks land, for its cache
             androidx.media3.common.audio.AudioProcessor karaoke = com.newtube.mobile.ui.meetune.MeeTuneKaraoke.processor(context);
             // MEETUNE: its own equalizer, only on MeeTune songs (untouched copy otherwise); the sink tells it when its sound is heard
@@ -593,11 +605,11 @@ public class Media3PlayerInitializer {
                             HeadphoneEq.processor(context),
                             karaoke,
                             eq,
-                            // MEETUNE(issue #262): Spatial sound, after the equalizer, MeeTune songs only
+                            // MEETUNE(issue #262): Spatial sound after EQ, with separate video and song settings
                             com.newtube.mobile.ui.meetune.MeeTuneSpatial.processor(context, mBassSwap),
                             com.newtube.mobile.ui.meetune.MeeTuneSlowed.processor(context), // MEETUNE: Slowed + reverb, songs only
                             mBassSwap.processor(), // MEETUNE(automix)
-                            StableVolume.processor(context)}, // MEETUBE(issue #663): last, it levels what is heard
+                            StableVolume.processor(context, mBassSwap)}, // MEETUBE(issue #663): last, it levels what is heard
                             new androidx.media3.exoplayer.audio.SilenceSkippingAudioProcessor(2_000_000, 0.1f, 2_000_000,
                                     androidx.media3.exoplayer.audio.SilenceSkippingAudioProcessor.DEFAULT_MIN_VOLUME_TO_KEEP_PERCENTAGE,
                                     (short) 256),
