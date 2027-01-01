@@ -867,6 +867,8 @@
     <string name="mobile_settings_stable_volume">Stable volume</string>
     <string name="mobile_settings_stable_volume_summary">Evens out loud and quiet parts of videos and songs</string>
     <string name="mobile_settings_stable_volume_summary_none">Needs Android 9 or newer, this phone can\'t even out the volume</string>
+    <string name="mobile_settings_skip_silence">Skip silence</string>
+    <string name="mobile_settings_skip_silence_summary">Cuts silent pauses while watching videos</string>
     <string name="mobile_settings_audio_language">Audio language</string>
     <string name="mobile_settings_audio_language_original">Original</string>
     <string name="mobile_settings_audio_language_original_desc">The video\'s own language</string>

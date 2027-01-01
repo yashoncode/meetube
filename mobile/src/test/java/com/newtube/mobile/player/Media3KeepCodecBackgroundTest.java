@@ -64,6 +64,7 @@ public class Media3KeepCodecBackgroundTest {
                         case "getPlayWhenReady": return true;
                         case "getMediaItemCount": return 0;
                         case "getAudioSessionId": return 0; // no session: the equalizer attaches nothing
+                        case "setSkipSilenceEnabled": return null; // MEETUBE(skip silence): setPlayer applies the rule
                         default: throw new AssertionError("Unexpected player call: " + method.getName());
                     }
                 });

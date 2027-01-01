@@ -80,6 +80,8 @@ public class Media3PlayerController implements Player.Listener {
     private WeakReference<Video> mVideo;
     private boolean mOnSourceChanged;
     private boolean mIsEnded;
+    /** MEETUBE(skip silence): VoiceOver plays a translation on a second player; don't cut silence under it. */
+    private boolean mVoiceOverActive;
     /**
      * NetPath milestone 4 gate: media3 re-renders a "first" frame on every surface/stream refresh
      * (a live window slide every ~2s made this line fire 400+ times per session) - log only the
@@ -786,6 +788,7 @@ public class Media3PlayerController implements Player.Listener {
         // value only lands once the renderer reads it (posted to main), so a loud video used to start
         // at full volume for a moment, or at the previous video's gain.
         updateLoudnessGain(null);
+        applySkipSilence(); // MEETUBE(skip silence): the source about to prepare gets the current rule
         // MEETUNE: a song opens at its saved spot. The resume seek waits for the tracks to reach the
         // main thread, by then the song had played its first second from 0:00, so it started, cut and jumped.
         mSongStartMs = songStartMs();
@@ -1345,6 +1348,7 @@ public class Media3PlayerController implements Player.Listener {
         }
         mAudioEffects = new AudioEffects(mContext);
         mAudioEffects.attach(player.getAudioSessionId());
+        applySkipSilence();
     }
 
     public void setTrackSelector(DefaultTrackSelector trackSelector) {
@@ -1496,10 +1500,38 @@ public class Media3PlayerController implements Player.Listener {
     public void setVideo(Video video) {
         mVideo = new WeakReference<>(video);
         UsageStats.updateScreen(); // MEETUNE(stats): count the player on the new side even while it loads
+        applySkipSilence();
     }
 
     public Video getVideo() {
         return mVideo != null ? mVideo.get() : null;
+    }
+
+    /**
+     * MEETUBE(skip silence): turns Media3's built-in silence trimming on only where
+     * {@link SkipSilence#eligible} allows it, so songs, live, Shorts and VoiceOver keep their pauses.
+     */
+    private void applySkipSilence() {
+        if (mPlayer == null) return;
+        Video video = getVideo();
+        boolean on = video != null && SkipSilence.eligible(
+                AudioPreferences.isSkipSilenceEnabled(mContext),
+                video.isLive, video.isShorts, MeeTune.isMusic(video),
+                mVoiceOverActive, video.getDurationMs());
+        mPlayer.setSkipSilenceEnabled(on);
+    }
+
+    /** The Settings switch changed: apply it to the player playing right now. */
+    static void refreshSkipSilence() {
+        Media3PlayerController current = sCurrent;
+        if (current != null) current.applySkipSilence();
+    }
+
+    /** VoiceOver started or stopped its second player: suppress the skip while it speaks. */
+    public void setVoiceOverActive(boolean active) {
+        if (mVoiceOverActive == active) return;
+        mVoiceOverActive = active;
+        applySkipSilence();
     }
 
     private String getVideoId() {

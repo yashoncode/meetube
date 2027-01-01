@@ -28,6 +28,19 @@ public final class AudioPreferences {
         StableVolume.setEnabled(enabled);
     }
 
+    /**
+     * MEETUBE(skip silence): off by default, video-only; the player reads it when a source opens and
+     * when the switch changes. Media3 cuts the silent parts itself.
+     */
+    public static boolean isSkipSilenceEnabled(Context context) {
+        return prefs(context).getBoolean("skip_silence", false);
+    }
+
+    public static void setSkipSilenceEnabled(Context context, boolean enabled) {
+        prefs(context).edit().putBoolean("skip_silence", enabled).apply();
+        Media3PlayerController.refreshSkipSilence();
+    }
+
     /** MEETUBE: off, nothing is boosted (VideoStateController.fullVolume reads the same key). */
     public static boolean isVolumeBoostEnabled(Context context) {
         return prefs(context).getBoolean("volume_boost", false);

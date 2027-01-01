@@ -87,6 +87,7 @@ public class Media3ResumeSeekTest {
                         case "getMediaItemCount": return 0;
                         case "getAudioSessionId": return 0; // no session: the equalizer attaches nothing
                         case "setVolume": return null; // a new open resets the fade gain
+                        case "setSkipSilenceEnabled": return null; // MEETUBE(skip silence): setPlayer applies the rule
                         case "addListener":
                         case "addAnalyticsListener": return null;
                         default: throw new AssertionError("Unexpected player call: " + method.getName());

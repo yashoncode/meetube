@@ -323,6 +323,9 @@ final class VoiceOver {
             mDucked.setOriginalGain(1f);
             mDucked = null;
         }
+        // MEETUBE(skip silence): the translation's second player is gone; the video may cut pauses again.
+        Media3PlayerController controller = mHost.controller();
+        if (controller != null) controller.setVoiceOverActive(false);
         mError = null;
     }
 
@@ -332,9 +335,14 @@ final class VoiceOver {
         setState(FAILED, -1);
     }
 
-    private void setState(int state, int progress) {
+    /** Package-private so the skip-silence test can drive the state transitions off the worker. */
+    void setState(int state, int progress) {
         mState = state;
         mProgress = progress;
+        // MEETUBE(skip silence): VoiceOver's second player is in step with the video; cutting the
+        // video's silent moments would jump the video ahead of the spoken translation.
+        Media3PlayerController controller = mHost.controller();
+        if (controller != null) controller.setVoiceOverActive(isOn());
         mHost.onVoiceOverChanged();
     }
 
