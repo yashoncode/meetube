@@ -174,10 +174,15 @@ public class Media3PlayerController implements Player.Listener {
             changed();
         }
 
+        private void refresh() {
+            refreshOutput();
+            applyLoudness();
+        }
+
         private void changed() {
             mOutputHandler.removeCallbacksAndMessages(null);
             for (long delay : new long[] {0, 500}) { // the route may follow the device a moment later
-                mOutputHandler.postDelayed(() -> applyLoudness(), delay);
+                mOutputHandler.postDelayed(this::refresh, delay);
             }
         }
     };
@@ -1321,7 +1326,9 @@ public class Media3PlayerController implements Player.Listener {
 
     public void setPlayer(ExoPlayer player, @Nullable BassSwap knob) {
         mPlayer = player;
+        if (mKnob != null) mKnob.routeChanged = null;
         mKnob = knob;
+        if (knob != null) knob.routeChanged = this::refreshOutput;
         mTrimmed = false;
         mLoudnessFormat = null;
         android.media.AudioManager audio = audioManager();
@@ -1347,9 +1354,20 @@ public class Media3PlayerController implements Player.Listener {
         mAudioEffects.attach(player.getAudioSessionId());
     }
 
+    private void refreshOutput() {
+        android.media.AudioDeviceInfo device = mKnob != null ? mKnob.routedDevice() : null;
+        if (device == null) device = com.newtube.mobile.ui.playback.MeeTunePlayerSkin.output(audioManager());
+        HeadphoneEq.follow(mContext, device);
+        if (mTrackAdapter != null) {
+            boolean headphones = device != null && HeadphoneEq.isHeadphone(device.getType());
+            mTrackAdapter.setListeningMode(AudioMode.current(mContext), headphones);
+        }
+    }
+
     public void setTrackSelector(DefaultTrackSelector trackSelector) {
         mTrackSelector = trackSelector;
         mTrackAdapter = new Media3TrackAdapter(trackSelector);
+        refreshOutput();
         Media3TrackAdapter.loadForceQuality(mContext);
         Media3TrackAdapter.captionLanguage(mContext); // #596: loads the preference the selection reads
         VideoCodec.get(mContext); // issue #501: loads the preference the selection reads
@@ -1392,6 +1410,7 @@ public class Media3PlayerController implements Player.Listener {
     }
 
     public void release() {
+        if (mKnob != null) mKnob.routeChanged = null;
         disarmRepoint();
         // Also prevents a running prebuild from repopulating the stash after this cleanup.
         mOpenGeneration.invalidate(this::clearStashedSource);
@@ -1913,13 +1932,14 @@ public class Media3PlayerController implements Player.Listener {
      * video, a dub or a stable-volume variant each get their own value.
      */
     private void updateLoudnessGain(@Nullable Format audio) {
+        if (mKnob != null) mKnob.sourceDrc = audio != null && Media3FormatConverter.isDrc(audio);
         if (audio == null) { // a new video or song
             if (mKnob != null) { // MEETUNE: Enhance sound listens afresh
                 mKnob.setEnhance(0f, 0f, 1f);
                 mKnob.setHeard(null);
             }
             // ponytail: Wide picked mid-song is levelled after its limiter until the next song.
-            mTrimmed = mKnob != null && MeeTune.isMusic(getVideo())
+            mTrimmed = AudioMode.current(mContext) == AudioMode.CUSTOM && mKnob != null && MeeTune.isMusic(getVideo())
                     && com.newtube.mobile.ui.meetune.MeeTuneSpatial.isWide(mContext)
                     && !AudioPreferences.isStableVolumeEnabled(mContext);
         }
@@ -1967,6 +1987,7 @@ public class Media3PlayerController implements Player.Listener {
             gain = songGain(db != null ? gain : null, match && MeeTune.loudness(mContext)
                     && com.newtube.mobile.ui.playback.MeeTunePlayerSkin.output(audioManager()) != null, mTrimmed);
         }
+        if (AudioMode.current(mContext) != AudioMode.CUSTOM) gain = 1f;
         float trim = mTrimmed ? gain : 1f;
         if (gain != mLoudnessGain || mKnob != null && mKnob.getTrim() != trim) {
             mLoudnessGain = gain;

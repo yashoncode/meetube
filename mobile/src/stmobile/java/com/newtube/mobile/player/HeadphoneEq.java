@@ -1,6 +1,8 @@
 package com.newtube.mobile.player;
 
 import android.content.Context;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
 import android.content.SharedPreferences;
 
 import androidx.annotation.Nullable;
@@ -30,46 +32,81 @@ public final class HeadphoneEq {
     /** The live profile; null = off. Read on the audio thread, swapped from the UI. */
     @Nullable
     private static volatile Profile sProfile;
-    private static boolean sLoaded;
+    private static String sRoute;
 
     private HeadphoneEq() {
     }
 
     /** A processor for one audio sink; it follows {@link #set} / {@link #clear} live. */
     public static AudioProcessor processor(Context context) {
-        load(context);
+        follow(context, output(context));
         return new Processor();
     }
 
-    /** The chosen headphone, or "" for none. */
-    public static String name(Context context) {
-        return prefs(context).getString(KEY_NAME, "");
+    // Prefer the actual playing AudioTrack. Before playback, use the system media route.
+    private static AudioDeviceInfo output(Context context) {
+        AudioManager audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+        return com.newtube.mobile.ui.playback.MeeTunePlayerSkin.output(audio);
     }
 
-    /** Saves and applies a ParametricEQ.txt; false (nothing changed) when it holds no filter. */
-    public static boolean set(Context context, String name, String parametricEq) {
-        Profile profile = Profile.parse(parametricEq);
-        if (profile == null) {
-            return false;
+    static String route(int type, String product) {
+        return isHeadphone(type) ? "." + type + "." + product : ".speaker";
+    }
+
+    static boolean isHeadphone(int type) {
+        switch (type) {
+            case AudioDeviceInfo.TYPE_WIRED_HEADPHONES:
+            case AudioDeviceInfo.TYPE_WIRED_HEADSET:
+            case AudioDeviceInfo.TYPE_BLUETOOTH_A2DP:
+            case AudioDeviceInfo.TYPE_USB_HEADSET:
+            case AudioDeviceInfo.TYPE_USB_DEVICE:
+            case 26: // BLE headset
+                return true;
+            default:
+                return false;
         }
-        prefs(context).edit().putString(KEY_NAME, name).putString(KEY_PROFILE, parametricEq).apply();
-        sLoaded = true;
-        sProfile = profile;
+    }
+
+    static synchronized void follow(Context context, @Nullable AudioDeviceInfo device) {
+        String key = device == null ? ".speaker" : route(device.getType(), String.valueOf(device.getProductName()));
+        switchProfile(context, key);
+    }
+
+    static synchronized void switchProfile(Context context, String key) {
+        if (key.equals(sRoute)) return;
+        sRoute = key;
+        SharedPreferences saved = prefs(context);
+        // Assign the old single profile to the first headphones, never to the loudspeaker.
+        if (!key.equals(".speaker") && saved.contains(KEY_PROFILE) && !saved.contains(KEY_PROFILE + key)) {
+            saved.edit().putString(KEY_PROFILE + key, saved.getString(KEY_PROFILE, null))
+                    .putString(KEY_NAME + key, saved.getString(KEY_NAME, ""))
+                    .remove(KEY_PROFILE).remove(KEY_NAME).apply();
+        }
+        String text = saved.getString(KEY_PROFILE + key, null);
+        sProfile = text == null ? null : Profile.parse(text);
+    }
+
+    public static synchronized String currentRoute(Context context) {
+        if (sRoute == null) follow(context, output(context));
+        return sRoute;
+    }
+
+    public static String name(Context context) {
+        return prefs(context).getString(KEY_NAME + currentRoute(context), "");
+    }
+
+    public static synchronized boolean set(Context context, String key, String name, String parametricEq) {
+        Profile profile = Profile.parse(parametricEq);
+        if (profile == null) return false;
+        prefs(context).edit().putString(KEY_NAME + key, name).putString(KEY_PROFILE + key, parametricEq).apply();
+        if (key.equals(sRoute)) sProfile = profile;
         return true;
     }
 
-    public static void clear(Context context) {
-        prefs(context).edit().remove(KEY_NAME).remove(KEY_PROFILE).apply();
-        sLoaded = true;
+    public static synchronized void clear(Context context) {
+        String key = currentRoute(context);
+        prefs(context).edit().remove(KEY_NAME + key).remove(KEY_PROFILE + key).apply();
         sProfile = null;
-    }
-
-    private static synchronized void load(Context context) {
-        if (!sLoaded) {
-            sLoaded = true;
-            String text = prefs(context).getString(KEY_PROFILE, null);
-            sProfile = text != null ? Profile.parse(text) : null;
-        }
     }
 
     private static SharedPreferences prefs(Context context) {
@@ -182,6 +219,8 @@ public final class HeadphoneEq {
         /** Per channel, per filter: x1, x2, y1, y2. */
         private double[][] mState = new double[0][];
         private double mGain = 1;
+        private final PeakGuard guard = new PeakGuard();
+        private double[] frame;
 
         @Override
         protected AudioFormat onConfigure(AudioFormat format) {
@@ -225,17 +264,19 @@ public final class HeadphoneEq {
             }
             boolean isFloat = inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT;
             int channels = inputAudioFormat.channelCount;
-            int channel = 0;
-            while (input.hasRemaining()) {
-                double sample = isFloat ? input.getFloat() : input.getShort() / 32768.0;
-                sample = filter(mState[channel], sample) * mGain;
-                if (isFloat) {
-                    output.putFloat((float) sample);
-                } else {
-                    long pcm = Math.round(sample * 32768.0);
-                    output.putShort((short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, pcm)));
+            // Protect the EQ output before the first conversion back to PCM16.
+            while (input.remaining() >= inputAudioFormat.bytesPerFrame) {
+                double peak = 0;
+                for (int c = 0; c < channels; c++) {
+                    double sample = isFloat ? input.getFloat() : input.getShort() / 32768.0;
+                    frame[c] = filter(mState[c], sample) * mGain;
+                    peak = Math.max(peak, Math.abs(frame[c]));
                 }
-                channel = channel + 1 == channels ? 0 : channel + 1;
+                double gain = guard.gain(peak);
+                for (double sample : frame) {
+                    if (isFloat) output.putFloat((float) (sample * gain));
+                    else output.putShort((short) Math.round(sample * gain * 32768));
+                }
             }
             output.flip();
         }
@@ -259,6 +300,8 @@ public final class HeadphoneEq {
             mPrepared = true;
             mCoefficients = profile != null ? profile.coefficients(inputAudioFormat.sampleRate) : new double[0][];
             mGain = profile != null ? Math.pow(10, profile.preampDb / 20) : 1;
+            guard.configure(inputAudioFormat.sampleRate);
+            frame = new double[inputAudioFormat.channelCount];
             mState = new double[Math.max(1, inputAudioFormat.channelCount)][mCoefficients.length * 4];
         }
     }

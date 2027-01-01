@@ -29,9 +29,9 @@ public final class StableVolume {
     private StableVolume() {
     }
 
-    public static AudioProcessor processor(Context context) {
+    public static AudioProcessor processor(Context context, BassSwap knob) {
         sOn = AudioPreferences.isStableVolumeEnabled(context);
-        return new Processor();
+        return new Processor(knob);
     }
 
     /** The switch, heard at once. */
@@ -54,7 +54,14 @@ public final class StableVolume {
         return out - levelDb + MAKEUP_DB;
     }
 
-    private static final class Processor extends BaseAudioProcessor {
+    static final class Processor extends BaseAudioProcessor {
+        private final PeakGuard guard = new PeakGuard();
+        private final BassSwap knob;
+
+        Processor(BassSwap knob) {
+            this.knob = knob;
+        }
+
         private double mAttack;
         private double mRelease;
         /** The smoothed level, dB; starts silent so the first loud frame is caught by the attack. */
@@ -65,6 +72,7 @@ public final class StableVolume {
             if (format.encoding != C.ENCODING_PCM_16BIT && format.encoding != C.ENCODING_PCM_FLOAT) {
                 return AudioFormat.NOT_SET; // inactive: passes through untouched
             }
+            guard.configure(format.sampleRate);
             mAttack = Math.exp(-1000.0 / (ATTACK_MS * format.sampleRate));
             mRelease = Math.exp(-1000.0 / (RELEASE_MS * format.sampleRate));
             return format;
@@ -87,7 +95,8 @@ public final class StableVolume {
                 return;
             }
             ByteBuffer output = replaceOutputBuffer(size);
-            if (!sOn) {
+            if (!sOn || knob.sourceDrc) {
+                guard.reset();
                 mLevelDb = -120;
                 output.put(input);
                 output.flip();
@@ -108,10 +117,10 @@ public final class StableVolume {
                 double k = db > mLevelDb ? mAttack : mRelease;
                 mLevelDb = k * mLevelDb + (1 - k) * db;
                 double gain = Math.pow(10, gainDb(mLevelDb) / 20);
+                gain *= guard.gain(peak * gain);
                 input.position(frame);
                 for (int c = 0; c < channels; c++) {
                     double x = isFloat ? input.getFloat() : input.getShort() / 32768.0;
-                    // ponytail: a hard ceiling for transients faster than the attack; a look-ahead limiter if it's heard
                     double y = Math.max(-1, Math.min(1, x * gain));
                     if (isFloat) {
                         output.putFloat((float) y);

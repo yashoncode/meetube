@@ -27,34 +27,24 @@ final class PlaybackAudioFormats implements MediaItemFormatInfo {
         mInfo = info;
         stableVolume = stable;
         List<MediaFormat> formats = info.getAdaptiveFormats();
-        boolean originalAudio = false;
-        Set<String> drcTwins = new HashSet<>();
+        // Stable Volume now levels PCM locally. Prefer normal sources for each language
+        // and keep DRC-only tracks available (the processor bypasses those).
+        Set<String> normal = new HashSet<>();
+        List<MediaFormat> selected = new ArrayList<>();
         if (formats != null) {
             for (MediaFormat format : formats) {
-                if (isAudio(format)) {
-                    originalAudio |= !format.isDrc();
-                    if (format.isDrc()) drcTwins.add(twinKey(format));
-                }
+                if (isAudio(format) && !format.isDrc()) normal.add(trackKey(format));
             }
-        }
-        // OFF: no DRC audio while a normal one is offered. ON, MEETUBE(issue #663): a normal stream
-        // goes when its DRC twin (same itag and track) is there. ON used to keep both, the player took
-        // the normal one, and the switch changed nothing. A track with no DRC twin still plays.
-        List<MediaFormat> selected = new ArrayList<>();
-        if (formats != null && originalAudio && !drcTwins.isEmpty()) {
             for (MediaFormat format : formats) {
-                boolean drop = isAudio(format) && (stable
-                        ? !format.isDrc() && drcTwins.contains(twinKey(format))
-                        : format.isDrc());
-                if (!drop) selected.add(format);
+                if (!isAudio(format) || !format.isDrc() || !normal.contains(trackKey(format))) selected.add(format);
             }
         }
         mFiltered = formats != null && !selected.isEmpty() && selected.size() < formats.size();
         mFormats = mFiltered ? Collections.unmodifiableList(selected) : formats;
     }
 
-    private static String twinKey(MediaFormat format) {
-        return format.getITag() + '|' + format.getAudioTrackId() + '|' + format.getLanguage();
+    private static String trackKey(MediaFormat format) {
+        return String.valueOf(format.getAudioTrackId()) + '|' + format.getLanguage();
     }
 
     static PlaybackAudioFormats select(MediaItemFormatInfo info, boolean stable) {

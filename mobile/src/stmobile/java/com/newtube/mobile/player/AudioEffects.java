@@ -55,7 +55,8 @@ public final class AudioEffects {
     }
 
     private void ensureEqualizer() {
-        if (mEqualizer == null && mSessionId > 0 && AudioPreferences.isEqualizerEnabled(mContext)) {
+        if (mEqualizer == null && mSessionId > 0 && AudioMode.current(mContext) == AudioMode.CUSTOM
+                && AudioPreferences.isEqualizerEnabled(mContext)) {
             try {
                 mEqualizer = new Equalizer(0, mSessionId);
             } catch (RuntimeException e) {
@@ -65,7 +66,7 @@ public final class AudioEffects {
     }
 
     void setVolume(float volume) {
-        mVolume = volume;
+        mVolume = AudioMode.current(mContext) == AudioMode.CUSTOM ? volume : Math.min(1f, volume);
         applyBoost();
     }
 
@@ -189,7 +190,7 @@ public final class AudioEffects {
      * voice, Android Auto), so all sound is equally loud. Call it before the player plays.
      */
     public static void boost(Context context, androidx.media3.exoplayer.ExoPlayer player) {
-        if (!AudioPreferences.isVolumeBoostEnabled(context)) {
+        if (AudioMode.current(context) != AudioMode.CUSTOM || !AudioPreferences.isVolumeBoostEnabled(context)) {
             return; // Volume boost off: as recorded, like the main player
         }
         int sessionId = newSession(context, player);
@@ -218,6 +219,11 @@ public final class AudioEffects {
     public static void reapplyEqualizer() {
         AudioEffects current = sCurrent;
         if (current != null) {
+            if (!AudioPreferences.isEqualizerEnabled(current.mContext)) {
+                releaseEqualizer(current.mEqualizer);
+                current.mEqualizer = null;
+                return;
+            }
             current.ensureEqualizer();
             applyEqualizer(current.mContext, current.mEqualizer,
                     AudioPreferences.isEqualizerEnabled(current.mContext));
@@ -229,14 +235,9 @@ public final class AudioEffects {
             return;
         }
         try {
-            // MEETUBE(eq switch): the effect stays on and Off is a flat curve. setEnabled() rebuilds
-            // the phone's effect chain, which dropped the sound for about a second on every switch.
+            if (!enabled) return;
             int preset = AudioPreferences.getPreset(context);
-            if (!enabled) {
-                for (short band = 0; band < equalizer.getNumberOfBands(); band++) {
-                    equalizer.setBandLevel(band, (short) 0);
-                }
-            } else if (preset >= 0 && preset < equalizer.getNumberOfPresets()) {
+            if (preset >= 0 && preset < equalizer.getNumberOfPresets()) {
                 equalizer.usePreset((short) preset);
             } else if (preset == AudioPreferences.BASS_BOOST) {
                 short[] range = equalizer.getBandLevelRange();
@@ -293,7 +294,7 @@ public final class AudioEffects {
     @Nullable
     public static Bands bands(Context context) {
         AudioEffects current = sCurrent;
-        // Switched off, the live equalizer is flat: the configured curve comes from the probe below.
+        // Switched off, the live equalizer is released: the configured curve comes from the probe below.
         if (current != null && current.mEqualizer != null && AudioPreferences.isEqualizerEnabled(context)) {
             return readBands(current.mEqualizer);
         }
