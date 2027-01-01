@@ -1,5 +1,6 @@
 package com.newtube.mobile.ui.meetune;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -242,6 +243,49 @@ public class MeeTuneSpatialTest {
         }
     }
 
+    @Test
+    public void returningToWideAfterBypassDoesNotReplayOldAudio() throws Exception {
+        MeeTuneEq.setPlaying(false);
+        MeeTuneSpatial.setVideoLevel(MeeTuneSpatial.WIDE);
+        AudioProcessor processor = MeeTuneSpatial.processor();
+        processor.configure(new AudioProcessor.AudioFormat(FRAMES, 2, C.ENCODING_PCM_FLOAT));
+        processor.flush();
+        float[] centred = new float[2 * FRAMES];
+        java.util.Arrays.fill(centred, 0.25f);
+        process(processor, centred);
+        MeeTuneSpatial.setVideoLevel(MeeTuneSpatial.OFF);
+        process(processor, centred); // allow the fade to finish
+        float[] silence = new float[2 * FRAMES];
+        process(processor, silence); // bypass for longer than every delay line
+        MeeTuneSpatial.setVideoLevel(MeeTuneSpatial.WIDE);
+        assertArrayEquals(silence, process(processor, silence), 0f);
+    }
+
+    @Test
+    public void videoOffCopiesPcm16Exactly() throws Exception {
+        MeeTuneEq.setPlaying(false);
+        MeeTuneSpatial.setVideoLevel(MeeTuneSpatial.OFF);
+        for (int rate : new int[]{44_100, 48_000}) {
+            AudioProcessor processor = MeeTuneSpatial.processor();
+            processor.configure(new AudioProcessor.AudioFormat(rate, 2, C.ENCODING_PCM_16BIT));
+            processor.flush();
+            ByteBuffer input = ByteBuffer.allocateDirect(8).order(ByteOrder.nativeOrder());
+            input.putShort(Short.MIN_VALUE).putShort(Short.MAX_VALUE).putShort((short) 1).putShort((short) 1);
+            input.flip();
+            ByteBuffer expected = input.duplicate();
+            processor.queueInput(input);
+            assertEquals(expected, processor.getOutput());
+        }
+    }
+
+    @Test
+    public void invalidVideoModePreservesStereo() throws Exception {
+        MeeTuneEq.setPlaying(false);
+        MeeTuneSpatial.setVideoLevel(-1);
+        float[] in = loudStereo();
+        assertArrayEquals(in, run(in), 0f);
+    }
+
     /** Full-scale, different in each ear: a 440 Hz left and a 3 kHz right. */
     private static float[] loudStereo() {
         float[] pcm = new float[FRAMES * 2];
@@ -260,6 +304,10 @@ public class MeeTuneSpatialTest {
         AudioProcessor processor = MeeTuneSpatial.processor(knob);
         processor.configure(new AudioProcessor.AudioFormat(48_000, 2, C.ENCODING_PCM_FLOAT));
         processor.flush();
+        return process(processor, in);
+    }
+
+    private static float[] process(AudioProcessor processor, float[] in) {
         ByteBuffer buffer = ByteBuffer.allocateDirect(in.length * 4).order(ByteOrder.nativeOrder());
         for (float sample : in) {
             buffer.putFloat(sample);
