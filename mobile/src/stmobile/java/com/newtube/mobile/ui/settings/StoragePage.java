@@ -206,6 +206,10 @@ public final class StoragePage {
         LinearLayout.LayoutParams clearParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         clearParams.topMargin = dp(context, 20);
+        if (com.newtube.mobile.ui.common.PageWidth.isTablet(context)) { // its icon stood at the far edge, away from the words
+            clearParams.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+            clearParams.gravity = Gravity.CENTER_HORIZONTAL;
+        }
         root.addView(clear, clearParams);
         TextView note = new TextView(context);
         note.setText(R.string.mobile_settings_storage_clear_note);

@@ -200,13 +200,22 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             return VIEW_TYPE_SHORT_TILE;
         }
         // MEETUBE(channels): the Channels section's entries (no video behind them) are channel cards too.
-        if ((item.isChannel() && !item.isPlaylistAsChannel()) || (item.belongsToChannelUploads() && item.videoId == null)) {
+        if (isChannelCard(item)) {
             return VIEW_TYPE_CHANNEL;
         }
         if (item.belongsToShorts()) {
             return VIEW_TYPE_VIDEO;
         }
         return mListRows ? VIEW_TYPE_VIDEO_ROW : mGridCards ? VIEW_TYPE_VIDEO_GRID : VIEW_TYPE_VIDEO;
+    }
+
+    /** The cards {@link #isFullSpan} gives a whole line, before they are in a list (MobileGrid.fillLines). */
+    public static boolean isWide(Video item) {
+        return item != null && (item.communityPost != null || item.shortsShelf != null || isChannelCard(item));
+    }
+
+    private static boolean isChannelCard(Video item) {
+        return (item.isChannel() && !item.isPlaylistAsChannel()) || (item.belongsToChannelUploads() && item.videoId == null);
     }
 
     /** Full-span rows (channel results) for the grid's SpanSizeLookup in multi-column layouts. */

@@ -159,17 +159,17 @@ public class GlassSlider extends SeekBar {
         mRect.set(cx - kw / 2f, cy - kh / 2f, cx + kw / 2f, cy + kh / 2f);
         float r = kh / 2f;
 
+        mShadow.setStyle(Paint.Style.FILL);
+        mShadow.setColor(Color.TRANSPARENT);
+        mShadow.setShadowLayer((3 + 5 * glass) * mDp, 0, (1 + 2 * glass) * mDp,
+                Color.argb(Math.round(255 * (0.14f + 0.08f * glass)), 0, 0, 0));
+        canvas.drawRoundRect(mRect, r, r, mShadow); // the simple knob too: white on a white page
+
         if (mSimple) {
             mPaint.setColor(Color.WHITE);
             canvas.drawRoundRect(mRect, r, r, mPaint);
             return;
         }
-
-        mShadow.setStyle(Paint.Style.FILL);
-        mShadow.setColor(Color.TRANSPARENT);
-        mShadow.setShadowLayer((3 + 5 * glass) * mDp, 0, (1 + 2 * glass) * mDp,
-                Color.argb(Math.round(255 * (0.14f + 0.08f * glass)), 0, 0, 0));
-        canvas.drawRoundRect(mRect, r, r, mShadow);
 
         // White at rest; a clear glass lens with a bright ring and a glint as it lifts.
         mPaint.setColor(Color.argb(Math.round(255 - 215 * glass), 255, 255, 255));

@@ -10,6 +10,7 @@
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     app:glassCornerRadius="24dp"
+    app:glassOnGlass="true"
     app:glassTint="@color/meetube_glass_button">
 
     <LinearLayout

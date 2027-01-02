@@ -219,6 +219,10 @@ public class MobileSearchActivity extends MobileActivity
         // NEWTUBE(mini-inset): the last row can scroll clear of the docked mini-player card.
         com.newtube.mobile.ui.playback.MiniPlayerListInset.attach(findViewById(R.id.mobile_mini_player), mGrid);
         mSkeleton = findViewById(R.id.mobile_feed_skeleton);
+        if (com.newtube.mobile.ui.common.PageWidth.isTablet(this)) {
+            mSkeleton.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> v.post(() ->
+                    com.newtube.mobile.ui.common.MobileGrid.fitSkeleton((android.view.ViewGroup) v, computeSpanCount() / 2)));
+        }
         installImeInsets((View) mGrid.getParent());
         mSearchMessage = findViewById(R.id.mobile_search_message);
         mLoadState = new SearchLoadState(mSearchMessage, () -> {
@@ -1220,7 +1224,8 @@ public class MobileSearchActivity extends MobileActivity
                 result.add(video);
             }
         }
-        return result;
+        return com.newtube.mobile.ui.common.MobileGrid.fillLines(result, mLayoutManager.getSpanCount() / 2, // a video is two spans
+                com.newtube.mobile.ui.browse.VideoCardAdapter::isWide);
     }
 
     @Override

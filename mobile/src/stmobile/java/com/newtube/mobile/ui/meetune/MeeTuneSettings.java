@@ -96,6 +96,7 @@ final class MeeTuneSettings {
         mRoot = new LinearLayout(activity);
         mRoot.setOrientation(LinearLayout.VERTICAL);
         mRoot.setPadding(0, 0, 0, dp(24));
+        com.newtube.mobile.ui.common.PageWidth.pad(mRoot);
     }
 
     static View page(Activity activity, int which, Host host) {
@@ -261,7 +262,8 @@ final class MeeTuneSettings {
         found.setOrientation(LinearLayout.VERTICAL);
         found.setVisibility(View.GONE);
         mRoot.addView(found);
-        mRoot.setPadding(0, dp(SEARCH_ROOM), 0, dp(24));
+        mRoot.setPadding(mRoot.getPaddingLeft(), dp(SEARCH_ROOM), mRoot.getPaddingRight(), dp(24));
+        com.newtube.mobile.ui.common.PageWidth.inset(bar);
         pin(found, bar, field);
 
         boolean[] was = {false};
@@ -276,7 +278,7 @@ final class MeeTuneSettings {
                     child.setVisibility((child == found) == searching ? View.VISIBLE : View.GONE);
                 }
                 // The keyboard covers the page without resizing it: room to scroll the last results above it.
-                mRoot.setPadding(0, dp(SEARCH_ROOM), 0, dp(searching ? 320 : 24));
+                mRoot.setPadding(mRoot.getPaddingLeft(), dp(SEARCH_ROOM), mRoot.getPaddingRight(), dp(searching ? 320 : 24));
                 androidx.recyclerview.widget.RecyclerView list = mActivity.findViewById(R.id.meetune_list);
                 if (searching != was[0] && list != null) list.scrollToPosition(0);
                 was[0] = searching;
@@ -1043,6 +1045,16 @@ final class MeeTuneSettings {
                 null, true, v -> mActivity.startActivity(com.newtube.mobile.ui.settings.MobileSettingsActivity.intent(mActivity,
                         com.newtube.mobile.ui.settings.SettingsPages.DISCORD)));
         note(R.string.meetune_addons_note);
+        header(R.string.meetune_transfer);
+        card = card();
+        row(card, R.drawable.ic_player_playlist_add, getString(R.string.meetune_transfer_link),
+                getString(R.string.meetune_transfer_link_summary), null, true, v -> MeeTuneTransfer.askLink(mActivity));
+        if (mActivity instanceof MeeTuneActivity) {
+            card.addView(divider());
+            row(card, R.drawable.ic_meetune_download, getString(R.string.meetune_transfer_file),
+                    getString(R.string.meetune_transfer_file_summary), null, true, v -> ((MeeTuneActivity) mActivity).importLibrary());
+        }
+        note(R.string.meetune_transfer_note);
         sources();
     }
 
@@ -1486,6 +1498,9 @@ final class MeeTuneSettings {
         pictured(Tiles.MT_VOLUME, row(card, 0, getString(R.string.meetune_player_volume), getString(R.string.meetune_player_volume_summary),
                 MeeTune.playerVolume(mActivity), false, v -> MeeTune.setPlayerVolume(mActivity, !MeeTune.playerVolume(mActivity))),
                 () -> MeeTune.playerVolume(mActivity));
+        pictured(Tiles.MT_VOLUME_TAPS, row(card, 0, getString(R.string.meetune_volume_taps), getString(R.string.meetune_volume_taps_summary),
+                MeeTune.volumeTaps(mActivity), false, v -> MeeTune.setVolumeTaps(mActivity, !MeeTune.volumeTaps(mActivity))),
+                () -> MeeTune.volumeTaps(mActivity));
         pictured(Tiles.MT_FORMAT, row(card, 0, getString(R.string.meetune_player_format), getString(R.string.meetune_player_format_summary),
                 MeeTune.playerFormat(mActivity), false, v -> MeeTune.setPlayerFormat(mActivity, !MeeTune.playerFormat(mActivity))),
                 () -> MeeTune.playerFormat(mActivity));
@@ -1512,6 +1527,14 @@ final class MeeTuneSettings {
                     v -> MeeTune.setPlayerButton(mActivity, name, !MeeTune.playerButton(mActivity, name))),
                     () -> MeeTune.playerButton(mActivity, name));
         }
+        pictured(Tiles.MT_BUTTON_LOCK, row(card, 0, getString(R.string.meetune_lock_title), getString(R.string.meetune_button_lock_summary),
+                MeeTune.playerButton(mActivity, MeeTune.LOCK_BUTTON), false, v -> MeeTune.setPlayerButton(mActivity,
+                        MeeTune.LOCK_BUTTON, !MeeTune.playerButton(mActivity, MeeTune.LOCK_BUTTON))),
+                () -> MeeTune.playerButton(mActivity, MeeTune.LOCK_BUTTON));
+        header(R.string.mobile_settings_player_menu);
+        card = card();
+        row(card, 0, getString(R.string.mobile_settings_menu_order), getString(R.string.mobile_settings_menu_order_summary), null, true,
+                v -> com.newtube.mobile.ui.settings.MenuOrderDialog.show(mActivity, MeeTuneSongMenu.KEY_ORDER, MeeTuneSongMenu.ORDER));
     }
 
     /** MEETUNE(seek thumb): the song bar's dot, or a picture picked for MeeTune alone (MeeTube's keeps its own). */
@@ -1590,6 +1613,9 @@ final class MeeTuneSettings {
         pictured(Tiles.MT_MINI_LIKE, row(card, 0, getString(R.string.meetune_mini_like), getString(R.string.meetune_mini_like_summary),
                 MeeTune.miniLike(mActivity), false, v -> MeeTune.setMiniLike(mActivity, !MeeTune.miniLike(mActivity))),
                 () -> MeeTune.miniLike(mActivity));
+        pictured(Tiles.MT_MINI_HIDE, row(card, 0, getString(R.string.meetune_mini_hide), getString(R.string.meetune_mini_hide_summary),
+                MeeTune.miniHide(mActivity), false, v -> MeeTune.setMiniHide(mActivity, !MeeTune.miniHide(mActivity))),
+                () -> MeeTune.miniHide(mActivity));
         // What a scroll down folds the bar into: both circles (as before), or the tab's or Search's alone.
         String[] folds = {getString(R.string.meetune_fold_both), getString(R.string.meetune_fold_tab),
                 getString(R.string.meetune_fold_search)};

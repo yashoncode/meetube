@@ -144,6 +144,11 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
     }
 
     @Override
+    protected boolean isStatusBarOverDarkContent() {
+        return true; // black in both themes: dark icons vanished in the light one
+    }
+
+    @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mDp = getResources().getDisplayMetrics().density;
@@ -203,6 +208,17 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
             top.setPadding(dp(8), bars.top + dp(4), dp(8), dp(4));
             bottom.setPadding(dp(20), dp(8), dp(20), bars.bottom + dp(20));
             return insets;
+        });
+        root.addOnLayoutChangeListener((v, l, t, right, b, oldL, oldT, oldRight, oldB) -> {
+            if (right - l == oldRight - oldL && b - t == oldB - oldT) return;
+            v.post(() -> { // turned: the controls and the pages on screen take their new places
+                boolean wide = v.getWidth() > v.getHeight();
+                bottom.setLayoutParams(new FrameLayout.LayoutParams(wide ? v.getWidth() / 2 : -1, -2,
+                        wide ? Gravity.END | Gravity.CENTER_VERTICAL : Gravity.BOTTOM));
+                for (int i = 0; i < mPager.getChildCount(); i++) {
+                    arrange((Card) mPager.getChildViewHolder(mPager.getChildAt(i)));
+                }
+            });
         });
         setContentView(root);
         quietOthers();
@@ -428,7 +444,7 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
         pill.setPadding(dp(14), dp(10), dp(18), dp(10));
         GradientDrawable glass = new GradientDrawable();
         glass.setCornerRadius(dp(999));
-        glass.setColor(com.newtube.mobile.ui.common.Glass.solidOnDark(0x33FFFFFF));
+        glass.setColor(0xCC202020); // over the cover, whatever its colours
         glass.setStroke(Math.max(1, dp(1)), 0x40FFFFFF);
         pill.setBackground(glass);
         ImageView up = new ImageView(this);
@@ -438,12 +454,20 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
         pill.addView(up, new LinearLayout.LayoutParams(dp(18), dp(18)));
         TextView words = text(14, 0xFFFFFFFF, true);
         words.setText(R.string.meetune_discover_swipe_hint);
+        words.setMaxLines(1);
         LinearLayout.LayoutParams wordsLp = new LinearLayout.LayoutParams(-2, -2);
         wordsLp.setMarginStart(dp(8));
         pill.addView(words, wordsLp);
         FrameLayout root = (FrameLayout) mPager.getParent();
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL | Gravity.TOP);
-        lp.topMargin = Math.round(root.getHeight() * 0.62f);
+        // On the cover's foot: lower, it lay over the song's name.
+        Card card = card();
+        if (card == null) return;
+        android.graphics.Rect cover = new android.graphics.Rect(0, 0, card.card.getWidth(), card.card.getHeight());
+        root.offsetDescendantRectToMyCoords(card.card, cover);
+        pill.measure(0, 0);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.LEFT | Gravity.TOP);
+        lp.leftMargin = cover.centerX() - pill.getMeasuredWidth() / 2;
+        lp.topMargin = cover.bottom - pill.getMeasuredHeight() - dp(16);
         root.addView(pill, lp);
         pill.setAlpha(0f);
         pill.setTranslationY(dp(12));
@@ -839,9 +863,31 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
 
     // ------------------------------------------------------------------ pages
 
+    /** A page's cover and name: over the controls upright, in the left half beside them sideways. */
+    private void arrange(Card holder) {
+        int width = mPager.getWidth(), height = mPager.getHeight();
+        if (width == 0 || height == 0) return;
+        boolean wide = width > height;
+        int side = wide ? Math.min(Math.round(width * 0.36f), Math.round(height * 0.55f))
+                : Math.min(Math.round(width * 0.78f), Math.round(height * 0.38f));
+        ViewGroup.LayoutParams cardLp = holder.card.getLayoutParams();
+        if (holder.wide == wide && cardLp.width == side) return; // a layout mid-swipe costs frames
+        holder.wide = wide;
+        cardLp.width = side;
+        cardLp.height = side;
+        holder.card.setLayoutParams(cardLp);
+        FrameLayout.LayoutParams columnLp = new FrameLayout.LayoutParams(wide ? width / 2 - dp(56) : -1, -2,
+                wide ? Gravity.START | Gravity.CENTER_VERTICAL : Gravity.CENTER);
+        // Centred between the top bar and the controls: a FrameLayout shifts a centred child by its whole
+        // bottom margin, so half the controls' extra height over the bar's.
+        columnLp.setMargins(dp(28), wide ? dp(20) : 0, dp(28), wide ? 0 : dp(80));
+        ((View) holder.card.getParent()).setLayoutParams(columnLp);
+    }
+
     /** A song's page: its cover card, whose back holds the lyrics. */
     private final class Card extends RecyclerView.ViewHolder {
         MaterialCardView card;
+        boolean wide; // as arrange left it
         ImageView art;
         View back;
         android.widget.ScrollView scroll;
@@ -866,7 +912,6 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
             LinearLayout column = new LinearLayout(parent.getContext());
             column.setOrientation(LinearLayout.VERTICAL);
             column.setGravity(Gravity.CENTER_HORIZONTAL);
-            int side = Math.min(Math.round(parent.getWidth() * 0.78f), Math.round(parent.getHeight() * 0.38f));
             // A sideways swipe on the cover turns it over; a tap still plays and pauses. The pager is asked to
             // keep out as soon as a drag goes more sideways than up (a swipe drifts a little, and the feed took
             // that drift for its own). On the back the words scroll under the finger, so the feed waits there too.
@@ -933,7 +978,7 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
             holder.back = back;
             holder.scroll = scroll;
             holder.lines = lines;
-            LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(side, side);
+            LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(0, 0); // arrange
             cardLp.bottomMargin = dp(28);
             column.addView(card, cardLp);
             TextView title = text(24, 0xFFFFFFFF, true);
@@ -947,12 +992,14 @@ public final class MeeTuneDiscover extends MobileActivity implements HomePreview
             LinearLayout.LayoutParams artistLp = new LinearLayout.LayoutParams(-1, -2);
             artistLp.topMargin = dp(6);
             column.addView(artist, artistLp);
-            FrameLayout.LayoutParams columnLp = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
-            // Centred between the top bar and the controls: a FrameLayout shifts a centred child by its whole
-            // bottom margin, so half the controls' extra height over the bar's.
-            columnLp.setMargins(dp(28), 0, dp(28), dp(80));
-            page.addView(column, columnLp);
+            page.addView(column);
+            arrange(holder);
             return holder;
+        }
+
+        @Override
+        public void onViewAttachedToWindow(@NonNull RecyclerView.ViewHolder holder) {
+            arrange((Card) holder); // a page kept from before a turn too
         }
 
         @Override

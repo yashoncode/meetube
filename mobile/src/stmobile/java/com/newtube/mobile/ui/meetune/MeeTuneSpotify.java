@@ -277,6 +277,8 @@ public final class MeeTuneSpotify {
         final String title;
         final List<String> artists = new ArrayList<>();
         long durationMs;
+        /** A plain "A - B" line: which side is the artist is a guess (an import tries both). */
+        boolean loose;
 
         Track(String title) {
             this.title = title;

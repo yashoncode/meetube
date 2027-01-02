@@ -69,6 +69,8 @@ public final class SettingsSearchFragment extends Fragment {
         View results = view.findViewById(R.id.settings_search_results);
         View empty = view.findViewById(R.id.settings_search_empty);
         int[] base = {results.getPaddingTop(), results.getPaddingBottom(), empty.getPaddingTop()};
+        com.newtube.mobile.ui.common.PageWidth.pad(results);
+        com.newtube.mobile.ui.common.PageWidth.inset(pill);
         KeyboardRide.attach(pill);
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
             int top = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()

@@ -859,16 +859,7 @@ public class MobileBrowseActivity extends MobileActivity
         if (mSkeletonRows) {
             return; // List layout's rows have fixed thumbs, as its real rows do
         }
-        ViewGroup skeleton = (ViewGroup) mFeedSkeleton;
-        for (int i = 0; i < skeleton.getChildCount(); i++) {
-            View card = skeleton.getChildAt(i);
-            View thumb = card instanceof ViewGroup ? ((ViewGroup) card).getChildAt(0) : null;
-            int height = card.getWidth() * 9 / 16;
-            if (thumb != null && height > 0 && thumb.getLayoutParams().height != height) {
-                thumb.getLayoutParams().height = height;
-                thumb.requestLayout();
-            }
-        }
+        com.newtube.mobile.ui.common.MobileGrid.fitSkeleton((ViewGroup) mFeedSkeleton, computeSpanCount());
     }
 
     /** The skeleton's leave waiting for DeArrow's first titles (holdReveal). */
@@ -2729,7 +2720,9 @@ public class MobileBrowseActivity extends MobileActivity
                 findViewById(R.id.mobile_you_avatar));
 
         // MEETUBE(you page): History's latest videos, two and a bit across like YouTube's You page.
-        int cardWidth = Math.round(getResources().getDisplayMetrics().widthPixels / 2.4f);
+        int phoneWidth = Math.round(getResources().getDisplayMetrics().widthPixels / 2.4f);
+        int cardWidth = com.newtube.mobile.ui.common.PageWidth.isTablet(this)
+                ? Math.min(phoneWidth, Math.round(250 * getResources().getDisplayMetrics().density)) : phoneWidth;
         // MEETUBE(shorts): the row says its taps are History's. The card's own group is a weak
         // reference, so belongsToHistory() turned false whenever the GC took it, and a Short opened
         // as a normal video, now and then.
@@ -3231,6 +3224,7 @@ public class MobileBrowseActivity extends MobileActivity
     private String youRowsKey(List<BrowseSection> navSections, List<String> libraryOrder) {
         StringBuilder key = new StringBuilder()
                 .append(AppUpdates.instance(this).hasUpdate()).append(libraryOrder)
+                .append(com.newtube.mobile.ui.common.PageWidth.isTablet(this) ? com.newtube.mobile.ui.common.PageWidth.widthDp(this) : 0)
                 .append(NavTabs.showLibraryPlaylist(this, "WL")).append(NavTabs.showLibraryPlaylist(this, "LL"))
                 .append(com.newtube.mobile.ui.common.Accent.index(this))
                 .append(com.newtube.mobile.ui.common.ThemeMode.isLight(this));
@@ -3280,7 +3274,18 @@ public class MobileBrowseActivity extends MobileActivity
         addYouLines(rows, perLine);
     }
 
-    private void addYouLines(List<View> rows, int perLine) {
+    /** MEETUBE(tablet): as many tiles a line as fit, split evenly, so a wide screen has no holes at a line's end. */
+    private int youPerLine(int count, int perLine) {
+        if (count == 0 || !com.newtube.mobile.ui.common.PageWidth.isTablet(this)) {
+            return perLine;
+        }
+        int fit = Math.max(perLine, com.newtube.mobile.ui.common.PageWidth.widthDp(this) / (perLine == 2 ? 300 : 105));
+        int lines = (count + fit - 1) / fit;
+        return Math.max(perLine, (count + lines - 1) / lines);
+    }
+
+    private void addYouLines(List<View> rows, int phonePerLine) {
+        int perLine = youPerLine(rows.size(), phonePerLine);
         float density = getResources().getDisplayMetrics().density;
         // MEETUBE(you page): tiles sit together on one glass card lit by the accent
         boolean card = perLine > 1;
@@ -3944,8 +3949,12 @@ public class MobileBrowseActivity extends MobileActivity
         mSegment.show(isSegmentSection() && (history || playlists || !ShortsFilter.off(this)), switched, history, playlists);
     }
 
-    /** The cards the pill lets through. */
+    /** The cards the pill lets through, with no hole beside a card before a full-width one. */
     private List<Video> segmented(List<Video> videos) {
+        return com.newtube.mobile.ui.common.MobileGrid.fillLines(pillCards(videos), mLayoutManager.getSpanCount(), VideoCardAdapter::isWide);
+    }
+
+    private List<Video> pillCards(List<Video> videos) {
         List<Video> shown = new ArrayList<>(videos.size());
         int filter = mSegment != null && isSegmentSection() ? mSegment.filter() : ShortsSegment.ALL;
         boolean allSubs = isAllSubs();
@@ -5776,7 +5785,7 @@ public class MobileBrowseActivity extends MobileActivity
         // Home may have been paused while the player crossed landscape/PiP configurations. Those
         // callbacks can arrive while DisplayMetrics still describe the player window, so always
         // reconcile the retained GridLayoutManager against Home's current configuration on resume.
-        updateGridSpanCount(computeSpanCount());
+        turnGrid(computeSpanCount());
     }
 
     /**
@@ -6244,7 +6253,10 @@ public class MobileBrowseActivity extends MobileActivity
                 && !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
             return;
         }
-        updateGridSpanCount(computeSpanCount(com.newtube.mobile.ui.common.MobileGrid.computeSpanCount(newConfig)));
+        turnGrid(computeSpanCount(com.newtube.mobile.ui.common.MobileGrid.computeSpanCount(newConfig)));
+        if (mYouShowing) {
+            rebuildYouRows(); // tiles a line, by the new width (no-op on a phone)
+        }
     }
 
     // NEWTUBE(ui-mode): a recreated Browse (any config change the manifest doesn't absorb, or
@@ -6293,6 +6305,15 @@ public class MobileBrowseActivity extends MobileActivity
     private void updateGridSpanCount(int spanCount) {
         if (mLayoutManager != null && mLayoutManager.getSpanCount() != spanCount) {
             mLayoutManager.setSpanCount(spanCount);
+        }
+    }
+
+    /** The screen turned: the lines before full-width cards are filled again for the new columns. */
+    private void turnGrid(int spanCount) {
+        boolean turned = mLayoutManager != null && mLayoutManager.getSpanCount() != spanCount;
+        updateGridSpanCount(spanCount);
+        if (turned && !mCurrentVideos.isEmpty() && !mShowingSavedBatch) {
+            submitGrid();
         }
     }
 

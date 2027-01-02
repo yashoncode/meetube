@@ -762,6 +762,10 @@ public final class AppPages {
             android.widget.LinearLayout.LayoutParams screenParams = new android.widget.LinearLayout.LayoutParams(
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT, Math.round(230 * dp));
             screenParams.topMargin = Math.round(14 * dp);
+            if (com.newtube.mobile.ui.common.PageWidth.isTablet(ui)) { // as wide as the page, the card outgrew the preview
+                screenParams.width = Math.round(380 * dp);
+                screenParams.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+            }
             root.addView(screen, screenParams);
 
             String square = context.getString(R.string.mobile_settings_mini_corners_square);
@@ -1020,6 +1024,12 @@ public final class AppPages {
                 context.getString(R.string.mobile_settings_seek_tap_summary),
                 () -> com.newtube.mobile.ui.playback.PlayerTimeBar.isTapSeekOn(context),
                 on -> com.newtube.mobile.ui.playback.PlayerTimeBar.setTapSeekOn(context, on)), Tiles.FX_SEEK_TAP));
+        rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_seek_tap_hidden),
+                context.getString(R.string.mobile_settings_seek_tap_hidden_summary),
+                () -> com.newtube.mobile.ui.playback.PlayerTimeBar.isTapSeekHiddenOn(context),
+                on -> com.newtube.mobile.ui.playback.PlayerTimeBar.setTapSeekHiddenOn(context, on)), Tiles.FX_SEEK_TAP_HIDDEN)
+                .enabledWhen(() -> com.newtube.mobile.ui.playback.PlayerTimeBar.isTapSeekOn(context)
+                        && com.newtube.mobile.ui.playback.PlayerTimeBar.isLineOn(context)));
 
         // MEETUBE(most replayed): YouTube's graph of the most watched parts, over the dragged seek bar.
         rows.add(Tiles.toggle(SettingsRow.toggle(context.getString(R.string.mobile_settings_most_replayed),
@@ -1664,13 +1674,21 @@ public final class AppPages {
         List<SettingsRow> rows = new ArrayList<>();
         rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_player_menu_note)));
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_group_videos)));
+        rows.add(menuOrderRow(context, false));
         playerMenuRows(context, rows, false, WatchLook.VIDEO_MENU);
         playerMenuRows(context, rows, false, WatchLook.MORE_MENU);
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_group_shorts)));
+        rows.add(menuOrderRow(context, true));
         playerMenuRows(context, rows, true, WatchLook.VIDEO_MENU);
         playerMenuRows(context, rows, true, WatchLook.SHORTS_MENU);
         playerMenuRows(context, rows, true, WatchLook.MORE_MENU);
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_player_menu), rows);
+    }
+
+    private static SettingsRow menuOrderRow(Context context, boolean shorts) {
+        return SettingsRow.action(context.getString(R.string.mobile_settings_menu_order),
+                context.getString(R.string.mobile_settings_menu_order_summary),
+                page -> MenuOrderDialog.show(page.requireActivity(), WatchLook.menuOrderKey(shorts), WatchLook.menuRows(shorts)));
     }
 
     private static void playerMenuRows(Context context, List<SettingsRow> rows, boolean shorts, int[] labels) {

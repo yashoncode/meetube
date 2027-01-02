@@ -186,6 +186,11 @@ public class ViewManager {
 
             Class<?> parentActivity = getTopActivity();
 
+            if (parentActivity != null && parentActivity == mViewMapping.get(PlaybackView.class) && isPlayerElsewhere(activity)) {
+                removeTopActivity();
+                parentActivity = getTopActivity();
+            }
+
             if (parentActivity == null && !isPlayerOnlyModeEnabled()) {
                 parentActivity = getDefaultParent(activity);
             }
@@ -216,6 +221,13 @@ public class ViewManager {
                 }
             }
         }
+    }
+
+    /** MEETUBE: the player floats or is docked in another task: going back to it built a second one, from the start. */
+    private boolean isPlayerElsewhere(Activity activity) {
+        Object player = PlaybackPresenter.instance(mContext).getView();
+        return player instanceof Activity && !((Activity) player).isFinishing()
+                && ((Activity) player).getTaskId() != activity.getTaskId();
     }
 
     public boolean hasParentView(Activity activity) {
@@ -286,6 +298,10 @@ public class ViewManager {
             return;
         }
 
+        if (sRouting && !playerTarget && player instanceof Activity && startBesidePip((Activity) player, activityClass)) {
+            return;
+        }
+
         Intent intent = new Intent(mContext, activityClass);
 
         // Fix: Calling startActivity() from outside of an Activity  context requires the FLAG_ACTIVITY_NEW_TASK flag
@@ -296,6 +312,38 @@ public class ViewManager {
         }
 
         safeStartActivity(mContext, intent);
+    }
+
+    /**
+     * MEETUBE(link-while-pip): a channel, playlist or search link opened from another app while a video
+     * floats. NEW_TASK alone matched the floating player's own task, so the page opened inside its
+     * little window. It goes to the app's normal task, or to a new one when only the player is left.
+     */
+    private boolean startBesidePip(Activity player, Class<?> activityClass) {
+        if (android.os.Build.VERSION.SDK_INT < 24 || player.isFinishing() || !player.isInPictureInPictureMode()) {
+            return false;
+        }
+
+        Intent intent = new Intent(mContext, activityClass);
+        android.app.ActivityManager manager =
+                (android.app.ActivityManager) mContext.getSystemService(Context.ACTIVITY_SERVICE);
+
+        for (android.app.ActivityManager.AppTask task : manager.getAppTasks()) {
+            try {
+                android.app.ActivityManager.RecentTaskInfo info = task.getTaskInfo();
+                // Home's: the router itself has a task too
+                if (info.id != player.getTaskId() && info.numActivities > 0 && info.baseActivity != null
+                        && mRootActivity != null && mRootActivity.getName().equals(info.baseActivity.getClassName())) {
+                    task.startActivity(mContext, intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT), null);
+                    return true;
+                }
+            } catch (IllegalArgumentException e) {
+                // Removed since it was listed.
+            }
+        }
+
+        safeStartActivity(mContext, intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK));
+        return true;
     }
 
     private boolean doThrottle() {

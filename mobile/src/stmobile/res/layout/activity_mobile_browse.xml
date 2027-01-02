@@ -97,6 +97,7 @@
                 android:layout_height="96dp"
                 android:layout_marginBottom="16dp"
                 app:glassCornerRadius="48dp"
+                app:glassOnGlass="true"
                 app:glassTint="@color/meetube_glass_button">
 
                 <ImageView
@@ -192,6 +193,7 @@
                         android:layout_width="96dp"
                         android:layout_height="96dp"
                         app:glassCornerRadius="48dp"
+                        app:glassOnGlass="true"
                         app:glassTint="@color/meetube_glass_button">
 
                         <ImageView

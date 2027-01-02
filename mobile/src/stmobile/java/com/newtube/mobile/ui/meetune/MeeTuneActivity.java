@@ -160,6 +160,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         mList.setLayoutManager(new LinearLayoutManager(this));
         mList.setAdapter(mAdapter);
         mList.addItemDecoration(mAdapter.dividers(this));
+        mList.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (or > ol && r - l != or - ol) v.post(mAdapter::notifyDataSetChanged); // turned: cards take the new width
+        });
         // Home's pull to refresh: a new Home from YouTube Music, spinner under the search bar.
         mSwipe = findViewById(R.id.meetune_swipe);
         blendIntoStatusBar(topFrost);
@@ -205,6 +208,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             back();
         });
         View brand = findViewById(R.id.meetune_brand);
+        if (com.newtube.mobile.ui.common.ThemeMode.isLight(this)) { // MeeTube's pale pill: see-through, its own shadow greyed it
+            ((com.newtube.mobile.ui.common.GlassView) brand).setTint(0xFFF6F6F6);
+        }
         com.newtube.mobile.ui.common.Stretch.attach(brand); // MEETUBE(stretch, #489): pulled, it stretches
         mSnowCap = com.newtube.mobile.ui.common.SnowCap.install(brand);
         brand.setOnClickListener(v -> { // Home's brand pill: back to MeeTube
@@ -2156,7 +2162,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
                 Uri file = result.getData() != null ? result.getData().getData() : null;
                 if (result.getResultCode() != RESULT_OK || file == null) return;
                 MeeTune.run(this, () -> MeeTuneLibrary.importFile(this, file), (counts, error) ->
-                        android.widget.Toast.makeText(this, counts != null ? getString(R.string.meetune_imported, counts[0], counts[1])
+                        android.widget.Toast.makeText(this, counts != null ? counts.length == 1
+                                ? getResources().getQuantityString(R.plurals.meetune_spotify_importing, counts[0], counts[0])
+                                : getString(R.string.meetune_imported, counts[0], counts[1])
                                 : getString(R.string.meetune_import_failed), android.widget.Toast.LENGTH_LONG).show());
             });
 

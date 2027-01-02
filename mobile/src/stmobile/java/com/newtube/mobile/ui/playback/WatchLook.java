@@ -196,6 +196,50 @@ public final class WatchLook {
         prefs(context).edit().putString(key, android.text.TextUtils.join(",", order)).apply();
     }
 
+    public static boolean hasOrder(Context context, String key) {
+        return prefs(context).contains(key);
+    }
+
+    public static void clearOrder(Context context, String key) {
+        prefs(context).edit().remove(key).apply();
+    }
+
+    // The gear menu's rows in the order picked in Settings > Player menu, for videos and for Shorts each.
+    public static String menuOrderKey(boolean shorts) {
+        return shorts ? "shorts_menu_order" : "video_menu_order";
+    }
+
+    /** All the rows that menu can have, in the usual order. */
+    public static int[] menuRows(boolean shorts) {
+        java.util.stream.IntStream rows = java.util.Arrays.stream(VIDEO_MENU);
+        if (shorts) rows = java.util.stream.IntStream.concat(rows, java.util.Arrays.stream(SHORTS_MENU));
+        return java.util.stream.IntStream.concat(rows, java.util.Arrays.stream(MORE_MENU)).toArray();
+    }
+
+    /**
+     * Puts a menu's rows in the order saved under {@code key}; nothing saved, nothing moves. A row's tag is
+     * its label's resource name; children without one (titles, dividers) keep their places, and the rows
+     * fill the others. A row the saved order doesn't know goes last.
+     */
+    public static void arrangeMenu(android.view.ViewGroup menu, String key) {
+        java.util.List<String> order = java.util.Arrays.asList(prefs(menu.getContext()).getString(key, "").split(","));
+        if (order.size() < 2) return;
+        java.util.List<Integer> places = new java.util.ArrayList<>();
+        java.util.List<android.view.View> rows = new java.util.ArrayList<>();
+        for (int i = 0; i < menu.getChildCount(); i++) {
+            if (menu.getChildAt(i).getTag() instanceof String) {
+                places.add(i);
+                rows.add(menu.getChildAt(i));
+            }
+        }
+        rows.sort(java.util.Comparator.comparingInt(row -> {
+            int at = order.indexOf((String) row.getTag());
+            return at >= 0 ? at : Integer.MAX_VALUE;
+        }));
+        for (android.view.View row : rows) menu.removeView(row);
+        for (int i = 0; i < rows.size(); i++) menu.addView(rows.get(i), places.get(i));
+    }
+
     /** Moves the row's buttons into the saved order and hides the hidden ones; the first keeps the row's lead-in margin. */
     static void arrangeWatchButtons(android.app.Activity activity) {
         android.view.View save = activity.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.mobile_watch_save);

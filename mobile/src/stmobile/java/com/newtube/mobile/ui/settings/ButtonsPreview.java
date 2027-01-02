@@ -220,11 +220,12 @@ final class ButtonsPreview extends View {
 
     /** The picture's size on screen: the full width, or a phone-tall short centred. */
     private float pictureWidth(int width) {
-        return sTab == TAB_SHORTS ? pictureHeight(width) * REAL_W[TAB_SHORTS] / REAL_H[TAB_SHORTS] : width - 24 * mDp;
+        return sTab == TAB_SHORTS ? pictureHeight(width) * REAL_W[TAB_SHORTS] / REAL_H[TAB_SHORTS]
+                : Math.min(width - 24 * mDp, REAL_W[sTab] * 1.2f * mDp); // a tablet's page would blow a phone's player up
     }
 
     private float pictureHeight(int width) {
-        return sTab == TAB_SHORTS ? 600 * mDp : (width - 24 * mDp) * REAL_H[sTab] / REAL_W[sTab];
+        return sTab == TAB_SHORTS ? 600 * mDp : pictureWidth(width) * REAL_H[sTab] / REAL_W[sTab];
     }
 
     @Override

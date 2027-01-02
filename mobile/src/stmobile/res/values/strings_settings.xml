@@ -1150,4 +1150,16 @@
     <string name="voice_offline_listening">Listening…</string>
     <string name="voice_offline_none">Didn\'t catch that</string>
     <string name="voice_offline_failed">Couldn\'t download the language. Check your connection.</string>
+    <string name="mobile_settings_seek_tap_hidden">Tap to seek with the controls hidden</string>
+    <string name="mobile_settings_seek_tap_hidden_summary">One tap on the progress line under the video jumps there, with no first tap to show the controls</string>
+    <string name="mobile_settings_seek_distance">Swipe to seek distance</string>
+    <string name="mobile_settings_seek_distance_very_short">Very short</string>
+    <string name="mobile_settings_seek_distance_short">Short</string>
+    <string name="mobile_settings_seek_distance_normal">Normal</string>
+    <string name="mobile_settings_seek_distance_long">Long</string>
+    <string name="mobile_settings_seek_distance_very_long">Very long</string>
+    <string name="mobile_settings_hold_small">Small speed pill</string>
+    <string name="mobile_settings_hold_small_summary">Changing the speed during a hold shows only a small pill, not the whole speed panel</string>
+    <string name="mobile_settings_menu_order">Order of rows</string>
+    <string name="mobile_settings_menu_order_summary">Drag the rows into the order you like</string>
 </resources>

@@ -18,6 +18,7 @@ public final class PlayerGesturePrefs {
     private static final String PREFS_NAME = "newtube_gestures";
     private static final String KEY_LEVEL_SWIPES = "level_swipes";
     private static final String KEY_SEEK_SWIPE = "seek_swipe";
+    private static final String KEY_SEEK_SWIPE_PERCENT = "seek_swipe_percent";
     private static final String KEY_FULLSCREEN_SWIPE = "fullscreen_swipe";
     private static final String KEY_BRIGHTNESS_SWIPE = "brightness_swipe";
     private static final String KEY_VOLUME_SWIPE = "volume_swipe";
@@ -25,6 +26,7 @@ public final class PlayerGesturePrefs {
     private static final String KEY_BRIGHTNESS = "brightness";
     private static final String KEY_HOLD_SPEED = "hold_speed";
     private static final String KEY_HOLD_SPEED_MODE = "hold_speed_mode";
+    private static final String KEY_HOLD_SPEED_SMALL = "hold_speed_small";
     private static final String KEY_SHORTS_HOLD_ACTION = "shorts_hold_action";
     private static final String KEY_AUTO_FULLSCREEN = "auto_fullscreen";
     private static final String KEY_PULL_DOWN_ACTION = "pull_down_action";
@@ -99,6 +101,15 @@ public final class PlayerGesturePrefs {
         prefs(context).edit().putBoolean(KEY_SEEK_SWIPE, on).apply();
     }
 
+    /** How far that swipe seeks, in percent of the usual distance: 100 until picked. */
+    public static int seekSwipePercent(Context context) {
+        return prefs(context).getInt(KEY_SEEK_SWIPE_PERCENT, 100);
+    }
+
+    public static void setSeekSwipePercent(Context context, int percent) {
+        prefs(context).edit().putInt(KEY_SEEK_SWIPE_PERCENT, percent).apply();
+    }
+
     /** MEETUBE(issue #710): swipe up on the video into full screen, down in its middle out of it. */
     public static boolean isFullscreenSwipeOn(Context context) {
         return prefs(context).getBoolean(KEY_FULLSCREEN_SWIPE, true);
@@ -134,6 +145,15 @@ public final class PlayerGesturePrefs {
     /** Sliding during that hold opens Speed mode's panel, for another speed (the default); off, it is plain 2x. */
     public static boolean isHoldSpeedModeOn(Context context) {
         return prefs(context).getBoolean(KEY_HOLD_SPEED_MODE, true);
+    }
+
+    /** Speed mode during a hold stays in the small pill instead of opening its panel; off until picked. */
+    public static boolean isHoldPillSmall(Context context) {
+        return prefs(context).getBoolean(KEY_HOLD_SPEED_SMALL, false);
+    }
+
+    public static void setHoldPillSmall(Context context, boolean on) {
+        prefs(context).edit().putBoolean(KEY_HOLD_SPEED_SMALL, on).apply();
     }
 
     public static void setHoldSpeedModeOn(Context context, boolean on) {

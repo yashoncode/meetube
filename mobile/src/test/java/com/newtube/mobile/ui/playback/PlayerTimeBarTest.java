@@ -274,6 +274,23 @@ public class PlayerTimeBarTest {
     }
 
     @Test
+    public void theHiddenLineSeeksOnATapOnceThatIsPicked() {
+        PlayerTimeBar.setTapSeekHiddenOn(RuntimeEnvironment.getApplication(), true);
+        mBar.setShown(false, false);
+        assertTrue(mBar.isInTouchBand(500, 17 - 14));
+        assertFalse(mBar.isInTouchBand(500, 17 - 15)); // the video's
+        assertTrue(touch(MotionEvent.ACTION_DOWN, 800));
+        touch(MotionEvent.ACTION_UP, 800);
+        assertEquals(Arrays.asList("start 80000", "stop 80000"), mEvents);
+
+        mBar.setDotHidden(true); // the locked player
+        assertFalse(touch(MotionEvent.ACTION_DOWN, 300));
+        mBar.setDotHidden(false);
+        mBar.setLineWhenHidden(false); // no line to tap
+        assertFalse(touch(MotionEvent.ACTION_DOWN, 300));
+    }
+
+    @Test
     public void hidingTheControlsMidDragCancelsIt() {
         touch(MotionEvent.ACTION_DOWN, 300);
         touch(MotionEvent.ACTION_MOVE, 400);

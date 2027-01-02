@@ -270,6 +270,15 @@ public final class PlayerPages {
                 context.getString(R.string.mobile_settings_gesture_seek_summary),
                 () -> PlayerGesturePrefs.isSeekSwipeOn(context),
                 on -> PlayerGesturePrefs.setSeekSwipeOn(context, on)));
+        rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_seek_distance))
+                .option(context, R.string.mobile_settings_seek_distance_very_short, 25)
+                .option(context, R.string.mobile_settings_seek_distance_short, 50)
+                .option(context, R.string.mobile_settings_seek_distance_normal, 100)
+                .option(context, R.string.mobile_settings_seek_distance_long, 200)
+                .option(context, R.string.mobile_settings_seek_distance_very_long, 400)
+                .bind(() -> PlayerGesturePrefs.seekSwipePercent(context),
+                        percent -> PlayerGesturePrefs.setSeekSwipePercent(context, percent))
+                .enabledWhen(() -> PlayerGesturePrefs.isSeekSwipeOn(context)));
         // MEETUBE(double-tap seek, issue #6): how far a double tap jumps; 10 s stays the default.
         SettingsRow.Choice<Integer> doubleTap = SettingsRow.choice(
                 context.getString(R.string.mobile_settings_double_tap_seek));
@@ -294,6 +303,11 @@ public final class PlayerPages {
                 () -> PlayerGesturePrefs.isHoldSpeedModeOn(context),
                 on -> PlayerGesturePrefs.setHoldSpeedModeOn(context, on))
                 .enabledWhen(() -> PlayerGesturePrefs.isHoldSpeedOn(context)));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_hold_small),
+                context.getString(R.string.mobile_settings_hold_small_summary),
+                () -> PlayerGesturePrefs.isHoldPillSmall(context),
+                on -> PlayerGesturePrefs.setHoldPillSmall(context, on))
+                .enabledWhen(() -> PlayerGesturePrefs.isHoldSpeedOn(context) && PlayerGesturePrefs.isHoldSpeedModeOn(context)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_auto_fullscreen),
                 context.getString(R.string.mobile_settings_auto_fullscreen_summary),
                 () -> PlayerGesturePrefs.isAutoFullscreenOn(context),

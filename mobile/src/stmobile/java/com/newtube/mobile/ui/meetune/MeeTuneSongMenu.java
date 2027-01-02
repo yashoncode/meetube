@@ -86,8 +86,28 @@ public final class MeeTuneSongMenu {
             });
         }
         PopupWindow popup = build(activity, item, browseId -> openFromPlayer(activity, browseId, minimize), car, upgrade, withEqualizer(activity, tail, minimize));
+        if (com.newtube.mobile.ui.playback.WatchLook.hasOrder(activity, KEY_ORDER)) {
+            ViewGroup menu = (ViewGroup) popup.getContentView()
+                    .findViewWithTag(name(activity, R.string.meetune_convert_video)).getParent();
+            for (int i = menu.getChildCount() - 1; i > 1; i--) { // 0 and 1: the three buttons and their line
+                if (menu.getChildAt(i).getClass() == View.class) menu.removeViewAt(i);
+            }
+            com.newtube.mobile.ui.playback.WatchLook.arrangeMenu(menu, KEY_ORDER);
+        }
         place(activity, popup, anchor, false);
     }
+
+    /** The player's menu in the order picked in Customize: without the lines between its usual groups. */
+    static final String KEY_ORDER = "meetune_menu_order";
+    /** Its rows in the usual order. The car's and Upgrade's come and go, always on top. */
+    static final int[] ORDER = {R.string.meetune_convert_video, R.string.meetune_play_video_song,
+            R.string.dialog_add_to_playlist, R.string.meetune_start_radio, R.string.party_add, R.string.meetune_play_next,
+            R.string.meetune_add_queue, R.string.meetune_download, R.string.meetune_uncache, R.string.meetune_open_album,
+            R.string.meetune_open_artist, R.string.meetune_song_info, R.string.meetune_eq, R.string.meetune_slowed,
+            R.string.mobile_comments_title, R.string.meetune_games, R.string.mobile_player_sleep_timer, R.string.party_title,
+            R.string.mobile_player_speed, R.string.meetune_karaoke_name, R.string.meetune_lock_title, R.string.meetune_canvas,
+            R.string.meetune_player_appearance, R.string.mobile_settings_volume_boost, R.string.meetune_enhance,
+            R.string.meetune_ambient, R.string.meetune_beat_pulse, R.string.meetune_lyrics_offset, R.string.meetune_send_log};
 
     private static void openFromPlayer(Activity activity, String browseId, Runnable minimize) {
         MeeTune.openOnReturn(browseId);
@@ -480,55 +500,55 @@ public final class MeeTuneSongMenu {
                 });
             }
         }
-        row(content, R.drawable.ic_meetune_video, a.getString(R.string.meetune_convert_video), null, () -> {
+        row(content, R.drawable.ic_meetune_video, R.string.meetune_convert_video, null, () -> {
             popup.dismiss();
             MeeTune.watch(a, item);
         });
         boolean videoSong = MeeTune.playingVideoSong(item.videoId);
-        row(content, R.drawable.ic_meetune_video_song, a.getString(videoSong
-                ? R.string.meetune_hide_video_song : R.string.meetune_play_video_song), null, () -> {
+        row(content, R.drawable.ic_meetune_video_song, videoSong
+                ? R.string.meetune_hide_video_song : R.string.meetune_play_video_song, null, () -> {
             popup.dismiss();
             if (videoSong) MeeTune.hideVideoSong(a, item);
             else MeeTune.playVideoSong(a, item);
-        });
+        }).setTag(name(a, R.string.meetune_play_video_song));
         content.addView(divider(a));
-        row(content, R.drawable.ic_player_playlist_add, a.getString(R.string.dialog_add_to_playlist), null, () -> {
+        row(content, R.drawable.ic_player_playlist_add, R.string.dialog_add_to_playlist, null, () -> {
             popup.dismiss();
             MeeTuneLibrary.addSheet(a, item); // a phone playlist, no account needed; a YouTube one when signed in
         });
         content.addView(divider(a));
-        row(content, R.drawable.ic_meetune_radio, a.getString(R.string.meetune_start_radio), null, () -> {
+        row(content, R.drawable.ic_meetune_radio, R.string.meetune_start_radio, null, () -> {
             popup.dismiss();
             MusicApi.Item radio = copy(item);
             radio.playlistId = null; // MeeTune.video makes it the song's own radio (RDAMVM)
             MeeTune.startRadio(a, radio);
         });
         if (com.newtube.mobile.ui.party.Party.takesSongs() && !MeeTuneLocal.is(item.videoId)) {
-            row(content, R.drawable.ic_player_queue, a.getString(R.string.party_add), null, () -> {
+            row(content, R.drawable.ic_player_queue, R.string.party_add, null, () -> {
                 popup.dismiss();
                 com.newtube.mobile.ui.party.Party.addSong(item.videoId, item.title, MeeTune.by(item));
             });
         }
-        row(content, R.drawable.ic_meetune_play_next, a.getString(R.string.meetune_play_next), null, () -> {
+        row(content, R.drawable.ic_meetune_play_next, R.string.meetune_play_next, null, () -> {
             popup.dismiss();
             MeeTune.queue(a, item, true);
             MobileSnackbar.show(a, R.string.meetune_queued_next);
         });
-        row(content, R.drawable.ic_player_queue, a.getString(R.string.meetune_add_queue), null, () -> {
+        row(content, R.drawable.ic_player_queue, R.string.meetune_add_queue, null, () -> {
             popup.dismiss();
             MeeTune.queue(a, item, false);
             MobileSnackbar.show(a, R.string.meetune_queued);
         });
         com.newtube.mobile.downloads.DownloadItem saved = MeeTune.songDownload(a, item.videoId);
         if (saved != null) { // already on the phone (or coming): its Delete instead of a second Download
-            row(content, R.drawable.ic_meetune_delete, a.getString(R.string.mobile_download_delete), null, () -> {
+            row(content, R.drawable.ic_meetune_delete, R.string.mobile_download_delete, null, () -> {
                 popup.dismiss();
                 com.newtube.mobile.downloads.DownloadMenu.delete(a, saved);
                 com.newtube.mobile.ui.playback.MeeTunePlayerSkin.forgetLyrics(a, saved.videoId);
                 MobileSnackbar.show(a, R.string.meetune_download_deleted);
                 if (a instanceof MeeTuneActivity) ((MeeTuneActivity) a).downloadsChanged();
-            });
-        } else if (!MeeTuneAddons.is(item.videoId) || MeeTuneAddons.keeps(a, item.videoId)) row(content, R.drawable.ic_meetune_download, a.getString(R.string.meetune_download), null, () -> {
+            }).setTag(name(a, R.string.meetune_download));
+        } else if (!MeeTuneAddons.is(item.videoId) || MeeTuneAddons.keeps(a, item.videoId)) row(content, R.drawable.ic_meetune_download, R.string.meetune_download, null, () -> {
             popup.dismiss();
             if (MeeTuneAddons.is(item.videoId)) {
                 downloadAddon(a, item);
@@ -539,7 +559,7 @@ public final class MeeTuneSongMenu {
                 com.newtube.mobile.ui.playback.MeeTunePlayerSkin.keepLyrics(a, MeeTune.video(item));
             }
         });
-        row(content, R.drawable.ic_meetune_broom, a.getString(R.string.meetune_uncache), null, () -> {
+        row(content, R.drawable.ic_meetune_broom, R.string.meetune_uncache, null, () -> {
             popup.dismiss();
             String id = item.videoId;
             MeeTune.run(a, () -> MeeTune.uncache(a, id), (removed, error) ->
@@ -548,18 +568,18 @@ public final class MeeTuneSongMenu {
         });
         content.addView(divider(a));
         if (item.albumId != null) {
-            row(content, R.drawable.ic_meetune_album, a.getString(R.string.meetune_open_album), item.album, () -> {
+            row(content, R.drawable.ic_meetune_album, R.string.meetune_open_album, item.album, () -> {
                 popup.dismiss();
                 openBrowse.accept(item.albumId);
             });
         }
         if (item.artistId != null) {
-            row(content, R.drawable.ic_meetune_artist, a.getString(R.string.meetune_open_artist), item.artist, () -> {
+            row(content, R.drawable.ic_meetune_artist, R.string.meetune_open_artist, item.artist, () -> {
                 popup.dismiss();
                 openBrowse.accept(item.artistId);
             });
         }
-        row(content, R.drawable.ic_meetune_info, a.getString(R.string.meetune_song_info), null, () -> {
+        row(content, R.drawable.ic_meetune_info, R.string.meetune_song_info, null, () -> {
             popup.dismiss();
             songInfo(a, item, null);
         });
@@ -577,6 +597,7 @@ public final class MeeTuneSongMenu {
                     popup.dismiss();
                     extra.run.run();
                 });
+                view.setTag(name(a, extra.label));
                 if (extra.detail != null) refreshDetail(popup, view, label, extra.detail, detail);
                 if (extra.longPress != null) {
                     view.setOnLongClickListener(x -> {
@@ -596,6 +617,7 @@ public final class MeeTuneSongMenu {
         android.content.Context c = parent.getContext();
         LinearLayout line = new LinearLayout(c);
         line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setTag(name(c, r.label));
         parent.addView(line, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         TextView text = row(line, r.icon, c.getString(r.label), null, () -> { });
         text.setClickable(false);
@@ -1043,6 +1065,17 @@ public final class MeeTuneSongMenu {
             onClick.run();
         });
         parent.addView(button, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+    }
+
+    /** A row by its label, whose name it keeps for {@link com.newtube.mobile.ui.playback.WatchLook#arrangeMenu}. */
+    private static TextView row(ViewGroup parent, int icon, int label, @Nullable String detail, Runnable onClick) {
+        TextView row = row(parent, icon, parent.getContext().getString(label), detail, onClick);
+        row.setTag(name(parent.getContext(), label));
+        return row;
+    }
+
+    private static String name(android.content.Context c, int label) {
+        return c.getResources().getResourceEntryName(label);
     }
 
     /** A menu row with its icon, and a second line under the name when there is one (the album, the artist). */

@@ -19,6 +19,7 @@
         android:layout_width="40dp"
         android:layout_height="40dp"
         app:glassCornerRadius="20dp"
+        app:glassOnGlass="true"
         app:glassTint="@color/meetube_glass_button">
 
         <ImageView

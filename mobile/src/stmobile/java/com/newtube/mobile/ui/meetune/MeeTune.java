@@ -1910,14 +1910,16 @@ public final class MeeTune {
                                                      View.OnClickListener onClick) {
         android.widget.TextView link = new android.widget.TextView(context);
         float dp = context.getResources().getDisplayMetrics().density;
-        // White on the dark theme (black on the light one, where white would vanish), glowing its own colour.
+        // White on the dark theme (black on the light one, where white would vanish), there glowing its own colour.
         int color = androidx.core.content.ContextCompat.getColor(context, R.color.mobile_color_on_surface);
         link.setText(text);
         link.setTextSize(14);
         link.setTypeface(com.newtube.mobile.ui.common.AppFont.bold(link.getContext()));
         link.setLetterSpacing(0.04f);
         link.setTextColor(color);
-        link.setShadowLayer(8 * dp, 0, 0, (color & 0x00FFFFFF) | 0xCC000000);
+        if (!com.newtube.mobile.ui.common.ThemeMode.isLight(context)) { // black glowing black is a smudge
+            link.setShadowLayer(8 * dp, 0, 0, (color & 0x00FFFFFF) | 0xCC000000);
+        }
         link.setGravity(android.view.Gravity.CENTER);
         int pad = Math.round(14 * dp);
         link.setPadding(pad, pad, pad, pad);
@@ -2118,9 +2120,11 @@ public final class MeeTune {
 
     /** The player's bottom row buttons, each on unless Customize took it away: mode, lyrics, cast, queue, comments. */
     public static final String[] PLAYER_BUTTONS = {"mode", "lyrics", "cast", "queue", "comments"};
+    /** The lock screen's button in that row: off until picked, and no preset's (so not in the list above). */
+    public static final String LOCK_BUTTON = "lock";
 
     public static boolean playerButton(Context context, String name) {
-        return prefs(context).getBoolean("player_button_" + name, true);
+        return prefs(context).getBoolean("player_button_" + name, !LOCK_BUTTON.equals(name));
     }
 
     static void setPlayerButton(Context context, String name, boolean on) {
@@ -2134,6 +2138,15 @@ public final class MeeTune {
 
     static void setPlayerVolume(Context context, boolean on) {
         prefs(context).edit().putBoolean("player_volume", on).apply();
+    }
+
+    /** Taps on the speakers at the volume bar's ends turn it down and up a step; off until picked. */
+    public static boolean volumeTaps(Context context) {
+        return prefs(context).getBoolean("volume_taps", false);
+    }
+
+    static void setVolumeTaps(Context context, boolean on) {
+        prefs(context).edit().putBoolean("volume_taps", on).apply();
     }
 
     /** The light behind the song bar's head, one of MeeTuneSeekTail's; off until picked. */
@@ -2186,7 +2199,7 @@ public final class MeeTune {
     /** All the player page is built from, in one string: another one, and the page is built again. */
     public static String playerLook(Context context) {
         int style = playerStyle(context);
-        StringBuilder look = new StringBuilder().append(style).append(totalTime(context)).append(playerVolume(context))
+        StringBuilder look = new StringBuilder().append(style).append(totalTime(context)).append(playerVolume(context)).append(volumeTaps(context))
                 .append(coverStyle(context)).append('s').append(seekStyle(context)).append('s');
         if (style == STYLE_MINIMAL) {
             for (String option : new String[] {MIN_THEME, MIN_TALL, MIN_HIDE_HANDLE}) look.append(minimal(context, option));
@@ -2216,6 +2229,17 @@ public final class MeeTune {
 
     static void setMiniLike(Context context, boolean on) {
         prefs(context).edit().putBoolean("mini_like", on).apply();
+    }
+
+    /** A sideways swipe on the mini player puts it away at that edge; off (the default), it changes the song. */
+    static boolean miniHide(Context context) {
+        return prefs(context).getBoolean("mini_hide", false);
+    }
+
+    static void setMiniHide(Context context, boolean on) {
+        prefs(context).edit().putBoolean("mini_hide", on).apply();
+        MeeTuneMiniPill pill = sPill != null ? sPill.get() : null;
+        if (!on && pill != null) pill.tuckTo(0f); // put away: back, the switch that hides it is off
     }
 
     /** What a scroll down folds the bar into: the open tab's circle and Search's, or one of them. */

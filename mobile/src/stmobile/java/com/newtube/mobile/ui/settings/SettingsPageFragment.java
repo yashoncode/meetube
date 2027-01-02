@@ -96,6 +96,8 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
             }
         }, 140));
 
+        com.newtube.mobile.ui.common.PageWidth.pad(mList);
+        com.newtube.mobile.ui.common.PageWidth.inset(view.findViewById(R.id.settings_search_field));
         mAdapter = new SettingsAdapter(this);
         mList.setLayoutManager(new LinearLayoutManager(requireContext()));
         mList.addItemDecoration(new SettingsCards(requireContext())); // MEETUBE(settings cards)

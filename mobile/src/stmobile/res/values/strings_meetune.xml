@@ -466,7 +466,7 @@
     <string name="meetune_exported">Library exported</string>
     <string name="meetune_export_failed">Could not write the file</string>
     <string name="meetune_imported">%1$d playlists and %2$d saved pages imported</string>
-    <string name="meetune_import_failed">That file is not a MeeTune library</string>
+    <string name="meetune_import_failed">That file is not a MeeTune library or a song list</string>
     <string name="meetune_spotify_import">Import from Spotify</string>
     <string name="meetune_spotify_import_summary">Copy your Spotify playlists here, matched to YouTube Music songs. Signs in to Spotify first</string>
     <string name="meetune_spotify_loading">Reading your Spotify playlists</string>
@@ -617,4 +617,22 @@
     <string name="meetune_remove_cards_ask">Remove %1$d from your library? Playlists you made are deleted for good.</string>
     <string name="meetune_swipe_anywhere">Swipe down anywhere to minimize</string>
     <string name="meetune_swipe_anywhere_summary">A swipe down from any part of the player minimizes it. Off, only one that starts at the top does</string>
+    <string name="meetune_mini_show">Show the mini player</string>
+    <string name="meetune_mini_hide">Swipe the mini player away</string>
+    <string name="meetune_mini_hide_summary">Swipe it left or right to tuck it into the edge while the music plays, and swipe or tap the handle to bring it back</string>
+    <string name="meetune_volume_down">Volume down</string>
+    <string name="meetune_volume_up">Volume up</string>
+    <string name="meetune_volume_taps">Tap to change the volume</string>
+    <string name="meetune_volume_taps_summary">Tap the speakers at the ends of the volume bar to go down or up in small steps</string>
+    <string name="meetune_button_lock_summary">A button in the player that opens the music lock screen</string>
+    <string name="meetune_transfer">Music transfer</string>
+    <string name="meetune_transfer_link">Import from a link</string>
+    <string name="meetune_transfer_link_summary">A public playlist on Spotify, Apple Music or Deezer</string>
+    <string name="meetune_transfer_link_hint">Playlist link</string>
+    <string name="meetune_transfer_file">Import from a file</string>
+    <string name="meetune_transfer_file_summary">A CSV, M3U or text file with songs, from any other service</string>
+    <string name="meetune_transfer_note">Songs are matched to YouTube Music and saved as a playlist on this phone. For Tidal, Amazon Music, SoundCloud, Yandex Music and others, save the playlist as a file with a site like TuneMyMusic or Soundiiz, then import that file. A text file works too, with one song on each line as Artist - Title. Without signing in, a Spotify link gives only the first 100 songs or so.</string>
+    <string name="meetune_transfer_loading">Reading the playlist</string>
+    <string name="meetune_transfer_bad_link">That is not a Spotify, Apple Music or Deezer playlist link</string>
+    <string name="meetune_transfer_failed">Could not read that playlist. Check that it is public</string>
 </resources>

@@ -132,6 +132,8 @@ public final class Tiles {
     static final int SHEET_LIQUID = 83;
     /** The seek bar tapped ahead of the dot: a ripple where the finger lands and a buzz either side. */
     static final int FX_SEEK_TAP = 67;
+    /** The line on the video's bottom edge, tapped while the controls hide. */
+    static final int FX_SEEK_TAP_HIDDEN = 88;
     // MEETUBE(issue #409): a phone buzzing, one to three waves a side for Light, Medium, Strong.
     static final int HAPTIC_LIGHT = 68;
     static final int HAPTIC_MEDIUM = 69;
@@ -142,6 +144,12 @@ public final class Tiles {
     public static final int MT_LYRICS_LINE = 80;
     /** MeeTune's player swiped down from anywhere. */
     public static final int MT_SWIPE_DOWN = 81;
+    /** The volume bar with its speakers lit: a tap on one is a small step. */
+    public static final int MT_VOLUME_TAPS = 85;
+    /** The song bar on its way off the edge. */
+    public static final int MT_MINI_HIDE = 86;
+    /** The player's lock screen button. */
+    public static final int MT_BUTTON_LOCK = 87;
     /** MEETUBE(issue #471): Home effect, Off then each effect in HomeEffect's order. */
     static final int FX_HOME_OFF = 73;
     static final int FX_HOME_SNOW = 74;
@@ -698,6 +706,7 @@ public final class Tiles {
             mContext = context;
             mKind = kind;
             boolean dark = kind == THEME_DARK || kind == FX_SEEK_PILL || kind == FX_SEEK_LINE || kind == FX_HEATMAP || kind == FX_SEEK_TAP
+                    || kind == FX_SEEK_TAP_HIDDEN
                     || kind == YOU_GLOW_ACCENT || kind == YOU_GLOW_RGB
                     || kind != THEME_LIGHT && kind != THEME_SYSTEM
                     && (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
@@ -1417,10 +1426,11 @@ public final class Tiles {
                     break;
                 }
                 case FX_SEEK_PILL:
-                case FX_SEEK_LINE: {
+                case FX_SEEK_LINE:
+                case FX_SEEK_TAP_HIDDEN: {
                     float corner = h * 0.14f;
                     video(canvas, b, corner);
-                    if (mKind == FX_SEEK_LINE) {
+                    if (mKind != FX_SEEK_PILL) {
                         canvas.save();
                         mPath.reset();
                         mPath.addRoundRect(b, corner, corner, Path.Direction.CW);
@@ -1429,7 +1439,16 @@ public final class Tiles {
                         mPaint.setColor(mLine);
                         canvas.drawRect(b.left, top, b.right, b.bottom, mPaint);
                         mPaint.setColor(ACCENT);
-                        canvas.drawRect(b.left, top, b.left + w * 0.62f, b.bottom, mPaint);
+                        canvas.drawRect(b.left, top, b.left + w * (mKind == FX_SEEK_LINE ? 0.62f : 0.3f), b.bottom, mPaint);
+                        if (mKind == FX_SEEK_TAP_HIDDEN) { // the finger on the line
+                            mPaint.setColor(0xAAFFFFFF);
+                            canvas.drawCircle(b.left + w * 0.68f, top, h * 0.13f, mPaint);
+                            mPaint.setStyle(Paint.Style.STROKE);
+                            mPaint.setStrokeWidth(Math.max(1f, h * 0.03f));
+                            mPaint.setColor(0xCCFFFFFF);
+                            canvas.drawCircle(b.left + w * 0.68f, top, h * 0.24f, mPaint);
+                            mPaint.setStyle(Paint.Style.FILL);
+                        }
                         canvas.restore();
                         break;
                     }
@@ -1715,6 +1734,39 @@ public final class Tiles {
                     block(canvas, cx - half * 0.7f, b.top + h * 0.77f, cx + half * 0.7f, b.top + h * 0.85f, mInk);
                     break;
                 }
+                case MT_MINI_HIDE: {
+                    // Half the song bar past the right edge, an arrow pushing it there.
+                    float half = h * 0.2f, from = cx - w * 0.02f, wing = h * 0.11f;
+                    canvas.save();
+                    canvas.clipRect(b);
+                    pill(canvas, from, cy - half, b.right + w * 0.4f, cy + half, mBlock);
+                    block(canvas, from + half * 1.1f, cy - half * 0.45f, b.right, cy - half * 0.1f, mInk);
+                    block(canvas, from + half * 1.1f, cy + half * 0.2f, b.right - w * 0.12f, cy + half * 0.5f, mLine);
+                    canvas.restore();
+                    float tip = from - w * 0.07f;
+                    mPaint.setColor(ACCENT);
+                    mPaint.setStyle(Paint.Style.STROKE);
+                    mPaint.setStrokeWidth(h * 0.045f);
+                    mPaint.setStrokeCap(Paint.Cap.ROUND);
+                    canvas.drawLine(b.left + w * 0.1f, cy, tip, cy, mPaint);
+                    canvas.drawLine(tip - wing, cy - wing, tip, cy, mPaint);
+                    canvas.drawLine(tip - wing, cy + wing, tip, cy, mPaint);
+                    mPaint.setStrokeCap(Paint.Cap.BUTT);
+                    mPaint.setStyle(Paint.Style.FILL);
+                    break;
+                }
+                case MT_BUTTON_LOCK: {
+                    mPaint.setColor(ACCENT);
+                    canvas.drawCircle(cx, cy, h * 0.3f, mPaint);
+                    Drawable lock = ContextCompat.getDrawable(mContext, R.drawable.ic_bar_lock);
+                    if (lock == null) break;
+                    lock = lock.mutate();
+                    lock.setTint(0xFFFFFFFF);
+                    int half = Math.round(h * 0.18f);
+                    lock.setBounds(Math.round(cx) - half, Math.round(cy) - half, Math.round(cx) + half, Math.round(cy) + half);
+                    lock.draw(canvas);
+                    break;
+                }
                 case MT_COMMENTS: {
                     // The song's cover above, Comments sliding up over it.
                     float corner = h * 0.14f;
@@ -1774,25 +1826,28 @@ public final class Tiles {
                     canvas.drawText("Hz", b.left + w * 0.8f, cy + h * 0.15f, mPaint);
                     break;
                 }
-                case MT_VOLUME: {
+                case MT_VOLUME:
+                case MT_VOLUME_TAPS: {
                     // The volume bar, two thirds lit, a small speaker and a loud one at its ends.
+                    boolean taps = mKind == MT_VOLUME_TAPS; // the speakers are what it is about
+                    int speaker = taps ? ACCENT : mInk;
                     float line = h * 0.035f, left = b.left + w * 0.2f, right = b.right - w * 0.2f;
                     block(canvas, left, cy - line, right, cy + line, mLine);
-                    block(canvas, left, cy - line, left + (right - left) * 0.66f, cy + line, ACCENT);
-                    float side = h * 0.09f;
+                    block(canvas, left, cy - line, left + (right - left) * 0.66f, cy + line, taps ? mInk : ACCENT);
+                    float side = h * (taps ? 0.13f : 0.09f);
                     for (int end = 0; end < 2; end++) {
                         float x = end == 0 ? b.left + w * 0.1f : b.right - w * 0.12f;
-                        block(canvas, x - side * 0.6f, cy - side * 0.5f, x, cy + side * 0.5f, mInk);
+                        block(canvas, x - side * 0.6f, cy - side * 0.5f, x, cy + side * 0.5f, speaker);
                         mPath.reset(); // the cone
                         mPath.moveTo(x - side * 0.2f, cy - side * 0.5f);
                         mPath.lineTo(x + side * 0.6f, cy - side * 1.2f);
                         mPath.lineTo(x + side * 0.6f, cy + side * 1.2f);
                         mPath.lineTo(x - side * 0.2f, cy + side * 0.5f);
                         mPath.close();
-                        mPaint.setColor(mInk);
+                        mPaint.setColor(speaker);
                         canvas.drawPath(mPath, mPaint);
                         if (end == 1) { // the loud one's waves
-                            block(canvas, x + side, cy - side * 0.7f, x + side * 1.35f, cy + side * 0.7f, mInk);
+                            block(canvas, x + side, cy - side * 0.7f, x + side * 1.35f, cy + side * 0.7f, speaker);
                         }
                     }
                     break;

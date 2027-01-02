@@ -226,6 +226,9 @@ final class ShortsOverlay {
 
     ShortsOverlay(@NonNull View root, @NonNull View video, @NonNull Host host, @NonNull Watch watch) {
         mOverlay = root.findViewById(R.id.mobile_shorts_overlay);
+        mOverlay.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol) v.post(this::placeSide); // turned
+        });
         mChrome = root.findViewById(R.id.mobile_shorts_chrome);
         mVideo = video;
         mHost = host;
@@ -348,7 +351,8 @@ final class ShortsOverlay {
 
     private static void frameStill(ImageView view, float aspect, Host host) {
         view.setScaleType(host.shortFillsBox(aspect) ? ImageView.ScaleType.CENTER_CROP
-                : pinnedTop(view, aspect) ? ImageView.ScaleType.FIT_START : ImageView.ScaleType.FIT_CENTER);
+                // on a tablet a tall short is narrower than the box: FIT_START would push it to the left edge
+                : pinnedTop(view, aspect) && (aspect <= 0 || view.getWidth() <= view.getHeight() * aspect) ? ImageView.ScaleType.FIT_START : ImageView.ScaleType.FIT_CENTER);
     }
 
     private static boolean pinnedTop(View box, float aspect) {
@@ -403,6 +407,7 @@ final class ShortsOverlay {
             frame.topMargin = top;
             frame.bottomMargin = bottom;
             mPeekFrame.setLayoutParams(frame);
+            placeSide();
         }
     }
 
@@ -1043,6 +1048,32 @@ final class ShortsOverlay {
         }
     }
 
+    /** The short on screen's shape (width / height): tall until its video says otherwise. */
+    private float mAspect = 9 / 16f;
+
+    void setAspect(float aspect) {
+        if (aspect > 0 && aspect != mAspect) {
+            mAspect = aspect;
+            placeSide();
+        }
+    }
+
+    /**
+     * MEETUBE(tablet): the black room on each side of a short on a tablet held sideways; 0 elsewhere. The
+     * text stays on the short and the buttons stand next to it, not at the far edge of the screen.
+     */
+    private int besideShort() {
+        int width = mOverlay.getWidth();
+        int height = mOverlay.getHeight();
+        Context app = mOverlay.getContext().getApplicationContext();
+        if (app.getResources().getConfiguration().smallestScreenWidthDp < 600 || width <= height || mHost.shortFillsBox(mAspect)) {
+            return 0;
+        }
+        FrameLayout.LayoutParams video = (FrameLayout.LayoutParams) mPeek.getLayoutParams();
+        int room = Math.round((width - (height - video.topMargin - video.bottomMargin) * mAspect) / 2);
+        return room >= 90 * mOverlay.getResources().getDisplayMetrics().density ? room : 0;
+    }
+
     /** The side column on the left (left-handed) or the right, the text across from it; its buttons spaced. */
     private void placeSide() {
         Context context = mOverlay.getContext();
@@ -1053,8 +1084,14 @@ final class ShortsOverlay {
         column.gravity = Gravity.BOTTOM | (mActionsLeft ? Gravity.START : Gravity.END);
         View info = mOverlay.findViewById(R.id.mobile_shorts_info);
         ViewGroup.MarginLayoutParams text = (ViewGroup.MarginLayoutParams) info.getLayoutParams();
-        text.setMarginStart(Math.round((mActionsLeft ? 80 : 16) * dp));
-        text.setMarginEnd(Math.round((mActionsLeft ? 16 : 80) * dp));
+        int room = besideShort();
+        text.setMarginStart(room + Math.round((mActionsLeft && room == 0 ? 80 : 16) * dp));
+        text.setMarginEnd(room + Math.round((mActionsLeft || room > 0 ? 16 : 80) * dp));
+        int beside = room > 0 ? room - Math.round(72 * dp) : 0;
+        column.setMarginStart(beside);
+        column.setMarginEnd(beside);
+        info.setLayoutParams(text); // start and end margins count again only once set
+        actions.setLayoutParams(column);
         // Issue #604: with the buttons on the left the text is mirrored too, the avatar at the far edge
         // and Subscribe next to the buttons.
         ((android.widget.LinearLayout) info).setGravity(mActionsLeft ? Gravity.END : Gravity.START);

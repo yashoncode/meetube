@@ -100,6 +100,14 @@ public final class MeeTuneMiniPill {
     /** MEETUNE(video song): the song's picture plays over the pill's cover. */
     private final android.view.TextureView mArtVideo;
     private boolean mVideoOn;
+    /** MEETUNE(mini hide): swiped off a side, 0 in its place to 1, only {@link #mHandle} left at that edge. */
+    private float mTuck;
+    private int mTuckSide = 1; // +1 right, -1 left
+    @Nullable
+    private ValueAnimator mTucking;
+    /** The end left on screen: an arrow in, over the row's buttons, so a tap there brings the pill back. */
+    private final ImageView mHandle;
+    private static final int HANDLE_DP = 32;
 
     MeeTuneMiniPill(Activity activity, View navGlass, BottomNavigationView nav, RecyclerView list, Runnable search) {
         mActivity = activity;
@@ -154,6 +162,23 @@ public final class MeeTuneMiniPill {
         row.addView(holder, at, params);
 
         mSwipe = new SwipeSkip(((ViewGroup) mPill).getChildAt(0));
+        mHandle = new ImageView(activity);
+        mHandle.setImageResource(R.drawable.ic_chevron_right);
+        mHandle.setColorFilter(androidx.core.content.ContextCompat.getColor(activity, R.color.mobile_color_on_surface));
+        mHandle.setScaleType(ImageView.ScaleType.CENTER);
+        mHandle.setContentDescription(activity.getString(R.string.meetune_mini_show));
+        mHandle.setVisibility(View.GONE);
+        mHandle.setOnTouchListener(mSwipe);
+        mHandle.setOnClickListener(v -> {
+            Haptics.click(v);
+            tuckTo(0f);
+        });
+        int handle = MeeTuneAdapter.dp(activity, HANDLE_DP);
+        ((ViewGroup) mPill).addView(mHandle, new android.widget.FrameLayout.LayoutParams(handle, -1));
+        if (android.os.Build.VERSION.SDK_INT >= 29) { // the swipe back in starts at the edge: ours, not Android's Back
+            mHandle.setSystemGestureExclusionRects(java.util.Collections.singletonList(
+                    new android.graphics.Rect(0, 0, handle, MeeTuneAdapter.dp(activity, 56))));
+        }
         mPill.setOnTouchListener(mSwipe);
         mPlay.setOnTouchListener(mSwipe); // a swipe that starts on the buttons skips too
         mNext.setOnTouchListener(mSwipe);
@@ -321,9 +346,10 @@ public final class MeeTuneMiniPill {
         }
         if (!mFlight) {
             mFlight = true;
+            tuck(0f); // the player's cover lands on it: back in its place
             fill(video, playing);
             if (mPill.getVisibility() != View.VISIBLE) {
-                mPill.setTranslationX(0f);
+                tuck(0f);
                 mPill.setVisibility(View.VISIBLE);
                 place();
                 padList();
@@ -630,7 +656,7 @@ public final class MeeTuneMiniPill {
                     mPill.postDelayed(mAfterLink, 1_000);
                 }
                 if (mPill.getVisibility() != View.VISIBLE) {
-                    mPill.setTranslationX(0f);
+                    tuck(0f);
                     mPill.setVisibility(View.VISIBLE);
                     place();
                     padList();
@@ -654,7 +680,7 @@ public final class MeeTuneMiniPill {
         showVideo(player, MeeTune.isVideoSong(video) && MiniPlayerBridge.isActive());
         MeeTune.remember(mActivity, video); // History, even when the song changed with the player minimized
         if (mPill.getVisibility() != View.VISIBLE) {
-            mPill.setTranslationX(0f);
+            tuck(0f);
             mPill.setVisibility(View.VISIBLE); // no fade: the player's cover has just landed right here
             place();
             padList();
@@ -695,6 +721,45 @@ public final class MeeTuneMiniPill {
         mFolding.start();
     }
 
+    /** {@code t} of the way off its side. */
+    private void tuck(float t) {
+        if (mTucking != null) mTucking.cancel();
+        setTuck(t);
+    }
+
+    private void setTuck(float t) {
+        if (t == mTuck) return;
+        mTuck = t;
+        ((ViewGroup) mPill).getChildAt(0).setAlpha(1f - t);
+        mHandle.setVisibility(t > 0.5f ? View.VISIBLE : View.GONE);
+        mHandle.setAlpha(Math.max(0f, 2f * t - 1f));
+        mHandle.setRotation(mTuckSide > 0 ? 180f : 0f); // points back in
+        android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) mHandle.getLayoutParams();
+        int gravity = mTuckSide > 0 ? android.view.Gravity.LEFT : android.view.Gravity.RIGHT;
+        if (lp.gravity != gravity) {
+            lp.gravity = gravity;
+            mHandle.setLayoutParams(lp);
+        }
+        place();
+    }
+
+    void tuckTo(float to) {
+        if (mTucking != null) mTucking.cancel();
+        if (mTuck == to) return;
+        mTucking = ValueAnimator.ofFloat(mTuck, to);
+        mTucking.setDuration(260);
+        mTucking.setInterpolator(Motion.STANDARD);
+        mTucking.addUpdateListener(a -> setTuck((float) a.getAnimatedValue()));
+        mTucking.start();
+    }
+
+    /** How far the pill goes to leave only its handle at {@code side}'s edge. */
+    private int tuckDistance(int side) {
+        int width = ((View) mNavGlass.getParent()).getWidth();
+        return Math.max(1, width - MeeTuneAdapter.dp(mActivity, HANDLE_DP)
+                - (side > 0 ? mNavGlass.getLeft() : width - mNavGlass.getRight()));
+    }
+
     private boolean chipFitsFolded() {
         if (mKaraoke.getVisibility() != View.VISIBLE) return true;
         // The folded pill sits between two 56dp circles with 8dp gaps. Its cover,
@@ -720,16 +785,18 @@ public final class MeeTuneMiniPill {
         int circles = MeeTune.foldCircles(mActivity);
         boolean tab = circles != MeeTune.FOLD_SEARCH;
         boolean search = circles != MeeTune.FOLD_TAB;
-        int pillMarginLeft = Math.round(left + (tab ? size + gap : 0) * f);
-        int pillMarginRight = Math.round(right + (search ? size + gap : 0) * f);
-        margins(mPill, pillMarginLeft, pillMarginRight, Math.round(openBottom + (rowBottom - openBottom) * f));
+        float p = f * (1f - mTuck); // swiped aside, it waits above the bar: folded, its handle covered a circle
+        int pillMarginLeft = Math.round(left + (tab ? size + gap : 0) * p);
+        int pillMarginRight = Math.round(right + (search ? size + gap : 0) * p);
+        margins(mPill, pillMarginLeft, pillMarginRight, Math.round(openBottom + (rowBottom - openBottom) * p));
+        mPill.setTranslationX(mTuck == 0f ? 0f : mTuckSide * mTuck * tuckDistance(mTuckSide));
         // Where the music player's cover and name land as it minimizes: this pill's, open bar or folded.
         int[] at = new int[2];
         parent.getLocationOnScreen(at);
         int pillLeft = at[0] + pillMarginLeft;
-        int pillTop = at[1] + parent.getHeight() - Math.round(openBottom + (rowBottom - openBottom) * f) - size;
+        int pillTop = at[1] + parent.getHeight() - Math.round(openBottom + (rowBottom - openBottom) * p) - size;
         int pillWidth = parent.getWidth() - pillMarginLeft - pillMarginRight;
-        int textRight = pillLeft + pillWidth - Math.round((6 + 44 + 44 * (1f - f)) * mDp);
+        int textRight = pillLeft + pillWidth - Math.round((6 + 44 + 44 * (1f - p)) * mDp);
         MeeTune.setPill(this,
                 new android.graphics.Rect(pillLeft + 8 * mDp, pillTop + 8 * mDp, pillLeft + 48 * mDp, pillTop + 48 * mDp),
                 new android.graphics.Rect(pillLeft + 58 * mDp, pillTop, Math.max(pillLeft + 58 * mDp, textRight), pillTop + size));
@@ -758,7 +825,7 @@ public final class MeeTuneMiniPill {
         mSearchIcon.setAlpha(icon);
         // Next only on the open bar's wide pill; folded between the circles it's pause alone. It blurs
         // and fades out in the fold's first half while giving up its room, so pause glides to the end.
-        float gone = Math.min(1f, f / 0.55f);
+        float gone = Math.min(1f, p / 0.55f);
         mNext.setAlpha(1f - gone);
         mNext.setScaleX(1f - 0.3f * gone);
         mNext.setScaleY(1f - 0.3f * gone);
@@ -770,7 +837,7 @@ public final class MeeTuneMiniPill {
         android.view.ViewGroup.MarginLayoutParams next = (android.view.ViewGroup.MarginLayoutParams) mNext.getLayoutParams();
         // Its real width: mDp is a dp rounded to whole pixels (3 on a 2.5 or 2.75 screen), and 44 of
         // those pulled pause past the pill's padding, its ring against the rounded end (#516).
-        int room = -Math.round(MeeTuneAdapter.dp(mActivity, 44) * f);
+        int room = -Math.round(MeeTuneAdapter.dp(mActivity, 44) * p);
         if (next.getMarginStart() != room) {
             next.setMarginStart(room);
             mNext.setLayoutParams(next);
@@ -799,7 +866,8 @@ public final class MeeTuneMiniPill {
      * stays put (moving it re-blurred it every frame). Let go short of a quarter of the width and it
      * springs home; past it (or flung) the row flies out that way, the song changes (left: next,
      * right: the one before) and the new one's row springs in from the other side once its name is
-     * there. A tap stays a tap.
+     * there. A tap stays a tap. With {@link MeeTune#miniHide} on, sideways puts the whole pill away
+     * at that edge instead, and a swipe back (or a tap on what is left of it) brings it in.
      */
     private final class SwipeSkip implements View.OnTouchListener {
         private final View mRow;
@@ -809,6 +877,9 @@ public final class MeeTuneMiniPill {
         private boolean mDragging;
         /** This drag went down, not sideways: it closes the pill. */
         private boolean mDown;
+        /** This drag hides the pill or brings it back, from {@code mHideFrom} pixels off its place. */
+        private boolean mHide;
+        private float mHideFrom;
         @Nullable
         private android.view.VelocityTracker mVelocity;
         /** The side the next song's row comes in from (+1 right, -1 left), 0 when none is due. */
@@ -875,9 +946,15 @@ public final class MeeTuneMiniPill {
                             return false;
                         }
                         mDragging = true;
-                        mDown = dy > Math.abs(dx);
-                        mSpring.cancel();
-                        layer(!mDown);
+                        mDown = mTuck == 0f && dy > Math.abs(dx);
+                        mHide = !mDown && (mTuck > 0f || MeeTune.miniHide(mActivity));
+                        if (mHide) {
+                            if (mTucking != null) mTucking.cancel();
+                            mHideFrom = mTuck * mTuckSide * tuckDistance(mTuckSide);
+                        } else {
+                            mSpring.cancel();
+                            layer(!mDown);
+                        }
                         mPill.getParent().requestDisallowInterceptTouchEvent(true);
                         android.view.MotionEvent cancel = android.view.MotionEvent.obtain(event);
                         cancel.setAction(android.view.MotionEvent.ACTION_CANCEL);
@@ -890,6 +967,13 @@ public final class MeeTuneMiniPill {
                         float shown = Math.max(0f, 1f - y / (2f * Math.max(1, mPill.getHeight())));
                         mPill.setAlpha(shown);
                         if (!mResuming) MiniPlayerBridge.fadeCard(shown, 0); // the song goes with the pill
+                        return true;
+                    }
+                    if (mHide) {
+                        float to = mHideFrom + dx;
+                        if (mHideFrom != 0f && Math.signum(to) != Math.signum(mHideFrom)) to = 0f; // back in, not out the other side
+                        if (to != 0f) mTuckSide = to > 0f ? 1 : -1;
+                        setTuck(Math.min(1f, Math.abs(to) / tuckDistance(mTuckSide)));
                         return true;
                     }
                     float x = rubber(dx, mPill.getWidth());
@@ -930,6 +1014,13 @@ public final class MeeTuneMiniPill {
                     boolean skip = event.getActionMasked() == android.view.MotionEvent.ACTION_UP
                             && (Math.abs(dx) > mPill.getWidth() / 4f
                             || (Math.abs(speed) > 800 * mDp && Math.signum(speed) == Math.signum(dx)));
+                    if (mHide) { // far enough or flung, it goes the way it was swiped; else back where it was
+                        boolean hidden = mHideFrom != 0f;
+                        if (hidden && Math.signum(dx) == Math.signum(mHideFrom)) skip = false;
+                        if (skip) Haptics.click(mPill);
+                        tuckTo(skip != hidden ? 1f : 0f);
+                        return true;
+                    }
                     if (!skip) {
                         mSpring.setStartVelocity(speed * 0.3f);
                         mSpring.animateToFinalPosition(0f);

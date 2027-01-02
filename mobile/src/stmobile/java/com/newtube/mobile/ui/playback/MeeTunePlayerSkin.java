@@ -41,6 +41,7 @@ import com.newtube.mobile.ui.common.Glass;
 import com.newtube.mobile.ui.common.GlassView;
 import com.newtube.mobile.ui.common.GlowProgressBar;
 import com.newtube.mobile.ui.common.Haptics;
+import com.newtube.mobile.ui.common.Motion;
 import com.newtube.mobile.ui.meetune.MeeTune;
 import com.newtube.mobile.ui.meetune.games.GamesPage;
 
@@ -532,6 +533,7 @@ public final class MeeTunePlayerSkin {
         });
         bounce(mRoot.findViewById(R.id.meetune_player_cast), mControls::cast);
         bounce(mRoot.findViewById(R.id.meetune_player_comments), mControls::comments);
+        bounce(mRoot.findViewById(R.id.meetune_player_lock), mControls::lockScreen);
         bounce(mRoot.findViewById(R.id.meetune_player_queue), () -> setMode(mMode == QUEUE ? NORMAL : QUEUE));
         android.widget.ImageView mode = mRoot.findViewById(R.id.meetune_player_mode);
         showPlayMode(mode, com.newtube.mobile.ui.meetune.MeeTune.playMode(mRoot.getContext()));
@@ -595,6 +597,10 @@ public final class MeeTunePlayerSkin {
 
                 @Override public void onStopTrackingTouch(SeekBar bar) { }
             });
+            if (MeeTune.volumeTaps(context)) {
+                volumeTap(R.id.meetune_player_volume_down, R.string.meetune_volume_down, -1);
+                volumeTap(R.id.meetune_player_volume_up, R.string.meetune_volume_up, 1);
+            }
         }
         initCanvas();
         showOutput();
@@ -1540,6 +1546,31 @@ public final class MeeTunePlayerSkin {
             }
         }
         return null;
+    }
+
+    /**
+     * A speaker at the volume bar's end as a button, a step a tap: the phone's own step, or about a 15th
+     * of the way on phones with more of them. Its touch grows to 44dp inward, the row keeps its height.
+     */
+    private void volumeTap(int id, int label, int side) {
+        android.widget.ImageView icon = mRoot.findViewById(id);
+        int pad = Math.round(12 * mRoot.getResources().getDisplayMetrics().density);
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) icon.getLayoutParams();
+        lp.width += 2 * pad;
+        lp.height += 2 * pad;
+        lp.topMargin = lp.bottomMargin = -pad;
+        icon.setLayoutParams(lp);
+        icon.setPaddingRelative(side < 0 ? 0 : 2 * pad, pad, side < 0 ? 2 * pad : 0, pad);
+        icon.setContentDescription(mRoot.getResources().getString(label));
+        icon.setOnClickListener(v -> {
+            int max = mAudio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+            int step = Math.max(1, Math.round(max / 15f));
+            int to = Math.max(0, Math.min(max, mAudio.getStreamVolume(AudioManager.STREAM_MUSIC) + side * step));
+            Haptics.click(v);
+            Motion.pop(v);
+            mAudio.setStreamVolume(AudioManager.STREAM_MUSIC, to, 0);
+            mVolume.setProgress(to * VOLUME_FINE);
+        });
     }
 
     /** The volume bar's positions per volume step, so a drag glides instead of jumping step to step. */
@@ -3561,6 +3592,9 @@ public final class MeeTunePlayerSkin {
                     com.newtube.mobile.ui.meetune.MeeTune.PLAYER_BUTTONS[i]);
             ((View) mRoot.findViewById(BUTTONS[i]).getParent().getParent()).setVisibility(on ? View.VISIBLE : View.GONE);
         }
+        ((View) mRoot.findViewById(R.id.meetune_player_lock).getParent().getParent()).setVisibility(
+                com.newtube.mobile.ui.meetune.MeeTune.playerButton(context, com.newtube.mobile.ui.meetune.MeeTune.LOCK_BUTTON)
+                        ? View.VISIBLE : View.GONE);
         View comments = mRoot.findViewById(R.id.meetune_player_comments);
         boolean has = mControls.hasComments();
         comments.setEnabled(has);

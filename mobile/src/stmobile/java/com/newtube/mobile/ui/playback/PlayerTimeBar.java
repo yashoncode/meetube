@@ -117,6 +117,9 @@ public class PlayerTimeBar extends View implements TimeBar {
      */
     private static final float TOUCH_ABOVE_DP = 20f;
     private static final float TOUCH_BELOW_DP = 16f;
+    /** The hidden bar's band ({@link #isTapSeekHiddenOn}): narrower, the video and the page keep more of their taps. */
+    private static final float HIDDEN_ABOVE_DP = 14f;
+    private static final float HIDDEN_BELOW_DP = 12f;
     /** ...and past the track's ends (fullscreen insets the bar from the screen's edges). */
     private static final float TOUCH_SIDE_DP = 12f;
     /** A fast drag across many short chapters: no more than one tick per this. */
@@ -209,6 +212,9 @@ public class PlayerTimeBar extends View implements TimeBar {
     /** The finger the touch follows: a second finger neither takes over nor makes the drag jump. */
     private int mActivePointerId = MotionEvent.INVALID_POINTER_ID;
     private float mDownX;
+    private float mDownY;
+    /** The touch began on the hidden bar's line. */
+    private boolean mDownHidden;
     /** The drag's anchor: the finger's x where the dot is at the origin's track x... */
     private float mAnchorX;
     private float mAnchorTrackX;
@@ -284,6 +290,15 @@ public class PlayerTimeBar extends View implements TimeBar {
 
     public static void setTapSeekOn(Context context, boolean on) {
         context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE).edit().putBoolean("seek_tap", on).apply();
+    }
+
+    /** ...and while the controls are hidden, on the line under the video, without a first tap to show them. Off until picked. */
+    public static boolean isTapSeekHiddenOn(Context context) {
+        return context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE).getBoolean("seek_tap_hidden", false);
+    }
+
+    public static void setTapSeekHiddenOn(Context context, boolean on) {
+        context.getSharedPreferences("meetube_app", Context.MODE_PRIVATE).edit().putBoolean("seek_tap_hidden", on).apply();
     }
 
     public static boolean isLineOn(Context context) {
@@ -720,17 +735,29 @@ public class PlayerTimeBar extends View implements TimeBar {
      * Whether a touch at ({@code x}, {@code y}), in this view's coordinates, is the bar's: the bar is
      * shown and the point is in the band around the track - up to {@link #TOUCH_ABOVE_DP} above it,
      * {@link #TOUCH_BELOW_DP} below it and {@link #TOUCH_SIDE_DP} past its ends, mostly outside
-     * this view. Hidden, the bar takes nothing: a touch on the line is the video's.
+     * this view. Hidden, the bar takes nothing: a touch on the line is the video's, unless
+     * {@link #isTapSeekHiddenOn} is picked.
      */
     public boolean isInTouchBand(float x, float y) {
-        if (!isEnabled() || getVisibility() != VISIBLE || !mShownTarget || mShown < 0.5f
+        boolean hidden = isHidden();
+        if (!isEnabled() || getVisibility() != VISIBLE || (hidden && !takesHiddenTouch())
                 || mDuration <= 0 || mDuration == C.TIME_UNSET || getWidth() <= 0) {
             return false;
         }
         float center = trackCenterY();
         float side = dp(TOUCH_SIDE_DP);
         return x >= -side && x <= getWidth() + side
-                && y >= center - dp(TOUCH_ABOVE_DP) && y <= center + dp(TOUCH_BELOW_DP);
+                && y >= center - dp(hidden ? HIDDEN_ABOVE_DP : TOUCH_ABOVE_DP)
+                && y <= center + dp(hidden ? HIDDEN_BELOW_DP : TOUCH_BELOW_DP);
+    }
+
+    private boolean isHidden() {
+        return !mShownTarget || mShown < 0.5f;
+    }
+
+    /** The hidden bar's line seeks too: there is a line, the player is not locked, and it is picked in Settings. */
+    private boolean takesHiddenTouch() {
+        return mLineWhenHidden && !mDotHidden && isTapSeekOn(getContext()) && isTapSeekHiddenOn(getContext());
     }
 
     /** The resting track's middle: the band is centered on it and does not move while dragging. */
@@ -772,7 +799,8 @@ public class PlayerTimeBar extends View implements TimeBar {
         float x = index >= 0 ? event.getX(index) : event.getX();
         switch (action) {
             case MotionEvent.ACTION_DOWN:
-                if (!mShownTarget || mShown < 0.5f) {
+                mDownHidden = isHidden();
+                if (mDownHidden && !takesHiddenTouch()) {
                     return false; // hidden: the tap belongs to the video under it
                 }
                 if (mScrubbing) {
@@ -784,11 +812,13 @@ public class PlayerTimeBar extends View implements TimeBar {
                 }
                 mTouchPending = true;
                 mDownX = x;
+                mDownY = event.getY(index);
                 mTapSeek = isTapSeekOn(getContext());
                 if (mTapSeek) Haptics.click(this);
                 return true;
             case MotionEvent.ACTION_MOVE:
-                if (mTouchPending && Math.abs(x - mDownX) > touchDp(DRAG_SLOP_DP)) {
+                if (mTouchPending && Math.abs(x - mDownX) > touchDp(DRAG_SLOP_DP)
+                        && (!mDownHidden || Math.abs(x - mDownX) > Math.abs(event.getY(index) - mDownY))) {
                     mTouchPending = false;
                     startDrag(x);
                 }
@@ -804,7 +834,10 @@ public class PlayerTimeBar extends View implements TimeBar {
                 }
                 if (mTouchPending) {
                     endTouch(false); // a tap: seeks straight to the tapped spot (unless turned off)
-                    if (mTapSeek) {
+                    // off the hidden line and away, up or down: a swipe on the video or the page, not a tap
+                    boolean swiped = mDownHidden && index >= 0
+                            && Math.abs(event.getY(index) - mDownY) > touchDp(HIDDEN_ABOVE_DP);
+                    if (mTapSeek && !swiped) {
                         beginScrub(positionAtTrackX(x));
                         stopScrubbing(false);
                     }
@@ -1032,7 +1065,8 @@ public class PlayerTimeBar extends View implements TimeBar {
     public void moveSwipeScrub(float rawX) {
         if (mDragBySwipe) {
             float dx = rawX - mSwipeAnchorRawX;
-            long position = Math.max(0, Math.min(mDuration, mScrubOrigin + swipeOffsetMs(dx / mTouchDensity)));
+            long position = Math.max(0, Math.min(mDuration, mScrubOrigin
+                    + swipeOffsetMs(dx / mTouchDensity) * PlayerGesturePrefs.seekSwipePercent(getContext()) / 100));
             scrubTo(position, Math.abs(dx));
         }
     }

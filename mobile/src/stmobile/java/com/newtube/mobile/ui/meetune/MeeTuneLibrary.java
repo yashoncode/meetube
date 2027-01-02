@@ -285,7 +285,11 @@ public final class MeeTuneLibrary {
         }
     }
 
-    /** Merges a file's library in: its playlists and saved pages not here yet; returns {playlists, saved}. */
+    /**
+     * Merges a file's library in: its playlists and saved pages not here yet; returns {playlists, saved}.
+     * A song list instead (another service's export, MeeTuneTransfer) is imported in the background,
+     * and the answer is {its playlists}.
+     */
     static synchronized int[] importFile(Context c, Uri file) throws Exception {
         java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
         try (InputStream in = c.getContentResolver().openInputStream(file)) {
@@ -293,9 +297,30 @@ public final class MeeTuneLibrary {
             byte[] buffer = new byte[16 * 1024];
             for (int n; (n = in.read(buffer)) > 0 && bytes.size() < 20 * 1024 * 1024; ) bytes.write(buffer, 0, n);
         }
-        JSONObject theirs = new JSONObject(bytes.toString("UTF-8"));
+        JSONObject theirs;
+        try {
+            theirs = new JSONObject(bytes.toString("UTF-8"));
+        } catch (JSONException notJson) {
+            List<MeeTuneTransfer.Source> lists = MeeTuneTransfer.parse(MeeTuneTransfer.text(bytes.toByteArray()),
+                    fileName(c, file));
+            if (lists.isEmpty()) throw notJson;
+            importAll(c, lists);
+            return new int[] {lists.size()};
+        }
         if (theirs.optInt("meetune_library") != 1) throw new JSONException("not a MeeTune library");
         return merge(c, theirs);
+    }
+
+    /** The picked file's name without its extension, for the playlist made from it. */
+    private static String fileName(Context c, Uri file) {
+        String name = null;
+        try (android.database.Cursor row = c.getContentResolver().query(file,
+                new String[] {android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (row != null && row.moveToFirst()) name = row.getString(0);
+        } catch (RuntimeException ignored) { // a provider that doesn't say
+        }
+        name = name != null ? name.replaceFirst("\\.[A-Za-z0-9]{1,5}$", "").trim() : "";
+        return name.isEmpty() ? c.getString(R.string.meetune_transfer) : name;
     }
 
     /**
@@ -513,39 +538,64 @@ public final class MeeTuneLibrary {
 
     /** One Spotify playlist into its phone playlist; a toast with how many songs were found. */
     private static void importOne(Context app, MeeTuneSpotify.Playlist from) {
-        String message;
         try {
-            List<MeeTuneSpotify.Track> tracks = MeeTuneSpotify.tracks(app, from.id);
-            List<MusicApi.Item> found = new ArrayList<>();
-            for (MeeTuneSpotify.Track t : tracks) {
+            importTracks(app, from.id, from.name, MeeTuneSpotify.tracks(app, from.id));
+        } catch (Exception e) {
+            toast(app, app.getString(R.string.meetune_spotify_import_failed));
+        }
+    }
+
+    /** Playlists read from a link or a file, one after the other, in the background. */
+    static void importAll(Context c, List<MeeTuneTransfer.Source> lists) {
+        Context app = c.getApplicationContext();
+        IMPORTS.execute(() -> {
+            for (MeeTuneTransfer.Source list : lists) {
                 try {
-                    MusicApi.Item song = MusicApi.findSong(app, t.title, t.artists, t.durationMs);
-                    if (song != null) found.add(song);
-                } catch (Exception ignored) {
-                    // that song's search failed: it is left out, the rest go on
+                    importTracks(app, list.id, list.name, list.tracks);
+                } catch (Exception e) {
+                    toast(app, app.getString(R.string.meetune_transfer_failed));
                 }
             }
-            String browseId = spotifyPlaylist(app, from);
-            add(app, browseId, found);
-            message = app.getString(R.string.meetune_spotify_imported, from.name, found.size(), tracks.size());
-        } catch (Exception e) {
-            message = app.getString(R.string.meetune_spotify_import_failed);
+        });
+    }
+
+    @Nullable
+    private static MusicApi.Item find(Context app, MeeTuneSpotify.Track t) throws Exception {
+        MusicApi.Item song = MusicApi.findSong(app, t.title, t.artists, t.durationMs);
+        if (song != null || !t.loose || t.artists.isEmpty()) return song;
+        return MusicApi.findSong(app, t.artists.get(0), java.util.Collections.singletonList(t.title), t.durationMs);
+    }
+
+    /** The songs found on YouTube Music into the phone playlist of this source; a toast with how many were. */
+    private static void importTracks(Context app, String id, String name, List<MeeTuneSpotify.Track> tracks) throws JSONException {
+        List<MusicApi.Item> found = new ArrayList<>();
+        for (MeeTuneSpotify.Track t : tracks) {
+            try {
+                MusicApi.Item song = find(app, t);
+                if (song != null) found.add(song);
+            } catch (Exception ignored) {
+                // that song's search failed: it is left out, the rest go on
+            }
         }
-        String text = message;
+        if (!found.isEmpty()) add(app, importedPlaylist(app, id, name), found);
+        toast(app, app.getString(R.string.meetune_spotify_imported, name, found.size(), tracks.size()));
+    }
+
+    private static void toast(Context app, String text) {
         MAIN.post(() -> Toast.makeText(app, text, Toast.LENGTH_LONG).show());
     }
 
-    /** The phone playlist a Spotify playlist was imported into before, else a new one by its name. */
-    private static synchronized String spotifyPlaylist(Context c, MeeTuneSpotify.Playlist from) throws JSONException {
+    /** The phone playlist a playlist was imported into before ("spotify" is its id at any service), else a new one by its name. */
+    private static synchronized String importedPlaylist(Context c, String id, String name) throws JSONException {
         JSONObject library = load(c);
         JSONArray all = library.getJSONArray("playlists");
         for (int i = 0; i < all.length(); i++) {
-            if (from.id.equals(all.getJSONObject(i).optString("spotify"))) return PLAYLIST + all.getJSONObject(i).optString("id");
+            if (id.equals(all.getJSONObject(i).optString("spotify"))) return PLAYLIST + all.getJSONObject(i).optString("id");
         }
-        String browseId = create(c, from.name);
+        String browseId = create(c, name);
         library = load(c);
         JSONObject p = playlist(library, browseId);
-        if (p != null) p.put("spotify", from.id);
+        if (p != null) p.put("spotify", id);
         store(c, library);
         return browseId;
     }

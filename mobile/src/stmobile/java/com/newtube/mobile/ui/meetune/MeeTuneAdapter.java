@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.newtube.mobile.ui.common.Motion;
+import com.newtube.mobile.ui.common.PageWidth;
 import com.google.android.material.card.MaterialCardView;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
@@ -405,6 +406,14 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 });
                 break;
             case SONG:
+                // an album or playlist's songs stay under its centred head on a tablet held sideways
+                int room = mRows.get(0).type == HEADER ? PageWidth.side(view.getContext()) : 0;
+                ViewGroup.MarginLayoutParams edges = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+                if (edges.getMarginStart() != room) {
+                    edges.setMarginStart(room);
+                    edges.setMarginEnd(room);
+                    view.setLayoutParams(edges);
+                }
                 bindItem(view, row.item);
                 TextView number = view.findViewById(R.id.meetune_number);
                 number.setText(String.valueOf(row.item.number));
@@ -455,7 +464,7 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             default:
                 RecyclerView list = (RecyclerView) view;
                 boolean grid = row.style == GRID || row.style == SHORTCUTS;
-                int span = row.style == SHORTCUTS ? 2 : 3;
+                int span = span(view.getContext(), row.style);
                 RecyclerView.LayoutManager now = list.getLayoutManager();
                 boolean gridNow = now instanceof androidx.recyclerview.widget.GridLayoutManager;
                 if (grid != gridNow || (grid && ((androidx.recyclerview.widget.GridLayoutManager) now).getSpanCount() != span)) {
@@ -467,7 +476,7 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 list.setPadding(side, 0, side, 0);
                 boolean dial = row.shelf.dial && MeeTune.speedDial(view.getContext());
                 CoverGlow.attach(list);
-                list.swapAdapter(new Carousel(row, dial), true); // its cards go back to the pool, not away
+                list.swapAdapter(new Carousel(row, dial, PageWidth.widthDp(view.getContext())), true); // its cards go back to the pool, not away
                 list.setOnFlingListener(null);
                 if (row.style == COLUMNS || dial) new PagerSnapHelper().attachToRecyclerView(list);
         }
@@ -599,12 +608,12 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         view.setVisibility(text == null || text.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
-    /** Title, subtitle and art into a view that has them (any of the item layouts). */
     /**
-     * A shelf's title and Show all glow softly, a little see-through: the text's own colour (white in
-     * dark, ink in light) haloed in itself.
+     * A shelf's title and Show all glow softly, a little see-through: the text's own white haloed in
+     * itself. Dark only: ink haloed in ink is a grey smudge on a white page.
      */
     private static void glow(TextView text, int radiusDp) {
+        if (com.newtube.mobile.ui.common.ThemeMode.isLight(text.getContext())) return;
         int color = text.getCurrentTextColor();
         int radius = dp(text.getContext(), radiusDp);
         text.setTextColor((color & 0x00FFFFFF) | 0xF5000000); // bright, the glow carries the softness
@@ -739,6 +748,19 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         bar.setScaleX(Math.max(0.02f, item.downloadPercent / 100f));
     }
 
+    /** Cards a row: a phone's three (shortcuts two), more on a tablet so they keep a phone's size. */
+    private static int span(Context context, int style) {
+        int width = PageWidth.isTablet(context) ? PageWidth.widthDp(context) : 0;
+        return style == SHORTCUTS ? (width >= 1000 ? 4 : 2) : Math.max(3, width / 200);
+    }
+
+    /** A page of songs (or speed dial) fills a phone's width; a tablet shows two side by side, three sideways. */
+    private static int pageWidth(Context context, int side) {
+        int width = context.getResources().getDisplayMetrics().widthPixels;
+        int across = PageWidth.isTablet(context) ? Math.max(1, PageWidth.widthDp(context) / 380) : 1;
+        return (width - dp(context, side)) / across;
+    }
+
     /** Its first 4 cards are made while the shelf is still below the screen (RecyclerView's prefetch). */
     private static LinearLayoutManager shelfLayout(Context context) {
         LinearLayoutManager layout = new LinearLayoutManager(context, RecyclerView.HORIZONTAL, false);
@@ -753,7 +775,10 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         /** Speed dial: pages of 3x3 square tiles, the name over each. */
         private final boolean mDial;
 
-        Carousel(Row row, boolean dial) {
+        private final int mWidth;
+
+        Carousel(Row row, boolean dial, int width) {
+            mWidth = width;
             mRow = row;
             mItems = row.shelf.items;
             mDial = dial;
@@ -763,7 +788,8 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         /** Cells differ only by the shelf's style, so shelves of one style share them. */
         @Override
         public int getItemViewType(int position) {
-            return mDial ? 1000 : mRow.style;
+            // the screen's width too: a turned tablet's cards are made again, not reused at the old size
+            return (mDial ? 10 : mRow.style) * 100_000 + mWidth;
         }
 
         @Override
@@ -774,7 +800,7 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         private View dialPage(ViewGroup parent) {
             Context context = parent.getContext();
             int gap = dp(context, 8);
-            int width = parent.getResources().getDisplayMetrics().widthPixels - dp(context, 68);
+            int width = pageWidth(context, 68);
             int size = (width - 2 * gap) / 3;
             LinearLayout page = new LinearLayout(context);
             page.setOrientation(LinearLayout.VERTICAL);
@@ -831,7 +857,7 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             } else if (mRow.style == COLUMNS) {
                 LinearLayout column = new LinearLayout(parent.getContext());
                 column.setOrientation(LinearLayout.VERTICAL);
-                int width = parent.getResources().getDisplayMetrics().widthPixels - dp(parent.getContext(), 46);
+                int width = pageWidth(parent.getContext(), 46);
                 column.setLayoutParams(new RecyclerView.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT));
                 for (int i = 0; i < 4; i++) {
                     View song = inflater.inflate(R.layout.meetune_song_row, column, false);
@@ -853,11 +879,16 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 if (mRow.style == WIDE) { // the row's width at 16:9, the shape these cards come in
                     int width = parent.getResources().getDisplayMetrics().widthPixels - dp(parent.getContext(), 40);
                     RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(width, width * 9 / 16);
+                    if (PageWidth.isTablet(parent.getContext())) { // a banner there: 16:9 would fill the screen
+                        lp.height = Math.min(lp.height, dp(parent.getContext(), 280));
+                        lp.bottomMargin = dp(parent.getContext(), 12);
+                    }
                     view.setLayoutParams(lp);
                 }
                 if (mRow.style == GRID) { // a third of the row, square cover, smaller type
                     int gap = dp(parent.getContext(), 5);
-                    int size = (parent.getResources().getDisplayMetrics().widthPixels - dp(parent.getContext(), 30)) / 3 - 2 * gap;
+                    int size = (parent.getResources().getDisplayMetrics().widthPixels - dp(parent.getContext(), 30))
+                            / span(parent.getContext(), GRID) - 2 * gap;
                     RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                             ViewGroup.LayoutParams.WRAP_CONTENT);
                     lp.setMargins(gap, 0, gap, dp(parent.getContext(), 14));
@@ -921,6 +952,7 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             if (mRow.style == MOODS) {
                 ((TextView) view.findViewById(R.id.meetune_title)).setText(item.title);
                 bindStack(view, item, moodColor(item, position));
+                fillRow(view, position);
             } else if (mRow.style == SHORTCUTS) {
                 ((TextView) view.findViewById(R.id.meetune_title)).setText(item.title);
                 TextView subtitle = view.findViewById(R.id.meetune_subtitle);
@@ -935,6 +967,19 @@ final class MeeTuneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 mHost.open(item, mItems);
             });
             bindLongPress(view, item); // the Library's grid cards: Pin, Rename, Delete
+        }
+
+        /** Too few cards to scroll on a tablet (Explore's first four) share the row's width. */
+        private void fillRow(View card, int position) {
+            Context context = card.getContext();
+            if (!PageWidth.isTablet(context)) return;
+            int gap = dp(context, 12);
+            int width = (context.getResources().getDisplayMetrics().widthPixels - dp(context, 40) + gap) / mItems.size() - gap;
+            boolean fits = width > dp(context, 178);
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) card.getLayoutParams();
+            lp.width = fits ? width : dp(context, 178);
+            lp.setMarginEnd(fits && position == mItems.size() - 1 ? 0 : gap);
+            card.setLayoutParams(lp);
         }
 
         /** A song's long press opens its menu; a phone playlist or saved card's opens Pin, Rename, Delete. */

@@ -347,7 +347,7 @@ public final class MeeTuneCanvas {
 
     /** The web player's catalog token, read from its own script; kept till it runs out, a miss for half an hour. */
     @Nullable
-    private static synchronized String appleToken() {
+    static synchronized String appleToken() {
         long now = System.currentTimeMillis();
         if (now < sAppleTokenUntil - 60_000) return sAppleToken;
         sAppleToken = null;

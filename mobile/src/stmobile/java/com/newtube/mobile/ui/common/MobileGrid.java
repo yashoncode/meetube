@@ -3,6 +3,17 @@ package com.newtube.mobile.ui.common;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.util.DisplayMetrics;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+
+import androidx.core.util.Predicate;
+
+import com.liskovsoft.smartyoutubetv2.tv.R;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Shared feed/grid column math (Home, Search, Channel — was copy-pasted per activity).
@@ -42,6 +53,91 @@ public final class MobileGrid {
             return 1;
         }
         return computeSpanCountForWidthDp(configuration.screenWidthDp, configuration.smallestScreenWidthDp);
+    }
+
+    /**
+     * A card as wide as the grid (the Shorts row, a post, a channel) that comes mid-line waits until
+     * the next cards fill that line, so no hole is left beside the last ones. One column: as they are.
+     */
+    public static <T> List<T> fillLines(List<T> cards, int columns, Predicate<T> wide) {
+        if (columns < 2) {
+            return cards;
+        }
+        List<T> filled = new ArrayList<>(cards.size());
+        List<T> waiting = new ArrayList<>();
+        int column = 0;
+        for (T card : cards) {
+            if (wide.test(card)) {
+                waiting.add(card);
+            } else {
+                filled.add(card);
+                column = (column + 1) % columns;
+            }
+            if (column == 0) {
+                filled.addAll(waiting);
+                waiting.clear();
+            }
+        }
+        filled.addAll(waiting);
+        return filled;
+    }
+
+    private static final int SKELETON_LINES = 5;
+
+    /** MEETUBE(tablet): mobile_feed_skeleton's ghosts stand in the grid's own columns, not one huge card to a line. */
+    public static void fitSkeleton(ViewGroup skeleton, int columns) {
+        if (PageWidth.isTablet(skeleton.getContext()) && skeletonColumns(skeleton) != columns) {
+            List<View> cards = new ArrayList<>();
+            while (cards.size() < columns * SKELETON_LINES) {
+                ViewGroup copy = (ViewGroup) LayoutInflater.from(skeleton.getContext())
+                        .inflate(R.layout.mobile_feed_skeleton, skeleton, false);
+                while (copy.getChildCount() > 0) {
+                    cards.add(copy.getChildAt(0));
+                    copy.removeViewAt(0);
+                }
+            }
+            skeleton.removeAllViews();
+            for (int line = 0; line < SKELETON_LINES; line++) {
+                LinearLayout row = new LinearLayout(skeleton.getContext());
+                for (int i = 0; i < columns; i++) {
+                    View card = cards.get(line * columns + i);
+                    LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) card.getLayoutParams();
+                    lp.width = 0;
+                    lp.weight = 1;
+                    row.addView(card);
+                }
+                skeleton.addView(row, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            }
+            return; // laid out first, then called again for the 16:9 thumbs
+        }
+        for (int i = 0; i < skeleton.getChildCount(); i++) {
+            ViewGroup child = (ViewGroup) skeleton.getChildAt(i);
+            if (isLine(child)) {
+                for (int j = 0; j < child.getChildCount(); j++) {
+                    fitThumb((ViewGroup) child.getChildAt(j));
+                }
+            } else {
+                fitThumb(child);
+            }
+        }
+    }
+
+    private static int skeletonColumns(ViewGroup skeleton) {
+        ViewGroup first = (ViewGroup) skeleton.getChildAt(0);
+        return first != null && isLine(first) ? first.getChildCount() : 1;
+    }
+
+    private static boolean isLine(ViewGroup child) {
+        return ((LinearLayout) child).getOrientation() == LinearLayout.HORIZONTAL;
+    }
+
+    private static void fitThumb(ViewGroup card) {
+        View thumb = card.getChildAt(0);
+        int height = card.getWidth() * 9 / 16;
+        if (height > 0 && thumb.getLayoutParams().height != height) {
+            thumb.getLayoutParams().height = height;
+            thumb.requestLayout();
+        }
     }
 
     static int computeSpanCountForWidthDp(int widthDp, int smallestWidthDp) {

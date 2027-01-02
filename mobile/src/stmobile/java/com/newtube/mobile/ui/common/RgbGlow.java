@@ -194,7 +194,12 @@ public final class RgbGlow extends View {
     private void drawLights(Canvas canvas) {
         float w = getWidth();
         float h = getHeight();
-        float r = Math.max(w, h);
+        // MEETUBE(tablet): a page wider than the glow is tall got a light taller than the glow, cut off in a
+        // straight line across it. The light stays inside the height and is stretched along the width.
+        float r = Math.min(Math.max(w, h), h * 1.1f);
+        canvas.save();
+        canvas.scale(Math.max(1f, w / (h * 1.1f)), 1f);
+        w = Math.min(w, h * 1.1f);
         if (isRgb(getContext())) {
             mHsv[0] = mHue % 360f;
             light(canvas, w * 0.1f, h * 0.05f, r * 0.85f, Color.HSVToColor(mHsv));
@@ -205,6 +210,7 @@ public final class RgbGlow extends View {
             light(canvas, w * 0.1f, h * 0.05f, r * 0.85f, Accent.START[i]);
             light(canvas, w * 0.55f, -h * 0.1f, r * 0.6f, Accent.END[i]);
         }
+        canvas.restore();
     }
 
     private void light(Canvas canvas, float cx, float cy, float radius, int color) {

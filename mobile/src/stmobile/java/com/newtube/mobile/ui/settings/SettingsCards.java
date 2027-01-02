@@ -104,7 +104,7 @@ final class SettingsCards extends RecyclerView.ItemDecoration {
             }
             if (!carded(adapter, position + 1) || i == parent.getChildCount() - 1) {
                 int bottom = carded(adapter, position + 1) ? parent.getHeight() + offScreen : child.getBottom() + y + mPad;
-                mBox.set(mMargin, top, parent.getWidth() - mMargin, bottom);
+                mBox.set(parent.getPaddingLeft() + mMargin, top, parent.getWidth() - parent.getPaddingRight() - mMargin, bottom);
                 mCard.setBounds(mBox);
                 mCard.draw(canvas);
                 top = Integer.MIN_VALUE;
@@ -132,7 +132,8 @@ final class SettingsCards extends RecyclerView.ItemDecoration {
                 mFade.setEmpty();
             }
             if (mFade.isEmpty()) {
-                mFade.set(mMargin, child.getTop() + y, parent.getWidth() - mMargin, child.getBottom() + y);
+                mFade.set(parent.getPaddingLeft() + mMargin, child.getTop() + y,
+                        parent.getWidth() - parent.getPaddingRight() - mMargin, child.getBottom() + y);
                 alpha = child.getAlpha();
             } else {
                 mFade.bottom = child.getBottom() + y;

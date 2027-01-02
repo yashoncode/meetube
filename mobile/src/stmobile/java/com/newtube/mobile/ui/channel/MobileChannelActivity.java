@@ -307,6 +307,15 @@ public class MobileChannelActivity extends MobileActivity
                 .instance(this).openVideo(info.liveVideoId) : null);
         avatar.setClickable(live);
         findViewById(R.id.mobile_channel_banner_frame).setVisibility(info.bannerUrl != null ? View.VISIBLE : View.GONE);
+        if (com.newtube.mobile.ui.common.PageWidth.isTablet(this)) { // a button, not a bar across the tablet
+            android.widget.LinearLayout.LayoutParams subscribe = (android.widget.LinearLayout.LayoutParams)
+                    findViewById(R.id.mobile_channel_subscribe).getLayoutParams();
+            subscribe.weight = 0;
+            subscribe.width = Math.round(280 * getResources().getDisplayMetrics().density);
+            View rows = (View) findViewById(R.id.mobile_channel_banner_frame).getParent();
+            rows.setPadding(rows.getPaddingLeft(), Math.round((info.bannerUrl != null ? 4 : 16)
+                    * getResources().getDisplayMetrics().density), rows.getPaddingRight(), rows.getPaddingBottom());
+        }
         if (info.bannerUrl != null) {
             // its room up front (YouTube's banners are 2560x423): it no longer pushes the header down on load
             View column = (View) findViewById(R.id.mobile_channel_banner_frame).getParent();

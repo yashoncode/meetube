@@ -2055,9 +2055,11 @@ public class MobilePlaybackActivity extends MobileActivity
                         return; // a resting finger: the small pill stays
                     }
                     mSpeedModeSlid = true;
-                    showTopPill(null);
-                    showSpeedPanel();
-                    showSpeedLock();
+                    if (!PlayerGesturePrefs.isHoldPillSmall(MobilePlaybackActivity.this)) {
+                        showTopPill(null);
+                        showSpeedPanel();
+                        showSpeedLock();
+                    }
                 }
                 boolean locking = mSpeedModePanel.isLocking();
                 boolean picked = mSpeedModePanel.slideTo(x, y);
@@ -2066,7 +2068,12 @@ public class MobilePlaybackActivity extends MobileActivity
                 }
                 if (picked || locking != mSpeedModePanel.isLocking()) {
                     Haptics.tick(mVideoArea);
-                    showSpeedLock();
+                    if (PlayerGesturePrefs.isHoldPillSmall(MobilePlaybackActivity.this)) {
+                        showTopPill(mSpeedModePanel.label(), mSpeedModePanel.isLocking()
+                                ? R.drawable.ic_player_locked : R.drawable.ic_player_hold_speed);
+                    } else {
+                        showSpeedLock();
+                    }
                 }
             }
 
@@ -4617,7 +4624,9 @@ public class MobilePlaybackActivity extends MobileActivity
         @Override
         public boolean claimDown(android.view.MotionEvent down) {
             if (mTimeBar == null || mVideoArea == null || !mVideoArea.getMatrix().isIdentity()
-                    || isSecondTapOfReveal(down)) {
+                    || isSecondTapOfReveal(down)
+                    // the hidden line's taps (PlayerTimeBar.isTapSeekHiddenOn): not under MeeTune's player or the lock
+                    || (!mControlsVisible && (mLockScreen != null || (mMeeTune != null && mMeeTune.isShown())))) {
                 return false;
             }
             mWatchRoot.getLocationInWindow(mRootAt);
@@ -7293,6 +7302,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // Stats for nerds (debug overlay) toggle.
         addGearSwitchRow(content, sheet, R.drawable.ic_player_stats, R.string.mobile_menu_stats,
                 statsOn, () -> openPlayerOption(R.id.action_video_stats, false));
+        WatchLook.arrangeMenu(content, WatchLook.menuOrderKey(mShorts != null && mShorts.isActive()));
         if (level == WatchLook.MENU_MAIN) {
             addMenuRow(content, sheet, R.drawable.ic_mobile_settings, R.string.mobile_menu_more,
                     null, true, () -> openPlayerMenu(WatchLook.MENU_MORE));
@@ -7770,14 +7780,20 @@ public class MobilePlaybackActivity extends MobileActivity
                             int labelRes, String trailing, boolean chevron, Runnable action) {
         boolean shorts = mShorts != null && mShorts.isActive();
         return container.getTag().equals(WatchLook.menuPlace(this, shorts, labelRes))
-                ? addMenuRow(container, sheet, iconRes, labelRes, trailing, chevron, action) : null;
+                ? tagged(addMenuRow(container, sheet, iconRes, labelRes, trailing, chevron, action), labelRes) : null;
     }
 
     private View addGearSwitchRow(LinearLayout container, BottomSheetDialog sheet, int iconRes,
                                   int labelRes, boolean on, Runnable toggle) {
         boolean shorts = mShorts != null && mShorts.isActive();
         return container.getTag().equals(WatchLook.menuPlace(this, shorts, labelRes))
-                ? addSwitchRow(container, sheet, iconRes, labelRes, on, toggle) : null;
+                ? tagged(addSwitchRow(container, sheet, iconRes, labelRes, on, toggle), labelRes) : null;
+    }
+
+    /** The row's name for {@link WatchLook#arrangeMenu}. */
+    private View tagged(View row, int labelRes) {
+        row.setTag(getResources().getResourceEntryName(labelRes));
+        return row;
     }
 
     /**
@@ -8201,6 +8217,9 @@ public class MobilePlaybackActivity extends MobileActivity
                 applyControlsInsets();
                 updatePipActions(); // a new shape reshapes the PiP window
                 setInlineAspect(mVideoAspect);
+                if (mShorts != null) {
+                    mShorts.setAspect(mVideoAspect);
+                }
             }
         }
 
